@@ -169,17 +169,82 @@ public sealed class AssetsPreparationChecks
         Expect.Equal("progress 1 Already built", lines.Single());
     }
 
-    /// <summary>A zip with no one file the maker's to choose is kept as it is, for the maker to refuse.</summary>
+    /// <summary>A zip holding only one file, whatever its name, is made from as that file.</summary>
     [Check]
-    public void AZipWithNoOneFileToChooseIsKeptAsItIs()
+    public void AZipHoldingOnlyOneFileIsMadeFromAsThatFile()
     {
         using var place = new Place();
-        byte[] zip = Zip(("a.txt", [1]), ("b.txt", [2]));
 
-        place.Run("--prepare", $"--source={place.File("two.zip", zip)}");
+        (int code, _) = place.Run("--prepare", $"--source={place.File("rom.zip", Zip(("rom.dat", [7, 8])))}");
 
-        Expect.True(place.Assets.Keeps(zip));
-        Expect.True(File.ReadAllBytes(place.Assets.SourceFile).AsSpan().SequenceEqual(zip));
+        Expect.Equal(0, code);
+        Expect.True(place.Assets.Keeps([7, 8]));
+    }
+
+    /// <summary>A zip holding no file the maker's filters name, among others, is refused as holding none, and nothing is kept.</summary>
+    [Check]
+    public void AZipHoldingNoFileToMakeFromIsTheLaunchersWrongInput()
+    {
+        using var place = new Place();
+
+        (int code, string[] lines) = place.Run("--prepare", $"--source={place.File("two.zip", Zip(("a.txt", [1]), ("b.txt", [2])))}");
+
+        Expect.Equal(1, code);
+        Expect.Equal("wrong-input game The chosen ZIP holds no file to make the assets from.", lines.Single());
+        Expect.False(place.Assets.HasSource);
+        Expect.Equal(0, place.Maker.Makings);
+    }
+
+    /// <summary>A zip whose one file to make from is empty holds none.</summary>
+    [Check]
+    public void AZipWhoseFileIsEmptyHoldsNone()
+    {
+        using var place = new Place();
+
+        (int code, string[] lines) = place.Run("--prepare", $"--source={place.File("empty.zip", Zip(("rom.bin", [])))}");
+
+        Expect.Equal(1, code);
+        Expect.Equal("wrong-input game The chosen ZIP holds no file to make the assets from.", lines.Single());
+        Expect.False(place.Assets.HasSource);
+    }
+
+    /// <summary>A zip holding more than one file the maker's filters name is refused, naming them.</summary>
+    [Check]
+    public void AZipHoldingMoreThanOneFileToMakeFromIsTheLaunchersWrongInput()
+    {
+        using var place = new Place();
+
+        (int code, string[] lines) = place.Run("--prepare", $"--source={place.File("two.zip", Zip(("a.bin", [1]), ("dir/b.bin", [2])))}");
+
+        Expect.Equal(1, code);
+        Expect.Equal("wrong-input game The chosen ZIP holds more than one: a.bin, dir/b.bin.", lines.Single());
+        Expect.False(place.Assets.HasSource);
+    }
+
+    /// <summary>A file that begins as a zip does but is not one is refused as a zip that cannot be read.</summary>
+    [Check]
+    public void ABrokenZipIsTheLaunchersWrongInput()
+    {
+        using var place = new Place();
+
+        (int code, string[] lines) = place.Run("--prepare", $"--source={place.File("broken.zip", [.. "PK\u0003\u0004"u8, 1, 2, 3, 4, 5, 6, 7, 8])}");
+
+        Expect.Equal(1, code);
+        Expect.True(lines.Single().StartsWith("wrong-input game The chosen ZIP could not be read: ", StringComparison.Ordinal));
+        Expect.False(place.Assets.HasSource);
+    }
+
+    /// <summary>A zip whose file unpacks to more than any file to make from is refused without unpacking it.</summary>
+    [Check]
+    public void AZipWhoseFileIsTooLargeIsTheLaunchersWrongInput()
+    {
+        using var place = new Place();
+
+        (int code, string[] lines) = place.Run("--prepare", $"--source={place.File("large.zip", Zip(("rom.bin", new byte[(64 << 20) + 1])))}");
+
+        Expect.Equal(1, code);
+        Expect.Equal("wrong-input game rom.bin is too large.", lines.Single());
+        Expect.False(place.Assets.HasSource);
     }
 
     /// <summary>A zip of <paramref name="files"/>, each its name and what it holds.</summary>
@@ -268,6 +333,10 @@ public sealed class AssetsPreparationChecks
             {
               "assets_no_file_at": "There is no file at {path}.",
               "assets_empty_file": "The file at {path} is empty.",
+              "assets_zip_unreadable": "The chosen ZIP could not be read: {error}",
+              "assets_zip_holds_none": "The chosen ZIP holds no file to make the assets from.",
+              "assets_zip_holds_many": "The chosen ZIP holds more than one: {files}.",
+              "assets_zip_too_large": "{file} is too large.",
               "assets_nothing_kept": "No file was given to make the game's assets from, and none is kept.",
               "assets_made": "The game's assets are made.",
               "assets_failed_because": "The game's assets could not be made: {reason}"

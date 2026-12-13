@@ -142,10 +142,21 @@ public partial class AssetsSetup : Control
         // The chooser may name the file by an address only the engine's own file access can open, so it is read here
         // and kept as a plain file.
         GD.Print($"Making the assets from \"{files[0]}\".");
-        byte[] source = Godot.FileAccess.GetFileAsBytes(files[0]);
-        if (source.Length == 0)
+        byte[] chosen = Godot.FileAccess.GetFileAsBytes(files[0]);
+        if (chosen.Length == 0)
         {
             Fail(Words.Get(SetupWords.Unreadable, ("error", Godot.FileAccess.GetOpenError().ToString())));
+            return;
+        }
+
+        byte[] source;
+        try
+        {
+            source = Assets.SourceIn(chosen, Words);
+        }
+        catch (WrongSourceException wrong)
+        {
+            Fail(wrong.Message);
             return;
         }
 
