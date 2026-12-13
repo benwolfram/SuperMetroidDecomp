@@ -66,6 +66,30 @@ public sealed partial class Options
     private Dictionary<string, Dictionary<string, PadSource>>? KeptLayouts { get; set; }
 
     /// <summary>
+    /// What the player said the face buttons of each kind of controller are labelled (<see cref="FaceLabels"/>), by
+    /// the id of the controller's kind (<see cref="ControllerInput.IdOf"/>) and the labels' name; a kind not in it takes
+    /// the default (<see cref="FaceLabels.Default"/>). The labels decide which button the menus confirm on and which
+    /// glyphs show (<see cref="FaceButtons"/>).
+    /// </summary>
+    public Dictionary<string, string> LabelsByKind => KeptFaceLabels ??= [];
+
+    /// <summary>The face buttons' labels as the file keeps them: missing from a file older than this.</summary>
+    [JsonName("FaceLabels")]
+    private Dictionary<string, string>? KeptFaceLabels { get; set; }
+
+    /// <summary>What the player has said the face buttons of the kind of controller <paramref name="id"/> are labelled, the default among them.</summary>
+    public FaceLabels ChosenLabels(string id) => FaceButtons.Parse(LabelsByKind.GetValueOrDefault(id));
+
+    /// <summary>Says the face buttons of the kind of controller <paramref name="id"/> are labelled <paramref name="labels"/>; the default is kept as nothing.</summary>
+    public void Label(string id, FaceLabels labels)
+    {
+        if (labels == FaceLabels.Default)
+            LabelsByKind.Remove(id);
+        else
+            LabelsByKind[id] = labels.ToString();
+    }
+
+    /// <summary>
     /// The engine's bindings for the controls of its own actions, which a game or a player may replace: a game by
     /// naming other standard buttons for a control (<see cref="Load"/>), a player by choosing.
     /// </summary>
@@ -79,8 +103,8 @@ public sealed partial class Options
         [GameAction.Jump.Name] = ["key:X", "pad:0"],
         [GameAction.Attack.Name] = ["key:Z", "pad:2"],
         [GameAction.Pause.Name] = ["key:Enter", "pad:6"],
-        [GameAction.Confirm.Name] = ["key:X", "pad:0"],
-        [GameAction.Cancel.Name] = ["key:Z", "pad:1"],
+        [GameAction.Confirm.Name] = ["key:X"],
+        [GameAction.Cancel.Name] = ["key:Z"],
     };
 
     /// <summary>
@@ -99,13 +123,17 @@ public sealed partial class Options
     /// <summary>
     /// The version of the file's layout. 1 from #4747, when the player's directions became controls the player binds:
     /// a file before it holds the directions' standard buttons of then, which no player chose, and they are read as
-    /// unbound, to be given the standard buttons of now.
+    /// unbound, to be given the standard buttons of now. 2 from the face buttons' labels (<see cref="FaceButtons"/>),
+    /// when the menus' Confirm and Cancel stopped being bound to a controller's buttons, and a pad Godot reads by its
+    /// letters came to be read with its face buttons where they lie (<see cref="FacedPad"/>): a file before it has its
+    /// Confirm and Cancel given the standard buttons of now, and, where buttons are read by letter, each face button
+    /// the player chose read where it lay when chosen (<see cref="KeepChosenFaceButtons"/>).
     /// </summary>
     [JsonName("Version")]
     private int? KeptVersion { get; set; }
 
     /// <summary>The version of the file's layout this game writes (<see cref="Version"/>).</summary>
-    private const int CurrentVersion = 1;
+    private const int CurrentVersion = 2;
 
     /// <summary>
     /// How the controllers' sticks are read as directions, as the game's settings put it while it is played (#4747);
@@ -145,12 +173,16 @@ public sealed partial class Options
                 options.KeptVersion = CurrentVersion;
 
             // A file older than the version's own has none, and is of version 0.
-            if ((options.KeptVersion ?? 0) < CurrentVersion)
+            int kept = options.KeptVersion ?? 0;
+            if (kept < 1)
             {
                 foreach (GameAction direction in GameAction.Directions)
                     options.Bindings.Remove(direction.Name);
-                options.KeptVersion = CurrentVersion;
             }
+
+            if (kept < 2)
+                options.KeepChosenFaceButtons(gameStandard, FaceButtons.ReadByLetter);
+            options.KeptVersion = CurrentVersion;
 
             foreach ((string control, List<string> buttons) in gameStandard)
                 options.Bindings.TryAdd(control, [.. buttons]);
@@ -163,6 +195,34 @@ public sealed partial class Options
         {
             throw new InvalidDataException($"The options file {file} cannot be read: {exception.Message}", exception);
         }
+    }
+
+    /// <summary>
+    /// Brings bindings kept before version 2 (<see cref="KeptVersion"/>) to it: Confirm and Cancel unbound, to be given
+    /// their standard buttons; and where Godot reads face buttons by their letters (<paramref name="byLetter"/>), each
+    /// control whose face buttons the player bound otherwise than its standard ones has them swapped, so that a button
+    /// chosen when the pad was read as Godot gave it is the same button now it is read where its buttons lie
+    /// (<see cref="FacedPad"/>). A control on its standard face buttons is left to them, which now lie where the game's
+    /// do, whatever keys or other buttons it was given.
+    /// </summary>
+    internal void KeepChosenFaceButtons(IReadOnlyDictionary<string, List<string>> gameStandard, bool byLetter)
+    {
+        Bindings.Remove(GameAction.Confirm.Name);
+        Bindings.Remove(GameAction.Cancel.Name);
+        if (!byLetter)
+            return;
+        foreach (string control in Bindings.Keys.ToList())
+        {
+            List<string> standard = gameStandard.GetValueOrDefault(control) ?? StandardBindings.GetValueOrDefault(control) ?? [];
+            if (standard.Where(IsFaceButton).ToHashSet().SetEquals(Bindings[control].Where(IsFaceButton)))
+                continue;
+            Bindings[control] = [.. Bindings[control].Select(button => IsFaceButton(button) ? $"pad:{FaceButtons.Given(FaceNumber(button))}" : button)];
+        }
+
+        static int FaceNumber(string button) =>
+            button.StartsWith("pad:", StringComparison.Ordinal) && int.TryParse(button["pad:".Length..], System.Globalization.CultureInfo.InvariantCulture, out int number) ? number : -1;
+
+        static bool IsFaceButton(string button) => FaceNumber(button) is >= 0 and <= 3;
     }
 
     /// <summary>Puts each action in <paramref name="controls"/> that is on no control of the game's yet on the one given for it.</summary>

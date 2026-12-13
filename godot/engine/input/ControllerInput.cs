@@ -27,6 +27,16 @@ public sealed class ControllerInput(Options options)
     /// <summary>The id of <paramref name="device"/>'s kind, which a layout is kept by.</summary>
     public static string IdOf(int device) => Godot.Input.GetJoyGuid(device);
 
+    /// <summary>
+    /// The family <paramref name="device"/>'s face buttons are read as on this platform: what the player chose for its
+    /// kind in <paramref name="options"/>, or what its name and the platform suggest (<see cref="FaceButtons.Resolve"/>).
+    /// </summary>
+    public static FaceLabels LabelsOf(Options options, int device)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return FaceButtons.Resolve(options.ChosenLabels(IdOf(device)), FaceButtons.ReadByLetter, Godot.Input.GetJoyName(device));
+    }
+
     /// <summary>Where <paramref name="device"/>'s axis <paramref name="axis"/> is: Godot's answer, through the device's layout where it has one.</summary>
     public float GetJoyAxis(int device, int axis) => Pad(device).Axis(axis);
 
@@ -51,13 +61,18 @@ public sealed class ControllerInput(Options options)
         }
     }
 
-    /// <summary><paramref name="device"/> as Godot gives it, read through the layout kept for its kind where there is one.</summary>
+    /// <summary>
+    /// <paramref name="device"/> as Godot gives it, read through the layout kept for its kind where there is one, which
+    /// already takes each control from where it lies; otherwise with its face buttons swapped back where Godot reads
+    /// them by their letters and its name does not say they lie where they are printed (<see cref="FaceButtons.Mirrored"/>).
+    /// </summary>
     private IPadState Pad(int device)
     {
         var given = new GodotPad(device);
-        return options.Layouts.TryGetValue(IdOf(device), out Dictionary<string, PadSource>? layout)
-            ? new LaidOutPad(given, layout, options.Stick.Deadzone)
-            : given;
+        string id = IdOf(device);
+        if (options.Layouts.TryGetValue(id, out Dictionary<string, PadSource>? layout))
+            return new LaidOutPad(given, layout, options.Stick.Deadzone);
+        return FaceButtons.Mirrored(FaceButtons.ReadByLetter, Godot.Input.GetJoyName(device)) ? new FacedPad(given) : given;
     }
 }
 
