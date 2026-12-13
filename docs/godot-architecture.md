@@ -414,6 +414,28 @@ it is remembered.
   Godot shaders and layers that implement what the effect needs. Plain sprite stacking is used only where it gives
   the right picture.
 - **Pixels.** Textures are sampled unfiltered, with atlas padding where needed. Nothing is scaled down.
+- **The light's fields.** The light on a room's rock and in its open air is not worked out by Godot's lights
+  (`LightFields`, #4737, #4892): Godot works a light out again for every lit item at every pixel of the display,
+  and the rock's layers and the air, each lit whole by every light, were the dearest things a room drew. The room's
+  things, the rim of what is drawn in front and the air over the tiles in front are still lit by Godot. The fields
+  are the same for every room and name no room, liquid or kind of light:
+  - Once a frame, after everything else of the frame has run, every light is drawn as rectangles added on
+    (`FieldLight`, `FieldBeam`) into pictures a quarter of the display's size each way, sized from the display and
+    never from the game's own pixel, that hold more than 8 bits a colour: the light as it is for the air, and for
+    the rock how much of it stands over each pixel and which way it comes from. The rock (`TerrainLight`) and the
+    air (`AirLight`) read them where they are drawn, between their pixels, and work out no light of their own.
+  - A light is in a field by its own bits (`RangeItemCullMask`), as Godot would have handed it to what reads the
+    field, with no count capped. A light the fields cannot draw throws where it is found.
+  - A field that holds no light is drawn once more, empty, and then not at all; with ENABLE LIGHTS off none holds any.
+  - A light's shadows are Godot's own, read from the light (`ShadowEnabled`, `ShadowItemCullMask`, `ShadowColor`,
+    `ShadowFilter`, `ShadowFilterSmooth`) and made from the same outlines Godot casts from: whatever makes an
+    occluder tells its outline as numbers (`ShadowOutlines`; the terrain's `TerrainShadows`, a thing's
+    `BlocksLight`), and an occluder made any other way throws as it joins the game. A light's row of shadow
+    distances is made on the CPU as Godot makes its own on the GPU (`ShadowRow`), once for all its rectangles, and
+    again only when the light or what casts within its reach stands elsewhere or has changed.
+  - Nothing is read back from the GPU. A light adds smoothly from pixel to pixel, so the picture is close to
+    Godot's and not the same: a shadow's edge is softer by the fields' pixel, and where more than 15 lights reach
+    one view, Godot's picture leaves lights out and the fields do not.
 
 ### The display
 
@@ -494,7 +516,8 @@ placed from the `ShownView` and fills the display, not the standard screen.
   tried without being copied over those; an exported game makes nothing into a folder named so, and a folder that is
   not there fails the start.
 - Mods (#4860) are archives of files laid out as the assets are, with a manifest (`mod.json`), installed into the
-  player's files (`mods`, `Engine.Content.InstalledMods`), never into the assets, which updates make again; they are
+  game's own folder (`mods`, beside `assets`, `Engine.Content.InstalledMods`, `ContentLibrary.GameFolder`), never into
+  the assets, which updates make again, each copy of the game with its own; they are
   found, installed, switched, ordered, updated and uninstalled only through the title's MODS page
   (`Game.Menus.ModsMode`): from a file, or from a GitHub repository's `Mods` folder, the project's own always among them
   and the player's added, each file checked against the git hash GitHub gives of it (`Game.Menus.ModRepository`,
@@ -516,10 +539,13 @@ placed from the `ShownView` and fills the display, not the standard screen.
   pack's zip as it is downloaded, with no manifest, or a single shader file, into a mod of its own (`ShaderImport`,
   #4884, #4885). A mod the
   game makes is named for what it was made of (`InstalledMods.MadeManifest`).
-- The player's own files (saves, options, mods, the tester's assists) are kept in one folder, named in
-  one place (`Engine.Core.PlayerFiles`): Godot's user folder, or the data folder RecompLauncher names in
-  `RECOMPLAUNCHER_DATA` when it starts the game, so that the launcher moves, backs up and uninstalls the game with
-  them (#4669). A new kind of the player's file is put there through `PlayerFiles.PathOf`, never by `user://`. The
+- The saves and the mods are kept in the game's own folder, `saves` and `mods` beside `assets`
+  (`ContentLibrary.GameFolder`), each copy of the game with its own; where earlier versions kept them among the
+  player's files, the game moves them in as it starts, in place of any there (`PlayerFiles.Move`). The player's other
+  files (options, recordings, the tester's assists) are kept in one folder, named in one place
+  (`Engine.Core.PlayerFiles`): Godot's user folder, or the data folder RecompLauncher names in `RECOMPLAUNCHER_DATA`
+  when it starts the game, so that the launcher moves, backs up and uninstalls the game with them (#4669). A new kind
+  of the player's file is put there through `PlayerFiles.PathOf`, never by `user://`. The
   renderer's file (`renderer.cfg`) is not the player's but Godot's, made from the player's RENDERER, which is kept with
   the options: Godot reads it from its own user folder as it starts, before the game runs, so it is there.
   What the launcher needs from a release is in `godot/recomplauncher.json`, which the release puts at the top of
