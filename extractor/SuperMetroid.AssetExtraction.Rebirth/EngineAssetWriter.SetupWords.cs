@@ -38,7 +38,7 @@ public sealed partial class EngineAssetWriter
         ["assets_nothing_kept"] = "No file was given to make the game's assets from, and none is kept.",
         ["assets_made"] = "The game's assets are made.",
         ["assets_failed_because"] = "The game's assets could not be made: {reason}",
-        [RefusedSize] = "Choose a 3 MiB Super Metroid ROM (.smc or .sfc), optionally with a 512-byte copier header. ZIP files are not supported.",
+        [RefusedSize] = "Choose a 3 MiB Super Metroid ROM (.smc or .sfc), optionally with a 512-byte copier header, or a ZIP holding one.",
         [RefusedRevision] = $"This file is not the supported {SupportedCartridge.Description} ROM. Other revisions, PAL images, and modified ROMs are not supported.",
         [ComposingTheSheets] = "Composing the sheets…",
     };

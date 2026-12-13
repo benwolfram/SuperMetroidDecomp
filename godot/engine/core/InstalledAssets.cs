@@ -1,3 +1,5 @@
+using System.IO.Compression;
+using System.IO.Enumeration;
 using Engine.Content;
 using Engine.Shared;
 
@@ -48,7 +50,7 @@ public sealed class InstalledAssets
     public bool Keeps(byte[] source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return HasSource && File.ReadAllBytes(SourceFile).AsSpan().SequenceEqual(source);
+        return HasSource && File.ReadAllBytes(SourceFile).AsSpan().SequenceEqual(Unzipped(source));
     }
 
     /// <summary>Keeps <paramref name="source"/> as the file the assets are made from, in place of any kept before.</summary>
@@ -57,7 +59,41 @@ public sealed class InstalledAssets
         ArgumentNullException.ThrowIfNull(source);
         if (source.Length == 0)
             throw new ArgumentException("A file to make the assets from has something in it.", nameof(source));
-        File.WriteAllBytes(SourceFile, source);
+        File.WriteAllBytes(SourceFile, Unzipped(source));
+    }
+
+    /// <summary>The file chooser's name for a zip, which may be chosen as well as the maker's own files.</summary>
+    public const string ZipFilter = "*.zip";
+
+    /// <summary>The most a file taken out of a zip may hold, so a zip that unpacks to far more is not unpacked.</summary>
+    private const long MostUnzipped = 64L << 20;
+
+    /// <summary>
+    /// The file the assets are made from in <paramref name="source"/>: when it is a zip holding one file the maker's
+    /// <see cref="AssetsMaker.Filters"/> name (or holding only one file), that file; otherwise <paramref name="source"/>
+    /// as it is, for the maker to make from or refuse.
+    /// </summary>
+    private byte[] Unzipped(byte[] source)
+    {
+        if (!source.AsSpan().StartsWith("PK\u0003\u0004"u8))
+            return source;
+        try
+        {
+            using var zip = new ZipArchive(new MemoryStream(source), ZipArchiveMode.Read);
+            ZipArchiveEntry[] files = [.. zip.Entries.Where(entry => !entry.FullName.EndsWith('/'))];
+            ZipArchiveEntry[] named = [.. files.Where(entry => Maker.Filters.Any(filter => FileSystemName.MatchesSimpleExpression(filter, entry.Name)))];
+            ZipArchiveEntry? file = named.Length == 1 ? named[0] : files.Length == 1 ? files[0] : null;
+            if (file is null || file.Length is 0 or > MostUnzipped)
+                return source;
+            using var unzipped = new MemoryStream((int)file.Length);
+            using (Stream stream = file.Open())
+                stream.CopyTo(unzipped);
+            return unzipped.ToArray();
+        }
+        catch (InvalidDataException)
+        {
+            return source;
+        }
     }
 
     /// <summary>

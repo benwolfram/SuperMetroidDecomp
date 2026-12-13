@@ -76,7 +76,7 @@
   "assets_part_yard": "Gravando o Yard…",
   "assets_press_any_button": "Aperte qualquer botão.",
   "assets_rom_revision": "Este arquivo não é a ROM aceita de Super Metroid (Japan/USA, NTSC v1.0). Outras revisões, imagens PAL e ROMs modificadas não são aceitas.",
-  "assets_rom_size": "Escolha uma ROM de Super Metroid de 3 MiB (.smc ou .sfc), com ou sem um cabeçalho de copiadora de 512 bytes. Arquivos ZIP não são aceitos.",
+  "assets_rom_size": "Escolha uma ROM de Super Metroid de 3 MiB (.smc ou .sfc), com ou sem um cabeçalho de copiadora de 512 bytes, ou um arquivo ZIP que contenha uma.",
   "assets_unreadable": "Não foi possível ler o arquivo escolhido: {error}.",
   "bombs_cartridge": "{icon} E PLANTE-A COM O BOTÃO {attack}.",
   "bombs_controls": "ENROLE-SE E APERTE {attack}.",

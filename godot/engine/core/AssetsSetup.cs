@@ -121,7 +121,7 @@ public partial class AssetsSetup : Control
     {
         _choosing = true;
         Error shown = DisplayServer.FileDialogShow(
-            Words.Get(SetupWords.Asks), "", "", false, DisplayServer.FileDialogMode.OpenFile, [.. Maker.Filters], Callable.From<bool, string[], int>(Chosen));
+            Words.Get(SetupWords.Asks), "", "", false, DisplayServer.FileDialogMode.OpenFile, [.. Maker.Filters, InstalledAssets.ZipFilter], Callable.From<bool, string[], int>(Chosen));
         if (shown != Error.Ok)
         {
             _choosing = false;

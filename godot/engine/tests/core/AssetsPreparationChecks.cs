@@ -142,6 +142,62 @@ public sealed class AssetsPreparationChecks
         Expect.False(File.Exists(place.Assets.MadeFile));
     }
 
+    /// <summary>A zip holding the file, as ROMs are often handed round, is kept and made from as the file in it.</summary>
+    [Check]
+    public void AZipIsKeptAndMadeFromAsTheFileInIt()
+    {
+        using var place = new Place();
+        string zip = place.File("rom.zip", Zip(("readme.txt", [9, 9]), ("folder/rom.bin", [1, 2, 3])));
+
+        (int code, _) = place.Run("--prepare", $"--source={zip}");
+
+        Expect.Equal(0, code);
+        Expect.True(place.Assets.Keeps([1, 2, 3]));
+        Expect.True(File.ReadAllBytes(Path.Combine(place.Assets.Folder, "made.txt")).AsSpan().SequenceEqual(new byte[] { 1, 2, 3 }));
+    }
+
+    [Check]
+    public void AZipOfTheFileAlreadyMadeFromIsAlreadyBuilt()
+    {
+        using var place = new Place();
+        place.Run("--prepare", $"--source={place.File("rom.bin", [1, 2, 3])}");
+
+        (int code, string[] lines) = place.Run("--prepare", $"--source={place.File("rom.zip", Zip(("rom.bin", [1, 2, 3])))}");
+
+        Expect.Equal(0, code);
+        Expect.Equal(1, place.Maker.Makings);
+        Expect.Equal("progress 1 Already built", lines.Single());
+    }
+
+    /// <summary>A zip with no one file the maker's to choose is kept as it is, for the maker to refuse.</summary>
+    [Check]
+    public void AZipWithNoOneFileToChooseIsKeptAsItIs()
+    {
+        using var place = new Place();
+        byte[] zip = Zip(("a.txt", [1]), ("b.txt", [2]));
+
+        place.Run("--prepare", $"--source={place.File("two.zip", zip)}");
+
+        Expect.True(place.Assets.Keeps(zip));
+        Expect.True(File.ReadAllBytes(place.Assets.SourceFile).AsSpan().SequenceEqual(zip));
+    }
+
+    /// <summary>A zip of <paramref name="files"/>, each its name and what it holds.</summary>
+    private static byte[] Zip(params (string Name, byte[] Bytes)[] files)
+    {
+        using var bytes = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(bytes, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach ((string name, byte[] held) in files)
+            {
+                using Stream entry = zip.CreateEntry(name).Open();
+                entry.Write(held);
+            }
+        }
+
+        return bytes.ToArray();
+    }
+
     [Check]
     public void OnlyTheGamesOwnFlagAsksForTheStep()
     {
