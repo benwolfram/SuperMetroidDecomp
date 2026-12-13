@@ -1,11 +1,13 @@
 using Engine.Core;
 using Engine.Input;
+using Engine.Tests.Content;
 
 namespace Engine.Tests.Input;
 
 /// <summary>
 /// Checks that a controller read by its letters, as Android reads it, has its face buttons read where they lie, that
-/// nothing else is changed, that the menus confirm where each family's labels say, and that the default stands for the family the platform's reading suggests.
+/// nothing else is changed, that the menus confirm where each family's labels say, that the default stands for the
+/// family the platform's reading suggests, and that a face button bound before the labels is read and kept as it was.
 /// </summary>
 public sealed class FaceButtonsChecks
 {
@@ -85,12 +87,12 @@ public sealed class FaceButtonsChecks
     [Check]
     public void OnlyNintendosLabelsConfirmOnTheRight()
     {
-        Expect.Equal("pad:1", FaceButtons.MenuButton(GameAction.Confirm, FaceLabels.Nintendo));
-        Expect.Equal("pad:0", FaceButtons.MenuButton(GameAction.Cancel, FaceLabels.Nintendo));
+        Expect.Equal("face:1", FaceButtons.MenuButton(GameAction.Confirm, FaceLabels.Nintendo));
+        Expect.Equal("face:0", FaceButtons.MenuButton(GameAction.Cancel, FaceLabels.Nintendo));
         foreach (FaceLabels labels in new[] { FaceLabels.Xbox, FaceLabels.XboxColoured, FaceLabels.PlayStation })
         {
-            Expect.Equal("pad:0", FaceButtons.MenuButton(GameAction.Confirm, labels), $"{labels} confirms at the bottom");
-            Expect.Equal("pad:1", FaceButtons.MenuButton(GameAction.Cancel, labels), $"{labels} cancels on the right");
+            Expect.Equal("face:0", FaceButtons.MenuButton(GameAction.Confirm, labels), $"{labels} confirms at the bottom");
+            Expect.Equal("face:1", FaceButtons.MenuButton(GameAction.Cancel, labels), $"{labels} cancels on the right");
         }
 
         Expect.Equal(null, FaceButtons.MenuButton(GameAction.Pause, FaceLabels.Xbox));
@@ -99,7 +101,7 @@ public sealed class FaceButtonsChecks
     [Check]
     public void ColouredXboxIsReadAsXbox()
     {
-        Expect.Equal("pad:0", FaceButtons.MenuButton(GameAction.Confirm, FaceLabels.XboxColoured));
+        Expect.Equal("face:0", FaceButtons.MenuButton(GameAction.Confirm, FaceLabels.XboxColoured));
         Expect.Equal("xbox_a", FaceButtons.GlyphOf(FaceLabels.XboxColoured, 0));
     }
 
@@ -130,27 +132,31 @@ public sealed class FaceButtonsChecks
     }
 
     [Check]
-    public void AnOlderFilesChosenFaceButtonsStayWhereTheyLayWhereButtonsAreReadByLetter()
+    public void AFaceButtonIsBoundWhereItLiesAndOneBoundBeforeIsKnownByItsNumber()
     {
-        Dictionary<string, List<string>> standard = new() { ["a"] = ["key:X", "pad:1"], ["b"] = ["key:Z", "pad:1"], ["y"] = ["key:A", "pad:2"] };
-        var options = new Options();
-        options.Bindings["a"] = ["key:X", "pad:1"];
-        options.Bindings["y"] = ["key:A", "pad:0", "pad:13"];
-        options.Bindings["b"] = ["key:V", "pad:1"];
-        options.Bindings[GameAction.Confirm.Name] = ["key:X", "pad:0"];
-        options.KeepChosenFaceButtons(standard, byLetter: true);
-        Expect.Equal("key:X pad:1", string.Join(' ', options.Bindings["a"]), "a control on its standard buttons is left to them");
-        Expect.Equal("key:A pad:1 pad:13", string.Join(' ', options.Bindings["y"]), "a chosen face button is swapped, any other kept");
-        Expect.Equal("key:V pad:1", string.Join(' ', options.Bindings["b"]), "a control whose key alone was chosen keeps its standard face button");
-        Expect.False(options.Bindings.ContainsKey(GameAction.Confirm.Name), "Confirm is given its standard buttons again");
+        Expect.Equal("face:2", Options.FaceButton(2));
+        Expect.Equal(2, Options.FacePlaceOf("face:2"));
+        Expect.Equal(null, Options.FacePlaceOf("pad:2"), "a face button bound before names no place");
+        foreach (string old in new[] { "pad:0", "pad:1", "pad:2", "pad:3" })
+            Expect.True(Options.IsOldFaceButton(old), $"{old} is a face button bound before");
+        foreach (string other in new[] { "pad:4", "pad:13", "face:0", "key:X", "axis:5+" })
+            Expect.False(Options.IsOldFaceButton(other), $"{other} is not a face button bound before");
     }
 
     [Check]
-    public void AnOlderFilesFaceButtonsAreKeptWhereButtonsAreReadWhereTheyLie()
+    public void AnOlderFilesBindingsAreReadAndKeptAsTheyAre()
     {
-        var options = new Options();
-        options.Bindings["y"] = ["key:A", "pad:0"];
-        options.KeepChosenFaceButtons(new Dictionary<string, List<string>>(), byLetter: false);
-        Expect.Equal("key:A pad:0", string.Join(' ', options.Bindings["y"]));
+        using var assets = new TempAssets();
+        string file = Path.Combine(assets.Folder, "options.json");
+        Options older = Options.Load(file, new Dictionary<string, List<string>>());
+        older.Bindings[GameAction.Jump.Name] = ["key:X", "pad:1"];
+        older.Bindings[GameAction.Confirm.Name] = ["key:V", "pad:0"];
+        older.Save(file);
+
+        Options read = Options.Load(file, new Dictionary<string, List<string>>());
+        Expect.Equal("key:X pad:1", string.Join(' ', read.Bindings[GameAction.Jump.Name]), "a face button bound before is kept as it was bound");
+        Expect.Equal("key:V pad:0", string.Join(' ', read.Bindings[GameAction.Confirm.Name]), "Confirm's keys and buttons are kept");
+        read.Save(file);
+        Expect.Equal("key:X pad:1", string.Join(' ', Options.Load(file, new Dictionary<string, List<string>>()).Bindings[GameAction.Jump.Name]), "saving again keeps it");
     }
 }

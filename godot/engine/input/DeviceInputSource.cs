@@ -179,7 +179,8 @@ public partial class DeviceInputSource : Node, IInputSource
     /// </summary>
     private void Read(int controller)
     {
-        HashSet<string> shown = [.. Reading().Down(controller, Core.Options.AxisPressed)];
+        // A face button is taken where it lies: never as bindings made before #4896 named it, which are not written now.
+        HashSet<string> shown = [.. Reading().Down(controller, Core.Options.AxisPressed).Where(button => !Core.Options.IsOldFaceButton(button))];
         _buttonsSinceTaken.AddRange(shown.Except(_shown.GetValueOrDefault(controller) ?? []));
         _shown[controller] = shown;
 

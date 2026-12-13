@@ -207,7 +207,8 @@ public sealed class ButtonMapping
     /// <summary>
     /// A button as a row names it: a key by its name; a controller's face button by what is printed on it, as a controller
     /// labelled <paramref name="labels"/> prints it (<see cref="FaceButtons.GlyphOf"/>), Xbox's coloured letters by their letters; any other as PAD and its number;
-    /// an axis as AXIS, its number and its way.
+    /// an axis as AXIS, its number and its way. A face button bound before #4896 (<see cref="Options.IsOldFaceButton"/>)
+    /// is named nothing: the row is blank until the player binds it again, though the button still gives the control.
     /// </summary>
     private static string Named(GameText text, string button, FaceLabels labels)
     {
@@ -215,8 +216,9 @@ public sealed class ButtonMapping
         return parts[0] switch
         {
             "key" => parts[1].ToUpperInvariant(),
-            "pad" when int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out int number) && number is >= 0 and <= 3
-                && FaceButtons.GlyphOf(labels == FaceLabels.XboxColoured ? FaceLabels.Xbox : labels, number) is { } face => face.Length == 1 ? face.ToUpperInvariant() : text.Get($"mapping_{face}"),
+            "face" when Options.FacePlaceOf(button) is int place
+                && FaceButtons.GlyphOf(labels == FaceLabels.XboxColoured ? FaceLabels.Xbox : labels, place) is { } face => face.Length == 1 ? face.ToUpperInvariant() : text.Get($"mapping_{face}"),
+            "pad" when Options.IsOldFaceButton(button) => "",
             "pad" => text.Get("mapping_pad", ("number", parts[1])),
             "axis" => text.Get("mapping_axis", ("number", parts[1])),
             _ => throw new InvalidDataException($"The binding \"{button}\" is not a key's, a controller button's or an axis's."),

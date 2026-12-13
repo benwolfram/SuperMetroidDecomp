@@ -41,8 +41,9 @@ public sealed class ControllerInput(Options options)
     public float GetJoyAxis(int device, int axis) => Pad(device).Axis(axis);
 
     /// <summary>
-    /// What is down on <paramref name="device"/>, as bindings write it: each button pressed, and each axis pushed at
-    /// least <paramref name="least"/> one way.
+    /// What is down on <paramref name="device"/>, as bindings write it: each button pressed, a face button both by where
+    /// it lies (<see cref="Options.FaceButton"/>) and by the number it is given as bindings made before #4896 read it
+    /// (<see cref="Options.IsOldFaceButton"/>), and each axis pushed at least <paramref name="least"/> one way.
     /// </summary>
     public IEnumerable<string> Down(int device, float least)
     {
@@ -53,6 +54,13 @@ public sealed class ControllerInput(Options options)
                 yield return $"pad:{button}";
         }
 
+        IPadState placed = Placed(device, pad);
+        for (int place = 0; place < FaceButtons.Count; place++)
+        {
+            if (placed.IsPressed(place))
+                yield return Options.FaceButton(place);
+        }
+
         for (int axis = 0; axis < Axes; axis++)
         {
             float pushed = pad.Axis(axis);
@@ -61,19 +69,24 @@ public sealed class ControllerInput(Options options)
         }
     }
 
-    /// <summary>
-    /// <paramref name="device"/> as Godot gives it, read through the layout kept for its kind where there is one, which
-    /// already takes each control from where it lies; otherwise with its face buttons swapped back where Godot reads
-    /// them by their letters and its name does not say they lie where they are printed (<see cref="FaceButtons.Mirrored"/>).
-    /// </summary>
+    /// <summary><paramref name="device"/> as Godot gives it, read through the layout kept for its kind where there is one.</summary>
     private IPadState Pad(int device)
     {
         var given = new GodotPad(device);
-        string id = IdOf(device);
-        if (options.Layouts.TryGetValue(id, out Dictionary<string, PadSource>? layout))
-            return new LaidOutPad(given, layout, options.Stick.Deadzone);
-        return FaceButtons.Mirrored(FaceButtons.ReadByLetter, Godot.Input.GetJoyName(device)) ? new FacedPad(given) : given;
+        return options.Layouts.TryGetValue(IdOf(device), out Dictionary<string, PadSource>? layout)
+            ? new LaidOutPad(given, layout, options.Stick.Deadzone)
+            : given;
     }
+
+    /// <summary>
+    /// <paramref name="device"/>, read as <paramref name="pad"/> (<see cref="Pad"/>), with its face buttons where they
+    /// lie: a layout already takes each control from where it lies; otherwise its face buttons are swapped back where
+    /// Godot reads them by their letters and its name does not say they lie where they are printed (<see cref="FaceButtons.Mirrored"/>).
+    /// </summary>
+    private IPadState Placed(int device, IPadState pad) =>
+        options.Layouts.ContainsKey(IdOf(device)) || !FaceButtons.Mirrored(FaceButtons.ReadByLetter, Godot.Input.GetJoyName(device))
+            ? pad
+            : new FacedPad(pad);
 }
 
 /// <summary>A controller as Godot gives it: what <see cref="ControllerInput"/> passes through, and what a layout is made from.</summary>

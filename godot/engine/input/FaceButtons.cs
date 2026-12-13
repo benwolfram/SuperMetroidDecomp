@@ -1,3 +1,5 @@
+using Engine.Core;
+
 namespace Engine.Input;
 
 /// <summary>What a controller's face buttons are labelled: the letters or shapes printed on them, by family.</summary>
@@ -31,10 +33,15 @@ public enum FaceLabels
 /// Such a pad is read with its face buttons swapped back to where they lie (<see cref="FacedPad"/>) unless its name says
 /// it is an Xbox or PlayStation controller, which Android reads by letters that lie where they are printed. What the
 /// player says a pad is labelled (<see cref="FaceLabels"/>) decides which button the menus confirm on and which glyphs
-/// show, never where a button lies: an AYN Thor said to be an Xbox controller confirms on its bottom button.
+/// show, never where a button lies: an AYN Thor said to be an Xbox controller confirms on its bottom button. A binding
+/// takes a face button where it lies (<see cref="Options.FaceButton"/>); one made before #4896 named it by the number
+/// Godot gives it, and is read so still (<see cref="Options.IsOldFaceButton"/>).
 /// </summary>
 public static class FaceButtons
 {
+    /// <summary>How many face buttons a controller has.</summary>
+    public const int Count = 4;
+
     /// <summary>The glyphs of each family's face buttons, by where they lie: bottom, right, left, top.</summary>
     private static readonly Dictionary<FaceLabels, string[]> FaceGlyphs = new()
     {
@@ -108,9 +115,9 @@ public static class FaceButtons
     {
         bool nintendo = labels == FaceLabels.Nintendo;
         if (action == GameAction.Confirm)
-            return nintendo ? "pad:1" : "pad:0";
+            return Options.FaceButton(nintendo ? 1 : 0);
         if (action == GameAction.Cancel)
-            return nintendo ? "pad:0" : "pad:1";
+            return Options.FaceButton(nintendo ? 0 : 1);
         return null;
     }
 
