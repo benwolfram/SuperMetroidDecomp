@@ -30,10 +30,10 @@ public sealed class PixelFont
         _cells = cells;
         _widths = widths;
         _kerning = kerning;
-        FontFile font = Bitmap(picture, cell, cells, Advance);
-        foreach ((string pair, int pixels) in kerning)
-            font.SetKerning(0, cell.Y, new Vector2I(pair[0], pair[1]), new Vector2(pixels, 0));
-        Lettering = new LabelSettings { Font = font, FontSize = cell.Y, FontColor = Colors.White };
+        Image image = picture.GetImage();
+        if (image.GetFormat() != Image.Format.Rgba8)
+            image.Convert(Image.Format.Rgba8);
+        Lettering = new LabelSettings { Font = Bitmap(image), FontSize = cell.Y, FontColor = Colors.White };
     }
 
     /// <summary>Whether every letter is a cell wide, so that words lie on the grid of the font's cells.</summary>
@@ -118,15 +118,36 @@ public sealed class PixelFont
     }
 
     /// <summary>
-    /// The cells as a bitmap font, built as Godot builds one from a BMFont file: each character's glyph is its cell of
-    /// the picture, the glyph's index its character, its top at the line's top and its advance a cell's width. The
-    /// picture is kept in RGBA, which the text server draws as it is, not tinted.
+    /// The font as one colour the text drawn in it gives, whatever colours its picture draws it in: each pixel the picture
+    /// shows is white, as much as it shows, which the text server tints as it tints any font. A character it has no cell
+    /// for is drawn in <paramref name="fallback"/>, if one is given.
     /// </summary>
-    private static FontFile Bitmap(Texture2D picture, Vector2I cell, Dictionary<char, int> cells, Func<char, int> advance)
+    public FontFile Tintable(Font? fallback = null)
     {
-        Image image = picture.GetImage();
+        Image image = Picture.GetImage();
         if (image.GetFormat() != Image.Format.Rgba8)
             image.Convert(Image.Format.Rgba8);
+        var tinted = Image.CreateEmpty(image.GetWidth(), image.GetHeight(), false, Image.Format.La8);
+        for (int y = 0; y < image.GetHeight(); y++)
+        {
+            for (int x = 0; x < image.GetWidth(); x++)
+                tinted.SetPixel(x, y, new Color(1, 1, 1, image.GetPixel(x, y).A));
+        }
+
+        FontFile font = Bitmap(tinted);
+        if (fallback is not null)
+            font.Fallbacks = [fallback];
+        return font;
+    }
+
+    /// <summary>
+    /// The cells as a bitmap font, built as Godot builds one from a BMFont file: each character's glyph is its cell of
+    /// <paramref name="image"/>, the glyph's index its character, its top at the line's top and its advance its width,
+    /// kerned as the font is. An image in RGBA the text server draws as it is, not tinted.
+    /// </summary>
+    private FontFile Bitmap(Image image)
+    {
+        Vector2I cell = Cell;
         var font = new FontFile
         {
             FixedSize = cell.Y,
@@ -142,21 +163,23 @@ public sealed class PixelFont
         font.SetTextureImage(0, size, 0, image);
         font.SetCacheAscent(0, cell.Y, cell.Y);
         font.SetCacheDescent(0, cell.Y, 0);
-        foreach ((char character, int index) in cells)
+        foreach ((char character, int index) in _cells)
         {
-            font.SetGlyphAdvance(0, cell.Y, character, new Vector2(advance(character), 0));
+            font.SetGlyphAdvance(0, cell.Y, character, new Vector2(Advance(character), 0));
             font.SetGlyphOffset(0, size, character, new Vector2(0, -cell.Y));
             font.SetGlyphSize(0, size, character, new Vector2(cell.X, cell.Y));
             font.SetGlyphUVRect(0, size, character, new Rect2(index * cell.X, 0, cell.X, cell.Y));
             font.SetGlyphTextureIdx(0, size, character, 0);
         }
 
-        if (!cells.ContainsKey(' '))
+        if (!_cells.ContainsKey(' '))
         {
-            font.SetGlyphAdvance(0, cell.Y, ' ', new Vector2(advance(' '), 0));
+            font.SetGlyphAdvance(0, cell.Y, ' ', new Vector2(Advance(' '), 0));
             font.SetGlyphTextureIdx(0, size, ' ', -1);
         }
 
+        foreach ((string pair, int pixels) in _kerning)
+            font.SetKerning(0, cell.Y, new Vector2I(pair[0], pair[1]), new Vector2(pixels, 0));
         return font;
     }
 

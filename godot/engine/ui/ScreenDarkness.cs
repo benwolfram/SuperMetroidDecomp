@@ -36,6 +36,26 @@ public sealed class ScreenDarkness
         _cover.Cover(0, levels);
     }
 
+    /// <summary>
+    /// How much of what lies beneath it the darkness takes away at its darkest: all (1), unless whoever fades the screen
+    /// asks for less, as the pause screen does where it opens out of blocks rather than through black.
+    /// </summary>
+    public float Strength
+    {
+        get => _cover.Strength;
+        set => _cover.Strength = value;
+    }
+
+    /// <summary>
+    /// How far down from the top of the picture the darkness leaves as it is, in its pixels: none, unless whoever fades
+    /// the screen asks, as the pause screen does for the strip across the top of play, which shows on both sides of it.
+    /// </summary>
+    public float SparedTop
+    {
+        get => _cover.SparedTop;
+        set => _cover.SparedTop = value;
+    }
+
     /// <summary>How many levels there are from fully lit to black.</summary>
     public int Levels { get; }
 
@@ -89,19 +109,19 @@ public sealed class ScreenDarkness
         SetPace(waitBeforeEachStep, waitBeforeEachStep);
     }
 
-    /// <summary>Plays one update of darkening: once its wait is over the screen is a level darker. Returns whether it is black.</summary>
-    public bool Darken()
+    /// <summary>Plays one update of darkening: once its wait is over the screen is <paramref name="by"/> levels darker. Returns whether it is black.</summary>
+    public bool Darken(int by = 1)
     {
         if (!Waits())
-            Show(Math.Min(Levels, Dark + 1));
+            Show(Math.Min(Levels, Dark + by));
         return IsBlack;
     }
 
-    /// <summary>Plays one update of brightening: once its wait is over the screen is a level lighter. Returns whether it is fully lit.</summary>
-    public bool Brighten()
+    /// <summary>Plays one update of brightening: once its wait is over the screen is <paramref name="by"/> levels lighter. Returns whether it is fully lit.</summary>
+    public bool Brighten(int by = 1)
     {
         if (!Waits())
-            Show(Math.Max(0, Dark - 1));
+            Show(Math.Max(0, Dark - by));
         return IsFullyLit;
     }
 

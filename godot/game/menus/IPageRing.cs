@@ -37,6 +37,18 @@ public interface IPageRing
     GameMode ResumesPlayFromOptions();
 
     /// <summary>
+    /// Holds the options as they show, to slide away to the side they are turned toward (<paramref name="forward"/>) as
+    /// the page turned to is put in place, and says whether it will: where not, they darken as the screen's pages do.
+    /// </summary>
+    bool HoldsForSlide(bool forward);
+
+    /// <summary>Whether a page is sliding away over the options, which then show at once rather than brightening.</summary>
+    bool Slides { get; }
+
+    /// <summary>Shows the screen as covered as the options are as they fade out for play: none to all (1).</summary>
+    void ShowLeaving(float covered);
+
+    /// <summary>
     /// The bar of buttons the options page shows at the foot of the screen, as this screen's pages show theirs (#4464):
     /// the way out, and beside each of the buttons that turn the pages, the page it turns to. Its corner is at the bar's
     /// top left, above which the options' rows stay.
@@ -51,6 +63,12 @@ public interface IPageRing
     /// knob, and the selector.
     /// </summary>
     OptionsPageData OptionsPictures { get; }
+
+    /// <summary>
+    /// The letterings the options page writes in, this screen's own, as fonts' data files: its rows', the equipment page's
+    /// labels', and its headings', the equipment page's boxes'.
+    /// </summary>
+    (string Rows, string Headings) OptionsLettering { get; }
 
     /// <summary>The colour behind this screen's pages.</summary>
     Color Backdrop { get; }

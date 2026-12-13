@@ -20,6 +20,32 @@ public partial class ScreenFade : CanvasLayer
     [Export]
     public int Levels { get; set; }
 
+    /// <summary>How much of what lies beneath it the cover takes away fully covered: all (1), unless asked otherwise.</summary>
+    public float Strength
+    {
+        get => _strength;
+        set
+        {
+            _strength = Math.Clamp(value, 0, 1);
+            if (_cover is not null)
+                Show();
+        }
+    }
+
+    private float _strength = 1;
+    private float _sparedTop;
+
+    /// <summary>How far down from the top of the picture the cover leaves as it is, in its pixels: none, unless asked.</summary>
+    public float SparedTop
+    {
+        get => _sparedTop;
+        set
+        {
+            _sparedTop = value;
+            if (_cover is not null)
+                _cover.OffsetTop = value;
+        }
+    }
     private ColorRect? _cover;
     private int _updates = 1;
     private int _elapsed = 1;
@@ -84,6 +110,7 @@ public partial class ScreenFade : CanvasLayer
         {
             _cover = new ColorRect { Name = "Cover", MouseFilter = Control.MouseFilterEnum.Ignore };
             _cover.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            _cover.OffsetTop = _sparedTop;
             AddChild(_cover);
         }
 
@@ -96,6 +123,6 @@ public partial class ScreenFade : CanvasLayer
             covered = (float)(_towardCovered ? taken : Levels - taken) / Levels;
         }
 
-        _cover.Color = new Color(Colour.R, Colour.G, Colour.B, covered);
+        _cover.Color = new Color(Colour.R, Colour.G, Colour.B, covered * _strength);
     }
 }

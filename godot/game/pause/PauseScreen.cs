@@ -107,6 +107,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     private enum PageTurn
     {
         None,
+        Pressed,
         FadingOut,
         Loading,
         FadingIn,
@@ -163,6 +164,15 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     private readonly List<Line> _controls = [];
     private PauseData? _data;
     private ScreenFade? _fade;
+
+    /// <summary>What moves the screen as a whole: the blocks it opens out of and closes into, and the slide of a page turned.</summary>
+    private ScreenMotion? _motion;
+
+    /// <summary>Whether the page showing is held, to slide away as the page turned to is put in place: and which way.</summary>
+    private (bool Held, bool Forward) _slide;
+
+    /// <summary>How covered the options laid over this screen are as they fade out for play: none to all (1).</summary>
+    private float _optionsCovered;
     private CanvasLayer? _layer;
     private Node2D? _frame;
     private Node2D? _page;
@@ -238,13 +248,16 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         AddChild(_fade);
         _levels = _data.Fade.Levels;
         _fade.Cover(0, _levels);
+        _motion = new ScreenMotion();
+        AddChild(_motion);
+        ShowMotion();
 
         // The darkening goes on from however dark the screen was left. A pause the player asks for sets the pause's
         // own pace from here; one a station asks for goes at the pace the screen's last fade left, as the
         // cartridge's map station's does.
         if (_askedBy == PauseAsker.Player)
         {
-            int wait = _data.Fade.Wait;
+            int wait = FadeWait;
             Session.Darkness.SetPace(wait, wait);
         }
 
@@ -487,10 +500,29 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     }
 
     /// <summary>Sets the screen so dark, with the wait before the first step of the fade from there.</summary>
-    private void BeginFade(int dark) => Session.Darkness.Restart(dark, Data().Fade.Wait);
+    private void BeginFade(int dark) => Session.Darkness.Restart(dark, FadeWait);
 
-    /// <summary>Plays one update of the fade of the whole screen, a level at a time after its wait, and says whether it is done.</summary>
-    private bool StepFade(bool darker) => darker ? Session.Darkness.Darken() : Session.Darkness.Brighten();
+    /// <summary>Plays one update of the fade of the whole screen, a step at a time after its wait, and says whether it is done.</summary>
+    private bool StepFade(bool darker) => darker ? Session.Darkness.Darken(FadeStep) : Session.Darkness.Brighten(FadeStep);
+
+    /// <summary>
+    /// Whether the screen fades at the cartridge's pace: while play is held to the cartridge's, whose updates of the pause
+    /// each draw a random number. Otherwise it fades quicker, so that pausing and turning a page feel quick (the owner's,
+    /// 2026-12-13: "pausing feels too slow and needs a snappier animation").
+    /// </summary>
+    private bool AtCartridgePace => Settings.CartridgePlay.Holds(Session);
+
+    /// <summary>How many updates the fade waits before each step: the cartridge's, or none.</summary>
+    private int FadeWait => AtCartridgePace ? Data().Fade.Wait : 0;
+
+    /// <summary>How many levels each step of the fade goes: one, as the cartridge's, or <see cref="QuickFadeStep"/>.</summary>
+    private int FadeStep => AtCartridgePace ? 1 : QuickFadeStep;
+
+    /// <summary>How many levels a step of the quicker fade goes, so that each way takes about eight updates.</summary>
+    private const int QuickFadeStep = 2;
+
+    /// <summary>How much the screen's own fade, which its pages turn under, takes away of them now: none to all (1).</summary>
+    public float Covering => _fade?.Covering ?? 0;
 
     /// <summary>Shows the page as dark as its turn has it. The whole screen's darkness is the session's, drawn over it.</summary>
     private void ShowDarkness() => (_fade ?? throw NotShown()).Cover(_pageDark, _levels);
@@ -505,6 +537,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         _layer.AddChild(backdrop);
         _frame = new Node2D { Name = "Frame" };
         _layer.AddChild(_frame);
+        _wide = new Node2D { Name = "Wide" };
+        _layer.AddChild(_wide);
 
         // The map lies in the plane of the backdrop's picture, whose opening it shows through, about where Samus is.
         // A room that is in no area has no map to show, and the screen is then its equipment page alone.
@@ -630,6 +664,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         RemoveChild(layer);
         layer.QueueFree();
         (_layer, _frame, _page, _marks, _map, _indicator, _selector, _reserveArrow) = (null, null, null, null, null, null, null, null);
+        _wide = null;
         _arrows.Clear();
     }
 
@@ -664,9 +699,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         if (_showsMap)
         {
             if (forward)
-                BeginPageTurn(Lit.OnEquipmentPage);
+                BeginPageTurn(Lit.OnEquipmentPage, forward: true);
             else if (back)
-                BeginPageTurn(Lit.OnOptionsPage);
+                BeginPageTurn(Lit.OnOptionsPage, forward: false);
             bool leaving = Leaves(input);
 
             // VARIA's switch to the map of another area explored (#3032), on the cartridge's A, which the map page has
@@ -688,9 +723,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
         StepEquipment(input);
         if (back && _map is not null)
-            BeginPageTurn(Lit.OnMapPage);
+            BeginPageTurn(Lit.OnMapPage, forward: false);
         else if (forward || back)
-            BeginPageTurn(Lit.OnOptionsPage);
+            BeginPageTurn(Lit.OnOptionsPage, forward);
         return Leaves(input) ? InUse.Leaves : InUse.Stays;
     }
 
@@ -706,6 +741,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         if (!forward && !input.WasPressed(OnButton(Controls.L)) && !PressedOn(input, _optionsSides?.Left))
             return null;
         Sound(sounds => sounds.Page);
+        ShowPressed(forward ? _optionsSides?.Right : _optionsSides?.Left);
         return forward;
     }
 
@@ -716,9 +752,22 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// </summary>
     public GameMode TurnedFromOptions(bool? forward)
     {
+        _optionsCovered = 0;
         bool toMap = forward is { } way ? way && _map is not null : _showsMap;
         _lit = toMap ? Lit.OnMapPage : Lit.OnEquipmentPage;
         ShowFrame();
+        if (_slide.Held)
+        {
+            // The options held slide away as the page is put in place at once, lit.
+            if (_lit == Lit.OnEquipmentPage)
+                ChooseFirst();
+            ShowPage(map: toMap);
+            (_turn, _pageDark) = (PageTurn.None, 0);
+            ShowDarkness();
+            StartSlide();
+            return this;
+        }
+
         (_turn, _pageDark) = (PageTurn.Loading, _levels);
         ShowDarkness();
         return this;
@@ -730,7 +779,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         get
         {
             PauseFadeData fade = Data().Fade;
-            return new Menus.PageFade(fade.Levels, fade.Wait, fade.PageOutWait);
+            return new Menus.PageFade(fade.Levels, FadeWait, fade.PageOutWait, FadeStep, AtCartridgePace ? 1 : BlocksDarkness);
         }
     }
 
@@ -742,6 +791,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     {
         Sound(sounds => sounds.Leave);
         BeginFade(dark: Session.Darkness.Levels);
+        (_optionsCovered, _leftFromOptions) = (0, true);
         Doing = Phase.Restoring;
         return this;
     }
@@ -773,14 +823,121 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         return true;
     }
 
-    /// <summary>Begins the turn to the other page: its button is lit at once, and the page showing begins to darken.</summary>
-    private void BeginPageTurn(Lit lit)
+    /// <summary>
+    /// Begins the turn to the other page: the page showing begins to darken, and its button is lit as the other page is put
+    /// in place under the black, so that the bar changes with the page and not before it.
+    /// </summary>
+    private void BeginPageTurn(Lit lit, bool forward)
     {
         Sound(sounds => sounds.Page);
         _lit = lit;
-        ShowFrame();
-        BeginPageFadeOut();
+        ShowPressed(forward ? _sides?.Right : _sides?.Left);
+        if (AtCartridgePace)
+            BeginPageFadeOut();
+        else
+            (_turn, _slide.Forward) = (PageTurn.Pressed, forward);
     }
+
+    /// <summary>
+    /// Shows the shoulder button of the side of the bar pressed sunk and lit (<see cref="PressedShoulder"/>), until the
+    /// bar is drawn again with the page turned to (the owner's, 2026-12-13: "show a visual feedback of the button
+    /// press"). The screen is held to slide away only once it has been drawn so, an update later.
+    /// </summary>
+    private static void ShowPressed(Control? side)
+    {
+        if (side?.GetNodeOrNull<Sprite2D>("Pressed") is { } pressed)
+            pressed.Visible = true;
+    }
+
+    /// <summary>
+    /// The colours a shoulder button lights to as it is pressed, its body and its lower edge: the orange and dark orange
+    /// of the bar's lit page names (the owner's, 2026-12-13). The cartridge shows no press.
+    /// </summary>
+    private static readonly Color PressedLit = Color.Color8(255, 181, 0), PressedLitEdge = Color.Color8(181, 82, 0);
+
+    /// <summary>Each side's shoulder button drawn pressed, by where on the bar it lies: none where none is found there.</summary>
+    private readonly Dictionary<Rect2, (ImageTexture Picture, Vector2 At)?> _pressedButtons = [];
+
+    /// <summary>
+    /// Holds the screen as it shows, to slide away to the side the page is turned toward as the page turned to is put in
+    /// place, the bar along the bottom changing with it. The strip across the top of play stays put where it is on both
+    /// pages (the owner's, 2026-12-13): <paramref name="keepsTop"/>. Says whether it could.
+    /// </summary>
+    private bool HoldForSlide(bool forward, bool keepsTop)
+    {
+        ScreenMotion motion = _motion ?? throw NotShown();
+        float line = (_sides?.Exit ?? _optionsSides?.Exit) is { } bar ? bar.GetGlobalTransformWithCanvas().Origin.Y : float.MaxValue;
+        float top = keepsTop ? StripBottom() : 0;
+        if (!motion.Hold(line, top))
+            return false;
+        _slide = (true, forward);
+        return true;
+    }
+
+    /// <summary>
+    /// Where the strip across the top of play ends, in the picture's pixels from its top: none where play shows none. It
+    /// shows on the pause screen as in play, and is kept still as the screen moves (the owner's, 2026-12-13).
+    /// </summary>
+    private float StripBottom() =>
+        _playing.Hud is Hud { Visible: true } hud ? (hud.GetFinalTransform() * new Vector2(0, hud.StripHeight)).Y : 0;
+
+    /// <summary>Whether the pause is being left from the options, which show no strip: it opens out of the blocks with the rest.</summary>
+    private bool _leftFromOptions;
+
+    /// <summary>Slides the screen held away, where one is held, and says whether it was.</summary>
+    private bool StartSlide()
+    {
+        if (!_slide.Held)
+            return false;
+        (_motion ?? throw NotShown()).Slide(_slide.Forward, SlideUpdates);
+        (_slide, _slideLeft) = (default, SlideUpdates);
+        return true;
+    }
+
+    /// <summary>How many more updates of a page sliding in take nothing from the player, counted in the game's updates.</summary>
+    private int _slideLeft;
+
+    /// <summary>How many updates a page takes to slide away and the next to slide in.</summary>
+    private const int SlideUpdates = 12;
+
+    /// <summary>How many of the game's pixels the blocks the screen opens out of are at their largest, as it is darkest.</summary>
+    private const int LargestBlock = 16;
+
+    /// <summary>How much of the screen the darkness takes away at its darkest where it opens out of blocks: it never goes black.</summary>
+    private const float BlocksDarkness = 0.5f;
+
+    /// <summary>
+    /// Shows the screen as the blocks it opens out of and closes into have it: as large as the screen is dark, or as the
+    /// options laid over it are covered as they fade out for play; none at the cartridge's pace, which goes through black.
+    /// </summary>
+    private void ShowMotion()
+    {
+        if (_motion is not { } motion)
+            return;
+        bool blocks = !AtCartridgePace;
+        float top = blocks && !_leftFromOptions && _optionsCovered == 0 ? StripBottom() : 0;
+        Session.Darkness.Strength = blocks ? BlocksDarkness : 1;
+        Session.Darkness.SparedTop = top;
+        float covered = Math.Max((float)Session.Darkness.Dark / Session.Darkness.Levels, _optionsCovered);
+        motion.Mosaic(blocks ? 1 + (int)MathF.Round(covered * (LargestBlock - 1)) : 1, top);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The screen's darkness takes all away at its darkest again once the pause is done with.</remarks>
+    public override void _ExitTree()
+    {
+        if (_motion is not null)
+            (Session.Darkness.Strength, Session.Darkness.SparedTop) = (1, 0);
+    }
+
+    /// <inheritdoc/>
+    public bool HoldsForSlide(bool forward) => !AtCartridgePace && HoldForSlide(forward, keepsTop: false);
+
+    /// <inheritdoc/>
+    public bool Slides => _slide.Held || (_motion?.Slides ?? false);
+
+    /// <inheritdoc/>
+    public void ShowLeaving(float covered) => _optionsCovered = covered;
 
     /// <summary>
     /// Begins the switch of the map page to the map of <paramref name="area"/> (#3032), as VARIA's is: the cursor's
@@ -812,7 +969,22 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         switch (_turn)
         {
             case PageTurn.None:
-                return null;
+                // A page sliding in is still being turned to: nothing is taken from the player until it is in place, or
+                // the button that turned it, still held, would turn on round the ring at once.
+                if (_slideLeft == 0)
+                    return null;
+                _slideLeft--;
+                return InUse.Stays;
+
+            case PageTurn.Pressed:
+                // The screen as drawn last, the pressed side lit, slides away; where it cannot be held, it darkens.
+                if (!HoldForSlide(_slide.Forward, keepsTop: _lit != Lit.OnOptionsPage))
+                {
+                    BeginPageFadeOut();
+                    return InUse.Stays;
+                }
+
+                goto case PageTurn.Loading;
 
             case PageTurn.FadingOut:
                 if (StepPageFade(darker: true, fade.PageOutWait))
@@ -822,7 +994,10 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             case PageTurn.Loading:
                 if (_lit == Lit.OnOptionsPage)
                 {
+                    // The options take the updates from here, and show at once under the slide.
                     _turn = PageTurn.None;
+                    StartSlide();
+                    _slideLeft = 0;
                     return InUse.TurnsToOptions;
                 }
 
@@ -832,18 +1007,26 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                     _switchingTo = "";
                     ShowFrame();
                 }
-                else if (_lit == Lit.OnEquipmentPage)
+                else
                 {
-                    ChooseFirst();
+                    ShowFrame();
+                    if (_lit == Lit.OnEquipmentPage)
+                        ChooseFirst();
                 }
 
                 ShowPage(map: _lit == Lit.OnMapPage);
+                if (StartSlide())
+                {
+                    _turn = PageTurn.None;
+                    return InUse.Stays;
+                }
+
                 _turn = PageTurn.FadingIn;
-                _fadeWaitLeft = fade.Wait;
+                _fadeWaitLeft = FadeWait;
                 return InUse.Stays;
 
             case PageTurn.FadingIn:
-                if (StepPageFade(darker: false, fade.Wait))
+                if (StepPageFade(darker: false, FadeWait))
                     _turn = PageTurn.None;
                 return InUse.Stays;
 
@@ -862,7 +1045,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         else
         {
             _fadeWaitLeft = wait;
-            _pageDark = Math.Clamp(_pageDark + (darker ? 1 : -1), 0, _levels);
+            _pageDark = Math.Clamp(_pageDark + (darker ? FadeStep : -FadeStep), 0, _levels);
             ShowDarkness();
         }
 
@@ -1331,6 +1514,10 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     public OptionsPageData OptionsPictures => Data().OptionsPage;
 
     /// <inheritdoc/>
+    public (string Rows, string Headings) OptionsLettering =>
+        (Data().Equipment.Controls[0].OnWords[0].Lettering, Data().Equipment.Base.Words[0].Lettering);
+
+    /// <inheritdoc/>
     public Color Backdrop => new(Data().Backdrop);
 
     /// <summary>
@@ -1363,7 +1550,45 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             return part;
         }
 
-        return (Part($"{left}Side", bar.Position.X, leftEnd), Part("ExitSide", leftEnd, rightStart), Part($"{right}Side", rightStart, bar.End.X));
+        float rightButtonEnd = rightStart + Session.Content.LoadTexture(Button("samus").Lit).GetWidth();
+        Control leftSide = Part($"{left}Side", bar.Position.X, leftEnd), rightSide = Part($"{right}Side", rightStart, bar.End.X);
+        AddPressed(leftSide, new Rect2(bar.Position.X, bar.Position.Y, Button("map").X - bar.Position.X, bar.Size.Y), offset);
+        AddPressed(rightSide, new Rect2(rightButtonEnd, bar.Position.Y, bar.End.X - rightButtonEnd, bar.Size.Y), offset);
+        return (leftSide, Part("ExitSide", leftEnd, rightStart), rightSide);
+    }
+
+    /// <summary>
+    /// Puts in <paramref name="side"/>, hidden, its shoulder button drawn pressed, made from the bar's picture where it
+    /// shows the button in <paramref name="area"/> (in the screen's pixels, the bar drawn moved by <paramref name="offset"/>),
+    /// to be shown as the button is pressed.
+    /// </summary>
+    private void AddPressed(Control side, Rect2 area, Vector2 offset)
+    {
+        if (!_pressedButtons.TryGetValue(area, out (ImageTexture Picture, Vector2 At)? pressed))
+        {
+            pressed = null;
+            foreach (PlacedPictureData picture in Data().Frame)
+            {
+                if (PressedShoulder.Of(Session.Content.LoadTexture(picture.Picture).GetImage(), (Rect2I)new Rect2(area.Position - At(picture), area.Size),
+                        PressedLit, PressedLitEdge)
+                    is { } made)
+                {
+                    pressed = (ImageTexture.CreateFromImage(made.Picture), At(picture) + made.At);
+                    break;
+                }
+            }
+
+            _pressedButtons[area] = pressed;
+        }
+
+        if (pressed is not { } shown)
+            return;
+        side.AddChild(new Sprite2D
+        {
+            Name = "Pressed", Texture = shown.Picture, Centered = false, Visible = false,
+            Position = shown.At + offset - side.Position,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        });
     }
 
     /// <summary>
@@ -1431,6 +1656,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         (_marks ?? throw NotShown()).Visible = map;
         if (_map is not null)
             _map.Visible = map;
+        ShowWide();
         if (map)
         {
             PlaceIndicator();
