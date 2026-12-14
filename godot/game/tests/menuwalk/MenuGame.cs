@@ -29,4 +29,10 @@ public partial class MenuGame : SuperMetroid
 
     /// <inheritdoc/>
     protected override Menus.ModOffers CreateModOffers() => new StandInModOffers(ModsOffered);
+
+    /// <summary>The machine the game runs as, which some pages' rows go by: the one the check runs on, but where a check names another.</summary>
+    public Menus.Platform Machine { get; set; } = new();
+
+    /// <inheritdoc/>
+    protected override Menus.Platform CreatePlatform() => Machine;
 }

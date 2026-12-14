@@ -13,14 +13,14 @@ namespace Game.Tests.MenuWalk;
 /// </summary>
 public sealed class OptionsWalk : GameWalk
 {
-    /// <summary>Opens the options over a stand-in screen made by <paramref name="beneath"/>.</summary>
-    public OptionsWalk(Func<GameMode> beneath)
-        : this(beneath, null, static _ => { })
+    /// <summary>Opens the options over a stand-in screen made by <paramref name="beneath"/>, the game run as <paramref name="machine"/>, or as the check's own machine.</summary>
+    public OptionsWalk(Func<GameMode> beneath, Platform? machine = null)
+        : this(beneath, null, machine, static _ => { })
     {
     }
 
-    private OptionsWalk(Func<GameMode> first, Action<TempAssets>? more, Action<OptionsWalk> opens)
-        : base(first, more) =>
+    private OptionsWalk(Func<GameMode> first, Action<TempAssets>? more, Platform? machine, Action<OptionsWalk> opens)
+        : base(first, more, ready: machine is null ? null : game => game.Machine = machine) =>
         Opening(() =>
         {
             opens(this);
@@ -35,8 +35,8 @@ public sealed class OptionsWalk : GameWalk
             Wait();
     }
 
-    /// <summary>Opens the options from the home screen: the title at its rest, its OPTIONS chosen and taken.</summary>
-    public static OptionsWalk AtHome() => new(() => new TitleMode(TitleMode.Beginning.AtRest), StandInTitleAssets.Write, walk =>
+    /// <summary>Opens the options from the home screen: the title at its rest, its OPTIONS chosen and taken; the game run as <paramref name="machine"/>, or as the check's own machine.</summary>
+    public static OptionsWalk AtHome(Platform? machine = null) => new(() => new TitleMode(TitleMode.Beginning.AtRest), StandInTitleAssets.Write, machine, walk =>
     {
         walk.Until(() => walk.Title.AtRest, "The title coming to its rest");
         walk.Choose(ShownTitle.Options);

@@ -51,7 +51,7 @@ public partial class TouchOverlay : CanvasLayer
     public void Refresh(GameSession session, bool playerPlays)
     {
         ArgumentNullException.ThrowIfNull(session);
-        Visible = playerPlays && PlayerSettings.TouchControlsShown(session.Settings);
+        Visible = playerPlays && PlayerSettings.TouchControlsShown(session.Settings, session.Service<Menus.Platform>());
         if (!Visible)
             return;
         (string, Vector2I, string) asked = (PlayerSettings.TouchScheme.In(session.Settings), session.Shown.Size, PlayerSettings.Language.In(session.Settings));

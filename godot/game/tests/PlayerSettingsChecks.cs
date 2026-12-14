@@ -52,13 +52,13 @@ public sealed class PlayerSettingsChecks
         // Stepped on from AUTO, each renderer this computer's game offers is chosen in turn, and then AUTO again.
         foreach (Renderer offered in Renderer.Offered)
         {
-            PlayerSettings.StepRenderer(settings, layer, 1);
+            PlayerSettings.StepRenderer(settings, layer, 1, Renderer.Offered);
             Expect.Equal(offered, PlayerSettings.ChosenRenderer(settings));
         }
 
-        PlayerSettings.StepRenderer(settings, layer, 1);
+        PlayerSettings.StepRenderer(settings, layer, 1, Renderer.Offered);
         Expect.True(PlayerSettings.ChosenRenderer(settings) is null);
-        PlayerSettings.StepRenderer(settings, layer, -1);
+        PlayerSettings.StepRenderer(settings, layer, -1, Renderer.Offered);
         Expect.Equal(Renderer.Offered[^1], PlayerSettings.ChosenRenderer(settings));
     }
 

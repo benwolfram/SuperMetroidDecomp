@@ -625,7 +625,10 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   press through every page and row, and fail on a row the cursor never comes to, a row scrolled out of sight, or
   back going anywhere but the page and row it was opened from. A new page or row is walked with no change to them.
   The options at home show a picture of the game made by a session service (`GraphicsPreviews`, made by
-  `SuperMetroid.CreateGraphicsPreviews`): the Landing Site's in the game, a blank stand-in in the walks. The title's
+  `SuperMetroid.CreateGraphicsPreviews`): the Landing Site's in the game, a blank stand-in in the walks. The rows one
+  machine shows alone (DISPLAY's on a computer, TOUCH's on Android, ADVANCED on Windows) go by the `Platform` session
+  service (`SuperMetroid.CreatePlatform`), Godot's answers in the game; the walks run as each machine in turn
+  (`StandInPlatform`), so every machine's pages are walked and held to their own rows on any one. The title's
   QUIT is walked only as far as the screen darkening: past that the title ends the program.
   The page of mods is walked the same way (`ModsWalk`), with no mods and with stand-in mods installed in a folder of
   its own and offered by stand-in repositories (`StandInMods`, through the `ModOffers` service, so no network is

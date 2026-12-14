@@ -109,11 +109,12 @@ public static class PlayerSettings
 
     /// <summary>
     /// Sets in <paramref name="layer"/> the renderer <paramref name="by"/> steps on from the one chosen, among AUTO and
-    /// those this computer's game offers, round again past either end.
+    /// the renderers <paramref name="renderers"/> the computer's game offers, round again past either end.
     /// </summary>
-    public static void StepRenderer(LayeredSettings settings, Dictionary<string, string> layer, int by)
+    public static void StepRenderer(LayeredSettings settings, Dictionary<string, string> layer, int by, IReadOnlyList<Renderer> renderers)
     {
-        string[] offered = [Auto, .. Renderer.Offered.Select(renderer => NameOf(renderer)!)];
+        ArgumentNullException.ThrowIfNull(renderers);
+        string[] offered = [Auto, .. renderers.Select(renderer => NameOf(renderer)!)];
         int at = Array.IndexOf(offered, RendererChoice.In(settings));
         RendererChoice.Set(layer, offered[(((at + by) % offered.Length) + offered.Length) % offered.Length]);
     }
@@ -171,13 +172,14 @@ public static class PlayerSettings
 
     /// <summary>
     /// Whether the controls are laid over play now: as <see cref="TouchControls"/> is set, or, while the player has not
-    /// set it, on Android with no controller connected.
+    /// set it, where <paramref name="machine"/> is Android with no controller connected.
     /// </summary>
-    public static bool TouchControlsShown(LayeredSettings settings)
+    public static bool TouchControlsShown(LayeredSettings settings, Menus.Platform machine)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(machine);
         return settings.Find(TouchControls.Name) is null
-            ? Godot.OS.HasFeature("android") && Engine.Input.Controllers.Read().Count == 0
+            ? machine.IsAndroid && Engine.Input.Controllers.Read().Count == 0
             : TouchControls.In(settings);
     }
 

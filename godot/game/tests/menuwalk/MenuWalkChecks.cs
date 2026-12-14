@@ -71,6 +71,17 @@ public sealed class MenuWalkChecks
     public void OnThePauseScreenEveryTabAndRowIsComeToAndBackGoesBackToWhereItWasOpened()
     {
         using var walk = new OptionsWalk(() => new PauseStandIn());
+        List<string> tabs = WalkTabs(walk);
+        string[] kinds = [.. new[] { "menu_graphics", "menu_controls", "menu_gameplay", "menu_audio", "menu_text" }.Select(Words)];
+        Expect.Equal(string.Join(", ", kinds), string.Join(", ", tabs), "the tabs right comes to, in turn");
+    }
+
+    /// <summary>
+    /// Comes to every tab of the pause screen's CONFIGURATION page in turn, and walks each as <see cref="Walk"/> does,
+    /// noting each page's rows in <paramref name="seen"/>; gives the tabs in the order right comes to them.
+    /// </summary>
+    internal static List<string> WalkTabs(OptionsWalk walk, IDictionary<string, IReadOnlyList<string>>? seen = null)
+    {
         var tabs = new List<string>();
         while (true)
         {
@@ -83,7 +94,7 @@ public sealed class MenuWalkChecks
             Expect.False(walk.Shown.OnTabs, $"{tab.Page}: down goes into the tab's settings");
             Expect.Equal(tab.Page, walk.Shown.Page, $"{tab.Page}: down stays on the tab");
             int first = walk.Shown.Row;
-            Walk(walk, [], passesDim: true, onTab: true);
+            Walk(walk, [], passesDim: true, onTab: true, seen);
 
             GoTo(walk, first);
             walk.Press(GameAction.MenuUp);
@@ -98,18 +109,19 @@ public sealed class MenuWalkChecks
                 break;
         }
 
-        string[] kinds = [.. new[] { "menu_graphics", "menu_controls", "menu_gameplay", "menu_audio", "menu_text" }.Select(Words)];
-        Expect.Equal(string.Join(", ", kinds), string.Join(", ", tabs), "the tabs right comes to, in turn");
+        return tabs;
     }
 
     /// <summary>Comes to every row of the page shown, and opens each page it opens, walking that one too and coming back.</summary>
     /// <param name="passesDim">Whether the cursor may pass over a dim row, as on the pause screen.</param>
     /// <param name="onTab">Whether the page is a tab of the pause screen, where up from its first row leaves for the tabs.</param>
-    private static void Walk(OptionsWalk walk, List<string> trail, bool passesDim, bool onTab)
+    /// <param name="seen">Where each page walked is noted with its rows, by the pages opened to come to it.</param>
+    internal static void Walk(OptionsWalk walk, List<string> trail, bool passesDim, bool onTab, IDictionary<string, IReadOnlyList<string>>? seen = null)
     {
         ShownMenu shown = walk.Shown;
         string page = shown.Page, where = string.Join(" > ", [.. trail, page]);
         IReadOnlyList<string> rows = shown.Rows;
+        seen?.Add(where, rows);
         Expect.True(shown.RowDrawn, $"{where}: the row the cursor is on, {Named(rows, shown.Row)}, is drawn");
 
         // Down comes to every row in turn, but a dim one it may pass over, and round to where it began; up the same the
@@ -146,8 +158,11 @@ public sealed class MenuWalkChecks
             string opens = rows[row][..^Opens.Length];
             GoTo(walk, row);
             walk.Press(GameAction.Confirm);
+            // A row may name the page it opens short, by the name after the page it stands on: TOUCH's MAPPING opens TOUCH MAPPING.
+            if (walk.Shown.Page == $"{page} {opens}")
+                opens = walk.Shown.Page;
             Expect.Equal(opens, walk.Shown.Page, $"{where}: {rows[row]} opens the page it names");
-            Walk(walk, [.. trail, page], passesDim, onTab: false);
+            Walk(walk, [.. trail, page], passesDim, onTab: false, seen);
 
             walk.Press(GameAction.Cancel);
             BackAt(walk, page, rows, row, $"{where} > {opens}: back");
@@ -172,7 +187,7 @@ public sealed class MenuWalkChecks
     }
 
     /// <summary>Moves the cursor down to <paramref name="row"/>.</summary>
-    private static void GoTo(OptionsWalk walk, int row)
+    internal static void GoTo(OptionsWalk walk, int row)
     {
         for (int press = 0; walk.Shown.Row != row; press++)
         {

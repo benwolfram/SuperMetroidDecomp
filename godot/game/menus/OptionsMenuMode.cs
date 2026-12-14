@@ -203,6 +203,9 @@ public partial class OptionsMenuMode : GameMode
 
     private bool AtHomeScreen => _over is null;
 
+    /// <summary>The machine the game runs on, whose rows alone some pages show: the window's, the renderer's, the touch screen's.</summary>
+    private Platform Machine => Session.Service<Platform>();
+
     /// <summary>The game's words named <paramref name="name"/>, in the language set.</summary>
     private string Words(string name) => Session.Text.Get(name);
 
@@ -379,7 +382,7 @@ public partial class OptionsMenuMode : GameMode
             [
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
-                .. (OptionsRow[])(GameLoop.WindowIsSettable ? [Opener(DisplayPage)] : []),
+                .. (OptionsRow[])(Machine.WindowIsSettable ? [Opener(DisplayPage)] : []),
             ]),
             Page(LightingPage,
             [
@@ -412,7 +415,7 @@ public partial class OptionsMenuMode : GameMode
                 // The gamepad's own settings, and the touch screen's on Android, have pages of their own, so that every
                 // page shows all its rows and its BACK (#4841).
                 Opener(GamepadPage),
-                .. (OptionsRow[])(Godot.OS.HasFeature("android") ? [Opener(TouchPage)] : []),
+                .. (OptionsRow[])(Machine.IsAndroid ? [Opener(TouchPage)] : []),
             ], values: ControlsValueX),
             Page(GameplayPage,
             [
@@ -477,7 +480,7 @@ public partial class OptionsMenuMode : GameMode
                 Flag("menu_background_input", PlayerSettings.BackgroundInput),
 
                 // A layout of the player's own for a controller Godot reads wrongly, made on Windows alone (#4753).
-                .. (OptionsRow[])(Godot.OS.GetName() == "Windows" ? [Opener(AdvancedPage)] : []),
+                .. (OptionsRow[])(Machine.IsWindows ? [Opener(AdvancedPage)] : []),
 
                 // What the face buttons of the controller held are labelled, which the glyphs show and the menus confirm
                 // by; shown while a controller is connected, last, its glyphs in a line under it.
@@ -506,7 +509,7 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private OptionsRow[] WindowRows()
     {
-        if (!GameLoop.WindowIsSettable)
+        if (!Machine.WindowIsSettable)
             return [];
         LayeredSettings settings = Session.Settings;
         return
@@ -529,7 +532,7 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private OptionsRow[] RendererRows()
     {
-        if (!Renderer.AreChosen)
+        if (!Machine.RenderersChosen)
             return [];
         LayeredSettings settings = Session.Settings;
 
@@ -541,18 +544,18 @@ public partial class OptionsMenuMode : GameMode
             new(Words("menu_renderer"), () => ChoiceWords(PlayerSettings.RendererChoice, PlayerSettings.RendererChoice.In(settings)),
                 by =>
                 {
-                    SetMachine(() => PlayerSettings.StepRenderer(settings, Session.Options.Settings, by));
+                    SetMachine(() => PlayerSettings.StepRenderer(settings, Session.Options.Settings, by, Machine.RenderersOffered));
                     ShowPage(_page, _row);
                 }, About: About("menu_renderer")),
-            new(Words("menu_in_use"), () => ChoiceWords(PlayerSettings.RendererChoice, PlayerSettings.NameOf(Renderer.Running)
-                ?? throw new InvalidOperationException($"The game is drawn with {Renderer.Running}, which RENDERER names none of.")), Sub: true,
+            new(Words("menu_in_use"), () => ChoiceWords(PlayerSettings.RendererChoice, PlayerSettings.NameOf(Machine.RendererRunning)
+                ?? throw new InvalidOperationException($"The game is drawn with {Machine.RendererRunning}, which RENDERER names none of.")), Sub: true,
                 About: About("menu_in_use")),
             .. restart,
         ];
     }
 
     /// <summary>Whether the renderer chosen is other than the one the game started with, and so is drawn with from its next start.</summary>
-    private bool RendererAwaitsStart() => Renderer.AreChosen && Renderer.AwaitsStart(PlayerSettings.ChosenRenderer(Session.Settings));
+    private bool RendererAwaitsStart() => Machine.RenderersChosen && Machine.RendererAwaitsStart(PlayerSettings.ChosenRenderer(Session.Settings));
 
     /// <summary>Keeps what was set, the options saved, and starts the game again, with the renderer chosen.</summary>
     private void StartAgain()
@@ -569,14 +572,14 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private OptionsPage[] TouchPages()
     {
-        if (!Godot.OS.HasFeature("android"))
+        if (!Machine.IsAndroid)
             return [];
         LayeredSettings settings = Session.Settings;
         return
         [
             Page(TouchPage,
             [
-                Toggle("menu_touch_controls", () => PlayerSettings.TouchControlsShown(settings),
+                Toggle("menu_touch_controls", () => PlayerSettings.TouchControlsShown(settings, Machine),
                     on => SetMachine(() => PlayerSettings.TouchControls.Set(Session.Options.Settings, on))),
                 new(Words("menu_scheme"), () => ChoiceWords(PlayerSettings.TouchScheme, PlayerSettings.TouchScheme.In(settings)),
                     by => SetMachine(() => PlayerSettings.TouchScheme.Step(settings, Session.Options.Settings, by)), About: About("menu_scheme")),
@@ -605,7 +608,7 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private OptionsPage[] TouchMappingPages()
     {
-        if (!Godot.OS.HasFeature("android"))
+        if (!Machine.IsAndroid)
             return [];
         LayeredSettings settings = Session.Settings;
         (string Words, GameAction Action)[] choices = [.. ButtonMapping.Rows(PlayerSettings.ControlStyle.Choices[0]).Where(row => !GameAction.Directions.Contains(row.Action))];
