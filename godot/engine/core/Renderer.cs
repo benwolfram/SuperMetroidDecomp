@@ -35,8 +35,12 @@ public sealed record Renderer(string Method, string Driver)
     /// <summary>The platform's name in the names of Godot's settings that differ by platform.</summary>
     private static string Platform => OS.HasFeature("windows") ? "windows" : "linuxbsd";
 
-    /// <summary>Whether the renderer is chosen in the game: on a computer, drawn in a window. A handheld draws as the project says.</summary>
-    public static bool AreChosen => OS.HasFeature("pc") && DisplayServer.GetName() != "headless";
+    /// <summary>
+    /// Whether the renderer is chosen in the game: on a Windows or Linux computer, drawn in a window, where the game can
+    /// be started again with another (<see cref="StartAgain"/>, which reads the arguments it was started with as those
+    /// systems give them). A handheld, and a Mac, draw as the project says.
+    /// </summary>
+    public static bool AreChosen => (OS.HasFeature("windows") || OS.HasFeature("linuxbsd")) && DisplayServer.GetName() != "headless";
 
     /// <summary>
     /// Whether anything is drawn: not where Godot runs headless, as the checks and the movies' replays do, on its dummy
