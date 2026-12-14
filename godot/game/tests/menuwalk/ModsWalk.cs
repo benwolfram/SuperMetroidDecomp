@@ -19,7 +19,7 @@ public sealed class ModsWalk : IDisposable
     /// <summary>The most updates a page may take to open, or to fade out and give way to the next, and come into use.</summary>
     private const int Most = 120;
 
-    private readonly TempAssets _assets = StandInMods.WriteTitle(StandInMenuAssets.Write(new TempAssets()));
+    private readonly TempAssets _assets = StandInTitleAssets.WriteTitle(StandInMenuAssets.Write(new TempAssets()));
     private readonly GameLoop _loop = new() { Name = "ModsWalk" };
 
     /// <summary>

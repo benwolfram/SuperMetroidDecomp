@@ -70,27 +70,6 @@ public static class StandInMods
         new("tree", "commit", Manifest(OfferedOnly, OfferedOnlyName, "2.0.0", GitHub.Project, tags: [Tag], previews: null, description: null, options: null)),
     ];
 
-    /// <summary>The look of the title's haze, which 3D effects show over its floor.</summary>
-    private const string Haze = "menus/haze.json";
-
-    /// <summary>Writes into <paramref name="assets"/> the title's data, of blank pictures, its demos never due.</summary>
-    public static TempAssets WriteTitle(TempAssets assets)
-    {
-        TitleFadingData Blank() => new() { Picture = StandInMenuAssets.Blank, Fade = new ColourStepsData { Steps = [new ColourStepData { Updates = 1 }] } };
-        assets.With(TitleMode.StandardDataFile, new TitleData
-        {
-            Backdrop = "#000000",
-            Floor = StandInMenuAssets.Blank,
-            FloorPerPixel = Rebirth.Shared.Pixels.FromWhole(1),
-            Opening = new TitleOpeningData { Logo = Blank(), Copyright = Blank(), SkipFadeUpdates = 1 },
-            Baby = new TitleBabyData { Timeline = new TimelineData { Steps = [new TimelineStepData { Picture = StandInMenuAssets.Blank, Updates = 1 }], LoopsTo = 0 } },
-            Haze = new TitleHazeData { Look = Haze, Floors = [new HazeFloorData { Left = 0, Right = 255, Y = 200 }] },
-            DemoAfterUpdates = int.MaxValue,
-        }.Serialize());
-        assets.With(Haze, new OverlayLookData().Serialize());
-        return assets;
-    }
-
     private static ModManifestData Manifest(string id, string name, string version, string? source, List<string>? tags, List<string>? previews, string? description, List<ModOptionData>? options) => new()
     {
         Id = id, Name = name, Version = version, Author = "SOMEONE", Description = description ?? $"{name} DOES SOMETHING.", GameVersions = "", Source = source,

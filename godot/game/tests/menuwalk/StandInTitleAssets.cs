@@ -17,8 +17,15 @@ public static class StandInTitleAssets
     /// <summary>The look of the haze over the lab's floor.</summary>
     private const string Haze = "menus/haze.json";
 
-    /// <summary>Writes the assets into <paramref name="assets"/>.</summary>
+    /// <summary>Writes the assets into <paramref name="assets"/>: the title's, and the choice of saved game's.</summary>
     public static void Write(TempAssets assets)
+    {
+        WriteTitle(assets);
+        assets.With(new Game.Menus.FileSelectMode().DataFile, FileSelect().Serialize());
+    }
+
+    /// <summary>Writes the title's own assets into <paramref name="assets"/>, for any walk that comes to the title.</summary>
+    public static TempAssets WriteTitle(TempAssets assets)
     {
         ArgumentNullException.ThrowIfNull(assets);
         assets.With(Haze, new OverlayLookData().Serialize());
@@ -46,7 +53,7 @@ public static class StandInTitleAssets
                 LeaveFadeLevels = LeaveFadeLevels,
             },
         }.Serialize());
-        assets.With(new Game.Menus.FileSelectMode().DataFile, FileSelect().Serialize());
+        return assets;
     }
 
     /// <summary>The choice of saved game, as little of it as is shown: blank pictures, three empty saved games.</summary>

@@ -48,27 +48,13 @@ public static class StandInContinueAssets
         foreach ((string name, string written) in Words)
             words[name] = written;
         assets.With("languages/english.json", System.Text.Json.JsonSerializer.Serialize(words));
-        // The game over screen loads the title's set of music, whose theme the sets name.
-        assets.With("audio/music_sets.json", new MusicSetsData { Themes = new() { ["title_sequence"] = "" } }.Serialize());
         assets.With("menus/game_over.json", GameOver().Serialize());
         assets.With(Game.Menus.SaveMapMode.DataFile, SaveMap().Serialize());
         assets.With("menus/file_select.json", FileSelect().Serialize());
         assets.WithBytes("menus/figures.png", Picture(8 * Figures.Length, 8));
         assets.With(FiguresLettering, new PixelFontData { Cell = new CellSizeData { Width = 8, Height = 8 }, Characters = Figures, Picture = "menus/figures.png" }.Serialize());
-        assets.With("menus/haze.json", new OverlayLookData().Serialize());
-        // The title, which no leaves for: shown, and nothing more.
-        assets.With("menus/title.json", new TitleData
-        {
-            Backdrop = "#000000",
-            Floor = StandInMenuAssets.Blank,
-            Baby = new TitleBabyData { Timeline = Still() },
-            Haze = new TitleHazeData { Look = "menus/haze.json", Floors = [new HazeFloorData { Right = 64, Y = 128 }] },
-            Opening = new TitleOpeningData
-            {
-                Logo = new TitleFadingData { Picture = StandInMenuAssets.Blank, Fade = new ColourStepsData { Steps = [new ColourStepData { Updates = 1 }] } },
-                Copyright = new TitleFadingData { Picture = StandInMenuAssets.Blank, Fade = new ColourStepsData { Steps = [new ColourStepData { Updates = 1 }] } },
-            },
-        }.Serialize());
+        // The title, which no leaves for.
+        StandInTitleAssets.WriteTitle(assets);
         foreach (string area in Areas)
             assets.With($"{AreaFolder}/{area}.json", new AreaData { Name = area, Sheet = StandInMenuAssets.Blank, FillSheet = StandInMenuAssets.Blank, TileSize = Cell }.Serialize());
         return assets;
