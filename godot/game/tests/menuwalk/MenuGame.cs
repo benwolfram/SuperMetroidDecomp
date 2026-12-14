@@ -23,4 +23,10 @@ public partial class MenuGame : SuperMetroid
 
     /// <summary>The options at home show a stand-in picture of the game, the Landing Site being the cartridge's.</summary>
     protected override Menus.GraphicsPreviews CreateGraphicsPreviews() => new(static () => new StandInPreview());
+
+    /// <summary>The mods the repositories offer, read in place of GitHub's, which no check asks: none but those a check gives.</summary>
+    public IReadOnlyList<Menus.RepositoryMod> ModsOffered { get; set; } = [];
+
+    /// <inheritdoc/>
+    protected override Menus.ModOffers CreateModOffers() => new StandInModOffers(ModsOffered);
 }

@@ -627,6 +627,12 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   The options at home show a picture of the game made by a session service (`GraphicsPreviews`, made by
   `SuperMetroid.CreateGraphicsPreviews`): the Landing Site's in the game, a blank stand-in in the walks. The title's
   QUIT is walked only as far as the screen darkening: past that the title ends the program.
+  The page of mods is walked the same way (`ModsWalk`), with no mods and with stand-in mods installed in a folder of
+  its own and offered by stand-in repositories (`StandInMods`, through the `ModOffers` service, so no network is
+  asked), and is left for a stand-in title, which must come to rest with MODS chosen.
+  File select, difficulty, the randomizer's page and the cartridge's options (`NewGameWalk`), game over and the
+  save map (`ContinueWalk`), and the real pause screen over a one-screen room built in code (`PauseGame`) are walked
+  too. A screen that needs the cartridge to be shown (the intro, a saved game's play) is checked only as gone to.
 - The checks' objects are not in the scene tree. The few things that work only inside it, such as playing sound,
   are put under `TestRunner.Stage` for the length of the check.
 - What needs a window is not checked this way and has not been run: drawing, the device input source, and the

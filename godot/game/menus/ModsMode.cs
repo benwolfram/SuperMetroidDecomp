@@ -458,7 +458,7 @@ public partial class ModsMode : GameMode
     {
         var offered = new List<RepositoryMod>();
         foreach (string repository in Repositories())
-            offered.AddRange((await ModRepository.List(repository, _running, GetTree())).Mods);
+            offered.AddRange((await Session.Service<ModOffers>().List(repository, _running, GetTree())).Mods);
         return offered;
     }
 
@@ -487,7 +487,7 @@ public partial class ModsMode : GameMode
     /// <summary>Reads <paramref name="repository"/>, and adds it, as GitHub writes its name, to the places mods are found in.</summary>
     private async Task<Action> AddRepository(string repository)
     {
-        (string found, _) = await ModRepository.List(repository, _running, GetTree());
+        (string found, _) = await Session.Service<ModOffers>().List(repository, _running, GetTree());
         return () =>
         {
             if (!Repositories().Contains(found, StringComparer.OrdinalIgnoreCase))

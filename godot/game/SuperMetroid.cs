@@ -173,8 +173,8 @@ public partial class SuperMetroid : GameDefinition
     /// demos is due, the elevator's journey, what was held on the pause screen from one pause to the next, the
     /// count of steps the cartridge's gradual fades share, the count Ceres's falling ceiling goes by, the pace of a
     /// stride the cartridge never wrote, the explored maps the cartridge keeps for its scroll checks, the tester's
-    /// assists, what makes the picture of the game the options show at home, and the looks shown as the player's
-    /// settings have them.
+    /// assists, what makes the picture of the game the options show at home, the looks shown as the player's
+    /// settings have them, and where the mods the repositories offer are read.
     /// </summary>
     public override IReadOnlyList<ISessionService> CreateServices() =>
     [
@@ -193,6 +193,7 @@ public partial class SuperMetroid : GameDefinition
         CreateAssists(),
         CreateGraphicsPreviews(),
         new Settings.ShownSettings(),
+        CreateModOffers(),
     ];
 
     /// <summary>Makes the schedule of the title's demos for a session: the title's own, a set each time it is left alone.</summary>
@@ -203,6 +204,9 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>Makes what makes the picture of the game the options show at home for a session: play of the Landing Site (<see cref="Menus.GraphicsPreview"/>).</summary>
     protected virtual Menus.GraphicsPreviews CreateGraphicsPreviews() => new(static () => new Menus.GraphicsPreview());
+
+    /// <summary>Makes where the page of mods reads the mods the repositories offer: GitHub.</summary>
+    protected virtual Menus.ModOffers CreateModOffers() => new();
 
     /// <summary>The sequence of random numbers made for the session, which the service that draws each update's number also stirs.</summary>
     private Compatibility.CartridgeRandom? _random;
