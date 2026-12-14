@@ -174,7 +174,8 @@ public partial class SuperMetroid : GameDefinition
     /// count of steps the cartridge's gradual fades share, the count Ceres's falling ceiling goes by, the pace of a
     /// stride the cartridge never wrote, the explored maps the cartridge keeps for its scroll checks, the tester's
     /// assists, what makes the picture of the game the options show at home, the looks shown as the player's
-    /// settings have them, where the mods the repositories offer are read, and the machine the game runs on.
+    /// settings have them, where the mods the repositories offer are read, the machine the game runs on, and how the
+    /// program ends where the player asks it to.
     /// </summary>
     public override IReadOnlyList<ISessionService> CreateServices() =>
     [
@@ -195,6 +196,7 @@ public partial class SuperMetroid : GameDefinition
         new Settings.ShownSettings(),
         CreateModOffers(),
         CreatePlatform(),
+        CreateProgramEnd(),
     ];
 
     /// <summary>Makes the schedule of the title's demos for a session: the title's own, a set each time it is left alone.</summary>
@@ -211,6 +213,9 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>Makes the machine the game runs on, as the menus ask it: the one Godot runs on.</summary>
     protected virtual Menus.Platform CreatePlatform() => new();
+
+    /// <summary>Makes how the program ends where the player asks it to, by the title's QUIT: Godot's tree quits.</summary>
+    protected virtual Menus.ProgramEnd CreateProgramEnd() => new();
 
     /// <summary>The sequence of random numbers made for the session, which the service that draws each update's number also stirs.</summary>
     private Compatibility.CartridgeRandom? _random;

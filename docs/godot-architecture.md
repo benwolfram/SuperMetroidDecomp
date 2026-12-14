@@ -629,7 +629,8 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   machine shows alone (DISPLAY's on a computer, TOUCH's on Android, ADVANCED on Windows) go by the `Platform` session
   service (`SuperMetroid.CreatePlatform`), Godot's answers in the game; the walks run as each machine in turn
   (`StandInPlatform`), so every machine's pages are walked and held to their own rows on any one. The title's
-  QUIT is walked only as far as the screen darkening: past that the title ends the program.
+  QUIT is walked to its end: it asks the program to end through a session service (`ProgramEnd`, made by
+  `SuperMetroid.CreateProgramEnd`), which in the walks notes the ask and lets the checks' program go on.
   The page of mods is walked the same way (`ModsWalk`), with no mods and with stand-in mods installed in a folder of
   its own and offered by stand-in repositories (`StandInMods`, through the `ModOffers` service, so no network is
   asked), and is left for a stand-in title, which must come to rest with MODS chosen.

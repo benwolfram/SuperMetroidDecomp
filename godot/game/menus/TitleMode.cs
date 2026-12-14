@@ -163,6 +163,9 @@ public partial class TitleMode : GameMode
     /// <summary>Whether it is at rest, its menu offered, come in from its opening or from wherever it was left for.</summary>
     public bool IsAtRest => _doing == Doing.Resting && _fade is { IsDone: true };
     private Doing _doing;
+
+    /// <summary>Whether QUIT, its fade played out, has asked the program to end.</summary>
+    private bool _quitAsked;
     private bool _skipping;
     private int _step;
     private int _age;
@@ -348,9 +351,14 @@ public partial class TitleMode : GameMode
                 fade.Step();
                 return fade.IsDone ? new ModsMode() : this;
             case Doing.ToQuit:
+                // The program is asked to end once, as the screen has gone dark; it stays dark until it does.
                 fade.Step();
-                if (fade.IsDone)
-                    GetTree().Quit();
+                if (fade.IsDone && !_quitAsked)
+                {
+                    _quitAsked = true;
+                    Session.Service<ProgramEnd>().Ask(GetTree());
+                }
+
                 return this;
             case Doing.ToDemo:
                 fade.Step();

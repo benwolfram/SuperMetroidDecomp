@@ -73,21 +73,48 @@ public sealed class TitleWalkChecks
         OpensAndComesBack(ShownTitle.Mods, mode => mode is ModsMode, "the page of mods", TitleMode.Beginning.FromOptions);
 
     /// <summary>
-    /// QUIT darkens the screen on the way out of the game, nothing else opened. The game is not let go out: the check
-    /// stops while the screen darkens, before the title asks the program to end.
+    /// QUIT darkens the screen on the way out of the game, nothing else opened, and once it is wholly dark asks the
+    /// program to end, once; the title stays dark, and nothing pressed after does anything. The check's game notes the
+    /// ask (<see cref="StandInProgramEnd"/>), so that the check's program goes on.
     /// </summary>
     [Check]
-    public void QuitDarkensTheScreenOnTheWayOut()
+    public void QuitDarkensTheScreenAndAsksTheProgramToEndOnce()
     {
-        using var walk = AtRest(TitleMode.Beginning.AtRest);
+        MenuGame? game = null;
+        using var walk = new GameWalk(() => new TitleMode(TitleMode.Beginning.AtRest), StandInTitleAssets.Write, ready: made => game = made);
+        walk.Until(() => walk.Title.AtRest, "The title coming to its rest");
+        StandInProgramEnd end = (game ?? throw new InvalidOperationException("The walk made no game.")).ProgramEnd;
         Take(walk, ShownTitle.Quit);
-        for (int update = 0; walk.Title.Darkness == 0; update++)
+
+        // The screen darkens, never lightening, until it is wholly dark; only then is the program asked to end.
+        float darkness = 0;
+        for (int update = 0; end.Asked == 0; update++)
         {
-            Expect.True(update < StandInTitleAssets.LeaveFadeUpdates / 2, "QUIT darkens the screen");
+            Expect.True(update < StandInTitleAssets.LeaveFadeUpdates * 2, $"QUIT asks the program to end once the screen is dark, within {StandInTitleAssets.LeaveFadeUpdates * 2} updates");
+            Expect.True(walk.Session.Mode is TitleMode, $"QUIT opens no other screen, where {walk.Session.Mode.GetType().Name} is shown");
+            Expect.True(walk.Title.Darkness >= darkness, $"QUIT darkens the screen, never lightening it: {walk.Title.Darkness} after {darkness}");
+            darkness = walk.Title.Darkness;
+            Expect.True(darkness < 1, "the program is asked to end as the screen goes wholly dark, not later");
             walk.Wait();
         }
 
-        Expect.True(walk.Session.Mode is TitleMode, $"QUIT opens no other screen, where {walk.Session.Mode.GetType().Name} is shown");
+        Expect.Equal(1f, walk.Title.Darkness, "the screen as QUIT asks the program to end");
+
+        // Waiting, or pressing anything, does nothing more: no screen opens, the screen stays dark, and the program is
+        // not asked again.
+        foreach (GameAction press in new[] { GameAction.Confirm, GameAction.Cancel, GameAction.MenuUp, GameAction.MenuDown, GameAction.Pause })
+        {
+            walk.Press(press);
+            for (int update = 0; update < 10; update++)
+                walk.Wait();
+            Expect.True(walk.Session.Mode is TitleMode, $"{press} after QUIT opens no screen, where {walk.Session.Mode.GetType().Name} is shown");
+            Expect.Equal(1f, walk.Title.Darkness, $"the screen after QUIT and {press}");
+        }
+
+        for (int update = 0; update < StandInTitleAssets.LeaveFadeUpdates * 10; update++)
+            walk.Wait();
+        Expect.True(walk.Session.Mode is TitleMode, $"left alone after QUIT the title opens nothing, where {walk.Session.Mode.GetType().Name} is shown");
+        Expect.Equal(1, end.Asked, "how many times QUIT asks the program to end");
     }
 
     /// <summary>

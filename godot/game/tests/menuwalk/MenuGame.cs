@@ -35,4 +35,10 @@ public partial class MenuGame : SuperMetroid
 
     /// <inheritdoc/>
     protected override Menus.Platform CreatePlatform() => Machine;
+
+    /// <summary>How the program ends where the player asks it to: the ask is noted, and the check's program goes on.</summary>
+    public StandInProgramEnd ProgramEnd { get; } = new();
+
+    /// <inheritdoc/>
+    protected override Menus.ProgramEnd CreateProgramEnd() => ProgramEnd;
 }
