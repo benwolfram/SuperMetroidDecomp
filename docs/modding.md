@@ -239,7 +239,7 @@ find newer versions in your repository.
   LANGUAGE option shows beside it.
 - Physics: a mod's `samus/samus.json` gives the values of how Samus moves that it changes, and switches on, in its
   `rules`, any of the rules the game has that the original does not: `landing_holds_still`, `respin`, `quick_morph`,
-  `backflip` and the rest of the game's list.
+  `backflip`, `ledge_grab` (the Ledge Grab mod's, after AM2R and Fusion) and the rest of the game's list.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
@@ -256,10 +256,12 @@ find newer versions in your repository.
 
 ## Examples
 
-The game's own repository's [`Mods`](../Mods) folder holds three:
+The game's own repository's [`Mods`](../Mods) folder holds four:
 
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on) and its **Weapon Cooldown**, each a folder of data files that give only the values Redux changes.
 - **Randomizer** randomizes a new file, from game version 1.6.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.
+- **Ledge Grab** switches on one rule, `ledge_grab`, in its `samus/samus.json`: Samus grabs a ledge as in AM2R and
+  Metroid Fusion, from game version 1.6.0.

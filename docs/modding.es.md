@@ -239,7 +239,7 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   que la opción LANGUAGE muestra a su lado.
 - Física: el `samus/samus.json` de un mod da los valores del movimiento de Samus que cambia, y activa, en sus `rules`,
   cualquiera de las reglas que el juego tiene y el original no: `landing_holds_still`, `respin`, `quick_morph`,
-  `backflip` y el resto de la lista del juego.
+  `backflip`, `ledge_grab` (el del mod Ledge Grab, como en AM2R y Fusion) y el resto de la lista del juego.
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
@@ -257,7 +257,7 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 
 ## Ejemplos
 
-La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
+La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva cuatro:
 
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
@@ -266,3 +266,5 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 - **Randomizer** aleatoriza una partida nueva, desde la versión 1.6.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.
+- **Ledge Grab** activa una regla, `ledge_grab`, en su `samus/samus.json`: Samus se agarra a los bordes como en AM2R y
+  Metroid Fusion, desde la versión 1.6.0 del juego.

@@ -120,6 +120,13 @@ public sealed class GlitchAssets : IDisposable
     /// <summary>Makes <paramref name="link"/> a junction to <paramref name="target"/>, which needs no privilege, as a link does.</summary>
     private static void Junction(string link, string target)
     {
+        // Off Windows a symbolic link needs no privilege either, and is taken away as a junction is.
+        if (!OperatingSystem.IsWindows())
+        {
+            Directory.CreateSymbolicLink(Path.GetFullPath(link), Path.GetFullPath(target));
+            return;
+        }
+
         var start = new ProcessStartInfo("cmd.exe")
         {
             UseShellExecute = false,

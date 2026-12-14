@@ -1637,6 +1637,8 @@ public partial class Samus : Player
     protected override PlayerState? ChooseState(PlayerState current)
     {
         GameInput input = Input;
+        if (_ledgeRegrabWait > 0)
+            _ledgeRegrabWait--;
 
         // Crouched or stopped by a wall while her scope holds time still about her own control (X-Mode), her input is
         // the scope's turn alone, as the cartridge's frozen time gives those poses' input to the scope's turning
@@ -1761,6 +1763,8 @@ public partial class Samus : Player
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
                 if (QuickMorphAsked(current, input))
                     return TakeLowForm();
+                if (LedgeGrabAsked(input) is { } hang)
+                    return hang;
 
                 // Down pressed again while she aims straight down curls her into the ball in the air: her aim here
                 // is the one the last update left her with, for she aims once her state is chosen.

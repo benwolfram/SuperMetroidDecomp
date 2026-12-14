@@ -68,6 +68,17 @@
       "tags": [
         "randomizer"
       ]
+    },
+    "ledge_grab": {
+      "name": "Ledge Grab",
+      "description": "Samus grabs a ledge she falls past holding toward it, hangs there, and climbs up, as in AM2R and Metroid Fusion. Up or jump toward the wall climbs, jump alone wall jumps off, down or away lets go. Where only a crouch or the ball fits on top, she climbs into it.",
+      "versions": {
+        "1.0.0": "1.6.0-test"
+      },
+      "tags": [
+        "physics",
+        "movement"
+      ]
     }
   }
 }

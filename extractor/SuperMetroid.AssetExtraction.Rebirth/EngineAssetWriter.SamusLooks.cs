@@ -91,6 +91,90 @@ public sealed partial class EngineAssetWriter
         return timeline;
     }
 
+    /// <summary>How many updates each of the two pictures of her hanging from a ledge is shown for.</summary>
+    private const int LedgeHangSwayUpdates = 60;
+
+    /// <summary>
+    /// The looks "ledge_hang_{side}" and "ledge_look_back_{side}" and their pictures (<see cref="LedgeHangPicture"/>):
+    /// the wall's face <see cref="LedgeHangPicture.WallColumn"/> and the ledge's top <see cref="LedgeHangPicture.LipRow"/>
+    /// of the picture, which the game places her by. Looking back, her body is the swing's turned the other way, her
+    /// cannon still on the lip; "right" is the wall's side.
+    /// </summary>
+    private void WriteLedgeHang(Dictionary<string, TimelineData> timelines)
+    {
+        RgbaPixel[] Swinging(P pose, int frame)
+        {
+            if (!SamusBody.ShownFrames.TryPictureFrame(pose, new SamusAnimationFrame(Seg.Main, frame), out SamusAnimationFrame picture))
+                throw new InvalidDataException($"The installation has no picture of Samus's {pose} at frame {frame}.");
+            return _sheets.CanvasPixels(SpriteFamily, SamusBodySheet, new SamusBodyFrame(pose, picture).Name, SamusPictures)
+                ?? throw new InvalidDataException($"Samus's {pose} at frame {frame} shows nothing.");
+        }
+
+        EngineSheetPictures cut = SamusPictures;
+        RgbaPixel[] leaning = Swinging(P.GrappleSwingRightPose, 50);
+        foreach ((string look, P bodyPose) in new[] { ("ledge_hang", P.GrappleSwingRightPose), ("ledge_look_back", P.GrappleSwingLeftPose) })
+        {
+            RgbaPixel[] body = Swinging(bodyPose, 64);
+            var right = new List<TimelineStepData>();
+            var left = new List<TimelineStepData>();
+            for (int swayed = 0; swayed < 2; swayed++)
+            {
+                RgbaPixel[] made = LedgeHangPicture.Compose(body, leaning, cut.Width, cut.Height, swayed);
+                string rightPath = $"{SamusBodyPlace}/{look}_right_{swayed}.png", leftPath = $"{SamusBodyPlace}/{look}_left_{swayed}.png";
+                _tree.WritePicture(rightPath, cut.Width, cut.Height, made, PictureSource.Made($"{look}, of the grapple swing's pictures"));
+                _tree.WritePicture(leftPath, cut.Width, cut.Height, LedgeHangPicture.Mirrored(made, cut.Width), PictureSource.Made($"{look}, of the grapple swing's pictures"));
+                right.Add(new TimelineStepData { Picture = rightPath, Updates = LedgeHangSwayUpdates });
+                left.Add(new TimelineStepData { Picture = leftPath, Updates = LedgeHangSwayUpdates });
+            }
+
+            timelines.Add($"{look}_right", SamusTimeline(right, loopsTo: 0));
+            timelines.Add($"{look}_left", SamusTimeline(left, loopsTo: 0));
+        }
+
+        // The haul of her climb: the hang, her body raised so far past the arm on the lip.
+        RgbaPixel[] hanging = Swinging(P.GrappleSwingRightPose, 64);
+        foreach (int raised in LedgeHaulRaises)
+        {
+            RgbaPixel[] made = LedgeHangPicture.Compose(hanging, leaning, cut.Width, cut.Height, 0, raised);
+            _tree.WritePicture(LedgeHaulPicture("right", raised), cut.Width, cut.Height, made, PictureSource.Made("ledge climb's haul, of the grapple swing's pictures"));
+            _tree.WritePicture(LedgeHaulPicture("left", raised), cut.Width, cut.Height, LedgeHangPicture.Mirrored(made, cut.Width), PictureSource.Made("ledge climb's haul, of the grapple swing's pictures"));
+        }
+    }
+
+    /// <summary>How far her body is raised past her arm in each picture of her climb's haul.</summary>
+    private static readonly int[] LedgeHaulRaises = [5, 10, 18];
+
+    private static string LedgeHaulPicture(string side, int raised) => $"{SamusBodyPlace}/ledge_haul_{side}_{raised}.png";
+
+    /// <summary>
+    /// The look "ledge_climb_{side}": her climb onto a ledge, a picture for each of the game's poses of it
+    /// (LedgeRules.ClimbPoses), held as long: a dip in the hang's picture, the haul in three, then on the top crouched,
+    /// kneeling on one knee as she does drained, crouched and rising. The game places each; the pictures carry no
+    /// offset of their own.
+    /// </summary>
+    private void WriteLedgeClimb(Dictionary<string, TimelineData> timelines)
+    {
+        foreach (string side in SamusSides)
+        {
+            string First(string timeline, int step = 0) => timelines[timeline].Steps[step].Picture
+                ?? throw new InvalidDataException($"The timeline {timeline} shows no picture at step {step}.");
+            (string Picture, int Updates)[] steps =
+            [
+                (First($"ledge_hang_{side}"), 4),
+                (LedgeHaulPicture(side, LedgeHaulRaises[0]), 5),
+                (LedgeHaulPicture(side, LedgeHaulRaises[1]), 5),
+                (LedgeHaulPicture(side, LedgeHaulRaises[2]), 7),
+                (First($"crouching_{side}"), 6),
+                (First($"drained_standing_{side}"), 8),
+                (First($"drained_standing_{side}", 1), 4),
+                (First($"crouching_{side}"), 3),
+                (First($"crouching_to_standing_{side}"), 3),
+            ];
+            timelines.Add($"ledge_climb_{side}", SamusTimeline(
+                steps.Select(step => new TimelineStepData { Picture = step.Picture, Updates = step.Updates }), loopsTo: null));
+        }
+    }
+
     /// <summary>A timeline of steps of her poses.</summary>
     private TimelineData SamusTimeline((List<SamusStep> Steps, int? LoopsTo) played) =>
         SamusTimeline(played.Steps.Select(SamusStepWritten), played.LoopsTo);
@@ -422,6 +506,10 @@ public sealed partial class EngineAssetWriter
         // Against a wall, holding on by the line.
         Look("grapple_wall_contact", null, P.GrappleWallContactRightPose, P.GrappleWallContactLeftPose);
 
+        // Hanging from a ledge (the ledge grab rule), which the cartridge has no picture of: made of two of the
+        // swing's, her legs swaying a pixel from the wall and back.
+        WriteLedgeHang(timelines);
+
         // Swinging, she is shown one of so many ways by the way the line runs from her.
         for (int way = 0; way < GrappleSwingDirection.Count; way++)
         {
@@ -583,6 +671,9 @@ public sealed partial class EngineAssetWriter
             Passing(from, "morph_ball", P.MorphingTransitionRightPose, P.MorphingTransitionLeftPose);
         foreach (string to in new[] { "crouching", "falling" })
             Passing("morph_ball", to, P.UnmorphingTransitionRightPose, P.UnmorphingTransitionLeftPose);
+
+        // Climbing onto a ledge's top (the ledge grab rule), of the pictures above.
+        WriteLedgeClimb(timelines);
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using Engine.Actors;
+using Engine.Collision;
 using Engine.Shared;
 using Engine.World;
 using Game.Data;
@@ -214,4 +215,62 @@ public partial class Samus
     /// <summary>How long a picture of the spring ball's roll lasts now.</summary>
     private int RollPictureLength => SwitchedRules.RollPictureLength(DashSpeed.Whole,
         Room.Liquid is { } liquid && liquid.Type.Name == WaterName && IsWhollyInLiquid && !Inventory.IsOn(Equipment.GravitySuit));
+
+    /// <summary>The updates left after she let go of a ledge before she grabs one again (<see cref="LedgeRules.RegrabWait"/>), counted down each update wherever she is.</summary>
+    private int _ledgeRegrabWait;
+
+    /// <summary>
+    /// With the ledge grab rule, the hang her input and her place ask for: in the air and not on the way up, upright
+    /// and not curled, no grapple line out, the way she faces held, beside a ledge (<see cref="LedgeRules.Find"/>)
+    /// whose hang has room for her and that she can climb onto from it. A ledge she could hang from and never climb is
+    /// not grabbed, as one whose top is a slope, or one under a ceiling lower than the ball she has not got. None otherwise.
+    /// </summary>
+    private PlayerState? LedgeGrabAsked(Engine.Input.GameInput input)
+    {
+        if (!Rules.LedgeGrab || _ledgeRegrabWait > 0 || IsRising || Form == Crawling || Grapple is { IsOut: true } ||
+            !input.IsHeld(Facing == Facing.Right ? Engine.Input.GameAction.Right : Engine.Input.GameAction.Left) ||
+            LedgeRules.Find(BodyRect, Facing, IsFreeOfWalls) is not { } ledge)
+            return null;
+
+        PixelRect hanging = BodyIn(FormOr(Standing), LedgeRules.HangAt(ledge, Facing));
+        return Room.Mover.IsFree(hanging, this, BodyMoves) && LedgeClimbFor(ledge, hanging) is not null ? new LedgeHangState(ledge) : null;
+    }
+
+    /// <summary>Whether a rectangle of the room holds no wall: sloped ground that holds things up by their middle is none.</summary>
+    internal bool IsFreeOfWalls(PixelRect rect) =>
+        Room.Mover.IsFree(rect, this, MoveOptions.Plain with { Slopes = SlopeTreatment.IgnoreMiddleHeld });
+
+    /// <summary>
+    /// The climb onto <paramref name="ledge"/> from her body <paramref name="hanging"/> there is room for: standing on top, or crouched, or curled into the
+    /// ball where she has it, the first whose body on top and whose way up are free. None where none is.
+    /// </summary>
+    internal LedgeClimbState? LedgeClimbFor(LedgeRules.Ledge ledge, PixelRect hanging)
+    {
+        foreach (string form in new[] { Standing, Crouching, Crawling })
+        {
+            if (!HasForm(form) || (form == Crawling && !MayCrawl))
+                continue;
+            PixelPosition top = LedgeRules.TopAt(ledge, Facing, Values.HalfWidth, HalfHeightOf(form));
+            PixelRect body = BodyIn(form, top);
+            if (Room.Mover.IsFree(body, this, BodyMoves) && Room.Mover.IsFree(LedgeRules.ClimbsThrough(hanging, body), this, BodyMoves))
+                return new LedgeClimbState(form, top, ledge);
+        }
+
+        return null;
+    }
+
+    /// <summary>Lets go of a ledge: she falls from rest, and grabs none for a while.</summary>
+    internal PlayerState LetGoOfLedge()
+    {
+        NoteLedgeLetGo();
+        FallFromRest();
+        return new FallingState();
+    }
+
+    /// <summary>Notes that she has let go of a ledge, so that she grabs none for <see cref="LedgeRules.RegrabWait"/> updates.</summary>
+    internal void NoteLedgeLetGo() => _ledgeRegrabWait = LedgeRules.RegrabWait;
+
+    /// <summary>Her body in <paramref name="form"/> with its middle at <paramref name="at"/>.</summary>
+    internal PixelRect BodyIn(string form, PixelPosition at) =>
+        new PixelRect(-Values.HalfWidth, -HalfHeightOf(form), Values.HalfWidth * 2, HalfHeightOf(form) * 2).At(at);
 }

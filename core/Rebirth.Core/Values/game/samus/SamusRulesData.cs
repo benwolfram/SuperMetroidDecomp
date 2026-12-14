@@ -59,6 +59,12 @@ public sealed partial class SamusRulesData
     /// <summary>A fresh press of jump in any fall, or in a jump aiming level, spins her on the path she was on (Redux's $91:FC99).</summary>
     public bool Respin { get; set; }
 
+    /// <summary>
+    /// Falling along a wall, the way to it held, she grabs its top and hangs there, and climbs onto it, as in AM2R and
+    /// Metroid Fusion (<c>Game.LedgeRules</c>). Not Redux's: the Ledge Grab mod switches it on.
+    /// </summary>
+    public bool LedgeGrab { get; set; }
+
     /// <summary>A jump off the ground with the speed booster adds exactly half her dash, carried as any sum (Redux's $90:9927).</summary>
     public bool JumpAddsHalfDash { get; set; }
 

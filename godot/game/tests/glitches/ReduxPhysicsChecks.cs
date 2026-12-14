@@ -23,7 +23,8 @@ public sealed class ReduxPhysicsChecks
     private const int Most = 200;
 
     /// <summary>
-    /// The game's own data switches no rule on; the Redux profile switches every one on; and TAS SYNC, on as play begins or
+    /// The game's own data switches no rule on; the Redux profile switches every one of Redux's on, which is all but the
+    /// ledge grab, the Ledge Grab mod's; and TAS SYNC, on as play begins or
     /// switched on during it, sets the profile aside, her values read again as it does.
     /// </summary>
     [Check]
@@ -38,7 +39,8 @@ public sealed class ReduxPhysicsChecks
 
         using (var play = Play("redux_on", Profile))
         {
-            Expect.Equal("", string.Join(" ", rules.Where(rule => !(bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "every rule is on in Redux's profile");
+            Expect.Equal("", string.Join(" ", rules.Where(rule => rule.Name != nameof(SamusRulesData.LedgeGrab) && !(bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "every one of Redux's rules is on in its profile");
+            Expect.False(play.Samus.Rules.LedgeGrab, "the ledge grab is no rule of Redux's");
             Expect.True(!play.Samus.WallJumpGoesOnUnsteered && !play.Samus.AttackEndsSafety && play.Samus.KeepsSpeedOffFloor, "she moves as Redux has her");
             PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
             ShownSettings.Apply(play.Session);
