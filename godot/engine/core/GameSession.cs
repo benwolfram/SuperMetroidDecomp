@@ -70,12 +70,18 @@ public sealed class GameSession
     /// <summary>The session-long services the game adds.</summary>
     public IReadOnlyList<ISessionService> Services { get; }
 
-    /// <summary>The game's service of type <typeparamref name="T"/>.</summary>
+    /// <summary>The game's service of type <typeparamref name="T"/>, found once and kept: play asks some every update.</summary>
     /// <exception cref="InvalidOperationException">The game has no such service.</exception>
     public T Service<T>()
-        where T : class, ISessionService =>
-        Services.OfType<T>().FirstOrDefault()
-        ?? throw new InvalidOperationException($"The game has no session service of type {typeof(T).Name}.");
+        where T : class, ISessionService
+    {
+        if (!_found.TryGetValue(typeof(T), out ISessionService? found))
+            _found[typeof(T)] = found = Services.OfType<T>().FirstOrDefault();
+        return (T?)found ?? throw new InvalidOperationException($"The game has no session service of type {typeof(T).Name}.");
+    }
+
+    /// <summary>The services found by type, none where the game has none of it; the services are the session's from first to last.</summary>
+    private readonly Dictionary<Type, ISessionService?> _found = [];
 
     /// <summary>Where the game's assets are loaded from.</summary>
     public ContentLibrary Content { get; }
