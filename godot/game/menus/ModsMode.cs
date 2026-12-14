@@ -177,6 +177,12 @@ public partial class ModsMode : GameMode
     /// <summary>Where words are typed, while a repository or a search is asked for.</summary>
     private LineEdit? _entry;
 
+    /// <summary>
+    /// Whether the box words are typed in was put away since the last update: the key that put it away is the box's
+    /// alone, so Enter, which is the game's Start too, does not choose the row again and open the box once more.
+    /// </summary>
+    private bool _entryPutAway;
+
     /// <summary>The tag SEARCH finds the mods with; null for none.</summary>
     private string? _tag;
 
@@ -236,6 +242,8 @@ public partial class ModsMode : GameMode
             ReadingEnded(reading);
 
         // While work is under way, or words are typed, the page waits for it.
+        bool putAway = _entryPutAway;
+        _entryPutAway = false;
         if (_work is { } work)
         {
             if (work.IsCompleted)
@@ -243,7 +251,7 @@ public partial class ModsMode : GameMode
             return this;
         }
 
-        if (_entry is not null)
+        if (_entry is not null || putAway)
             return this;
         if (input.AsksBack)
             return GoBack();
@@ -622,6 +630,7 @@ public partial class ModsMode : GameMode
     {
         _entry?.QueueFree();
         _entry = null;
+        _entryPutAway = true;
     }
 
     /// <summary>The repository <paramref name="typed"/> names: <c>owner/repository</c>, or GitHub's address of one.</summary>
