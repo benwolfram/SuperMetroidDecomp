@@ -1,0 +1,23 @@
+using Engine.Core;
+
+namespace Game.Tests.MenuWalk;
+
+/// <summary>The game begun straight in a screen a menu is opened over, on stand-in assets the check writes itself: no ROM and no extracted assets.</summary>
+public partial class MenuGame : SuperMetroid
+{
+    private Func<GameMode> _first = () => throw new InvalidOperationException("The menu walk names no screen to begin on.");
+
+    /// <summary>The game as the project defines it, begun on the screen <paramref name="first"/> makes.</summary>
+    public static MenuGame Of(Func<GameMode> first)
+    {
+        MenuGame game = Hosting<MenuGame>(ProjectDefinition.Loaded);
+        game._first = first;
+        return game;
+    }
+
+    /// <inheritdoc/>
+    public override GameMode CreateFirstMode() => _first();
+
+    /// <inheritdoc/>
+    protected override Assists.TesterAssists CreateAssists() => Assists.TesterAssists.Off();
+}

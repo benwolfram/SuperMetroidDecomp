@@ -92,7 +92,7 @@ public sealed partial class EngineAssetWriter
     internal static SortedDictionary<string, SortedDictionary<string, string>> SetupWordsByLanguage()
     {
         SortedDictionary<string, string> english = EnglishSetupWords();
-        english.Add(LocaleWords, OwnWords[LocaleWords]);
+        english.Add(LocaleWords, Rebirth.Shared.OwnWords.English[LocaleWords]);
         var languages = new SortedDictionary<string, SortedDictionary<string, string>>(StringComparer.Ordinal)
         {
             ["english"] = english,

@@ -63,7 +63,7 @@ BUILT = {
 }
 
 # The screens of the Godot game's own that name their words as strings, and what those names begin with
-# (EngineAssetWriter.OwnWords.cs); a name built from a list is not seen.
+# (core/Rebirth.Core/Shared/OwnWords.cs); a name built from a list is not seen.
 OWN_WORDS = {
     os.path.join('game', 'menus', 'OptionsMenuMode.cs'): 'menu_',
     os.path.join('game', 'menus', 'ButtonMapping.cs'): 'mapping_',
@@ -117,7 +117,7 @@ for path in glob.glob(os.path.join(GODOT, 'game', '**', '*.tscn'), recursive=Tru
         asked_messages[name] = where
 
 written_words: set[str] = set()
-for path in glob.glob(os.path.join(ENGINE, '*.cs')):
+for path in [*glob.glob(os.path.join(ENGINE, '*.cs')), os.path.join(ROOT, 'core', 'Rebirth.Core', 'Shared', 'OwnWords.cs')]:
     text = read(path)
     written_words.update(re.findall(r'\bWords\("([a-z0-9_{}]+)"', text))
     written_words.update(re.findall(r'^\s*\["([a-z0-9_]+)"\] = "', text, re.M))

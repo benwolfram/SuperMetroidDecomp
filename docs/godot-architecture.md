@@ -618,6 +618,11 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   The stand-ins are in `engine/tests/`: `StandInRoom` (terrain, collision and a mover), `StandInWorld` (a session,
   a player and one room, stepped directly), `StandInGame` (two rooms played through the loop and the engine's
   modes), and `TempAssets` (a throwaway assets folder the check writes its own files into).
+- The menu walks (`game/tests/menuwalk/`) run the game's real options menu with no ROM: `StandInMenuAssets` writes the
+  game's own words (`core/Rebirth.Core/Shared/OwnWords.cs`, the project's, not the cartridge's), blank pictures and
+  data, and the menu opens over a blank screen or a stand-in pause screen. They read the menu from what it draws,
+  press through every page and row, and fail on a row the cursor never comes to, a row scrolled out of sight, or
+  back going anywhere but the page and row it was opened from. A new page or row is walked with no change to them.
 - The checks' objects are not in the scene tree. The few things that work only inside it, such as playing sound,
   are put under `TestRunner.Stage` for the length of the check.
 - What needs a window is not checked this way and has not been run: drawing, the device input source, and the
