@@ -641,6 +641,10 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   plays. IMPORT's file chooser is answered by the check (`StandInModOffers.Answer`) with files it writes: a mod's zip, a
   shader pack's, a single shader, and files refused. A SpriteSomething sheet is not imported: making its sprite set
   reads the cartridge's assets.
+  The game over screen is also reached through a real death (`DeathWalk`): Samus herself, not the engine's stand-in
+  player, falls onto spikes in a room built in code, on data of hers the check writes (`StandInDeathAssets`: her
+  forms, one beam, one colouring that changes nothing, her death's timelines and a short death). Data she reads
+  that is missing fails her as she enters the room, naming the file.
   File select, difficulty, the randomizer's page and the cartridge's options (`NewGameWalk`), game over and the
   save map (`ContinueWalk`), and the real pause screen over a one-screen room built in code (`PauseGame`) are walked
   too. The pause's map is walked over stand-in maps of every area (`StandInPauseMaps`), each drawn from a picture of
