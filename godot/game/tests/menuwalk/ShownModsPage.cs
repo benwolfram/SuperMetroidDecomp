@@ -42,7 +42,7 @@ public sealed record ShownModsPage(string? Page, IReadOnlyList<string> Rows, IRe
     /// The rows of the menu <paramref name="drawn"/>, top to bottom; the one <paramref name="cursor"/> stands beside; and
     /// whether that one is drawn, shown and wholly above <paramref name="bottom"/>, with the cursor shown beside it.
     /// </summary>
-    public static (Label[] Names, int Row, bool RowDrawn) Listed(MenuRows drawn, Node2D cursor, float bottom)
+    private static (Label[] Names, int Row, bool RowDrawn) Listed(MenuRows drawn, Node2D cursor, float bottom)
     {
         Label[] names = [.. Live<Label>(drawn).Where(label => label.Name.ToString().StartsWith("Name", StringComparison.Ordinal))
             .OrderBy(label => int.Parse(label.Name.ToString()["Name".Length..]))];

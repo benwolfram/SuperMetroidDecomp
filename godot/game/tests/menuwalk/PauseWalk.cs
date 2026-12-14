@@ -27,19 +27,27 @@ public sealed class PauseWalk : IDisposable
     public PauseWalk(Action<Inventory> gives)
     {
         ArgumentNullException.ThrowIfNull(gives);
-        PauseGame game = PauseGame.Of();
-        // The game's own controls, as a player's options begin with them: the pages are turned by the cartridge's L and R.
-        var options = new Options();
-        options.AddMissingControls(game.StandardControls);
-        _loop.Start(game, new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None,
-            new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3), options);
-        TestRunner.Stage.AddChild(_loop);
-        _loop.SetPhysicsProcess(false);
-        Until(() => Session.Mode is PlayingMode, [], "play begins");
-        Settle();
-        Play = (PlayingMode)Session.Mode;
-        gives(Session.Player.Inventory);
-        Pause();
+        try
+        {
+            PauseGame game = PauseGame.Of();
+            // The game's own controls, as a player's options begin with them: the pages are turned by the cartridge's L and R.
+            var options = new Options();
+            options.AddMissingControls(game.StandardControls);
+            _loop.Start(game, new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None,
+                new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3), options);
+            TestRunner.Stage.AddChild(_loop);
+            _loop.SetPhysicsProcess(false);
+            Until(() => Session.Mode is PlayingMode, [], "play begins");
+            Settle();
+            Play = (PlayingMode)Session.Mode;
+            gives(Session.Player.Inventory);
+            Pause();
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     /// <summary>The game.</summary>

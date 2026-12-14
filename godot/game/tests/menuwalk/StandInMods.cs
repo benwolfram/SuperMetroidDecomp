@@ -24,8 +24,8 @@ public static class StandInMods
     /// <summary>A mod the project's repository offers that is not installed, and its tag.</summary>
     public const string OfferedOnly = "zeta";
 
-    /// <summary>Its name, and its tag, the one tag any mod offered has.</summary>
-    public const string OfferedOnlyName = "ZETA SHOTS", Tag = "beams";
+    /// <summary>Its name, its version, and its tag, the one tag any mod offered has.</summary>
+    public const string OfferedOnlyName = "ZETA SHOTS", OfferedOnlyVersion = "2.0.0", Tag = "beams";
 
     /// <summary>A repository the player added, which offers nothing.</summary>
     public const string Added = "someone/mods";
@@ -67,7 +67,7 @@ public static class StandInMods
     public static IReadOnlyList<RepositoryMod> Offered =>
     [
         new("tree", "commit", Manifest(Optioned, OptionedName, Newer, GitHub.Project, tags: null, previews: null, description: null, options: null)),
-        new("tree", "commit", Manifest(OfferedOnly, OfferedOnlyName, "2.0.0", GitHub.Project, tags: [Tag], previews: null, description: null, options: null)),
+        new("tree", "commit", Manifest(OfferedOnly, OfferedOnlyName, OfferedOnlyVersion, GitHub.Project, tags: [Tag], previews: null, description: null, options: null)),
     ];
 
     private static ModManifestData Manifest(string id, string name, string version, string? source, List<string>? tags, List<string>? previews, string? description, List<ModOptionData>? options) => new()
@@ -80,7 +80,7 @@ public static class StandInMods
 
     private static void WriteBytes(string folder, string path, byte[] bytes) => File.WriteAllBytes(InstalledMods.PlaceIn(folder, path), bytes);
 
-    private static byte[] Picture(int width, int height, Color colour)
+    internal static byte[] Picture(int width, int height, Color colour)
     {
         Image image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
         image.Fill(colour);
@@ -88,10 +88,30 @@ public static class StandInMods
     }
 }
 
-/// <summary>Reads the mods a repository offers from those given, at once: no network is asked.</summary>
+/// <summary>
+/// Offers the mods given, at once, and installs one as its manifest alone, with previews of one stand-in picture each:
+/// no network is asked.
+/// </summary>
 public sealed class StandInModOffers(IReadOnlyList<RepositoryMod> offered) : ModOffers
 {
     /// <inheritdoc/>
     public override Task<(string Repository, IReadOnlyList<RepositoryMod> Mods)> List(string named, NuGetVersion? running, SceneTree frames) =>
-        Task.FromResult<(string, IReadOnlyList<RepositoryMod>)>((named, [.. offered.Where(mod => string.Equals(mod.Repository, named, StringComparison.OrdinalIgnoreCase))]));
+        Task.FromResult<(string, IReadOnlyList<RepositoryMod>)>((named, [.. Of(named)]));
+
+    /// <inheritdoc/>
+    public override Task<InstalledMod> Install(InstalledMods mods, RepositoryMod mod, SceneTree frames, IProgress<double> progress) =>
+        Task.FromResult(mods.Install(staging => File.WriteAllText(InstalledMods.PlaceIn(staging, InstalledMods.ManifestFile), mod.Manifest.Serialize())));
+
+    /// <inheritdoc/>
+    public override async Task<InstalledMod?> Update(InstalledMods mods, InstalledMod mod, NuGetVersion? running, SceneTree frames, IProgress<double> progress) =>
+        Of(mod.Manifest.Source ?? "").FirstOrDefault(each => each.Id == mod.Id) is { } newest && newest.IsNewerThan(mod)
+            ? await Install(mods, newest, frames, progress)
+            : null;
+
+    /// <inheritdoc/>
+    public override Task<IReadOnlyList<byte[]>> Previews(RepositoryMod mod, SceneTree frames) =>
+        Task.FromResult<IReadOnlyList<byte[]>>([.. (mod.Manifest.Previews ?? []).Select(_ => StandInMods.Picture(64, 56, Colors.White))]);
+
+    private IEnumerable<RepositoryMod> Of(string repository) =>
+        offered.Where(mod => string.Equals(mod.Repository, repository, StringComparison.OrdinalIgnoreCase));
 }

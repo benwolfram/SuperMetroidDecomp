@@ -313,13 +313,13 @@ public partial class ModsMode : GameMode
                 return;
             case Act.Update when _page == Page.InstalledMod:
                 InstalledMod updated = Mods.Find(KeyShown());
-                BeginMeasured(progress => Then(ModRepository.Update(Mods, updated, _running, GetTree(), progress),
+                BeginMeasured(progress => Then(Session.Service<ModOffers>().Update(Mods, updated, _running, GetTree(), progress),
                     mod => Changed(mod is null ? Session.Text.Get("mods_up_to_date") : Installed(mod))));
                 return;
             case Act.Update:
             case Act.Install:
                 RepositoryMod installing = OfferedShown();
-                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod))));
+                BeginMeasured(progress => Then(Session.Service<ModOffers>().Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod))));
                 return;
             case Act.Uninstall:
                 string id = _page == Page.InstalledMod ? KeyShown() : OfferedShown().Id;
@@ -372,7 +372,7 @@ public partial class ModsMode : GameMode
                 if (_offeredPreviews.TryGetValue(KeyOf(offered), out IReadOnlyList<byte[]>? downloaded))
                     OpenPreviews(downloaded);
                 else
-                    Begin(Then(ModRepository.Previews(offered, GetTree()), pictures =>
+                    Begin(Then(Session.Service<ModOffers>().Previews(offered, GetTree()), pictures =>
                     {
                         _offeredPreviews[KeyOf(offered)] = pictures;
                         OpenPreviews(pictures);

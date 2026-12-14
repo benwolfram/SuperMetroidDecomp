@@ -20,11 +20,12 @@ public sealed class OptionsWalk : GameWalk
     }
 
     private OptionsWalk(Func<GameMode> first, Action<TempAssets>? more, Action<OptionsWalk> opens)
-        : base(first, more)
-    {
-        opens(this);
-        UntilOpen();
-    }
+        : base(first, more) =>
+        Opening(() =>
+        {
+            opens(this);
+            UntilOpen();
+        });
 
     /// <summary>Plays updates until the options are open and their fade in has played out: nothing pressed while they fade does anything.</summary>
     public void UntilOpen()

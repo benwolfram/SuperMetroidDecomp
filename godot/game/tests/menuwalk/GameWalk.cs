@@ -21,15 +21,45 @@ public class GameWalk : IDisposable
     private readonly TempAssets _assets = StandInMenuAssets.Write(new TempAssets());
     private readonly GameLoop _loop = new() { Name = "GameWalk" };
 
-    /// <summary>Begins the game on the screen <paramref name="first"/> makes, with the stand-in assets <paramref name="more"/> writes beside the menus'.</summary>
-    public GameWalk(Func<GameMode> first, Action<TempAssets>? more = null)
+    /// <summary>
+    /// Begins the game on the screen <paramref name="first"/> makes, with the stand-in assets <paramref name="more"/>
+    /// writes beside the menus', the mods <paramref name="install"/> installs in the game's folder of mods, or none, and
+    /// the game made ready as <paramref name="ready"/> has it. What fails to begin leaves nothing behind.
+    /// </summary>
+    public GameWalk(Func<GameMode> first, Action<TempAssets>? more = null, Func<string, Engine.Content.InstalledMods>? install = null,
+        Action<MenuGame>? ready = null)
     {
-        more?.Invoke(_assets);
-        _loop.Start(MenuGame.Of(first), new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None,
-            new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3),
-            Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), Data.Actions.StandardBindings));
-        TestRunner.Stage.AddChild(_loop);
-        _loop.SetPhysicsProcess(false);
+        try
+        {
+            more?.Invoke(_assets);
+            MenuGame game = MenuGame.Of(first);
+            ready?.Invoke(game);
+            _loop.Start(game, new SteeredInputSource(), _assets.Library,
+                install?.Invoke(System.IO.Path.Combine(_assets.Folder, Engine.Content.InstalledMods.Folder)) ?? Engine.Content.InstalledMods.None,
+                new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3),
+                Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), Data.Actions.StandardBindings));
+            TestRunner.Stage.AddChild(_loop);
+            _loop.SetPhysicsProcess(false);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Runs <paramref name="opening"/>, the rest of a walk's beginning, freeing everything where it fails.</summary>
+    protected void Opening(Action opening)
+    {
+        try
+        {
+            opening();
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     /// <summary>The game.</summary>

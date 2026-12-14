@@ -35,16 +35,24 @@ public sealed class NewGameWalk : IDisposable
     public NewGameWalk(Action<SaveFile>? saved = null, bool randomizer = false, bool tasSync = false)
     {
         _assets = StandInFileSelectAssets.Write(new TempAssets(), randomizer);
-        var saves = new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3);
-        saved?.Invoke(saves);
-        // The options as the game reads them where none are kept yet: every control on its standard buttons.
-        Options options = Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), ProjectDefinition.Loaded.StandardBindings);
-        Settings.PlayerSettings.TasSync.Set(options.Settings, tasSync);
-        _loop.Start(MenuGame.Of(() => new FileSelectMode()), new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None, saves, options);
-        TestRunner.Stage.AddChild(_loop);
-        _loop.SetPhysicsProcess(false);
-        Settle();
-        Expect.Equal(nameof(FileSelectMode), Session.Mode.GetType().Name, "the screen the game begins on");
+        try
+        {
+            var saves = new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3);
+            saved?.Invoke(saves);
+            // The options as the game reads them where none are kept yet: every control on its standard buttons.
+            Options options = Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), ProjectDefinition.Loaded.StandardBindings);
+            Settings.PlayerSettings.TasSync.Set(options.Settings, tasSync);
+            _loop.Start(MenuGame.Of(() => new FileSelectMode()), new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None, saves, options);
+            TestRunner.Stage.AddChild(_loop);
+            _loop.SetPhysicsProcess(false);
+            Settle();
+            Expect.Equal(nameof(FileSelectMode), Session.Mode.GetType().Name, "the screen the game begins on");
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     /// <summary>The game.</summary>

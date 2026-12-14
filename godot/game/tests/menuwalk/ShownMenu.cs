@@ -6,9 +6,10 @@ namespace Game.Tests.MenuWalk;
 /// <summary>
 /// What the options menu shows, read from what it draws, as the player reads it: the page, by its heading's words, or
 /// on the pause screen's CONFIGURATION page the tab open; the rows, by their names, and which are dim; the row the
-/// cursor is on, -1 while it is on the row of tabs; and whether that row is drawn within the page, not scrolled out.
+/// cursor is on, -1 while it is on the row of tabs; whether that row is drawn within the page, not scrolled out; and,
+/// drawn as a list, whether every row shown stands on the screen clear of the heading and of every other row.
 /// </summary>
-public sealed record ShownMenu(string Page, IReadOnlyList<string> Rows, IReadOnlyList<bool> Dim, int Row, bool RowDrawn)
+public sealed record ShownMenu(string Page, IReadOnlyList<string> Rows, IReadOnlyList<bool> Dim, int Row, bool RowDrawn, bool RowsClear = true)
 {
     /// <summary>Whether the cursor is on the row of tabs.</summary>
     public bool OnTabs => Row < 0;
@@ -26,7 +27,7 @@ public sealed record ShownMenu(string Page, IReadOnlyList<string> Rows, IReadOnl
         Node2D cursor = Live<Node2D>(menu).Single(node => node.Name == "Cursor");
         float y = cursor.GetGlobalTransformWithCanvas().Origin.Y;
         int row = Enumerable.Range(0, names.Length).MinBy(at => Math.Abs(MiddleOf(names[at]) - y));
-        return new ShownMenu(heading.Text, [.. names.Select(name => name.Text)], [.. names.Select(name => name.Modulate != Colors.White)], row, names[row].Visible);
+        return new ShownMenu(heading.Text, [.. names.Select(name => name.Text)], [.. names.Select(name => name.Modulate != Colors.White)], row, Drawn(names, row), Clear(names, heading));
     }
 
     /// <summary>
@@ -54,6 +55,26 @@ public sealed record ShownMenu(string Page, IReadOnlyList<string> Rows, IReadOnl
     {
         float top = clip.GetGlobalTransformWithCanvas().Origin.Y, at = words.GetGlobalTransformWithCanvas().Origin.Y;
         return at >= top && at + OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small) <= top + clip.Size.Y;
+    }
+
+    /// <summary>
+    /// Whether the row <paramref name="row"/> of <paramref name="names"/> is shown, wholly on the screen, and clear of
+    /// every other row shown: a row scrolled out, or laid over another, is not drawn as the player can read it.
+    /// </summary>
+    private static bool Drawn(Label[] names, int row)
+    {
+        Rect2 at = names[row].GetGlobalRect();
+        return names[row].IsVisibleInTree() && at.Position.Y >= 0 && at.End.Y <= OptionsMenuLook.ScreenHeight
+            && !names.Where((other, index) => index != row && other.IsVisibleInTree()).Any(other => other.GetGlobalRect().Intersects(at));
+    }
+
+    /// <summary>Whether every row of <paramref name="names"/> shown stands wholly on the screen, clear of <paramref name="heading"/> and of every other row shown.</summary>
+    private static bool Clear(Label[] names, Label heading)
+    {
+        Rect2[] shown = [.. names.Where(name => name.IsVisibleInTree()).Select(name => name.GetGlobalRect())];
+        Rect2 above = heading.GetGlobalRect();
+        return shown.All(at => at.Position.Y >= 0 && at.End.Y <= OptionsMenuLook.ScreenHeight && !at.Intersects(above))
+            && !shown.Where((at, index) => shown.Skip(index + 1).Any(other => other.Intersects(at))).Any();
     }
 
     private static float MiddleOf(Label label) => label.GetGlobalRect().GetCenter().Y;

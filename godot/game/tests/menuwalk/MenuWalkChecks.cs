@@ -110,7 +110,7 @@ public sealed class MenuWalkChecks
         ShownMenu shown = walk.Shown;
         string page = shown.Page, where = string.Join(" > ", [.. trail, page]);
         IReadOnlyList<string> rows = shown.Rows;
-        Expect.True(shown.RowDrawn, $"{where}: the row the cursor is on, {rows[shown.Row]}, is drawn");
+        Expect.True(shown.RowDrawn, $"{where}: the row the cursor is on, {Named(rows, shown.Row)}, is drawn");
 
         // Down comes to every row in turn, but a dim one it may pass over, and round to where it began; up the same the
         // other way, but on a tab, where up from the first row goes to the tabs.
@@ -124,10 +124,12 @@ public sealed class MenuWalkChecks
                 walk.Press(move);
                 ShownMenu now = walk.Shown;
                 Expect.Equal(page, now.Page, $"{where}: {move} stays on the page");
-                Expect.True(now.RowDrawn, $"{where}: {move} to {rows[now.Row]}: the row the cursor is on is drawn");
+                Expect.False(now.OnTabs, $"{where}: {move} from {Named(rows, cameTo.Count > 0 ? cameTo[^1] : from)} stays among the rows, not going to the tabs");
+                Expect.True(now.RowDrawn, $"{where}: {move} to {Named(rows, now.Row)}: the row the cursor is on is drawn");
+                Expect.True(now.RowsClear, $"{where}: {move} to {Named(rows, now.Row)}: every row shown stands on the screen, clear of the heading and the other rows");
                 cameTo.Add(now.Row);
                 if (cameTo.Count > rows.Count)
-                    throw new CheckFailedException($"{where}: {move} never comes back round to {rows[from]}; it comes to {string.Join(", ", cameTo.Select(row => rows[row]))}");
+                    throw new CheckFailedException($"{where}: {move} never comes back round to {Named(rows, from)}; it comes to {string.Join(", ", cameTo.Select(row => rows[row]))}");
             }
             while (cameTo[^1] != from);
 
@@ -165,7 +167,7 @@ public sealed class MenuWalkChecks
     {
         ShownMenu shown = walk.Shown;
         Expect.Equal(page, shown.Page, $"{what} goes back to the page it was opened from");
-        Expect.Equal(rows[row], shown.Row >= 0 ? shown.Rows[shown.Row] : "the row of tabs", $"{what} comes back to the row that opened it");
+        Expect.Equal(rows[row], Named(shown.Rows, shown.Row), $"{what} comes back to the row that opened it");
         Expect.True(shown.RowDrawn, $"{what}: the row it comes back to is drawn");
     }
 
@@ -179,6 +181,9 @@ public sealed class MenuWalkChecks
             walk.Press(GameAction.MenuDown);
         }
     }
+
+    /// <summary>The name of <paramref name="row"/> of <paramref name="rows"/>, or the row of tabs, which is no row of a page.</summary>
+    private static string Named(IReadOnlyList<string> rows, int row) => row >= 0 ? rows[row] : "the row of tabs";
 
     /// <summary>The game's own words named <paramref name="name"/>, in English, as the stand-in assets give them.</summary>
     private static string Words(string name) => Rebirth.Shared.OwnWords.English[name];

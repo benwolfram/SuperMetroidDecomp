@@ -21,7 +21,7 @@ public static class StandInTitleAssets
     public static void Write(TempAssets assets)
     {
         WriteTitle(assets);
-        assets.With(new Game.Menus.FileSelectMode().DataFile, FileSelect().Serialize());
+        assets.With("menus/file_select.json", FileSelect().Serialize());
     }
 
     /// <summary>Writes the title's own assets into <paramref name="assets"/>, for any walk that comes to the title.</summary>

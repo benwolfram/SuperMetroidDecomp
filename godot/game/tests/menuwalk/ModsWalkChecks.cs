@@ -219,6 +219,47 @@ public sealed class ModsWalkChecks
     }
 
     /// <summary>
+    /// INSTALL on a mod offered installs it, saying so, and INSTALLED then lists it; UPDATE on a mod installed of which a
+    /// newer version is offered updates it, saying so, and its mark of a newer version goes. Nothing is downloaded: the
+    /// stand-in repositories install a mod's manifest alone.
+    /// </summary>
+    [Check]
+    public void InstallAndUpdateSayWhatTheyDidAndInstalledListsIt()
+    {
+        using var walk = new ModsWalk(StandInMods.Installing, StandInMods.Offered);
+        string top = Words("mods_heading"), browse = Words("mods_browse"), installed = Words("mods_installed_list");
+        string zeta = StandInMods.OfferedOnlyName;
+
+        Open(walk, browse, browse);
+        Open(walk, zeta, zeta);
+        GoTo(walk, Words("mods_install"));
+        walk.Press(GameAction.Confirm);
+        Said(walk, Words("mods_installed").Replace("{name}", zeta, StringComparison.Ordinal).Replace("{version}", StandInMods.OfferedOnlyVersion, StringComparison.Ordinal), $"{zeta} > INSTALL");
+        Expect.True(walk.Shown.Rows.Contains(Words("mods_uninstall")), $"{zeta}, installed, can be uninstalled: {string.Join(", ", walk.Shown.Rows)}");
+        Leave(walk, browse, zeta);
+        Leave(walk, top, browse);
+
+        Open(walk, installed, installed);
+        Expect.True(walk.Shown.Rows.Contains(zeta), $"INSTALLED lists {zeta}, installed: {string.Join(", ", walk.Shown.Rows)}");
+        string marked = walk.Shown.Rows[0];
+        Open(walk, marked, StandInMods.OptionedName);
+        GoTo(walk, Words("mods_update"));
+        walk.Press(GameAction.Confirm);
+        Said(walk, Words("mods_installed").Replace("{name}", StandInMods.OptionedName, StringComparison.Ordinal).Replace("{version}", StandInMods.Newer, StringComparison.Ordinal), $"{StandInMods.OptionedName} > UPDATE");
+        walk.Press(GameAction.Cancel);
+        BackAt(walk, installed, StandInMods.OptionedName, $"{installed} > {StandInMods.OptionedName}, updated: back");
+        Expect.False(walk.Shown.Rows.Contains(marked), $"INSTALLED no longer marks {StandInMods.OptionedName} as having a newer version: {string.Join(", ", walk.Shown.Rows)}");
+    }
+
+    /// <summary>Waits out the work a row began, then the page says <paramref name="said"/>.</summary>
+    private static void Said(ModsWalk walk, string said, string what)
+    {
+        string working = Words("mods_working");
+        walk.Until(() => string.Join(" ", walk.Shown.Lines) != working, $"{what}: the work ending");
+        Expect.Equal(said, string.Join(" ", walk.Shown.Lines), $"{what} says what it did");
+    }
+
+    /// <summary>
     /// From the row the cursor is on, down comes to every row of the page in turn and round to it again, and up the same
     /// the other way, the page staying and the row the cursor is on drawn.
     /// </summary>
@@ -306,9 +347,9 @@ public sealed class ModsWalkChecks
     /// <summary>The page of mods, left, gives way to the title at its rest, MODS chosen.</summary>
     private static void TitleWithModsChosen(ModsWalk walk, string what)
     {
-        (IReadOnlyList<string> choices, string chosen) = walk.TitleAtRest();
-        Expect.True(choices.Contains(Words("title_menu_mods")), $"{what}: the title offers MODS: {string.Join(", ", choices)}");
-        Expect.Equal(Words("title_menu_mods"), chosen, $"{what} goes to the title, MODS chosen");
+        ShownTitle title = walk.TitleAtRest();
+        Expect.True(title.Choices.Contains(ShownTitle.Mods), $"{what}: the title offers MODS: {string.Join(", ", title.Choices)}");
+        Expect.Equal(ShownTitle.Mods, title.Chosen, $"{what} goes to the title, MODS chosen");
     }
 
     /// <summary>The game's own words named <paramref name="name"/>, in English, as the stand-in assets give them.</summary>

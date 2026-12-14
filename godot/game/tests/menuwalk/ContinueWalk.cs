@@ -20,12 +20,20 @@ public sealed class ContinueWalk : IDisposable
     /// <summary>Begins the game on the screen <paramref name="first"/> makes.</summary>
     public ContinueWalk(Func<GameMode> first)
     {
-        _loop.Start(MenuGame.Of(first), new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None,
-            new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3),
-            // Kept in a file, as the player's are: the map saves them as it leaves for the game.
-            Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), Data.Actions.StandardBindings));
-        TestRunner.Stage.AddChild(_loop);
-        _loop.SetPhysicsProcess(false);
+        try
+        {
+            _loop.Start(MenuGame.Of(first), new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None,
+                new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3),
+                // Kept in a file, as the player's are: the map saves them as it leaves for the game.
+                Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), Data.Actions.StandardBindings));
+            TestRunner.Stage.AddChild(_loop);
+            _loop.SetPhysicsProcess(false);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     /// <summary>The game.</summary>
