@@ -429,7 +429,7 @@ public partial class FxShots : Node
                 // A row "optionsmenu" opens the options menu over the room, "optionsmenuhome" from the home screen, at
                 // the page "_page<N>" names.
                 if (room.Name.StartsWith("optionsmenuhome", StringComparison.Ordinal))
-                    return Game.Menus.OptionsMenuMode.AtHome();
+                    return Game.Menus.OptionsMenuMode.AtHome(new Game.Menus.GraphicsPreview());
                 if (room.Name.StartsWith("optionsmenu", StringComparison.Ordinal))
                     return Game.Menus.OptionsMenuMode.Over(play(), room.Scene);
                 // A row "load" takes play up as a saved game is, at the entry it names: Samus appears there.

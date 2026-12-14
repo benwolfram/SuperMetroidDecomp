@@ -343,7 +343,7 @@ public partial class TitleMode : GameMode
                 return fade.IsDone ? new FileSelectMode() : this;
             case Doing.ToOptions:
                 fade.Step();
-                return fade.IsDone ? OptionsMenuMode.AtHome() : this;
+                return fade.IsDone ? OptionsMenuMode.AtHome(Session.Service<GraphicsPreviews>().Make()) : this;
             case Doing.ToMods:
                 fade.Step();
                 return fade.IsDone ? new ModsMode() : this;

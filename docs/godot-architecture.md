@@ -620,9 +620,13 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   modes), and `TempAssets` (a throwaway assets folder the check writes its own files into).
 - The menu walks (`game/tests/menuwalk/`) run the game's real options menu with no ROM: `StandInMenuAssets` writes the
   game's own words (`core/Rebirth.Core/Shared/OwnWords.cs`, the project's, not the cartridge's), blank pictures and
-  data, and the menu opens over a blank screen or a stand-in pause screen. They read the menu from what it draws,
+  data, and the menu opens over a blank screen or a stand-in pause screen, or from the title, whose stand-in data
+  (`StandInTitleAssets`) gives an opening of one card and no demos. They read the menu from what it draws,
   press through every page and row, and fail on a row the cursor never comes to, a row scrolled out of sight, or
   back going anywhere but the page and row it was opened from. A new page or row is walked with no change to them.
+  The options at home show a picture of the game made by a session service (`GraphicsPreviews`, made by
+  `SuperMetroid.CreateGraphicsPreviews`): the Landing Site's in the game, a blank stand-in in the walks. The title's
+  QUIT is walked only as far as the screen darkening: past that the title ends the program.
 - The checks' objects are not in the scene tree. The few things that work only inside it, such as playing sound,
   are put under `TestRunner.Stage` for the length of the check.
 - What needs a window is not checked this way and has not been run: drawing, the device input source, and the

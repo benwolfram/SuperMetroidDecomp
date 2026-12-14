@@ -31,6 +31,38 @@ public sealed class MenuWalkChecks
     }
 
     /// <summary>
+    /// At home, come to from the title's OPTIONS, the first page lists a row for each kind of setting, each opening its
+    /// page, and nothing else: QUIT TO TITLE is over play alone. Every row is come to and every page opened as over play,
+    /// the Graphics page laid out beside the picture of the game; and back from the first page goes back to the title at
+    /// rest, on OPTIONS.
+    /// </summary>
+    [Check]
+    public void AtHomeEveryRowIsComeToAndBackGoesBackToTheTitle()
+    {
+        using var walk = OptionsWalk.AtHome();
+        Expect.Equal(Words("menu_options"), walk.Shown.Page, "the options open on their first page");
+        string[] rows = [.. new[] { "menu_graphics", "menu_controls", "menu_gameplay", "menu_audio", "menu_text" }.Select(kind => Words(kind) + Opens), Words("menu_exit")];
+        Expect.Equal(string.Join(", ", rows), string.Join(", ", walk.Shown.Rows), "the rows of the first page at home");
+        Walk(walk, [], passesDim: false, onTab: false);
+
+        // Back leaves for the title, and so does EXIT, the first page's last row.
+        walk.Press(GameAction.Cancel);
+        BackAtTitle(walk, "back from the first page");
+        walk.Press(GameAction.Confirm);
+        walk.UntilOpen();
+        GoTo(walk, walk.Shown.Rows.Count - 1);
+        walk.Press(GameAction.Confirm);
+        BackAtTitle(walk, "EXIT on the first page");
+    }
+
+    /// <summary>The title comes back to its rest, on OPTIONS, the choice that opened the options.</summary>
+    private static void BackAtTitle(OptionsWalk walk, string what)
+    {
+        walk.Until(() => walk.Session.Mode is Game.Menus.TitleMode && walk.Title.AtRest, $"{what}: the title coming back to its rest");
+        Expect.Equal(ShownTitle.Options, walk.Title.Chosen, $"{what} comes back to the title on OPTIONS");
+    }
+
+    /// <summary>
     /// As the pause screen's CONFIGURATION page, left and right come to every tab; down goes into a tab's settings, and
     /// up from its first and back go back to the tabs; within a tab, and the pages it opens, the same holds as over play,
     /// but that the cursor may pass over a dim row.

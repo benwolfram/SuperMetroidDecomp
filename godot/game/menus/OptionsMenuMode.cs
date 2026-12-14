@@ -86,7 +86,7 @@ public partial class OptionsMenuMode : GameMode
     private const int EndingStep = 60, EndingMost = 99 * 60;
 
     private readonly GameMode? _over;
-    private readonly GraphicsPreview? _preview;
+    private readonly IGraphicsPreview? _preview;
     private readonly string _room;
     private Dictionary<string, string> _writes = [];
     private OptionsPage[] _pages = [];
@@ -144,7 +144,7 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>A take a tap asked for, waiting out its flash (#4838).</summary>
     private readonly TapTake _tapTake = new();
 
-    private OptionsMenuMode(GameMode? over, GraphicsPreview? preview, string room, bool debugOnly = false)
+    private OptionsMenuMode(GameMode? over, IGraphicsPreview? preview, string room, bool debugOnly = false)
     {
         _debugOnly = debugOnly;
         _over = over;
@@ -154,9 +154,13 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// The menu come to from the home screen, setting the home layer, and going back to the home screen; with the
-    /// picture of the game its Graphics page shows kept beneath it.
+    /// picture of the game its Graphics page shows, <paramref name="preview"/>, kept beneath it.
     /// </summary>
-    public static OptionsMenuMode AtHome() => new(over: null, new GraphicsPreview(), room: "");
+    public static OptionsMenuMode AtHome(IGraphicsPreview preview)
+    {
+        ArgumentNullException.ThrowIfNull(preview);
+        return new(over: null, preview, room: "");
+    }
 
     /// <summary>
     /// The menu laid over <paramref name="over"/>, a mode of the game being played, which it hands back to, setting that
@@ -195,7 +199,7 @@ public partial class OptionsMenuMode : GameMode
     private IPageRing? Ring => _debugOnly ? null : _over as IPageRing;
 
     /// <summary>What it is laid over: over play, the game; at home, the picture of the game.</summary>
-    public override GameMode? Keeps => _over ?? _preview;
+    public override GameMode? Keeps => _over ?? _preview?.Mode;
 
     private bool AtHomeScreen => _over is null;
 

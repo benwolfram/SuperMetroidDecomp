@@ -1,0 +1,102 @@
+using Engine.Core;
+using Engine.Input;
+using Engine.Tests;
+using Engine.Tests.Content;
+using Engine.Tests.Input;
+using Game.Menus;
+using Godot;
+
+namespace Game.Tests.MenuWalk;
+
+/// <summary>
+/// The game, the real one, begun on a screen of the check's choosing on the stand-in assets of
+/// <see cref="StandInMenuAssets"/>, and any more the screen reads, for a check to press its way through and read as the
+/// player does: no ROM and no extracted assets.
+/// </summary>
+public class GameWalk : IDisposable
+{
+    /// <summary>The most updates a screen may take to come or go.</summary>
+    protected const int Most = 120;
+
+    private readonly TempAssets _assets = StandInMenuAssets.Write(new TempAssets());
+    private readonly GameLoop _loop = new() { Name = "GameWalk" };
+
+    /// <summary>Begins the game on the screen <paramref name="first"/> makes, with the stand-in assets <paramref name="more"/> writes beside the menus'.</summary>
+    public GameWalk(Func<GameMode> first, Action<TempAssets>? more = null)
+    {
+        more?.Invoke(_assets);
+        _loop.Start(MenuGame.Of(first), new SteeredInputSource(), _assets.Library, Engine.Content.InstalledMods.None,
+            new SaveFile(System.IO.Path.Combine(_assets.Folder, "saves"), 3),
+            Options.Load(System.IO.Path.Combine(_assets.Folder, "options.json"), Data.Actions.StandardBindings));
+        TestRunner.Stage.AddChild(_loop);
+        _loop.SetPhysicsProcess(false);
+    }
+
+    /// <summary>The game.</summary>
+    public GameSession Session => _loop.Session;
+
+    /// <summary>What the title shows now.</summary>
+    public ShownTitle Title => ShownTitle.Of(Session.Mode as TitleMode
+        ?? throw new CheckFailedException($"The title is not shown: {Session.Mode.GetType().Name} is."));
+
+    /// <summary>Moves the title's cursor down onto the choice shown as <paramref name="choice"/>.</summary>
+    public void Choose(string choice)
+    {
+        for (int press = 0; Title.Chosen != choice; press++)
+        {
+            if (press > Title.Choices.Count)
+                throw new CheckFailedException($"Down never comes to {choice} on the title: it offers {string.Join(", ", Title.Choices)}.");
+            Press(GameAction.MenuDown);
+        }
+    }
+
+    /// <summary>Presses <paramref name="action"/> for one update, after an update with nothing held.</summary>
+    public void Press(GameAction action)
+    {
+        Wait();
+        Step(new GameInput([action], [action]));
+    }
+
+    /// <summary>Plays one update with nothing pressed.</summary>
+    public void Wait() => Step(new GameInput([], []));
+
+    /// <summary>Plays updates with nothing pressed until <paramref name="done"/>, failing as <paramref name="what"/> did not happen within <see cref="Most"/>.</summary>
+    public void Until(Func<bool> done, string what)
+    {
+        for (int update = 0; !done(); update++)
+        {
+            if (update == Most)
+                throw new CheckFailedException($"{what} did not happen within {Most} updates; {Session.Mode.GetType().Name} is shown.");
+            Wait();
+        }
+    }
+
+    /// <summary>
+    /// Plays one update, and takes out of the tree what it let go, as the frame's end would: no frame ends during a check,
+    /// and what was let go would otherwise keep its name, the menu's new parts drawn in its place being named afresh.
+    /// </summary>
+    private void Step(GameInput input)
+    {
+        Session.Step(input);
+        TakeOutGoing(_loop);
+    }
+
+    private static void TakeOutGoing(Node node)
+    {
+        foreach (Node child in node.GetChildren())
+        {
+            if (child.IsQueuedForDeletion())
+                node.RemoveChild(child);
+            else
+                TakeOutGoing(child);
+        }
+    }
+
+    /// <summary>Frees the game's nodes and deletes the stand-in assets.</summary>
+    public void Dispose()
+    {
+        _loop.Free();
+        _assets.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}

@@ -11,7 +11,7 @@ namespace Game.Menus;
 /// The options menu's pages as lists, in the look of the game's own menus (<see cref="OptionsMenuLook"/>): the options'
 /// backdrop and background, a page's heading in its frame, a line under it and one at its foot where the page has them,
 /// and its rows (<see cref="MenuRows"/>) with their settings in a column, the options' cursor beside the row chosen. Where
-/// it is given the picture of the game (<see cref="GraphicsPreview"/>), a page that shows it hides the backdrop and
+/// it is given the picture of the game (<see cref="IGraphicsPreview"/>), a page that shows it hides the backdrop and
 /// background, and its rows stand further left on a shade (<see cref="RowsShade"/>) over the picture, which plays an
 /// update for each of the menu's.
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class ListedOptionsLook : IOptionsLook
 
     private readonly GameSession _session;
     private readonly OptionsMenuData _data;
-    private readonly GraphicsPreview? _preview;
+    private readonly IGraphicsPreview? _preview;
     private readonly ScreenLayer _layer;
     private readonly CinematicSprite _cursor;
     private readonly Node2D _backing;
@@ -55,7 +55,7 @@ public sealed class ListedOptionsLook : IOptionsLook
     /// The look laid over <paramref name="owner"/> at <paramref name="depth"/> among the screen's layers, from the options'
     /// <paramref name="data"/>, with the picture of the game <paramref name="preview"/> its pages may show, where there is one.
     /// </summary>
-    public ListedOptionsLook(Node owner, GameSession session, OptionsMenuData data, int depth, GraphicsPreview? preview)
+    public ListedOptionsLook(Node owner, GameSession session, OptionsMenuData data, int depth, IGraphicsPreview? preview)
     {
         ArgumentNullException.ThrowIfNull(owner);
         _session = session ?? throw new ArgumentNullException(nameof(session));

@@ -20,4 +20,7 @@ public partial class MenuGame : SuperMetroid
 
     /// <inheritdoc/>
     protected override Assists.TesterAssists CreateAssists() => Assists.TesterAssists.Off();
+
+    /// <summary>The options at home show a stand-in picture of the game, the Landing Site being the cartridge's.</summary>
+    protected override Menus.GraphicsPreviews CreateGraphicsPreviews() => new(static () => new StandInPreview());
 }

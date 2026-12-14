@@ -59,7 +59,7 @@ public sealed record ShownMenu(string Page, IReadOnlyList<string> Rows, IReadOnl
     private static float MiddleOf(Label label) => label.GetGlobalRect().GetCenter().Y;
 
     /// <summary>Every node of <paramref name="root"/>'s of <typeparamref name="T"/>, but those going, with all beneath them.</summary>
-    private static IEnumerable<T> Live<T>(Node root) where T : Node
+    internal static IEnumerable<T> Live<T>(Node root) where T : Node
     {
         foreach (Node child in root.GetChildren())
         {

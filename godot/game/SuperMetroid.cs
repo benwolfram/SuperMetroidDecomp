@@ -172,8 +172,9 @@ public partial class SuperMetroid : GameDefinition
     /// This game adds the escape countdown, the random number the cartridge drew every frame, which of the title's
     /// demos is due, the elevator's journey, what was held on the pause screen from one pause to the next, the
     /// count of steps the cartridge's gradual fades share, the count Ceres's falling ceiling goes by, the pace of a
-    /// stride the cartridge never wrote, the explored maps the cartridge keeps for its scroll checks, and the tester's
-    /// assists, and the looks shown as the player's settings have them.
+    /// stride the cartridge never wrote, the explored maps the cartridge keeps for its scroll checks, the tester's
+    /// assists, what makes the picture of the game the options show at home, and the looks shown as the player's
+    /// settings have them.
     /// </summary>
     public override IReadOnlyList<ISessionService> CreateServices() =>
     [
@@ -190,6 +191,7 @@ public partial class SuperMetroid : GameDefinition
         new Compatibility.LeftoverStridePace(),
         new Compatibility.KeptExploredMaps(),
         CreateAssists(),
+        CreateGraphicsPreviews(),
         new Settings.ShownSettings(),
     ];
 
@@ -198,6 +200,9 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>Makes the tester's assists for a session: with the settings the tester last kept.</summary>
     protected virtual Assists.TesterAssists CreateAssists() => new();
+
+    /// <summary>Makes what makes the picture of the game the options show at home for a session: play of the Landing Site (<see cref="Menus.GraphicsPreview"/>).</summary>
+    protected virtual Menus.GraphicsPreviews CreateGraphicsPreviews() => new(static () => new Menus.GraphicsPreview());
 
     /// <summary>The sequence of random numbers made for the session, which the service that draws each update's number also stirs.</summary>
     private Compatibility.CartridgeRandom? _random;

@@ -19,7 +19,7 @@ namespace Game.Menus;
 /// on. The HUD is not shown: the picture is of the room. As the display changes size the room is shown again over the
 /// whole of it, once the game's picture has been fitted to the window.
 /// </summary>
-public partial class GraphicsPreview : PlayingMode
+public partial class GraphicsPreview : PlayingMode, IGraphicsPreview
 {
     /// <summary>
     /// The room shown, where Samus is set down above her gunship, and the view's top-left corner: the gunship in the
@@ -75,6 +75,9 @@ public partial class GraphicsPreview : PlayingMode
             hud.Visible = false;
         Session.Darkness.Show(0);
     }
+
+    /// <inheritdoc/>
+    public GameMode Mode => this;
 
     /// <summary>
     /// Plays one update, with nothing pressed and every sound turned away, as the menu plays one with the Graphics page
