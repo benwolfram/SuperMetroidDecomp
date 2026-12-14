@@ -27,6 +27,9 @@ public sealed class NewGameWalk : IDisposable
     private readonly TempAssets _assets;
     private readonly GameLoop _loop = new() { Name = "NewGameWalk" };
 
+    /// <summary>Godot's map of keys as the walk found it, put back as it ends: binding a key writes into it.</summary>
+    private readonly KeptInputMap _inputMap = new();
+
     /// <summary>
     /// Begins the game on the choice of saved game, its slots as <paramref name="saved"/> writes them; with
     /// <paramref name="randomizer"/>, with a mod's settings of the randomizer among its assets; with
@@ -95,6 +98,21 @@ public sealed class NewGameWalk : IDisposable
     }
 
     /// <summary>
+    /// Presses the key or controller button <paramref name="button"/>, as a binding writes it, for one update, after an
+    /// update with nothing held, with the actions the device gives for it as the bindings stand (<see cref="DevicePress"/>),
+    /// and lets the screen settle.
+    /// </summary>
+    public void PressButton(string button)
+    {
+        Step(new GameInput([], []));
+        Step(DevicePress.Of(Session, button));
+        Settle();
+    }
+
+    /// <summary>Where the game keeps the player's options, the buttons bound among them, as it next starts reads them.</summary>
+    public string OptionsFile => System.IO.Path.Combine(_assets.Folder, "options.json");
+
+    /// <summary>
     /// Presses <paramref name="action"/>, which leaves for <typeparamref name="T"/>, a screen that needs the cartridge's
     /// assets to be shown: it is gone to, and as it is shown finds them missing, which ends the walk.
     /// </summary>
@@ -148,10 +166,11 @@ public sealed class NewGameWalk : IDisposable
         }
     }
 
-    /// <summary>Frees the game's nodes and deletes the stand-in assets.</summary>
+    /// <summary>Frees the game's nodes, deletes the stand-in assets and puts Godot's map of keys back as it was.</summary>
     public void Dispose()
     {
         _loop.Free();
         _assets.Dispose();
+        _inputMap.PutBack();
     }
 }

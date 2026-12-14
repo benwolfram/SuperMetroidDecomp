@@ -21,6 +21,9 @@ public class GameWalk : IDisposable
     private readonly TempAssets _assets = StandInMenuAssets.Write(new TempAssets());
     private readonly GameLoop _loop = new() { Name = "GameWalk" };
 
+    /// <summary>Godot's map of keys as the walk found it, put back as it ends: binding a key writes into it.</summary>
+    private readonly KeptInputMap _inputMap = new();
+
     /// <summary>
     /// Begins the game on the screen <paramref name="first"/> makes, with the stand-in assets <paramref name="more"/>
     /// writes beside the menus', the mods <paramref name="install"/> installs in the game's folder of mods, or none, and
@@ -87,6 +90,16 @@ public class GameWalk : IDisposable
         Step(new GameInput([action], [action]));
     }
 
+    /// <summary>
+    /// Presses the key or controller button <paramref name="button"/>, as a binding writes it, for one update, after an
+    /// update with nothing held: with the actions the device gives for it as the bindings stand (<see cref="DevicePress"/>).
+    /// </summary>
+    public void PressButton(string button)
+    {
+        Wait();
+        Step(DevicePress.Of(Session, button));
+    }
+
     /// <summary>Plays one update with nothing pressed.</summary>
     public void Wait() => Step(new GameInput([], []));
 
@@ -122,11 +135,12 @@ public class GameWalk : IDisposable
         }
     }
 
-    /// <summary>Frees the game's nodes and deletes the stand-in assets.</summary>
+    /// <summary>Frees the game's nodes, deletes the stand-in assets and puts Godot's map of keys back as it was.</summary>
     public void Dispose()
     {
         _loop.Free();
         _assets.Dispose();
+        _inputMap.PutBack();
         GC.SuppressFinalize(this);
     }
 }

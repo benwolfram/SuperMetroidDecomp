@@ -631,6 +631,8 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   (`StandInPlatform`), so every machine's pages are walked and held to their own rows on any one. The title's
   QUIT is walked to its end: it asks the program to end through a session service (`ProgramEnd`, made by
   `SuperMetroid.CreateProgramEnd`), which in the walks notes the ask and lets the checks' program go on.
+  Buttons are bound on the Mapping page and the cartridge's page of buttons (`MappingWalk`) with keys and controller
+  buttons pressed as the devices give them (`DevicePress`: a key through Godot's input map, a button by the bindings).
   The page of mods is walked the same way (`ModsWalk`), with no mods and with stand-in mods installed in a folder of
   its own and offered by stand-in repositories (`StandInMods`, through the `ModOffers` service, so no network is
   asked), and is left for a stand-in title, which must come to rest with MODS chosen.
