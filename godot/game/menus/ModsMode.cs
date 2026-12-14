@@ -515,11 +515,11 @@ public partial class ModsMode : GameMode
         return () => then(done);
     }
 
-    /// <summary>Opens the system's file chooser for a mod's archive, a shader or a sprite sheet to install.</summary>
+    /// <summary>Opens the system's file chooser (<see cref="ModOffers.ChooseFile"/>) for a mod's archive, a shader or a sprite sheet to install.</summary>
     private void ChooseFile()
     {
-        Error shown = DisplayServer.FileDialogShow(Session.Text.Get("mods_choose"), "", "", false, DisplayServer.FileDialogMode.OpenFile,
-            ["*.zip", "*.png", "*.slang", "*.glsl"], Callable.From<bool, string[], int>(FileChosen));
+        Error shown = Session.Service<ModOffers>().ChooseFile(Session.Text.Get("mods_choose"), ["*.zip", "*.png", "*.slang", "*.glsl"],
+            Callable.From<bool, string[], int>(FileChosen));
         if (shown != Error.Ok)
             Say(Session.Text.Get("menu_chooser_failed", ("error", $"{shown}")));
     }

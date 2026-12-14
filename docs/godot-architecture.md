@@ -635,7 +635,12 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   buttons pressed as the devices give them (`DevicePress`: a key through Godot's input map, a button by the bindings).
   The page of mods is walked the same way (`ModsWalk`), with no mods and with stand-in mods installed in a folder of
   its own and offered by stand-in repositories (`StandInMods`, through the `ModOffers` service, so no network is
-  asked), and is left for a stand-in title, which must come to rest with MODS chosen.
+  asked), and is left for a stand-in title, which must come to rest with MODS chosen. SEARCH FOR and ADD REPOSITORY
+  are typed into as on a computer: each key is passed to the game's picture, as the window passes it, and taken by the
+  game's controls as the actions it is bound to, so a key that both types and is bound (Enter is Start) is walked as it
+  plays. IMPORT's file chooser is answered by the check (`StandInModOffers.Answer`) with files it writes: a mod's zip, a
+  shader pack's, a single shader, and files refused. A SpriteSomething sheet is not imported: making its sprite set
+  reads the cartridge's assets.
   File select, difficulty, the randomizer's page and the cartridge's options (`NewGameWalk`), game over and the
   save map (`ContinueWalk`), and the real pause screen over a one-screen room built in code (`PauseGame`) are walked
   too. A screen that needs the cartridge to be shown (the intro, a saved game's play) is checked only as gone to.

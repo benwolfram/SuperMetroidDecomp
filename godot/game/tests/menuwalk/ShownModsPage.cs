@@ -7,10 +7,10 @@ namespace Game.Tests.MenuWalk;
 /// What the page of mods shows, read from what it draws, as the player reads it: the page, by its heading's words, none
 /// while a preview fills the screen; the rows, by their names, and what each shows beside it; the row the cursor is on,
 /// and whether that row is drawn, not scrolled out; the lines beneath the rows; a mod's details; and whether a preview
-/// picture is shown.
+/// picture is shown; and, while words are asked for, what the box they are typed in holds, null while none is shown.
 /// </summary>
 public sealed record ShownModsPage(string? Page, IReadOnlyList<string> Rows, IReadOnlyList<string> Values, int Row, bool RowDrawn,
-    IReadOnlyList<string> Lines, IReadOnlyList<string> Details, bool Preview)
+    IReadOnlyList<string> Lines, IReadOnlyList<string> Details, bool Preview, string? Typed)
 {
     /// <summary>Where the rows end, above the lines beneath them.</summary>
     private const int RowsBottom = 184;
@@ -29,13 +29,14 @@ public sealed record ShownModsPage(string? Page, IReadOnlyList<string> Rows, IRe
         Label[] written = [.. Live<Label>(page).Where(label => label.GetParent() is Engine.Ui.ScreenLayer && label.Visible)
             .OrderBy(label => label.GetGlobalTransformWithCanvas().Origin.Y)];
         string[] Words(bool beneath) => [.. written.Where(label => label.GetGlobalTransformWithCanvas().Origin.Y >= RowsBottom == beneath).Select(label => label.Text)];
+        string? typed = Live<LineEdit>(page).SingleOrDefault(box => box.IsVisibleInTree())?.Text;
         if (preview)
-            return new ShownModsPage(heading?.Text, [], [], -1, false, Words(beneath: true), Words(beneath: false), preview);
+            return new ShownModsPage(heading?.Text, [], [], -1, false, Words(beneath: true), Words(beneath: false), preview, typed);
 
         MenuRows drawn = Live<MenuRows>(page).Single();
         (Label[] names, int row, bool rowDrawn) = Listed(drawn, cursor, RowsBottom);
         string[] values = [.. names.Select((_, at) => Live<Label>(drawn).SingleOrDefault(label => label.Name == $"Value{at + 1}")?.Text ?? "")];
-        return new ShownModsPage(heading?.Text, [.. names.Select(name => name.Text)], values, row, rowDrawn, Words(beneath: true), Words(beneath: false), preview);
+        return new ShownModsPage(heading?.Text, [.. names.Select(name => name.Text)], values, row, rowDrawn, Words(beneath: true), Words(beneath: false), preview, typed);
     }
 
     /// <summary>

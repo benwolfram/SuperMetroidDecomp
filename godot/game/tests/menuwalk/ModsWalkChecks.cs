@@ -10,7 +10,7 @@ namespace Game.Tests.MenuWalk;
 /// and back goes back to the row that opened it; switching a mod or its option shows it switched; and leaving goes back
 /// to the title at its rest, MODS chosen.
 /// </summary>
-public sealed class ModsWalkChecks
+public sealed partial class ModsWalkChecks
 {
     /// <summary>The page's own rows, top to bottom.</summary>
     private static readonly string[] TopRows = [.. new[] { "mods_installed_list", "mods_browse", "mods_search", "mods_repositories", "mods_import", "menu_back" }.Select(Words)];

@@ -114,12 +114,18 @@ public class GameWalk : IDisposable
         }
     }
 
+    /// <summary>What comes between the updates the walk plays, as the system's answers to the game do: nothing, but where a walk says.</summary>
+    protected virtual void BeforeUpdate()
+    {
+    }
+
     /// <summary>
     /// Plays one update, and takes out of the tree what it let go, as the frame's end would: no frame ends during a check,
     /// and what was let go would otherwise keep its name, the menu's new parts drawn in its place being named afresh.
     /// </summary>
-    private void Step(GameInput input)
+    protected void Step(GameInput input)
     {
+        BeforeUpdate();
         Session.Step(input);
         TakeOutGoing(_loop);
     }
