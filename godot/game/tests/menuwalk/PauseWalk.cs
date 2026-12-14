@@ -20,15 +20,20 @@ public sealed class PauseWalk : IDisposable
     /// <summary>The updates a page is given to come into use once it is turned to: its fades and slides play out.</summary>
     private const int Settling = 90;
 
-    private readonly TempAssets _assets = StandInPauseAssets.Write(new TempAssets());
+    private readonly TempAssets _assets = new();
     private readonly GameLoop _loop = new() { Name = "PauseWalk" };
 
-    /// <summary>Begins play, gives Samus what <paramref name="gives"/> does through her inventory, and pauses.</summary>
-    public PauseWalk(Action<Inventory> gives)
+    /// <summary>
+    /// Begins play on the stand-in assets, and on what <paramref name="writes"/> writes over them; gives Samus what
+    /// <paramref name="gives"/> does through her inventory, and has explored what <paramref name="explores"/> marks; and pauses.
+    /// </summary>
+    public PauseWalk(Action<Inventory> gives, Action<TempAssets>? writes = null, Action<Progress>? explores = null)
     {
         ArgumentNullException.ThrowIfNull(gives);
         try
         {
+            StandInPauseAssets.Write(_assets);
+            writes?.Invoke(_assets);
             PauseGame game = PauseGame.Of();
             // The game's own controls, as a player's options begin with them: the pages are turned by the cartridge's L and R.
             var options = new Options();
@@ -41,6 +46,7 @@ public sealed class PauseWalk : IDisposable
             Settle();
             Play = (PlayingMode)Session.Mode;
             gives(Session.Player.Inventory);
+            explores?.Invoke(Session.Progress);
             Pause();
         }
         catch
@@ -67,12 +73,19 @@ public sealed class PauseWalk : IDisposable
         Settle();
     }
 
-    /// <summary>Presses <paramref name="action"/> for one update, after an update with nothing held.</summary>
-    public void Press(GameAction action)
+    /// <summary>Presses <paramref name="actions"/> together for one update, after an update with nothing held.</summary>
+    public void Press(params GameAction[] actions)
     {
         Step(new GameInput([], []));
-        Step(new GameInput([action], [action]));
+        Step(new GameInput(actions, actions));
         Step(new GameInput([], []));
+    }
+
+    /// <summary>Plays <paramref name="updates"/> updates with <paramref name="held"/> held, none of it newly pressed.</summary>
+    public void Wait(int updates, params GameAction[] held)
+    {
+        for (int update = 0; update < updates; update++)
+            Step(new GameInput(held, []));
     }
 
     /// <summary>
@@ -85,6 +98,20 @@ public sealed class PauseWalk : IDisposable
         Step(new GameInput([], []));
         Step(new GameInput([action], [action]));
         Until(() => Shown.Page != from, [action], what);
+        Step(new GameInput([], []));
+        Settle();
+        return Shown;
+    }
+
+    /// <summary>
+    /// Holds <paramref name="action"/>, as the map page's A is held to switch areas, until <paramref name="done"/>, lets
+    /// go, and gives what it came to the updates to come into use.
+    /// </summary>
+    public ShownPause Hold(GameAction action, Func<bool> done, string what)
+    {
+        Step(new GameInput([], []));
+        Step(new GameInput([action], [action]));
+        Until(done, [action], what);
         Step(new GameInput([], []));
         Settle();
         return Shown;

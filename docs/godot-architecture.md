@@ -643,7 +643,9 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   reads the cartridge's assets.
   File select, difficulty, the randomizer's page and the cartridge's options (`NewGameWalk`), game over and the
   save map (`ContinueWalk`), and the real pause screen over a one-screen room built in code (`PauseGame`) are walked
-  too. A screen that needs the cartridge to be shown (the intro, a saved game's play) is checked only as gone to.
+  too. The pause's map is walked over stand-in maps of every area (`StandInPauseMaps`), each drawn from a picture of
+  its own colour and named by its backdrop's words; play there shows no HUD, so her energy as reserves pour is read
+  from her inventory, which the HUD draws, and the HUD's energy press is made as the HUD makes it. A screen that needs the cartridge to be shown (the intro, a saved game's play) is checked only as gone to.
 - The checks' objects are not in the scene tree. The few things that work only inside it, such as playing sound,
   are put under `TestRunner.Stage` for the length of the check.
 - What needs a window is not checked this way and has not been run: drawing, the device input source, and the
