@@ -1,5 +1,7 @@
+using System.Reflection;
 using Engine.Core;
 using Engine.Tests;
+using Engine.Tests.Content;
 using Game.Settings;
 
 namespace Game.Tests;
@@ -90,4 +92,56 @@ public sealed class PlayerSettingsChecks
         game.Clear();
         Expect.Equal(90, PlayerSettings.EndingTime.In(settings));
     }
+
+    /// <summary>
+    /// Every one of the game's own settings, set to each of its values, reads back the same from the options file read
+    /// again and from a save read again: what the player sets on the options menu is what the game has after it
+    /// restarts, and what a game kept with its save is what it has when the save is loaded (#4707, #4908). A setting of
+    /// a kind this check does not know the values of fails it, so a new kind is given its values here.
+    /// </summary>
+    [Check]
+    public void EverySettingAtEachOfItsValuesIsReadTheSameFromTheOptionsFileAndFromASave()
+    {
+        using var assets = new TempAssets();
+        string file = Path.Combine(assets.Folder, "options.json");
+        var saves = new SaveFile(Path.Combine(assets.Folder, "saves"), 1);
+        var settings = typeof(PlayerSettings).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => typeof(Setting).IsAssignableFrom(field.FieldType))
+            .Select(field => (Setting)field.GetValue(null)!)
+            .ToList();
+        Expect.True(settings.Count > 30, $"only {settings.Count} settings were found on PlayerSettings");
+
+        foreach (Setting setting in settings)
+        {
+            foreach ((Action<Dictionary<string, string>> set, Func<LayeredSettings, object?> read, object? value) in ValuesOf(setting))
+            {
+                Options options = Options.Load(file, new Dictionary<string, List<string>>());
+                set(options.Settings);
+                options.Save();
+                Options again = Options.Load(file, new Dictionary<string, List<string>>());
+                Expect.Equal(value, read(new LayeredSettings(again.Settings)), $"{setting.Name} at {value ?? "null"} from the options file");
+
+                var kept = new SaveData { Settings = [] };
+                set(kept.Settings);
+                saves.Write(1, kept);
+                Expect.Equal(value, read(new LayeredSettings(saves.Read(1).Settings)), $"{setting.Name} at {value ?? "null"} from a save");
+            }
+        }
+    }
+
+    /// <summary>How <paramref name="setting"/> is set to each of its values, how it is read, and the value it should read.</summary>
+    private static IEnumerable<(Action<Dictionary<string, string>> Set, Func<LayeredSettings, object?> Read, object? Value)> ValuesOf(Setting setting) => setting switch
+    {
+        FlagSetting flag => new[] { true, false }.Select(on => Case(layer => flag.Set(layer, on), read => flag.In(read), on)),
+        LevelSetting level => Enumerable.Range(0, (level.Most / level.Step) + 1).Select(at => at * level.Step)
+            .Select(amount => Case(layer => level.Set(layer, amount), read => level.In(read), amount)),
+        ChoiceSetting choice => choice.Choices.Select(chosen => Case(layer => choice.Set(layer, chosen), read => choice.In(read), chosen)),
+        MinutesSetting minutes => new int?[] { null, 1, 90 }.Select(time => Case(layer => minutes.Set(layer, time), read => minutes.In(read), time)),
+        PresetSetting preset => new[] { null, "filters/crt.slangp" }.Select(place => Case(layer => preset.Set(layer, place), read => preset.In(read), place)),
+        LanguageSetting language => new[] { LanguageSetting.Default, "spanish" }.Select(chosen => Case(layer => language.Set(layer, chosen), read => language.In(read), chosen)),
+        _ => throw new CheckFailedException($"{setting.Name} is a {setting.GetType().Name}, whose values this check does not know"),
+    };
+
+    private static (Action<Dictionary<string, string>>, Func<LayeredSettings, object?>, object?) Case<T>(
+        Action<Dictionary<string, string>> set, Func<LayeredSettings, T> read, T value) => (set, settings => read(settings), value);
 }
