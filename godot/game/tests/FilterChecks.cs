@@ -193,6 +193,41 @@ public sealed class FilterChecks
     }
 
     [Check]
+    public void AColourOfFourUintsDrawsTheOneItsWordChoosesAndAUsamplerOfFourReadsAPictureOfEach()
+    {
+        // #4914: crt-beans' scanline_horizontal draws an R32G32B32A32_UINT pass, which scanline_vertical reads back.
+        string slang = StockSlang.Replace("layout(location = 0) out vec4 FragColor;", "layout(location = 0) out uvec4 FragColor;", StringComparison.Ordinal)
+            .Replace("FragColor = vec4(texture(Source, vTexCoord).rgb * params.BRIGHT, 1.0);", "FragColor = uvec4(packHalf2x16(texture(Source, vTexCoord).rg), 1u, 2u, 3u);", StringComparison.Ordinal);
+        RetroArchShader drawing = ReadShader("draws.slang", slang);
+        Expect.Equal(4, drawing.Words);
+        string draws = drawing.Write(_ => Plain).Code;
+        Expect.True(draws.Contains($"uniform int {GodotShaderWriter.WordUniform};", StringComparison.Ordinal), draws);
+        Expect.True(draws.Contains($"COLOR = unpackUnorm4x8({GodotShaderWriter.WordUniform} == 0 ? ", StringComparison.Ordinal), draws);
+        GodotPassShader reads = ReadShader("reads.slang", StockSlang.Replace("uniform sampler2D Source;", "uniform usampler2D Source;", StringComparison.Ordinal)
+            .Replace("FragColor = vec4(texture(Source, vTexCoord).rgb * params.BRIGHT, 1.0);", "FragColor = vec4(unpackHalf2x16(texelFetch(Source, ivec2(vTexCoord * params.SourceSize.xy), 0).r), 0.0, 1.0);", StringComparison.Ordinal))
+            .Write(_ => Plain with { Words = 4 });
+        Expect.Equal(4, reads.Uniforms.Count(uniform => uniform.Name == "Source"));
+        Expect.Equal(3, reads.Uniforms.Single(uniform => uniform.Name == "Source" && uniform.WrittenAs.EndsWith("_w3", StringComparison.Ordinal)).Word);
+        Expect.True(reads.Code.Contains("packUnorm4x8(texelFetch(u_Source_w3, ", StringComparison.Ordinal), reads.Code);
+        Expect.True(new Godot.Shader { Code = draws }.GetShaderUniformList().Count > 0, draws);
+        Expect.True(new Godot.Shader { Code = reads.Code }.GetShaderUniformList().Count > 0, reads.Code);
+    }
+
+    [Check]
+    public void AnArrayOfNumbersPassedBetweenTheStagesIsCarriedFourToAVaryingAndGodotCompilesIt()
+    {
+        // koko-aio's colortools_and_ntsc_pass passes 21 weights of its NTSC filter, which Godot gave 21 of its 32 varyings.
+        string code = ReadShader("weights.slang", StockSlang
+            .Replace("layout(location = 0) out vec2 vTexCoord;", "layout(location = 0) out vec2 vTexCoord;\nlayout(location = 1) flat out float vWeights[21];", StringComparison.Ordinal)
+            .Replace("vTexCoord = TexCoord;", "vTexCoord = TexCoord;\nfor (int i = 0; i < 21; i++) vWeights[i] = float(i);", StringComparison.Ordinal)
+            .Replace("layout(location = 0) in vec2 vTexCoord;", "layout(location = 0) in vec2 vTexCoord;\nlayout(location = 1) flat in float vWeights[21];", StringComparison.Ordinal)
+            .Replace("* params.BRIGHT", "* vWeights[20]", StringComparison.Ordinal)).Write(_ => Plain).Code;
+        Expect.True(code.Contains("varying flat vec4 v_loc1[6];", StringComparison.Ordinal), code);
+        Expect.True(code.Contains("v_loc1[5].x", StringComparison.Ordinal), code);
+        Expect.True(new Godot.Shader { Code = code }.GetShaderUniformList().Count > 0, code);
+    }
+
+    [Check]
     public void AChoiceStandingAsAStatementThatAssignsInItsBranchesIsWrittenAsAnIf()
     {
         // #4725: crt-pocket's way.

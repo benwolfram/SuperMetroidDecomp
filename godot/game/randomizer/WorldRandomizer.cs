@@ -21,7 +21,7 @@ public static class WorldRandomizer
     /// <param name="escape">The escape's timings a world of MAP is timed by.</param>
     public static Generation Generate(
         Features chosen, RandomizerSettings settings, Logic logic, WorldIndex index, IReadOnlyList<PoolMap> maps, EscapeTimes escape,
-        Func<string, ItemType> typeOf, int seed)
+        Func<string, ItemGrant> typeOf, int seed)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(settings);
@@ -30,22 +30,22 @@ public static class WorldRandomizer
         ArgumentNullException.ThrowIfNull(maps);
         ArgumentNullException.ThrowIfNull(escape);
         ArgumentNullException.ThrowIfNull(typeOf);
-        if (chosen.Map && maps.Count == 0)
+        if (chosen.Rooms == RoomRandomizing.Map && maps.Count == 0)
             throw new ArgumentException("MAP is chosen with no maps to draw from.", nameof(maps));
         var random = new Random(seed);
         var budget = new Budget(settings.Seconds);
         Holdings everything = Holdings.Starting(settings.Starting).With(index.ItemTypes.Values.Select(typeOf));
         IReadOnlySet<string> reachedAuthored = Traversal.Of(logic, Lookup(index.Authored.Leads), everything, settings).Places;
-        bool laidAnew = chosen.Areas || chosen.Map;
+        bool laidAnew = chosen.Rooms != RoomRandomizing.None;
         int attempts = laidAnew ? settings.Attempts : 1;
         for (int attempt = 0; attempt < attempts; attempt++)
         {
             if (budget.IsSpent)
                 return Generation.Failed;
-            PoolMap? map = chosen.Map ? maps[random.Next(maps.Count)] : null;
-            IReadOnlyDictionary<ExitRef, ExitRef?> world = map?.LeadsIn(index) ?? index.Authored.Leads;
+            PoolMap? map = chosen.Rooms == RoomRandomizing.Map ? maps[random.Next(maps.Count)] : null;
+            IReadOnlyDictionary<ExitRef, ExitRef?> world = map?.LeadsIn(index.Exits.Select(exit => exit.Ref)) ?? index.Authored.Leads;
             IReadOnlyDictionary<string, RoomPlace> places = map?.PlacesOf() ?? index.Authored.Places;
-            IReadOnlyDictionary<ExitRef, ExitRef?> leads = chosen.Areas
+            IReadOnlyDictionary<ExitRef, ExitRef?> leads = chosen.Rooms == RoomRandomizing.Areas
                 ? AreaShuffle.Leads(logic, index, world, room => places[room].Area, settings, everything, random)
                 : world;
             Func<ExitRef, ExitRef?> leadsTo = Lookup(leads);
@@ -56,14 +56,14 @@ public static class WorldRandomizer
             if (laidAnew)
             {
                 Reached reached = Traversal.Of(logic, leadsTo, everything, settings);
-                if (!reached.Finishes || (!chosen.Map && !reachedAuthored.IsSubsetOf(reached.Places)))
+                if (!reached.Finishes || (chosen.Rooms != RoomRandomizing.Map && !reachedAuthored.IsSubsetOf(reached.Places)))
                     continue;
             }
 
             // A world of MAP is given the time of its own escape, as Map Rando gives it; one whose ship Mother Brain's room
             // does not lead to will not do.
             int? escapeTime = null;
-            if (chosen.Map && (escapeTime = escape.Hundredths(leadsTo, settings)) is null)
+            if (chosen.Rooms == RoomRandomizing.Map && (escapeTime = escape.Hundredths(leadsTo, settings)) is null)
                 continue;
 
             IReadOnlyDictionary<string, string>? items = index.ItemTypes;
@@ -82,7 +82,11 @@ public static class WorldRandomizer
                 laid[place] = type;
             if (Solver.Rounds(logic, leadsTo, laid, typeOf, settings) is not { } rounds)
                 continue;
-            return new Generation(index.Laid(leads, laid, places), rounds, escapeTime);
+            // A world of MAP lies on one map, and is shown as one (#4928).
+            IReadOnlyDictionary<string, Godot.Vector2I> joinedAt = chosen.Rooms == RoomRandomizing.Map
+                ? JoinedMap.Offsets(index, leads, places)
+                : new Dictionary<string, Godot.Vector2I>();
+            return new Generation(index.Laid(leads, laid, places, joinedAt), rounds, escapeTime);
         }
 
         return Generation.Failed;
@@ -92,14 +96,13 @@ public static class WorldRandomizer
         exit => leads.TryGetValue(exit, out ExitRef? to) ? to : null;
 }
 
-/// <summary>The features of a randomized world, as the page of them chooses: all off is no randomizing.</summary>
+/// <summary>The features of a randomized world, as the page of them chooses: none is no randomizing.</summary>
 /// <param name="Items">Whether the items are placed anew.</param>
-/// <param name="Areas">Whether the doors between areas are shuffled.</param>
-/// <param name="Map">Whether the rooms are laid out on a map drawn from the pool.</param>
-public sealed record Features(bool Items, bool Areas, bool Map)
+/// <param name="Rooms">How the rooms are laid out: as authored, on a map drawn from the pool, or with the doors between areas shuffled.</param>
+public sealed record Features(bool Items, RoomRandomizing Rooms)
 {
     /// <summary>Whether any is chosen.</summary>
-    public bool Any => Items || Areas || Map;
+    public bool Any => Items || Rooms != RoomRandomizing.None;
 }
 
 /// <summary>A world the randomizer made, with the items a player takes round by round to finish it; or none.</summary>

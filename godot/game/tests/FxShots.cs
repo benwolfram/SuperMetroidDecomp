@@ -180,7 +180,7 @@ public partial class FactThen(string fact, Func<GameMode> next) : GameMode
 /// For a probe: lays the world out as the Randomizer mod's map <paramref name="map"/> does (the authored world for a
 /// negative one), with every area's map revealed where asked, then hands over to the mode it is given.
 /// </summary>
-public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next) : GameMode
+public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next, bool apart = false, string? everyItem = null) : GameMode
 {
     public MapWorldThen() : this(-1, false, () => throw new InvalidOperationException("No next mode.")) { }
 
@@ -189,9 +189,17 @@ public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next) 
         Engine.World.WorldIndex index = Session.WorldIndex;
         if (map >= 0)
         {
-            Game.Randomizer.PoolMap drawn = Game.Randomizer.MapPool.In(Session.Content).Maps[map];
-            Session.UseLayout(index.Laid(drawn.LeadsIn(index), index.Authored.Items, drawn.PlacesOf()));
+            Game.Randomizer.PoolMap drawn = Game.Randomizer.RandomizerFiles.Maps(Session.Content).Maps[map];
+            IReadOnlyDictionary<ExitRef, ExitRef?> leads = drawn.LeadsIn(index.Exits.Select(exit => exit.Ref));
+            IReadOnlyDictionary<string, Engine.World.RoomPlace> places = Game.Randomizer.RandomizerFiles.PlacesOf(drawn);
+            // Laid apart, each area keeps a map of its own, as before a world of MAP was shown as one map (#4928).
+            Session.UseLayout(index.Laid(leads, index.Authored.Items, places,
+                apart ? new Dictionary<string, Vector2I>() : Game.Randomizer.JoinedMap.Offsets(index, leads, places)));
         }
+
+        if (everyItem is not null)
+            Session.UseLayout(index.Laid(index.Authored.Leads, index.Authored.Items.ToDictionary(item => item.Key, _ => everyItem), index.Authored.Places,
+                new Dictionary<string, Vector2I>()));
 
         if (revealAll)
         {
@@ -205,6 +213,13 @@ public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next) 
 
 /// <summary>For a probe: grants every piece of equipment on its first update, then hands over to the mode it is given.</summary>
 /// <summary>Shows the map of the saved game in the session's slot.</summary>
+/// <summary>A new game begun at the gunship, as a randomizer game's is (#4925), in the world as the scenes give it.</summary>
+public partial class GunshipStartThen : GameMode
+{
+    public override GameMode Step(GameInput input) =>
+        Game.Menus.GameLoad.OfNewGameAtGunship(new Dictionary<string, string>(), Session.WorldIndex.Authored);
+}
+
 public partial class SaveMapThen : GameMode
 {
     public override GameMode Step(GameInput input) =>
@@ -289,11 +304,32 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // #4904: the Example mod installed at 0.9.0, a version behind its repository's, marked with an up arrow on INSTALLED,
-        // BROWSE and SEARCH, the repositories read as the page of mods opens.
-        ("titlemods_t4904_installed_oldexample_then_c_at400", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 401),
-        ("titlemods_t4904_browse_oldexample_then_dc_at400", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 401),
-        ("titlemods_t4904_search_oldexample_then_ddcc_type-example_at450", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 451),
+        // A super missile tank where a randomizer game may lay one: the Hi Jump Energy Tank Room (Upper Norfair's tiles) and
+        // the Wrecked Ship's energy tank room, its power off; and that room as it is, its tiles' looks unchanged (#4935).
+        ("hijumptank_everyitem-super_missile_tank", "res://game/rooms/norfair/hi_jump_energy_tank.tscn", "ToBusinessCenter", -1, -1, Facing.Left, false, 60),
+        ("wsenergytank_everyitem-super_missile_tank", "res://game/rooms/wrecked_ship/wrecked_ship_energy_tank.tscn", "ToElectricDeath", -1, -1, Facing.Left, false, 60),
+        ("wsenergytank", "res://game/rooms/wrecked_ship/wrecked_ship_energy_tank.tscn", "ToElectricDeath", -1, -1, Facing.Left, false, 60),
+        ("attic", "res://game/rooms/wrecked_ship/attic.tscn", "ToWestOcean", -1, -1, Facing.Left, false, 60),
+        // The Filter page from the home screen, libretro's slang pack imported: every preset listed, then narrowed to those
+        // whose place holds ROYALE (#4927).
+        ("optionsmenuhome_filterlist_shaderimport_pagenamed-menu_filter", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_filtersearch_shaderimport_search-royale_pick_pagenamed-menu_filter", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
+        // The MODS page installing the Randomizer from BROWSE, a shot every ten updates: the bar under WORKING fills as its
+        // files download (#4926).
+        ("titlemods_progress_then_dcwddcwdc_every10", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 950),
+        // The pause map of a world of MAP, the Randomizer mod's map 0, every map revealed: each area apart, as it was, and the
+        // whole world as one map (#4928).
+        ("pausemap_randomizer_mapworld0_revealall_apart", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 150),
+        ("pausemap_randomizer_mapworld0_revealall", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 150),
+        // The pause map and the minimap of the Randomizer mod's map 7 laid apart, as the owner's game of #4933 was, at the
+        // Landing Site, whose door to Crateria Power Bombs the map walls up: the walled door's look on both maps.
+        ("pausemap_randomizer_mapworld7_revealall_apart_walled", "res://game/rooms/crateria/landing_site.tscn", "AtGunship", -1, -1, Facing.Right, false, 150),
+        ("walled_randomizer_mapworld7_revealall_apart", "res://game/rooms/crateria/landing_site.tscn", "AtGunship", 2230, 390, Facing.Right, false, 60),
+        // The RANDOMIZER page, ROOM RANDOMIZE chosen and stepped to MAP, then to AREAS, each saying what it does (#4930).
+        ("randomizer_randomizer_rooms1", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
+        ("randomizer_randomizer_rooms2", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
+        // A new game begun at the gunship, as a randomizer game's is: Samus comes up out of it (#4925).
+        ("gunshipstart", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 400),
     ];
 
     private int _index = -1;
@@ -305,6 +341,12 @@ public partial class FxShots : Node
     private int _burstAt = -1;
     private ulong _perfFrom;
     private ulong _perfLast;
+
+    /// <summary>The updates a row "_sweepfilters" draws each preset for, and the presets it goes through, once read.</summary>
+    private const int SweepFrames = 8;
+    private IReadOnlyList<string>? _sweep;
+    private const int ShootFrames = 90;
+    private IReadOnlyList<string>? _shoot;
     private GameLoop? _loop;
     private bool _phantoonKilled;
 
@@ -411,6 +453,9 @@ public partial class FxShots : Node
                     return new Game.Menus.GameOverMode();
                 if (room.Name.StartsWith("savemap", StringComparison.Ordinal))
                     return new SaveMapThen();
+                // A row "gunshipstart" begins a new game at the gunship, as a randomizer game does (#4925).
+                if (room.Name.StartsWith("gunshipstart", StringComparison.Ordinal))
+                    return new GunshipStartThen();
                 // A row "intro" plays the opening from its start, a button tapped every fifty updates to turn its pages;
                 // "introhold" holds shoot from its first update, to skip it.
                 if (room.Name.StartsWith("intro", StringComparison.Ordinal))
@@ -424,10 +469,15 @@ public partial class FxShots : Node
                     return new Game.Cinematics.Ending { ClearHours = 1, ClearMinutes = 0, ItemsFound = 100, AnimalsEscaped = true, ShownTime = new TimeSpan(1, 23, 45) };
                 if (room.Name.StartsWith("ending", StringComparison.Ordinal))
                     return new Game.Cinematics.Ending { ClearHours = 1, ClearMinutes = 0, ItemsFound = 100, AnimalsEscaped = true };
-                // A row "_mapworld<N>" plays in the world of the Randomizer mod's map N (#4886), its items as authored; with
-                // "_revealall", every area's map revealed.
+                // A row "_mapworld<N>" plays in the world of the Randomizer mod's map N (#4886), its items as authored, shown as
+                // one map (#4928), or with "_apart" each area on a map of its own; with "_revealall", every area's map revealed.
                 if (System.Text.RegularExpressions.Regex.Match(room.Name, "_mapworld([0-9]+)") is { Success: true } mapWorld)
-                    return new MapWorldThen(int.Parse(mapWorld.Groups[1].Value), room.Name.Contains("_revealall", StringComparison.Ordinal), play);
+                    return new MapWorldThen(int.Parse(mapWorld.Groups[1].Value), room.Name.Contains("_revealall", StringComparison.Ordinal), play,
+                        apart: room.Name.Contains("_apart", StringComparison.Ordinal));
+                // A row "_everyitem-<type>" plays in the authored world with every item one of items/<type>.json, as a
+                // randomizer game may lay any item at any place (#4935).
+                if (System.Text.RegularExpressions.Regex.Match(room.Name, "_everyitem-([a-z_]+)") is { Success: true } everyItem)
+                    return new MapWorldThen(-1, false, play, everyItem: $"items/{everyItem.Groups[1].Value}.json");
                 if (room.Name.Contains("_revealall", StringComparison.Ordinal))
                     return new MapWorldThen(-1, true, play);
                 // A row "_powered" plays with the Wrecked Ship's power back: Phantoon beaten.
@@ -1515,6 +1565,78 @@ public partial class FxShots : Node
                 Game.Settings.ShownSettings.Apply(_loop.Session);
             }
 
+            // A row "_sweepfilters" chooses every preset the mods give in turn, from its 30th update, SweepFrames updates each,
+            // and says of each, as it leaves it, whether the picture is drawn through it or why not, as the FILTER page's
+            // STATUS says, and how bright the picture drawn is and how much of it is black. "[sweep] begin" is printed as a
+            // preset is chosen, so that whatever Godot says of its shaders as they are first drawn lies between its lines.
+            if (name.Contains("_sweepfilters", StringComparison.Ordinal) && _frames >= 30 && (_frames - 30) % SweepFrames == 0)
+            {
+                _sweep ??= Game.Filters.FilterPresets.All(_loop.Session.Content);
+                int at = (_frames - 30) / SweepFrames;
+                Game.Settings.ShownSettings shown = _loop.Session.Service<Game.Settings.ShownSettings>();
+                if (at > 0 && at <= _sweep.Count)
+                {
+                    Image seen = GetViewport().GetTexture().GetImage();
+                    double light = 0;
+                    int black = 0, samples = 0;
+                    for (int y = 0; y < seen.GetHeight(); y += 8)
+                    {
+                        for (int x = 0; x < seen.GetWidth(); x += 8)
+                        {
+                            Color pixel = seen.GetPixel(x, y);
+                            light += (pixel.R + pixel.G + pixel.B) / 3;
+                            black += pixel.R + pixel.G + pixel.B < 0.02f ? 1 : 0;
+                            samples++;
+                        }
+                    }
+
+                    string status = shown.Filter(_loop.Session) is not null ? "ON" : $"CAN'T USE ({shown.FilterFailure})";
+                    GD.Print($"[sweep] {at}/{_sweep.Count} {_sweep[at - 1]}: {status}; light {light / samples:0.000}, black {(double)black / samples:0.00}");
+                }
+
+                if (at < _sweep.Count)
+                {
+                    GD.Print($"[sweep] begin {_sweep[at]}");
+                    _loop.Session.Options.Settings[Game.Settings.PlayerSettings.Filter.Name] = _sweep[at];
+                    Game.Settings.ShownSettings.Apply(_loop.Session);
+                }
+            }
+
+            // A row "_shootfilters" chooses each preset the checkout's test-temp/shaders/shoot.txt lists, a line each, from its
+            // 30th update, ShootFrames updates each, and shoots the picture drawn through it as it leaves it.
+            if (name.Contains("_shootfilters", StringComparison.Ordinal) && _frames >= 30 && (_frames - 30) % ShootFrames == 0)
+            {
+                _shoot ??= [.. File.ReadAllLines(Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "test-temp", "shaders", "shoot.txt"))).Where(line => line.Length > 0)];
+                int at = (_frames - 30) / ShootFrames;
+                Game.Settings.ShownSettings shown = _loop.Session.Service<Game.Settings.ShownSettings>();
+                if (at > 0 && at <= _shoot.Count)
+                {
+                    string status = shown.Filter(_loop.Session) is not null ? "ON" : $"CAN'T USE ({shown.FilterFailure})";
+                    string file = $"{name}_{at:00}_{Path.GetFileNameWithoutExtension(_shoot[at - 1])}";
+                    SaveShot(file);
+                    GD.Print($"[shoot] {_shoot[at - 1]}: {status} -> {file}.png");
+
+                    // "_passpictures" saves each picture the filter's passes drew into as well.
+                    if (name.Contains("_passpictures", StringComparison.Ordinal))
+                    {
+                        foreach (SubViewport drawn in Everything(_loop).OfType<SubViewport>().Where(each => each.GetParent() is Game.Filters.RetroArchFilter))
+                        {
+                            Image picture = drawn.GetTexture().GetImage();
+                            picture.Convert(Image.Format.Rgba8);
+                            picture.SavePng(Path.Combine(Out, $"{file}_{drawn.Name}.png"));
+                            if (drawn.GetNodeOrNull<ColorRect>("Drawn") is { Material: ShaderMaterial { Shader: { } written } })
+                                File.WriteAllText(Path.Combine(Out, $"{file}_{drawn.Name}.gdshader"), written.Code);
+                        }
+                    }
+                }
+
+                if (at < _shoot.Count)
+                {
+                    _loop.Session.Options.Settings[Game.Settings.PlayerSettings.Filter.Name] = _shoot[at];
+                    Game.Settings.ShownSettings.Apply(_loop.Session);
+                }
+            }
+
             // A row "_fogfar<N>" has the fog drift N times as fast from its second update, so that seconds of it carry the fog
             // as far as minutes of play do (#4850).
             if (System.Text.RegularExpressions.Regex.Match(name, "_fogfar([0-9]+)") is { Success: true } fogFar && _frames == 2)
@@ -1574,6 +1696,54 @@ public partial class FxShots : Node
                 Game.Menus.OptionsMenuMode menu = Everything(_loop).OfType<Game.Menus.OptionsMenuMode>().First();
                 int row = page.Groups[3].Success ? int.Parse(page.Groups[3].Value) - 1 : 0;
                 typeof(Game.Menus.OptionsMenuMode).GetMethod("ShowPage", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(menu, [int.Parse(page.Groups[2].Value), row]);
+            }
+
+            // A row "randomizer..._rooms<N>" puts the cursor on ROOM RANDOMIZE on its 30th update and steps its choice N times
+            // (#4930).
+            if (System.Text.RegularExpressions.Regex.Match(name, "^randomizer.*_rooms([0-9]+)") is { Success: true } rooms && _frames == 30)
+            {
+                Game.Menus.RandomizerMode features = Everything(_loop).OfType<Game.Menus.RandomizerMode>().First();
+                typeof(Game.Menus.RandomizerMode).GetMethod("MoveTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(features, [1]);
+                for (int step = 0; step < int.Parse(rooms.Groups[1].Value); step++)
+                    typeof(Game.Menus.RandomizerMode).GetMethod("StepRooms", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(features, [1]);
+            }
+
+            // A row "optionsmenu..._pagenamed-<page>" opens the options menu's page of that name on its first update (#4927).
+            if (System.Text.RegularExpressions.Regex.Match(name, "^optionsmenu.*_pagenamed-(.+)$") is { Success: true } named && _frames == 1)
+            {
+                Game.Menus.OptionsMenuMode menu = Everything(_loop).OfType<Game.Menus.OptionsMenuMode>().First();
+                object at = typeof(Game.Menus.OptionsMenuMode).GetMethod("PageNamed", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(menu, [named.Groups[1].Value])!;
+                typeof(Game.Menus.OptionsMenuMode).GetMethod("ShowPage", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(menu, [(int)at, 0]);
+            }
+
+            // A row "optionsmenu..._search-<letters>" asks for the Filter page's search on its 10th update and types the
+            // letters, and Enter, as real key presses on its 20th (#4927).
+            if (System.Text.RegularExpressions.Regex.Match(name, "^optionsmenu.*_search-([a-z]+)") is { Success: true } searched)
+            {
+                Game.Menus.OptionsMenuMode menu = Everything(_loop).OfType<Game.Menus.OptionsMenuMode>().First();
+                if (_frames == 10)
+                    typeof(Game.Menus.OptionsMenuMode).GetMethod("AskPresetSearch", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(menu, []);
+                if (_frames == 20)
+                {
+                    foreach (char letter in searched.Groups[1].Value)
+                    {
+                        foreach (bool down in new[] { true, false })
+                            Input.ParseInputEvent(new InputEventKey { Keycode = Key.A + (letter - 'a'), PhysicalKeycode = Key.A + (letter - 'a'), Unicode = letter, Pressed = down });
+                    }
+
+                    foreach (bool down in new[] { true, false })
+                        Input.ParseInputEvent(new InputEventKey { Keycode = Key.Enter, PhysicalKeycode = Key.Enter, Pressed = down });
+                    Input.FlushBufferedEvents();
+                }
+
+                // "_pick" then presses the first preset listed on its 40th update, as confirm does, and shows what it set.
+                if (name.Contains("_pick", StringComparison.Ordinal) && _frames == 40)
+                {
+                    var rows = (Game.Menus.OptionsRow[])typeof(Game.Menus.OptionsMenuMode).GetProperty("Rows", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(menu)!;
+                    rows[1].Changes!(1);
+                    Game.Settings.ShownSettings.Apply(_loop.Session);
+                    ((Game.Menus.IOptionsLook)typeof(Game.Menus.OptionsMenuMode).GetField("_look", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(menu)!).ShowValues();
+                }
             }
 
             // A row "titlemods..._type-<letters>" types the letters on the keyboard, and Enter, as real key presses through

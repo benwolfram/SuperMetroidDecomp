@@ -16,15 +16,15 @@ namespace Game.Tests.Randomizer;
 /// </summary>
 public sealed class RandomizerChecks
 {
-    private static readonly string ModFolder = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "Mods", "randomizer", "1.1.0"));
+    private static readonly string ModFolder = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "Mods", "randomizer", "1.2.0"));
 
     [Check]
     public void TheModGivesTheRandomizerAndTheGameAloneDoesNot()
     {
         var content = new ContentLibrary(ContentLibrary.ProjectFolder);
-        Expect.False(RandomizerSettings.AreIn(content));
+        Expect.False(RandomizerFiles.AreIn(content));
         content.LayOver([ModFolder]);
-        Expect.True(RandomizerSettings.AreIn(content));
+        Expect.True(RandomizerFiles.AreIn(content));
     }
 
     /// <summary>
@@ -35,7 +35,7 @@ public sealed class RandomizerChecks
     [Check]
     public void HoldingEveryItemThePlayerReachesEveryRoomAndTheEnd()
     {
-        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemType> typeOf) = Randomizer();
+        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemGrant> typeOf) = Randomizer();
         Holdings everything = Holdings.Starting(settings.Starting).With(index.ItemTypes.Values.Select(typeOf));
         Reached reached = Traversal.Of(logic, exit => index.Authored.LeadsTo(exit), everything, settings);
         Expect.True(reached.Finishes, "the end is reached");
@@ -45,8 +45,8 @@ public sealed class RandomizerChecks
     [Check]
     public void AWorldOfItemsPlacedAnewIsFinishableAndHoldsTheWorldsOwnItems()
     {
-        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemType> typeOf) = Randomizer();
-        Generation made = WorldRandomizer.Generate(new Features(Items: true, Areas: false, Map: false), settings, logic, index, [], EscapeTimes.In(RandomizerContent()), typeOf, seed: 1);
+        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemGrant> typeOf) = Randomizer();
+        Generation made = WorldRandomizer.Generate(new Features(Items: true, Rooms: RoomRandomizing.None), settings, logic, index, [], RandomizerFiles.Escape(RandomizerContent()), typeOf, seed: 1);
         WorldLayout layout = made.Layout ?? throw new CheckFailedException("No world of items placed anew was made.");
         Expect.Equal(string.Join(",", index.ItemTypes.Values.Order(StringComparer.Ordinal)), string.Join(",", layout.Items.Values.Order(StringComparer.Ordinal)));
         Expect.True(layout.Items.Any(item => index.ItemTypes[item.Key] != item.Value), "some item lies elsewhere");
@@ -62,8 +62,8 @@ public sealed class RandomizerChecks
     [Check]
     public void AWorldOfAreasJoinsEachDoorBetweenAreasToAnotherOfItsKindBothWays()
     {
-        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemType> typeOf) = Randomizer();
-        Generation made = WorldRandomizer.Generate(new Features(Items: true, Areas: true, Map: false), settings, logic, index, [], EscapeTimes.In(RandomizerContent()), typeOf, seed: 2);
+        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemGrant> typeOf) = Randomizer();
+        Generation made = WorldRandomizer.Generate(new Features(Items: true, Rooms: RoomRandomizing.Areas), settings, logic, index, [], RandomizerFiles.Escape(RandomizerContent()), typeOf, seed: 2);
         WorldLayout layout = made.Layout ?? throw new CheckFailedException("No world of shuffled areas was made.");
         List<AuthoredDoor> moved = [.. index.Exits.OfType<AuthoredDoor>().Where(door => layout.LeadsTo(door.Ref) != door.LeadsTo && door.LeadsTo is { } to && index.Exit(to).LeadsTo == door.Ref)];
         Expect.True(moved.Count > 0, "some door between areas leads elsewhere");
@@ -99,7 +99,7 @@ public sealed class RandomizerChecks
         {
             [hall] = other.Ref, [other.Ref] = hall, [statue] = otherTo, [otherTo] = statue,
         };
-        play.Session.UseLayout(index.Laid(leads, index.Authored.Items, index.Authored.Places));
+        play.Session.UseLayout(index.Laid(leads, index.Authored.Items, index.Authored.Places, new Dictionary<string, Vector2I>()));
 
         Samus samus = play.Samus;
         samus.ChangeState(new RunningState());
@@ -120,15 +120,15 @@ public sealed class RandomizerChecks
     [Check]
     public void EveryMapOfThePoolFitsTheWorldReachesAnItemFromTheShipHoldingNothingAndIsFinishable()
     {
-        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemType> typeOf) = Randomizer();
+        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemGrant> typeOf) = Randomizer();
         Holdings everything = Holdings.Starting(settings.Starting).With(index.ItemTypes.Values.Select(typeOf));
         Holdings nothing = Holdings.Starting(settings.Starting);
-        IReadOnlyList<PoolMap> maps = MapPool.In(RandomizerContent()).Maps;
-        EscapeTimes escape = EscapeTimes.In(RandomizerContent());
+        IReadOnlyList<PoolMap> maps = RandomizerFiles.Maps(RandomizerContent()).Maps;
+        EscapeTimes escape = RandomizerFiles.Escape(RandomizerContent());
         Expect.True(maps.Count > 0, "the pool has maps");
         for (int at = 0; at < maps.Count; at++)
         {
-            WorldLayout laid = index.Laid(maps[at].LeadsIn(index), index.Authored.Items, maps[at].PlacesOf());
+            WorldLayout laid = index.Laid(maps[at].LeadsIn(index.Exits.Select(exit => exit.Ref)), index.Authored.Items, maps[at].PlacesOf(), new Dictionary<string, Vector2I>());
             Expect.True(Traversal.Of(logic, laid.LeadsTo, everything, settings).Finishes, $"on map {at} the end is reached holding everything");
             Expect.True(Traversal.Of(logic, laid.LeadsTo, nothing, settings).Places.Count > 0, $"on map {at} an item is reached from the ship holding nothing");
             Expect.True(escape.Hundredths(laid.LeadsTo, settings) is not null, $"on map {at} the escape is timed");
@@ -143,7 +143,7 @@ public sealed class RandomizerChecks
     public void TheAuthoredWorldsEscapeIsTimedAsMapRandoTimesItsVanillaMap()
     {
         (RandomizerSettings settings, _, WorldIndex index, _) = Randomizer();
-        Expect.Equal<int?>(18500, EscapeTimes.In(RandomizerContent()).Hundredths(index.Authored.LeadsTo, settings));
+        Expect.Equal<int?>(18500, RandomizerFiles.Escape(RandomizerContent()).Hundredths(index.Authored.LeadsTo, settings));
     }
 
     /// <summary>
@@ -153,29 +153,89 @@ public sealed class RandomizerChecks
     [Check]
     public void AWorldOfMapLaysTheRoomsAsAMapOfThePoolAndIsFinishable()
     {
-        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemType> typeOf) = Randomizer();
-        IReadOnlyList<PoolMap> maps = MapPool.In(RandomizerContent()).Maps;
-        Generation made = WorldRandomizer.Generate(new Features(Items: true, Areas: false, Map: true), settings, logic, index, maps, EscapeTimes.In(RandomizerContent()), typeOf, seed: 3);
+        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemGrant> typeOf) = Randomizer();
+        IReadOnlyList<PoolMap> maps = RandomizerFiles.Maps(RandomizerContent()).Maps;
+        Generation made = WorldRandomizer.Generate(new Features(Items: true, Rooms: RoomRandomizing.Map), settings, logic, index, maps, RandomizerFiles.Escape(RandomizerContent()), typeOf, seed: 3);
         WorldLayout layout = made.Layout ?? throw new CheckFailedException("No world of MAP was made.");
         Expect.True(maps.Any(map => map.PlacesOf().All(place => layout.PlaceOf(place.Key) == place.Value)), "the rooms lie as a map of the pool puts them");
         Expect.True(index.Rooms.Any(room => layout.PlaceOf(room).Area != index.PlaceOf(room).Area), "some room lies on another area's map");
         Expect.True(Solver.Rounds(logic, layout.LeadsTo, layout.Items, typeOf, settings) is not null, "the world is finishable");
-        Expect.Equal(EscapeTimes.In(RandomizerContent()).Hundredths(layout.LeadsTo, settings), made.EscapeTime);
+        Expect.Equal(RandomizerFiles.Escape(RandomizerContent()).Hundredths(layout.LeadsTo, settings), made.EscapeTime);
+        // Its doors between areas not shuffled, it lies on one map, every area of Zebes joined in it (#4928).
+        Expect.Equal(string.Join(",", ZebesAreas()), string.Join(",", layout.JoinedAt.Keys.Order(StringComparer.Ordinal)));
     }
 
     /// <summary>
-    /// A world of all three features, the rooms laid out on a map of the pool, the doors between its areas shuffled and
-    /// the items placed anew, is made, and is finishable.
+    /// Every map of the pool joins into one map of the world (#4928): its doors joined across areas agree where each area
+    /// of Zebes lies on it, every area of Zebes is joined, and on the pause screen's and the HUD's maps no two areas' cells
+    /// or markers fall at one place (<see cref="Area.Joined"/> refuses that).
     /// </summary>
     [Check]
-    public void AWorldOfItemsAreasAndMapIsMadeAndIsFinishable()
+    public void EveryMapOfThePoolJoinsIntoOneMapOfTheWorld()
     {
-        (RandomizerSettings settings, Logic logic, WorldIndex index, Func<string, ItemType> typeOf) = Randomizer();
-        IReadOnlyList<PoolMap> maps = MapPool.In(RandomizerContent()).Maps;
-        Generation made = WorldRandomizer.Generate(new Features(Items: true, Areas: true, Map: true), settings, logic, index, maps, EscapeTimes.In(RandomizerContent()), typeOf, seed: 4);
-        WorldLayout layout = made.Layout ?? throw new CheckFailedException("No world of ITEMS, AREAS and MAP was made.");
-        Expect.True(Solver.Rounds(logic, layout.LeadsTo, layout.Items, typeOf, settings) is not null, "the world is finishable");
+        using var play = new Glitches.GlitchPlay("res://game/rooms/crateria/landing_site.tscn", PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
+        WorldIndex index = play.Session.WorldIndex;
+        IReadOnlyList<PoolMap> maps = RandomizerFiles.Maps(RandomizerContent()).Maps;
+        for (int at = 0; at < maps.Count; at++)
+        {
+            IReadOnlyDictionary<ExitRef, ExitRef?> leads = maps[at].LeadsIn(index.Exits.Select(exit => exit.Ref));
+            IReadOnlyDictionary<string, RoomPlace> places = maps[at].PlacesOf();
+            IReadOnlyDictionary<string, Vector2I> joined = JoinedMap.Offsets(index, leads, places);
+            Expect.Equal(string.Join(",", ZebesAreas()), string.Join(",", joined.Keys.Order(StringComparer.Ordinal)), $"on map {at} every area of Zebes is joined");
+            WorldLayout layout = index.Laid(leads, index.Authored.Items, places, joined);
+            foreach (string look in new[] { "areas", "hud/areas" })
+            {
+                Area whole = Area.Joined(Data.Areas.Crateria, joined.Select(each => (Maps.AreaMaps.Of(play.Session, layout, look, each.Key), each.Value)));
+                Expect.True(whole.Cells.All(cell => cell.Place.X >= 0 && cell.Place.Y >= 0), $"on map {at} the {look} whole map begins at its corner");
+            }
+        }
     }
+
+    /// <summary>
+    /// Every item the cartridge's room states hold only under a state of the world (the Wrecked Ship's seven once
+    /// Phantoon is defeated, the Final Missile and the Morph Ball Room's power bombs once Zebes is awake, the Pit Room's
+    /// missiles once Samus has the Morph Ball and missiles) lies in every state in a randomizer game, as Map Rando's All
+    /// Items Spawn patch has it and the logic counts on (#4931, #4932): its room's condition for it holds once the
+    /// randomizer's fact is recorded, and the logic takes it with no lock; and the Morph Ball lies in every state.
+    /// </summary>
+    [Check]
+    public void AnItemTheCartridgeHoldsOnlyUnderAStateLiesInEveryStateInARandomizerGame()
+    {
+        (_, Logic logic, _, _) = Randomizer();
+        ContentLibrary content = RandomizerContent();
+        var spawned = new List<string>();
+        foreach (LogicRoom room in logic.Rooms.Where(room => room.Items.Count > 0))
+        {
+            Room made = ProjectDefinition.Loaded.CreateRoom(room.Scene, content);
+            try
+            {
+                foreach (Item item in ItemsIn(made))
+                {
+                    if (item.RememberedAs == "morph_ball_exposed_morph_ball")
+                        Expect.True(item.PresentWhen is null, "the Morph Ball lies in every state of its room");
+                    if (item.PresentWhen is not { Kind: ConditionKind.Any } any
+                        || !any.Parts.Any(part => part is { Kind: ConditionKind.FactRecorded } && part.About == Data.StoryEvents.AllItemsSpawn))
+                        continue;
+                    int node = room.Items.Single(place => place.Value == item.RememberedAs).Key;
+                    Expect.False(room.Locks.ContainsKey(node), $"{item.RememberedAs} is taken in the logic with no lock");
+                    spawned.Add(item.RememberedAs);
+                }
+            }
+            finally
+            {
+                made.Free();
+            }
+        }
+
+        Expect.Equal(10, spawned.Count, $"the items there in every state in a randomizer game: {string.Join(", ", spawned)}");
+    }
+
+    /// <summary>Every item in <paramref name="node"/>, however deep.</summary>
+    private static IEnumerable<Item> ItemsIn(Node node) =>
+        node.GetChildren().SelectMany(child => child is Item item ? [item] : ItemsIn(child));
+
+    /// <summary>The areas of Zebes, by name, in order: all but Ceres.</summary>
+    private static string[] ZebesAreas() => [.. Data.Areas.All.Where(area => area != Data.Areas.Ceres).Order(StringComparer.Ordinal)];
 
     /// <summary>
     /// A world of MAP's maps are made of its rooms' pieces: each looks' map of each area has a moved room's own cells
@@ -186,8 +246,8 @@ public sealed class RandomizerChecks
     {
         using var play = new Glitches.GlitchPlay("res://game/rooms/crateria/landing_site.tscn", PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
         WorldIndex index = play.Session.WorldIndex;
-        PoolMap map = MapPool.In(RandomizerContent()).Maps[0];
-        WorldLayout layout = index.Laid(map.LeadsIn(index), index.Authored.Items, map.PlacesOf());
+        PoolMap map = RandomizerFiles.Maps(RandomizerContent()).Maps[0];
+        WorldLayout layout = index.Laid(map.LeadsIn(index.Exits.Select(exit => exit.Ref)), index.Authored.Items, map.PlacesOf(), new Dictionary<string, Vector2I>());
         foreach (string look in new[] { "areas", "hud/areas", "menus/save_map/areas" })
         {
             foreach (string area in index.Rooms.Select(room => layout.PlaceOf(room).Area).Where(area => area.Length > 0).Distinct())
@@ -223,12 +283,11 @@ public sealed class RandomizerChecks
         return content;
     }
 
-    private static (RandomizerSettings Settings, Logic Logic, WorldIndex Index, Func<string, ItemType> TypeOf) Randomizer()
+    private static (RandomizerSettings Settings, Logic Logic, WorldIndex Index, Func<string, ItemGrant> TypeOf) Randomizer()
     {
         ContentLibrary content = RandomizerContent();
         WorldIndex index = WorldIndex.Of(ProjectDefinition.Loaded, content);
-        Dictionary<string, ItemType> types = index.ItemTypes.Values.Distinct(StringComparer.Ordinal)
-            .ToDictionary(file => file, file => ItemType.Read(content, file), StringComparer.Ordinal);
-        return (RandomizerSettings.In(content), Logic.In(content), index, file => types[file]);
+        Dictionary<string, ItemGrant> types = RandomizerFiles.Grants(content, index);
+        return (RandomizerFiles.Settings(content), RandomizerFiles.Logic(content), index, file => types[file]);
     }
 }

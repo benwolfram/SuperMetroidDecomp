@@ -17,7 +17,10 @@ namespace Game.Maps;
 /// </summary>
 /// <remarks>
 /// Each look of the maps (the pause screen's, the HUD's, the save stations') is a folder of area files laid out alike;
-/// a map is asked for by its look's folder and its area's name.
+/// a map is asked for by its look's folder and its area's name. In a world whose rooms all lie on one map
+/// (<see cref="WorldLayout.JoinedAt"/>, #4928), the pause screen and the HUD show that one map (<see cref="Shown"/>):
+/// every area's map joined where it lies on the whole, without the labels that name an area a way leads to, as no way
+/// leads off the map; the save stations' map and the cartridge's kept explored maps keep each area's own.
 /// </remarks>
 public static class AreaMaps
 {
@@ -55,6 +58,45 @@ public static class AreaMaps
         return composed;
     }
 
+    /// <summary>
+    /// The map the pause screen and the HUD show for <paramref name="area"/> in the look whose files are in
+    /// <paramref name="folder"/>, as the session's world lies: where the world lies on one map with the area joined in it,
+    /// the whole map, named for the area (<see cref="Area.Joined"/>); otherwise the area's own (<see cref="Of(GameSession, string, string)"/>).
+    /// </summary>
+    public static Area Shown(GameSession session, string folder, string area)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        WorldLayout layout = session.Layout;
+        if (!layout.JoinedAt.ContainsKey(area))
+            return Of(session, layout, folder, area);
+        Dictionary<string, Area> made = Made.GetOrCreateValue(layout);
+        string key = $"joined:{folder}/{area}";
+        lock (made)
+        {
+            if (made.TryGetValue(key, out Area? map))
+                return map;
+        }
+
+        Area joined = Area.Joined(area, layout.JoinedAt.OrderBy(each => each.Key, StringComparer.Ordinal).Select(each =>
+        {
+            Area own = Of(session, layout, folder, each.Key);
+            return (Area.Composed(own.Name, own.RevealedBy, own.TileSize, own.Cells, own.Markers, own.Labels.Where(label => NamedArea(label) is null)), each.Value);
+        }));
+        lock (made)
+            made[key] = joined;
+        return joined;
+    }
+
+    /// <summary>
+    /// Where the cell at <paramref name="place"/>'s corner lies on the map <see cref="Shown"/> gives for its area: on the
+    /// whole map where its area is joined in one, as far from its own map's as the area lies; otherwise where it is.
+    /// </summary>
+    public static Vector2I ShownCell(GameSession session, RoomPlace place)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.Layout.JoinedAt.TryGetValue(place.Area, out Vector2I joinedAt) ? place.MapCell + joinedAt : place.MapCell;
+    }
+
     /// <summary>The file of <paramref name="area"/>'s map in the look whose files are in <paramref name="folder"/>.</summary>
     private static string FileOf(string folder, string area) => $"{folder}/{area}.json";
 
@@ -80,9 +122,12 @@ public static class AreaMaps
             HashSet<(Vector2I Cell, AreaCellEdge Edge)> walled = WalledOff(index, layout, room, authored);
             foreach (Vector2I cell in shape.OrderBy(cell => cell.Y).ThenBy(cell => cell.X))
             {
-                // A look draws only the cells its file has.
+                // A look draws only the cells its file has; a door walled up has its gap closed (#4933).
                 if (source.Map.CellAt(cell.X, cell.Y) is { } drawn)
-                    cells.Add(drawn with { Place = drawn.Place + moved });
+                {
+                    HashSet<AreaCellEdge> closed = [.. walled.Where(each => each.Cell == cell).Select(each => each.Edge)];
+                    cells.Add(closed.Count == 0 ? drawn with { Place = drawn.Place + moved } : drawn with { Place = drawn.Place + moved, Walled = closed });
+                }
             }
 
             markers.AddRange(source.Map.Markers
@@ -100,8 +145,8 @@ public static class AreaMaps
 
     /// <summary>
     /// The cells and edges of <paramref name="room"/>'s doors that <paramref name="layout"/> walls off: those that lead
-    /// somewhere as authored and nowhere in the layout, each at the cell of its own room it stands in, on the edge it
-    /// leaves by, as the map draws its half there.
+    /// somewhere as authored and nowhere in the layout, each at the cell of its own room it stands in (its node's place, as
+    /// the randomizer's maps join doors), on the edge it leaves by, as the map draws its half and its gap there.
     /// </summary>
     private static HashSet<(Vector2I Cell, AreaCellEdge Edge)> WalledOff(WorldIndex index, WorldLayout layout, string room, RoomPlace authored)
     {
@@ -111,7 +156,7 @@ public static class AreaMaps
             if (door.LeadsTo is null || layout.LeadsTo(door.Ref) is not null)
                 continue;
             Vector2I size = index.CellSizeOf(room);
-            Vector2I cell = authored.MapCell + new Vector2I(door.ArrivalPoint.X.Whole / size.X, door.ArrivalPoint.Y.Whole / size.Y);
+            Vector2I cell = authored.MapCell + new Vector2I(door.At.X.Whole / size.X, door.At.Y.Whole / size.Y);
             walled.Add((cell, door.Travel switch
             {
                 Door.Way.Left => AreaCellEdge.Left,

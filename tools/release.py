@@ -179,7 +179,7 @@ def package_android_symbols(source, output):
 # with the build profile the game's repository writes (tools/android-engine/BuildProfile.cs), its files checked
 # against tools/android-engine/engine.sha256. See docs/releases.md.
 ANDROID_ENGINE_REPO = "MrJackSpade/godot"
-ANDROID_ENGINE_RELEASE = "rebirth-4.7.2-profile-5"
+ANDROID_ENGINE_RELEASE = "rebirth-4.7.2-android-engine-6"
 ANDROID_ENGINE_FOLDER = Path(__file__).resolve().parent / "android-engine"
 ANDROID_ENGINE_PROFILE = "rebirth.gdbuild"
 ANDROID_ENGINE_PACKAGE = "libs/release/godot-lib.template_release.aar"
@@ -187,9 +187,10 @@ ANDROID_ENGINE_LIBRARIES = ("libgodot_android.so", "libc++_shared.so")
 
 
 # The Windows game runs on our own build of Godot's C# Windows release template (#4864): the release of our fork,
-# MrJackSpade/godot, built from rebirth-4.7.2, whose native file dialog is modal to the window that opened it. Its file
-# is checked against tools/windows-template/template.sha256. See docs/releases.md.
-WINDOWS_TEMPLATE_RELEASE = "rebirth-desktop-4.7.2-2"
+# MrJackSpade/godot, built from rebirth-4.7.2-windows-template: its native file dialog is modal to the window that
+# opened it, and its OpenGL 2D renderer gives a material's textures units of their own (#4918). Its file is checked
+# against tools/windows-template/template.sha256. See docs/releases.md.
+WINDOWS_TEMPLATE_RELEASE = "rebirth-4.7.2-windows-template-3"
 WINDOWS_TEMPLATE_FOLDER = Path(__file__).resolve().parent / "windows-template"
 WINDOWS_TEMPLATE = "windows_release_x86_64.exe"
 

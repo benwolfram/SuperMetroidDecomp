@@ -49,9 +49,6 @@ public sealed partial class EngineAssetWriter
         ["menu_about_darkness"] = "HOW DARK ROOMS ARE AWAY FROM LIGHTS.",
         ["menu_about_visor_light"] = "HOW MUCH LIGHT THE VISOR CASTS AROUND SAMUS.",
         ["menu_about_3d_effects"] = "BLASTS AND GLOWS LIGHT THE ROOM IN DEPTH.",
-        ["menu_about_folder"] = "WHICH FOLDER OF FILTERS TO PICK FROM.",
-        ["menu_about_preset"] = "A FILTER OVER THE PICTURE. LEFT AND RIGHT TRY EACH ONE.",
-        ["menu_about_status"] = "WHETHER THE FILTER CHOSEN IS IN USE.",
         ["menu_about_aspect_ratio"] = "THE SHAPE OF THE PICTURE.",
         ["menu_about_resolution"] = "THE SIZE OF THE WINDOW.",
         ["menu_about_full_screen"] = "FILL THE WHOLE SCREEN.",
@@ -134,10 +131,7 @@ public sealed partial class EngineAssetWriter
         ["menu_in_use"] = "IN USE",
         ["menu_restart"] = "RESTART",
         ["menu_renderer_next_start"] = "THE NEW RENDERER IS USED FROM THE NEXT START.",
-        ["menu_folder"] = "FOLDER",
-        ["menu_preset"] = "PRESET",
-        ["menu_status"] = "STATUS",
-        ["menu_filters"] = "FILTERS",
+        ["menu_search"] = "SEARCH",
         ["menu_cant_use"] = "CAN'T USE",
         ["menu_chooser_failed"] = "THE FILE CHOOSER COULD NOT BE SHOWN: {error}.",
 
@@ -260,12 +254,15 @@ public sealed partial class EngineAssetWriter
         // what each feature does, and what it says as it makes a world and when it cannot.
         ["randomizer_heading"] = "RANDOMIZER",
         ["randomizer_items"] = "ITEMS",
+        // ROOM RANDOMIZE is one choice of NONE, MAP and AREAS, each saying what it does as it is chosen (#4930).
+        ["randomizer_rooms"] = "ROOM RANDOMIZE",
         ["randomizer_areas"] = "AREAS",
         ["randomizer_map"] = "MAP",
         ["randomizer_start"] = "START",
         ["randomizer_items_description"] = "THE ITEMS LIE\nIN NEW PLACES",
         ["randomizer_areas_description"] = "THE DOORS BETWEEN AREAS\nLEAD TO NEW PLACES",
         ["randomizer_map_description"] = "THE ROOMS LIE\nON A NEW MAP",
+        ["randomizer_rooms_none_description"] = "THE ROOMS AND DOORS\nLIE AS THEY ALWAYS DO",
         ["randomizer_making"] = "MAKING THE GAME...",
         ["randomizer_failed"] = "NO GAME COULD BE MADE\nWITH THESE FEATURES",
 
@@ -330,6 +327,16 @@ public sealed partial class EngineAssetWriter
         ["touch_start"] = "START",
         ["touch_shot"] = "SHOT",
         ["touch_jump"] = "JUMP",
+
+        // What a diagnostic run shows while the Windows build's diagnostic program records and packs it (#4907), drawn
+        // in Godot's own font. In braces, what the game writes in their place.
+        ["diagnostic_starting"] = "Starting the CPU recording. The demos play once it has started.",
+        ["diagnostic_saving"] = "The demos are over. Saving the CPU recording.",
+        ["diagnostic_filtering"] = "Keeping the game's own thread switches in the recording.",
+        ["diagnostic_packing"] = "Compressing the report into parts: {percent}%",
+        ["diagnostic_done"] = "Done. Send every file in the folder that opened.",
+        ["diagnostic_failed"] = "The diagnostic failed: {reason}",
+        ["diagnostic_lost"] = "The diagnostic's program closed before it was done.",
     };
 
     /// <summary>Gives the game's own words, and the Japanese one's own name.</summary>

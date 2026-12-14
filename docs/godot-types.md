@@ -518,9 +518,13 @@ station reveals it, and the cell of its top-left corner there; #4886). It is a f
 definition that never changes while it is played. The rooms' scenes are its template: the world's `WorldIndex`, read
 from every room of the game once (`GameDefinition.Rooms`) for a content library, holds every exit as authored
 (`AuthoredExit`, which a game's own exit extends with what a passage needs of it before its room is made: this
-game's `AuthoredDoor`), every item's authored type, every room's authored place and its shape on its map
+game's `AuthoredDoor`, which also says where the door stands, the cell the randomizer's maps join it at), every item's authored type, every room's authored place and its shape on its map
 (`ShapeOf`, `Room.MapCells`), and the room of every entry point (`RoomOfEntry`); it gives the authored world
-(`Authored`) and makes any other (`Laid`), refusing one that leaves out or adds an exit, a place or a room. The session holds the game's
+(`Authored`) and makes any other (`Laid`), refusing one that leaves out or adds an exit, a place or a room. A world
+whose rooms all lie on one map, its areas parts of the whole rather than maps apart, says where each area's map lies
+on it (`JoinedAt`, #4928): a world of the randomizer's MAP with its doors between areas left as the map joins them,
+which `JoinedMap` (`game/randomizer/`) finds from the doors joined across areas as the pool's maps were made; a save
+keeps it (`SavedLayout.Joined`). The session holds the game's
 (`GameSession.Layout`, `UseLayout`): the authored world until a game says otherwise, a loaded game its file's, a
 new game the one it is begun with, a demo the authored world; beginning again keeps it, as a death does. Play asks
 the layout and never the scenes: a door's passage where it leads, an item what it is, a room where it lies
@@ -537,22 +541,36 @@ part of play, and play never knows a world was made by it. It is switched on by 
 (`Mods/randomizer/`) lays over them, with the logic beside it (`randomizer/logic.json`, `Logic`): every room as nodes
 and the ways between them, each with what it requires (`Requirement`: an item of equipment, a technique the settings
 count on, a flag of the world, an obstacle of the room, a capacity, energy, a runway), made from sm-json-data by
-`tools/randomizer/convert_logic.py`. While the flag is there, a page after the difficulty (`RandomizerMode`) holds a
-toggle for each feature, ITEMS, AREAS and MAP; START with all off begins the authored world, and with any on has
+`tools/randomizer/convert_logic.py`; an item is taken only where its lock holds, as Map Rando takes it. The items the
+cartridge's room states hold only under a state of the world (the Wrecked Ship's once Phantoon is defeated, the Final
+Missile's and the Morph Ball Room's power bombs once Zebes is awake, the Pit Room's once Samus has the Morph Ball and
+missiles) lie in every state in a randomizer game, as Map Rando's All Items Spawn patch has them in its default settings:
+the rooms' scenes hold each under its own condition or the randomizer's fact (`StoryEvents.AllItemsSpawn`, recorded as a
+randomizer game begins), the Morph Ball lies in every state as Map Rando and VARIA both have it, and their locks hold
+(#4931). While the flag is there, a page after the difficulty (`RandomizerMode`) holds ITEMS,
+a toggle, and ROOM RANDOMIZE, one choice of NONE, MAP and AREAS (`RoomRandomizing`, #4930: AREAS shuffles the very doors
+MAP lays touching the rooms they lead to, so the two are not both had), each saying what it does as it is chosen;
+START with nothing randomized begins the authored world, and with anything has
 `WorldRandomizer` make one on a worker while the page waits: the rooms laid out on a map drawn from the pool
-(`MapPool`, `randomizer/maps.json`: maps made ahead of time by `tools/randomizer/make_maps.py` by Map Rando's rules,
+(`MapPool`, `randomizer/maps.json`: maps made ahead of time by the map maker, `tools/map-maker`, by Map Rando's rules,
 each laying every room of Zebes on one map, a door joined only to one of its kind it meets there and the rest leading
 nowhere, the Toilet crossing one room, the map parted into the six areas each grown from its landmark, and each kept as
 Map Rando's randomizer keeps one, an item reached from the ship holding nothing and back, the escape's way there, and
-proven by the game's own logic as it is made, `game/tests/randomizer/map_judge.tscn`; the pool only grows, each run
-adding new maps after those it holds; #4886), its escape timed as Map Rando times it (`EscapeTimes`,
+proven by the game's own logic, fill and solver as it is made; the map grows from the Landing Site as from any other end,
+no room laid beside the ship for its item (#4929); the pool only grows within a version of the mod, each run adding new
+maps after those it holds, and a new version may begin it anew; #4886), its escape timed as Map Rando times it (`EscapeTimes`,
 `randomizer/escape.json`, Map Rando's timings made into this game's rooms by `tools/randomizer/convert_escape.py`: the
 shortest way from Mother Brain to the ship, kept in the game's layer as `Escape.WorldsZebesTime`), the doors between areas shuffled (`AreaShuffle`, each door
 between the areas of the world drawn joined anew to another of its kind facing the other way, the areas the settings
 keep left as they are, two pairs trading partners while a player holding everything misses a room, a door they can
 leave by taking one of a room not reached, since on a map MAP drew a pairing at random almost never reaches it all), the items
 placed by a forward fill (`ItemFiller`), and the world proven finishable from where play begins (`Solver`, by
-`Traversal`, which judges what a player holding what they hold reaches). It tries again within the settings' attempts
+`Traversal`, which judges what a player holding what they hold reaches). The randomizer's logic, fill, solver and
+files (`Logic`, `Requirement`, `Traversal`, `Holdings`, `ItemFiller`, `Solver`, `Budget`, `RandomizerSettings`,
+`EscapeTimes`, `MapPool`, `RoomRandomizing`) are a library of their own, `core/Rebirth.Randomizer`, without Godot, so
+that the map maker, a .NET program, judges its maps as the game will: it reads its files from their text, an item by
+what it gives (`ItemGrant`), and the game hands it its content's (`RandomizerFiles`, which also pictures a map's places
+as the engine's). It tries again within the settings' attempts
 and processor time, and says so on the page when it can make no world. The world made is given to the opening
 (`Intro`) and kept in the file as its layout. Its own random numbers are its own; it touches nothing of play.
 `RoomVersion` is one set of a room's settings (its layout file, which of the layout's patches are in place, its music) with the `Condition` it applies under. A version may show none of its blocks to an ability that reveals by sight (`HidesBlocksFromSight`, asked through `Room.ShowsBlocksToSight`), as this game's scope shows none in the statues' room, the glass tunnel, and a room one of five bosses is in. A version may say the room is a boss's (`HasBoss`, asked through `Room.HasBoss`): one of the things it places is a boss, beaten or not, which this game's generator writes from the cartridge's own list and its Samus asks before her footsteps are heard. Its music is a piece by name, silence, or keeping whatever plays; for a game whose music comes in sets it also names the set its music is of (`MusicSet`, empty for none) and says whether it asks for the theme of whatever set is loaded (`MusicIsTheme`), which the engine's own flow of sound does not read. A version may be chosen by the way the room is entered (`ConditionKind.EnteredAt`) to give a part of a room its own layout: Green Brinstar's main shaft, whose door at its foot leads into its own way down to the Etecoons, is played in a layout without the way down, and entered by the way down's ways in, in one without the shaft, each with the other filled with the level's solid black, and what stands in each is there only in its own (the generator's `LAYOUT_PARTS`, #4512). On the cartridge a door sits at the edge of the view and nothing past it is ever shown; a wider display shows only black or rock there, mended one reported door at a time (the owner's, 2026-12-04).
@@ -747,9 +765,15 @@ player's position into a cell of its place; `Progress` records it; `MapView` dra
 through `AreaMaps` (`game/maps/`): the area files as they are for the authored world, and for any other each area's
 map made of the pieces of the rooms the layout puts on it, each room's own cells as its own area's file draws them,
 in that area's sheets (`AreaSheet`, `Area.Composed`), with the markers on them and the labels nearest them; a half of
-a door the layout walls up comes off (`AreaMarker.Edge`), and a label that names the area a way leads to names where
+a door the layout walls up comes off (`AreaMarker.Edge`) and its gap in the cell's wall is drawn closed (`AreaCell.Walled`,
+the wall's pixel before the gap drawn over it where the area file says a way's gap lies, `AreaSheet.Doorway`, #4933), and a label that names the area a way leads to names where
 it leads now, or is not drawn. A save station's map (`SaveMapMode`) shows the area the station's room lies in, the
-station where its room lies.
+station where its room lies. Where the world lies on one map (`WorldLayout.JoinedAt`), the pause screen and the HUD
+show that one map (`AreaMaps.Shown`, `ShownCell`): every area's map joined where it lies (`Area.Joined`), without the
+labels that name an area a way leads to, each area's share a part (`AreaPart`) whose cells progress keeps explored as
+its own area's map has them and whose map station reveals them; a map of one area is one part of its own, so every
+map asks its parts alike (`Area.PartAt`). The save stations' map and the cartridge's kept explored maps keep each
+area's own.
 
 ### Terrain and blocks
 
@@ -2471,7 +2495,7 @@ name of the row it is left by); a row's name, what it shows and how a step chang
 | `GodotValuesLetGo` | `engine/core/` | Letting go, in Godot while Godot still stands, of Godot's values the program has dropped (arrays, dictionaries, names, paths): kept from the first game loop started (`GameLoop.Start`), it is let go of as Godot shuts down, with Godot's other objects still held and before the values still held are, and has every dropped value found and finished first. Godot leaves a dropped value to the runtime's finalizer thread, which can run after Godot has gone and crashes the program on its way out (an array of a node's children, dropped, ended capture runs that way). | Hold or let go of any value itself. |
 | `AssetsSetup` | `engine/core/` | The start of an exported game whose assets are missing or another version's: opening the system's own file chooser at once for the file the first time (any button opens it again if the player leaves it without one), having the `InstalledAssets` keep it and make them off the main thread, showing the progress as a bar, the step and its count, and then letting the `GameLoop` begin the game. A failure is logged in full and said on the screen, and the player may choose again. | Know what the file is or how assets are made from it. |
 | `InstalledAssets` | `engine/core/` | The assets installed in a folder as a game's `AssetsMaker` makes them: whether they have to be made (none there, or another version's), the file they are made from, kept beside the folder (`.source`), and the making, which notes the version made (`.made`) once it is done and does not keep a file the maker could not make them from. The setup screen and the launcher's setup step both go through it. | Show anything, or choose the file. |
-| `FrameTimes`, `FrameTime`, `FrameSummary`, `NothingPressed` | `engine/core/`, `engine/input/` | A diagnostic run (#4907): the exported game started with `--diagnose` begins from the player's files as ever (their settings, renderer, saves and mods) but plays the definition's diagnostic game (`GameDefinition.CreateDiagnosticGame`) with nothing pressed: its input is `NothingPressed` in place of the devices, the picture passes no key or button on to what it holds, and the window's controls take none; and every frame drawn is timed (`FrameTime`: the mode and room, the updates played in it and their time, the processing after them, the CPU's drawing of every viewport and the GPU's as Godot measures them, the time from frame to frame, the garbage collector's pauses, the draw calls, the lights on). Once the run is over (`GameDefinition.HasDiagnosed`), or its window is closed, it writes into `diagnostics/` beside the game a CSV of every frame and a summary (the machine, graphics adapter and driver, renderer, display, the player's settings and mods; then `FrameSummary`: per place, in the order first come to, the frames, those late, the frame-to-frame time's mean, middle, 95th and 99th hundredths and worst, and each part's mean; then the slowest frames), prints the summary into Godot's log, shows it in the file manager, and the program ends. The Windows build carries `SuperMetroidRebirthDiagnostic.exe` (`diagnostic/`), which starts the game beside it with `--diagnose`. | Change what is played, or time anything but a diagnostic run. |
+| `FrameTimes`, `FrameTime`, `FrameSummary`, `NothingPressed`, `DiagnosticHost`, `DiagnosticWords`, `StatusScreen` | `engine/core/`, `engine/input/`, `engine/content/`, `engine/ui/` | A diagnostic run (#4907): the exported game started with `--diagnose` begins from the player's files as ever (their settings, renderer, saves and mods) but plays the definition's diagnostic game (`GameDefinition.CreateDiagnosticGame`) with nothing pressed: its input is `NothingPressed` in place of the devices, the picture passes no key or button on to what it holds, and the window's controls take none; and every frame drawn is timed (`FrameTime`: the mode and room, the updates played in it and their time, the processing after them, the CPU's drawing of every viewport and the GPU's as Godot measures them, the time from frame to frame, the garbage collector's pauses, the draw calls, the lights on). Once the run is over (`GameDefinition.HasDiagnosed`), or its window is closed, it writes into `diagnostics/` beside the game a CSV of every frame and a summary (the machine, graphics adapter and driver, renderer, display, the player's settings and mods; then `FrameSummary`: per place, in the order first come to, the frames, those late, the frame-to-frame time's mean, middle, 95th and 99th hundredths and worst, and each part's mean; then the slowest frames), prints the summary into Godot's log, shows it in the file manager, and the program ends. Each run writes into its own folder, named for when it began. A host's run (`--diagnose-hosted`, `DiagnosticHost`) is the Windows build's `SuperMetroidRebirthDiagnostic.exe` (`diagnostic/`), which runs as an administrator, starts the game beside it, and talks with it a line each over its standard input and output: the game shows on a `StatusScreen` (the assets' setup's words and bar, shared) that the CPU recording is starting and plays only once told `begin`; says `[diagnostic] played` and its folder once its play is over; and shows the host's steps, each in its `DiagnosticWords` (saving the recording, cutting it to the game's own thread switches, packing it, with how far), until `done` and the folder of parts, which it opens before ending, or `failed` and why, or the host going away, said on the screen until the window is closed. The host records with Windows' `wpr` (`CpuRecording`: CPU samples every 10 ms with their stacks, thread switches without, the process, thread and module records; its sampling interval put back after), cuts the recording to the switches in which a thread of the game takes part (`GameSwitchesFilter`, Windows' trace relogger through source-generated COM), tars the summary, the CSV and the recording, compresses the archive with ZPAQ's method 5 in blocks of 64 MiB, as many at once as the machine has cores and half its memory for (`Zpaq`, libzpaq linked in from `diagnostic/zpaq/`, built by its `build.cmd` with Visual Studio's C++ tools), and writes the stream into parts of at most 9,500,000 bytes (`PartsStream`, `.001` on): joined end to end they are a ZPAQ stream that `zpaq x` extracts. A diagnostic run never starts the game again for a renderer newly chosen: its host would lose it. | Change what is played, or time anything but a diagnostic run. |
 | `AssetsPreparation` | `engine/core/` | RecompLauncher's setup step (#4672): the exported game started with `--prepare` makes its assets without a window from the file in `--source=`, or the one kept, printing the launcher's lines (`progress`, `progress 1 Already built`, `wrong-input game` and the reason, or a failure in full and its reason last), and ends with the exit code that says whether they are there. | Ask anything, or begin the game. |
 | `WrongSourceException` | `engine/content/` | A maker's file is not one its assets can be made from, said for the player who chose it: the setup screen shows it, the setup step reports it as the launcher's wrong input. | Stand for any other failure of the making. |
 | `PlayerFiles` | `engine/core/` | Where the player's own files are kept (saves, options and the like, each by `PathOf`): Godot's user folder, or the data folder RecompLauncher names in `RECOMPLAUNCHER_DATA` when it starts the game (#4669). | Hold the game's assets, which lie beside the game (`ContentLibrary.InstalledFolder`). |
@@ -2518,7 +2542,9 @@ beside it: `ExtractorProgramAssets`.)
 **Values from files, one class for writer and reader.** A thing's values are a class of their own in the shared
 core, `core/Rebirth.Core`: `GunshipValues` for the gunship, `EnemyValues` and a class deriving it for each enemy
 that has values of its own. The extractor writes the thing's data file from that class; the thing reads the file
-into a new one and holds it (`Values`). The owner's decision, 2026-12-09: "Data classes in Core" (#4793).
+into a new one and holds it (`Values`). The owner's decision, 2026-12-09: "Data classes in Core" (#4793). An exit of
+the world by its room and name (`ExitRef`) is the core's too (`Rebirth.Shared`), since the randomizer's library beside
+it (`core/Rebirth.Randomizer`) names exits as the engine does.
 
 - A node that holds values has one setting: the data file its values come from (`DataFile`). The values are not
   properties of the node and are not exported, so nothing from the ROM is saved into a scene. A room object or a
