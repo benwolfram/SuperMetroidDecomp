@@ -390,6 +390,8 @@ public partial class OptionsMenuMode : GameMode
             [
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
+                new(Words("menu_hud_style"), () => ChoiceWords(PlayerSettings.HudStyle, PlayerSettings.HudStyle.In(settings)),
+                    by => PlayerSettings.HudStyle.Step(settings, Session.Options.Settings, by)),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
             ]),
             Page(LightingPage,

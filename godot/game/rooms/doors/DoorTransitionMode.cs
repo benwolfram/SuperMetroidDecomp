@@ -185,10 +185,10 @@ public partial class DoorTransitionMode : GameMode
         _fromShift = shown.Shift;
         shown.Hold(_fromShift);
 
-        // What stays lit is drawn over the cover, in the part of the display below the HUD's strip.
+        // What stays lit is drawn over the cover, in the part of the display below the HUD's strip, where it has one.
         var lit = new ScreenLayer { Name = "Lit", Layer = _fade.Layer + 1 };
         AddChild(lit);
-        int strip = (_playing.Hud as Hud)?.StripHeight ?? 0;
+        int strip = (_playing.Hud as Hud)?.CoveredRows ?? 0;
         _litArea = new Control
         {
             Name = "Play", Position = new Vector2(-shown.Margin.X, strip - shown.Margin.Y), Size = new Vector2(shown.Size.X, shown.Size.Y - strip),

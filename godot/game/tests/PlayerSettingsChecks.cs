@@ -87,4 +87,20 @@ public sealed class PlayerSettingsChecks
         PlayerSettings.EndingTime.Set(values, null);
         Expect.True(PlayerSettings.EndingTime.In(settings) is null);
     }
+
+    [Check]
+    public void TheHudIsClassicUntilSetAndAVisorStaticSavedBeforeIsReadAsVisor()
+    {
+        var values = new Dictionary<string, string>();
+        var settings = new SettingValues(values);
+        Expect.Equal(PlayerSettings.ClassicHud, PlayerSettings.HudStyle.In(settings));
+        Expect.True(PlayerSettings.HudStyle.Choices.SequenceEqual([PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud]),
+            $"the HUD's choices are {string.Join(", ", PlayerSettings.HudStyle.Choices)}");
+
+        // A settings file written while VISOR STATIC was offered holds it under the setting's name.
+        values["hud_style"] = "VISOR_STATIC";
+        Expect.Equal(PlayerSettings.VisorHud, PlayerSettings.HudStyle.In(settings));
+        PlayerSettings.HudStyle.Step(settings, values, 1);
+        Expect.Equal(PlayerSettings.ClassicHud, PlayerSettings.HudStyle.In(settings));
+    }
 }
