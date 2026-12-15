@@ -116,6 +116,24 @@ public sealed class ControlsChecks
     }
 
     [Check]
+    public void AControlSchemeIsMadeOfGenericRulesLaidInTurn()
+    {
+        var scheme = new ControlScheme("test", ItemChoice.Toggle,
+            [InputRule.Gives(Actions.Missile, GameAction.Attack), InputRule.Drop(Actions.Missile), InputRule.Gives(Actions.Missile, Actions.Run)]);
+
+        GameInput pressed = scheme.Interprets(new GameInput([Actions.Missile], [Actions.Missile]));
+        Expect.True(pressed.IsHeld(GameAction.Attack) && pressed.WasPressed(GameAction.Attack), "a button given an action holds and presses it");
+        Expect.False(pressed.IsHeld(Actions.Missile) || pressed.WasPressed(Actions.Missile), "a dropped action is neither held nor pressed");
+        Expect.False(pressed.IsHeld(Actions.Run), "a rule reads the input the rules before it left: the button was dropped first");
+
+        GameInput held = scheme.Interprets(new GameInput([Actions.Missile], []));
+        Expect.True(held.IsHeld(GameAction.Attack) && !held.WasPressed(GameAction.Attack), "a button held, not pressed, holds its action alone");
+
+        GameInput untouched = new([GameAction.Jump], [GameAction.Jump]);
+        Expect.True(ReferenceEquals(untouched, ControlStyle.Classic.Interprets(untouched)), "a scheme of no rules leaves the input as it is");
+    }
+
+    [Check]
     public void AFaceButtonBoundBeforeIsNamedNothingUntilItIsBoundAgain()
     {
         GameText text = GameText.Read("the mapping's words", new Rebirth.Json.JsonReader(

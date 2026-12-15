@@ -77,13 +77,7 @@ public static class ItemMessages
     private static string? ControlsOf(GameSession session, string message)
     {
         GameText text = session.Text;
-        string style = ControlStyle.Of(session) switch
-        {
-            ControlStyle.Kind.Classic => "classic",
-            ControlStyle.Kind.Gba => "gba",
-            ControlStyle.Kind.Modern => "modern",
-            ControlStyle.Kind other => throw new InvalidOperationException($"The control style {other} has no words of its own."),
-        };
+        string style = ControlStyle.Of(session).Name;
         string autoRun = message + "_controls_auto_run", ofStyle = $"{message}_controls_{style}", ofAll = message + "_controls";
         if (text.Has(autoRun) && CartridgePlay.Allows(session, PlayerSettings.AutoRun))
             return autoRun;

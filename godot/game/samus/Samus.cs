@@ -2227,8 +2227,8 @@ public partial class Samus : Player
 
         // The control style has its say (Samus.Controls.cs): the GBA style chooses apart from what is in her hand, and
         // the item buttons of the others are taken where neither cancel nor select was pressed.
-        _style = Game.Settings.ControlStyle.Of(Room.Session);
-        if (_style == Game.Settings.ControlStyle.Kind.Gba)
+        _choice = Game.Settings.ControlStyle.Of(Room.Session).Choice;
+        if (_choice == Game.Settings.ItemChoice.Armed)
         {
             ChooseArmed();
             return;

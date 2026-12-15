@@ -11,8 +11,8 @@ namespace Game;
 /// </summary>
 public partial class Samus
 {
-    /// <summary>The control style in force as she last chose what is in her hand.</summary>
-    private ControlStyle.Kind _style;
+    /// <summary>How an item came into her hand under the control scheme in force as she last chose.</summary>
+    private ItemChoice _choice;
 
     /// <summary>The item chosen in the GBA style, which ARM held puts in her hand; the HUD shows it.</summary>
     private string _chosen = "";
@@ -54,7 +54,7 @@ public partial class Samus
     }
 
     /// <summary>What the HUD shows as selected: in the GBA style the item chosen, otherwise the one in her hand.</summary>
-    public string ShownSelected => _style == ControlStyle.Kind.Gba ? _chosen : Selected;
+    public string ShownSelected => _choice == ItemChoice.Armed ? _chosen : Selected;
 
     /// <summary>The next thing she can select after <paramref name="from"/>, round the cartridge's ring of them.</summary>
     private string NextOnRing(string from)
@@ -100,7 +100,7 @@ public partial class Samus
         if (!ControlStyle.ItemButtonsWork(Room.Session))
             return false;
         string before = Selected;
-        if (_style == ControlStyle.Kind.Modern)
+        if (_choice == ItemChoice.Held)
         {
             string? held = Actions.ItemButtons.Where(button => Input.IsHeld(button.Action) && CanSelect(button.Item)).Select(button => button.Item).FirstOrDefault();
             if (held is not null)
