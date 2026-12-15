@@ -41,6 +41,9 @@ public partial class MessageBox : ScreenLayer
         _window.AddChild(content);
     }
 
+    /// <summary>One update of what is shown that moves by its own clock (<see cref="VisorBand"/>); nothing for any other.</summary>
+    public void Step() => (_shown as VisorBand)?.Step();
+
     /// <summary>
     /// Opens the window to <paramref name="radius"/> lines above the line <paramref name="centreY"/> pixels down the
     /// screen and below it, where the middle of what is shown lies: none of it while that is nothing. Opened to
@@ -54,6 +57,15 @@ public partial class MessageBox : ScreenLayer
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fullRadius);
         Control window = _window ?? throw new InvalidOperationException("The message box shows nothing to open its window on.");
         Control shown = _shown ?? throw new InvalidOperationException("The message box shows nothing to open its window on.");
+        window.ClipContents = shown is not VisorBand;
+        if (shown is VisorBand band)
+        {
+            // A band frames itself across the whole display and opens by its own clock, the window only starting and closing it.
+            (window.Visible, window.Position, shown.Position) = (true, Vector2.Zero, Vector2.Zero);
+            band.Open(radius, fullRadius);
+            return;
+        }
+
         int width = (int)shown.Size.X, height = (int)shown.Size.Y;
         int top = centreY - height / 2;
         if (top < 0 || top + height > Engine.Core.GameSession.StandardScreen.Y)
