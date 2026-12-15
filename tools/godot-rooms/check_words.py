@@ -69,7 +69,7 @@ OWN_WORDS = {
     os.path.join('game', 'menus', 'ButtonMapping.cs'): 'mapping_',
     os.path.join('game', 'menus', 'ControllerSetup.cs'): 'setup_',
     os.path.join('game', 'menus', 'DifficultyMode.cs'): 'difficulty_',
-    os.path.join('game', 'menus', 'TitleMode.cs'): 'title_menu_',
+    os.path.join('game', 'menus', 'TitleRestLook.cs'): 'title_menu_',
     os.path.join('game', 'hud', 'TouchOverlay.cs'): 'touch_',
     os.path.join('game', 'assists', 'GlitchBeams.cs'): 'glitch_',
 }

@@ -96,6 +96,8 @@ internal sealed partial class EngineAudio
     /// <param name="romFile">The ROM file.</param>
     internal static void Write(EngineAssetTree tree, string romFile)
     {
+        // The title's own sounds are made from code, not read from the cartridge.
+        TitleSounds.Write(tree);
         byte[] rom;
         using (Stream source = File.OpenRead(romFile))
             rom = SupportedCartridge.Read(source);

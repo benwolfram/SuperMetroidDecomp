@@ -11,7 +11,7 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The page of mods (#4860), MODS on the title's own menu, a mod manager in the look of the Godot game's own menus
+/// The page of mods (#4860), MODS on the first page of the settings at home, a mod manager in the look of the Godot game's own menus
 /// (<see cref="OptionsMenuLook"/>): INSTALLED, BROWSE, SEARCH, REPOSITORIES, IMPORT and BACK.
 /// <list type="bullet">
 /// <item>INSTALLED lists the mods installed (<see cref="InstalledMods"/>) in the player's order, each switched ON or OFF.
@@ -36,7 +36,7 @@ namespace Game.Menus;
 /// Beneath the rows, a line or two say what the row the cursor is on is, what is under way, and what came of it; a failure
 /// says why and leaves what was installed as it was. Whatever changes the mods lays them again over the assets at once
 /// (<see cref="ShownSettings.Apply"/>). Nothing is downloaded but as the player asks: a repository is read as BROWSE opens.
-/// Cancel, or BACK, goes back a page; from the first, to the title at its rest. The pointer marks the row it moves onto and
+/// Cancel, or BACK, goes back a page; from the first, to the settings, on MODS. The pointer marks the row it moves onto and
 /// chooses the one it presses (#4627), and a tap flashes what it takes (#4838).
 /// </summary>
 public partial class ModsMode : GameMode
@@ -348,7 +348,7 @@ public partial class ModsMode : GameMode
         }
     }
 
-    /// <summary>Goes back a page, the cursor on what it came from; from the first page, to the title at its rest.</summary>
+    /// <summary>Goes back a page, the cursor on what it came from; from the first page, to the settings, on MODS.</summary>
     private ModsMode GoBack()
     {
         Sound(menu => menu.SelectSound);
@@ -360,7 +360,7 @@ public partial class ModsMode : GameMode
             case Page.Top:
                 ScreenFade fade = _fade ?? throw NotShown();
                 fade.FadeOut(fade.Levels);
-                _afterFade = static () => new TitleMode(TitleMode.Beginning.FromMods);
+                _afterFade = static () => OptionsMenuMode.AtHome(onMods: true);
                 return this;
             case Page.Installed:
                 Open(Page.Top, null, At(Page.Top, row => row.Act == Act.Installed));

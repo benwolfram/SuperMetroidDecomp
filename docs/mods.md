@@ -4,12 +4,12 @@
 
 A mod changes what the game shows, plays or uses: its pictures, music, sounds, words, filters, or the values its play
 is made of. Mods are found, installed, switched on and off, ordered, updated and uninstalled on the **MODS** page of the
-title screen. They are kept in the game's own data, so an update of the game, and the assets being made again from your
+title screen's settings. They are kept in the game's own data, so an update of the game, and the assets being made again from your
 ROM, leave them as they are.
 
 ## The MODS page
 
-On the title screen, choose **MODS**.
+On the title screen, open **SETTINGS** and choose **MODS**.
 
 - **INSTALLED** lists the mods you have installed, from the top of the order down, each **ON** or **OFF**. Choose one
   for its page:

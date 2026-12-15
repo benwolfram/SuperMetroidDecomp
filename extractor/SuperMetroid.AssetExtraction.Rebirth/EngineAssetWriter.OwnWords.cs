@@ -23,7 +23,7 @@ public sealed partial class EngineAssetWriter
         ["locale"] = "en",
 
         // The options menu's pages, by their headings.
-        ["menu_options"] = "OPTIONS",
+        ["menu_options"] = "SETTINGS",
         ["menu_configuration"] = "CONFIGURATION",
         ["menu_debug"] = "DEBUG",
         ["menu_graphics"] = "GRAPHICS",
@@ -38,10 +38,11 @@ public sealed partial class EngineAssetWriter
         ["menu_gamepad"] = "GAMEPAD",
         ["menu_touch"] = "TOUCH",
 
-        // The rows that leave a page, the home warning (#4646), and what a row shows while it waits.
+        // The rows that leave a page (MODS for the page of mods, #4860), the home warning (#4646), and what a row shows while it waits.
         ["menu_exit"] = "EXIT",
         ["menu_back"] = "BACK",
         ["menu_quit_to_title"] = "QUIT TO TITLE",
+        ["menu_mods"] = "MODS",
         ["menu_home_warning"] = "DEFAULTS FOR ALL NEW SAVE FILES",
         ["menu_waiting"] = "...",
 
@@ -87,6 +88,8 @@ public sealed partial class EngineAssetWriter
         ["menu_style"] = "STYLE",
         ["menu_auto_run"] = "AUTO RUN",
         ["menu_haptics"] = "HAPTICS",
+        ["menu_reduced_motion"] = "REDUCED MOTION",
+        ["menu_rebirth_intro"] = "REBIRTH INTRO",
         ["menu_deadzone"] = "DEADZONE",
         ["menu_diagonal"] = "DIAGONAL",
         ["menu_background_input"] = "BACKGROUND INPUT",
@@ -201,12 +204,15 @@ public sealed partial class EngineAssetWriter
         ["randomizer_making"] = "MAKING THE GAME...",
         ["randomizer_failed"] = "NO GAME COULD BE MADE\nWITH THESE FEATURES",
 
-        // The title's choices.
-        ["title_menu_play"] = "PLAY",
-        ["title_menu_options"] = "OPTIONS",
+        // The title at rest: its prompt, its corner's buttons, and the box that asks whether to quit.
+        ["title_menu_start"] = "PRESS START",
+        ["title_menu_tap"] = "TAP TO START",
+        ["title_menu_options"] = "SETTINGS",
         ["title_menu_update"] = "UPDATE",
-        ["title_menu_mods"] = "MODS",
         ["title_menu_quit"] = "QUIT",
+        ["title_menu_quit_ask"] = "QUIT THE GAME?",
+        ["title_menu_yes"] = "YES",
+        ["title_menu_no"] = "NO",
 
         // The page of mods (#4860).
         ["mods_heading"] = "MODS",

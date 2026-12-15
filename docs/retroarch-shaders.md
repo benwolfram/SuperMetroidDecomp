@@ -21,7 +21,7 @@ already holds `shaders_slang` and `shaders_glsl`; a zip of either folder, or of 
 
 ## 2. Import it
 
-On the title screen, choose **MODS**, then **IMPORT**, and choose the zip you downloaded. Don't unzip it. The game
+On the title screen, open **SETTINGS**, choose **MODS**, then **IMPORT**, and choose the zip you downloaded. Don't unzip it. The game
 installs the pack as a mod of its own, named for the pack (`shaders_slang`, `shaders_glsl`). It works on every
 platform, Android included, and updates of the game leave it as it is.
 
@@ -39,7 +39,7 @@ files it names: import the zip of its pack.
 
 ## 3. Choose a preset
 
-Open **Options → GRAPHICS → FILTER**:
+Open **SETTINGS → GRAPHICS → FILTER**:
 
 - **FOLDER** steps through every folder that holds presets, shown by its own name (`CRT`, `HANDHELD`, ...). `FILTERS`,
   the filters folder itself, comes first, for presets placed directly in it. It shows `NONE` while no mod gives a

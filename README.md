@@ -55,7 +55,7 @@ All optional, except the map tiles.
 - Widescreen
 - Dynamic lighting and shadows
 - 3D effects
-- [Mods](docs/mods.md) ([Español](docs/mods.es.md)): music packs, shader filters, sprite sets, languages and physics, installed from the title screen's MODS page
+- [Mods](docs/mods.md) ([Español](docs/mods.es.md)): music packs, shader filters, sprite sets, languages and physics, installed from the MODS page in the title screen's settings
 - [Making mods](docs/modding.md) ([Español](docs/modding.es.md)): a guide to making, testing and publishing mods, with options, tags and previews
 - [RetroArch shader filters](docs/retroarch-shaders.md) ([Español](docs/retroarch-shaders.es.md))
 - [Custom music (MSU-1 packs)](docs/custom-music.md) ([Español](docs/custom-music.es.md))

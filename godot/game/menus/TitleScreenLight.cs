@@ -129,6 +129,9 @@ public partial class TitleScreenLight : Node2D
         (_look ?? throw new InvalidOperationException($"The screen light \"{Name}\" has no look.")).SetShaderParameter(EnergyUniform, FullEnergy * (1 - _depth) * given);
     }
 
+    /// <summary>The share of its light its flicker gives in the look held now: one at its brightest.</summary>
+    public float Flicker => 1 - _depth;
+
     /// <summary>The flicker's next number: its count, stirred.</summary>
     private uint Next()
     {

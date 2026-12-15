@@ -4,12 +4,12 @@
 
 Un mod cambia lo que el juego muestra, reproduce o usa: sus imágenes, su música, sus sonidos, sus textos, sus filtros o
 los valores de los que está hecho su juego. Los mods se buscan, se instalan, se activan y desactivan, se ordenan, se
-actualizan y se desinstalan en la página **MODS** de la pantalla de título. Se guardan en los datos propios del juego,
+actualizan y se desinstalan en la página **MODS** de los ajustes de la pantalla de título. Se guardan en los datos propios del juego,
 así que una actualización del juego, y los recursos creados de nuevo a partir de tu ROM, los dejan tal como están.
 
 ## La página MODS
 
-En la pantalla de título, elige **MODS**.
+En la pantalla de título, abre **AJUSTES** y elige **MODS**.
 
 - **INSTALLED** lista los mods que has instalado, de arriba abajo del orden, cada uno **ON** u **OFF**. Elige uno para
   ver su página:

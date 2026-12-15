@@ -22,7 +22,11 @@ public partial class MenuRows : Control
     /// Whether it stands at the foot of the page, in the last of its slots, apart from the rows above it, as the file
     /// select's EXIT does (#4849); only the last rows of a page that shows all of them at once do.
     /// </param>
-    public readonly record struct Row(string Name, bool Sub = false, bool AtFoot = false);
+    /// <param name="Apart">
+    /// Whether it begins a group of rows, standing a little further from the row above it than the rows of a group stand;
+    /// only on a page that shows all its rows at once, with room for it.
+    /// </param>
+    public readonly record struct Row(string Name, bool Sub = false, bool AtFoot = false, bool Apart = false);
 
     /// <summary>Where a page's first row's slot stands down, under its heading.</summary>
     public const int PageFirstRowY = 40;
@@ -30,8 +34,11 @@ public partial class MenuRows : Control
     /// <summary>The line a page's slots stay above.</summary>
     private const int PageBottom = 216;
 
-    /// <summary>How far apart the rows stand.</summary>
+    /// <summary>How far apart the rows stand, unless a page stands them closer.</summary>
     public const int RowStep = 20;
+
+    /// <summary>How much further from the row above it a row that begins a group stands.</summary>
+    private const int GroupGap = 6;
 
     /// <summary>How tall a slot is: a large character's height, a small one standing in its middle.</summary>
     private const int SlotHeight = 16;
@@ -49,6 +56,10 @@ public partial class MenuRows : Control
     private readonly Values? _valuesAt;
     private readonly int _firstRowY;
     private readonly int _bottom;
+    private readonly int _step;
+
+    /// <summary>Whether the rows that begin a group stand apart: they all fit on the screen at once with the room.</summary>
+    private readonly bool _grouped;
 
     /// <summary>The first row shown.</summary>
     private int _top;
@@ -57,9 +68,10 @@ public partial class MenuRows : Control
     /// The rows, their names standing across at <paramref name="nameX"/> (a sub-item's a character further), and what each
     /// is set to where <paramref name="values"/> stands it, or nothing where the page has no settings; the first row shown, its slot at
     /// <paramref name="firstRowY"/> down, under a page's heading unless another is given; the slots shown all above the
-    /// line <paramref name="bottom"/>, the page's foot unless something stands below them.
+    /// line <paramref name="bottom"/>, the page's foot unless something stands below them; the rows <paramref name="step"/>
+    /// apart.
     /// </summary>
-    public MenuRows(IReadOnlyList<Row> rows, int nameX, Values? values, int firstRowY = PageFirstRowY, int bottom = PageBottom)
+    public MenuRows(IReadOnlyList<Row> rows, int nameX, Values? values, int firstRowY = PageFirstRowY, int bottom = PageBottom, int step = RowStep)
     {
         ArgumentNullException.ThrowIfNull(rows);
         _rows = [.. rows];
@@ -67,9 +79,12 @@ public partial class MenuRows : Control
         _valuesAt = values;
         _firstRowY = firstRowY;
         _bottom = bottom;
+        _step = step;
         _footFrom = Array.FindIndex(_rows, row => row.AtFoot) is var foot and >= 0 ? foot : _rows.Length;
         if (_rows.Skip(_footFrom).Any(row => !row.AtFoot) || (_footFrom < _rows.Length && _rows.Length > Fitting))
             throw new ArgumentException("Only the last rows of a page that shows all its rows at once stand at its foot.", nameof(rows));
+        _grouped = _footFrom == _rows.Length && _rows.Length > 0
+            && _firstRowY + (_rows.Length - 1) * _step + _rows.Count(row => row.Apart) * GroupGap + SlotHeight <= _bottom;
         Name = "Rows";
         MouseFilter = MouseFilterEnum.Ignore;
         _names = new Label[_rows.Length];
@@ -90,7 +105,7 @@ public partial class MenuRows : Control
     }
 
     /// <summary>How many rows stand on the screen at once.</summary>
-    private int Fitting => (_bottom - SlotHeight - _firstRowY) / RowStep + 1;
+    private int Fitting => (_bottom - SlotHeight - _firstRowY) / _step + 1;
 
     /// <summary>Whether there are more rows than stand on the screen at once, so that the page moves through them.</summary>
     public bool Scrolls => _rows.Length > Fitting;
@@ -120,10 +135,10 @@ public partial class MenuRows : Control
     /// </summary>
     private Rect2 RowArea(int row)
     {
-        float top = SlotY(row) - (RowStep - SlotHeight) / 2f;
+        float top = SlotY(row) - (_step - SlotHeight) / 2f;
         float left = NameXOf(row) - CursorLeft - OptionsMenuLook.CellWidth;
         float right = Math.Max(EndOf(_names[row]), _values[row] is { } value ? EndOf(value) : 0);
-        return new Rect2(left, top, right - left, RowStep);
+        return new Rect2(left, top, right - left, _step);
 
         static float EndOf(Label words) => words.Position.X + words.GetMinimumSize().X;
     }
@@ -186,8 +201,12 @@ public partial class MenuRows : Control
     /// <summary>The first of the rows that stand at the page's foot, or past the last row where none does.</summary>
     private readonly int _footFrom;
 
-    /// <summary>Where row <paramref name="row"/>'s slot stands down the screen: the rows at the foot in the page's last slots.</summary>
-    private int SlotY(int row) => _firstRowY + ((row >= _footFrom ? Fitting - (_rows.Length - row) : row) - _top) * RowStep;
+    /// <summary>
+    /// Where row <paramref name="row"/>'s slot stands down the screen: the rows at the foot in the page's last slots, and
+    /// each row further down by the room above each group begun at or above it.
+    /// </summary>
+    private int SlotY(int row) => _firstRowY + ((row >= _footFrom ? Fitting - (_rows.Length - row) : row) - _top) * _step
+        + (_grouped ? _rows.Take(row + 1).Count(each => each.Apart) * GroupGap : 0);
 
     private OptionsMenuLook.Lettering LetteringOf(int row) => _rows[row].Sub ? OptionsMenuLook.Lettering.Small : OptionsMenuLook.Lettering.Large;
 

@@ -91,6 +91,18 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         return [.. data.Equipment.Controls.Select(control => control.Equipment), Equipment.ReserveTank];
     }
 
+    /// <summary>
+    /// What the pause screen shows, read without a pause: the title at rest takes the options page's bullet for its quit
+    /// box and the equipment page's headings' lettering for its corner.
+    /// </summary>
+    public static PauseData DataOf(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var data = new PauseData();
+        content.ReadData(DataFile, data.Deserialize);
+        return data;
+    }
+
     /// <summary>What the pause is doing.</summary>
     internal enum Phase
     {

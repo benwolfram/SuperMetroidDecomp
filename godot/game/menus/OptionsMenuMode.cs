@@ -75,7 +75,12 @@ public partial class OptionsMenuMode : GameMode
     private const int EndingStep = 60, EndingMost = 99 * 60;
 
     private readonly GameMode? _over;
-    private readonly GraphicsPreview? _preview;
+    /// <summary>Whether a picture of the game is laid beneath the menu, at home, once a page shows it.</summary>
+    private readonly bool _previews;
+
+    /// <summary>The picture of the game beneath the menu, once a page has shown it (<see cref="Preview"/>).</summary>
+    private GraphicsPreview? _preview;
+
     private readonly string _room;
     private Dictionary<string, string> _writes = [];
     private OptionsPage[] _pages = [];
@@ -108,19 +113,24 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>A take a tap asked for, waiting out its flash (#4838).</summary>
     private readonly TapTake _tapTake = new();
 
-    private OptionsMenuMode(GameMode? over, GraphicsPreview? preview, string room, bool debugOnly = false)
+    private OptionsMenuMode(GameMode? over, bool previews, string room, bool debugOnly = false)
     {
         _debugOnly = debugOnly;
         _over = over;
-        _preview = preview;
+        _previews = previews;
         _room = room;
     }
 
     /// <summary>
     /// The menu come to from the home screen, setting the home layer, and going back to the home screen; with the
-    /// picture of the game its Graphics page shows kept beneath it.
+    /// picture of the game its Graphics page shows kept beneath it, made as that page first shows it
+    /// (<see cref="Preview"/>).
     /// </summary>
-    public static OptionsMenuMode AtHome() => new(over: null, new GraphicsPreview(), room: "");
+    /// <param name="onMods">Whether the cursor starts on MODS, as the page of mods is left for it (#4860).</param>
+    public static OptionsMenuMode AtHome(bool onMods = false) => new(over: null, previews: true, room: "") { _startsOnMods = onMods };
+
+    /// <summary>Whether the cursor starts on MODS at home.</summary>
+    private bool _startsOnMods;
 
     /// <summary>
     /// The menu laid over <paramref name="over"/>, a mode of the game being played, which it hands back to, setting that
@@ -131,7 +141,7 @@ public partial class OptionsMenuMode : GameMode
     {
         ArgumentNullException.ThrowIfNull(over);
         ArgumentNullException.ThrowIfNull(roomScene);
-        return new OptionsMenuMode(over, preview: null, RoomName(roomScene));
+        return new OptionsMenuMode(over, previews: false, RoomName(roomScene));
     }
 
     /// <summary>
@@ -143,7 +153,7 @@ public partial class OptionsMenuMode : GameMode
     {
         ArgumentNullException.ThrowIfNull(over);
         ArgumentNullException.ThrowIfNull(roomScene);
-        return new OptionsMenuMode(over, preview: null, RoomName(roomScene), debugOnly: true);
+        return new OptionsMenuMode(over, previews: false, RoomName(roomScene), debugOnly: true);
     }
 
     /// <summary>The room a scene makes, named as the debug page names it.</summary>
@@ -206,11 +216,11 @@ public partial class OptionsMenuMode : GameMode
 
         // Over the pause screen and its fade, and covering both; at home, a screen of its own.
         int depth = AtHomeScreen ? 10 : 30;
-        _look = Ring is { } ring ? new PauseOptionsLook(this, Session, ring, depth) : new ListedOptionsLook(this, Session, data, depth, _preview);
+        _look = Ring is { } ring ? new PauseOptionsLook(this, Session, ring, depth) : new ListedOptionsLook(this, Session, data, depth, _previews ? Preview : null);
 
         // The picture of the game is drawn as the looks are set from the first.
         ShownSettings.Apply(Session);
-        ShowPage(0);
+        ShowPage(0, _startsOnMods ? Math.Max(Array.FindIndex(_pages[0].Rows, row => row.Name == ModsName), 0) : 0);
 
         // At home it fades in and out as the options do. As a page of a screen it is turned to and from as that
         // screen's pages are, brightening from the black of the turn, and fades out over itself as Start leaves
@@ -221,6 +231,23 @@ public partial class OptionsMenuMode : GameMode
             Fade(toBlack: false, data.FadeLevels, data.FadeLevels);
         else if (Ring is { } turned)
             Fade(toBlack: false, turned.PageFade.Levels, turned.PageFade.InUpdates);
+    }
+
+    /// <summary>
+    /// The picture of the game, laid beneath the menu as the first page that shows it is shown, not as the menu is come
+    /// to: making it is making and playing a room of the game, and its first pictures draw that room, its light and its
+    /// darkness for the first time, which held the menu's own first picture back by most of a second on a computer, and
+    /// longer on a handheld, for the many visits that never show it.
+    /// </summary>
+    private GraphicsPreview Preview()
+    {
+        if (_preview is null)
+        {
+            _preview = new GraphicsPreview();
+            Session.ShowBeneath(_preview);
+        }
+
+        return _preview;
     }
 
     /// <summary>Begins the fade of the menu's own screen, in <paramref name="levels"/> levels over <paramref name="updates"/> updates.</summary>
@@ -266,6 +293,8 @@ public partial class OptionsMenuMode : GameMode
         OptionsPage[] kinds = [.. made.Where(page => page.Within is null && page.Name != DebugPage)];
         OptionsPage[] under = [.. made.Where(page => page.Within is not null)];
         OptionsRow[] quit = AtHomeScreen ? [] : [new OptionsRow(Words("menu_quit_to_title"), () => "", OnConfirm: LeaveForTitle)];
+        // At home the page of mods is opened from the list of pages, though it is a screen of its own (#4860).
+        OptionsRow[] mods = AtHomeScreen ? [new OptionsRow(ModsName, () => "", OnConfirm: LeaveForMods, Group: HomeMore)] : [];
         if (Ring is not null)
         {
             OptionsRow[] grouped = [.. ConfigurationGroups.Select(group => kinds.Single(kind => kind.Name == group))
@@ -281,7 +310,7 @@ public partial class OptionsMenuMode : GameMode
         OptionsRow[] listing = [.. kinds.Select(kind => new OptionsRow(kind.Heading, () => "", Opens: kind.Name))];
         return
         [
-            Page(ListingPage, [.. listing, .. quit]) with { Footnote = AtHomeScreen ? Words("menu_home_warning") : null },
+            Page(ListingPage, [.. listing, .. mods, .. quit]) with { Footnote = AtHomeScreen ? Words("menu_home_warning") : null },
             .. kinds.Select(kind => kind with { Within = ListingPage }),
             .. under,
         ];
@@ -305,6 +334,8 @@ public partial class OptionsMenuMode : GameMode
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable ? [Opener(DisplayPage)] : []),
+                Flag("menu_reduced_motion", PlayerSettings.ReducedMotion),
+                Flag("menu_rebirth_intro", PlayerSettings.RebirthIntro),
             ]),
             Page(LightingPage,
             [
@@ -680,7 +711,8 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>
     /// The rows of the page shown, and under them the row it is left by where it has one: every page but the first over
     /// play, which leaves by the pause screen's bar or its own QUIT TO TITLE instead (#4464); EXIT on the first page at
-    /// home, BACK on the others and on the debug page shown alone. It goes in the group of the row above it.
+    /// home, BACK on the others and on the debug page shown alone. It goes in the group of the row above it, but for EXIT at
+    /// home, which is a group of its own.
     /// </summary>
     private OptionsRow[] Rows
     {
@@ -690,7 +722,8 @@ public partial class OptionsMenuMode : GameMode
             if (!AtHomeScreen && _page == 0 && !_debugOnly)
                 return rows;
             string leave = _pages[_page].LeftBy ?? Words(_page == 0 && !_debugOnly ? "menu_exit" : "menu_back");
-            return [.. rows, new OptionsRow(leave, () => "", Group: rows.Length > 0 ? rows[^1].Group : null, Leaves: true)];
+            string? group = AtHomeScreen && _page == 0 ? HomeExit : rows.Length > 0 ? rows[^1].Group : null;
+            return [.. rows, new OptionsRow(leave, () => "", Group: group, Leaves: true)];
         }
     }
 
@@ -712,6 +745,9 @@ public partial class OptionsMenuMode : GameMode
         // What is held is noted for Samus, who plays none of these updates, as on the pause screen.
         if (!AtHomeScreen)
             Session.Player.NoteHeld(input);
+        else
+            // Come back from the mods changed, the world is read again, ahead of the picture of play that needs it.
+            Session.ReadWorldAhead(GameSession.ReadAheadEachUpdate);
         IOptionsLook look = _look ?? throw NotShown();
         look.Step(_row);
         if (_fade is { } fade && !fade.IsDone)
@@ -891,13 +927,31 @@ public partial class OptionsMenuMode : GameMode
         {
             Session.Options.Save();
             FadeOutAsOptions();
-            _afterFade = static () => new TitleMode(TitleMode.Beginning.FromOptions);
+            _afterFade = static () => new TitleMode(TitleMode.Beginning.AtRest);
             return this;
         }
 
         if (Ring is { } ring)
             return TurnAway(ring, forward: null);
         return _over ?? throw NotShown();
+    }
+
+    /// <summary>
+    /// The groups of the first page at home after its kinds of settings, each standing a little apart: MODS, which goes
+    /// elsewhere than to a page of settings; and EXIT.
+    /// </summary>
+    private const string HomeMore = "home_more", HomeExit = "home_exit";
+
+    /// <summary>The name of the row at home that opens the page of mods, marked as a row that opens a page is.</summary>
+    private string ModsName => $"{Words("menu_mods")} {OptionsRow.OpensMark}";
+
+    /// <summary>Keeps what was set, as leaving home does, and fades out to the page of mods, which comes back to it.</summary>
+    private void LeaveForMods()
+    {
+        Keep();
+        Session.Options.Save();
+        FadeOutAsOptions();
+        _afterFade = static () => new ModsMode();
     }
 
     /// <summary>

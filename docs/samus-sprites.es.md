@@ -3,7 +3,7 @@
 [English](samus-sprites.md) · **Español**
 
 Un conjunto de sprites cambia el aspecto de Samus: su cuerpo en cada pose, con cada traje y cada brillo. Es un
-[mod](mods.es.md), que se instala, se activa y desactiva y se desinstala en la página **MODS** de la pantalla de título.
+[mod](mods.es.md), que se instala, se activa y desactiva y se desinstala en la página **MODS** de los ajustes de la pantalla de título.
 Puedes importar una hoja de sprites hecha con SpriteSomething, y el juego crea el mod por ti, o puedes crear el mod tú
 mismo.
 
@@ -13,7 +13,7 @@ Las hojas hechas para el juego original con [SpriteSomething](https://github.com
 cual. **IMPORT** toma la hoja como PNG. Si tienes un sprite en otro formato, ábrelo en SpriteSomething y guárdalo antes
 como PNG.
 
-1. En la pantalla de título, elige **MODS** y luego **IMPORT**.
+1. En la pantalla de título, abre **AJUSTES**, elige **MODS** y luego **IMPORT**.
 2. Elige el `.png` de la hoja.
 3. El juego corta la hoja en las imágenes de Samus y las instala como un mod con el nombre del archivo. Una hoja llamada
    `Dread Samus.png` se convierte en el mod **Dread Samus**, con el id `sprite-dread-samus`. Samus lo adopta al momento.

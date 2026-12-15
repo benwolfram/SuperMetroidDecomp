@@ -693,6 +693,9 @@ public sealed class ContentLibrary
     /// <summary>The endings a player's own track for a piece of music is found by, beside it (<see cref="LoadMusic"/>).</summary>
     private static readonly string[] PlayersTrackEndings = [Msu1Track.Ending, WavEnding];
 
+    /// <summary>Whether a player's own track lies beside the music at <paramref name="path"/>, played in its place (<see cref="LoadMusic"/>).</summary>
+    public bool HasPlayersTrack(string path) => PlayersTrackEndings.Any(ending => Has(Path.ChangeExtension(path, ending)));
+
     /// <summary>Whether an Ogg Vorbis file is read as looping.</summary>
     private enum OggLoop
     {
