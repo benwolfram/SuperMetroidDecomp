@@ -138,6 +138,8 @@ public sealed partial class EngineAssetWriter
             AfterClosing = PauseOf(pauses => pauses.BeginAfterClosing()),
             // The old game asks every library of sounds to stop as a box opens over play.
             SilencesSounds = true,
+            // The old fanfare ($84:8BDD, every item's) asks nothing to stop: the box it comes with does.
+            FanfareSilencesSounds = false,
             FirstReadUpdates = firstRead,
             UpdatesBetweenReads = betweenReads,
             // The old question's choice is moved by the menus' left and right, and by select: select is the button the

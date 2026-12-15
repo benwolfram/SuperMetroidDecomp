@@ -28,6 +28,9 @@ public sealed partial class MessageBoxStyleData
     /// <summary>Whether it silences the sounds.</summary>
     public bool SilencesSounds { get; set; }
 
+    /// <summary>Whether a message that comes with a fanfare silences the sounds, whether or not others do.</summary>
+    public bool FanfareSilencesSounds { get; set; }
+
     /// <summary>How many updates pass before the first read of the controls.</summary>
     public int FirstReadUpdates { get; set; }
 

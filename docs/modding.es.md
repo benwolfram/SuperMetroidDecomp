@@ -267,12 +267,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray Scope**, su
-  **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment Page** y su
-  **Clear Time**, cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da
-  como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon
-  Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el
-  `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada
-  variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
+  **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment Page**, su **Clear
+  Time** y su **Item Sounds**, cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia.
+  One-Shot Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un
+  misil la abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11
+  del juego, como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed`
+  propias de cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
   `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
   da como 26 su `xray_widest_half_width`, así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada
   lado, y como 27 su `xray_widening_step`, así que está del todo abierto la primera actualización en que se ensancha; y,
@@ -314,7 +314,14 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   (`cinematics/ending.json`): su `clear_time_seconds` true, así que el tiempo se lee en horas, minutos y segundos, las
   dos cifras de cada número puestas juntas en los cinco pasos del cartucho, y las palabras y las cifras más a la
   izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en la `x` 48 en lugar de la 64 del cartucho y
-  `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod llevan la opción vacía.
+  `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod llevan la opción vacía. Item
+  Sounds, desde la versión 2.0.0-unstable.11 del juego, da a cada tanque de expansión (`items/<objeto>.json`: el tanque
+  de energía, el de reserva y los de misiles, supermisiles y superbombas) el `sound` `samus_charged_plasma` y un
+  `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en el `in_shell` de los tanques de misiles,
+  supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound` vacío del cartucho y su `fanfare`
+  `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje (`messages/box.json`) un
+  `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un `fanfare_silences_sounds` verdadero, así que
+  los sonidos se siguen parando con una fanfarria. Las versiones anteriores del mod llevan la opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

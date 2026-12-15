@@ -93,6 +93,12 @@
           "name": "Clear Time",
           "description": "The ending's clear time shows the seconds too, as in Redux.",
           "on": true
+        },
+        {
+          "id": "item_sounds",
+          "name": "Item Sounds",
+          "description": "Expansion tanks play a short sound, not the item fanfare.",
+          "on": true
         }
       ],
       "tags": [

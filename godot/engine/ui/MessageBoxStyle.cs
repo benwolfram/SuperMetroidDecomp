@@ -65,6 +65,12 @@ public sealed class MessageBoxStyle
     /// <summary>Whether every sound is asked to stop as a message is shown.</summary>
     public bool SilencesSounds { get; private init; }
 
+    /// <summary>
+    /// Whether every sound is asked to stop as a message that comes with a fanfare is shown, even where
+    /// <see cref="SilencesSounds"/> has none stopped, and even as it opens when another hands back.
+    /// </summary>
+    public bool FanfareSilencesSounds { get; private init; }
+
     /// <summary>How many updates pass between a question's window being open and the first look at the player's presses.</summary>
     public int FirstReadUpdates { get; private init; }
 
@@ -106,6 +112,7 @@ public sealed class MessageBoxStyle
             BeforeOpening = [.. data.BeforeOpening.Select(MessagePauseUpdate.From)],
             AfterClosing = [.. data.AfterClosing.Select(MessagePauseUpdate.From)],
             SilencesSounds = data.SilencesSounds,
+            FanfareSilencesSounds = data.FanfareSilencesSounds,
             FirstReadUpdates = data.FirstReadUpdates,
             UpdatesBetweenReads = data.UpdatesBetweenReads,
             MoveActions = [.. data.MoveActions.Select(action => new GameAction(action))],

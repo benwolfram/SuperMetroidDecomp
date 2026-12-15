@@ -151,8 +151,11 @@ public partial class MessageBoxMode : GameMode
         _heldAtLastLook = HeldOf(HeldBefore, _style);
         BeginOpening(_style.BeforeOpening);
 
-        // What play asked to hear on the update that asked for the message was asked for first.
-        CutSoundsOff = _style.SilencesSounds && !FollowsAnother && Session.Definition.MessagesCutSoundsOff(Session);
+        // What play asked to hear on the update that asked for the message was asked for first. A style may leave the
+        // sounds playing under a message and have only its fanfare stop them.
+        bool silences = (_style.SilencesSounds && !FollowsAnother)
+            || (_style.FanfareSilencesSounds && Fanfare.Length > 0);
+        CutSoundsOff = silences && Session.Definition.MessagesCutSoundsOff(Session);
         if (CutSoundsOff)
             Session.Sounds.StopAll();
         ShowMessage();
