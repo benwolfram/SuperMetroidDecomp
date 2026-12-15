@@ -29,6 +29,12 @@
           "on": false
         },
         {
+          "id": "classic_booster",
+          "name": "Classic Booster",
+          "description": "The Speed Booster charges, sparks and keeps its boost as on the cartridge, over Redux's physics.",
+          "on": false
+        },
+        {
           "id": "physics",
           "name": "Physics",
           "description": "How Samus runs, jumps, lands and sparks under Redux.",

@@ -266,13 +266,15 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
-  are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship
-  Landing**, its **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear
-  Time**, its **Item Sounds** and its **Fireflea X-ray**, each a folder of data files that give only the values Redux
-  changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile
-  opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's
-  `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed`
-  (`samus/weapons/beam.json`) and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
+  are on), its **Classic Booster** (laid over the physics too: Redux's optional patch that gives the Speed Booster back
+  the cartridge's, its `boost_stage_step` 1 and the rules `boost_outlasts_spin_turn` and `spark_costs_nothing` off), its
+  **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
+  **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
+  Sounds** and its **Fireflea X-ray**, each a folder of data files that give only the values Redux changes. One-Shot
+  Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon
+  Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates`
+  and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`)
+  and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
   `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26,
   so the cone opens to 26 256ths of a turn each side, and her `xray_widening_step` as 27, so it is fully open the first
   update it widens; and, from game version 2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update,

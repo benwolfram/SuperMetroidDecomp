@@ -266,10 +266,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
-  las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray Scope**, su
-  **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment Page**, su **Clear
-  Time**, su **Item Sounds** y su **Fireflea X-ray**, cada una una carpeta de archivos de datos que dan solo los valores
-  que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
+  las dos están activadas), su **Classic Booster** (colocada también sobre la física: el parche opcional de Redux que
+  devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
+  `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
+  Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
+  Page**, su **Clear Time**, su **Item Sounds** y su **Fireflea X-ray**, cada una una carpeta de archivos de datos que
+  dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
   (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su
   bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el
   `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo

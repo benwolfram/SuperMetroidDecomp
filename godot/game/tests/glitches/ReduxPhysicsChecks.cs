@@ -147,6 +147,47 @@ public sealed class ReduxPhysicsChecks
         Expect.True(PressJumpInAFall(redux: false) is FallingState, "on the cartridge she falls on");
     }
 
+    /// <summary>
+    /// Redux's Classic Booster, laid over its physics, gives the Speed Booster back the cartridge's: its stages climbed
+    /// one at a time ($90:8592), a shinespark that costs energy ($90:D0CE, $90:D0FD, $90:D129) and a boost that ends
+    /// with her momentum as a spin turns her ($91:F66F). A run from standing boosts her on the cartridge's update with
+    /// it, and sooner under the physics alone.
+    /// </summary>
+    [Check]
+    public void ClassicBoosterGivesTheCartridgesBoostBackOverThePhysics()
+    {
+        var classic = new ProjectMod("redux", "physics", "classic_booster");
+        int cartridge = UpdatesToBoost(), redux = UpdatesToBoost(Profile), restored = UpdatesToBoost(classic);
+        Expect.True(redux < cartridge,
+            $"under Redux's physics she boosts sooner: {redux} updates for the cartridge's {cartridge}");
+        Expect.Equal(cartridge, restored, "with the Classic Booster she boosts on the cartridge's update");
+
+        using var play = Play("redux_classic_booster", classic);
+        Expect.Equal(1, play.Samus.Values.BoostStageStep);
+        Expect.False(play.Samus.Rules.SparkCostsNothing, "a shinespark costs her energy");
+        Expect.False(play.Samus.Rules.BoostOutlastsSpinTurn, "her boost ends with her momentum in a spin's turn");
+        Expect.True(play.Samus.Rules.BoostPacedByStage, "the rest of Redux's physics stays");
+    }
+
+    /// <summary>
+    /// How many updates she runs, from standing in a long plain room with the dash held, before she boosts.
+    /// </summary>
+    private static int UpdatesToBoost(params ProjectMod[] profiles)
+    {
+        using var play = Play(GlitchRoom.Open("redux_boost_run", 160, 16, (_, row) => row == 12),
+            PixelPosition.FromWhole(48, 171), profiles);
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.SpeedBooster);
+        for (int update = 1; update <= 4 * Most; update++)
+        {
+            play.Step(GameAction.Right, new GameAction(samus.Values.DashAction));
+            if (samus.IsBoosting)
+                return update;
+        }
+
+        throw new CheckFailedException($"She did not boost within {4 * Most} updates.");
+    }
+
     /// <summary>A rule-bound spike's rule is the heavy spikes': it holds with the profile that switches it on.</summary>
     [Check]
     public void TheWreckedShipsSpikesHurtUnderReduxAlone()
