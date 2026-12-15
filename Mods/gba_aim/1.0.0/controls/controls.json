@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "gba_aim_up": {
+      "order": 0,
+      "held": ["angle_down"],
+      "not_held": ["down"],
+      "gives": ["angle_up"],
+      "drops": ["angle_down"]
+    },
+    "gba_aim_down": {
+      "order": 1,
+      "held": ["angle_down", "down"],
+      "drops": ["down"]
+    }
+  }
+}

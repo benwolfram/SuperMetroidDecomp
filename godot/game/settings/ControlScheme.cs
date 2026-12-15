@@ -16,32 +16,47 @@ public enum ItemChoice
 }
 
 /// <summary>
-/// One change a control scheme makes to the input of play before Samus reads it. Each is generic, naming the actions it
-/// works on, so a scheme is made of them rather than written as code of its own.
+/// One change a control scheme makes to the input of play before Samus reads it: while every action of
+/// <see cref="Held"/> is held and none of <see cref="NotHeld"/>, the actions of <see cref="Gives"/> are held too, and
+/// pressed on an update one of <see cref="Held"/> was (a press counting as held toward it); then the actions of <see cref="Drops"/> are taken away. It names
+/// the actions it works on, so a scheme, the game's or a mod's (<c>controls/controls.json</c>), is made of rules rather
+/// than written as code of its own. With nothing held asked for it is in force always.
 /// </summary>
-public abstract record InputRule
+public sealed record InputRule(IReadOnlyList<GameAction> Held, IReadOnlyList<GameAction> NotHeld,
+    IReadOnlyList<GameAction> Gives, IReadOnlyList<GameAction> Drops)
 {
-    /// <summary>The input as this rule leaves it.</summary>
-    public abstract GameInput Apply(GameInput input);
-
     /// <summary>The action <paramref name="action"/> does nothing: it is neither held nor pressed.</summary>
-    public static InputRule Drop(GameAction action) => new Dropped(action);
+    public static InputRule Drop(GameAction action) => new([], [], [], [action]);
 
     /// <summary>The button <paramref name="button"/> held holds <paramref name="action"/>, and pressed presses it, beside itself.</summary>
-    public static InputRule Gives(GameAction button, GameAction action) => new Giving(button, action);
+    public static InputRule Maps(GameAction button, GameAction action) => new([button], [], [action], []);
 
-    private sealed record Dropped(GameAction Action) : InputRule
+    /// <summary>
+    /// The rule a mod's data gives, its actions checked against <paramref name="known"/>, the actions the game reads: one
+    /// it does not would do nothing, so a misspelt name is an error rather than a rule that silently never acts.
+    /// </summary>
+    /// <exception cref="InvalidDataException">It names an action the game does not know.</exception>
+    public static InputRule From(string name, Rebirth.Values.InputRuleData data, IReadOnlySet<string> known)
     {
-        public override GameInput Apply(GameInput input) => input.Without(Action);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(known);
+        GameAction[] Actions(List<string>? names) => [.. (names ?? []).Select(action => known.Contains(action) ? new GameAction(action)
+            : throw new InvalidDataException($"The input rule \"{name}\" names the action \"{action}\", which the game does not know."))];
+        return new(Actions(data.Held), Actions(data.NotHeld), Actions(data.Gives), Actions(data.Drops));
     }
 
-    private sealed record Giving(GameAction Button, GameAction Action) : InputRule
+    /// <summary>The input as this rule leaves it.</summary>
+    public GameInput Apply(GameInput input)
     {
-        public override GameInput Apply(GameInput input)
-        {
-            bool held = input.IsHeld(Button), pressed = input.WasPressed(Button);
-            return held || pressed ? input.With(held ? [Action] : [], pressed ? [Action] : []) : input;
-        }
+        ArgumentNullException.ThrowIfNull(input);
+        // An action pressed counts as held toward it, as a press too short to be held still is one.
+        if (!Held.All(action => input.IsHeld(action) || input.WasPressed(action)) || NotHeld.Any(input.IsHeld))
+            return input;
+        if (Gives.Count > 0)
+            input = input.With(Held.All(input.IsHeld) ? Gives : [], Held.Any(input.WasPressed) ? Gives : []);
+        foreach (GameAction action in Drops)
+            input = input.Without(action);
+        return input;
     }
 }
 

@@ -119,7 +119,7 @@ public sealed class ControlsChecks
     public void AControlSchemeIsMadeOfGenericRulesLaidInTurn()
     {
         var scheme = new ControlScheme("test", ItemChoice.Toggle,
-            [InputRule.Gives(Actions.Missile, GameAction.Attack), InputRule.Drop(Actions.Missile), InputRule.Gives(Actions.Missile, Actions.Run)]);
+            [InputRule.Maps(Actions.Missile, GameAction.Attack), InputRule.Drop(Actions.Missile), InputRule.Maps(Actions.Missile, Actions.Run)]);
 
         GameInput pressed = scheme.Interprets(new GameInput([Actions.Missile], [Actions.Missile]));
         Expect.True(pressed.IsHeld(GameAction.Attack) && pressed.WasPressed(GameAction.Attack), "a button given an action holds and presses it");
@@ -131,6 +131,66 @@ public sealed class ControlsChecks
 
         GameInput untouched = new([GameAction.Jump], [GameAction.Jump]);
         Expect.True(ReferenceEquals(untouched, ControlStyle.Classic.Interprets(untouched)), "a scheme of no rules leaves the input as it is");
+    }
+
+    [Check]
+    public void AChordRuleHoldsOnlyWhileAllItsActionsAreHeldAndNoneItForbids()
+    {
+        var chord = new InputRule([Actions.AngleDown, GameAction.Down], [GameAction.Jump], [Actions.AngleUp], [GameAction.Down]);
+
+        GameInput both = chord.Apply(new GameInput([Actions.AngleDown, GameAction.Down], [GameAction.Down]));
+        Expect.True(both.IsHeld(Actions.AngleUp) && both.WasPressed(Actions.AngleUp), "both held, one pressed now: it holds and presses its action");
+        Expect.False(both.IsHeld(GameAction.Down) || both.WasPressed(GameAction.Down), "and drops the action it drops");
+        Expect.True(both.IsHeld(Actions.AngleDown), "and leaves the rest held");
+
+        GameInput one = chord.Apply(new GameInput([Actions.AngleDown], []));
+        Expect.False(one.IsHeld(Actions.AngleUp), "one of the two held: it is not in force");
+
+        GameInput forbidden = chord.Apply(new GameInput([Actions.AngleDown, GameAction.Down, GameAction.Jump], []));
+        Expect.False(forbidden.IsHeld(Actions.AngleUp), "an action it forbids held: it is not in force");
+        Expect.True(forbidden.IsHeld(GameAction.Down), "nor does it drop anything then");
+    }
+
+    [Check]
+    public void AModsRuleNamingAnActionTheGameDoesNotKnowIsRefused()
+    {
+        var data = new Rebirth.Values.InputRuleData { Held = ["angle_dwon"], Gives = ["attack"] };
+        string? refused = null;
+        try
+        {
+            InputRule.From("typo", data, new HashSet<string> { "angle_down", "attack" });
+        }
+        catch (InvalidDataException exception)
+        {
+            refused = exception.Message;
+        }
+
+        Expect.True(refused?.Contains("angle_dwon", StringComparison.Ordinal) == true, "a misspelt action is refused by its name");
+    }
+
+    [Check]
+    public void TheGbaAimModAimsDiagonallyOnOneButtonAndNotUnderTasSync()
+    {
+        using GlitchPlay play = ReduxPhysicsChecks.Play("controls_gba_aim", new ProjectMod("gba_aim"));
+        Expect.Equal(2, ControlStyle.ModRules(play.Session.Content).Count, "the mod gives its two rules");
+
+        GameInput up = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown], [Actions.AngleDown]));
+        Expect.True(up.IsHeld(Actions.AngleUp) && !up.IsHeld(Actions.AngleDown), "the angle-down button alone aims diagonally up");
+        GameInput down = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown, GameAction.Down], []));
+        Expect.True(down.IsHeld(Actions.AngleDown) && !down.IsHeld(Actions.AngleUp), "with down it aims diagonally down");
+        Expect.False(down.IsHeld(GameAction.Down), "and down does not crouch her");
+
+        for (int update = 0; update < 4; update++)
+            play.Step(Actions.AngleDown);
+        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "in play she aims diagonally up");
+        for (int update = 0; update < 4; update++)
+            play.Step(Actions.AngleDown, GameAction.Down);
+        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "and diagonally down with down held");
+        Expect.False(play.Samus.State is CrouchingState, "standing, not crouched");
+
+        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        GameInput held = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown], [Actions.AngleDown]));
+        Expect.True(held.IsHeld(Actions.AngleDown) && !held.IsHeld(Actions.AngleUp), "under TAS SYNC the cartridge's angle-down is as it is");
     }
 
     [Check]

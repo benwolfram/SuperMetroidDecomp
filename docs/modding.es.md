@@ -240,6 +240,13 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 - Física: el `samus/samus.json` de un mod da los valores del movimiento de Samus que cambia, y activa, en sus `rules`,
   cualquiera de las reglas que el juego tiene y el original no: `landing_holds_still`, `respin`, `quick_morph`,
   `backflip` y el resto de la lista del juego.
+- Controles: el `controls/controls.json` de un mod da reglas colocadas sobre la entrada del juego tras las del estilo
+  de control, cada una por un nombre propio bajo `rules`: mientras todas las acciones de su `held` estén pulsadas y
+  ninguna de su `not_held`, mantiene las acciones de su `gives` (y las pulsa en la actualización en que se pulsó una de
+  `held`) y después quita las de su `drops`. Las reglas se colocan por orden de su `order` y luego de sus nombres, y
+  cada una lee la entrada que dejaron las anteriores. Una acción se nombra como la nombran los controles del juego
+  (`attack`, `jump`, `run`, `angle_up`, `angle_down`, `down`, `missile`); un nombre que el juego no conoce es un error.
+  TAS SYNC deja de lado todas las reglas.
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
@@ -262,12 +269,14 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 
 ## Ejemplos
 
-La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
+La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva cuatro:
 
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas) y su **Weapon Cooldown**, cada una una carpeta de archivos de datos que dan solo los valores
   que Redux cambia.
+- **GBA Aim** son dos reglas de `controls/controls.json`: el botón de apuntar abajo (L) solo apunta en diagonal hacia
+  arriba, y con abajo pulsado en diagonal hacia abajo, sin agacharse, como en Zero Mission y Fusion.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

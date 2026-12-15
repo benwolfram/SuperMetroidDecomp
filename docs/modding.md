@@ -240,6 +240,12 @@ find newer versions in your repository.
 - Physics: a mod's `samus/samus.json` gives the values of how Samus moves that it changes, and switches on, in its
   `rules`, any of the rules the game has that the original does not: `landing_holds_still`, `respin`, `quick_morph`,
   `backflip` and the rest of the game's list.
+- Controls: a mod's `controls/controls.json` gives rules laid over the input of play after the control style's, each
+  by a name of its own under `rules`: while every action of its `held` is held and none of its `not_held`, it holds the
+  actions of its `gives` (and presses them on an update one of `held` was pressed) and then takes away those of its
+  `drops`. Rules are laid in order of their `order`, then of their names, each reading the input the ones before it
+  left. An action is named as the game's controls name it (`attack`, `jump`, `run`, `angle_up`, `angle_down`, `down`,
+  `missile`); a name the game does not know is an error. TAS SYNC sets every rule aside.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
@@ -262,10 +268,12 @@ find newer versions in your repository.
 
 ## Examples
 
-The game's own repository's [`Mods`](../Mods) folder holds three:
+The game's own repository's [`Mods`](../Mods) folder holds four:
 
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on) and its **Weapon Cooldown**, each a folder of data files that give only the values Redux changes.
+- **GBA Aim** is two rules of `controls/controls.json`: the angle-down button (L) alone aims diagonally up, and with
+  down held diagonally down, without crouching, as in Zero Mission and Fusion.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

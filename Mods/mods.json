@@ -72,6 +72,17 @@
       "tags": [
         "randomizer"
       ]
+    },
+    "gba_aim": {
+      "name": "GBA Aim",
+      "author": "MrJackSpade",
+      "description": "Aim as in Zero Mission and Fusion: hold the angle-down button (L) to aim diagonally up, and hold down with it to aim diagonally down, without crouching.",
+      "versions": {
+        "1.0.0": "2.0.0-unstable.6"
+      },
+      "tags": [
+        "controls"
+      ]
     }
   }
 }
