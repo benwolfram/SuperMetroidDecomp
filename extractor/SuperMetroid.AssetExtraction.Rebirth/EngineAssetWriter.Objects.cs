@@ -172,6 +172,7 @@ public sealed partial class EngineAssetWriter
             .With(v => v.BottomPicture = PictureOf(pictures, Held(GunshipSegment.BottomHull)))
             .With(v => v.BottomBelowTop = GunshipMotionDefinitions.TopHullAboveSamus + GunshipMotionDefinitions.BottomHullBelowSamus)
             .With(v => v.PadAboveTop = GunshipMotionDefinitions.PadAboveTopHull)
+            .With(v => v.DescentSlowsAbove = GunshipMotionDefinitions.LandingRestY - GunshipMotionDefinitions.LandingSlowsFromY)
             .With(v => v.PadClosed = Pad("pad_closed", GunshipSegment.BottomEntrancePad))
             .With(v => v.PadOpening = Pad("pad_opening", GunshipSegment.EntrancePadOpening))
             .With(v => v.PadClosing = Pad("pad_closing", GunshipSegment.EntrancePadClosing))

@@ -57,6 +57,12 @@
           "name": "X-ray Scope",
           "description": "Redux's wider X-ray cone, which opens at once and swings faster.",
           "on": true
+        },
+        {
+          "id": "gunship_landing",
+          "name": "Gunship Landing",
+          "description": "The gunship slows sooner as it lands, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

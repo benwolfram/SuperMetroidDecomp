@@ -32,8 +32,11 @@ public sealed class GlitchPlay : IDisposable
     /// Begins play in <paramref name="room"/>, a scene of the game's, with Samus at <paramref name="at"/> facing
     /// <paramref name="facing"/>, and the view's top-left corner at <paramref name="viewAt"/>, or about her with none.
     /// </summary>
-    public GlitchPlay(string room, PixelPosition at, Facing facing, (int X, int Y)? viewAt = null)
-        : this(room, null, at, facing, viewAt)
+    /// <param name="projectMods">The project's own mods it plays with (<see cref="ProjectMods"/>), with the options of each named, the first laid over the rest; with none, the game's own assets alone.</param>
+    /// <param name="tasSync">Whether TAS SYNC is on as play begins, as it is for the harnesses that play recordings.</param>
+    public GlitchPlay(string room, PixelPosition at, Facing facing, (int X, int Y)? viewAt = null, IReadOnlyList<ProjectMod>? projectMods = null,
+        bool tasSync = true)
+        : this(room, null, at, facing, viewAt, projectMods: projectMods, tasSync: tasSync)
     {
     }
 

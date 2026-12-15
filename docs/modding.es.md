@@ -266,17 +266,20 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
-  las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors** y su **X-ray Scope**,
-  cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la
-  `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da
-  las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el
-  `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada
-  variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
+  las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray Scope** y su
+  **Gunship Landing**, cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot
+  Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la
+  abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego,
+  como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de
+  cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
   `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
   da como 26 su `xray_widest_half_width`, así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada
   lado, y como 27 su `xray_widening_step`, así que está del todo abierto la primera actualización en que se ensancha; y,
   desde la versión 2.0.0-unstable.11 del juego, como 2 su `xray_swing_step`, cuánto gira el cono cada actualización
-  (`samus/samus.json`).
+  (`samus/samus.json`). Gunship Landing da, desde la versión 2.0.0-unstable.11 del juego, el `descent_slows_above` de la
+  nave (`objects/gunship.json`), cuántos píxeles por encima de donde se posa la nave que baja a aterrizar pasa de 4.5
+  píxeles por actualización a 2.5, como 373 en lugar de los 351 del cartucho; las versiones anteriores del mod llevan la
+  opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.
