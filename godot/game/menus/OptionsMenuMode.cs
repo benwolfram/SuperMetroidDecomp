@@ -702,13 +702,6 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private OptionsRow Flag(string name, FlagSetting setting) => Toggle(name, () => setting.In(Session.Settings), on => setting.Set(Session.Options.Settings, on));
 
-    /// <summary>
-    /// A row, named by the words named <paramref name="name"/>, for an option that changes play, which TAS SYNC sets aside (<see cref="CartridgePlay"/>): while play is held
-    /// to the cartridge's it is held, and shows OFF, as it does nothing then whatever it is set to (#4825).
-    /// </summary>
-    private OptionsRow PlayFlag(string name, FlagSetting setting) =>
-        Toggle(name, () => CartridgePlay.Allows(Session, setting), on => setting.Set(Session.Options.Settings, on)) with { Locked = HeldToCartridge };
-
     /// <summary>Whether play is held to the cartridge's now, TAS SYNC setting aside the options that change it.</summary>
     private bool HeldToCartridge() => CartridgePlay.Holds(Session);
 
