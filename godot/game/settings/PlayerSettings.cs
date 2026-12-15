@@ -292,6 +292,15 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting ItemDescriptions = new("item_descriptions", fallback: true);
 
+    /// <summary>
+    /// MESSAGE BOX: how the game's written messages are shown. DEFAULT, the cartridge's box; VISOR, typed out on the
+    /// glass of Samus's visor (<see cref="Engine.Ui.VisorBand"/>).
+    /// </summary>
+    public static readonly ChoiceSetting MessageBox = new("message_box", ["DEFAULT", "VISOR"]);
+
+    /// <summary>Whether the written messages are shown on Samus's visor (<see cref="MessageBox"/>).</summary>
+    public static bool OnVisor(LayeredSettings settings) => MessageBox.In(settings) == "VISOR";
+
     /// <summary>The time the ending takes the game to have been cleared in, in place of the time played; off for the time played.</summary>
     public static readonly MinutesSetting EndingTime = new("ending_time");
 

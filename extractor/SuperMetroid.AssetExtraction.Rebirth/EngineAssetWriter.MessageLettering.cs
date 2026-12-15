@@ -77,6 +77,19 @@ public sealed partial class EngineAssetWriter
     ];
 
     /// <summary>
+    /// The directional pad's ways, which the cartridge writes as words, drawn on the grid of its button letters as an
+    /// arrow each, in the colour of its letters for the buttons that are not face buttons (Select's): kept under the
+    /// direction's control name, as a message's words name it (<c>{down}</c>).
+    /// </summary>
+    private static readonly (string Way, string[] Rows)[] DirectionGlyphs =
+    [
+        ("up", ["...#...", "..###..", ".#####.", "#######", "..###..", "..###.."]),
+        ("down", ["..###..", "..###..", "#######", ".#####.", "..###..", "...#..."]),
+        ("left", ["...#...", "..##...", ".######", "#######", ".######", "..##..."]),
+        ("right", ["...#...", "...##..", "######.", "#######", "######.", "...##.."]),
+    ];
+
+    /// <summary>
     /// Xbox's face-button colours, by the cartridge letter each recolours, kept under <c>xbox_</c> and the letter: A green,
     /// B red, X blue, Y yellow, each a colour the console can show.
     /// </summary>
@@ -177,6 +190,15 @@ public sealed partial class EngineAssetWriter
             }
 
             Drawn(shape, pixels, $"PlayStation's {shape}, drawn on the grid of the cartridge's button letters");
+        }
+
+        // The directional pad's arrows, in the ink and ground of Select's letters, as the cartridge colours its buttons
+        // that are not face buttons.
+        foreach ((string way, string[] rows) in DirectionGlyphs)
+        {
+            (_, RgbaPixel ground, RgbaPixel ink) = LetterCell(ControllerButton.Select);
+            Drawn(way, [.. Enumerable.Range(0, Cell * Cell).Select(at => at / Cell < rows.Length && at % Cell < rows[at / Cell].Length
+                && rows[at / Cell][at % Cell] == '#' ? ink : ground)], $"the directional pad's {way}, drawn as an arrow on the grid of the cartridge's button letters");
         }
 
         // The cartridge's letters in Xbox's colours: each letter's ink made the colour of its button on an Xbox pad.
