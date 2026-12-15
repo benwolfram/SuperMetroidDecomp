@@ -107,8 +107,11 @@ public partial class DifficultyMode : GameMode
         Sound(menu => menu.SelectSound);
         // The new game begins with its difficulty recorded.
         string[] facts = _row == HardRow ? [HardModeRules.Fact] : [];
-        // While a mod gives the randomizer, the page of its features comes between the difficulty and the opening.
-        FadeOutTo(Randomizer.RandomizerFiles.AreIn(Session.Content) ? () => new RandomizerMode(facts) : () => new Intro(facts));
+        // While a mod gives the randomizer, the page of its features comes between the difficulty and the new game's
+        // beginning: its opening, or the gunship where its data has it begin there.
+        FadeOutTo(Randomizer.RandomizerFiles.AreIn(Session.Content)
+            ? () => new RandomizerMode(facts)
+            : () => GameLoad.OfNewGameBegun(Session, facts));
         return this;
     }
 

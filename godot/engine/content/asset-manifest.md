@@ -765,6 +765,7 @@ Each is a terrain layout. Those with patches listed must hold patches of those n
 | `liquids/water_teal.json` | `game/rooms/maridia/crab_hole.tscn`, `game/rooms/maridia/crab_shaft.tscn`, `game/rooms/maridia/crab_tunnel.tscn` and 9 more |
 | `menus/file_select.json` | `game/menus/FileSelectMode.cs`, `game/menus/ImportSaveMode.cs` |
 | `menus/game_over.json` | `game/menus/GameOverMode.cs` |
+| `menus/new_game.json` | `game/menus/GameLoad.cs` |
 | `menus/options.json` | `game/menus/OptionsMenuLook.cs`, `game/menus/OptionsMode.cs` |
 | `menus/save_map.json` | `game/menus/SaveMapMode.cs` |
 | `menus/title.json` | `game/menus/TitleMode.cs` |

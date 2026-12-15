@@ -12,6 +12,10 @@ public partial class GlitchGame : SuperMetroid
     private string _room = "";
     private RoomEntry? _entry;
 
+    /// <summary>The mode the game begins in instead, for a check that begins on a page; none to begin in the
+    /// room.</summary>
+    private Func<GameMode>? _first;
+
     /// <summary>The synthetic room play is begun in, with its layout's path within the assets; none for a scene of the game's.</summary>
     private (GlitchRoom Room, string Layout)? _synthetic;
 
@@ -20,10 +24,11 @@ public partial class GlitchGame : SuperMetroid
     /// as <paramref name="entry"/> says: the room is the game's first, so that a game saved there is taken up again
     /// there as an ordinary one is, and not as the one the cartridge saves as Ceres is left.
     /// </summary>
-    public static GlitchGame Of(GameDefinition game, string room, RoomEntry entry, (GlitchRoom Room, string Layout)? synthetic = null)
+    public static GlitchGame Of(GameDefinition game, string room, RoomEntry entry,
+        (GlitchRoom Room, string Layout)? synthetic = null, Func<GameMode>? first = null)
     {
         GlitchGame glitch = Hosting<GlitchGame>(game);
-        (glitch._room, glitch._entry, glitch._synthetic) = (room, entry, synthetic);
+        (glitch._room, glitch._entry, glitch._synthetic, glitch._first) = (room, entry, synthetic, first);
         glitch.FirstRoom = room;
         // The synthetic room is a room of its world, with a place on the maps as any other has.
         if (synthetic is not null)
@@ -45,9 +50,10 @@ public partial class GlitchGame : SuperMetroid
     public override GameMode CreateRoomTransition(PlayingMode playing, RoomExit exit) =>
         _synthetic is not null ? playing : base.CreateRoomTransition(playing, exit);
 
-    /// <summary>Play, at once, in the room the check names.</summary>
-    public override GameMode CreateFirstMode() =>
-        new PlayingMode(_room, _entry ?? throw new InvalidOperationException("The glitch check names no room to begin in."));
+    /// <summary>Play, at once, in the room the check names; or the mode it begins in instead.</summary>
+    public override GameMode CreateFirstMode() => _first?.Invoke()
+        ?? new PlayingMode(_room,
+            _entry ?? throw new InvalidOperationException("The glitch check names no room to begin in."));
 
     /// <summary>A check plays as the cartridge plays: with none of the tester's assists.</summary>
     protected override Assists.TesterAssists CreateAssists() => Assists.TesterAssists.Off();

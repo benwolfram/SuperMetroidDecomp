@@ -129,6 +129,12 @@
           "name": "Save Refill",
           "description": "Save stations refill energy, reserve tanks and ammunition before they save.",
           "on": false
+        },
+        {
+          "id": "skip_ceres",
+          "name": "Skip Ceres",
+          "description": "A new game begins in the gunship on Zebes, with no opening and no Ceres.",
+          "on": false
         }
       ],
       "tags": [

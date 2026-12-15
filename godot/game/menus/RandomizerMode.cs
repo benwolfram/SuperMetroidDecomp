@@ -168,13 +168,16 @@ public partial class RandomizerMode : GameMode
         }
     }
 
-    /// <summary>Begins the game: as authored, with its opening, with every feature off; or once a world of those on is made, at the gunship.</summary>
+    /// <summary>
+    /// Begins the game: as authored, as a new game begins (with its opening, unless its data has it begin in the
+    /// gunship), with every feature off; or once a world of those on is made, at the gunship.
+    /// </summary>
     private void Begin()
     {
         var chosen = new Features(_items, _rooms);
         if (!chosen.Any)
         {
-            FadeOutTo(() => new Intro(_newGameFacts));
+            FadeOutTo(() => GameLoad.OfNewGameBegun(Session, _newGameFacts));
             return;
         }
 

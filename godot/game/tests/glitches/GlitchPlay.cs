@@ -35,9 +35,12 @@ public sealed class GlitchPlay : IDisposable
     /// <param name="projectMods">The project's own mods it plays with (<see cref="ProjectMods"/>), with the options of each named, the first laid over the rest; with none, the game's own assets alone.</param>
     /// <param name="tasSync">Whether TAS SYNC is on as play begins, as it is for the harnesses that play recordings.</param>
     /// <param name="settingsOn">The player's settings that are on as play begins.</param>
+    /// <param name="first">The mode the game begins in instead of play in the room, for a check that begins on a page
+    /// (the difficulties, say); with none, play in the room.</param>
     public GlitchPlay(string room, PixelPosition at, Facing facing, (int X, int Y)? viewAt = null,
-        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true, IReadOnlyList<Game.Settings.FlagSetting>? settingsOn = null)
-        : this(room, null, at, facing, viewAt, null, projectMods, tasSync, settingsOn)
+        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true,
+        IReadOnlyList<Game.Settings.FlagSetting>? settingsOn = null, Func<GameMode>? first = null)
+        : this(room, null, at, facing, viewAt, null, projectMods, tasSync, settingsOn, first)
     {
     }
 
@@ -58,7 +61,8 @@ public sealed class GlitchPlay : IDisposable
     }
 
     private GlitchPlay(string scene, GlitchRoom? synthetic, PixelPosition at, Facing facing, (int X, int Y)? viewAt, GlitchAssets? shared = null,
-        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true, IReadOnlyList<Game.Settings.FlagSetting>? settingsOn = null)
+        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true,
+        IReadOnlyList<Game.Settings.FlagSetting>? settingsOn = null, Func<GameMode>? first = null)
     {
         _room = scene;
         Engine.Content.ContentLibrary content;
@@ -74,7 +78,8 @@ public sealed class GlitchPlay : IDisposable
             content = Engine.Content.ContentLibrary.ForProject();
         }
 
-        var definition = _definition = GlitchGame.Of(ProjectDefinition.Loaded, scene, Arrival(at, facing, viewAt), built);
+        var definition = _definition =
+            GlitchGame.Of(ProjectDefinition.Loaded, scene, Arrival(at, facing, viewAt), built, first);
         _saves = Path.Combine(Path.GetTempPath(), "glitch-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_saves);
         Options options = Options.Load(Path.Combine(_saves, "options.json"), definition.StandardBindings);

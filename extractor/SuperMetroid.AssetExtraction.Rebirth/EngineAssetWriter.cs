@@ -136,7 +136,11 @@ public sealed partial class EngineAssetWriter
         ("assets_part_ending", "the ending", writer => writer.WriteEnding()),
         ("assets_part_pause_screen", "the pause screen", writer => writer.WritePause()),
         ("assets_part_choice_of_saved_game", "the choice of saved game", writer => writer.WriteFileSelect()),
-        ("assets_part_options", "the options", writer => writer.WriteOptions()),
+        ("assets_part_options", "the options", writer =>
+        {
+            writer.WriteOptions();
+            writer.WriteNewGame();
+        }),
         ("assets_part_save_map", "the save map", writer => writer.WriteSaveMap()),
         ("assets_part_music_sets", "the music sets", writer => writer.WriteMusicSets()),
     ];
