@@ -300,26 +300,28 @@ public partial class ModsMode : GameMode
             case Act.Switch:
                 InstalledMod shown = Mods.Find(KeyShown());
                 Mods.Switch(shown.Id, !shown.On);
-                Changed(null);
+                Changed(null, () => Mods.Switch(shown.Id, shown.On));
                 return;
             case Act.SwitchOption:
-                Mods.SwitchOption(KeyShown(), Key(row), !OptionOf(row).On);
-                Changed(null);
+                (string mod, string option, bool was) = (KeyShown(), Key(row), OptionOf(row).On);
+                Mods.SwitchOption(mod, option, !was);
+                Changed(null, () => Mods.SwitchOption(mod, option, was));
                 return;
             case Act.MoveUp:
             case Act.MoveDown:
-                Mods.Move(KeyShown(), row.Act == Act.MoveUp ? -1 : 1);
-                Changed(null);
+                (string moved, int by) = (KeyShown(), row.Act == Act.MoveUp ? -1 : 1);
+                Mods.Move(moved, by);
+                Changed(null, () => Mods.Move(moved, -by));
                 return;
             case Act.Update when _page == Page.InstalledMod:
                 InstalledMod updated = Mods.Find(KeyShown());
                 BeginMeasured(progress => Then(ModRepository.Update(Mods, updated, _running, GetTree(), progress),
-                    mod => Changed(mod is null ? Session.Text.Get("mods_up_to_date") : Installed(mod))));
+                    mod => Changed(mod is null ? Session.Text.Get("mods_up_to_date") : Installed(mod), mod is null ? null : () => Mods.Switch(mod.Id, false))));
                 return;
             case Act.Update:
             case Act.Install:
                 RepositoryMod installing = OfferedShown();
-                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod))));
+                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod), () => Mods.Switch(mod.Id, false))));
                 return;
             case Act.Uninstall:
                 string id = _page == Page.InstalledMod ? KeyShown() : OfferedShown().Id;
@@ -438,12 +440,41 @@ public partial class ModsMode : GameMode
         ShowRows(row);
     }
 
-    /// <summary>Lays the mods again over the assets, as they now are, and shows the page again, saying <paramref name="said"/>.</summary>
-    private void Changed(string? said)
+    /// <summary>
+    /// Lays the mods again over the assets, as they now are, and shows the page again, saying <paramref name="said"/>. Where
+    /// the game cannot take what the mods now give (<see cref="GameDefinition.CheckLaid"/>), <paramref name="undo"/> puts
+    /// back what was changed, or switches off what was installed, and the page says why in place of <paramref name="said"/>.
+    /// </summary>
+    private void Changed(string? said, Action? undo = null)
     {
-        ShownSettings.Apply(Session);
+        if (Lay(Session, undo) is { } why)
+            said = Session.Text.Get("mods_failed", ("why", why.ToUpperInvariant()));
         _said = said;
         ShowRows(_row);
+    }
+
+    /// <summary>
+    /// Lays the mods of <paramref name="session"/> again over the assets, as they now are. Where the game cannot take what
+    /// they give (<see cref="GameDefinition.CheckLaid"/>), <paramref name="undo"/>, where there is one, puts back the
+    /// change that made them so and they are laid again: returns why; none where the game takes them.
+    /// </summary>
+    public static string? Lay(GameSession session, Action? undo)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ShownSettings.Apply(session);
+        if (undo is null)
+            return null;
+        try
+        {
+            session.Definition.CheckLaid(session.Content);
+            return null;
+        }
+        catch (Exception wrong) when (wrong is InvalidDataException or ContentException)
+        {
+            undo();
+            ShownSettings.Apply(session);
+            return wrong.Message;
+        }
     }
 
     /// <summary>Begins reading the mods the repositories offer, beside the page, in place of those read before.</summary>

@@ -83,6 +83,17 @@
       "tags": [
         "controls"
       ]
+    },
+    "gba_controls": {
+      "name": "GBA Controls",
+      "author": "MrJackSpade",
+      "description": "Arm as in Zero Mission and Fusion, with no item to select: a GBA ARM button of its own, on the right trigger and E, puts the missiles in hand while held, the super missiles once the missiles run out, and the power bombs in the morph ball. Bind it on the Mapping page.",
+      "versions": {
+        "1.0.0": "2.0.0-unstable.6"
+      },
+      "tags": [
+        "controls"
+      ]
     }
   }
 }

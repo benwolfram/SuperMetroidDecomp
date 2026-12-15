@@ -248,8 +248,14 @@ find newer versions in your repository.
   `missile`); a name the game does not know is an error. TAS SYNC sets every rule aside. A mod also gives buttons of
   its own, each by a name of its own under `actions`: its `buttons` are what it is on until the player binds it
   otherwise (`key:W`, `axis:4+`), and its `words` name the words of its row on the Mapping page, the action's own name
-  where there are none. A rule names it as it names the game's; play reads it only as the rules do. Its name may not be
-  one of the game's actions or controls.
+  where there are none. A rule names it as it names the game's; play reads it only as the rules and hands do. Its name
+  may not be one of the game's actions or controls. A mod's `hands`, each by a name of its own, put an item in Samus's
+  hand: while every action of its `held` is held, and she is in the morph ball or not as its `morphed` asks (either
+  where left out), the first of its `items` she can select (`missiles`, `super_missiles`, `power_bombs`,
+  `grapple_beam`, `xray_scope`) is in her hand, and what she chose comes back as it is let go. Hands are tried after
+  the control style's, in order of their `order`, then of their names; an item button a hand holds no longer toggles
+  its item. The Mods page reads a mod's controls as it is switched on, installed or moved, and switches it back off,
+  saying why, where they cannot be taken.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
@@ -277,6 +283,9 @@ The game's own repository's [`Mods`](../Mods) folder holds four:
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on) and its **Weapon Cooldown**, each a folder of data files that give only the values Redux changes.
+- **GBA Controls** is a GBA ARM button of its own in `controls/controls.json`, on the right trigger and E, and two
+  hands: held, it arms the missiles, or the super missiles once they run out, and the power bombs in the morph ball,
+  with nothing to choose first, as in Zero Mission and Fusion.
 - **GBA Aim** is a GBA AIM button of its own in `controls/controls.json`, on the left trigger and W, and two rules: it
   alone aims diagonally up, and with down held diagonally down, without crouching, as in Zero Mission and Fusion.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and

@@ -1,0 +1,19 @@
+{
+  "actions": {
+    "gba_arm": {
+      "buttons": ["key:E", "axis:5+"]
+    }
+  },
+  "hands": {
+    "gba_arm_missiles": {
+      "held": ["gba_arm"],
+      "morphed": false,
+      "items": ["missiles", "super_missiles"]
+    },
+    "gba_arm_power_bombs": {
+      "held": ["gba_arm"],
+      "morphed": true,
+      "items": ["power_bombs"]
+    }
+  }
+}

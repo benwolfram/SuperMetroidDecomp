@@ -249,8 +249,14 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   TAS SYNC deja de lado todas las reglas. Un mod da también botones propios, cada uno por un nombre propio bajo
   `actions`: sus `buttons` son aquellos en que está hasta que el jugador lo asigna de otro modo (`key:W`, `axis:4+`), y
   sus `words` nombran las palabras de su fila en la página de asignación, el propio nombre de la acción si no hay.
-  Una regla lo nombra como nombra los del juego; el juego lo lee solo como lo leen las reglas. Su nombre no puede ser el
-  de una acción ni un control del juego.
+  Una regla lo nombra como nombra los del juego; el juego lo lee solo como lo leen las reglas y las manos. Su nombre no
+  puede ser el de una acción ni un control del juego. Las `hands` de un mod, cada una por un nombre propio, ponen un
+  objeto en la mano de Samus: mientras todas las acciones de su `held` estén pulsadas, y ella esté en la morfosfera o no
+  según pida su `morphed` (cualquiera si falta), el primero de sus `items` que pueda seleccionar (`missiles`,
+  `super_missiles`, `power_bombs`, `grapple_beam`, `xray_scope`) está en su mano, y lo que eligió vuelve al soltarla.
+  Las manos se prueban tras las del estilo de control, por orden de su `order` y luego de sus nombres; un botón de objeto
+  que una mano usa ya no alterna su objeto. La página de mods lee los controles de un mod al activarlo, instalarlo o
+  moverlo, y lo vuelve a desactivar, diciendo por qué, si no se pueden tomar.
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
@@ -279,6 +285,9 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva cuatro:
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas) y su **Weapon Cooldown**, cada una una carpeta de archivos de datos que dan solo los valores
   que Redux cambia.
+- **GBA Controls** es un botón GBA ARM propio en `controls/controls.json`, en el gatillo derecho y E, y dos manos:
+  pulsado, arma los misiles, o los supermisiles cuando se acaban, y las bombas de energía en la morfosfera, sin tener que
+  elegir antes, como en Zero Mission y Fusion.
 - **GBA Aim** es un botón GBA AIM propio en `controls/controls.json`, en el gatillo izquierdo y W, y dos reglas: solo
   apunta en diagonal hacia arriba, y con abajo pulsado en diagonal hacia abajo, sin agacharse, como en Zero Mission y
   Fusion.

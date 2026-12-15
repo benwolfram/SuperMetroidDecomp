@@ -2,17 +2,52 @@ using Engine.Input;
 
 namespace Game.Settings;
 
-/// <summary>How an item comes into Samus's hand.</summary>
+/// <summary>How the item chosen comes into Samus's hand, apart from the hands (<see cref="ItemHand"/>), which go over either.</summary>
 public enum ItemChoice
 {
-    /// <summary>The cartridge's: what is chosen is in her hand, and an item's button toggles its item in and out of it.</summary>
+    /// <summary>The cartridge's: what is chosen is in her hand, and an item's button no hand names toggles its item in and out of it.</summary>
     Toggle,
 
     /// <summary>The item chosen is in her hand only while ARM is held; the HUD shows the one chosen.</summary>
     Armed,
+}
 
-    /// <summary>An item's button held puts its item in her hand, and as it is let go what was there before comes back.</summary>
-    Held,
+/// <summary>
+/// A hand: while every action of <see cref="Held"/> is held, and she is in the morph ball or not as <see cref="Morphed"/>
+/// asks (either where null), the first of <see cref="Items"/> she can select is in her hand in place of the one chosen,
+/// which comes back as it is let go. A scheme's and the mods' hands are tried in turn, the first in force with an item she
+/// can select counting. The Modern style's item buttons are hands, and a mod gives its own (<c>controls/controls.json</c>).
+/// </summary>
+public sealed record ItemHand(IReadOnlyList<GameAction> Held, bool? Morphed, IReadOnlyList<string> Items)
+{
+    /// <summary>The button <paramref name="button"/> held puts <paramref name="item"/> in her hand, in the morph ball or out of it.</summary>
+    public static ItemHand Button(GameAction button, string item) => new([button], null, [item]);
+
+    /// <summary>
+    /// The hand a mod's data gives, its actions checked against <paramref name="known"/> and its items against
+    /// <paramref name="items"/>, the ones she can have in hand: a misspelt name is an error rather than a hand that silently never acts.
+    /// </summary>
+    /// <exception cref="InvalidDataException">It names an action or an item the game does not know, or holds no action or no item.</exception>
+    public static ItemHand From(string name, Rebirth.Values.ItemHandData data, IReadOnlySet<string> known, IReadOnlySet<string> items)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(known);
+        ArgumentNullException.ThrowIfNull(items);
+        if (data.Held is not { Count: > 0 } || data.Items is not { Count: > 0 })
+            throw new InvalidDataException($"The hand \"{name}\" needs an action held and an item to put in hand.");
+        GameAction[] held = [.. data.Held.Select(action => known.Contains(action) ? new GameAction(action)
+            : throw new InvalidDataException($"The hand \"{name}\" names the action \"{action}\", which the game does not know."))];
+        string[] given = [.. data.Items.Select(item => items.Contains(item) ? item
+            : throw new InvalidDataException($"The hand \"{name}\" names the item \"{item}\", which cannot be in her hand."))];
+        return new(held, data.Morphed, given);
+    }
+
+    /// <summary>Whether it is in force: every action of <see cref="Held"/> held in <paramref name="input"/>, and she <paramref name="morphed"/> as it asks.</summary>
+    public bool IsInForce(GameInput input, bool morphed)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return Held.All(input.IsHeld) && (Morphed is not { } asked || asked == morphed);
+    }
 }
 
 /// <summary>
@@ -61,11 +96,11 @@ public sealed record InputRule(IReadOnlyList<GameAction> Held, IReadOnlyList<Gam
 }
 
 /// <summary>
-/// A control scheme (#4295): how an item comes into her hand (<see cref="Choice"/>) and the rules it lays over the input
-/// of play, in order (<see cref="Rules"/>). <see cref="Name"/> names the words that teach it, such as an item's
+/// A control scheme (#4295): how the item chosen comes into her hand (<see cref="Choice"/>), the hands that put others
+/// there while actions are held (<see cref="Hands"/>), and the rules it lays over the input of play, in order (<see cref="Rules"/>). <see cref="Name"/> names the words that teach it, such as an item's
 /// message's <c>_controls_gba</c>.
 /// </summary>
-public sealed record ControlScheme(string Name, ItemChoice Choice, IReadOnlyList<InputRule> Rules)
+public sealed record ControlScheme(string Name, ItemChoice Choice, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules)
 {
     /// <summary>The input of play once each of the scheme's rules has been laid over it in turn.</summary>
     public GameInput Interprets(GameInput input)

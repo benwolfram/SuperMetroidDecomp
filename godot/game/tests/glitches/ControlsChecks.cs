@@ -1,3 +1,4 @@
+using Engine.Content;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -19,10 +20,9 @@ public sealed class ControlsChecks
     private static GlitchRoom Floor() => GlitchRoom.Open("controls_floor", 32, 16, (_, row) => row >= 14);
 
     /// <summary>A play on the floor with TAS SYNC off, Samus with Missiles and Super Missiles, and the style <paramref name="style"/>.</summary>
-    private static GlitchPlay Standing(GlitchRoom room, string style)
+    private static GlitchPlay Standing(GlitchRoom room, string style, params ProjectMod[] mods)
     {
-        var play = new GlitchPlay(room, PixelPosition.FromWhole(256, 176), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
+        var play = new GlitchPlay(room, PixelPosition.FromWhole(256, 176), Facing.Right, projectMods: mods, tasSync: false);
         PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, style);
         foreach (string amount in new[] { Amounts.Missiles, Amounts.SuperMissiles })
         {
@@ -118,7 +118,7 @@ public sealed class ControlsChecks
     [Check]
     public void AControlSchemeIsMadeOfGenericRulesLaidInTurn()
     {
-        var scheme = new ControlScheme("test", ItemChoice.Toggle,
+        var scheme = new ControlScheme("test", ItemChoice.Toggle, [],
             [InputRule.Maps(Actions.Missile, GameAction.Attack), InputRule.Drop(Actions.Missile), InputRule.Maps(Actions.Missile, Actions.Run)]);
 
         GameInput pressed = scheme.Interprets(new GameInput([Actions.Missile], [Actions.Missile]));
@@ -237,6 +237,86 @@ public sealed class ControlsChecks
 
             Expect.True(refused?.Contains(name, StringComparison.Ordinal) == true, $"an action named \"{name}\" refused by name");
         }
+    }
+
+    [Check]
+    public void TheGbaControlsModArmsTheMissilesOrThePowerBombsWithNothingToChoose()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_controls"));
+        var arm = new GameAction("gba_arm");
+        play.Step(arm);
+        Expect.Equal(Amounts.Missiles, play.Samus.Selected, "ARM held puts the missiles in her hand, none chosen");
+        play.Step();
+        Expect.Equal("", play.Samus.Selected, "let go, the beam is back");
+
+        play.Samus.Inventory.Restore(Amounts.Missiles, 0);
+        play.Step(arm);
+        Expect.Equal(Amounts.SuperMissiles, play.Samus.Selected, "with the missiles spent, the super missiles");
+        play.Step();
+
+        play.Samus.Inventory.Grant(Equipment.MorphBall);
+        play.Samus.Inventory.SetCapacity(Amounts.PowerBombs, 5);
+        play.Samus.Inventory.Fill(Amounts.PowerBombs);
+        play.Samus.ChangeState(new CrawlingState());
+        play.Step(arm);
+        Expect.Equal(Amounts.PowerBombs, play.Samus.Selected, "in the morph ball, the power bombs");
+        play.Step();
+
+        play.Step(Actions.ItemSelect);
+        Expect.Equal(Amounts.SuperMissiles, play.Samus.Selected, "the cartridge's item select still chooses");
+        play.Step(arm);
+        Expect.Equal(Amounts.PowerBombs, play.Samus.Selected, "and ARM goes over what is chosen");
+        play.Step();
+        Expect.Equal(Amounts.SuperMissiles, play.Samus.Selected, "giving it back as it is let go");
+
+        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Step(Actions.ItemCancel);
+        play.Step(arm);
+        Expect.Equal("", play.Samus.Selected, "under TAS SYNC ARM arms nothing");
+    }
+
+    [Check]
+    public void TwoModsOfTheControlsLayTheirActionsHandsAndRulesTogether()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"), new ProjectMod("gba_controls"));
+        var (aim, arm) = (new GameAction("gba_aim"), new GameAction("gba_arm"));
+        Expect.True(play.Session.Definition.AddedActions(play.Session.Content).Select(added => added.Action).SequenceEqual([aim, arm]),
+            "each mod's action, both on the Mapping page");
+        Expect.Equal(2, ControlStyle.ModHands(play.Session.Content).Count, "the GBA Controls' two hands");
+        Expect.Equal(2, ControlStyle.ModRules(play.Session.Content).Count, "and the GBA Aim's two rules");
+
+        for (int update = 0; update < 4; update++)
+            play.Step(aim, arm);
+        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "AIM aims diagonally up");
+        Expect.Equal(Amounts.Missiles, play.Samus.Selected, "while ARM arms the missiles");
+    }
+
+    [Check]
+    public void AModWhoseControlsCannotBeTakenIsSwitchedBackOffAsItIsSwitchedOn()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
+        InstalledMods mods = play.Session.Mods;
+        mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                """{ "id": "broken", "name": "broken", "version": "1", "game_versions": "" }""");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, ControlStyle.RulesFile),
+                """{ "hands": { "typo": { "held": ["attack"], "items": ["missile"] } } }""");
+        });
+        mods.Switch("broken", false);
+        ModsMode.Lay(play.Session, null);
+
+        mods.Switch("broken", true);
+        string? why = ModsMode.Lay(play.Session, () => mods.Switch("broken", false));
+        Expect.True(why?.Contains("missile", StringComparison.Ordinal) == true, $"the page says what cannot be taken, not {why}");
+        Expect.False(mods.Find("broken").On, "and the mod is switched off again");
+        Expect.Equal(0, ControlStyle.ModHands(play.Session.Content).Count, "so play reads none of it");
+
+        Expect.Equal(1, ControlStyle.ModActions(play.Session.Content).Count, "the GBA Aim laid under it is as it was");
+
+        mods.Switch("broken", true);
+        Expect.Equal(null, ModsMode.Lay(play.Session, null), "laid with nothing to undo, nothing is checked");
+        Expect.Throws<InvalidDataException>(() => ControlStyle.ModHands(play.Session.Content));
     }
 
     [Check]

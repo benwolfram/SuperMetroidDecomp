@@ -46,6 +46,16 @@ public abstract partial class GameDefinition : Resource
     /// <exception cref="InvalidDataException">The content gives an action in a way the game cannot take.</exception>
     public virtual IReadOnlyList<Engine.Input.AddedAction> AddedActions(ContentLibrary content) => [];
 
+    /// <summary>
+    /// Reads what of the mods laid over <paramref name="content"/> play reads only as it goes, so that a mod that cannot be
+    /// taken is found as it is switched on rather than in play; nothing for a game that reads none so.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A mod gives something the game cannot take; the message says what.</exception>
+    /// <exception cref="ContentException">A mod's file is not written as the game reads it.</exception>
+    public virtual void CheckLaid(ContentLibrary content)
+    {
+    }
+
     /// <summary>Every action there is with what is laid over <paramref name="content"/>: <see cref="AllActions"/> and <see cref="AddedActions"/>.</summary>
     public IReadOnlyList<Engine.Input.GameAction> ActionsOf(ContentLibrary content) =>
         [.. AllActions, .. AddedActions(content).Select(added => added.Action)];

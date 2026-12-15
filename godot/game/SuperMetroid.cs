@@ -176,6 +176,9 @@ public partial class SuperMetroid : GameDefinition
     public override IReadOnlyList<Engine.Input.AddedAction> AddedActions(Engine.Content.ContentLibrary content) =>
         Settings.ControlStyle.ModActions(content);
 
+    /// <summary>The mods' controls are read as they are switched on (<see cref="Settings.ControlStyle.Check"/>).</summary>
+    public override void CheckLaid(Engine.Content.ContentLibrary content) => Settings.ControlStyle.Check(content);
+
     /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);
 

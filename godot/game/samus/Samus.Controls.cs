@@ -1,3 +1,4 @@
+using Engine.Actors;
 using Engine.Input;
 using Engine.Shared;
 using Game.Data;
@@ -17,7 +18,7 @@ public partial class Samus
     /// <summary>The item chosen in the GBA style, which ARM held puts in her hand; the HUD shows it.</summary>
     private string _chosen = "";
 
-    /// <summary>What was in her hand before a Modern item button put its item there, given back as the button is let go.</summary>
+    /// <summary>What was in her hand before a hand (<see cref="ItemHand"/>) put its item there, given back as it is let go.</summary>
     private string? _beforeItemButton;
 
     /// <summary>
@@ -71,8 +72,9 @@ public partial class Samus
 
     /// <summary>
     /// The GBA style's choice: cancel, select and the SELECT buttons choose the item, which is in her hand only while ARM
-    /// is held; letting go of ARM puts it away. A change of what is in her hand forgets the charge, as the cartridge's
-    /// choice does, unless the grapple beam stays in hand with its line out.
+    /// is held; letting go of ARM puts it away. A hand in force (<see cref="ItemHand"/>) puts its item there in place of
+    /// either. A change of what is in her hand forgets the charge, as the cartridge's choice does, unless the grapple beam
+    /// stays in hand with its line out.
     /// </summary>
     private void ChooseArmed()
     {
@@ -83,36 +85,32 @@ public partial class Samus
             _chosen = NextOnRing(_chosen);
         else if ((PressedItemButton() ?? ChosenOnHud()) is { } item)
             _chosen = _chosen == item ? "" : CanSelect(item) ? item : _chosen;
-        Selected = Input.IsHeld(Actions.Arm) && CanSelect(_chosen) ? _chosen : "";
+        Selected = HandItem() ?? (Input.IsHeld(Actions.Arm) && CanSelect(_chosen) ? _chosen : "");
         _autoCancel = false;
         if (Selected != before && (Selected != Equipment.GrappleBeam || Grapple is not { IsOut: true }))
             ForgetCharge();
     }
 
     /// <summary>
-    /// The item buttons of the Classic and Modern styles, when neither the cartridge's cancel nor its select was pressed.
-    /// In the Classic a press is a quick toggle: its item into her hand, or, in her hand already, the beam. In the Modern
-    /// an item's button held puts its item in her hand, and as it is let go what was there before comes back. Returns
-    /// whether what is in her hand changed.
+    /// The hands and the item buttons, when neither the cartridge's cancel nor its select was pressed. A hand in force
+    /// (<see cref="ItemHand"/>, as the Modern style's item buttons are) puts its item in her hand, and as it is let go what
+    /// was there before comes back. Otherwise a press of an item button no hand names is a quick toggle, as in the
+    /// Classic: its item into her hand, or, in her hand already, the beam. Returns whether what is in her hand changed.
     /// </summary>
     private bool UseItemButtons()
     {
         if (!ControlStyle.ItemButtonsWork(Room.Session))
             return false;
         string before = Selected;
-        if (_choice == ItemChoice.Held)
+        if (HandItem() is { } held)
         {
-            string? held = Actions.ItemButtons.Where(button => Input.IsHeld(button.Action) && CanSelect(button.Item)).Select(button => button.Item).FirstOrDefault();
-            if (held is not null)
-            {
-                _beforeItemButton ??= Selected;
-                Selected = held;
-            }
-            else if (_beforeItemButton is { } back)
-            {
-                Selected = CanSelect(back) ? back : "";
-                _beforeItemButton = null;
-            }
+            _beforeItemButton ??= Selected;
+            Selected = held;
+        }
+        else if (_beforeItemButton is { } back)
+        {
+            Selected = CanSelect(back) ? back : "";
+            _beforeItemButton = null;
         }
         else if (PressedItemButton() is { } item)
         {
@@ -125,8 +123,29 @@ public partial class Samus
         return true;
     }
 
-    /// <summary>The item whose button was pressed this update, the first of them; none when none was, or they do nothing now.</summary>
-    private string? PressedItemButton() => ControlStyle.ItemButtonsWork(Room.Session)
-        ? Actions.ItemButtons.Where(button => Input.WasPressed(button.Action)).Select(button => button.Item).FirstOrDefault()
-        : null;
+    /// <summary>
+    /// The item whose button was pressed this update, the first of them that no hand names (<see cref="ItemHand.Held"/>);
+    /// none when none was, or they do nothing now.
+    /// </summary>
+    private string? PressedItemButton()
+    {
+        if (!ControlStyle.ItemButtonsWork(Room.Session))
+            return null;
+        IReadOnlyList<ItemHand> hands = ControlStyle.Hands(Room.Session);
+        return Actions.ItemButtons.Where(button => Input.WasPressed(button.Action) && !hands.Any(hand => hand.Held.Contains(button.Action)))
+            .Select(button => button.Item).FirstOrDefault();
+    }
+
+    /// <summary>The item the first hand in force puts in her hand, the first of its items she can select; none where no hand is.</summary>
+    private string? HandItem()
+    {
+        bool morphed = State is CrawlingState or BombJumpingState { Pose: BombJumpingState.ThrowPose.Ball };
+        foreach (ItemHand hand in ControlStyle.Hands(Room.Session))
+        {
+            if (hand.IsInForce(Input, morphed) && hand.Items.FirstOrDefault(CanSelect) is { } item)
+                return item;
+        }
+
+        return null;
+    }
 }
