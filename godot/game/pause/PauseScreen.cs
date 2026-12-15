@@ -1,4 +1,5 @@
 using Engine.Actors;
+using Engine.Actors.Components;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -62,7 +63,8 @@ namespace Game;
 /// for each look a picture and where its corner lies from the selector's place), the suit the selector goes to
 /// from the beams when it is sent right
 /// ("beams_right_enters"), the "wireframes" of her suit by whether she wears the Varia suit and the high
-/// jump boots ("plain", "hi_jump", "varia", "varia_hi_jump"), and her "reserve": the pictures shown with none
+/// jump boots ("plain", "hi_jump", "varia", "varia_hi_jump"), shown in the colouring her colours file gives the suit
+/// she is seen in, and her "reserve": the pictures shown with none
 /// ("absent", "arrow_none"), and with some the "tank", the "arrow" (dim; "arrow_lit" while the selector is on the
 /// pouring line; and "arrow_pulse" while it is on the line of how they refill and they refill by themselves: its
 /// place and "pictures", each shown "updates_each" updates of the game's clock in turn), the "bar" (a little tank for each she has:
@@ -1562,9 +1564,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             (true, false) => "varia",
             (true, true) => "varia_hi_jump",
         };
-        Show(page.Wireframes.TryGetValue(wireframe, out PlacedPictureData? shownWireframe)
+        ShowWireframe(page.Wireframes.TryGetValue(wireframe, out PlacedPictureData? shownWireframe)
             ? shownWireframe
-            : throw new ContentException(DataFile, $"gives no wireframe \"{wireframe}\"."), parent: equipment);
+            : throw new ContentException(DataFile, $"gives no wireframe \"{wireframe}\"."), equipment);
 
         // The arrow of her reserves and the selector lie over the rest, and are shown anew as they change.
         _reserveArrow = new Sprite2D { Name = "ReserveArrow", Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
@@ -1683,6 +1685,20 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     {
         Show(placed, placed.Picture, parent);
         ShowWords(parent ?? _page ?? throw NotShown(), At(placed), placed.Words);
+    }
+
+    /// <summary>
+    /// Shows her wireframe in the colouring of the suit she is seen in (#4805), as her colours file gives it for the
+    /// wireframe's picture: one it gives no colours for there is shown as it is drawn.
+    /// </summary>
+    private void ShowWireframe(PlacedPictureData placed, Node2D parent)
+    {
+        var picture = new ActorVisual { Name = "Wireframe", Position = new Vector2(placed.X, placed.Y) };
+        parent.AddChild(picture);
+        picture.Bind(Session.Content);
+        picture.Show(placed.Picture);
+        (Session.Player as global::Game.Samus)?.ShowSuitColoursOn(picture);
+        ShowWords(parent, At(placed), placed.Words);
     }
 
     /// <summary>Writes <paramref name="words"/> in <paramref name="parent"/>, each placed from <paramref name="at"/> (#4829).</summary>

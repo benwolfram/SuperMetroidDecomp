@@ -48,6 +48,8 @@ public sealed partial class EngineAssetWriter
         IsRoomBlockPicture,
         // The pause screen's options field and page.
         IsPausePicture,
+        // Samus waiting in her suit in the ending, whom the pause screen draws in colour.
+        IsSuitedSamusAtRestPicture,
         // The guardians' eyes in the statue hall.
         IsStatueHallPicture,
         // The stars beside a planet in the menus' and Ceres's space.

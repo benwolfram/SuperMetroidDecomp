@@ -266,11 +266,18 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
-  are on), its **Weapon Cooldown**, its **Weapon Tuning** and its **One-Shot Doors**, each a folder of data files that
+  are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors** and its **Coloured Samus**, each a folder of data files that
   give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
   and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
   variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
   `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`).
+  Coloured Samus holds no pictures. The extractor draws Samus in colour for each of the equipment page's four
+  wireframes (`pause/pause_equipment_samus_<suit>_<boots>.png`), from the ending's Samus waiting in her suit with the
+  wireframe's pointing lines over her. The option's `pictures.json` gives the wireframes' names
+  (`pause/pause_equipment_wireframe_<suit>_<boots>.png`) those pictures' ids, and the suits' colourings
+  (`suit_power_0`, `suit_varia_0`, `suit_gravity_0` in `samus/colours.json`) change the ending's colours to each suit's
+  own on them. It needs game version 2.0.0-unstable.11, whose page shows the wireframe in the colouring of the suit she is
+  seen in, so any mod of her colours can colour it too; Redux 1.0.0 and 1.1.0 list it, and it changes nothing there.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

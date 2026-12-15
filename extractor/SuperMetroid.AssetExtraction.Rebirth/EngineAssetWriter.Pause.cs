@@ -181,6 +181,7 @@ public sealed partial class EngineAssetWriter
                 _ => throw new InvalidDataException($"The pause screen draws her as {wireframe}, which this does not know."),
             };
             wireframes[name] = Placed(PauseEquipmentPictures.WireframeFrame(wireframe));
+            WriteSuitedSamusInColour(wireframe, wireframes[name].Picture, folder);
         }
 
         // The bar of her reserves: a little tank for each she has, full, empty or part filled, and a cap after the last.

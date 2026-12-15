@@ -47,6 +47,12 @@
           "on": true
         },
         {
+          "id": "coloured_samus",
+          "name": "Coloured Samus",
+          "description": "Samus in her suit's colours on the equipment screen, in place of the wireframe.",
+          "on": true
+        },
+        {
           "id": "one_shot_doors",
           "name": "One-Shot Doors",
           "description": "A red door opens with one missile, as in Zero Mission and Fusion, in place of five.",
