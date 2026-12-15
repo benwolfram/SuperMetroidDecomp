@@ -238,6 +238,9 @@ public sealed partial class EngineAssetWriter
             PauseEquipmentPictures.LabelFrame(firstControl.Label, PauseEquipmentLabelState.Disabled),
             PauseEquipmentPictures.ReserveModeFrame(ReserveTankMode.Auto), selectorLooks[Named(PauseEquipmentCategory.Suits)][0].Picture);
         PlacedPictureData equipmentBase = Worded(PauseEquipmentPictures.BaseFrame, [.. BaseHeadings]);
+        // Figures the page may write, which no stock page shows, for a mod to switch on (#4806).
+        string figuresLettering = WriteFiguresLettering();
+        PauseFiguresData itemsFound = ItemsFoundFigures(equipmentBase, figuresLettering);
         PlacedPictureData autoMode = Worded(PauseEquipmentPictures.ReserveModeFrame(ReserveTankMode.Auto), ModeWord("MODE [ AUTO ]"));
         // The options page's button, the game's own (game/pause), writes this on its plate (#4746, #4829).
         Words("pause_config", "CONFIG");
@@ -307,6 +310,7 @@ public sealed partial class EngineAssetWriter
                     ModeSelector = Selector(PauseEquipmentControls.ReserveMode),
                     TransferSelector = Selector(PauseEquipmentControls.ReserveTransfer),
                 },
+                ItemsFound = itemsFound,
             },
         }.Serialize());
     }

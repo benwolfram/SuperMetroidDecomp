@@ -81,6 +81,12 @@
           "name": "Message Boxes",
           "description": "A press closes an item's message box after half a second, as in Redux.",
           "on": true
+        },
+        {
+          "id": "equipment_page",
+          "name": "Equipment Page",
+          "description": "The equipment page shows her item percentage, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

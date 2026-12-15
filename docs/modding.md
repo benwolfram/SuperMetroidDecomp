@@ -267,8 +267,8 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship
-  Landing**, its **Elevator Speed**, its **Door Speed** and its **Message Boxes**, each a folder of data files that give
-  only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
+  Landing**, its **Elevator Speed**, its **Door Speed**, its **Message Boxes** and its **Equipment Page**, each a folder
+  of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
   and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
   variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
@@ -297,6 +297,9 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   the option's door caps, their red caps closing with the door's own sound, and no passage. Message Boxes, from game
   version 2.0.0-unstable.11, gives every item's `message_hold_updates` (`items/<item>.json`), how many updates its
   message holds before a press closes it, as 32 for the cartridge's 360 ($85:8491); a station's messages keep their own.
-  Older versions of the mod carry the option empty.
+  Older versions of the mod carry the option empty. Equipment Page, from game version 2.0.0-unstable.11, switches on the
+  equipment page's `items_found` (`pause/pause.json`), figures the extractor places and draws in the cartridge's own
+  tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in a box headed
+  ITEMS above the supply box. Older versions of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

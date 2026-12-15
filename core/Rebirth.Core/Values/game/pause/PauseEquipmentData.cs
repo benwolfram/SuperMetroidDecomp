@@ -27,4 +27,10 @@ public sealed partial class PauseEquipmentData
 
     /// <summary>How it shows her reserves.</summary>
     public ReserveData Reserve { get; set; } = new();
+
+    /// <summary>
+    /// The share of the places items lie in the world whose items she has found, as a percentage of three figures and a
+    /// tenth, <c>045.0%</c> (#4806); not shown on the cartridge's page.
+    /// </summary>
+    public PauseFiguresData ItemsFound { get; set; } = new();
 }

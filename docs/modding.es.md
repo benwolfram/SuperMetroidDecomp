@@ -267,11 +267,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray Scope**, su
-  **Gunship Landing**, su **Elevator Speed**, su **Door Speed** y su **Message Boxes**, cada una una carpeta de archivos
-  de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
-  (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su
-  bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el
-  `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
+  **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes** y su **Equipment Page**, cada una
+  una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de
+  cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y
+  los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del
+  rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
   (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo, `ice_special_attack_circle_radius` 96 e
   `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope da como 26 su `xray_widest_half_width`,
   así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada lado, y como 27 su `xray_widening_step`,
@@ -303,6 +303,10 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   2.0.0-unstable.11 del juego, da el `message_hold_updates` de cada objeto (`items/<objeto>.json`), cuántas
   actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32 en lugar de los 360 del cartucho
   ($85:8491); los mensajes de una estación conservan los suyos. Las versiones anteriores del mod llevan la opción vacía.
+  Equipment Page, desde la versión 2.0.0-unstable.11 del juego, activa los `items_found` de la página de equipo
+  (`pause/pause.json`), cifras que el extractor coloca y dibuja con los tiles propios del cartucho pero deja ocultas: la
+  parte de los lugares de objetos del mundo cuyos objetos ella ha encontrado, como `045.0%`, en un recuadro titulado
+  ITEMS sobre el recuadro de reservas. Las versiones anteriores del mod llevan la opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

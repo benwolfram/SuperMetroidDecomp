@@ -208,6 +208,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     private readonly Dictionary<string, List<(string Equipment, bool Had)>> _columns = new(StringComparer.Ordinal);
     private bool _beamsClosed;
 
+    /// <summary>The share of the world's items she had found as the page was built, as its figures write it.</summary>
+    private string _itemsFound = "";
+
     /// <summary>Who asked for this pause: the player, or something of the room, a map station.</summary>
     private readonly PauseAsker _askedBy;
 
@@ -551,6 +554,10 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         _indicator.Name = "Here";
         _marks.AddChild(_indicator);
         _indicator.Step();
+
+        // The figures a mod may show of the game so far are taken as the screen is built, and stay as they were.
+        WorldLayout layout = Session.Layout;
+        _itemsFound = ItemsFoundFigures(layout.Items.Keys.Count(Session.Progress.Has), layout.Items.Count);
 
         bool onMap = hasMap && !_onEquipment;
         _lit = onMap ? Lit.OnMapPage : Lit.OnEquipmentPage;
@@ -1530,6 +1537,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 _controls.Add(new Line(ReserveTransfer, ReserveGroup, reserve.TransferSelector));
         }
 
+        ShowFigures("ItemsFound", page.ItemsFound, _itemsFound, equipment);
+
         // The hyper beam stands in the place of the beams, which cannot then be switched.
         bool hyper = inventory.IsOn(Equipment.HyperBeam);
         if (hyper)
@@ -1577,6 +1586,25 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             _chosen = _controls[0].Equipment;
         ShowReserveArrow();
         ShowSelector();
+    }
+
+    /// <summary>
+    /// The share of <paramref name="places"/> places items lie whose items she has found, <paramref name="found"/>, as a
+    /// percentage of three figures, the hundreds written though none, a stop and its tenths: <c>045.0%</c>.
+    /// </summary>
+    internal static string ItemsFoundFigures(int found, int places)
+    {
+        int tenths = places == 0 ? 0 : found * 1000 / places;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{tenths / 10:000}.{tenths % 10}%");
+    }
+
+    /// <summary>Shows <paramref name="figures"/>, writing <paramref name="text"/> in their box, where the data has them shown.</summary>
+    private void ShowFigures(string name, PauseFiguresData figures, string text, Node2D parent)
+    {
+        if (!figures.Shown)
+            return;
+        Show(figures.Frame, parent: parent);
+        parent.AddChild(new PixelText { Name = name, Font = PixelFont.Read(Session.Content, figures.Lettering), Text = text, Position = At(figures) });
     }
 
     /// <summary>
