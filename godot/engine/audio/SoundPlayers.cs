@@ -20,12 +20,32 @@ public sealed class SoundPlayers(Node parent) : ISoundOutput, IDisposable
     /// <summary>A channel's player, its bus by name, and the panner on the bus.</summary>
     private sealed record Channel(AudioStreamPlayer Player, string Bus, AudioEffectPanner Panner);
 
+    /// <summary>The channels playing music the game made itself, heard at the music's volume.</summary>
+    private readonly HashSet<string> _musical = new(StringComparer.Ordinal);
+
+    /// <summary>How much louder than it is each channel plays what it was last given.</summary>
+    private readonly Dictionary<string, float> _gains = new(StringComparer.Ordinal);
+
     /// <inheritdoc/>
-    public void Play(string channel, AudioStream sound)
+    public void Play(string channel, AudioStream sound, bool music = false, float gain = 1, double from = 0)
     {
+        _gains[channel] = gain;
         AudioStreamPlayer player = ChannelOf(channel).Player;
+        if (music)
+            _musical.Add(channel);
+        else
+            _musical.Remove(channel);
+        player.VolumeLinear = (music ? _musicVolume : _soundVolume) * gain;
         player.Stream = sound;
-        player.Play();
+        player.Play((float)from);
+    }
+
+    /// <inheritdoc/>
+    public void SetGain(string channel, float gain)
+    {
+        _gains[channel] = gain;
+        if (_channels.TryGetValue(channel, out Channel? playing))
+            playing.Player.VolumeLinear = (_musical.Contains(channel) ? _musicVolume : _soundVolume) * gain;
     }
 
     /// <inheritdoc/>
@@ -36,6 +56,13 @@ public sealed class SoundPlayers(Node parent) : ISoundOutput, IDisposable
     {
         foreach (Channel channel in _channels.Values)
             channel.Player.Stop();
+    }
+
+    /// <inheritdoc/>
+    public void Stop(string channel)
+    {
+        if (_channels.TryGetValue(channel, out Channel? playing))
+            playing.Player.Stop();
     }
 
     /// <inheritdoc/>
@@ -67,8 +94,8 @@ public sealed class SoundPlayers(Node parent) : ISoundOutput, IDisposable
             _music.VolumeLinear = music;
         if (_musicSoundEffects is not null)
             _musicSoundEffects.VolumeLinear = sounds;
-        foreach (Channel channel in _channels.Values)
-            channel.Player.VolumeLinear = sounds;
+        foreach ((string name, Channel channel) in _channels)
+            channel.Player.VolumeLinear = (_musical.Contains(name) ? music : sounds) * _gains.GetValueOrDefault(name, 1);
     }
 
     /// <summary>Removes the channels' buses from the audio server; their players go with the node they are beneath.</summary>

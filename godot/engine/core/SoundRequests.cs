@@ -118,6 +118,78 @@ public sealed class SoundRequests
     /// <summary>The rumble that started since it was last taken; none if none did. The game loop takes it once per update.</summary>
     public Rumble? TakeRumble() => _rumbles.TakeStarted();
 
+    /// <summary>The sounds made by the game itself asked for since they were last taken, each with its channel; none to stop the channel.</summary>
+    private readonly List<(string Channel, Godot.AudioStream? Sound, bool Music, float Gain, double From)> _made = [];
+
+    /// <summary>
+    /// Plays <paramref name="sound"/>, a sound the game made itself rather than one read from a file, on
+    /// <paramref name="channel"/> from its start, in place of what that channel plays. It goes by no flow: it is heard on
+    /// the update it is asked for, at the sounds' volume, or the music's if it is <paramref name="music"/>, and nothing
+    /// of play waits on it. The channel is its own, named as no flow names one. It is heard <paramref name="gain"/> times
+    /// as loud as it is, from <paramref name="from"/> seconds into it.
+    /// </summary>
+    public void PlayMade(string channel, Godot.AudioStream sound, bool music = false, float gain = 1, double from = 0)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(channel);
+        ArgumentNullException.ThrowIfNull(sound);
+        ArgumentOutOfRangeException.ThrowIfNegative(from);
+        _madeGains.Remove(channel);
+        Made((channel, sound, music, gain, from));
+    }
+
+    /// <summary>The new gains asked for channels of sounds the game made itself since they were last taken, the last for each.</summary>
+    private readonly Dictionary<string, float> _madeGains = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Has what <paramref name="channel"/>, a channel of sounds the game made itself (<see cref="PlayMade"/>), plays go
+    /// on <paramref name="gain"/> times as loud as it is from now on, not started over: a sound faded a step an update.
+    /// A sound played on it after takes its own gain.
+    /// </summary>
+    public void ChangeMadeGain(string channel, float gain)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(channel);
+        ArgumentOutOfRangeException.ThrowIfNegative(gain);
+        _madeGains[channel] = gain;
+    }
+
+    /// <summary>The gains asked for channels of made sounds since they were last taken, after the sounds made (<see cref="TakeMade"/>). The audio director takes them once per update.</summary>
+    public IReadOnlyList<(string Channel, float Gain)> TakeMadeGains()
+    {
+        if (_madeGains.Count == 0)
+            return [];
+        (string, float)[] taken = [.. _madeGains.Select(pair => (pair.Key, pair.Value))];
+        _madeGains.Clear();
+        return taken;
+    }
+
+    /// <summary>Stops what <paramref name="channel"/>, a channel of sounds the game made itself (<see cref="PlayMade"/>), plays.</summary>
+    public void StopMade(string channel)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(channel);
+        Made((channel, null, false, 1, 0));
+    }
+
+    /// <summary>
+    /// Keeps <paramref name="made"/> to be taken, in place of what its channel was last asked to do and not yet taken:
+    /// that would be undone by it as soon as heard, and where nothing takes them, as in a session with no audio
+    /// director, they are as many as the channels, not every one ever asked for.
+    /// </summary>
+    private void Made((string Channel, Godot.AudioStream? Sound, bool Music, float Gain, double From) made)
+    {
+        _made.RemoveAll(was => was.Channel == made.Channel);
+        _made.Add(made);
+    }
+
+    /// <summary>The sounds made by the game itself asked for since they were last taken, in order, none for a stop. The audio director takes them once per update.</summary>
+    public IReadOnlyList<(string Channel, Godot.AudioStream? Sound, bool Music, float Gain, double From)> TakeMade()
+    {
+        if (_made.Count == 0)
+            return [];
+        (string, Godot.AudioStream?, bool, float, double)[] taken = [.. _made];
+        _made.Clear();
+        return taken;
+    }
+
     /// <summary>Opens an update, before the mode in control plays it.</summary>
     internal void OpenUpdate(bool musicTurn)
     {
