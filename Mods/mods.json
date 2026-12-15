@@ -51,6 +51,12 @@
           "name": "One-Shot Doors",
           "description": "A red door opens with one missile, as in Zero Mission and Fusion, in place of five.",
           "on": true
+        },
+        {
+          "id": "xray_scope",
+          "name": "X-ray Scope",
+          "description": "Redux's wider X-ray cone, which opens at once and swings faster.",
+          "on": true
         }
       ],
       "tags": [

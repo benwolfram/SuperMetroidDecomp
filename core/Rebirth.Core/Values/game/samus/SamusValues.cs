@@ -257,6 +257,9 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>The widest the X-ray scope's cone opens to each side of its middle, in 256ths of a turn.</summary>
     public int XrayWidestHalfWidth { get; set; } = 10;
 
+    /// <summary>How far the X-ray scope's cone swings each update up or down is held, in 256ths of a turn.</summary>
+    public int XraySwingStep { get; set; } = 1;
+
     /// <summary>How far the X-ray scope sees, in pixels.</summary>
     public int XrayReach { get; set; } = 256;
 

@@ -266,11 +266,14 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
-  are on), its **Weapon Cooldown**, its **Weapon Tuning** and its **One-Shot Doors**, each a folder of data files that
-  give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
+  are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors** and its **X-ray Scope**, each a folder
+  of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
   and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
   variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
-  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`).
+  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
+  gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
+  `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version 2.0.0-unstable.11,
+  her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`).
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

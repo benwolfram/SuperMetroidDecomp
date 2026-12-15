@@ -48,6 +48,9 @@ public partial class SamusXray : Node2D
     /// <summary>How far the cone's middle has swung from level, in 256ths of a turn: up when negative.</summary>
     public int Swing => _swing;
     private int _halfWidth;
+
+    /// <summary>How far the cone opens to each side of its middle, in 256ths of a turn.</summary>
+    public int HalfWidth => _halfWidth;
     private Vector2 _eye;
     private bool _facingLeft;
 
@@ -256,10 +259,10 @@ public partial class SamusXray : Node2D
     }
 
     /// <summary>
-    /// Plays one update of looking: the cone opens a little more or, once fully open, swings by
-    /// <paramref name="swing"/> (up when negative), and what of the room's tiles within its reach sight sees otherwise
-    /// is shown inside it. The first update it is looked through it is a ray no wider than a pixel, and it opens from
-    /// the next.
+    /// Plays one update of looking: the cone opens a little more or, once fully open, swings her swing step
+    /// (<c>XraySwingStep</c>) the way of <paramref name="swing"/> (up when negative), and what of the room's tiles
+    /// within its reach sight sees otherwise is shown inside it. The first update it is looked through it is a ray no
+    /// wider than a pixel, and it opens from the next.
     /// </summary>
     public void Look(Samus samus, int swing)
     {
@@ -276,7 +279,7 @@ public partial class SamusXray : Node2D
         {
             // It swings no further than puts its edge straight up or straight down.
             int furthest = Turns.PerTurn / 4 - _halfWidth;
-            _swing = Math.Clamp(_swing + swing, -furthest, furthest);
+            _swing = Math.Clamp(_swing + swing * samus.Values.XraySwingStep, -furthest, furthest);
         }
         else
         {
