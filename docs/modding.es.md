@@ -267,8 +267,8 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray Scope**, su
-  **Gunship Landing**, su **Elevator Speed** y su **Door Speed**, cada una una carpeta de archivos de datos que dan solo
-  los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
+  **Gunship Landing**, su **Elevator Speed**, su **Door Speed** y su **Message Boxes**, cada una una carpeta de archivos
+  de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
   (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su
   bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el
   `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
@@ -299,7 +299,10 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   mira a la izquierda, a la derecha o abajo muestran su hueco despejado durante ocho y se cierran al ritmo del cartucho,
   una roja que mira a la izquierda o a la derecha con el sonido de la escotilla de la nave (`sound:` en su paso); la
   tapa roja que mira arriba se cierra como la del cartucho. Las versiones anteriores del mod llevan las tapas de la
-  opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y ningún paso.
+  opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y ningún paso. Message Boxes, desde la versión
+  2.0.0-unstable.11 del juego, da el `message_hold_updates` de cada objeto (`items/<objeto>.json`), cuántas
+  actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32 en lugar de los 360 del cartucho
+  ($85:8491); los mensajes de una estación conservan los suyos. Las versiones anteriores del mod llevan la opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

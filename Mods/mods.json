@@ -75,6 +75,12 @@
           "name": "Door Speed",
           "description": "Doors scroll and fade twice as fast, and their caps open and close at Redux's pace.",
           "on": true
+        },
+        {
+          "id": "message_boxes",
+          "name": "Message Boxes",
+          "description": "A press closes an item's message box after half a second, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

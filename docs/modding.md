@@ -267,33 +267,36 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship
-  Landing**, its **Elevator Speed** and its **Door Speed**, each a folder of data files that give only the values Redux
-  changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile
-  opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's
-  `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed`
-  (`samus/weapons/beam.json`) and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
-  `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26,
-  so the cone opens to 26 256ths of a turn each side, and her `xray_widening_step` as 27, so it is fully open the first
-  update it widens; and, from game version 2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update,
-  as 2 (`samus/samus.json`). Gunship Landing gives, from game version 2.0.0-unstable.11, the gunship's
-  `descent_slows_above` (`objects/gunship.json`), how many pixels above where it rests the ship coming down to land
-  slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's 351; older versions of the mod carry the
-  option empty. Elevator Speed, from game version 2.0.0-unstable.11, gives the elevator's pixels an update at each stage
-  of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5, `leaving_down_speed` 2, `leaving_down_speed_into_door` 1,
-  for the updates a ride down goes on behind its door, and `arriving_speed` 2.5, each 1.5 on the cartridge. The player's
-  Fast Elevators setting, when on, wins over them. Older versions of the mod carry the option empty. Door Speed, from
-  game version 2.0.0-unstable.11, gives the pace of every door's passage (`rooms/door_passage.json`): its `scroll_step` 8
-  pixels an update for the cartridge's 4, so the scroll takes half the updates and carries Samus twice as far each, and
-  its `fade_parts` 6 for the cartridge's 12, so each fade takes nine updates for fifteen. VARIA's fast doors double only
-  the cartridge's own scroll, so with both the scroll is Door Speed's. It also gives each door cap's looks Redux's pace
-  (`objects/door_cap_<colour>_<side>.json`, Redux's InstructionLists.asm): a cap opens in three updates, one for each of
-  its ajar, half-open and nearly open pictures, where the cartridge's shows each for four (grey, and yellow facing left)
-  or six. Closing behind her, a grey, green or yellow cap shows its cleared doorway for eight updates in place of two
-  and each picture after it for one in place of two, but the yellow cap facing right its cleared doorway for one, so it
-  closes unheard, its sound asked for while the room still fades in; a blue cap, one back as blue once opened, and a red
-  cap facing left, right or down show their cleared doorway for eight and close at the cartridge's pace, a red one
-  facing left or right to the gunship hatch's sound (`sound:` on its step); the red cap facing up closes as the
-  cartridge's. Older versions of the mod carry the option's door caps, their red caps closing with the door's own sound,
-  and no passage.
+  Landing**, its **Elevator Speed**, its **Door Speed** and its **Message Boxes**, each a folder of data files that give
+  only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
+  (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
+  and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
+  variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
+  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
+  gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
+  `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version 2.0.0-unstable.11,
+  her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship Landing gives, from
+  game version 2.0.0-unstable.11, the gunship's `descent_slows_above` (`objects/gunship.json`), how many pixels above
+  where it rests the ship coming down to land slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's
+  351; older versions of the mod carry the option empty. Elevator Speed, from game version 2.0.0-unstable.11, gives the
+  elevator's pixels an update at each stage of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5,
+  `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, for the updates a ride down goes on behind its door, and
+  `arriving_speed` 2.5, each 1.5 on the cartridge. The player's Fast Elevators setting, when on, wins over them. Older
+  versions of the mod carry the option empty. Door Speed, from game version 2.0.0-unstable.11, gives the pace of every
+  door's passage (`rooms/door_passage.json`): its `scroll_step` 8 pixels an update for the cartridge's 4, so the scroll
+  takes half the updates and carries Samus twice as far each, and its `fade_parts` 6 for the cartridge's 12, so each
+  fade takes nine updates for fifteen. VARIA's fast doors double only the cartridge's own scroll, so with both the
+  scroll is Door Speed's. It also gives each door cap's looks Redux's pace (`objects/door_cap_<colour>_<side>.json`,
+  Redux's InstructionLists.asm): a cap opens in three updates, one for each of its ajar, half-open and nearly open
+  pictures, where the cartridge's shows each for four (grey, and yellow facing left) or six. Closing behind her, a grey,
+  green or yellow cap shows its cleared doorway for eight updates in place of two and each picture after it for one in
+  place of two, but the yellow cap facing right its cleared doorway for one, so it closes unheard, its sound asked for
+  while the room still fades in; a blue cap, one back as blue once opened, and a red cap facing left, right or down show
+  their cleared doorway for eight and close at the cartridge's pace, a red one facing left or right to the gunship
+  hatch's sound (`sound:` on its step); the red cap facing up closes as the cartridge's. Older versions of the mod carry
+  the option's door caps, their red caps closing with the door's own sound, and no passage. Message Boxes, from game
+  version 2.0.0-unstable.11, gives every item's `message_hold_updates` (`items/<item>.json`), how many updates its
+  message holds before a press closes it, as 32 for the cartridge's 360 ($85:8491); a station's messages keep their own.
+  Older versions of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.
