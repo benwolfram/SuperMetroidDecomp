@@ -338,8 +338,8 @@ public partial class OptionsMenuMode : GameMode
             [
                 // The Mapping page's rows go by the style, so MAPPING is the style's sub-item (#4454).
                 // Under TAS SYNC the style is the cartridge's, CLASSIC, whatever is set (#4825).
-                new(Words("menu_style"), () => ChoiceWords(PlayerSettings.ControlStyle, HeldToCartridge() ? PlayerSettings.ControlStyle.Choices[0] : PlayerSettings.ControlStyle.In(settings)),
-                    by => PlayerSettings.ControlStyle.Step(settings, Session.Options.Settings, by), Locked: HeldToCartridge),
+                new(Words("menu_style"), () => Words(ControlStyle.Of(Session).Words),
+                    by => PlayerSettings.ControlStyle.Step(Session, Session.Options.Settings, by), Locked: HeldToCartridge),
                 Opener(MappingPage, sub: true),
                 Flag("menu_haptics", PlayerSettings.Haptics),
 
@@ -416,7 +416,7 @@ public partial class OptionsMenuMode : GameMode
             .. TouchPages(),
             Page(MappingPage,
             [
-                .. ButtonMapping.Rows(PlayerSettings.ControlStyle.In(settings))
+                .. ButtonMapping.Rows(ControlStyle.Of(Session))
                     .Select(row => new OptionsRow(Words(row.Words), () => _binding == row.Action ? Waiting : Mapping().ButtonOf(row.Action), Binds: row.Action)),
                 .. ButtonMapping.AddedRows(Session)
                     .Select(row => new OptionsRow(AddedWords(row.Words), () => _binding == row.Action ? Waiting : Mapping().ButtonOf(row.Action), Binds: row.Action)),
@@ -536,7 +536,7 @@ public partial class OptionsMenuMode : GameMode
         if (!Godot.OS.HasFeature("android"))
             return [];
         SettingValues settings = Session.Settings;
-        (string Words, GameAction Action)[] choices = [.. ButtonMapping.Rows(PlayerSettings.ControlStyle.Choices[0]).Where(row => !GameAction.Directions.Contains(row.Action))];
+        (string Words, GameAction Action)[] choices = [.. ButtonMapping.Rows(ControlStyle.Cartridge).Where(row => !GameAction.Directions.Contains(row.Action))];
         int At(string control) => Array.FindIndex(choices, choice => choice.Action == PlayerSettings.TouchActionOf(settings, Session.Options, control));
         return
         [

@@ -106,8 +106,8 @@ public sealed class ControlsChecks
         Expect.False(cycling.Any(action => cycled.IsHeld(action) || cycled.WasPressed(action)), "item select and item cancel reach play");
         play.Step(Actions.ItemSelect);
         Expect.Equal("", play.Samus.Selected, "item select chooses nothing");
-        Expect.False(ButtonMapping.Rows("MODERN").Any(row => cycling.Contains(row.Action)), "the Modern's Mapping page lists item select or cancel");
-        Expect.True(cycling.All(action => ButtonMapping.Rows("CLASSIC").Any(row => row.Action == action)), "the Classic's lists both");
+        Expect.False(ButtonMapping.Rows(Modern(play)).Any(row => cycling.Contains(row.Action)), "the Modern's Mapping page lists item select or cancel");
+        Expect.True(cycling.All(action => ButtonMapping.Rows(Classic(play)).Any(row => row.Action == action)), "the Classic's lists both");
 
         PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
         GameInput held = ControlStyle.Interprets(play.Session, new GameInput([Actions.Missile], [Actions.Missile]));
@@ -119,7 +119,7 @@ public sealed class ControlsChecks
     [Check]
     public void AControlSchemeIsMadeOfGenericRulesLaidInTurn()
     {
-        var scheme = new ControlScheme("test", ItemChoice.Toggle, [],
+        var scheme = new ControlScheme("test", "test", ItemChoice.Toggle, [],
             [InputRule.Maps(Actions.Missile, GameAction.Attack), InputRule.Drop(Actions.Missile), InputRule.Maps(Actions.Missile, Actions.Run)]);
 
         GameInput pressed = scheme.Interprets(new GameInput([Actions.Missile], [Actions.Missile]));
@@ -131,7 +131,7 @@ public sealed class ControlsChecks
         Expect.True(held.IsHeld(GameAction.Attack) && !held.WasPressed(GameAction.Attack), "a button held, not pressed, holds its action alone");
 
         GameInput untouched = new([GameAction.Jump], [GameAction.Jump]);
-        Expect.True(ReferenceEquals(untouched, ControlStyle.Classic.Interprets(untouched)), "a scheme of no rules leaves the input as it is");
+        Expect.True(ReferenceEquals(untouched, ControlStyle.Cartridge.Interprets(untouched)), "a scheme of no rules leaves the input as it is");
     }
 
     [Check]
@@ -292,6 +292,15 @@ public sealed class ControlsChecks
         Expect.Equal(Amounts.Missiles, play.Samus.Selected, "while ARM arms the missiles");
     }
 
+    /// <summary>The style named <paramref name="name"/> among those <paramref name="play"/> offers.</summary>
+    private static ControlScheme Style(GlitchPlay play, string name) => ControlStyle.Schemes(play.Session.Content).Single(scheme => scheme.Name == name);
+
+    /// <summary>The game's own Classic style, as its data gives it.</summary>
+    private static ControlScheme Classic(GlitchPlay play) => Style(play, "classic");
+
+    /// <summary>The game's own Modern style, as its data gives it.</summary>
+    private static ControlScheme Modern(GlitchPlay play) => Style(play, "modern");
+
     /// <summary>Installs, switched off, a mod <paramref name="id"/> whose <see cref="ControlStyle.RulesFile"/> is <paramref name="controls"/>.</summary>
     private static void InstallControls(InstalledMods mods, string id, string controls)
     {
@@ -302,6 +311,55 @@ public sealed class ControlsChecks
             File.WriteAllText(InstalledMods.PlaceIn(folder, ControlStyle.RulesFile), controls);
         });
         mods.Switch(id, false);
+    }
+
+    /// <summary>A mod's own control style is offered after the game's, stepped to, and left for the first as the mod goes.</summary>
+    [Check]
+    public void AModsControlStyleIsOfferedSteppedToAndLeftAsTheModGoes()
+    {
+        using GlitchPlay play = Standing(Floor(), "MODERN", new ProjectMod("gba_aim"));
+        InstalledMods mods = play.Session.Mods;
+        Expect.Equal("classic,gba,modern", string.Join(',', ControlStyle.Schemes(play.Session.Content).Select(scheme => scheme.Name)), "the game's own styles, read from data in their order");
+        Expect.Equal("modern", ControlStyle.Of(play.Session).Name, "a name written before the styles were data is read as theirs");
+
+        mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                """{ "id": "lean", "name": "lean", "version": "1", "game_versions": "" }""");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, $"{ControlStyle.SchemesFolder}/lean.json"),
+                """{ "order": 9, "words": "lean", "item_choice": "armed", "rules": { "jump_runs": { "held": ["jump"], "gives": ["run"] } } }""");
+        });
+        ShownSettings.Apply(play.Session);
+        Expect.Equal(null, play.Session.Refused, "a style it can take is not refused");
+        PlayerSettings.ControlStyle.Step(play.Session, play.Session.Options.Settings, 1);
+        ShownSettings.Apply(play.Session);
+        ControlScheme lean = ControlStyle.Of(play.Session);
+        Expect.Equal("lean", lean.Name, "the mod's style is the one after MODERN");
+        Expect.Equal(ItemChoice.Armed, lean.Choice, "with its own way of choosing items");
+        Expect.True(lean.Interprets(new GameInput([GameAction.Jump], [])).IsHeld(Actions.Run), "and its own rules");
+        Expect.True(ButtonMapping.Rows(lean).Any(row => row.Action == Actions.Arm), "an armed style's Mapping page has the ARM row");
+
+        mods.Switch("lean", false);
+        ShownSettings.Apply(play.Session);
+        Expect.Equal("classic", ControlStyle.Of(play.Session).Name, "the mod gone, the first style is in force");
+    }
+
+    /// <summary>A style choosing items by a way the game has not is refused, and its mod switched off.</summary>
+    [Check]
+    public void AModsControlStyleTheGameCannotTakeIsRefused()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
+        InstalledMods mods = play.Session.Mods;
+        mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                """{ "id": "odd", "name": "odd", "version": "1", "game_versions": "" }""");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, $"{ControlStyle.SchemesFolder}/odd.json"), """{ "item_choice": "wheel" }""");
+        });
+        ShownSettings.Apply(play.Session);
+        Expect.True(play.Session.Refused?.Contains("wheel", StringComparison.Ordinal) == true, $"the page says why, not {play.Session.Refused}");
+        Expect.False(mods.Find("odd").On, "the mod is switched off");
+        Expect.False(ControlStyle.Schemes(play.Session.Content).Any(scheme => scheme.Name == "odd"), "and its style not offered");
     }
 
     /// <summary>A mod giving a door's or an elevator's pace the game cannot take is switched off as it is laid, as one of controls is.</summary>

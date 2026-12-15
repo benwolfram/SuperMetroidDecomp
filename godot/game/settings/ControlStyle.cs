@@ -6,42 +6,35 @@ using Game.Data;
 namespace Game.Settings;
 
 /// <summary>
-/// The control style (#4295), set on the Controls page: CLASSIC, the cartridge's controls with a SELECT button for each
-/// item beside its item select; GBA, the same, with the ARM button held putting the chosen item in her hand and its
-/// letting go putting it away; or MODERN, each item on a button of its own that uses it at once. Where play is held to the
-/// cartridge's (<see cref="CartridgePlay.Holds"/>) the controls are the cartridge's, whatever is set: Classic with none of
-/// the item buttons.
+/// The control style (#4295), set on the Controls page: one of the schemes of <see cref="SchemesFolder"/>, the game's own
+/// CLASSIC, GBA and MODERN and any a mod adds (<see cref="Rebirth.Values.ControlSchemeData"/>). Where play is held to
+/// the cartridge's (<see cref="CartridgePlay.Holds"/>) the controls are the cartridge's, whatever is set: <see cref="Cartridge"/>.
 /// </summary>
 public static class ControlStyle
 {
-    /// <summary>CLASSIC: the cartridge's controls, and the item buttons as quick toggles.</summary>
-    public static ControlScheme Classic { get; } = new("classic", ItemChoice.Toggle, [], []);
+    /// <summary>The folder of the control styles offered, a file for each, named as the style.</summary>
+    public const string SchemesFolder = "controls/schemes";
 
-    /// <summary>GBA: Classic's, with the chosen item in her hand only while ARM is held.</summary>
-    public static ControlScheme Gba { get; } = new("gba", ItemChoice.Armed, [], []);
+    /// <summary>The cartridge's controls, which play held to the cartridge's goes by: no hands, no rules, the item chosen in hand.</summary>
+    public static ControlScheme Cartridge { get; } = new("classic", "menu_control_style_classic", ItemChoice.Toggle, [], []);
+
+    /// <summary>The scheme in force for <paramref name="session"/> now: the one set, or the first offered where the one set is none of them.</summary>
+    public static ControlScheme Of(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (CartridgePlay.Holds(session))
+            return Cartridge;
+        IReadOnlyList<ControlScheme> schemes = Schemes(session.Content);
+        string set = PlayerSettings.ControlStyle.In(session.Settings);
+        return schemes.FirstOrDefault(scheme => scheme.Name == set) ?? schemes[0];
+    }
 
     /// <summary>
-    /// MODERN: item select and item cancel do nothing, each item having its button (#4455, #4456); an item's button held
-    /// puts its item in her hand, and holds the action that uses it, the shot or, for the X-ray scope, the run, and pressed presses it.
+    /// The control styles <paramref name="content"/> offers, in order of their <c>order</c>, then of their names; the
+    /// cartridge's alone where it has none.
     /// </summary>
-    public static ControlScheme Modern { get; } = new("modern", ItemChoice.Toggle,
-    [.. Actions.ItemButtons.Select(button => ItemHand.Button(button.Action, button.Item))],
-    [
-        InputRule.Drop(Actions.ItemSelect),
-        InputRule.Drop(Actions.ItemCancel),
-        .. Actions.ItemButtons.Select(button => InputRule.Maps(button.Action, UsedBy(button.Item))),
-    ]);
-
-    /// <summary>The scheme in force for <paramref name="session"/> now.</summary>
-    public static ControlScheme Of(GameSession session) => CartridgePlay.Holds(session)
-        ? Classic
-        : PlayerSettings.ControlStyle.In(session.Settings) switch
-        {
-            "CLASSIC" => Classic,
-            "GBA" => Gba,
-            "MODERN" => Modern,
-            string other => throw new InvalidOperationException($"No control style is called \"{other}\"."),
-        };
+    /// <exception cref="InvalidDataException">A style cannot be taken: the message says which, and why.</exception>
+    public static IReadOnlyList<ControlScheme> Schemes(ContentLibrary content) => ReadMods(content).Schemes;
 
     /// <summary>
     /// The hands in force for <paramref name="session"/>, tried in turn: the scheme's, then the mods' (<see cref="ModHands"/>);
@@ -82,7 +75,7 @@ public static class ControlStyle
     public const string RulesFile = "controls/controls.json";
 
     /// <summary>What the mods last read give, and the library and the laying of mods over it they were read from.</summary>
-    private static (ContentLibrary? Content, int Layings, IReadOnlyList<AddedAction> Actions, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules) _mods;
+    private static (ContentLibrary? Content, int Layings, IReadOnlyList<AddedAction> Actions, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules, IReadOnlyList<ControlScheme> Schemes) _mods;
 
     /// <summary>
     /// The actions the mods laid over <paramref name="content"/> give in <see cref="RulesFile"/>, in order of their names,
@@ -99,8 +92,8 @@ public static class ControlStyle
     public static IReadOnlyList<ItemHand> ModHands(ContentLibrary content) => ReadMods(content).Hands;
 
     /// <summary>
-    /// Reads what the mods laid over <paramref name="content"/> give in <see cref="RulesFile"/>, so that what cannot be
-    /// taken is found as they are switched on rather than in play.
+    /// Reads what the mods laid over <paramref name="content"/> give in <see cref="RulesFile"/> and the styles of
+    /// <see cref="SchemesFolder"/>, so that what cannot be taken is found as they are switched on rather than in play.
     /// </summary>
     /// <exception cref="InvalidDataException">An action, a hand or a rule cannot be taken; the message says which.</exception>
     public static void Check(ContentLibrary content) => ReadMods(content);
@@ -112,8 +105,8 @@ public static class ControlStyle
     /// <exception cref="InvalidDataException">A rule names an action neither the game nor a mod gives.</exception>
     public static IReadOnlyList<InputRule> ModRules(ContentLibrary content) => ReadMods(content).Rules;
 
-    /// <summary>What the mods give in <see cref="RulesFile"/>, read again only as what is laid over the assets changes, as play asks for it every update.</summary>
-    private static (ContentLibrary? Content, int Layings, IReadOnlyList<AddedAction> Actions, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules) ReadMods(ContentLibrary content)
+    /// <summary>What the mods give in <see cref="RulesFile"/>, and the styles offered, read again only as what is laid over the assets changes, as play asks for it every update.</summary>
+    private static (ContentLibrary? Content, int Layings, IReadOnlyList<AddedAction> Actions, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules, IReadOnlyList<ControlScheme> Schemes) ReadMods(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
         if (ReferenceEquals(_mods.Content, content) && _mods.Layings == content.Layings)
@@ -121,23 +114,52 @@ public static class ControlStyle
         IReadOnlyList<AddedAction> actions = [];
         IReadOnlyList<ItemHand> hands = [];
         IReadOnlyList<InputRule> rules = [];
+        var data = new Rebirth.Values.ControlsData();
         if (content.Has(RulesFile))
         {
-            var data = new Rebirth.Values.ControlsData();
             content.ReadData(RulesFile, data.Deserialize);
             actions = ActionsIn(data);
-            HashSet<string> known = [.. GameActions, .. actions.Select(added => added.Action.Name)];
-            hands = [.. (data.Hands ?? []).Where(hand => hand.Value is not null)
-                .OrderBy(hand => hand.Value!.Order ?? 0).ThenBy(hand => hand.Key, StringComparer.Ordinal)
-                .Select(hand => ItemHand.From(hand.Key, hand.Value!, known, HandItems))];
-            rules = [.. (data.Rules ?? []).Where(rule => rule.Value is not null)
-                .OrderBy(rule => rule.Value!.Order ?? 0).ThenBy(rule => rule.Key, StringComparer.Ordinal)
-                .Select(rule => InputRule.From(rule.Key, rule.Value!, known))];
         }
 
-        _mods = (content, content.Layings, actions, hands, rules);
+        HashSet<string> known = [.. GameActions, .. actions.Select(added => added.Action.Name)];
+        hands = HandsIn(data.Hands, known);
+        rules = RulesIn(data.Rules, known);
+        IReadOnlyList<ControlScheme> schemes = [.. content.FilesWithin(SchemesFolder)
+            .Where(file => !file.Contains('/', StringComparison.Ordinal) && file.EndsWith(".json", StringComparison.Ordinal))
+            .Select(file => SchemeIn(content, file[..^".json".Length], known))
+            .OrderBy(each => each.Order).ThenBy(each => each.Scheme.Name, StringComparer.Ordinal)
+            .Select(each => each.Scheme)];
+        _mods = (content, content.Layings, actions, hands, rules, schemes.Count > 0 ? schemes : [Cartridge]);
         return _mods;
     }
+
+    /// <summary>The style <paramref name="name"/>'s file in <paramref name="content"/> gives, and where it stands among the styles.</summary>
+    /// <exception cref="InvalidDataException">It names an action or an item the game does not know, or a way of choosing items it has not.</exception>
+    private static (int Order, ControlScheme Scheme) SchemeIn(ContentLibrary content, string name, IReadOnlySet<string> known)
+    {
+        var data = new Rebirth.Values.ControlSchemeData();
+        content.ReadData($"{SchemesFolder}/{name}.json", data.Deserialize);
+        ItemChoice choice = data.ItemChoice switch
+        {
+            null or "toggle" => ItemChoice.Toggle,
+            "armed" => ItemChoice.Armed,
+            string other => throw new InvalidDataException($"The control style \"{name}\" chooses items by \"{other}\", which is neither \"toggle\" nor \"armed\"."),
+        };
+        return (data.Order ?? 0, new ControlScheme(name, data.Words ?? $"menu_control_style_{name}", choice,
+            HandsIn(data.Hands, known), RulesIn(data.Rules, known)));
+    }
+
+    /// <summary>The hands <paramref name="given"/> by name, in order of their <c>order</c>, then of their names, one given as null left out.</summary>
+    private static IReadOnlyList<ItemHand> HandsIn(Dictionary<string, Rebirth.Values.ItemHandData?>? given, IReadOnlySet<string> known) =>
+        [.. (given ?? []).Where(hand => hand.Value is not null)
+            .OrderBy(hand => hand.Value!.Order ?? 0).ThenBy(hand => hand.Key, StringComparer.Ordinal)
+            .Select(hand => ItemHand.From(hand.Key, hand.Value!, known, HandItems))];
+
+    /// <summary>The rules <paramref name="given"/> by name, in order of their <c>order</c>, then of their names, one given as null left out.</summary>
+    private static IReadOnlyList<InputRule> RulesIn(Dictionary<string, Rebirth.Values.InputRuleData?>? given, IReadOnlySet<string> known) =>
+        [.. (given ?? []).Where(rule => rule.Value is not null)
+            .OrderBy(rule => rule.Value!.Order ?? 0).ThenBy(rule => rule.Key, StringComparer.Ordinal)
+            .Select(rule => InputRule.From(rule.Key, rule.Value!, known))];
 
     /// <summary>The names of the game's own actions.</summary>
     private static IEnumerable<string> GameActions => GameAction.Standard.Concat(Actions.All).Select(action => action.Name);

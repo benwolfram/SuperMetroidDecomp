@@ -1,5 +1,3 @@
 {
-  "rules": {
-    "runs_unheld": true
-  }
+  "dash_unheld": true
 }

@@ -2092,8 +2092,8 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         DashSpeed = Readings.IsAtCap(DashSpeed, cap) ? cap : DashSpeed + Pixels.FromNumber(Values.DashAcceleration);
     }
 
-    /// <summary>Whether the dash action is held; a game may hold it for the player.</summary>
-    public virtual bool DashIsHeld => Values.DashAction.Length > 0 && _input.IsHeld(new GameAction(Values.DashAction));
+    /// <summary>Whether the dash action is held, or counts as held always where the player's data says so (<see cref="Rebirth.Values.PlayerValues.DashUnheld"/>).</summary>
+    public bool DashIsHeld => Values.DashAction.Length > 0 && (Values.DashUnheld == true || _input.IsHeld(new GameAction(Values.DashAction)));
 
     /// <summary>
     /// Leaves the player a dash's speed outright, their momentum as it was: for something of a game's that carries

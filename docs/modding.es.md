@@ -240,8 +240,7 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 - Física: el `samus/samus.json` de un mod da los valores del movimiento de Samus que cambia, y activa, en sus `rules`,
   cualquiera de las reglas que el juego tiene y el original no: `landing_holds_still`, `respin`, `quick_morph`,
   `backflip` y el resto de la lista del juego, y las que el archivo propio del juego deja fuera: `jump_press_spins` (el
-  respin de VARIA), `landing_keeps_speed` (speedkeep), `charge_glow_strikes` (la sierra de carga), `runs_unheld`
-  (correr siempre) y `space_jump_at_any_fall` (el Space Jump infinito). `respin` es el de Redux, desde una caída o un
+  respin de VARIA), `landing_keeps_speed` (speedkeep), `charge_glow_strikes` (la sierra de carga) y `space_jump_at_any_fall` (el Space Jump infinito). `respin` es el de Redux, desde una caída o un
   salto apuntando al frente; `jump_press_spins` es el de VARIA, desde cualquier salto simple o caída salvo apuntando
   abajo con abajo pulsado. Los `speeds` de cada medio dan la ventana del Space Jump, de `space_jump_least_fall` a
   `space_jump_most_fall`.
@@ -273,6 +272,14 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   Las manos se prueban tras las del estilo de control, por orden de su `order` y luego de sus nombres; un botón de objeto
   que una mano usa ya no alterna su objeto. La página de mods lee los controles de un mod al activarlo, instalarlo o
   moverlo, y lo vuelve a desactivar, diciendo por qué, si no se pueden tomar.
+- Estilos de control: cada estilo que ofrece la página CONTROLS es un archivo de `controls/schemes/`, entre ellos los
+  propios del juego, `classic.json`, `gba.json` y `modern.json`, así que un mod cambia uno dando su archivo y añade uno
+  dando un archivo de nombre nuevo. El `order` de un estilo lo sitúa entre los demás, sus `words` nombran las palabras
+  con que se muestra (`menu_control_style_<nombre>` si faltan), su `item_choice` dice cómo se elige el objeto (`toggle`,
+  el botón de selección de objeto pasando por ellos, o `armed`, el objeto en la mano solo mientras se mantiene ARM), y
+  sus `hands` y `rules` se escriben como los controles de un mod. Una regla sin `held` ni `not_held` quita siempre sus
+  acciones, y la página de asignación no lista fila para una acción que el estilo quita. Un estilo desactivado con su
+  mod deja en vigor el primer estilo.
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
@@ -311,7 +318,8 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva estos:
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (cada
   `items/<objeto>.json` y `messages/box.json`), y **Respin**, **Speedkeep** e **Infinite Space Jump**
   (reglas en `samus/samus.json`).
-- **Auto Run** y **Charge Saw** activan cada uno una regla en `samus/samus.json`.
+- **Auto Run** da `dash_unheld` en `samus/samus.json`: su carrera crece mientras corre sin pulsar correr. **Charge
+  Saw** activa una regla allí.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

@@ -4,7 +4,7 @@ namespace Rebirth.Values;
 /// The rules of how Samus moves that the cartridge does not have and a physics profile may switch on (#4859), each built
 /// once in the game and named here. The game's own data has every one off; a profile, a mod's <c>samus/samus.json</c>,
 /// switches on those it gives as true. Super Metroid Redux's physics (#4291) switch on all those the game's data names;
-/// the rest, which it leaves out (<c>bool?</c>), other mods switch on: VARIA Tweaks, Auto Run and Charge Saw.
+/// the rest, which it leaves out (<c>bool?</c>), other mods switch on: VARIA Tweaks and Charge Saw.
 /// </summary>
 [Rebirth.Json.JsonSerializable]
 public sealed partial class SamusRulesData
@@ -109,6 +109,4 @@ public sealed partial class SamusRulesData
     /// <summary>The Space Jump jumps again at any speed of falling, each medium's window set aside (VARIA's infinite Space Jump, #3030). Off where not given.</summary>
     public bool? SpaceJumpAtAnyFall { get; set; }
 
-    /// <summary>She runs without the run held, as in the Game Boy Advance games (#4290). Off where not given.</summary>
-    public bool? RunsUnheld { get; set; }
 }

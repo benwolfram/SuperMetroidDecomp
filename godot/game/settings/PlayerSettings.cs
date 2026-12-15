@@ -232,8 +232,8 @@ public static class PlayerSettings
     public static Engine.Input.StickReading StickReading(SettingValues settings) =>
         new(Deadzone.In(settings) / (float)FullLevel, Diagonal.In(settings));
 
-    /// <summary>The control STYLE (#4295): CLASSIC, the default, GBA or MODERN (<see cref="Settings.ControlStyle"/>).</summary>
-    public static readonly ChoiceSetting ControlStyle = new("control_style", ["CLASSIC", "GBA", "MODERN"]);
+    /// <summary>The control STYLE (#4295): one of the styles offered, the game's CLASSIC, GBA and MODERN or a mod's (<see cref="Settings.ControlStyle"/>).</summary>
+    public static readonly ControlStyleSetting ControlStyle = new("control_style");
 
     /// <summary>
     /// ACCURATE TIME (#3035): the ending's clear time shows every update the game was under way (doors, pauses and

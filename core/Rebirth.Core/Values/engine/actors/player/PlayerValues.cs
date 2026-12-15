@@ -123,6 +123,12 @@ public partial class PlayerValues
     /// </summary>
     public string DashAction { get; set; } = "";
 
+    /// <summary>
+    /// Whether the dash builds while running without its action held, as in the Game Boy Advance games (the Auto Run
+    /// mod, #4290). The action itself still does what else it does, such as the X-ray scope. Off where not given.
+    /// </summary>
+    public bool? DashUnheld { get; set; }
+
     /// <summary>The speed a dash gains each update, as a number of pixels.</summary>
     public double DashAcceleration { get; set; } = 0.0625;
 

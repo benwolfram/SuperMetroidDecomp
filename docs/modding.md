@@ -240,8 +240,7 @@ find newer versions in your repository.
 - Physics: a mod's `samus/samus.json` gives the values of how Samus moves that it changes, and switches on, in its
   `rules`, any of the rules the game has that the original does not: `landing_holds_still`, `respin`, `quick_morph`,
   `backflip` and the rest of the game's list, and those the game's own file leaves out: `jump_press_spins` (VARIA's
-  respin), `landing_keeps_speed` (speedkeep), `charge_glow_strikes` (the charge saw), `runs_unheld` (auto run) and
-  `space_jump_at_any_fall` (the infinite Space Jump). Each medium's `speeds` give the Space Jump's window,
+  respin), `landing_keeps_speed` (speedkeep), `charge_glow_strikes` (the charge saw) and `space_jump_at_any_fall` (the infinite Space Jump). Each medium's `speeds` give the Space Jump's window,
   `space_jump_least_fall` to `space_jump_most_fall`. `respin` is Redux's, from a fall or a jump aiming ahead;
   `jump_press_spins` is VARIA's, from any plain jump or fall unless she aims down with down held.
 - Items: a mod's `items/<item>.json` gives how an item is announced: its `fanfare` (none when empty), how many updates
@@ -269,6 +268,13 @@ find newer versions in your repository.
   the control style's, in order of their `order`, then of their names; an item button a hand holds no longer toggles
   its item. The Mods page reads a mod's controls as it is switched on, installed or moved, and switches it back off,
   saying why, where they cannot be taken.
+- Control styles: each style the CONTROLS page offers is a file of `controls/schemes/`, the game's own `classic.json`,
+  `gba.json` and `modern.json` among them, so a mod changes one by giving its file and adds one by giving a file of a
+  new name. A style's `order` places it among the others, its `words` name the words it is shown by
+  (`menu_control_style_<name>` where left out), its `item_choice` says how the item is chosen (`toggle`, the item select
+  button stepping through them, or `armed`, the item in hand only while ARM is held), and its `hands` and `rules` are
+  written as a mod's controls are. A rule of no `held` or `not_held` drops its actions always, and the Mapping page
+  lists no row for an action the style drops. A style switched off with its mod leaves the first style in force.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
@@ -305,6 +311,7 @@ The game's own repository's [`Mods`](../Mods) folder holds these:
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (every
   `items/<item>.json` and `messages/box.json`), and **Respin**, **Speedkeep** and **Infinite Space Jump**
   (rules in `samus/samus.json`).
-- **Auto Run** and **Charge Saw** each switch on one rule in `samus/samus.json`.
+- **Auto Run** gives `dash_unheld` in `samus/samus.json`: her dash builds while she runs without the run held. **Charge
+  Saw** switches on one rule there.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

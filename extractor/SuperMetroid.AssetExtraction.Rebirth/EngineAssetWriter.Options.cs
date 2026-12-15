@@ -30,6 +30,7 @@ public sealed partial class EngineAssetWriter
     private void WriteOptions()
     {
         GiveOwnWords();
+        WriteControlSchemes();
         const string folder = "menus/options";
         ScreenContent screens = _cartridge.Maps.Game;
         GameOptionsPresentation placed = screens.GameOptions;

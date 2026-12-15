@@ -2,6 +2,7 @@ using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Game.Data;
+using Game.Settings;
 using Godot;
 
 namespace Game.Menus;
@@ -57,28 +58,30 @@ public sealed class ButtonMapping
     private static IReadOnlyList<string> DirectionControls => [.. GameAction.Directions.Select(direction => direction.Name)];
 
     /// <summary>
-    /// The Mapping page's rows, each the name of its words and its action, for the control style set: the player's four directions
-    /// (#4747); the cartridge's seven, but item select and item cancel in the Modern, where each item has its button and
-    /// there is nothing to cycle through (#4455, #4456); then the five item buttons (SELECT and the item in the Classic
-    /// and GBA styles, the item alone in the Modern), then ARM in the GBA.
+    /// The Mapping page's rows, each the name of its words and its action, for the control style <paramref name="style"/>:
+    /// the player's four directions (#4747); the cartridge's seven, but those the style drops always, as the Modern drops
+    /// item select and item cancel, where each item has its button and there is nothing to cycle through (#4455, #4456);
+    /// then the five item buttons (SELECT and the item, or the item alone where the button puts it in her hand, as in the
+    /// Modern), then ARM where the item chosen is armed, as in the GBA.
     /// </summary>
-    public static IReadOnlyList<(string Words, GameAction Action)> Rows(string style)
+    public static IReadOnlyList<(string Words, GameAction Action)> Rows(ControlScheme style)
     {
+        ArgumentNullException.ThrowIfNull(style);
         var rows = new List<(string, GameAction)>
         {
             ("mapping_up", GameAction.Up), ("mapping_down", GameAction.Down), ("mapping_left", GameAction.Left), ("mapping_right", GameAction.Right),
             ("mapping_shot", GameAction.Attack), ("mapping_jump", GameAction.Jump), ("mapping_dash", Actions.Run),
         };
-        if (style != "MODERN")
-            rows.AddRange([("mapping_item_select", Actions.ItemSelect), ("mapping_item_cancel", Actions.ItemCancel)]);
+        rows.AddRange(new[] { ("mapping_item_select", Actions.ItemSelect), ("mapping_item_cancel", Actions.ItemCancel) }
+            .Where(row => !style.Drops(row.Item2)));
         rows.AddRange([("mapping_angle_up", Actions.AngleUp), ("mapping_angle_down", Actions.AngleDown)]);
 
         // In the Classic and GBA styles each item's row is SELECT and the item, the Super Missile the cartridge's SUPER
         // alone, so that every row fits beside its button.
         string[] items = ["missile", "super_missile", "power_bomb", "xray", "grapple"];
         for (int index = 0; index < items.Length; index++)
-            rows.Add((style == "MODERN" ? $"mapping_{items[index]}" : $"mapping_select_{items[index]}", Actions.ItemButtons[index].Action));
-        if (style == "GBA")
+            rows.Add((style.HandsOn(Actions.ItemButtons[index].Action) ? $"mapping_{items[index]}" : $"mapping_select_{items[index]}", Actions.ItemButtons[index].Action));
+        if (style.Choice == ItemChoice.Armed)
             rows.Add(("mapping_arm", Actions.Arm));
         return rows;
     }
