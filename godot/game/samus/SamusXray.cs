@@ -18,7 +18,11 @@ namespace Game;
 /// by the scope's grey, an overlay of its own taken from all that is seen of the room, its liquid, overlays and fog
 /// too, whatever draws them (<see cref="RoomDepth.OverRoom"/>), so the game darkens while it looks and the cone shows
 /// the room as it is. A room whose blocks it does not see keeps its backdrops and is darkened all the same, the beam
-/// seen there as on the cartridge (Phantoon's room); a Fireflea room's dark is not washed, as on the cartridge.
+/// seen there as on the cartridge (Phantoon's room). In a room its Firefleas darken it sees no blocks, keeps the room's
+/// backdrops and does not wash it, as the cartridge's sees none where the room's effect is the Firefleas' ($91:D143):
+/// such a room draws its rock behind itself, which the scope hid. Their dark is lifted inside its cone and kept outside
+/// it (<see cref="DarkOutsideCone"/>), as the cartridge's blending there ($88:81DB) makes the beam's window the colour
+/// window (WOBJSEL $80) and does its colour math, the Firefleas' dark, only outside it (CGWSEL $20).
 /// It is a child of Samus. While it is open it suspends some of the
 /// room (<see cref="Suspends"/>), and its beam runs its own course (<see cref="StepBeam"/>) whoever has hold of her:
 /// it warms up, is looked along while the run action is held, closes once that is let go, and then finishes, which
@@ -78,11 +82,34 @@ public partial class SamusXray : Node2D
     /// </summary>
     private static readonly Color BehindColour = Colors.Black;
 
+    /// <summary>The Firefleas' dark laid again outside its cone, a share taken from every colour, while it has lifted it.</summary>
+    private readonly Node2D _dark = new() { Name = "Dark", LightMask = 0, ZAsRelative = false, ZIndex = RoomDepth.OverRoom };
+
     /// <summary>The room it looks through, whose backdrops it has hidden; none while none are.</summary>
     private Room? _hidingBackdrops;
 
     /// <summary>Whether the room it was opened in sees its blocks through it, and whether it is washed outside its cone.</summary>
     private bool _seesThrough, _washes;
+
+    /// <summary>The dark the Firefleas of the room it was opened in lay over it, if they do, and the world's light it is laid in.</summary>
+    private FirefleaDarkness? _firefleaDark;
+    private WorldLight? _light;
+
+    /// <summary>The Firefleas' dark it has lifted from the room while it looks, laying it again outside its cone; none while it has not.</summary>
+    private FirefleaDarkness? _liftedDark;
+
+    /// <summary>Whether it sees the room's blocks as it now looks: what of the room's tiles lie within its reach.</summary>
+    public bool SeesBlocks => _sight is not null;
+
+    /// <summary>Whether it washes the room outside its cone as it now looks.</summary>
+    public bool Washes => IsOpen && _lookedThrough && _washes;
+
+    /// <summary>
+    /// How dark it leaves the room outside its cone as it now looks, out of one: the Firefleas' dark it has lifted from
+    /// the room, laid again there where it does not wash the room; none otherwise, and none inside the cone.
+    /// </summary>
+    public float DarkOutsideCone =>
+        IsOpen && _lookedThrough && !_washes && _liftedDark is { } dark && IsInstanceValid(dark) ? dark.Dark : 0;
 
     /// <inheritdoc/>
     public override void _Ready()
@@ -92,10 +119,13 @@ public partial class SamusXray : Node2D
         _wash.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Sub };
         _wash.Draw += DrawWash;
         _behind.Draw += DrawBehind;
+        _dark.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Mul };
+        _dark.Draw += DrawDark;
         _window.AddChild(_seen);
         AddChild(_window);
         AddChild(_wash);
         AddChild(_behind);
+        AddChild(_dark);
     }
 
     /// <inheritdoc/>
@@ -107,6 +137,9 @@ public partial class SamusXray : Node2D
             _seen.GlobalPosition = sight.Terrain.GlobalPosition;
             _seen.QueueRedraw();
         }
+        // The dark it lays again pulses with the Firefleas' own.
+        if (_liftedDark is not null)
+            _dark.QueueRedraw();
     }
 
     /// <summary>Whether the scope is being looked through.</summary>
@@ -173,8 +206,10 @@ public partial class SamusXray : Node2D
         _halfWidth = 0;
 
         Room room = samus.Room;
-        _seesThrough = room.ShowsBlocksToSight;
-        _washes = !room.GetChildren().OfType<FirefleaDarkness>().Any();
+        _firefleaDark = room.GetChildren().OfType<FirefleaDarkness>().FirstOrDefault();
+        _light = room.Session.Light;
+        _seesThrough = room.ShowsBlocksToSight && _firefleaDark is null;
+        _washes = _firefleaDark is null;
         Redraw();
     }
 
@@ -274,6 +309,12 @@ public partial class SamusXray : Node2D
                 _hidingBackdrops = samus.Room;
                 _hidingBackdrops.ShowBackdrops(false);
             }
+            // The Firefleas' dark is lifted inside the cone: the scope lifts it from the room and lays it outside.
+            if (_firefleaDark is { } dark && IsInstanceValid(dark))
+            {
+                _liftedDark = dark;
+                dark.Lift(true);
+            }
         }
         else if (_fullyOpen)
         {
@@ -299,7 +340,7 @@ public partial class SamusXray : Node2D
         int reach = samus.Values.XrayReach;
         var sweep = new PixelRect(_facingLeft ? eye.X.Whole - reach : eye.X.Whole, eye.Y.Whole - reach, reach, reach * 2);
         // In some rooms the scope shows nothing of the room's blocks: the cone still opens, and that is all.
-        if (!samus.Room.ShowsBlocksToSight)
+        if (!_seesThrough)
         {
             _sight = null;
             Redraw();
@@ -313,12 +354,15 @@ public partial class SamusXray : Node2D
         Redraw();
     }
 
-    /// <summary>The room it looked through shows its backdrops again, if it hid them.</summary>
+    /// <summary>The room it looked through shows its backdrops and its Firefleas' dark again, if it took them away.</summary>
     private void ShowBackdropsAgain()
     {
         if (_hidingBackdrops is { } room && IsInstanceValid(room))
             room.ShowBackdrops(true);
         _hidingBackdrops = null;
+        if (_liftedDark is { } dark && IsInstanceValid(dark))
+            dark.Lift(false);
+        _liftedDark = null;
     }
 
     /// <summary>Draws it again: its cone, what it sees, its wash and what lies behind.</summary>
@@ -328,6 +372,7 @@ public partial class SamusXray : Node2D
         _seen.QueueRedraw();
         _wash.QueueRedraw();
         _behind.QueueRedraw();
+        _dark.QueueRedraw();
     }
 
     /// <summary>Draws what it sees of the room's tiles, laid where they are, on its part that shows them.</summary>
@@ -354,14 +399,33 @@ public partial class SamusXray : Node2D
             _behind.DrawRect(new Rect2(_eye - new Vector2(Reach, Reach), new Vector2(Reach * 2, Reach * 2)), BehindColour);
     }
 
-    /// <summary>
-    /// Draws its grey over everything outside its cone: round the eye from the cone's lower edge, behind her, to its
-    /// upper edge. A cone with no width is a ray a pixel wide, and all the view round the eye is washed.
-    /// </summary>
+    /// <summary>Draws its grey over everything outside its cone (<see cref="OutsideCone"/>).</summary>
     private void DrawWash()
     {
-        if (!IsOpen || !_lookedThrough || !_washes)
+        if (IsOpen && _lookedThrough && _washes)
+            _wash.DrawColoredPolygon(OutsideCone(), new Color(WashLevel, WashLevel, WashLevel));
+    }
+
+    /// <summary>
+    /// Draws the Firefleas' dark it lifted from the room over everything outside its cone (<see cref="OutsideCone"/>),
+    /// multiplying each colour by the light it leaves, as the room's own dark would; undone of the world's dark, which
+    /// is laid over it too.
+    /// </summary>
+    private void DrawDark()
+    {
+        float dark = DarkOutsideCone;
+        if (dark <= 0)
             return;
+        Color shining = _light?.Shining ?? Colors.White;
+        _dark.DrawColoredPolygon(OutsideCone(), new Color(shining.R * (1 - dark), shining.G * (1 - dark), shining.B * (1 - dark)));
+    }
+
+    /// <summary>
+    /// Everything outside its cone, as a polygon where the scope lies: round the eye from the cone's lower edge, behind
+    /// her, to its upper edge. A cone with no width is a ray a pixel wide, and all the view round the eye is outside it.
+    /// </summary>
+    private Vector2[] OutsideCone()
+    {
         float forward = _facingLeft ? -1 : 1;
         Vector2 Around(int angle)
         {
@@ -378,7 +442,7 @@ public partial class SamusXray : Node2D
             outside.Add(Around(angle));
         if (_halfWidth > 0)
             outside.Add(Around(to));
-        _wash.DrawColoredPolygon([.. outside], new Color(WashLevel, WashLevel, WashLevel));
+        return [.. outside];
     }
 
     /// <summary>Draws the cone on <paramref name="on"/>, which lies where the scope does, in <paramref name="colour"/>.</summary>

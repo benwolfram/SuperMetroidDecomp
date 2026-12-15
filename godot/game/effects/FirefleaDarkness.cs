@@ -43,7 +43,7 @@ public partial class FirefleaDarkness : RoomEffect
     /// <inheritdoc/>
     protected override void OnSetup(Room room)
     {
-        (_killed, _pulse, _wait) = (0, 0, PulseStepUpdates);
+        (_killed, _pulse, _wait, _lifted) = (0, 0, PulseStepUpdates, false);
         _in = room;
 
         (_shown, _givenShown) = (-1, -1);
@@ -65,6 +65,27 @@ public partial class FirefleaDarkness : RoomEffect
         _killed = Math.Min(_killed + 1, DarknessLevels.Length - 1);
     }
 
+    /// <summary>Whether its dark is lifted while a scope looks through the room (<see cref="Lift"/>).</summary>
+    private bool _lifted;
+
+    /// <summary>
+    /// How dark it makes the room, out of one, lifted or not: none while it is not at work. A scope that lifts it lays
+    /// it again itself where the room is to stay dark.
+    /// </summary>
+    public float Dark => IsActive ? Math.Min(31, DarknessLevels[_killed] + Pulse[_pulse]) / 31f : 0f;
+
+    /// <summary>
+    /// Lifts its dark from the whole room, or lays it again: the scope looking through the room lifts it, and lays it
+    /// again outside its cone itself, as the cartridge's colour math there is kept outside the beam's window. It keeps
+    /// its count and its pulse meanwhile.
+    /// </summary>
+    public void Lift(bool lifted)
+    {
+        _lifted = lifted;
+        if (_in is { } room)
+            Darken(room);
+    }
+
     /// <inheritdoc/>
     protected override void OnStep(Room room)
     {
@@ -80,12 +101,12 @@ public partial class FirefleaDarkness : RoomEffect
     }
 
     /// <summary>
-    /// Shows the dark as it now stands, none while it is not at work: taken from everything drawn in the room, and
-    /// every light of the room lit as strongly.
+    /// Shows the dark as it now stands, none while it is not at work or is lifted: taken from everything drawn in the
+    /// room, and every light of the room lit as strongly.
     /// </summary>
     private void Darken(Room room)
     {
-        float dark = IsActive ? Math.Min(31, DarknessLevels[_killed] + Pulse[_pulse]) / 31f : 0f;
+        float dark = _lifted ? 0f : Dark;
         float given = room.Session.Light.Given;
         if (dark == _shown && given == _givenShown)
             return;
