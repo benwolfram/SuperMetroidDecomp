@@ -149,13 +149,13 @@ workflow again, then name the new release in `release.py` and put its sum in `gr
 
 **What it is.** The Android game runs on our own build of Godot's engine. It is Godot's C# Android release template,
 built from Godot's own release with a build profile, which leaves out the classes and build options the game does not
-use, and three changes of ours to Godot's code, below.
+use, and four changes of ours to Godot's code, below.
 
 **Where it is built.**
 - The branch `rebirth-4.7.2-android-engine` of our fork, MrJackSpade/godot, holds Godot's `4.7.2-stable`, the profile
   (`rebirth.gdbuild`) and the workflow `rebirth_android_engine.yml`. Godot's own CI is not carried there.
 - A pushed `rebirth-<Godot version>-android-engine-<n>` tag builds the template as Godot builds its official one, with `build_profile=rebirth.gdbuild`.
-  The branch's three changes to Godot's code:
+  The branch's four changes to Godot's code:
   - The C# module refuses a call of a method the engine was built without, saying so, where it would have followed
     a null pointer. Our GodotSharp looks such a method up as none, since the game's bindings are made from Godot's
     whole API.
@@ -168,6 +168,10 @@ use, and three changes of ours to Godot's code, below.
     the 2D renderer now takes a map refused with none as the context lost: the rendering server draws nothing more and
     emits `context_lost` once, as the frame ends. The game hears it on Android (`GameLoop`), sets aside the preset
     whose filter was drawn (`UndrawablePresets`) and starts again.
+  - On a PowerVR card the 2D renderer copies its buffers of items and lights with `glBufferSubData`, where it maps them
+    with no synchronization on every other (#4898). A Moto G56 (PowerVR BXM-8-256) shows Samus, her foes and the on-screen
+    buttons as they were some frames before, and a room with none of its blocks, as if what was written through such a
+    map did not always reach the GPU. Not yet confirmed on that phone.
 - The tag's release holds the stripped engine, its symbols, `libc++_shared.so`, the profile and their SHA-256 sums.
 
 **How the game uses it.**
