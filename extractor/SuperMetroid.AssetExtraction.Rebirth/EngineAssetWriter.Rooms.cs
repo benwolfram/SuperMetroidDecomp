@@ -167,6 +167,17 @@ public sealed partial class EngineAssetWriter
         }
     }
 
+    /// <summary>
+    /// Writes the pace of the passage through every door: the scroll moves the view four pixels an update
+    /// (<c>$80:AE9D</c> and its fellows), and the fades out and in change the colours in twelve parts
+    /// (<c>$82:D962</c>).
+    /// </summary>
+    private void WriteDoorPassage() => _tree.WriteData("rooms/door_passage.json", new DoorPassageData
+    {
+        ScrollStep = 4,
+        FadeParts = 12,
+    }.Serialize());
+
     /// <summary>The file of the bands a scrolling sky drifts in, which every room with such a sky shares.</summary>
     internal const string SkyBandsFile = "backdrops/scrolling_sky_bands.json";
 

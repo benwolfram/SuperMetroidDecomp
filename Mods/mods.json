@@ -69,6 +69,12 @@
           "name": "Elevator Speed",
           "description": "Elevators ride faster, as in Redux.",
           "on": true
+        },
+        {
+          "id": "door_speed",
+          "name": "Door Speed",
+          "description": "Doors scroll and fade twice as fast, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

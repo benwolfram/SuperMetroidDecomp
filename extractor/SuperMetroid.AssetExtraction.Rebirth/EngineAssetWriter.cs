@@ -95,7 +95,11 @@ public sealed partial class EngineAssetWriter
         ("assets_part_draygon", "Draygon", writer => writer.WriteDraygon()),
         ("assets_part_rooms_patches", "the rooms' patches", writer => writer.WriteRoomPatches()),
         ("assets_part_backdrops", "the backdrops", writer => writer.WriteBackdrops()),
-        ("assets_part_doors_lit_colours", "the doors' lit colours", writer => writer.WriteDoorLitColours()),
+        ("assets_part_doors_lit_colours", "the doors' lit colours", writer =>
+        {
+            writer.WriteDoorLitColours();
+            writer.WriteDoorPassage();
+        }),
         ("assets_part_statue_hall", "the statue hall", writer => writer.WriteStatueHall()),
         ("assets_part_liquids_and_overlays", "the liquids and overlays", writer => writer.WriteLiquidsAndOverlays()),
         ("assets_part_ceres_floors", "Ceres's floors", writer => writer.WriteCeresFloors()),

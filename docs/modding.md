@@ -267,11 +267,11 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship
-  Landing** and its **Elevator Speed**, each a folder of data files that give only the values Redux changes. One-Shot
-  Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon
-  Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates`
-  and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`)
-  and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
+  Landing**, its **Elevator Speed** and its **Door Speed**, each a folder of data files that give only the values Redux
+  changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile
+  opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's
+  `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed`
+  (`samus/weapons/beam.json`) and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
   `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26,
   so the cone opens to 26 256ths of a turn each side, and her `xray_widening_step` as 27, so it is fully open the first
   update it widens; and, from game version 2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update,
@@ -281,6 +281,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   option empty. Elevator Speed, from game version 2.0.0-unstable.11, gives the elevator's pixels an update at each stage
   of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5, `leaving_down_speed` 2, `leaving_down_speed_into_door` 1,
   for the updates a ride down goes on behind its door, and `arriving_speed` 2.5, each 1.5 on the cartridge. The player's
-  Fast Elevators setting, when on, wins over them. Older versions of the mod carry the option empty.
+  Fast Elevators setting, when on, wins over them. Older versions of the mod carry the option empty. Door Speed, from
+  game version 2.0.0-unstable.11, gives the pace of every door's passage (`rooms/door_passage.json`): its `scroll_step` 8
+  pixels an update for the cartridge's 4, so the scroll takes half the updates and carries Samus twice as far each, and
+  its `fade_parts` 6 for the cartridge's 12, so each fade takes nine updates for fifteen. VARIA's fast doors double only
+  the cartridge's own scroll, so with both the scroll is Door Speed's. Older versions of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.
