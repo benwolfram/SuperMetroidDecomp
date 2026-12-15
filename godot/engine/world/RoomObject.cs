@@ -24,7 +24,7 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IRememb
 
     /// <summary>
     /// The data file its values are read from (<see cref="Values"/>); none for a kind that takes nothing from one, as
-    /// an item, which reads its item type, and a station do: it keeps its kind's own values and reads nothing.
+    /// an item, which reads its item type, and a save station do: it keeps its kind's own values and reads nothing.
     /// </summary>
     [Export(PropertyHint.File)]
     public string DataFile { get; set; } = "";

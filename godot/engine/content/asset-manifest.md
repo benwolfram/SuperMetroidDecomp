@@ -205,6 +205,7 @@ class in core/Rebirth.Core/Values reads, as its JSON reader names them.
 | `objects/door_cap_yellow_right.json` | `Barrier` | any_hit, close_sound, colliders, damaged_by, health, hurt_sound, open_sound, opens_around_player, picture_offset, plain_opened_by, reactions, refused_sound, sealed_sound, shown_on_first_turn, timelines |
 | `objects/door_cap_yellow_up.json` | `Barrier` | any_hit, close_sound, colliders, damaged_by, health, hurt_sound, open_sound, opens_around_player, picture_offset, plain_opened_by, reactions, refused_sound, sealed_sound, shown_on_first_turn, timelines |
 | `objects/elevator.json` | `Elevator` | arriving_speed, colliders, leaving_down_speed, leaving_down_speed_into_door, leaving_up_speed, picture_offset, timelines |
+| `objects/energy_station.json` | `Station` | colliders, picture_offset, refills, timelines, works_when_full |
 | `objects/escape_dachora.json` | `EscapeDachora` | colliders, picture_offset, timelines |
 | `objects/escape_etecoon.json` | `EscapeEtecoon` | colliders, picture_offset, timelines |
 | `objects/etecoon.json` | `Etecoon` | colliders, jump_sound, picture_offset, timelines, wake_sound, wall_sound |
@@ -216,6 +217,7 @@ class in core/Rebirth.Core/Values reads, as its JSON reader names them.
 | `objects/glass_tube.json` | `GlassTube` | break_sound, bubble, colliders, crack, cracking, dud_sound, intact, mirrors, open_patch, picture_offset, shards, shattered, timelines |
 | `objects/gunship.json` | `Gunship` | bottom, bottom_below_top, colliders, descent_slows_above, dust_effects, glow, hover_sound, pad_above_top, pad_closed, pad_closing, pad_closing_sound, pad_opening, pad_opening_sound, picture_offset, saved_message_before_opening_updates, saved_message_hold_updates, saving_sound, saving_updates, timelines, top |
 | `objects/item_shell.json` | `Barrier` | any_hit, close_sound, colliders, damaged_by, health, hurt_sound, open_sound, opens_around_player, picture_offset, plain_opened_by, reactions, refused_sound, sealed_sound, shown_on_first_turn, timelines |
+| `objects/missile_station.json` | `Station` | colliders, picture_offset, refills, timelines, works_when_full |
 | `objects/morph_ball_eye.json` | `MorphBallEye` | activation_sound, aims, beam_stop_sound, colliders, glow, glow_updates, mounts, picture_offset, timelines, transition_updates |
 | `objects/samus_eater.json` | `SamusEaters` |  |
 | `rooms/tourian_statue_hall.json` | `TourianStatueHall` |  |

@@ -117,6 +117,12 @@
           "name": "Power Bomb Reveal",
           "description": "A Power Bomb's blast shows hidden Super Missile, crumble and Speed Booster blocks, as a bomb's does.",
           "on": true
+        },
+        {
+          "id": "missile_station",
+          "name": "Missile Station",
+          "description": "Missile stations refill Super Missiles and Power Bombs too, even when full.",
+          "on": true
         }
       ],
       "tags": [

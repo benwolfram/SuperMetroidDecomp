@@ -1,5 +1,6 @@
 using Engine.Actors;
 using Engine.Collision;
+using Engine.Content;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests.Actors;
@@ -253,9 +254,11 @@ public sealed class ObjectsChecks
     public void ARefillStationHoldsThePlayerThenFillsWhatItLists()
     {
         using var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+        world.Assets.With("objects/refill.json", """{ "refills": ["energy"], "works_when_full": false }""");
         var station = world.Place(new Station
         {
-            Name = "Refill", Kind = Station.Does.Refills, Refills = [Inventory.Energy], Size = new Vector2I(32, 48), WorkUpdates = 10,
+            Name = "Refill", DataFile = "objects/refill.json", Kind = Station.Does.Refills, Size = new Vector2I(32, 48),
+            WorkUpdates = 10,
         }, 84, 32);
         world.Setup();
         world.Player.Inventory.Lose(Inventory.Energy, 50);
@@ -275,6 +278,42 @@ public sealed class ObjectsChecks
         // Full now, and still standing in it: it does not start again.
         world.Step(5);
         Expect.False(world.Player.State is UsingStationState);
+    }
+
+    [Check]
+    public void ARefillStationWhoseDataSaysSoWorksForOneWhoIsFull()
+    {
+        using var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+        world.Assets.With("objects/refill.json", """{ "refills": ["energy"], "works_when_full": true }""");
+        world.Place(new Station
+        {
+            Name = "Refill", DataFile = "objects/refill.json", Kind = Station.Does.Refills, Size = new Vector2I(32, 48),
+            WorkUpdates = 10,
+        }, 84, 32);
+        world.Setup();
+
+        // Full, and taken all the same on the update after the first she stood there; it holds her through its work.
+        world.Step(2);
+        Expect.True(world.Player.State is UsingStationState);
+        world.Step(10);
+        Expect.True(world.Player.State.InControl);
+        Expect.True(world.Player.Inventory.IsFull(Inventory.Energy));
+    }
+
+    [Check]
+    public void ARefillStationsDataMustNameEachAmountOnceAsAnAmountsNameIsWritten()
+    {
+        foreach (string refills in new[] { "[\"Energy\"]", "[\"\"]", "[\"energy\", \"energy\"]" })
+        {
+            using var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+            world.Assets.With("objects/refill.json", $$"""{ "refills": {{refills}}, "works_when_full": false }""");
+            world.Place(new Station
+            {
+                Name = "Refill", DataFile = "objects/refill.json", Kind = Station.Does.Refills,
+                Size = new Vector2I(32, 48), WorkUpdates = 10,
+            }, 84, 32);
+            Expect.Throws<ContentException>(() => world.Setup(), refills);
+        }
     }
 
     [Check]
