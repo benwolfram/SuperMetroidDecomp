@@ -309,9 +309,12 @@ public partial class ModsMode : GameMode
                 return;
             case Act.MoveUp:
             case Act.MoveDown:
-                (string moved, int by) = (KeyShown(), row.Act == Act.MoveUp ? -1 : 1);
-                Mods.Move(moved, by);
-                Changed(null, () => Mods.Move(moved, -by));
+                // A move at an end goes nowhere, so the undo moves back as far as it went, not as far as it was asked.
+                string moved = KeyShown();
+                int stood = IndexOf(moved);
+                Mods.Move(moved, row.Act == Act.MoveUp ? -1 : 1);
+                int went = IndexOf(moved) - stood;
+                Changed(null, () => Mods.Move(moved, -went));
                 return;
             case Act.Update when _page == Page.InstalledMod:
                 InstalledMod updated = Mods.Find(KeyShown());
@@ -329,7 +332,7 @@ public partial class ModsMode : GameMode
                 Mods.Uninstall(id);
                 if (_page == Page.InstalledMod)
                     _page = Page.Installed;
-                Changed(Session.Text.Get("mods_uninstalled", ("name", name)));
+                Changed(Session.Text.Get("mods_uninstalled", ("name", name)), () => Session.SwitchOffUntilTaken(() => ShownSettings.Apply(Session)));
                 return;
             case Act.Search:
                 Ask("Search", Session.Text.Get("mods_search_prompt"), _search, typed =>
@@ -476,6 +479,9 @@ public partial class ModsMode : GameMode
             return wrong.Message;
         }
     }
+
+    /// <summary>Where the mod <paramref name="id"/> stands in the order of the mods installed.</summary>
+    private int IndexOf(string id) => Mods.All.Select(mod => mod.Id).ToList().IndexOf(id);
 
     /// <summary>Begins reading the mods the repositories offer, beside the page, in place of those read before.</summary>
     private void Read()

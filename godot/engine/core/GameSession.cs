@@ -111,6 +111,36 @@ public sealed class GameSession
         return true;
     }
 
+    /// <summary>
+    /// Switches off, one at a time from the top, the mods switched on that change play, until the game can take what is
+    /// left laid (<see cref="GameDefinition.CheckLaid"/>), each time laying them again with <paramref name="lay"/>. As the
+    /// game starts, and as a mod is uninstalled, which cannot be put back: a mod left on that names what only the one
+    /// gone gave, or one edited so the game cannot take it, would otherwise fail in play, before the player could reach
+    /// the Mods page to switch it off. Returns the ids of the mods switched off, none where the game took them as they were.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The game cannot take what is laid with every such mod switched off.</exception>
+    public IReadOnlyList<string> SwitchOffUntilTaken(Action lay)
+    {
+        ArgumentNullException.ThrowIfNull(lay);
+        var off = new List<string>();
+        while (true)
+        {
+            lay();
+            try
+            {
+                Definition.CheckLaid(Content);
+                return off;
+            }
+            catch (Exception wrong) when (wrong is InvalidDataException or ContentException)
+            {
+                InstalledMod top = Mods.All.FirstOrDefault(mod => mod.On && mod.ChangesPlay) ?? throw new InvalidDataException(wrong.Message, wrong);
+                Mods.Switch(top.Id, false);
+                off.Add(top.Id);
+                GD.PrintErr($"The mod \"{top.Id}\" is switched off: {wrong.Message}");
+            }
+        }
+    }
+
     /// <summary>The save slots.</summary>
     public SaveFile Saves { get; }
 

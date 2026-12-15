@@ -320,6 +320,33 @@ public sealed class ControlsChecks
     }
 
     [Check]
+    public void AModLeftNamingAnActionOnlyAModUninstalledGaveIsSwitchedOff()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
+        InstalledMods mods = play.Session.Mods;
+        mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                """{ "id": "leaning", "name": "leaning", "version": "1", "game_versions": "" }""");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, ControlStyle.RulesFile),
+                """{ "rules": { "aim_jumps": { "held": ["gba_aim"], "gives": ["jump"] } } }""");
+        });
+        Expect.True(play.Session.SwitchOffUntilTaken(() => play.Session.LayMods()).Count == 0, "with the GBA Aim there, the game takes it");
+
+        mods.Uninstall("gba_aim");
+        string? why = ModsMode.Lay(play.Session, () => play.Session.SwitchOffUntilTaken(() => ShownSettings.Apply(play.Session)));
+        Expect.True(why?.Contains("gba_aim", StringComparison.Ordinal) == true, $"uninstalled, the page says what the mod left named, not {why}");
+        Expect.False(mods.Find("leaning").On, "and switches that mod off");
+        Expect.Equal(0, ControlStyle.ModRules(play.Session.Content).Count, "so play reads none of it");
+
+        // As the game starts, a mod switched on that the game cannot take is switched off before play.
+        mods.Switch("leaning", true);
+        play.Session.LayMods();
+        IReadOnlyList<string> off = play.Session.SwitchOffUntilTaken(() => play.Session.LayMods());
+        Expect.True(off.SequenceEqual(["leaning"]), $"switched off as the game starts: {string.Join(",", off)}");
+    }
+
+    [Check]
     public void AFaceButtonBoundBeforeIsNamedNothingUntilItIsBoundAgain()
     {
         GameText text = GameText.Read("the mapping's words", new Rebirth.Json.JsonReader(

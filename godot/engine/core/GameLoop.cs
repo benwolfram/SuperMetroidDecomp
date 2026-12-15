@@ -307,6 +307,7 @@ public partial class GameLoop : Node
             var saves = new SaveFile(savesFolder, definition.SaveSlots);
             var mods = new InstalledMods(modsFolder, definition.IsLookOrSound);
             Start(definition, source, content, mods, saves, options);
+            Session.SwitchOffUntilTaken(() => Session.LayMods());
             BindAddedActions();
             AddChild(new Engine.Audio.AudioDirector(Session));
 

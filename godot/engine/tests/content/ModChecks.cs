@@ -418,6 +418,8 @@ public sealed class ModChecks
         // The fingerprint is of what changes play alone: a picture changed leaves it.
         File.WriteAllBytes(Path.Combine(store.Folder, "rules", "look.png"), [9]);
         Expect.Equal(print, store.Mods.PlayPrint(Path.Combine(store.Folder, "rules")), "a picture changed leaves the fingerprint as it was");
+        File.WriteAllBytes(Path.Combine(store.Folder, "rules", ".DS_Store"), [7]);
+        Expect.Equal(print, store.Mods.PlayPrint(Path.Combine(store.Folder, "rules")), "a hidden file the computer wrote leaves it too");
 
         using var played = new ModStore(LookOrSound);
         InstalledMods.PlaceRecorded(recorded, store.Mods, played.Folder);
@@ -443,6 +445,7 @@ public sealed class ModChecks
         }
 
         Expect.True(message.Contains("\"rules\"", StringComparison.Ordinal), $"a mod whose data changed refuses the recording, by name: {message}");
+        Expect.False(Directory.Exists(Path.Combine(refused.Folder, "look")), "and nothing of the recording's mods is placed");
     }
 
     /// <summary>A throwaway folder the mods are installed in, every file of a mod look or sound unless <paramref name="isLookOrSound"/> says otherwise.</summary>
