@@ -275,6 +275,7 @@ public sealed class Escape : ISessionService
             {
                 ClearHours = (int)Math.Min(99, minutes / 60),
                 ClearMinutes = (int)(minutes % 60),
+                ClearSeconds = setTime is null ? (int)(session.Progress.PlayUpdates / 60 % 60) : 0,
                 // ACCURATE TIME shows every update the game was under way, to the second, at sixty updates a second.
                 ShownTime = setTime is null && Settings.PlayerSettings.AccurateTime.In(session.Settings)
                     ? TimeSpan.FromSeconds(session.Progress.GameUpdates / 60) : null,

@@ -2866,7 +2866,8 @@ explosions and shaking in each escape room (`EscapeRoom`), each blast felt heavy
   room's `ZebesDeparture` sequence, which takes the screen's darkness from fully lit to black a level an update
   and tells the `Escape` service she has left, and the
   service takes down the clear time, the share of items found and whether the animals escaped for the ending to
-  show. On the cartridge the ending does not end, the game left on her sign-off; here start on that last screen
+  show. The clear time is hours and minutes of play, as on the cartridge, or with the seconds after them, each number's
+  two figures put up together, where the ending's data says so (`clear_time_seconds`). On the cartridge the ending does not end, the game left on her sign-off; here start on that last screen
   leaves for the title, the game's last save made as though she had saved in her gunship, refilled there, with the
   game's completion recorded in it (`StoryEvents.GameCompleted`, which changes nothing of play, #4619). Shoot or start
   held through the credits fills the opening's circle (`HoldToSkip`) and ends the roll as its end does (#4618).

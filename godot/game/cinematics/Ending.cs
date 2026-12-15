@@ -35,6 +35,9 @@ public partial class Ending : Cinematic
     /// <summary>The minutes of play past those hours.</summary>
     public int ClearMinutes { get; set; }
 
+    /// <summary>The seconds of play past those minutes, which the clear time shows when its data says so.</summary>
+    public int ClearSeconds { get; set; }
+
     /// <summary>
     /// The time the clear time shows in place of the hours and minutes of play, to the second (ACCURATE TIME, #3035);
     /// none to show those. The reward still goes by the hours of play.

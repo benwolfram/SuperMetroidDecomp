@@ -87,6 +87,12 @@
           "name": "Equipment Page",
           "description": "The equipment page shows her item percentage and game time, as in Redux.",
           "on": true
+        },
+        {
+          "id": "clear_time",
+          "name": "Clear Time",
+          "description": "The ending's clear time shows the seconds too, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

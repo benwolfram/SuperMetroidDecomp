@@ -267,13 +267,13 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship
-  Landing**, its **Elevator Speed**, its **Door Speed**, its **Message Boxes** and its **Equipment Page**, each a folder
-  of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
-  (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
-  and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
-  variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
-  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
-  gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
+  Landing**, its **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page** and its **Clear
+  Time**, each a folder of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's
+  `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
+  fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates`
+  as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's
+  circle, `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`).
+  X-ray Scope gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
   `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version 2.0.0-unstable.11,
   her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship Landing gives, from
   game version 2.0.0-unstable.11, the gunship's `descent_slows_above` (`objects/gunship.json`), how many pixels above
@@ -302,6 +302,11 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   cartridge's own tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in
   a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME above the
   suit box. `play_time`'s `lowers` moves the page's right side, its base, words, controls and selector places, a row
-  down to make room for its box. Older versions of the mod carry the option empty.
+  down to make room for its box. Older versions of the mod carry the option empty. Clear Time, from game version
+  2.0.0-unstable.11, has the ending's clear time show the seconds of play after the minutes (`cinematics/ending.json`):
+  its `clear_time_seconds` true, so the time reads hours, minutes and seconds, each number's two figures put up together
+  in the cartridge's five steps, and the words and the figures set farther left to make room, `result_texts`'
+  `ending_clear_time` at `x` 48 for the cartridge's 64 and `clear_time_figures` at `x` 144 for 152. Older versions of
+  the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.
