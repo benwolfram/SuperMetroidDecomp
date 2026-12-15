@@ -77,6 +77,10 @@ public partial class AttractDemoMode : PlayingMode
     /// <inheritdoc/>
     protected override void Enter()
     {
+        // A demo is a recording of the cartridge: the mods that change play (VARIA Tweaks, Auto Run, physics) are set
+        // aside before its room is built, and the title lays them again as it is come back to.
+        Game.Settings.ShownSettings.Apply(Session);
+
         // A demo is no game's: it plays in the world as the rooms' scenes give it.
         Session.UseLayout(Session.WorldIndex.Authored);
 

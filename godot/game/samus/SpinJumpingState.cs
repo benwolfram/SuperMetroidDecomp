@@ -468,8 +468,9 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
 
     /// <summary>
     /// Jumps again in mid-air when the space jump is on: on a fresh press of jump while she is falling, not rising and
-    /// not adrift, and only while her falling speed is within the window of the medium she was last in: the window is
-    /// each medium's data, which VARIA's infinite Space Jump (#3030, its patch of the branch at $90:A493) opens wide. The jump sets the spin
+    /// not adrift, and only while her falling speed is within the window of the medium she was last in, unless the rule
+    /// <see cref="Rebirth.Values.SamusRulesData.SpaceJumpAtAnyFall"/> sets it aside (VARIA's infinite Space Jump, #3030,
+    /// its patch of the branch at $90:A493), so that it holds whatever window a physics mod gives. The jump sets the spin
     /// up again, as a turn does, and so asks for the Space Jump's sound when hers is the Space Jump's spin; the Screw
     /// Attack's looping sound, and a plain spin's, go on from where they are, as the cartridge's setting up of a spin
     /// from a spin asks for no other ($91:F624).
@@ -481,7 +482,7 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
         Pixels falling = owner.Velocity.Y;
         // The least speed is the medium's she was in as her last update ended, as the cartridge remembers it.
         bool inWindow = falling >= ((Samus)owner).MediumLastEntered.Speed(SpaceJumpLeastFall) && falling < owner.Medium.Speed(SpaceJumpMostFall);
-        if (!inWindow)
+        if (!inWindow && ((Samus)owner).Rules.SpaceJumpAtAnyFall != true)
             return;
         owner.Rise(owner.LaunchSpeed(offWall: false, owner.Form));
         if (_spin == "space_jumping")

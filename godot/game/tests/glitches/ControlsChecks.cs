@@ -304,6 +304,35 @@ public sealed class ControlsChecks
         mods.Switch(id, false);
     }
 
+    /// <summary>A mod giving a door's or an elevator's pace the game cannot take is switched off as it is laid, as one of controls is.</summary>
+    [Check]
+    public void AModGivingAPaceOfNoneIsSwitchedOffAsItIsLaid()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("varia_tweaks", "fast_doors", "fast_elevators"));
+        InstalledMods mods = play.Session.Mods;
+        foreach ((string id, string file, string pace) in new[]
+        {
+            ("still_doors", DoorTransitionMode.PassageFile, """{ "scroll_steps_per_update": 0 }"""),
+            ("still_elevators", ElevatorPace.DataFile, """{ "arriving_speed": 0 }"""),
+        })
+        {
+            mods.Install(folder =>
+            {
+                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                    $$"""{ "id": "{{id}}", "name": "{{id}}", "version": "1", "game_versions": "" }""");
+                File.WriteAllText(InstalledMods.PlaceIn(folder, file), pace);
+            });
+
+            // Installed last, under VARIA Tweaks, its pace is laid over by the mod's own: on top, it is the one read.
+            mods.Move(id, -mods.All.Count);
+            ShownSettings.Apply(play.Session);
+            Expect.False(mods.Find(id).On, $"{id} is switched off");
+            Expect.True(play.Session.Refused?.Contains(id, StringComparison.Ordinal) == true, $"the page says why {id} is, not {play.Session.Refused}");
+        }
+
+        Expect.True(mods.Find("varia_tweaks").On, "the mod of paces it can take is left on");
+    }
+
     [Check]
     public void AModWhoseControlsCannotBeTakenIsSwitchedOffAsItIsLaidNeverInPlay()
     {

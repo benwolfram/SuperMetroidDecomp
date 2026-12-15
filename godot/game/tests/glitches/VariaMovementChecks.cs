@@ -24,6 +24,15 @@ public sealed class VariaMovementChecks
         new(room, PixelPosition.FromWhole(256, y), Facing.Right,
             projectMods: options.Length > 0 ? [new ProjectMod("varia_tweaks", options)] : [], tasSync: tasSync);
 
+    /// <summary>The infinite Space Jump is a rule, so a physics mod's window laid over it, Redux's, leaves it on.</summary>
+    [Check]
+    public void TheInfiniteSpaceJumpHoldsUnderRedux()
+    {
+        using var play = new GlitchPlay(Shaft(), PixelPosition.FromWhole(256, 64), Facing.Right,
+            projectMods: [new ProjectMod("redux", "physics"), new ProjectMod("varia_tweaks", "infinite_space_jump")], tasSync: false);
+        Expect.True(play.Samus.Rules.SpaceJumpAtAnyFall == true, "Redux's physics over VARIA Tweaks leave the infinite Space Jump on");
+    }
+
     /// <summary>Plays updates with <paramref name="held"/> held until <paramref name="done"/>.</summary>
     private static void StepUntil(GlitchPlay play, Func<bool> done, GameAction[] held, string what)
     {

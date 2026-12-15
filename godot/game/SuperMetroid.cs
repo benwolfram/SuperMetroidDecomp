@@ -172,8 +172,17 @@ public partial class SuperMetroid : GameDefinition
     public override IReadOnlyList<Engine.Input.AddedAction> AddedActions(Engine.Content.ContentLibrary content) =>
         Settings.ControlStyle.ModActions(content);
 
-    /// <summary>The mods' controls are read as they are switched on (<see cref="Settings.ControlStyle.Check"/>).</summary>
-    public override void CheckLaid(Engine.Content.ContentLibrary content) => Settings.ControlStyle.Check(content);
+    /// <summary>
+    /// The mods' controls, a door passage's pace and the elevator's pace are read as they are switched on
+    /// (<see cref="Settings.ControlStyle.Check"/>, <see cref="DoorTransitionMode.PaceIn"/>, <see cref="ElevatorPace.Check"/>),
+    /// so that a mod giving a pace the game cannot take is switched off before play reads it.
+    /// </summary>
+    public override void CheckLaid(Engine.Content.ContentLibrary content)
+    {
+        Settings.ControlStyle.Check(content);
+        DoorTransitionMode.PaceIn(content);
+        ElevatorPace.Check(content);
+    }
 
     /// <summary>The item messages are written out, the manual's description of each item under its name (<see cref="Menus.ItemMessages"/>).</summary>
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>

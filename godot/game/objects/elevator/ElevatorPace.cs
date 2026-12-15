@@ -10,6 +10,24 @@ namespace Game;
 /// </summary>
 public static class ElevatorPace
 {
+    /// <summary>The elevator's data file, whose paces a mod gives.</summary>
+    public const string DataFile = "objects/elevator.json";
+
+    /// <summary>Checks the paces the elevator's data in <paramref name="content"/> gives: each more than none an update, as a ride must end.</summary>
+    /// <exception cref="InvalidDataException">A pace given is none or less, or the updates into the door are fewer than none.</exception>
+    public static void Check(Engine.Content.ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (!content.Has(DataFile))
+            return;
+        var values = new ElevatorValues();
+        content.ReadData(DataFile, values.Deserialize);
+        if (values.LeavingUpSpeed <= 0 || values.LeavingDownSpeed <= 0 || values.ArrivingSpeed <= 0)
+            throw new InvalidDataException($"{DataFile} gives an elevator a pace of none or less an update.");
+        if (values.LeavingDownUpdatesIntoDoor < 0)
+            throw new InvalidDataException($"{DataFile} gives fewer than no updates into the door.");
+    }
+
     /// <summary>
     /// How far it moves on an update of leaving, downward as a positive number; <paramref name="updatesIntoDoor"/>
     /// counts the updates since the door's passage got under way, this one included, none before.

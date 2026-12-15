@@ -106,6 +106,9 @@ public sealed partial class SamusRulesData
     /// <summary>While the charge's glow shows at the end of the arm cannon it strikes what it touches as the charged spin does (#4687). Off where not given.</summary>
     public bool? ChargeGlowStrikes { get; set; }
 
+    /// <summary>The Space Jump jumps again at any speed of falling, each medium's window set aside (VARIA's infinite Space Jump, #3030). Off where not given.</summary>
+    public bool? SpaceJumpAtAnyFall { get; set; }
+
     /// <summary>She runs without the run held, as in the Game Boy Advance games (#4290). Off where not given.</summary>
     public bool? RunsUnheld { get; set; }
 }
