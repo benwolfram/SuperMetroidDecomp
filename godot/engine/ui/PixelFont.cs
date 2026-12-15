@@ -19,6 +19,8 @@ public sealed class PixelFont
     private readonly Dictionary<char, int> _cells;
     private readonly Dictionary<char, int>? _widths;
     private readonly Dictionary<string, int> _kerning;
+    private readonly Dictionary<char, (int Before, int After)> _blanks = [];
+    private Image? _pixels;
 
     private PixelFont(string file, Texture2D picture, Vector2I cell, int lineHeight, Dictionary<char, int> cells, Dictionary<char, int>? widths,
         Dictionary<string, int> kerning)
@@ -185,6 +187,33 @@ public sealed class PixelFont
 
     /// <summary>Whether the font can show <paramref name="character"/>: it has a cell for it, or it is a space.</summary>
     public bool Has(char character) => character == ' ' || _cells.ContainsKey(character);
+
+    /// <summary>
+    /// How many of <paramref name="character"/>'s columns are blank before its first lit pixel and after its last:
+    /// the room a letter carries beside it. A space, or a letter with nothing lit, is blank all through its cell.
+    /// </summary>
+    /// <exception cref="ContentException">The font has no such character.</exception>
+    public (int Before, int After) BlankBeside(char character)
+    {
+        if (_blanks.TryGetValue(character, out (int Before, int After) known))
+            return known;
+        if (RegionOf(character) is not { } region)
+            return _blanks[character] = (Cell.X, Cell.X);
+        _pixels ??= ContentLibrary.PixelsOf(Picture);
+
+        int left = (int)region.Position.X, first = Cell.X, last = -1;
+        for (int x = 0; x < Cell.X; x++)
+        {
+            for (int y = 0; y < Cell.Y; y++)
+            {
+                Color pixel = _pixels.GetPixel(left + x, y);
+                if (pixel.A > 0 && pixel.Luminance > 0.05f)
+                    (first, last) = (Math.Min(first, x), x);
+            }
+        }
+
+        return _blanks[character] = last < 0 ? (Cell.X, Cell.X) : (first, Cell.X - 1 - last);
+    }
 
     /// <summary>The part of the picture that is <paramref name="character"/>; null for a space, which shows nothing.</summary>
     /// <exception cref="ContentException">The font has no such character.</exception>
