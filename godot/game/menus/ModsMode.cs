@@ -300,31 +300,26 @@ public partial class ModsMode : GameMode
             case Act.Switch:
                 InstalledMod shown = Mods.Find(KeyShown());
                 Mods.Switch(shown.Id, !shown.On);
-                Changed(null, () => Mods.Switch(shown.Id, shown.On));
+                Changed(null);
                 return;
             case Act.SwitchOption:
-                (string mod, string option, bool was) = (KeyShown(), Key(row), OptionOf(row).On);
-                Mods.SwitchOption(mod, option, !was);
-                Changed(null, () => Mods.SwitchOption(mod, option, was));
+                Mods.SwitchOption(KeyShown(), Key(row), !OptionOf(row).On);
+                Changed(null);
                 return;
             case Act.MoveUp:
             case Act.MoveDown:
-                // A move at an end goes nowhere, so the undo moves back as far as it went, not as far as it was asked.
-                string moved = KeyShown();
-                int stood = IndexOf(moved);
-                Mods.Move(moved, row.Act == Act.MoveUp ? -1 : 1);
-                int went = IndexOf(moved) - stood;
-                Changed(null, () => Mods.Move(moved, -went));
+                Mods.Move(KeyShown(), row.Act == Act.MoveUp ? -1 : 1);
+                Changed(null);
                 return;
             case Act.Update when _page == Page.InstalledMod:
                 InstalledMod updated = Mods.Find(KeyShown());
                 BeginMeasured(progress => Then(ModRepository.Update(Mods, updated, _running, GetTree(), progress),
-                    mod => Changed(mod is null ? Session.Text.Get("mods_up_to_date") : Installed(mod), mod is null ? null : () => Mods.Switch(mod.Id, false))));
+                    mod => Changed(mod is null ? Session.Text.Get("mods_up_to_date") : Installed(mod))));
                 return;
             case Act.Update:
             case Act.Install:
                 RepositoryMod installing = OfferedShown();
-                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod), () => Mods.Switch(mod.Id, false))));
+                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod))));
                 return;
             case Act.Uninstall:
                 string id = _page == Page.InstalledMod ? KeyShown() : OfferedShown().Id;
@@ -332,7 +327,7 @@ public partial class ModsMode : GameMode
                 Mods.Uninstall(id);
                 if (_page == Page.InstalledMod)
                     _page = Page.Installed;
-                Changed(Session.Text.Get("mods_uninstalled", ("name", name)), () => Session.SwitchOffUntilTaken(() => ShownSettings.Apply(Session)));
+                Changed(Session.Text.Get("mods_uninstalled", ("name", name)));
                 return;
             case Act.Search:
                 Ask("Search", Session.Text.Get("mods_search_prompt"), _search, typed =>
@@ -444,44 +439,15 @@ public partial class ModsMode : GameMode
     }
 
     /// <summary>
-    /// Lays the mods again over the assets, as they now are, and shows the page again, saying <paramref name="said"/>. Where
-    /// the game cannot take what the mods now give (<see cref="GameDefinition.CheckLaid"/>), <paramref name="undo"/> puts
-    /// back what was changed, or switches off what was installed, and the page says why in place of <paramref name="said"/>.
+    /// Lays the mods again over the assets, as they now are, and shows the page again, saying <paramref name="said"/>; or,
+    /// where the game could not take what a mod gives and switched it off (<see cref="GameSession.Refused"/>), why.
     /// </summary>
-    private void Changed(string? said, Action? undo = null)
+    private void Changed(string? said)
     {
-        if (Lay(Session, undo) is { } why)
-            said = Session.Text.Get("mods_failed", ("why", why.ToUpperInvariant()));
-        _said = said;
+        ShownSettings.Apply(Session);
+        _said = Session.Refused is { } why ? Session.Text.Get("mods_failed", ("why", why.ToUpperInvariant())) : said;
         ShowRows(_row);
     }
-
-    /// <summary>
-    /// Lays the mods of <paramref name="session"/> again over the assets, as they now are. Where the game cannot take what
-    /// they give (<see cref="GameDefinition.CheckLaid"/>), <paramref name="undo"/>, where there is one, puts back the
-    /// change that made them so and they are laid again: returns why; none where the game takes them.
-    /// </summary>
-    public static string? Lay(GameSession session, Action? undo)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ShownSettings.Apply(session);
-        if (undo is null)
-            return null;
-        try
-        {
-            session.Definition.CheckLaid(session.Content);
-            return null;
-        }
-        catch (Exception wrong) when (wrong is InvalidDataException or ContentException)
-        {
-            undo();
-            ShownSettings.Apply(session);
-            return wrong.Message;
-        }
-    }
-
-    /// <summary>Where the mod <paramref name="id"/> stands in the order of the mods installed.</summary>
-    private int IndexOf(string id) => Mods.All.Select(mod => mod.Id).ToList().IndexOf(id);
 
     /// <summary>Begins reading the mods the repositories offer, beside the page, in place of those read before.</summary>
     private void Read()

@@ -90,9 +90,35 @@ public sealed class GameSession
     /// Lays the mods switched on over the assets, but for those that change play while play is held to the game's own
     /// (<see cref="GameDefinition.HoldsPlayToItsOwn"/>): as the session begins, and again whenever the mods or the hold may
     /// have changed, their files read again where they have changed in their folders (an update). Where that changes what
-    /// is laid, the words and their font are read again as next asked. Returns whether it changed what is laid.
+    /// is laid, the words and their font are read again as next asked, and what is laid is checked
+    /// (<see cref="GameDefinition.CheckLaid"/>): where the game cannot take it, the mod to blame is switched off
+    /// (<see cref="Refused"/>), so that it never fails in play. Returns whether it changed what is laid.
     /// </summary>
     public bool LayMods()
+    {
+        Refused = null;
+        if (!Lay())
+            return false;
+        while (Refusal() is { } why)
+        {
+            InstalledMod blamed = Blamed() ?? throw new InvalidDataException(why);
+            Mods.Switch(blamed.Id, false);
+            Lay();
+            Refused = (Refused is null ? "" : Refused + "; ") + $"\"{blamed.Manifest.Name}\" is switched off: {why}";
+            GD.PrintErr($"The mod \"{blamed.Id}\" is switched off: {why}");
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Why the mods were switched off that the last laying of them switched off, as the game could not take what they
+    /// give (<see cref="LayMods"/>); none where it switched none off.
+    /// </summary>
+    public string? Refused { get; private set; }
+
+    /// <summary>Lays the mods as they are switched now; returns whether that changed what is laid.</summary>
+    private bool Lay()
     {
         IReadOnlyList<string> layers = Mods.Layers(Definition.HoldsPlayToItsOwn(this));
         // A mod updated keeps its folder: where the mods' files have changed since they were laid, they are read again.
@@ -111,34 +137,39 @@ public sealed class GameSession
         return true;
     }
 
-    /// <summary>
-    /// Switches off, one at a time from the top, the mods switched on that change play, until the game can take what is
-    /// left laid (<see cref="GameDefinition.CheckLaid"/>), each time laying them again with <paramref name="lay"/>. As the
-    /// game starts, and as a mod is uninstalled, which cannot be put back: a mod left on that names what only the one
-    /// gone gave, or one edited so the game cannot take it, would otherwise fail in play, before the player could reach
-    /// the Mods page to switch it off. Returns the ids of the mods switched off, none where the game took them as they were.
-    /// </summary>
-    /// <exception cref="InvalidDataException">The game cannot take what is laid with every such mod switched off.</exception>
-    public IReadOnlyList<string> SwitchOffUntilTaken(Action lay)
+    /// <summary>Why the game cannot take what is laid now; none where it can.</summary>
+    private string? Refusal()
     {
-        ArgumentNullException.ThrowIfNull(lay);
-        var off = new List<string>();
-        while (true)
+        try
         {
-            lay();
-            try
-            {
-                Definition.CheckLaid(Content);
-                return off;
-            }
-            catch (Exception wrong) when (wrong is InvalidDataException or ContentException)
-            {
-                InstalledMod top = Mods.All.FirstOrDefault(mod => mod.On && mod.ChangesPlay) ?? throw new InvalidDataException(wrong.Message, wrong);
-                Mods.Switch(top.Id, false);
-                off.Add(top.Id);
-                GD.PrintErr($"The mod \"{top.Id}\" is switched off: {wrong.Message}");
-            }
+            Definition.CheckLaid(Content);
+            return null;
         }
+        catch (Exception wrong) when (wrong is InvalidDataException or ContentException)
+        {
+            return wrong.Message;
+        }
+    }
+
+    /// <summary>
+    /// The mod to switch off where the game cannot take what is laid: the first, from the top, of those switched on that
+    /// change play whose switching off alone lets the game take the rest, as one switched on or edited would; else the
+    /// first of them, the rest tried again after. None where no mod switched on changes play.
+    /// </summary>
+    private InstalledMod? Blamed()
+    {
+        InstalledMod[] candidates = [.. Mods.All.Where(mod => mod.On && mod.ChangesPlay)];
+        foreach (InstalledMod mod in candidates)
+        {
+            Mods.Switch(mod.Id, false);
+            Lay();
+            bool taken = Refusal() is null;
+            Mods.Switch(mod.Id, true);
+            if (taken)
+                return mod;
+        }
+
+        return candidates.FirstOrDefault();
     }
 
     /// <summary>The save slots.</summary>

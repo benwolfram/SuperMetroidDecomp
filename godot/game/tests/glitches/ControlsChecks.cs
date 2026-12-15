@@ -291,32 +291,48 @@ public sealed class ControlsChecks
         Expect.Equal(Amounts.Missiles, play.Samus.Selected, "while ARM arms the missiles");
     }
 
-    [Check]
-    public void AModWhoseControlsCannotBeTakenIsSwitchedBackOffAsItIsSwitchedOn()
+    /// <summary>Installs, switched off, a mod <paramref name="id"/> whose <see cref="ControlStyle.RulesFile"/> is <paramref name="controls"/>.</summary>
+    private static void InstallControls(InstalledMods mods, string id, string controls)
     {
-        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
-        InstalledMods mods = play.Session.Mods;
         mods.Install(folder =>
         {
             File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
-                """{ "id": "broken", "name": "broken", "version": "1", "game_versions": "" }""");
-            File.WriteAllText(InstalledMods.PlaceIn(folder, ControlStyle.RulesFile),
-                """{ "hands": { "typo": { "held": ["attack"], "items": ["missile"] } } }""");
+                $$"""{ "id": "{{id}}", "name": "{{id}}", "version": "1", "game_versions": "" }""");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, ControlStyle.RulesFile), controls);
         });
-        mods.Switch("broken", false);
-        ModsMode.Lay(play.Session, null);
+        mods.Switch(id, false);
+    }
 
+    [Check]
+    public void AModWhoseControlsCannotBeTakenIsSwitchedOffAsItIsLaidNeverInPlay()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
+        InstalledMods mods = play.Session.Mods;
+        InstallControls(mods, "broken", """{ "hands": { "typo": { "held": ["attack"], "items": ["missile"] } } }""");
+        ShownSettings.Apply(play.Session);
+        Expect.Equal(null, play.Session.Refused, "switched off, it is not read");
+
+        // Switched on above the GBA Aim, the broken one is to blame, not the one on top of the list.
+        mods.Move("broken", 1);
         mods.Switch("broken", true);
-        string? why = ModsMode.Lay(play.Session, () => mods.Switch("broken", false));
-        Expect.True(why?.Contains("missile", StringComparison.Ordinal) == true, $"the page says what cannot be taken, not {why}");
+        ShownSettings.Apply(play.Session);
+        Expect.True(play.Session.Refused?.Contains("missile", StringComparison.Ordinal) == true, $"the page says what cannot be taken, not {play.Session.Refused}");
         Expect.False(mods.Find("broken").On, "and the mod is switched off again");
+        Expect.True(mods.Find("gba_aim").On, "the GBA Aim left on");
         Expect.Equal(0, ControlStyle.ModHands(play.Session.Content).Count, "so play reads none of it");
+        play.Step(GameAction.Attack);
 
-        Expect.Equal(1, ControlStyle.ModActions(play.Session.Content).Count, "the GBA Aim laid under it is as it was");
-
+        // Under TAS SYNC the mods that change play are not laid, so nothing of it is read; as TAS SYNC goes, it is.
+        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        ShownSettings.Apply(play.Session);
         mods.Switch("broken", true);
-        Expect.Equal(null, ModsMode.Lay(play.Session, null), "laid with nothing to undo, nothing is checked");
-        Expect.Throws<InvalidDataException>(() => ControlStyle.ModHands(play.Session.Content));
+        ShownSettings.Apply(play.Session);
+        Expect.True(mods.Find("broken").On, "under TAS SYNC it stays on, unread");
+        play.Step(GameAction.Attack);
+        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
+        ShownSettings.Apply(play.Session);
+        Expect.False(mods.Find("broken").On, "TAS SYNC switched off, it is switched off before play reads it");
+        play.Step(GameAction.Attack);
     }
 
     [Check]
@@ -324,26 +340,34 @@ public sealed class ControlsChecks
     {
         using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
         InstalledMods mods = play.Session.Mods;
-        mods.Install(folder =>
-        {
-            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
-                """{ "id": "leaning", "name": "leaning", "version": "1", "game_versions": "" }""");
-            File.WriteAllText(InstalledMods.PlaceIn(folder, ControlStyle.RulesFile),
-                """{ "rules": { "aim_jumps": { "held": ["gba_aim"], "gives": ["jump"] } } }""");
-        });
-        Expect.True(play.Session.SwitchOffUntilTaken(() => play.Session.LayMods()).Count == 0, "with the GBA Aim there, the game takes it");
+        InstallControls(mods, "leaning", """{ "rules": { "aim_jumps": { "held": ["gba_aim"], "gives": ["jump"] } } }""");
+        mods.Switch("leaning", true);
+        ShownSettings.Apply(play.Session);
+        Expect.Equal(null, play.Session.Refused, "with the GBA Aim there, the game takes it");
 
         mods.Uninstall("gba_aim");
-        string? why = ModsMode.Lay(play.Session, () => play.Session.SwitchOffUntilTaken(() => ShownSettings.Apply(play.Session)));
-        Expect.True(why?.Contains("gba_aim", StringComparison.Ordinal) == true, $"uninstalled, the page says what the mod left named, not {why}");
+        ShownSettings.Apply(play.Session);
+        Expect.True(play.Session.Refused?.Contains("gba_aim", StringComparison.Ordinal) == true, $"uninstalled, the page says what the mod left named, not {play.Session.Refused}");
         Expect.False(mods.Find("leaning").On, "and switches that mod off");
         Expect.Equal(0, ControlStyle.ModRules(play.Session.Content).Count, "so play reads none of it");
+        play.Step(GameAction.Jump);
+    }
 
-        // As the game starts, a mod switched on that the game cannot take is switched off before play.
-        mods.Switch("leaning", true);
-        play.Session.LayMods();
-        IReadOnlyList<string> off = play.Session.SwitchOffUntilTaken(() => play.Session.LayMods());
-        Expect.True(off.SequenceEqual(["leaning"]), $"switched off as the game starts: {string.Join(",", off)}");
+    [Check]
+    public void AGameStartedWithAModItCannotTakeSwitchesItOffAsItStarts()
+    {
+        using GlitchPlay play = Standing(Floor(), "CLASSIC", new ProjectMod("gba_aim"));
+        GameSession was = play.Session;
+        InstallControls(was.Mods, "broken", """{ "rules": { "typo": { "held": ["jumpp"] } } }""");
+        was.Mods.Switch("broken", true);
+
+        // Started again with it switched on, as the game would be after it was edited by hand.
+        using var picture = new GamePicture();
+        var session = new GameSession(was.Definition, picture, was.Content, was.Mods, was.Saves, was.Options);
+        Expect.False(session.Mods.Find("broken").On, "the broken mod is switched off as the game starts");
+        Expect.True(session.Mods.Find("gba_aim").On, "the GBA Aim is left on");
+        Expect.True(session.Refused?.Contains("jumpp", StringComparison.Ordinal) == true, $"saying why: {session.Refused}");
+        Expect.Equal(1, ControlStyle.ModActions(session.Content).Count, "and the game plays with the rest");
     }
 
     [Check]
