@@ -61,17 +61,12 @@ All optional, except the map tiles.
 - [Custom music (MSU-1 packs)](docs/custom-music.md) ([Español](docs/custom-music.es.md))
 - [Samus sprite sets](docs/samus-sprites.md) ([Español](docs/samus-sprites.es.md)): SpriteSomething sheets imported as mods, or sprite sets made by hand
 - Hard mode (VARIA)
-- Fast doors (VARIA)
-- Fast elevators (VARIA)
-- No item fanfare (VARIA)
-- Respin (VARIA)
-- Speedkeep (VARIA)
-- Infinite Space Jump (VARIA)
+- VARIA Tweaks, a mod on the MODS page with fast doors, fast elevators, no item fanfare, respin, speedkeep and infinite Space Jump, each an option of it
 - Map tiles (VARIA)
 - Super Metroid Redux's physics, Heavy Physics and weapon cooldowns, as a mod on the MODS page, each an option of it
 - [Classic, GBA and Modern controls](#control-styles)
-- Auto run
-- Charge saw: the charge at the arm cannon strikes what it touches
+- Auto Run, a mod on the MODS page
+- Charge Saw, a mod on the MODS page: the charge at the arm cannon strikes what it touches
 - Clear time to the second
 
 ## Control styles

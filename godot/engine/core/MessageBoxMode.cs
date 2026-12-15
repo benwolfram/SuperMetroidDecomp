@@ -152,7 +152,7 @@ public partial class MessageBoxMode : GameMode
         BeginOpening(_style.BeforeOpening);
 
         // What play asked to hear on the update that asked for the message was asked for first.
-        CutSoundsOff = _style.SilencesSounds && !FollowsAnother && Session.Definition.MessagesCutSoundsOff(Session);
+        CutSoundsOff = _style.SilencesSounds && !FollowsAnother;
         if (CutSoundsOff)
             Session.Sounds.StopAll();
         ShowMessage();

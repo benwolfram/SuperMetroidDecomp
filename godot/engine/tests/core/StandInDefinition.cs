@@ -59,14 +59,8 @@ public partial class StandInDefinition : GameDefinition
     /// <summary>The stand-in game's diagnostic run is over at once.</summary>
     public override bool HasDiagnosed(GameSession session) => true;
 
-    /// <summary>The stand-in game announces every item as its type has it.</summary>
-    public override ItemAnnouncement AnnouncesItem(GameSession session, ItemType type) => ItemAnnouncement.Of(type);
-
     /// <summary>The stand-in game plays by the input as it is.</summary>
     public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) => input;
-
-    /// <summary>The stand-in game's message boxes do as their style says.</summary>
-    public override bool MessagesCutSoundsOff(GameSession session) => true;
 
     /// <summary>Every message is shown as its picture.</summary>
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) => null;

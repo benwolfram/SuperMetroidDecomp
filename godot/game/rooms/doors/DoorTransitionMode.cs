@@ -100,6 +100,9 @@ public partial class DoorTransitionMode : GameMode
     private int _enemiesIn;
     private bool _enemiesSetUp;
 
+    /// <summary>The pixels an update the view is squared, and the scroll's steps an update (<see cref="PaceIn"/>).</summary>
+    private readonly int _squarePixels, _scrollSteps;
+
     /// <summary>
     /// Whether the passage itself has begun: from then until play has control again, what holds still through a
     /// door, as an elevator does, holds still. Before it an elevator going down still rides on.
@@ -132,6 +135,7 @@ public partial class DoorTransitionMode : GameMode
         _showsTilesThrough = door.ShowsTilesThrough && arrival.ShowsTilesThrough;
         _exchangesExploredMaps = door.ExchangesExploredMaps;
         _samusStep = Pixels.FromNumber(arrival.SamusStep);
+        (_squarePixels, _scrollSteps) = PaceIn(session.Content);
 
         // A world of MAP clamps her place within her screen arriving through a sand entry, as Map Rando does: through a
         // sand fall joined to another room's than the cartridge's she came out in the rock beside East Sand Hole's sand
@@ -461,10 +465,9 @@ public partial class DoorTransitionMode : GameMode
                     SetUpEnemies(samus);
                 }
 
-                // VARIA's fast doors (#3025) take the scroll's step twice an update, once if the first ends it.
-                Scroll(samus);
-                bool scrolled = --_scrollLeft == 0;
-                if (!scrolled && FastDoors)
+                // The pace's steps of the scroll each update (VARIA's fast doors take two, #3025), fewer if one ends it.
+                bool scrolled = false;
+                for (int step = 0; step < _scrollSteps && !scrolled; step++)
                 {
                     Scroll(samus);
                     scrolled = --_scrollLeft == 0;
@@ -607,20 +610,30 @@ public partial class DoorTransitionMode : GameMode
         if (within == 0)
             return true;
 
-        // A pixel an update, or two with VARIA's fast doors (#3025), never past the screen's edge.
+        // The pace's pixels an update (a pixel, or two with VARIA's fast doors, #3025), never past the screen's edge.
         bool onward = within >= Camera.Screen / 2;
-        int step = Math.Min(FastDoors ? 2 : 1, onward ? Camera.Screen - within : within);
+        int step = Math.Min(_squarePixels, onward ? Camera.Screen - within : within);
         int moved = coordinate + (onward ? step : -step);
         camera.MoveTo(alignsAcross ? moved : camera.Left, alignsAcross ? camera.Top : moved);
         _playing.Room.ShowNow();
         return false;
     }
 
-    /// <summary>
-    /// Whether VARIA's fast doors (#3025) hold: the view squared two pixels an update and the scroll taken twice as
-    /// fast. The fades, the door's own opening and closing and the room's load are as they are.
-    /// </summary>
-    private bool FastDoors => Game.Settings.CartridgePlay.Allows(Session, Game.Settings.PlayerSettings.FastDoors);
+    /// <summary>The file of a passage's pace (<see cref="Rebirth.Values.DoorPassageData"/>), which the game itself does not have.</summary>
+    public const string PassageFile = "rooms/door_passage.json";
+
+    /// <summary>The pace of a passage <paramref name="content"/> gives: the view's pixels an update squaring it, and the scroll's steps an update.</summary>
+    /// <exception cref="InvalidDataException">The file gives a pace of less than one.</exception>
+    public static (int SquarePixels, int ScrollSteps) PaceIn(Engine.Content.ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var pace = new Rebirth.Values.DoorPassageData();
+        if (content.Has(PassageFile))
+            content.ReadData(PassageFile, pace.Deserialize);
+        (int square, int scroll) = (pace.SquarePixelsPerUpdate ?? 1, pace.ScrollStepsPerUpdate ?? 1);
+        return square >= 1 && scroll >= 1 ? (square, scroll)
+            : throw new InvalidDataException($"{PassageFile} gives a pace of less than one an update.");
+    }
 
     /// <summary>Where the view comes to rest in the next room: on the screen Samus arrives in, a little lower for a door going up.</summary>
     private Vector2I RestingView => new(_toScreen.X * Camera.Screen, _toScreen.Y * Camera.Screen + (_way == Door.Way.Up ? UpwardViewSnap : 0));

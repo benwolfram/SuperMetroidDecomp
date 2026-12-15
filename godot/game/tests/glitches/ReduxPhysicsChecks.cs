@@ -32,13 +32,13 @@ public sealed class ReduxPhysicsChecks
         System.Reflection.PropertyInfo[] rules = typeof(SamusRulesData).GetProperties();
         using (var play = Play("redux_none"))
         {
-            Expect.Equal("", string.Join(" ", rules.Where(rule => (bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "no rule is on in the game's own data");
+            Expect.Equal("", string.Join(" ", rules.Where(rule => rule.GetValue(play.Samus.Rules) is true).Select(rule => rule.Name)), "no rule is on in the game's own data");
             Expect.True(play.Samus.WallJumpGoesOnUnsteered && play.Samus.AttackEndsSafety && !play.Samus.KeepsSpeedOffFloor, "she moves as on the cartridge");
         }
 
         using (var play = Play("redux_on", Profile))
         {
-            Expect.Equal("", string.Join(" ", rules.Where(rule => !(bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "every rule is on in Redux's profile");
+            Expect.Equal("", string.Join(" ", rules.Where(rule => rule.PropertyType == typeof(bool) && rule.GetValue(play.Samus.Rules) is false).Select(rule => rule.Name)), "every one of Redux's rules is on in its profile");
             Expect.True(!play.Samus.WallJumpGoesOnUnsteered && !play.Samus.AttackEndsSafety && play.Samus.KeepsSpeedOffFloor, "she moves as Redux has her");
             PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
             ShownSettings.Apply(play.Session);

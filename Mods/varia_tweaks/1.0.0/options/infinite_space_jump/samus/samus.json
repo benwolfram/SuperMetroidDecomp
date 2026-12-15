@@ -1,0 +1,28 @@
+{
+  "mediums": {
+    "air": {
+      "speeds": {
+        "space_jump_least_fall": -16,
+        "space_jump_most_fall": 16
+      }
+    },
+    "water": {
+      "speeds": {
+        "space_jump_least_fall": -16,
+        "space_jump_most_fall": 16
+      }
+    },
+    "lava": {
+      "speeds": {
+        "space_jump_least_fall": -16,
+        "space_jump_most_fall": 16
+      }
+    },
+    "acid": {
+      "speeds": {
+        "space_jump_least_fall": -16,
+        "space_jump_most_fall": 16
+      }
+    }
+  }
+}

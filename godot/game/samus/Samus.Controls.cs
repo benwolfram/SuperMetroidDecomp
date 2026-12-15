@@ -7,7 +7,7 @@ using Game.Settings;
 namespace Game;
 
 /// <summary>
-/// Samus's part of the player's control options: AUTO RUN (#4290), and the item buttons of the control style (#4295).
+/// Samus's part of the player's control options: the run held for her by a rule (#4290), and the item buttons of the control style (#4295).
 /// Where play is held to the cartridge's (<see cref="CartridgePlay.Holds"/>) none of it does anything.
 /// </summary>
 public partial class Samus
@@ -22,10 +22,10 @@ public partial class Samus
     private string? _beforeItemButton;
 
     /// <summary>
-    /// Whether the run action is held: as the player holds it, or always with AUTO RUN, which is a Game Boy Advance
-    /// game's run. The X-ray scope still goes by the run button itself.
+    /// Whether the run action is held: as the player holds it, or always where a mod switches on
+    /// <see cref="Rebirth.Values.SamusRulesData.RunsUnheld"/>, a Game Boy Advance game's run. The X-ray scope still goes by the run button itself.
     /// </summary>
-    public override bool DashIsHeld => base.DashIsHeld || CartridgePlay.Allows(Room.Session, PlayerSettings.AutoRun);
+    public override bool DashIsHeld => base.DashIsHeld || Rules.RunsUnheld == true;
 
     /// <summary>For how many updates the touch controls' wall jump holds the way away from its wall for her: 300 ms (#4854).</summary>
     private const int HeldAwayUpdates = 18;

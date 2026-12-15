@@ -117,9 +117,8 @@ public sealed class GateGlitchChecks
         (List<int> Tops, int Updates, Engine.Shared.PixelPosition At) Through(bool fast)
         {
             const string acidStatue = "res://game/rooms/norfair/acid_statue.tscn";
-            using var play = new GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
-            Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-            Game.Settings.PlayerSettings.FastDoors.Set(play.Session.Options.Settings, fast);
+            using var play = new GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512),
+                projectMods: fast ? [new ProjectMod("varia_tweaks", "fast_doors")] : [], tasSync: false);
             play.Samus.ChangeState(new RunningState());
             GameAction[] held = [GameAction.Left, GameAction.Right];
             play.Step(held);

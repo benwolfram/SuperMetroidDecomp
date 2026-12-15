@@ -79,7 +79,7 @@ public static class ItemMessages
         GameText text = session.Text;
         string style = ControlStyle.Of(session).Name;
         string autoRun = message + "_controls_auto_run", ofStyle = $"{message}_controls_{style}", ofAll = message + "_controls";
-        if (text.Has(autoRun) && CartridgePlay.Allows(session, PlayerSettings.AutoRun))
+        if (text.Has(autoRun) && session.Player is Samus { Rules.RunsUnheld: true })
             return autoRun;
         if (text.Has(ofStyle))
             return ofStyle;

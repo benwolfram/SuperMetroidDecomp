@@ -161,10 +161,6 @@ public partial class SuperMetroid : GameDefinition
         session.Service<Settings.ShownSettings>().ContextLost();
     }
 
-    /// <summary>An item is announced as its type has it, or as NO ITEM FANFARE has it where that is allowed.</summary>
-    public override Engine.World.Objects.ItemAnnouncement AnnouncesItem(GameSession session, Engine.World.Objects.ItemType type) =>
-        Settings.NoItemFanfare.Announces(session, type);
-
     /// <summary>
     /// Play goes by the input as the control style reads it (<see cref="Settings.ControlStyle"/>), with the way away from
     /// a wall held in it for as long as the touch controls' wall jump holds it for her (<see cref="Samus.HeldAwayIn"/>).
@@ -178,9 +174,6 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>The mods' controls are read as they are switched on (<see cref="Settings.ControlStyle.Check"/>).</summary>
     public override void CheckLaid(Engine.Content.ContentLibrary content) => Settings.ControlStyle.Check(content);
-
-    /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
-    public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);
 
     /// <summary>The item messages are written out, the manual's description of each item under its name (<see cref="Menus.ItemMessages"/>).</summary>
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>

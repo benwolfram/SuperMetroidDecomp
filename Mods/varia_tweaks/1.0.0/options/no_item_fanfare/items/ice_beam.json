@@ -1,0 +1,6 @@
+{
+  "fanfare": "",
+  "message_hold_updates": 32,
+  "sound": "room_enemy_frozen",
+  "sound_channel": "objects"
+}

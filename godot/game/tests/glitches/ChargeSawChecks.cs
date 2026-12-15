@@ -3,28 +3,26 @@ using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
 using Game.Data;
-using Game.Settings;
 using Godot;
 
 namespace Game.Tests.Glitches;
 
-/// <summary>CHARGE SAW (#4687): the charge's glow at the end of the arm cannon strikes what it touches.</summary>
+/// <summary>The Charge Saw mod (#4687): the charge's glow at the end of the arm cannon strikes what it touches.</summary>
 public sealed class ChargeSawChecks
 {
     /// <summary>
     /// Samus standing with the Charge Beam on, the attack held until the charge's glow is shown at her cannon, and a
-    /// large Dessgeega (800), held off its own movement, put where the glow is. With CHARGE SAW on it takes her charged
+    /// large Dessgeega (800), held off its own movement, put where the glow is. With the mod it takes her charged
     /// spin's 200 within half a second; with it off, and with it on but play held to the cartridge's (TAS SYNC), nothing.
     /// </summary>
     [Check]
-    public void TheChargesGlowStrikesWhatItTouchesWithChargeSawOn()
+    public void TheChargesGlowStrikesWhatItTouchesWithTheChargeSawMod()
     {
         foreach ((bool on, bool tasSync, int expected) in new[] { (true, false, 600), (false, false, 800), (true, true, 800) })
         {
             GlitchRoom room = GlitchRoom.Open("charge_saw", 16, 16, (_, row) => row >= 12);
-            using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 160), Facing.Left);
-            PlayerSettings.TasSync.Set(play.Session.Options.Settings, tasSync);
-            PlayerSettings.ChargeSaw.Set(play.Session.Options.Settings, on);
+            using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 160), Facing.Left,
+                projectMods: on ? [new ProjectMod("charge_saw")] : [], tasSync: tasSync);
             Samus samus = play.Samus;
             samus.Inventory.Grant(Equipment.ChargeBeam);
             for (int update = 0; update < 20; update++)

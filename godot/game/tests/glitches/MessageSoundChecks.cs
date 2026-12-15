@@ -3,7 +3,7 @@ using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
 using Game.Data;
-using Game.Settings;
+using Engine.Ui;
 
 namespace Game.Tests.Glitches;
 
@@ -26,8 +26,7 @@ public sealed class MessageSoundChecks
 
         using var play = new GlitchPlay(new GlitchRoom("message_sounds", rows), PixelPosition.FromWhole(64, 235), Facing.Right);
         GameSession session = play.Session;
-        PlayerSettings.NoItemFanfare.Set(session.Options.Settings, false);
-        Expect.True(session.Definition.MessagesCutSoundsOff(session), "a message box cuts the sounds off");
+        Expect.True(MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).SilencesSounds, "a message box cuts the sounds off");
         play.Samus.Inventory.Lose(Amounts.Energy, play.Samus.Inventory.Amount(Amounts.Energy) - 20);
         play.Steps(2);
         session.Sounds.TakeAccepted();

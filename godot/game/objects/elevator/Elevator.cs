@@ -7,6 +7,7 @@ using Engine.Shared;
 using Engine.World;
 using Game.Data;
 using Godot;
+using Rebirth.Values;
 
 namespace Game;
 
@@ -36,7 +37,7 @@ public partial class Elevator : RoomObject
     [Export]
     public Rect2I RestsOn { get; set; }
 
-    /// <summary>How far it moves each update of a ride, as a number of pixels.</summary>
+    /// <summary>How far it moves each update of a ride, as a number of pixels, where its data gives no pace (<see cref="ElevatorPace"/>).</summary>
     [Export]
     public double Speed { get; set; } = 1.5;
 
@@ -64,6 +65,12 @@ public partial class Elevator : RoomObject
 
     /// <inheritdoc/>
     public override bool ActsWithEnemies => true;
+
+    /// <inheritdoc/>
+    public override ElevatorValues Values => (ElevatorValues)base.Values;
+
+    /// <inheritdoc/>
+    protected override ElevatorValues NewValues() => new();
 
     /// <inheritdoc/>
     protected override void ReadValues()
@@ -130,7 +137,6 @@ public partial class Elevator : RoomObject
         // It holds still through a door's passage, and while there is no ride and its door is not armed.
         if (door is { PassageBegun: true } || (journey.Status == ElevatorJourney.Stage.None && !journey.DoorArmed))
             return;
-        bool fast = Game.Settings.CartridgePlay.Allows(session, Game.Settings.PlayerSettings.FastElevators);
         switch (journey.Status)
         {
             case ElevatorJourney.Stage.None:
@@ -142,17 +148,17 @@ public partial class Elevator : RoomObject
 
             case ElevatorJourney.Stage.Leaving:
                 _updatesIntoDoor = door is null ? 0 : _updatesIntoDoor + 1;
-                MoveBy(ElevatorPace.Leaving(Speed, fast, journey.GoesDown, _updatesIntoDoor));
+                MoveBy(ElevatorPace.Leaving(Values, Speed, journey.GoesDown, _updatesIntoDoor));
                 Hold(samus);
                 break;
 
             case ElevatorJourney.Stage.Arriving:
                 journey.BeginReturn();
-                ReturnToRest(journey, samus, ElevatorPace.Arriving(Speed, fast));
+                ReturnToRest(journey, samus, ElevatorPace.Arriving(Values, Speed));
                 break;
 
             case ElevatorJourney.Stage.Returning:
-                ReturnToRest(journey, samus, ElevatorPace.Arriving(Speed, fast));
+                ReturnToRest(journey, samus, ElevatorPace.Arriving(Values, Speed));
                 break;
 
             default:

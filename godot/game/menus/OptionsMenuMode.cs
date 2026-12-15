@@ -341,7 +341,6 @@ public partial class OptionsMenuMode : GameMode
                 new(Words("menu_style"), () => ChoiceWords(PlayerSettings.ControlStyle, HeldToCartridge() ? PlayerSettings.ControlStyle.Choices[0] : PlayerSettings.ControlStyle.In(settings)),
                     by => PlayerSettings.ControlStyle.Step(settings, Session.Options.Settings, by), Locked: HeldToCartridge),
                 Opener(MappingPage, sub: true),
-                PlayFlag("menu_auto_run", PlayerSettings.AutoRun),
                 Flag("menu_haptics", PlayerSettings.Haptics),
 
                 // The gamepad's own settings, and the touch screen's on Android, have pages of their own, so that every
@@ -356,13 +355,6 @@ public partial class OptionsMenuMode : GameMode
                 Flag("menu_moonwalk", PlayerSettings.Moonwalk),
                 TasSyncRow(),
                 Flag("menu_accurate_time", PlayerSettings.AccurateTime),
-                PlayFlag("menu_fast_doors", PlayerSettings.FastDoors),
-                PlayFlag("menu_fast_elevators", PlayerSettings.FastElevators),
-                PlayFlag("menu_no_item_fanfare", PlayerSettings.NoItemFanfare),
-                PlayFlag("menu_respin", PlayerSettings.Respin),
-                PlayFlag("menu_speedkeep", PlayerSettings.Speedkeep),
-                PlayFlag("menu_infinite_space_jump", PlayerSettings.InfiniteSpaceJump),
-                PlayFlag("menu_charge_saw", PlayerSettings.ChargeSaw),
             ], values: WideValueX),
 
             // Switching TAS SYNC on first says what it does and why, and asks (#4828).

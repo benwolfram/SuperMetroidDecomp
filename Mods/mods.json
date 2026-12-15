@@ -94,6 +94,78 @@
       "tags": [
         "controls"
       ]
+    },
+    "varia_tweaks": {
+      "name": "VARIA Tweaks",
+      "author": "MrJackSpade",
+      "description": "The VARIA randomizer's quality of life patches, each an option.",
+      "versions": {
+        "1.0.0": "2.0.0-unstable.6"
+      },
+      "options": [
+        {
+          "id": "fast_doors",
+          "name": "Fast Doors",
+          "description": "A door's view is squared and its scroll taken twice as fast.",
+          "on": true
+        },
+        {
+          "id": "fast_elevators",
+          "name": "Fast Elevators",
+          "description": "An elevator rides at more than twice its speed.",
+          "on": true
+        },
+        {
+          "id": "no_item_fanfare",
+          "name": "No Item Fanfare",
+          "description": "Each item plays a short sound of its own in place of the fanfare, its message holds a moment, and the sounds go on under it.",
+          "on": true
+        },
+        {
+          "id": "respin",
+          "name": "Respin",
+          "description": "A fresh press of jump in a plain jump or a fall starts a spin.",
+          "on": false
+        },
+        {
+          "id": "speedkeep",
+          "name": "Speedkeep",
+          "description": "A landing with speed across runs on at that speed.",
+          "on": false
+        },
+        {
+          "id": "infinite_space_jump",
+          "name": "Infinite Space Jump",
+          "description": "The Space Jump jumps again at any speed of falling.",
+          "on": false
+        }
+      ],
+      "tags": [
+        "varia",
+        "quality of life"
+      ]
+    },
+    "auto_run": {
+      "name": "Auto Run",
+      "author": "MrJackSpade",
+      "description": "Samus runs without the run button held, as in the Game Boy Advance games. The X-ray scope still takes the button itself.",
+      "versions": {
+        "1.0.0": "2.0.0-unstable.6"
+      },
+      "tags": [
+        "controls"
+      ]
+    },
+    "charge_saw": {
+      "name": "Charge Saw",
+      "author": "MrJackSpade",
+      "description": "While the charge glows at the end of the arm cannon, it strikes what it touches as the charged spin does.",
+      "versions": {
+        "1.0.0": "2.0.0-unstable.6"
+      },
+      "tags": [
+        "weapons"
+      ]
     }
   }
 }

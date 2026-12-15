@@ -239,7 +239,21 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   que la opción LANGUAGE muestra a su lado.
 - Física: el `samus/samus.json` de un mod da los valores del movimiento de Samus que cambia, y activa, en sus `rules`,
   cualquiera de las reglas que el juego tiene y el original no: `landing_holds_still`, `respin`, `quick_morph`,
-  `backflip` y el resto de la lista del juego.
+  `backflip` y el resto de la lista del juego, y las que el archivo propio del juego deja fuera: `jump_press_spins` (el
+  respin de VARIA), `landing_keeps_speed` (speedkeep), `charge_glow_strikes` (la sierra de carga) y `runs_unheld`
+  (correr siempre). Los `speeds` de cada medio dan la ventana del Space Jump, de `space_jump_least_fall` a
+  `space_jump_most_fall`.
+- Objetos: el `items/<objeto>.json` de un mod da cómo se anuncia un objeto: su `fanfare` (ninguna si está vacía),
+  cuántas actualizaciones dura su mensaje (`message_hold_updates`) y el `sound` que pide al recogerlo, en su
+  `sound_channel` (`objects` si se deja fuera). El `silences_sounds` de `messages/box.json` dice si un mensaje corta
+  los sonidos.
+- Ascensores: el `objects/elevator.json` de un mod da el paso de un ascensor en píxeles por actualización, en cada
+  sentido: `leaving_up_speed`, `leaving_down_speed`, `arriving_speed`, y cuántas actualizaciones del paso por la
+  puerta sigue moviéndose uno que baja (`leaving_down_updates_into_door`). Si se dejan fuera, va a la velocidad del
+  cartucho.
+- Puertas: el `rooms/door_passage.json` de un mod, un archivo que el juego no tiene, da el paso de una puerta: los
+  píxeles por actualización con que se cuadra la vista (`square_pixels_per_update`) y los pasos del desplazamiento por
+  actualización (`scroll_steps_per_update`), cada uno 1 si se deja fuera.
 - Controles: el `controls/controls.json` de un mod da reglas colocadas sobre la entrada del juego tras las del estilo
   de control, cada una por un nombre propio bajo `rules`: mientras todas las acciones de su `held` estén pulsadas y
   ninguna de su `not_held`, mantiene las acciones de su `gives` (y las pulsa en la actualización en que se pulsó una de
@@ -279,7 +293,7 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 
 ## Ejemplos
 
-La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva cuatro:
+La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva estos:
 
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
@@ -291,6 +305,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva cuatro:
 - **GBA Aim** es un botón GBA AIM propio en `controls/controls.json`, en el gatillo izquierdo y W, y dos reglas: solo
   apunta en diagonal hacia arriba, y con abajo pulsado en diagonal hacia abajo, sin agacharse, como en Zero Mission y
   Fusion.
+- **VARIA Tweaks** son los parches de comodidad de VARIA, cada uno una opción hecha solo de datos: **Fast Doors**
+  (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (cada
+  `items/<objeto>.json` y `messages/box.json`), y **Respin**, **Speedkeep** e **Infinite Space Jump**
+  (`samus/samus.json`).
+- **Auto Run** y **Charge Saw** activan cada uno una regla en `samus/samus.json`.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

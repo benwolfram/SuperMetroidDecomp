@@ -3,7 +3,8 @@ namespace Rebirth.Values;
 /// <summary>
 /// The rules of how Samus moves that the cartridge does not have and a physics profile may switch on (#4859), each built
 /// once in the game and named here. The game's own data has every one off; a profile, a mod's <c>samus/samus.json</c>,
-/// switches on those it gives as true. Super Metroid Redux's physics (#4291) switch on all of them.
+/// switches on those it gives as true. Super Metroid Redux's physics (#4291) switch on all those the game's data names;
+/// the rest, which it leaves out (<c>bool?</c>), other mods switch on: VARIA Tweaks, Auto Run and Charge Saw.
 /// </summary>
 [Rebirth.Json.JsonSerializable]
 public sealed partial class SamusRulesData
@@ -95,4 +96,16 @@ public sealed partial class SamusRulesData
 
     /// <summary>Her body attacking as the speed booster's boost, the shinespark or the screw attack passes through a frozen enemy (Redux's $A0:FFD0).</summary>
     public bool PassesFrozenEnemies { get; set; }
+
+    /// <summary>A fresh press of jump in a plain jump or a fall starts a spin (VARIA's respin, #3028). Off where not given.</summary>
+    public bool? JumpPressSpins { get; set; }
+
+    /// <summary>A landing with speed across runs on at that speed (VARIA's speedkeep, #3029). Off where not given.</summary>
+    public bool? LandingKeepsSpeed { get; set; }
+
+    /// <summary>While the charge's glow shows at the end of the arm cannon it strikes what it touches as the charged spin does (#4687). Off where not given.</summary>
+    public bool? ChargeGlowStrikes { get; set; }
+
+    /// <summary>She runs without the run held, as in the Game Boy Advance games (#4290). Off where not given.</summary>
+    public bool? RunsUnheld { get; set; }
 }

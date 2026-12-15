@@ -43,6 +43,9 @@ public sealed partial class ItemTypeData
     /// <summary>Its sound.</summary>
     public string? Sound { get; set; }
 
+    /// <summary>The channel its sound is heard on; the objects' where none is given.</summary>
+    public string? SoundChannel { get; set; }
+
     /// <summary>The kinds of hit that strike it.</summary>
     public List<string>? StruckBy { get; set; }
 }

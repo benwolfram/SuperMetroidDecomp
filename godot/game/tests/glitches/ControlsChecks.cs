@@ -35,15 +35,16 @@ public sealed class ControlsChecks
     }
 
     [Check]
-    public void AutoRunHoldsTheRunButNotUnderTasSync()
+    public void TheAutoRunModHoldsTheRunButNotUnderTasSync()
     {
         GlitchRoom room = Floor();
-        using GlitchPlay play = Standing(room, "CLASSIC");
-        Expect.False(play.Samus.DashIsHeld, "with AUTO RUN off nothing holds the run");
-        PlayerSettings.AutoRun.Set(play.Session.Options.Settings, true);
-        Expect.True(play.Samus.DashIsHeld, "with AUTO RUN on the run is held for her");
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
-        Expect.False(play.Samus.DashIsHeld, "under TAS SYNC AUTO RUN is set aside");
+        using (GlitchPlay play = Standing(room, "CLASSIC"))
+            Expect.False(play.Samus.DashIsHeld, "without the Auto Run mod nothing holds the run");
+        using (GlitchPlay play = Standing(room, "CLASSIC", new ProjectMod("auto_run")))
+            Expect.True(play.Samus.DashIsHeld, "with the Auto Run mod the run is held for her");
+        using var held = new GlitchPlay(room, PixelPosition.FromWhole(256, 176), Facing.Right, projectMods: [new ProjectMod("auto_run")], tasSync: true);
+        held.Step();
+        Expect.False(held.Samus.DashIsHeld, "under TAS SYNC the Auto Run mod is set aside");
     }
 
     [Check]

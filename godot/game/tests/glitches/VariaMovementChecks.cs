@@ -4,13 +4,12 @@ using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
 using Game.Data;
-using Game.Settings;
 
 namespace Game.Tests.Glitches;
 
 /// <summary>
-/// VARIA's movement options, each off by default and set aside under TAS SYNC: respin (#3028), speedkeep (#3029) and
-/// the infinite Space Jump (#3030).
+/// VARIA's movement options, each an option of the VARIA Tweaks mod and set aside under TAS SYNC: respin (#3028),
+/// speedkeep (#3029) and the infinite Space Jump (#3030).
 /// </summary>
 public sealed class VariaMovementChecks
 {
@@ -20,14 +19,10 @@ public sealed class VariaMovementChecks
     /// <summary>A tall room with a floor at the bottom, to fall far in.</summary>
     private static GlitchRoom Shaft() => GlitchRoom.Open("varia_shaft", 32, 48, (_, row) => row >= 46);
 
-    /// <summary>A play in the shaft, high up, with TAS SYNC off and <paramref name="option"/> set as asked.</summary>
-    private static GlitchPlay HighUp(GlitchRoom room, FlagSetting option, bool on, int y = 64)
-    {
-        var play = new GlitchPlay(room, PixelPosition.FromWhole(256, y), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        option.Set(play.Session.Options.Settings, on);
-        return play;
-    }
+    /// <summary>A play in the shaft, high up, with the VARIA Tweaks mod's <paramref name="options"/> on, none of it with none, and TAS SYNC as asked.</summary>
+    private static GlitchPlay HighUp(GlitchRoom room, string[] options, int y = 64, bool tasSync = false) =>
+        new(room, PixelPosition.FromWhole(256, y), Facing.Right,
+            projectMods: options.Length > 0 ? [new ProjectMod("varia_tweaks", options)] : [], tasSync: tasSync);
 
     /// <summary>Plays updates with <paramref name="held"/> held until <paramref name="done"/>.</summary>
     private static void StepUntil(GlitchPlay play, Func<bool> done, GameAction[] held, string what)
@@ -48,7 +43,7 @@ public sealed class VariaMovementChecks
         GlitchRoom room = Shaft();
         foreach (bool on in new[] { true, false })
         {
-            using GlitchPlay play = HighUp(room, PlayerSettings.Speedkeep, on, y: 600);
+            using GlitchPlay play = HighUp(room, on ? ["speedkeep"] : [], y: 600);
             Samus samus = play.Samus;
             StepUntil(play, () => samus.State is FallingState, [GameAction.Right], "she falls");
             StepUntil(play, () => samus.IsOnGround && samus.State is not FallingState, [GameAction.Right], "she lands");
@@ -64,8 +59,7 @@ public sealed class VariaMovementChecks
         }
 
         // TAS SYNC sets it aside.
-        using GlitchPlay held = HighUp(room, PlayerSettings.Speedkeep, on: true, y: 600);
-        PlayerSettings.TasSync.Set(held.Session.Options.Settings, true);
+        using GlitchPlay held = HighUp(room, ["speedkeep"], y: 600, tasSync: true);
         StepUntil(held, () => held.Samus.State is FallingState, [GameAction.Right], "she falls");
         StepUntil(held, () => held.Samus.IsOnGround && held.Samus.State is not FallingState, [GameAction.Right], "she lands");
         Expect.True(held.Samus.Velocity.X.IsZero, "under TAS SYNC the landing takes her speed across, as on the cartridge");
@@ -77,7 +71,7 @@ public sealed class VariaMovementChecks
         GlitchRoom room = Shaft();
         foreach (bool on in new[] { true, false })
         {
-            using GlitchPlay play = HighUp(room, PlayerSettings.Respin, on);
+            using GlitchPlay play = HighUp(room, on ? ["respin"] : []);
             Samus samus = play.Samus;
             StepUntil(play, () => samus.State is FallingState, [], "she falls");
             play.Step(GameAction.Jump);
@@ -94,13 +88,13 @@ public sealed class VariaMovementChecks
         GlitchRoom room = Shaft();
         foreach (bool on in new[] { true, false })
         {
-            using GlitchPlay play = HighUp(room, PlayerSettings.InfiniteSpaceJump, on);
-            PlayerSettings.Respin.Set(play.Session.Options.Settings, true);
+            using GlitchPlay play = HighUp(room, on ? ["respin", "infinite_space_jump"] : ["respin"]);
             Samus samus = play.Samus;
             samus.Inventory.Grant(Equipment.SpaceJump);
 
-            // A long fall reaches the most speed the Space Jump's window allows; a respin puts her in its spin.
-            StepUntil(play, () => samus.Velocity.Y >= samus.Medium.Speed(SpinJumpingState.SpaceJumpMostFall), [], "she falls at the top of the window");
+            // A long fall reaches the most speed the game's own Space Jump window allows in air, 5 pixels an update
+            // (samus/samus.json), which the mod opens wide; a respin puts her in its spin.
+            StepUntil(play, () => samus.Velocity.Y >= Pixels.FromWhole(5), [], "she falls at the top of the game's own window");
             play.Step(GameAction.Jump);
             Expect.True(samus.State is SpinJumpingState, "the respin spins her");
             play.Step();

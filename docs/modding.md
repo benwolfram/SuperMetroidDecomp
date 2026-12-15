@@ -239,7 +239,18 @@ find newer versions in your repository.
   LANGUAGE option shows beside it.
 - Physics: a mod's `samus/samus.json` gives the values of how Samus moves that it changes, and switches on, in its
   `rules`, any of the rules the game has that the original does not: `landing_holds_still`, `respin`, `quick_morph`,
-  `backflip` and the rest of the game's list.
+  `backflip` and the rest of the game's list, and those the game's own file leaves out: `jump_press_spins` (VARIA's
+  respin), `landing_keeps_speed` (speedkeep), `charge_glow_strikes` (the charge saw) and `runs_unheld` (auto run). Each
+  medium's `speeds` give the Space Jump's window, `space_jump_least_fall` to `space_jump_most_fall`.
+- Items: a mod's `items/<item>.json` gives how an item is announced: its `fanfare` (none when empty), how many updates
+  its message holds (`message_hold_updates`), and the `sound` it asks for as it is collected, on its `sound_channel`
+  (`objects` where left out). `messages/box.json`'s `silences_sounds` says whether a message box cuts the sounds off.
+- Elevators: a mod's `objects/elevator.json` gives an elevator's pace in pixels an update, each way: `leaving_up_speed`,
+  `leaving_down_speed`, `arriving_speed`, and how many updates into the door's passage one going down still moves
+  (`leaving_down_updates_into_door`). Where left out, it moves at the cartridge's speed.
+- Doors: a mod's `rooms/door_passage.json`, a file the game itself does not have, gives a door's pace: the pixels an
+  update the view is squared (`square_pixels_per_update`) and the steps of the scroll an update
+  (`scroll_steps_per_update`), each 1 where left out.
 - Controls: a mod's `controls/controls.json` gives rules laid over the input of play after the control style's, each
   by a name of its own under `rules`: while every action of its `held` is held and none of its `not_held`, it holds the
   actions of its `gives` (and presses them on an update one of `held` was pressed) and then takes away those of its
@@ -278,7 +289,7 @@ find newer versions in your repository.
 
 ## Examples
 
-The game's own repository's [`Mods`](../Mods) folder holds four:
+The game's own repository's [`Mods`](../Mods) folder holds these:
 
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
@@ -288,5 +299,10 @@ The game's own repository's [`Mods`](../Mods) folder holds four:
   with nothing to choose first, as in Zero Mission and Fusion.
 - **GBA Aim** is a GBA AIM button of its own in `controls/controls.json`, on the left trigger and W, and two rules: it
   alone aims diagonally up, and with down held diagonally down, without crouching, as in Zero Mission and Fusion.
+- **VARIA Tweaks** is VARIA's quality of life patches, each an option made of data alone: **Fast Doors**
+  (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (every
+  `items/<item>.json` and `messages/box.json`), and **Respin**, **Speedkeep** and **Infinite Space Jump**
+  (`samus/samus.json`).
+- **Auto Run** and **Charge Saw** each switch on one rule in `samus/samus.json`.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

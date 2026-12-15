@@ -205,9 +205,6 @@ public static class PlayerSettings
     /// </summary>
     public static readonly LanguageSetting Language = new("language");
 
-    /// <summary>AUTO RUN (#4290): Samus runs without the run held, as in the Game Boy Advance games. Off by default.</summary>
-    public static readonly FlagSetting AutoRun = new("auto_run", fallback: false);
-
     /// <summary>
     /// HAPTICS: the big explosions are felt, a rumble of the controller played on, or of a phone or handheld itself
     /// (<see cref="SuperMetroid.FeelsRumbles"/>). On by default.
@@ -243,31 +240,6 @@ public static class PlayerSettings
     /// messages among them), to the second, in place of the cartridge's hours and minutes of play. Off by default.
     /// </summary>
     public static readonly FlagSetting AccurateTime = new("accurate_time", fallback: false);
-
-    /// <summary>VARIA's fast doors (#3025): a door's view squared and its scroll taken twice as fast. Off by default.</summary>
-    public static readonly FlagSetting FastDoors = new("fast_doors", fallback: false);
-
-    /// <summary>VARIA's fast elevators (#3027): an elevator rides at more than twice its speed. Off by default.</summary>
-    public static readonly FlagSetting FastElevators = new("fast_elevators", fallback: false);
-
-    /// <summary>VARIA's no item fanfare (#3026): a short sound in place of an item's fanfare (the class NoItemFanfare). Off by default.</summary>
-    public static readonly FlagSetting NoItemFanfare = new("no_item_fanfare", fallback: false);
-
-    /// <summary>VARIA's respin (#3028): a fresh press of jump in a plain jump or a fall starts a spin. Off by default.</summary>
-    public static readonly FlagSetting Respin = new("respin", fallback: false);
-
-    /// <summary>VARIA's speedkeep (#3029): a landing with speed across runs on at that speed. Off by default.</summary>
-    public static readonly FlagSetting Speedkeep = new("speedkeep", fallback: false);
-
-    /// <summary>VARIA's infinite Space Jump (#3030): no window of falling speed for the Space Jump. Off by default.</summary>
-    public static readonly FlagSetting InfiniteSpaceJump = new("infinite_space_jump", fallback: false);
-
-    /// <summary>
-    /// The charge as a saw (#4687, a player's ask): while the charge's glow is shown at the end of the arm cannon, it
-    /// strikes what it touches as the charged spin does. Off by default.
-    /// </summary>
-    public static readonly FlagSetting ChargeSaw = new("charge_saw", fallback: false);
-
 
     /// <summary>How loud the music plays, from none to full (#3033).</summary>
     public static readonly LevelSetting MusicVolume = new("music_volume", FullLevel, FullLevel, LevelStep);

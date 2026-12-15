@@ -1,0 +1,6 @@
+{
+  "fanfare": "",
+  "message_hold_updates": 32,
+  "sound": "enemy_small_energy_pickup",
+  "sound_channel": "objects"
+}

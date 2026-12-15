@@ -81,7 +81,6 @@ public sealed partial class EngineAssetWriter
 
         // Controls, and the Mapping, Advanced and Touch Mapping pages under it.
         ["menu_style"] = "STYLE",
-        ["menu_auto_run"] = "AUTO RUN",
         ["menu_haptics"] = "HAPTICS",
         ["menu_deadzone"] = "DEADZONE",
         ["menu_diagonal"] = "DIAGONAL",
@@ -119,13 +118,6 @@ public sealed partial class EngineAssetWriter
         ["import_not_a_save"] = "THE FILE HOLDS NO SAVED\nGAME OF SUPER METROID.",
         ["import_failed"] = "A SAVED GAME OF THE FILE\nCANNOT BE TAKEN. SEE THE LOG.",
         ["menu_accurate_time"] = "ACCURATE TIME",
-        ["menu_fast_doors"] = "FAST DOORS",
-        ["menu_fast_elevators"] = "FAST ELEVATORS",
-        ["menu_no_item_fanfare"] = "NO ITEM FANFARE",
-        ["menu_respin"] = "RESPIN",
-        ["menu_speedkeep"] = "SPEEDKEEP",
-        ["menu_infinite_space_jump"] = "INFINITE SPACE JUMP",
-        ["menu_charge_saw"] = "CHARGE SAW",
 
         // Audio and text.
         ["menu_bgm"] = "BGM",

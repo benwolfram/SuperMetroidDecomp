@@ -8,7 +8,7 @@ using Game.Settings;
 namespace Game.Tests.Glitches;
 
 /// <summary>
-/// AUTO RUN (#4290, #4825): with it on, Samus runs as she does with the run button held, in every control style,
+/// The Auto Run mod (#4290, #4825): with it, Samus runs as she does with the run button held, in every control style,
 /// without the run button.
 /// </summary>
 public sealed class AutoRunChecks
@@ -22,17 +22,16 @@ public sealed class AutoRunChecks
     /// <summary>Where she is after <see cref="Updates"/> updates moving right, with <paramref name="held"/> held besides.</summary>
     private static int MovedRight(string style, bool autoRun, params GameAction[] held)
     {
-        using var play = new GlitchPlay(Floor(), PixelPosition.FromWhole(64, 176), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
+        using var play = new GlitchPlay(Floor(), PixelPosition.FromWhole(64, 176), Facing.Right,
+            projectMods: autoRun ? [new ProjectMod("auto_run")] : [], tasSync: false);
         PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, style);
-        PlayerSettings.AutoRun.Set(play.Session.Options.Settings, autoRun);
         play.Steps(4);
         for (int update = 0; update < Updates; update++)
             play.Step([GameAction.Right, .. held]);
         return play.Samus.Position.X.Whole;
     }
 
-    /// <summary>With AUTO RUN on and the run button not held, she goes as far as with it held, and farther than walking.</summary>
+    /// <summary>With the Auto Run mod and the run button not held, she goes as far as with it held, and farther than walking.</summary>
     [Check]
     public void AutoRunRunsAsTheRunButtonDoes()
     {
@@ -42,7 +41,7 @@ public sealed class AutoRunChecks
             int ran = MovedRight(style, autoRun: false, Actions.Run);
             int autoRan = MovedRight(style, autoRun: true);
             Expect.True(ran > walked, $"{style}: with the run button held she went no farther ({ran}) than walking ({walked}).");
-            Expect.Equal(ran, autoRan, $"{style}: with AUTO RUN on she reached {autoRan}, not {ran} as with the run button held (walking reached {walked}).");
+            Expect.Equal(ran, autoRan, $"{style}: with Auto Run she reached {autoRan}, not {ran} as with the run button held (walking reached {walked}).");
         }
     }
 }

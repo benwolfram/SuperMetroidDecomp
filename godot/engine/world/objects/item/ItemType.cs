@@ -54,6 +54,9 @@ public sealed class ItemType
     /// <summary>The sound of it being collected, by name; empty for none.</summary>
     public string Sound { get; private init; } = "";
 
+    /// <summary>The channel <see cref="Sound"/> is heard on ("sound_channel"): the objects' where the data gives none.</summary>
+    public string SoundChannel { get; private init; } = ItemAnnouncement.ObjectsChannel;
+
     /// <summary>
     /// The kinds of hit whose strike on the item as it lies raises a room object, which takes one of the room's object
     /// places for one turn and does nothing more ("struck_by"); none for an item nothing strikes.
@@ -91,6 +94,7 @@ public sealed class ItemType
             Fanfare = data.Fanfare ?? "",
             MessageHoldUpdates = data.MessageHoldUpdates ?? 0,
             Sound = data.Sound ?? "",
+            SoundChannel = data.SoundChannel ?? ItemAnnouncement.ObjectsChannel,
             StruckBy = [.. (data.StruckBy ?? []).Select(kind => new HitKind(kind))],
         };
         if (type.GrantsEquipment.Length == 0 && type.Expands.Length == 0)
