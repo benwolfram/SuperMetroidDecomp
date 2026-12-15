@@ -135,6 +135,36 @@ public sealed class ControlsChecks
         }
     }
 
+    /// <summary>
+    /// The Morph Ball's message names the way to press as a word in the cartridge's box, as the cartridge writes it, with
+    /// the CLASSIC and FLOATING HUDs, and draws it as an arrow on the visor with VISOR's; each message records which.
+    /// </summary>
+    [Check]
+    public void TheMorphBallsDirectionIsAWordInTheBoxAndAnArrowOnTheVisor()
+    {
+        GlitchRoom room = Floor();
+        using GlitchPlay play = Standing(room, "CLASSIC");
+        GameSession session = play.Session;
+        MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
+        foreach (string style in new[] { PlayerSettings.ClassicHud, PlayerSettings.FloatingHud })
+        {
+            PlayerSettings.HudStyle.Set(session.Options.Settings, style);
+            WrittenMessage written = Written();
+            Expect.False(written.OnVisor, $"with the {style} HUD the message is in the cartridge's box");
+            Expect.Equal("PRESS DOWN TWICE TO ROLL UP.", string.Concat(written.Lines[^1].Select(piece => piece.Words)), $"with the {style} HUD");
+            Expect.True(written.Lines[^1].All(piece => piece.Picture.Length == 0), $"with the {style} HUD no arrow is drawn");
+            lettering.Lay(written, session.Content).Free();
+        }
+
+        PlayerSettings.HudStyle.Set(session.Options.Settings, PlayerSettings.VisorHud);
+        WrittenMessage onVisor = Written();
+        Expect.True(onVisor.OnVisor, "with the VISOR HUD the message is on the visor");
+        Expect.True(onVisor.Lines[^1].Any(piece => piece.Picture == lettering.GlyphOf("down")), "on the visor the way is its arrow");
+
+        WrittenMessage Written() => ItemMessages.Write(session, "morph_ball", lettering)
+            ?? throw new InvalidOperationException("The Morph Ball has no written message.");
+    }
+
     [Check]
     public void TheReserveTanksMessageDrawsTheButtonTheMenusConfirmOn()
     {

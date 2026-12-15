@@ -122,4 +122,34 @@ public sealed class PlayerSettingsChecks
             Expect.Equal(choice, PlayerSettings.Weapon.In(new SettingValues(read.Settings)));
         }
     }
+
+    /// <summary>
+    /// The item messages are in the cartridge's box with the CLASSIC and FLOATING HUDs and on Samus's visor with VISOR's,
+    /// and an options file holding MESSAGE BOX, no longer offered, loads with its value unread.
+    /// </summary>
+    [Check]
+    public void MessagesAreOnTheVisorOnlyWithTheVisorHudWhateverAnOldMessageBoxHolds()
+    {
+        var layer = new Dictionary<string, string>();
+        var settings = new SettingValues(layer);
+        Expect.False(PlayerSettings.MessagesOnVisor(settings), "in the cartridge's box by default");
+        foreach ((string style, bool onVisor) in new[] { (PlayerSettings.ClassicHud, false), (PlayerSettings.FloatingHud, false), (PlayerSettings.VisorHud, true) })
+        {
+            PlayerSettings.HudStyle.Set(layer, style);
+            Expect.Equal(onVisor, PlayerSettings.MessagesOnVisor(settings), $"with the {style} HUD");
+        }
+
+        using var assets = new Engine.Tests.Content.TempAssets();
+        string file = Path.Combine(assets.Folder, "options.json");
+        // As an options file written while MESSAGE BOX was offered holds it under its name.
+        foreach ((string held, string style, bool onVisor) in new[] { ("VISOR", PlayerSettings.ClassicHud, false), ("DEFAULT", PlayerSettings.VisorHud, true) })
+        {
+            Options options = Options.Load(file, new Dictionary<string, List<string>>());
+            options.Settings["message_box"] = held;
+            PlayerSettings.HudStyle.Set(options.Settings, style);
+            options.Save();
+            Options read = Options.Load(file, new Dictionary<string, List<string>>());
+            Expect.Equal(onVisor, PlayerSettings.MessagesOnVisor(new SettingValues(read.Settings)), $"MESSAGE BOX of {held} is unread with the {style} HUD");
+        }
+    }
 }

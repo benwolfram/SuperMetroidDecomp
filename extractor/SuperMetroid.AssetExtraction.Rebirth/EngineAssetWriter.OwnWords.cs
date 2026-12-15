@@ -209,6 +209,12 @@ public sealed partial class EngineAssetWriter
         ["menu_language"] = "LANGUAGE",
         ["menu_item_descriptions"] = "ITEM DESCRIPTIONS",
 
+        // The directions as an item's message writes them in the cartridge's box ({down}).
+        ["word_up"] = "UP",
+        ["word_down"] = "DOWN",
+        ["word_left"] = "LEFT",
+        ["word_right"] = "RIGHT",
+
         // The tester's debug page, and its glitch beams (#4585).
         ["menu_invincibility"] = "INVINCIBILITY",
         ["menu_infinite_ammo"] = "INFINITE AMMO",

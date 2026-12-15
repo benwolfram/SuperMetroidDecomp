@@ -188,6 +188,8 @@ public static class PlayerSettings
     /// <summary>
     /// Whether the game's own light is on the glass of Samus's visor: with the VISOR HUD all of it is, its countdown,
     /// warnings, game over page and written messages with the HUD; with the others each keeps the cartridge's look.
+    /// MESSAGE BOX, which once chose the messages' place apart from the HUD, is no longer offered; a settings file that
+    /// holds it keeps it unread.
     /// </summary>
     public static bool MessagesOnVisor(SettingValues settings) => HudStyle.In(settings) == VisorHud;
 
