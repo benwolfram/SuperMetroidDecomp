@@ -270,11 +270,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
-  Page**, su **Clear Time**, su **Item Sounds** y su **Fireflea X-ray**, cada una una carpeta de archivos de datos que
-  dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
-  (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su
-  bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el
-  `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
+  Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray** y su **Power Bomb Reveal**, cada una una carpeta
+  de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de
+  puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los
+  lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y
+  el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
   (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo, `ice_special_attack_circle_radius` 96 e
   `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope da como 26 su `xray_widest_half_width`,
   así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada lado, y como 27 su `xray_widening_step`,
@@ -330,7 +330,15 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   dibuja detrás de sí; y así ve también los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su
   oscuridad mientras mira y oscurece la sala fuera de su cono, como en cualquier otra sala. El del cartucho no muestra
   ningún fondo en su cono y no ve ningún bloque en una sala de Firefleas. Las versiones anteriores del mod llevan la
-  opción vacía.
+  opción vacía. Power Bomb Reveal da como `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
+  (`blocks/shot_block_respawning_super_missile_block.json` y `blocks/shot_block_permanent_super_missile_block.json`), de
+  los bloques que se desmoronan (`blocks/special_respawning_crumble1x1.json` y los otros siete
+  `blocks/special_*_crumble*.json`) y de los bloques de Speed Booster (`blocks/special_respawning_speed_block.json`,
+  `blocks/special_permanent_speed_block.json` y `blocks/special_brinstar_respawning_speed_block.json`), así que la
+  explosión de una Power Bomb muestra uno oculto por lo que es, como la de una bomba, y lo deja entero. La del cartucho
+  los deja ocultos: sus preparaciones ($84:CF67 y $84:CFA0) guardan solo la reacción a una bomba. El cambio de Redux a
+  la preparación de los bloques que se desmoronan y de Speed Booster ($84:CFA9) sale de ella antes de tiempo, así que
+  guarda la reacción a cualquier explosión. Las versiones anteriores del mod llevan la opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

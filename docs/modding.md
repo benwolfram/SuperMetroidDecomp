@@ -270,11 +270,11 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   the cartridge's, its `boost_stage_step` 1 and the rules `boost_outlasts_spin_turn` and `spark_costs_nothing` off), its
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
   **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
-  Sounds** and its **Fireflea X-ray**, each a folder of data files that give only the values Redux changes. One-Shot
-  Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon
-  Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates`
-  and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`)
-  and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
+  Sounds**, its **Fireflea X-ray** and its **Power Bomb Reveal**, each a folder of data files that give only the values
+  Redux changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one
+  missile opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the
+  beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed`
+  (`samus/weapons/beam.json`) and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
   `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26,
   so the cone opens to 26 256ths of a turn each side, and her `xray_widening_step` as 27, so it is fully open the first
   update it widens; and, from game version 2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update,
@@ -321,6 +321,14 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   tiles, the backdrops that scroll with the room, the rock the room draws behind itself; and so it sees the hidden
   blocks of a room its Firefleas darken too, lifts their dark while it looks and washes the room outside its cone, as in
   any other room. The cartridge's shows no backdrop in its cone and sees no blocks in a Fireflea room. Older versions of
-  the mod carry the option empty.
+  the mod carry the option empty. Power Bomb Reveal gives `hidden_until` as `bomb` and `power_bomb` to the Super Missile
+  blocks (`blocks/shot_block_respawning_super_missile_block.json` and
+  `blocks/shot_block_permanent_super_missile_block.json`), the crumble blocks
+  (`blocks/special_respawning_crumble1x1.json` and the other seven `blocks/special_*_crumble*.json`) and the Speed
+  Booster blocks (`blocks/special_respawning_speed_block.json`, `blocks/special_permanent_speed_block.json` and
+  `blocks/special_brinstar_respawning_speed_block.json`), so a Power Bomb's blast shows a hidden one for what it is, as
+  a bomb's does, and leaves it whole. The cartridge's blast leaves them hidden: their setups ($84:CF67 and $84:CFA0)
+  keep a bomb's reaction alone. Redux's change to the crumble and Speed Booster blocks' setup ($84:CFA9) returns from it
+  early, so it keeps the reaction to any blast. Older versions of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

@@ -111,6 +111,12 @@
           "name": "Fireflea X-ray",
           "description": "The X-ray scope shows the rock behind a room, and sees through Fireflea rooms.",
           "on": true
+        },
+        {
+          "id": "power_bomb_reveal",
+          "name": "Power Bomb Reveal",
+          "description": "A Power Bomb's blast shows hidden Super Missile, crumble and Speed Booster blocks, as a bomb's does.",
+          "on": true
         }
       ],
       "tags": [
