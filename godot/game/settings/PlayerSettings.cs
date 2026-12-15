@@ -165,6 +165,30 @@ public static class PlayerSettings
     /// <summary>How the HUD is shown: on its strip (CLASSIC), over the room (FLOATING), or on the visor, moving or still.</summary>
     public static readonly ChoiceSetting HudStyle = new("hud_style", [ClassicHud, FloatingHud, VisorHud, StaticVisorHud]);
 
+    /// <summary>The weapon readout drawn a screen pixel for each of its pixels, for a large screen.</summary>
+    public const string SmallReadout = "SMALL";
+
+    /// <summary>The weapon readout drawn twice that size, for a small screen held in the hand.</summary>
+    public const string LargeReadout = "LARGE";
+
+    /// <summary>
+    /// How large the weapon readout is drawn in the HUD styles other than CLASSIC. Until the player sets it, LARGE where
+    /// the game runs on Android, whose screens are a phone's or a handheld's, and SMALL elsewhere (<see cref="ReadoutSizeOf"/>).
+    /// </summary>
+    public static readonly ChoiceSetting ReadoutSize = new("readout_size", [SmallReadout, LargeReadout]);
+
+    /// <summary>The weapon readout's size now: as <see cref="ReadoutSize"/> is set, or, while it is not, by the machine.</summary>
+    public static string ReadoutSizeOf(SettingValues settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings.Find(ReadoutSize.Name) is null
+            ? Godot.OS.HasFeature("android") ? LargeReadout : SmallReadout
+            : ReadoutSize.In(settings);
+    }
+
+    /// <summary>How many screen pixels each way each of the weapon readout's pixels is drawn as, at <paramref name="size"/>.</summary>
+    public static int ReadoutScaleOf(string size) => size == LargeReadout ? 2 : 1;
+
     /// <summary>The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; or CLASSIC, the cartridge's controller.</summary>
     public static readonly ChoiceSetting TouchScheme = new("touch_scheme", ["MODERN", "CLASSIC"]);
 

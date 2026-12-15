@@ -250,6 +250,9 @@ public sealed class Weapons
     /// <summary>How many updates the attack has been held toward a charged shot.</summary>
     public int ChargedFor => _chargedFor;
 
+    /// <summary>How many times a weapon has fired since the weapons were made, and the name of the last that did: for what shows a shot, as the HUD does.</summary>
+    public (int Count, string Last) Firings { get; private set; } = (0, "");
+
     /// <summary>Whether a charged shot is ready to be let go.</summary>
     public bool IsCharged => Selected is { ChargeUpdates: > 0 } weapon && _chargedFor >= weapon.ChargeUpdates;
 
@@ -494,6 +497,7 @@ public sealed class Weapons
         if (sound.Length > 0)
             player.Room.Session.Sounds.Request(sound, channel: "weapons");
         _cooldown = Countdown.Of(weapon.CooldownFor(player.Inventory, charged));
+        Firings = (Firings.Count + 1, weapon.Name);
         player.OnFired(weapon, launched);
         return true;
     }
