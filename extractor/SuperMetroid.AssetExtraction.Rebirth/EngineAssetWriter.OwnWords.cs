@@ -91,6 +91,7 @@ public sealed partial class EngineAssetWriter
         ["menu_advanced"] = "ADVANCED",
         ["menu_filter"] = "FILTER",
         ["menu_hud_style"] = "HUD",
+        ["menu_readout_size"] = "WEAPON SIZE",
         ["menu_touch_mapping"] = "TOUCH MAPPING",
         ["menu_gamepad"] = "GAMEPAD",
         ["menu_touch"] = "TOUCH",
@@ -112,6 +113,8 @@ public sealed partial class EngineAssetWriter
         ["menu_hud_style_classic"] = "CLASSIC",
         ["menu_hud_style_floating"] = "FLOATING",
         ["menu_hud_style_visor"] = "VISOR",
+        ["menu_readout_size_small"] = "SMALL",
+        ["menu_readout_size_large"] = "LARGE",
         ["menu_reveal_public"] = "PUBLIC",
         ["menu_reveal_secret"] = "SECRET",
 

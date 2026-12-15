@@ -77,6 +77,27 @@ public partial class TouchOverlay : CanvasLayer
             Lay(asked);
     }
 
+    /// <summary>
+    /// <paramref name="area"/> of the display, raised above every control it would lie under while the controls show,
+    /// with a gap of <see cref="Gap"/> pixels; where none is in its way, as it is.
+    /// </summary>
+    public Rect2I Clear(Rect2I area)
+    {
+        if (!Visible)
+            return area;
+        foreach (TouchControl control in _controls.OrderByDescending(control => control.Position.Y))
+        {
+            var under = new Rect2I((Vector2I)control.Position.Floor(), (Vector2I)control.Size.Ceil());
+            if (under.Intersects(area))
+                area.Position = new Vector2I(area.Position.X, under.Position.Y - Gap - area.Size.Y);
+        }
+
+        return area;
+    }
+
+    /// <summary>The pixels left between a control and what <see cref="Clear"/> raises above it.</summary>
+    public const int Gap = 4;
+
     /// <summary>Lays the controls of <paramref name="laid"/>'s scheme out on a display of its size.</summary>
     private void Lay((TouchScheme Scheme, Vector2I Display, string Language) laid)
     {
