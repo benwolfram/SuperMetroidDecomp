@@ -2323,12 +2323,16 @@ public partial class Samus : Player
     /// </summary>
     protected override void OnRoomDamage(string source)
     {
+        BurnedAt = Room.Session.Clock.Updates;
         if (Values.RoomDamageSound.Length > 0 && Values.RoomDamageSoundEvery > 0 && Room.Session.Clock.Updates % Values.RoomDamageSoundEvery == 0
             && Inventory.Amount(Inventory.Energy) >= Values.RoomDamageSoundLeastEnergy)
         {
             Room.Session.Sounds.Request(Values.RoomDamageSound, channel: "samus", priority: source == HeatName ? SoundPriority.Normal : SoundPriority.Low);
         }
     }
+
+    /// <summary>The update the room's heat or a liquid last burned her on: the visor's motion tells it from a hit.</summary>
+    public long BurnedAt { get; private set; } = long.MinValue / 2;
 
     /// <summary>What her suit divides damage by: a hit's, her ongoing damage's and a Metroid's drain.</summary>
     public int SuitDivisor =>
