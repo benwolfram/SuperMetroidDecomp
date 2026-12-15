@@ -72,6 +72,12 @@ public partial class OptionsMenuMode : GameMode
     private const int ControlsValueX = 200;
 
     /// <summary>
+    /// Where the Graphics page's list stands its settings across: its longest setting, the HUD's VISOR STATIC, ending at
+    /// the screen's edge, clear of its longest name, LIGHTING in Spanish, ILUMINACIÓN.
+    /// </summary>
+    private const int GraphicsValueX = 160;
+
+    /// <summary>
     /// Where the Filter page's rows stand their names across, nearer the screen's left than other pages' for the presets'
     /// long names, and how many letters of a name, or of what is searched for, it shows (#4927): the screen's from there
     /// on, less the room for ON after it.
@@ -316,8 +322,10 @@ public partial class OptionsMenuMode : GameMode
             [
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
+                new(Words("menu_hud_style"), () => ChoiceWords(PlayerSettings.HudStyle, PlayerSettings.HudStyle.In(settings)),
+                    by => PlayerSettings.HudStyle.Step(settings, Session.Options.Settings, by)),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable ? [Opener(DisplayPage)] : []),
-            ]),
+            ], values: GraphicsValueX),
             Page(LightingPage,
             [
                 Flag("menu_enable_lights", PlayerSettings.Lights),

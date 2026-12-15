@@ -150,6 +150,21 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting TouchControls = new("touch_controls", fallback: false);
 
+    /// <summary>The HUD as the cartridge has it, on its black strip; the default.</summary>
+    public const string ClassicHud = "CLASSIC";
+
+    /// <summary>The HUD's pictures over the room, which fills the top of the screen, each part with a dark edge.</summary>
+    public const string FloatingHud = "FLOATING";
+
+    /// <summary>The HUD as light on Samus's visor over the room, moving with her.</summary>
+    public const string VisorHud = "VISOR";
+
+    /// <summary>The HUD as light on Samus's visor over the room, still.</summary>
+    public const string StaticVisorHud = "VISOR_STATIC";
+
+    /// <summary>How the HUD is shown: on its strip (CLASSIC), over the room (FLOATING), or on the visor, moving or still.</summary>
+    public static readonly ChoiceSetting HudStyle = new("hud_style", [ClassicHud, FloatingHud, VisorHud, StaticVisorHud]);
+
     /// <summary>The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; or CLASSIC, the cartridge's controller.</summary>
     public static readonly ChoiceSetting TouchScheme = new("touch_scheme", ["MODERN", "CLASSIC"]);
 

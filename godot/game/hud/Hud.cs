@@ -5,6 +5,7 @@ using Engine.Input;
 using Engine.Ui;
 using Engine.World;
 using Game.Data;
+using Game.Settings;
 using Godot;
 
 namespace Game;
@@ -72,6 +73,9 @@ public partial class Hud : GameHud
 
     /// <summary>How tall the HUD's strip at the top of the screen is, in pixels: its background's height.</summary>
     public int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
+
+    /// <summary>How many rows at the top of the screen the strip covers: all of it in the CLASSIC style, none in the others, where the room shows there.</summary>
+    public int CoveredRows => _style == PlayerSettings.ClassicHud ? StripHeight : 0;
     private string _tankFull = "";
     private string _tankEmpty = "";
     private Vector2I _energyAt;
@@ -134,7 +138,8 @@ public partial class Hud : GameHud
         }
 
         (_minutes, _seconds, _hundredths) = (Figures("Minutes", _minutesAt), Figures("Seconds", _secondsAt), Figures("Hundredths", _hundredthsAt));
-        AddChild(_timer);
+        // The countdown lies with the pictures, on the visor where they are, so its words and its label move together.
+        HudCanvasNode.GetParent().AddChild(_timer);
         return _timer;
     }
 
@@ -196,13 +201,14 @@ public partial class Hud : GameHud
         ArgumentNullException.ThrowIfNull(session);
         _content = session.Content;
         LoadValues(session.Content);
-        if (GetNodeOrNull<MapView>("Minimap") is { } minimap)
+        if (MinimapNode is { } minimap)
             minimap.Window = MinimapCells;
 
         // The strip is black all the way across a display wider than it, as nothing of the room shows beside it.
-        var band = new ScreenCover { Name = "StripBand", Color = Colors.Black, RowsOnly = true, Size = new Vector2(0, StripHeight) };
-        AddChild(band);
-        MoveChild(band, 0);
+        _band = new ScreenCover { Name = "StripBand", Color = Colors.Black, RowsOnly = true, Size = new Vector2(0, StripHeight) };
+        AddChild(_band);
+        MoveChild(_band, 0);
+        MakeVisor();
 
         AddChild(_energyControl);
         AddChild(_mapControl);
@@ -246,8 +252,15 @@ public partial class Hud : GameHud
         var right = new Vector2I(display.Size.X - display.Standard.X - display.Margin.X, 0);
         Vector2I[] sides = [left, Vector2I.Zero, right];
         (Texture2D Picture, int From)[] parts = _templateParts ??= CutTemplate(content);
-        for (int part = 0; part < parts.Length; part++)
-            pictures.Add((parts[part].Picture, new Vector2I(parts[part].From, 0) + sides[part], Colors.White));
+        string style = PlayerSettings.HudStyle.In(session.Settings);
+        ShowStyle(style);
+        if (style == PlayerSettings.ClassicHud)
+        {
+            for (int part = 0; part < parts.Length; part++)
+                pictures.Add((parts[part].Picture, new Vector2I(parts[part].From, 0) + sides[part], Colors.White));
+        }
+        else
+            pictures.Add((_energyLabel ??= new AtlasTexture { Atlas = content.LoadTexture(_template), Region = new Rect2(0, 24, 48, 8) }, new Vector2I(0, 24) + left, Colors.White));
 
         // Her energy's part of the strip and the map's are controls, where they lie on the display.
         (_energyControl.Position, _energyControl.Size) = (new Vector2I(parts[0].From, 0) + sides[0], parts[0].Picture.GetSize());
@@ -323,7 +336,9 @@ public partial class Hud : GameHud
         if (_timer is not null)
             _timer.Visible = escape.IsShown;
 
-        GetNode<HudCanvas>("Canvas").Show(pictures, marks);
+        if (style != PlayerSettings.ClassicHud)
+            DressVisor(session, style, samus, parts, sides, selected, marks);
+        HudCanvasNode.Show(pictures, marks);
         (_overlay ?? throw new InvalidOperationException("The HUD has not been presented.")).Refresh(session, ShowsControls);
         ShowWhiteOut(escape.Whitened);
 
@@ -386,10 +401,161 @@ public partial class Hud : GameHud
         _whiteOut.Cover(parts, Escape.WhiteOutParts);
     }
 
+    private HudCanvas HudCanvasNode => GetNodeOrNull<HudCanvas>("Canvas") ?? GetNode<HudCanvas>("Visor/Canvas");
+
+    private MapView? MinimapNode => GetNodeOrNull<MapView>("Minimap") ?? GetNodeOrNull<MapView>("Visor/Minimap");
+
+    // The other styles than CLASSIC (PlayerSettings.HudStyle): the black strip, the group the pictures and map are drawn
+    // through over the room, its own layer's glass that darkens the room's corners under the visor, the energy label cut
+    // from the strip's picture, the style shown, how many updates it has shown, how the HUD moves with Samus, and the
+    // selection marker's place as it glides.
+    private ScreenCover? _band;
+    private CanvasGroup? _visor;
+    private CanvasLayer? _glass;
+    private AtlasTexture? _energyLabel;
+    private string _style = PlayerSettings.ClassicHud;
+    private int _styleUpdates;
+    private VisorMotion _motion = new();
+    private Vector2 _markFrom, _markTo, _markAt;
+    private int _markUpdates = -1;
+    private Color? _selectionGreen;
+
+    private void MakeVisor()
+    {
+        _visor = new CanvasGroup
+        {
+            Name = "Visor", FitMargin = 30, ClearMargin = 30,
+            Material = new ShaderMaterial { Shader = new Shader { Code = VisorLook.GroupShader } },
+        };
+        AddChild(_visor);
+        MoveChild(_visor, 1);
+
+        // The glass lies on a layer of its own just under the HUD's, over the room and under the HUD, which the pause
+        // screen covers when it raises the HUD over it. A hidden layer hides no layer within it: the glass hides with it.
+        _glass = new CanvasLayer { Name = "Glass", Layer = Layer - 1, Visible = false };
+        VisibilityChanged += ShowGlass;
+        _glass.AddChild(new ColorRect
+        {
+            Size = new Vector2(4000, 4000), Position = new Vector2(-2000, -2000), MouseFilter = Control.MouseFilterEnum.Ignore,
+            Material = new ShaderMaterial { Shader = new Shader { Code = VisorLook.GlassShader } },
+        });
+        AddChild(_glass);
+    }
+
+    // Shows the style set, moving the pictures and map into the group or out of it as it changes.
+    private void ShowStyle(string style)
+    {
+        if (style == _style)
+            return;
+        bool classic = style == PlayerSettings.ClassicHud;
+        Node parent = classic ? this : _visor!;
+        foreach (Node? child in new Node?[] { HudCanvasNode, MinimapNode, _timer })
+        {
+            if (child is not null && child.GetParent() != parent)
+                child.Reparent(parent, false);
+        }
+        // Back on the strip, the pictures and map lie where the scene has them: under the controls and the countdown.
+        if (classic)
+        {
+            MoveChild(HudCanvasNode, _band!.GetIndex() + 1);
+            if (MinimapNode is { } minimap)
+                MoveChild(minimap, HudCanvasNode.GetIndex() + 1);
+        }
+        _band!.Visible = classic;
+        (_style, _styleUpdates, _motion, _markUpdates) = (style, 0, new VisorMotion(), -1);
+        ShowGlass();
+    }
+
+    private void ShowGlass()
+    {
+        if (_glass is not null)
+            _glass.Visible = Visible && _style is PlayerSettings.VisorHud or PlayerSettings.StaticVisorHud;
+    }
+
+    private void DressVisor(GameSession session, string style, Player samus, (Texture2D Picture, int From)[] parts, Vector2I[] sides, string selected, List<(Rect2I, Color)> marks)
+    {
+        if (!IsInsideTree())
+            return;
+        _styleUpdates++;
+        Vector2 screen = GetViewport().GetVisibleRect().Size;
+        Transform2D toScreen = HudCanvasNode.GetGlobalTransformWithCanvas();
+        var rects = new Vector4[parts.Length];
+        for (int part = 0; part < parts.Length; part++)
+        {
+            Vector2 from = toScreen * (new Vector2(parts[part].From, 0) + sides[part] - new Vector2(6, 6));
+            Vector2 to = toScreen * (new Vector2(parts[part].From, 0) + sides[part] + parts[part].Picture.GetSize() + new Vector2(6, 6));
+            rects[part] = new Vector4(from.X / screen.X, from.Y / screen.Y, to.X / screen.X, to.Y / screen.Y);
+        }
+
+        // FLOATING is the strip's pictures over the room with only a dark edge round them; VISOR is them as the visor's
+        // light, moving with Samus; VISOR STATIC is that light, still.
+        bool lit = style != PlayerSettings.FloatingHud;
+        Vector2I moved = style == PlayerSettings.VisorHud
+            ? _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, samus.Inventory.Amount(Inventory.Energy))
+            : Vector2I.Zero;
+        var material = (ShaderMaterial)_visor!.Material;
+        material.SetShaderParameter("parts", rects);
+        material.SetShaderParameter("screen_px", screen);
+        material.SetShaderParameter("motion", (Vector2)moved);
+        material.SetShaderParameter("lit", lit ? 1f : 0f);
+        material.SetShaderParameter("t_on", lit ? _styleUpdates / 60f : 10f);
+        if (!lit)
+            return;
+
+        // The selected column is marked by four corners in the selection green, a pixel clear of its max, icon and count,
+        // gliding to the next in whole pixels.
+        Icon? icon = _icons.FirstOrDefault(each => each.Selects == selected);
+        if (icon is null)
+        {
+            _markUpdates = -1;
+            return;
+        }
+        int width = (int)session.Content.LoadTexture(icon.Picture).GetWidth();
+        bool counted = _counters.Any(counter => counter.Amount == icon.Selects);
+        var box = new Vector2(icon.At.X - 2, icon.At.X + width + 1);
+        if (_markUpdates < 0 || box != _markTo)
+        {
+            _markFrom = _markUpdates < 0 ? box : _markAt;
+            _markTo = box;
+            _markUpdates = 0;
+        }
+        float k = Math.Min(1f, ++_markUpdates / 10f);
+        k = 1 - (1 - k) * (1 - k) * (1 - k);
+        _markAt = _markFrom.Lerp(_markTo, k);
+        int x0 = Mathf.RoundToInt(_markAt.X), x1 = Mathf.RoundToInt(_markAt.Y), y0 = 6, y1 = counted ? 33 : 25;
+        Color green = _selectionGreen ??= GreenOf(session.Content.LoadTexture(icon.SelectedPicture));
+        foreach (Rect2I r in new Rect2I[]
+        {
+            new(x0, y0, 4, 1), new(x0, y0, 1, 4), new(x1 - 3, y0, 4, 1), new(x1, y0, 1, 4),
+            new(x0, y1, 4, 1), new(x0, y1 - 3, 1, 4), new(x1 - 3, y1, 4, 1), new(x1, y1 - 3, 1, 4),
+        })
+            marks.Add((r, green));
+
+        // The brightest green of the selected icon; a set green where its picture cannot be read.
+        static Color GreenOf(Texture2D picture)
+        {
+            Color best = new(0.3f, 0.9f, 0.3f);
+            if (picture.GetImage() is not { } image || image.IsCompressed())
+                return best;
+            float most = 0;
+            for (int y = 0; y < image.GetHeight(); y++)
+            {
+                for (int x = 0; x < image.GetWidth(); x++)
+                {
+                    Color c = image.GetPixel(x, y);
+                    float g = c.A * (c.G - Math.Max(c.R, c.B)) * c.G;
+                    if (g > most)
+                        (most, best) = (g, c);
+                }
+            }
+            return best;
+        }
+    }
+
     /// <summary>Shows the map around the cell Samus is in, that cell shown as hers every other while.</summary>
     private void ShowMinimap(GameSession session, Room room, Vector2I at)
     {
-        if (GetNodeOrNull<MapView>("Minimap") is not { } minimap)
+        if (MinimapNode is not { } minimap)
             return;
         minimap.Position = at;
         // A room whose map is hidden, as a boss's may be, explores none of it, and its every cell shows blank: the

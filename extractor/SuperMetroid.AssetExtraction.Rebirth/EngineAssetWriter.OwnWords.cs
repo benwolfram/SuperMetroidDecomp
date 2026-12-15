@@ -34,6 +34,7 @@ public sealed partial class EngineAssetWriter
         ["menu_mapping"] = "MAPPING",
         ["menu_advanced"] = "ADVANCED",
         ["menu_filter"] = "FILTER",
+        ["menu_hud_style"] = "HUD",
         ["menu_touch_mapping"] = "TOUCH MAPPING",
         ["menu_gamepad"] = "GAMEPAD",
         ["menu_touch"] = "TOUCH",
@@ -53,6 +54,10 @@ public sealed partial class EngineAssetWriter
         ["menu_control_style_modern"] = "MODERN",
         ["menu_touch_scheme_classic"] = "CLASSIC",
         ["menu_touch_scheme_modern"] = "MODERN",
+        ["menu_hud_style_classic"] = "CLASSIC",
+        ["menu_hud_style_floating"] = "FLOATING",
+        ["menu_hud_style_visor"] = "VISOR",
+        ["menu_hud_style_visor_static"] = "VISOR STATIC",
         ["menu_reveal_public"] = "PUBLIC",
         ["menu_reveal_secret"] = "SECRET",
 
