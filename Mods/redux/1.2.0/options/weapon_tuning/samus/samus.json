@@ -1,5 +1,7 @@
 {
   "charge_pulse_updates": 44,
+  "ice_special_attack_circle_radius": 96,
+  "ice_special_attack_circle_hold_updates": 1,
   "bomb_spread_fuses": [
     17,
     17,

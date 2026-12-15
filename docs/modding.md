@@ -269,7 +269,8 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   are on), its **Weapon Cooldown**, its **Weapon Tuning** and its **One-Shot Doors**, each a folder of data files that
   give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
-  and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44 and each
-  beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`).
+  and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
+  variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
+  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`).
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

@@ -357,6 +357,8 @@ public sealed partial class EngineAssetWriter
             .With(v => v.ChargedSpinUpdates = BeamChargeDefinitions.FullyChargedCounter)
             .With(v => v.ChargePulseUpdates = BeamChargeDefinitions.FullyChargedCounter)
             .With(v => v.BombSpreadChargeUpdates = BeamChargeDefinitions.FullyChargedCounter)
+            .With(v => v.IceSpecialAttackCircleRadius = BeamComboDefinitions.IceCircleRadius)
+            .With(v => v.IceSpecialAttackCircleHoldUpdates = BeamComboDefinitions.IceCircleCooldown)
             .With(v => v.XrayWideningStep = Steps(XrayScopeDefinitions.Cone.WideningStep))
             .With(v => v.XrayWidestHalfWidth = WholeSteps(XrayScopeDefinitions.Cone.WidestHalfWidth))
             .With(v => v.XrayWarmUpUpdates = SuperMetroid.Core.Compatibility.XrayWarmUp.Updates)

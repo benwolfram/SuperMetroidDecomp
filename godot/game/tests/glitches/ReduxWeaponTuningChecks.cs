@@ -159,6 +159,54 @@ public sealed class ReduxWeaponTuningChecks
         return low;
     }
 
+    /// <summary>
+    /// With the option on, the ice special attack's lights circle her 96 pixels out in place of 32; without it, 32.
+    /// </summary>
+    [Check]
+    public void TheIceLightsCircleFurtherOutWithTheOptionOn()
+    {
+        // The cartridge's sine table rounds each axis to the pixel, so a light lies a pixel or so off the circle.
+        int on = IceCircle(Tuning).Radius, off = IceCircle(Without).Radius;
+        Expect.True(Math.Abs(on - 96) <= 2 && Math.Abs(off - 32) <= 2, $"the lights circle {on} pixels out with the option on and {off} without it");
+    }
+
+    /// <summary>
+    /// With the option on, she fires while the ice special attack's lights circle her, as their hold of one update
+    /// runs out before she can fire again; without it, their hold of two keeps her from firing.
+    /// </summary>
+    [Check]
+    public void SheFiresThroughTheIceLightsWithTheOptionOn()
+    {
+        Expect.Equal("True False", $"{IceCircle(Tuning).Fired} {IceCircle(Without).Fired}");
+    }
+
+    /// <summary>
+    /// The ice special attack let loose with <paramref name="mod"/> laid: how far from her its first light circles
+    /// after some updates, and whether a beam shot of hers leaves while they circle on.
+    /// </summary>
+    private static (int Radius, bool Fired) IceCircle(ProjectMod mod)
+    {
+        using var play = ReduxPhysicsChecks.Play("redux_ice_circle", mod);
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.IceBeam);
+        Expect.True(samus.PutOutSpecialAttack(Equipment.IceBeam), "the ice lights put out");
+        for (int update = 0; update < 10; update++)
+            play.Step();
+        SpecialAttack light = play.Room.Projectiles.OfType<SpecialAttack>().First();
+        int radius = (int)Math.Round(Math.Sqrt(Math.Pow((light.Position.X - samus.Position.X).ToNumber(), 2) + Math.Pow((light.Position.Y - samus.Position.Y).ToNumber(), 2)));
+        bool fired = false;
+        for (int update = 0; update < 20 && !fired; update++)
+        {
+            if (update % 2 == 0)
+                play.Step(GameAction.Attack);
+            else
+                play.Step();
+            fired = play.Room.Projectiles.Any(shot => shot is not SpecialAttack && shot.Launcher == samus);
+        }
+
+        return (radius, fired);
+    }
+
     /// <summary>How fast across a plasma shot flies the update after Samus, standing still, fires it to the right, with <paramref name="mod"/> laid.</summary>
     private static double PlasmaShotSpeed(ProjectMod mod)
     {
