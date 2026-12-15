@@ -76,7 +76,7 @@
     "gba_aim": {
       "name": "GBA Aim",
       "author": "MrJackSpade",
-      "description": "Aim as in Zero Mission and Fusion: hold the angle-down button (L) to aim diagonally up, and hold down with it to aim diagonally down, without crouching.",
+      "description": "Aim as in Zero Mission and Fusion: a GBA AIM button of its own, on the left trigger and W, aims diagonally up while held, and diagonally down with down held, without crouching. Bind it on the Mapping page.",
       "versions": {
         "1.0.0": "2.0.0-unstable.6"
       },

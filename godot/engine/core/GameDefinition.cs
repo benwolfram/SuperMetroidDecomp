@@ -40,6 +40,17 @@ public abstract partial class GameDefinition : Resource
         [.. Engine.Input.GameAction.Standard, .. Actions.Select(name => new Engine.Input.GameAction(name))];
 
     /// <summary>
+    /// The actions what is laid over <paramref name="content"/> adds to the game's, such as a mod's of its own; none for
+    /// a game that reads none.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The content gives an action in a way the game cannot take.</exception>
+    public virtual IReadOnlyList<Engine.Input.AddedAction> AddedActions(ContentLibrary content) => [];
+
+    /// <summary>Every action there is with what is laid over <paramref name="content"/>: <see cref="AllActions"/> and <see cref="AddedActions"/>.</summary>
+    public IReadOnlyList<Engine.Input.GameAction> ActionsOf(ContentLibrary content) =>
+        [.. AllActions, .. AddedActions(content).Select(added => added.Action)];
+
+    /// <summary>
     /// How an exported game that starts with no assets, or another version's, has them made from a file the player
     /// supplies (<see cref="AssetsSetup"/>).
     /// </summary>

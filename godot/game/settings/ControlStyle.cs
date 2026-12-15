@@ -61,36 +61,78 @@ public static class ControlStyle
         return input;
     }
 
-    /// <summary>The file in which mods give rules over the input of play (<see cref="Rebirth.Values.ControlsData"/>), which the game's own assets have none of.</summary>
+    /// <summary>
+    /// The file in which mods give actions of their own and rules over the input of play (<see cref="Rebirth.Values.ControlsData"/>),
+    /// which the game's own assets have none of.
+    /// </summary>
     public const string RulesFile = "controls/controls.json";
 
-    /// <summary>The rules last read, and the library and the laying of mods over it they were read from.</summary>
-    private static (ContentLibrary? Content, int Layings, IReadOnlyList<InputRule> Rules) _modRules;
+    /// <summary>What the mods last read give, and the library and the laying of mods over it they were read from.</summary>
+    private static (ContentLibrary? Content, int Layings, IReadOnlyList<AddedAction> Actions, IReadOnlyList<InputRule> Rules) _mods;
+
+    /// <summary>
+    /// The actions the mods laid over <paramref name="content"/> give in <see cref="RulesFile"/>, in order of their names,
+    /// one given as null left out; none where no mod gives the file.
+    /// </summary>
+    /// <exception cref="InvalidDataException">An action has a name the game's actions have, or one a control could not be.</exception>
+    public static IReadOnlyList<AddedAction> ModActions(ContentLibrary content) => ReadMods(content).Actions;
 
     /// <summary>
     /// The rules the mods laid over <paramref name="content"/> give in <see cref="RulesFile"/>, in order of their
-    /// <c>order</c>, then of their names, a rule given as null left out; none where no mod gives the file. Read again
-    /// only as what is laid over the assets changes, as play asks for them every update.
+    /// <c>order</c>, then of their names, a rule given as null left out; none where no mod gives the file.
     /// </summary>
-    /// <exception cref="InvalidDataException">A rule names an action the game does not know.</exception>
-    public static IReadOnlyList<InputRule> ModRules(ContentLibrary content)
+    /// <exception cref="InvalidDataException">A rule names an action neither the game nor a mod gives.</exception>
+    public static IReadOnlyList<InputRule> ModRules(ContentLibrary content) => ReadMods(content).Rules;
+
+    /// <summary>What the mods give in <see cref="RulesFile"/>, read again only as what is laid over the assets changes, as play asks for it every update.</summary>
+    private static (ContentLibrary? Content, int Layings, IReadOnlyList<AddedAction> Actions, IReadOnlyList<InputRule> Rules) ReadMods(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        if (ReferenceEquals(_modRules.Content, content) && _modRules.Layings == content.Layings)
-            return _modRules.Rules;
+        if (ReferenceEquals(_mods.Content, content) && _mods.Layings == content.Layings)
+            return _mods;
+        IReadOnlyList<AddedAction> actions = [];
         IReadOnlyList<InputRule> rules = [];
         if (content.Has(RulesFile))
         {
             var data = new Rebirth.Values.ControlsData();
             content.ReadData(RulesFile, data.Deserialize);
-            HashSet<string> known = [.. GameAction.Standard.Concat(Actions.All).Select(action => action.Name)];
-            rules = [.. data.Rules.Where(rule => rule.Value is not null)
+            actions = ActionsIn(data);
+            HashSet<string> known = [.. GameActions, .. actions.Select(added => added.Action.Name)];
+            rules = [.. (data.Rules ?? []).Where(rule => rule.Value is not null)
                 .OrderBy(rule => rule.Value!.Order ?? 0).ThenBy(rule => rule.Key, StringComparer.Ordinal)
                 .Select(rule => InputRule.From(rule.Key, rule.Value!, known))];
         }
 
-        _modRules = (content, content.Layings, rules);
-        return rules;
+        _mods = (content, content.Layings, actions, rules);
+        return _mods;
+    }
+
+    /// <summary>The names of the game's own actions.</summary>
+    private static IEnumerable<string> GameActions => GameAction.Standard.Concat(Actions.All).Select(action => action.Name);
+
+    /// <summary>The actions <paramref name="data"/> gives, in order of their names, one given as null left out.</summary>
+    /// <exception cref="InvalidDataException">An action has a name the game's actions or controls have, or one a control could not be.</exception>
+    public static IReadOnlyList<AddedAction> ActionsIn(Rebirth.Values.ControlsData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        HashSet<string> games = [.. GameActions];
+        return [.. (data.Actions ?? []).Where(action => action.Value is not null)
+            .OrderBy(action => action.Key, StringComparer.Ordinal)
+            .Select(action => Added(action.Key, action.Value!, games))];
+    }
+
+    /// <summary>
+    /// The action a mod gives as <paramref name="name"/>: on a control of its own, which no action of <paramref name="games"/>
+    /// may be on, nor one of the cartridge's controls; words, where the mod names none, its name.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The name is one of the game's, or not lower-case letters, digits and underscores.</exception>
+    private static AddedAction Added(string name, Rebirth.Values.ModActionData data, IReadOnlySet<string> games)
+    {
+        if (games.Contains(name) || Controls.All.Contains(name))
+            throw new InvalidDataException($"The mods' action \"{name}\" has the name of one of the game's.");
+        if (name.Length == 0 || !name.All(letter => letter is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_'))
+            throw new InvalidDataException($"The mods' action \"{name}\" is named with other than lower-case letters, digits and underscores.");
+        return new AddedAction(new GameAction(name), data.Words ?? name, [.. data.Buttons ?? []]);
     }
 
     /// <summary>The action that uses <paramref name="item"/> once it is in hand: the run for the X-ray scope, the shot for every other.</summary>

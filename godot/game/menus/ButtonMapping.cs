@@ -83,6 +83,16 @@ public sealed class ButtonMapping
         return rows;
     }
 
+    /// <summary>
+    /// The Mapping page's rows for the actions the mods switched on add, after the game's own, each the name of its words
+    /// and its action (<see cref="GameDefinition.AddedActions"/>).
+    /// </summary>
+    public static IReadOnlyList<(string Words, GameAction Action)> AddedRows(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return [.. session.Definition.AddedActions(session.Content).Select(added => (added.Words, added.Action))];
+    }
+
     /// <summary>Takes note of which device the player is on: whichever they last pressed a key or a button of.</summary>
     public void NoteDevice(GameInput input)
     {
@@ -170,7 +180,7 @@ public sealed class ButtonMapping
             options.Bindings[action.Name] = [pressed];
         }
 
-        options.ApplyBindings(_session.Definition.AllActions);
+        options.ApplyBindings(_session.Definition.ActionsOf(_session.Content));
         Changed = true;
         return true;
     }
@@ -190,7 +200,9 @@ public sealed class ButtonMapping
         foreach (string control in OwnControls)
             options.Bindings.Remove(control);
         options.RestoreBindings([Actions.Arm.Name, .. DirectionControls], _session.Definition.StandardBindings);
-        options.ApplyBindings(_session.Definition.AllActions);
+        foreach (AddedAction added in _session.Definition.AddedActions(_session.Content))
+            options.Bindings[added.Action.Name] = [.. added.Buttons];
+        options.ApplyBindings(_session.Definition.ActionsOf(_session.Content));
         Changed = true;
     }
 
@@ -201,7 +213,7 @@ public sealed class ButtonMapping
     public void KeepOneButton()
     {
         _session.Options.KeepOneButton(PlayControls, _onController);
-        _session.Options.ApplyBindings(_session.Definition.AllActions);
+        _session.Options.ApplyBindings(_session.Definition.ActionsOf(_session.Content));
     }
 
     /// <summary>
@@ -237,10 +249,10 @@ public sealed class ButtonMapping
         return [.. kept.SelectMany(action => _session.Options.ButtonsOf(action.Name))];
     }
 
-    /// <summary>Takes <paramref name="pressed"/> off every control of its own that has it, so that no two give one button.</summary>
+    /// <summary>Takes <paramref name="pressed"/> off every control of its own that has it, a mod's action's too, so that no two give one button.</summary>
     private void LetGo(string pressed)
     {
-        foreach (string control in OwnControls)
+        foreach (string control in OwnControls.Concat(_session.Definition.AddedActions(_session.Content).Select(added => added.Action.Name)))
         {
             if (_session.Options.Bindings.TryGetValue(control, out List<string>? bound))
                 bound.Remove(pressed);

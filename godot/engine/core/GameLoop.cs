@@ -25,6 +25,9 @@ public partial class GameLoop : Node
     /// <summary>Where the player's actions come from, once started: what each rumble the game starts is felt on.</summary>
     private IInputSource? _source;
 
+    /// <summary>The laying of mods over the assets the actions bound were taken from (<see cref="ContentLibrary.Layings"/>); none before play.</summary>
+    private int _actionsLaying = -1;
+
     /// <summary>The recording of the session the player asked for by starting the game with --record; none otherwise.</summary>
     private InputRecording? _recording;
 
@@ -304,6 +307,7 @@ public partial class GameLoop : Node
             var saves = new SaveFile(savesFolder, definition.SaveSlots);
             var mods = new InstalledMods(modsFolder, definition.IsLookOrSound);
             Start(definition, source, content, mods, saves, options);
+            BindAddedActions();
             AddChild(new Engine.Audio.AudioDirector(Session));
 
             // The picture changes once an update, so it is drawn at most once an update: a screen refreshed faster would
@@ -399,6 +403,7 @@ public partial class GameLoop : Node
             // A host's diagnostic run plays nothing until the host has begun it.
             if (_frameTimes is { Waits: true })
                 return;
+            BindAddedActions();
             ulong began = Time.GetTicksUsec();
             Step();
             _frameTimes?.Updated(Time.GetTicksUsec() - began);
@@ -460,6 +465,25 @@ public partial class GameLoop : Node
             return false;
         _rendererSet = asked;
         return Renderer.StartWith(asked.Renderer);
+    }
+
+    /// <summary>
+    /// Binds the actions what is laid over the assets adds (<see cref="GameDefinition.AddedActions"/>) as it changes, as a
+    /// mod is switched on or off: each the player has not bound yet to its own buttons, and every action there is then put
+    /// in Godot's input map and watched on the devices.
+    /// </summary>
+    private void BindAddedActions()
+    {
+        if (Session.Content.Layings == _actionsLaying)
+            return;
+        _actionsLaying = Session.Content.Layings;
+        Options options = Session.Options;
+        foreach (AddedAction added in Session.Definition.AddedActions(Session.Content))
+            options.Bindings.TryAdd(options.ControlOf(added.Action.Name), [.. added.Buttons]);
+        IReadOnlyList<GameAction> actions = Session.Definition.ActionsOf(Session.Content);
+        options.ApplyBindings(actions);
+        if (_source is DeviceInputSource devices)
+            devices.Watch(actions, options);
     }
 
     /// <summary>The player's devices, watched for <paramref name="actions"/> as <paramref name="options"/> bind them.</summary>

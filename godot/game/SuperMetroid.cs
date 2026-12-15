@@ -172,6 +172,10 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) =>
         ((Samus)session.Player).HeldAwayIn(Game.Settings.ControlStyle.Interprets(session, input));
 
+    /// <summary>The actions the mods switched on add, each with a row on the Mapping page (<see cref="Settings.ControlStyle.ModActions"/>).</summary>
+    public override IReadOnlyList<Engine.Input.AddedAction> AddedActions(Engine.Content.ContentLibrary content) =>
+        Settings.ControlStyle.ModActions(content);
+
     /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);
 

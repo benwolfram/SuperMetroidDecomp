@@ -245,7 +245,11 @@ find newer versions in your repository.
   actions of its `gives` (and presses them on an update one of `held` was pressed) and then takes away those of its
   `drops`. Rules are laid in order of their `order`, then of their names, each reading the input the ones before it
   left. An action is named as the game's controls name it (`attack`, `jump`, `run`, `angle_up`, `angle_down`, `down`,
-  `missile`); a name the game does not know is an error. TAS SYNC sets every rule aside.
+  `missile`); a name the game does not know is an error. TAS SYNC sets every rule aside. A mod also gives buttons of
+  its own, each by a name of its own under `actions`: its `buttons` are what it is on until the player binds it
+  otherwise (`key:W`, `axis:4+`), and its `words` name the words of its row on the Mapping page, the action's own name
+  where there are none. A rule names it as it names the game's; play reads it only as the rules do. Its name may not be
+  one of the game's actions or controls.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
@@ -273,7 +277,7 @@ The game's own repository's [`Mods`](../Mods) folder holds four:
 - **Example** changes one word: the title's PLAY reads START.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on) and its **Weapon Cooldown**, each a folder of data files that give only the values Redux changes.
-- **GBA Aim** is two rules of `controls/controls.json`: the angle-down button (L) alone aims diagonally up, and with
-  down held diagonally down, without crouching, as in Zero Mission and Fusion.
+- **GBA Aim** is a GBA AIM button of its own in `controls/controls.json`, on the left trigger and W, and two rules: it
+  alone aims diagonally up, and with down held diagonally down, without crouching, as in Zero Mission and Fusion.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

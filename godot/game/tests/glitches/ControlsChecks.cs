@@ -169,28 +169,74 @@ public sealed class ControlsChecks
     }
 
     [Check]
-    public void TheGbaAimModAimsDiagonallyOnOneButtonAndNotUnderTasSync()
+    public void TheGbaAimModAimsDiagonallyOnAButtonOfItsOwnAndNotUnderTasSync()
     {
         using GlitchPlay play = ReduxPhysicsChecks.Play("controls_gba_aim", new ProjectMod("gba_aim"));
+        var aim = new GameAction("gba_aim");
         Expect.Equal(2, ControlStyle.ModRules(play.Session.Content).Count, "the mod gives its two rules");
 
-        GameInput up = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown], [Actions.AngleDown]));
-        Expect.True(up.IsHeld(Actions.AngleUp) && !up.IsHeld(Actions.AngleDown), "the angle-down button alone aims diagonally up");
-        GameInput down = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown, GameAction.Down], []));
+        GameInput up = ControlStyle.Interprets(play.Session, new GameInput([aim], [aim]));
+        Expect.True(up.IsHeld(Actions.AngleUp) && up.WasPressed(Actions.AngleUp) && !up.IsHeld(aim), "AIM alone aims diagonally up");
+        GameInput down = ControlStyle.Interprets(play.Session, new GameInput([aim, GameAction.Down], []));
         Expect.True(down.IsHeld(Actions.AngleDown) && !down.IsHeld(Actions.AngleUp), "with down it aims diagonally down");
         Expect.False(down.IsHeld(GameAction.Down), "and down does not crouch her");
+        GameInput angle = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown], [Actions.AngleDown]));
+        Expect.True(angle.IsHeld(Actions.AngleDown) && !angle.IsHeld(Actions.AngleUp), "the cartridge's angle buttons are as they are");
 
         for (int update = 0; update < 4; update++)
-            play.Step(Actions.AngleDown);
+            play.Step(aim);
         Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "in play she aims diagonally up");
         for (int update = 0; update < 4; update++)
-            play.Step(Actions.AngleDown, GameAction.Down);
+            play.Step(aim, GameAction.Down);
         Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "and diagonally down with down held");
         Expect.False(play.Samus.State is CrouchingState, "standing, not crouched");
 
         PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
-        GameInput held = ControlStyle.Interprets(play.Session, new GameInput([Actions.AngleDown], [Actions.AngleDown]));
-        Expect.True(held.IsHeld(Actions.AngleDown) && !held.IsHeld(Actions.AngleUp), "under TAS SYNC the cartridge's angle-down is as it is");
+        GameInput held = ControlStyle.Interprets(play.Session, new GameInput([aim], [aim]));
+        Expect.False(held.IsHeld(Actions.AngleUp), "under TAS SYNC AIM aims nothing");
+    }
+
+    [Check]
+    public void AModsActionHasARowOnTheMappingPageAndItsOwnButtonsUntilBoundOtherwise()
+    {
+        using GlitchPlay play = ReduxPhysicsChecks.Play("controls_mod_action", new ProjectMod("gba_aim"));
+        var aim = new GameAction("gba_aim");
+        IReadOnlyList<AddedAction> actions = play.Session.Definition.AddedActions(play.Session.Content);
+        Expect.Equal(1, actions.Count, "the mod adds one action");
+        AddedAction added = actions[0];
+        Expect.Equal(aim, added.Action, "named as the mod names it");
+        Expect.Equal("gba_aim", added.Words, "with no words of its own, shown by its name");
+        Expect.True(added.Buttons.SequenceEqual(["key:W", "axis:4+"]), "on the buttons the mod gives");
+        Expect.True(play.Session.Definition.ActionsOf(play.Session.Content).Contains(aim), "among every action there is");
+        Expect.True(ButtonMapping.AddedRows(play.Session).Any(row => row.Action == aim), "with a row on the Mapping page");
+
+        var mapping = new ButtonMapping(play.Session, keepsMenuDirections: false);
+        play.Session.Options.Bindings[Actions.ItemButtons[0].Action.Name] = ["key:Q"];
+        Expect.True(mapping.Bind(aim, "key:Q"), "the player binds it");
+        Expect.True(play.Session.Options.ButtonsOf(aim.Name).SequenceEqual(["key:Q"]), "to the button pressed");
+        Expect.True(play.Session.Options.ButtonsOf(Actions.ItemButtons[0].Action.Name).SequenceEqual(Array.Empty<string>()), "which the item button that had it gives up");
+        mapping.Reset();
+        Expect.True(play.Session.Options.ButtonsOf(aim.Name).SequenceEqual(["key:W", "axis:4+"]), "and putting the standard buttons back puts back the mod's");
+    }
+
+    [Check]
+    public void AModsActionWithTheNameOfOneOfTheGamesIsRefused()
+    {
+        foreach (string name in new[] { "attack", "angle_up", "a", "Big Jump" })
+        {
+            var data = new Rebirth.Values.ControlsData { Actions = new() { [name] = new Rebirth.Values.ModActionData() } };
+            string? refused = null;
+            try
+            {
+                ControlStyle.ActionsIn(data);
+            }
+            catch (InvalidDataException exception)
+            {
+                refused = exception.Message;
+            }
+
+            Expect.True(refused?.Contains(name, StringComparison.Ordinal) == true, $"an action named \"{name}\" refused by name");
+        }
     }
 
     [Check]

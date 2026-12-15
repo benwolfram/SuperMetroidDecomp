@@ -182,6 +182,9 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>The game's words named <paramref name="name"/>, in the language set.</summary>
     private string Words(string name) => Session.Text.Get(name);
 
+    /// <summary>The words a mod's action's row shows: those named <paramref name="name"/> where the game's words have them, the name itself, spaced, where not.</summary>
+    private string AddedWords(string name) => Session.Text.Has(name) ? Words(name) : name.Replace('_', ' ').ToUpperInvariant();
+
     /// <summary>What a Mapping row shows while it waits for its button.</summary>
     private string Waiting => Words("menu_waiting");
 
@@ -423,6 +426,8 @@ public partial class OptionsMenuMode : GameMode
             [
                 .. ButtonMapping.Rows(PlayerSettings.ControlStyle.In(settings))
                     .Select(row => new OptionsRow(Words(row.Words), () => _binding == row.Action ? Waiting : Mapping().ButtonOf(row.Action), Binds: row.Action)),
+                .. ButtonMapping.AddedRows(Session)
+                    .Select(row => new OptionsRow(AddedWords(row.Words), () => _binding == row.Action ? Waiting : Mapping().ButtonOf(row.Action), Binds: row.Action)),
                 new(Words("menu_reset_to_default"), () => "", OnConfirm: () => Mapping().Reset()),
             ], within: ControlsPage, values: MappingValueX),
 
