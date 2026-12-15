@@ -36,4 +36,7 @@ public sealed partial class EngineAssetWriter
 
         _tree.WriteData("controls/schemes/modern.json", new ControlSchemeData { Order = 2, ItemChoice = "toggle", Hands = hands, Rules = rules }.Serialize());
     }
+
+    /// <summary>Writes the game's own difficulty, NORMAL, the cartridge's game: a mod adds others beside it (#3038).</summary>
+    private void WriteDifficulties() => _tree.WriteData("difficulties/normal.json", new DifficultyData { Order = 0 }.Serialize());
 }

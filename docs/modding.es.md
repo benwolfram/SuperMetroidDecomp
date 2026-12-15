@@ -280,6 +280,18 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   sus `hands` y `rules` se escriben como los controles de un mod. Una regla sin `held` ni `not_held` quita siempre sus
   acciones, y la página de asignación no lista fila para una acción que el estilo quita. Un estilo desactivado con su
   mod deja en vigor el primer estilo.
+- Dificultades: cada dificultad con que puede empezar una partida nueva es un archivo de `difficulties/`, solo el
+  `normal.json` propio del juego, así que un mod añade una dando un archivo de nombre nuevo; una partida nueva abre la
+  página de dificultades solo si se ofrece más de una. El `order` de una dificultad la sitúa, sus `words` nombran su
+  fila (`difficulty_<nombre>` si faltan, su descripción las palabras de ese nombre con `_description`), su `fact` se
+  registra al empezar una partida en ella y se guarda con ella, y su `mark` nombra las palabras de la selección de
+  archivo que marcan esa partida bajo su tiempo. Mientras la partida tiene su hecho y el mod está activo, multiplica
+  por `damage_to_samus_times` el daño de un golpe que recibe, antes de su traje, y por `liquid_part_times` la parte de
+  un punto del daño continuo que añade un líquido; reduce a la mitad, redondeando hacia arriba, sus disparos de los
+  tipos de `halved_shots` (`beam`, `missile`, `super_missile`, `bomb`); no deja ningún objeto que sume a una cantidad
+  de `drops_withheld` y deja la mitad de uno de `drops_halved` (`energy`, `missiles`); y hace que una estación de
+  guardado llene las cantidades de `save_refill` tanto por actualización antes de preguntar. TAS SYNC la deja de lado.
+  **VARIA Hard Mode** da `difficulties/hard.json`, el modo difícil de VARIA.
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.

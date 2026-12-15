@@ -33,7 +33,7 @@ public partial class GameLoad : GameMode
 
         // A game saved before v2.0.0 kept its difficulty and its world's escape time among its own settings: it records
         // them now, as a game begun since does, and keeps them so with its next save (#4647).
-        Settings.HardModeRules.TakeUp(session, save);
+        Settings.Difficulty.TakeUp(session, save);
         Escape.TakeUp(session, save);
 
         // Loading the game sets the copies of the explored map the cartridge keeps from it; the live map stays.

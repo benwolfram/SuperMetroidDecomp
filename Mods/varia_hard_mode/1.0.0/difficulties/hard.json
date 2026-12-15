@@ -1,0 +1,12 @@
+{
+  "order": 1,
+  "fact": "hard mode",
+  "mark": "hard",
+  "old_setting": "hard_mode",
+  "damage_to_samus_times": 2,
+  "liquid_part_times": 2,
+  "halved_shots": ["beam", "missile", "super_missile", "bomb"],
+  "drops_withheld": ["energy"],
+  "drops_halved": ["missiles"],
+  "save_refill": { "energy": 5, "reserve_energy": 5, "missiles": 2, "super_missiles": 2, "power_bombs": 2 }
+}

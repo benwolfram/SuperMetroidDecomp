@@ -145,6 +145,18 @@
         "quality of life"
       ]
     },
+    "varia_hard_mode": {
+      "name": "VARIA Hard Mode",
+      "author": "MrJackSpade",
+      "description": "Adds HARD to the difficulties a new game may begin on, as the VARIA randomizer's hard mode: double damage to Samus, lava and acid hurt more, half damage from her weapons, no energy drops, half Missile drops, and save stations refill her.",
+      "versions": {
+        "1.0.0": "2.0.0-unstable.6"
+      },
+      "tags": [
+        "varia",
+        "difficulty"
+      ]
+    },
     "auto_run": {
       "name": "Auto Run",
       "author": "MrJackSpade",

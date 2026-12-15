@@ -1,4 +1,5 @@
 using Engine.Actors;
+using Engine.Content;
 using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
@@ -10,11 +11,15 @@ using Godot;
 namespace Game.Tests.Glitches;
 
 /// <summary>
-/// Hard mode (#3038): what VARIA's hard mode does to the damage she takes and deals, to drops and to save stations;
-/// none of it on Normal, nor on Hard under TAS SYNC; and the page of difficulties a new game opens on.
+/// Hard mode (#3038), the VARIA Hard Mode mod's difficulty: what VARIA's hard mode does to the damage she takes and
+/// deals, to drops and to save stations; none of it on Normal, nor on Hard under TAS SYNC, nor with the mod off; and the
+/// page of difficulties a new game opens on while the mod offers it.
 /// </summary>
 public sealed class HardModeChecks
 {
+    /// <summary>The fact a game begun on the mod's HARD records.</summary>
+    private const string Hard = "hard mode";
+
     /// <summary>The most updates any one step of a check may take before it is taken to have failed.</summary>
     private const int Most = 400;
 
@@ -26,7 +31,7 @@ public sealed class HardModeChecks
         Samus samus = play.Samus;
         var hit = new Hit(30, HitSide.Enemies, HitKind.Contact);
         Expect.Equal(30, samus.EnergyLostTo(hit));
-        play.Session.Progress.Record(HardModeRules.Fact);
+        play.Session.Progress.Record(Hard);
         Expect.Equal(60, samus.EnergyLostTo(hit));
         samus.Inventory.Grant(Equipment.VariaSuit);
         Expect.Equal(30, samus.EnergyLostTo(hit));
@@ -43,15 +48,15 @@ public sealed class HardModeChecks
     {
         using var play = Play("hard_liquids");
         GameSession session = play.Session;
-        Expect.Equal(50, HardModeRules.LiquidAdds(session, 0, 50));
-        Expect.Equal(150, HardModeRules.LiquidAdds(session, 25, 150));
-        session.Progress.Record(HardModeRules.Fact);
-        Expect.Equal(100, HardModeRules.LiquidAdds(session, 0, 50));
-        Expect.Equal(200, HardModeRules.LiquidAdds(session, 0, 150));
-        Expect.Equal(125, HardModeRules.LiquidAdds(session, 25, 50));
-        Expect.Equal(225, HardModeRules.LiquidAdds(session, 25, 150));
+        Expect.Equal(50, Difficulty.LiquidAdds(session, 0, 50));
+        Expect.Equal(150, Difficulty.LiquidAdds(session, 25, 150));
+        session.Progress.Record(Hard);
+        Expect.Equal(100, Difficulty.LiquidAdds(session, 0, 50));
+        Expect.Equal(200, Difficulty.LiquidAdds(session, 0, 150));
+        Expect.Equal(125, Difficulty.LiquidAdds(session, 25, 50));
+        Expect.Equal(225, Difficulty.LiquidAdds(session, 25, 150));
         PlayerSettings.TasSync.Set(session.Options.Settings, true);
-        Expect.Equal(50, HardModeRules.LiquidAdds(session, 0, 50));
+        Expect.Equal(50, Difficulty.LiquidAdds(session, 0, 50));
     }
 
     /// <summary>
@@ -64,16 +69,16 @@ public sealed class HardModeChecks
         using var play = Play("hard_shots");
         GameSession session = play.Session;
         Hit Of(int damage, string kind, HitSide side = HitSide.Player) => new(damage, side, new HitKind(kind));
-        Expect.Equal(3, HardModeRules.DamageToEnemies(session, Of(3, HitKinds.Beam)));
-        session.Progress.Record(HardModeRules.Fact);
-        Expect.Equal(2, HardModeRules.DamageToEnemies(session, Of(3, HitKinds.Beam)));
-        Expect.Equal(1, HardModeRules.DamageToEnemies(session, Of(1, HitKinds.Beam)));
-        Expect.Equal(50, HardModeRules.DamageToEnemies(session, Of(100, HitKinds.Missile)));
-        Expect.Equal(150, HardModeRules.DamageToEnemies(session, Of(300, HitKinds.SuperMissile)));
-        Expect.Equal(15, HardModeRules.DamageToEnemies(session, Of(30, HitKinds.Bomb)));
-        Expect.Equal(200, HardModeRules.DamageToEnemies(session, Of(200, HitKinds.PowerBomb)));
-        Expect.Equal(2000, HardModeRules.DamageToEnemies(session, Of(2000, HitKinds.ScrewAttack)));
-        Expect.Equal(3, HardModeRules.DamageToEnemies(session, Of(3, HitKinds.Beam, HitSide.Enemies)));
+        Expect.Equal(3, Difficulty.DamageToEnemies(session, Of(3, HitKinds.Beam)));
+        session.Progress.Record(Hard);
+        Expect.Equal(2, Difficulty.DamageToEnemies(session, Of(3, HitKinds.Beam)));
+        Expect.Equal(1, Difficulty.DamageToEnemies(session, Of(1, HitKinds.Beam)));
+        Expect.Equal(50, Difficulty.DamageToEnemies(session, Of(100, HitKinds.Missile)));
+        Expect.Equal(150, Difficulty.DamageToEnemies(session, Of(300, HitKinds.SuperMissile)));
+        Expect.Equal(15, Difficulty.DamageToEnemies(session, Of(30, HitKinds.Bomb)));
+        Expect.Equal(200, Difficulty.DamageToEnemies(session, Of(200, HitKinds.PowerBomb)));
+        Expect.Equal(2000, Difficulty.DamageToEnemies(session, Of(2000, HitKinds.ScrewAttack)));
+        Expect.Equal(3, Difficulty.DamageToEnemies(session, Of(3, HitKinds.Beam, HitSide.Enemies)));
         Expect.Equal(3, session.Definition.DamageToEnemies(session, Of(5, HitKinds.Beam)));
     }
 
@@ -90,7 +95,7 @@ public sealed class HardModeChecks
         PickupType small = Read("small_energy"), big = Read("big_energy"), missile = Read("missile"), super = Read("super_missile"), bomb = Read("power_bomb");
         foreach (PickupType each in new[] { small, big, missile, super, bomb })
             Expect.True(ReferenceEquals(each, session.Definition.DropLeft(session, each)), $"on Normal {each.Name} is left as rolled");
-        session.Progress.Record(HardModeRules.Fact);
+        session.Progress.Record(Hard);
         Expect.True(session.Definition.DropLeft(session, small) is null, "on Hard small energy is not left");
         Expect.True(session.Definition.DropLeft(session, big) is null, "on Hard big energy is not left");
         PickupType halved = session.Definition.DropLeft(session, missile) ?? throw new CheckFailedException("on Hard a Missile drop is left");
@@ -138,8 +143,46 @@ public sealed class HardModeChecks
         Expect.True(first is Cinematics.Intro, $"under TAS SYNC a new game opens on the opening, not {first.GetType().Name}");
         first.Free();
 
-        Expect.True(HardModeRules.IsOn(new SaveData { Facts = [HardModeRules.Fact] }), "a game saved on Hard is on Hard");
-        Expect.False(HardModeRules.IsOn(new SaveData()), "a game saved without a difficulty is on Normal");
+        Expect.Equal("hard", Difficulty.Of(session.Content, new SaveData { Facts = [Hard] })?.Name, "a game saved on Hard is on Hard");
+        Expect.Equal(null, Difficulty.Of(session.Content, new SaveData()), "a game saved without a difficulty is on Normal");
+    }
+
+    /// <summary>
+    /// Without the mod a new game opens on the opening, there being one difficulty to begin on, and a game that recorded
+    /// Hard plays as the cartridge's.
+    /// </summary>
+    [Check]
+    public void WithoutTheModThereIsNoPageOfDifficultiesAndNothingOfHardHolds()
+    {
+        var play = new GlitchPlay(GlitchRoom.Open("hard_none", 16, 16, (_, row) => row == 12), PixelPosition.FromWhole(128, 171), Facing.Right, tasSync: false);
+        using (play)
+        {
+            GameSession session = play.Session;
+            Expect.Equal("normal", string.Join(',', Difficulty.All(session.Content).Select(each => each.Name)), "the game's own difficulty alone");
+            GameMode first = session.Definition.CreateModeForNewGame(session);
+            Expect.True(first is Cinematics.Intro, $"a new game opens on the opening, not {first.GetType().Name}");
+            first.Free();
+            session.Progress.Record(Hard);
+            Expect.Equal(30, play.Samus.EnergyLostTo(new Hit(30, HitSide.Enemies, HitKind.Contact)));
+        }
+    }
+
+    /// <summary>A difficulty naming an amount the game has not is refused as it is laid, and its mod switched off.</summary>
+    [Check]
+    public void ADifficultyTheGameCannotTakeIsRefused()
+    {
+        using var play = Play("hard_refused");
+        InstalledMods mods = play.Session.Mods;
+        mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                """{ "id": "odd", "name": "odd", "version": "1", "game_versions": "" }""");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, $"{Difficulty.Folder}/odd.json"), """{ "drops_withheld": ["gold"] }""");
+        });
+        ShownSettings.Apply(play.Session);
+        Expect.True(play.Session.Refused?.Contains("gold", StringComparison.Ordinal) == true, $"the page says why, not {play.Session.Refused}");
+        Expect.False(mods.Find("odd").On, "the mod is switched off");
+        Expect.Equal("normal,hard", string.Join(',', Difficulty.All(play.Session.Content).Select(each => each.Name)), "and its difficulty not offered");
     }
 
     /// <summary>
@@ -158,9 +201,9 @@ public sealed class HardModeChecks
                 return [station];
             },
         };
-        using var play = new GlitchPlay(room, PixelPosition.FromWhole(40, 40), Facing.Right);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(40, 40), Facing.Right, projectMods: [new ProjectMod("varia_hard_mode")], tasSync: false);
         if (hard)
-            play.Session.Progress.Record(HardModeRules.Fact);
+            play.Session.Progress.Record(Hard);
         PlayerSettings.TasSync.Set(play.Session.Options.Settings, tasSync);
         Samus samus = play.Samus;
         Inventory inventory = samus.Inventory;
@@ -200,7 +243,8 @@ public sealed class HardModeChecks
     /// <summary>Play in a plain room, with TAS SYNC off, which the checks' play has on as the harnesses that play recordings do.</summary>
     private static GlitchPlay Play(string name)
     {
-        var play = new GlitchPlay(GlitchRoom.Open(name, 16, 16, (_, row) => row == 12), PixelPosition.FromWhole(128, 171), Facing.Right);
+        var play = new GlitchPlay(GlitchRoom.Open(name, 16, 16, (_, row) => row == 12), PixelPosition.FromWhole(128, 171), Facing.Right,
+            projectMods: [new ProjectMod("varia_hard_mode")], tasSync: false);
         PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
         return play;
     }

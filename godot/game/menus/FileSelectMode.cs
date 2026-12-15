@@ -691,9 +691,9 @@ public partial class FileSelectMode : GameMode
         Written($"Colon{slot}", ":", timeAt + PixelOffset.FromWhole(colon * glyph, 0));
         Digits("Minutes", (int)(minutes % 60), timeAt + PixelOffset.FromWhole((colon + 1) * glyph, 0));
 
-        // A game on Hard is marked so, a row below its time, in the menus' lettering (#3038).
-        if (Game.Settings.HardModeRules.IsOn(save))
-            fields.AddChild(Words($"Hard{slot}", "hard", timeAt + PixelOffset.FromWhole(0, HardBelowTime)));
+        // A game on a difficulty that marks it is marked so, a row below its time, in the menus' lettering (#3038).
+        if (Game.Settings.Difficulty.Of(Session.Content, save)?.Data.Mark is { } mark)
+            fields.AddChild(Words($"Hard{slot}", mark, timeAt + PixelOffset.FromWhole(0, HardBelowTime)));
     }
 
     private PixelFont? _lettering;

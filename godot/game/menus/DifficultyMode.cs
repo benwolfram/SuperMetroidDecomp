@@ -10,10 +10,10 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The page a new game opens on, before its opening (#3038): DIFFICULTY, with NORMAL and HARD, in the look of the Godot
-/// game's own menus (<see cref="OptionsMenuLook"/>). Up and down move between the two; confirm, or Start, chooses one,
-/// and the opening follows, the game it begins kept on that difficulty with its file for the whole of it
-/// (<see cref="HardModeRules"/>). Beneath the choices, a few lines in the small lettering say what the difficulty the cursor
+/// The page a new game opens on, before its opening, where more than one difficulty is offered (#3038): DIFFICULTY, with
+/// each (<see cref="Difficulty"/>), the game's own NORMAL and those mods add, in the look of the Godot game's own menus
+/// (<see cref="OptionsMenuLook"/>). Up and down move between them; confirm, or Start, chooses one, and the opening
+/// follows, the game it begins kept on that difficulty with its file for the whole of it. Beneath the choices, a few lines in the small lettering say what the difficulty the cursor
 /// is on is, and change as it moves (#4649). Cancel, or BACK (#4845), goes back to the options the game was started from. The pointer
 /// marks the row it moves onto and chooses the one it presses (#4627). It fades in and out as the
 /// options do. Under TAS SYNC no new game opens on it, as none does on the cartridge
@@ -25,9 +25,14 @@ public partial class DifficultyMode : GameMode
     /// The rows, top to bottom, each by the name of its words: the difficulties, what each is, a line at a time, named for it
     /// with "_description"; and BACK, which leaves the page as cancel does, so that it can be left by touch (#4845).
     /// </summary>
-    private static readonly string[] Choices = ["difficulty_normal", "difficulty_hard", "menu_back"];
+    private string[] Choices => [.. Offered.Select(each => each.Words), "menu_back"];
 
-    private const int HardRow = 1, BackRow = 2;
+    /// <summary>The difficulties offered, a row each above BACK.</summary>
+    private IReadOnlyList<Difficulty> Offered => _offered ?? throw NotShown();
+
+    private int BackRow => Offered.Count;
+
+    private IReadOnlyList<Difficulty>? _offered;
 
     /// <summary>Where the description's first line stands, and how far apart its lines are.</summary>
     private const int DescriptionY = 104, DescriptionStep = 12;
@@ -46,6 +51,7 @@ public partial class DifficultyMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
+        _offered = Difficulty.All(Session.Content);
         OptionsMenuData data = _data = new OptionsMenuData();
         Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
@@ -106,10 +112,19 @@ public partial class DifficultyMode : GameMode
             return GoBack();
         Sound(menu => menu.SelectSound);
         // The new game begins with its difficulty recorded.
-        string[] facts = _row == HardRow ? [HardModeRules.Fact] : [];
-        // While a mod gives the randomizer, the page of its features comes between the difficulty and the opening.
-        FadeOutTo(Randomizer.RandomizerFiles.AreIn(Session.Content) ? () => new RandomizerMode(facts) : () => new Intro(facts));
+        IReadOnlyList<string> facts = Offered[_row].Facts;
+        FadeOutTo(() => Begin(Session, facts));
         return this;
+    }
+
+    /// <summary>
+    /// What a new game on a difficulty that records <paramref name="facts"/> opens on: the opening, or, while a mod gives
+    /// the randomizer, the page of its features first.
+    /// </summary>
+    public static GameMode Begin(GameSession session, IReadOnlyList<string> facts)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return Randomizer.RandomizerFiles.AreIn(session.Content) ? new RandomizerMode(facts) : new Intro([.. facts]);
     }
 
     /// <summary>Goes back to the choice of saved game, the cartridge's options not stopped at on the way (#4460).</summary>

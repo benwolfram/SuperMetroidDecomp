@@ -275,6 +275,17 @@ find newer versions in your repository.
   button stepping through them, or `armed`, the item in hand only while ARM is held), and its `hands` and `rules` are
   written as a mod's controls are. A rule of no `held` or `not_held` drops its actions always, and the Mapping page
   lists no row for an action the style drops. A style switched off with its mod leaves the first style in force.
+- Difficulties: each difficulty a new game may begin on is a file of `difficulties/`, the game's own `normal.json`
+  alone, so a mod adds one by giving a file of a new name; a new game opens on the page of difficulties only where more
+  than one is offered. A difficulty's `order` places it, its `words` name its row (`difficulty_<name>` where left out,
+  its description the words of that name with `_description`), its `fact` is recorded as a game begins on it and kept
+  with its save, and its `mark` names the file select's words that mark such a save below its time. While the game has
+  its fact and the mod is on, it takes the damage of a hit she takes `damage_to_samus_times` over, before her suit, and
+  the part of a point of the ongoing damage a liquid adds to `liquid_part_times` over; halves, rounded up, her shots of
+  the hit kinds of its `halved_shots` (`beam`, `missile`, `super_missile`, `bomb`); leaves no drop that adds to an amount
+  of its `drops_withheld` and half of one of its `drops_halved` (`energy`, `missiles`); and has a save station fill the
+  amounts of its `save_refill` by so many an update before it asks to save. TAS SYNC sets it aside. **VARIA Hard Mode**
+  gives `difficulties/hard.json`, VARIA's hard mode.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.

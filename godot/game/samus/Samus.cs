@@ -2300,14 +2300,14 @@ public partial class Samus : Player
     protected override bool AcceptsHit(Hit hit) => State is not IUntouchable;
 
     /// <summary>
-    /// A hit's damage, doubled in hard mode (<see cref="Game.Settings.HardModeRules"/>), then lessened by her suit: the
+    /// A hit's damage, so many times over on a difficulty that says so (<see cref="Game.Settings.Difficulty"/>), then lessened by her suit: the
     /// Gravity suit's share when it is on, else the Varia suit's.
     /// </summary>
-    protected override int DamageFrom(Hit hit) => Game.Settings.HardModeRules.DamageToSamus(Room.Session, hit.Damage) / SuitDivisor;
+    protected override int DamageFrom(Hit hit) => Game.Settings.Difficulty.DamageToSamus(Room.Session, hit.Damage) / SuitDivisor;
 
-    /// <summary>A liquid adds its damage, or in hard mode what VARIA's doubling of it leaves (<see cref="Game.Settings.HardModeRules.LiquidAdds"/>).</summary>
+    /// <summary>A liquid adds its damage, or what the difficulty leaves of it (<see cref="Game.Settings.Difficulty.LiquidAdds"/>).</summary>
     protected override int LiquidDamageAdded(int gathered, int hundredths) =>
-        Game.Settings.HardModeRules.LiquidAdds(Room.Session, gathered, hundredths);
+        Game.Settings.Difficulty.LiquidAdds(Room.Session, gathered, hundredths);
 
     /// <summary>The part of one energy she holds beyond her whole energy, which ongoing damage is taken from first.</summary>
     private readonly Compatibility.EnergyFraction _energyFraction = new();

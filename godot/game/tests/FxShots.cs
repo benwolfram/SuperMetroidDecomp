@@ -555,7 +555,7 @@ public partial class FxShots : Node
                 {
                     Room = "res://game/rooms/crateria/landing_site.tscn", EntryPoint = "Ship", PlayUpdates = 3600 * 75,
                     Amounts = new() { ["energy"] = 199 }, Capacities = new() { ["energy"] = 299 },
-                    Facts = hard ? [Game.Settings.HardModeRules.Fact] : [],
+                    Facts = hard ? ["hard mode"] : [], // The VARIA Hard Mode mod's fact: marked only while it is on.
                 });
             }
         }
