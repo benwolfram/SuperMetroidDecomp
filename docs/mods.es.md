@@ -79,6 +79,11 @@ de aspecto o de sonido cuando todos sus archivos son de estos tipos, y solo esas
 
 Los detalles de un mod dicen CHANGES PLAY de un mod con alguna parte que lleva cualquier otra cosa.
 
+Una grabación (`--record`) guarda los mods que estaban activados, sus versiones y opciones, y una huella de sus partes
+que cambian el juego. Se vuelve a reproducir (`--play`) solo con esos mods instalados como estaban: un mod que cambia el
+juego y falta, o está en otra versión o con otros datos, impide reproducir la grabación, y el aviso nombra el mod. Un mod
+solo de imagen y sonido que falta se deja fuera.
+
 ## Versiones del juego
 
 Un mod dice para qué versiones del juego está hecho como NuGet escribe un rango de versiones:

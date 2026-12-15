@@ -37,6 +37,9 @@ public sealed class InputPlayback : IInputSource
     /// <summary>How many updates the recording holds.</summary>
     public int Updates => _updates.Count;
 
+    /// <summary>The mods the recording was made with, the first laid over the rest; none for a recording of an earlier form.</summary>
+    public IReadOnlyList<RecordedMod> Mods { get; private init; } = [];
+
     /// <summary>The file <paramref name="arguments"/> ask to be played, after <c>--play=</c>; null when none asks.</summary>
     public static string? AskedFile(IEnumerable<string> arguments)
     {
@@ -66,6 +69,7 @@ public sealed class InputPlayback : IInputSource
                 foreach ((string name, string save) in Required(file, 0, start.Saves, "saves"))
                     files[$"{InputRecording.SavesFolder}/{name}"] = save;
                 break;
+            case 2:
             case InputRecording.Form:
                 foreach ((string name, string text) in Required(file, 0, start.Files, "files"))
                     files[name] = text;
@@ -120,7 +124,7 @@ public sealed class InputPlayback : IInputSource
             }
         }
 
-        return new InputPlayback(file, files, updates, screens);
+        return new InputPlayback(file, files, updates, screens) { Mods = start.Mods ?? [] };
     }
 
     /// <summary>

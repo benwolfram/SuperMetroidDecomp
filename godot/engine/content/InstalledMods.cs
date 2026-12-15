@@ -333,6 +333,91 @@ public sealed partial class InstalledMods
         return new InstalledMod(id, manifest, on, folder, ownFilesChangePlay, options);
     }
 
+    /// <summary>
+    /// The mods switched on, the first laid over the rest, as a recording keeps them (<see cref="Input.RecordedMod"/>):
+    /// each with its version, its options and the fingerprint of what of it changes play.
+    /// </summary>
+    public IReadOnlyList<Input.RecordedMod> Recorded() =>
+        [.. _mods.Where(mod => mod.On).Select(mod => new Input.RecordedMod
+        {
+            Id = mod.Id,
+            Version = mod.Manifest.Version,
+            Options = mod.Options.Count == 0 ? null : mod.Options.ToDictionary(option => option.Id, option => option.On),
+            Play = PlayPrint(mod.Folder),
+        })];
+
+    /// <summary>
+    /// The SHA-256, in hex, of the files in the mod's folder <paramref name="folder"/> that change play, its options'
+    /// included, its manifest not: each one's path there, then its length and bytes, in order of their paths. Null where
+    /// none changes play: a mod of look and sound alone, which a recording is played the same without.
+    /// </summary>
+    public string? PlayPrint(string folder)
+    {
+        string[] paths = [.. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'))
+            .Where(path => path != ManifestFile && !_isLookOrSound(path)).Order(StringComparer.Ordinal)];
+        if (paths.Length == 0)
+            return null;
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (string path in paths)
+        {
+            byte[] bytes = File.ReadAllBytes(Path.Combine(folder, path));
+            hash.AppendData(System.Text.Encoding.UTF8.GetBytes(path + "\n" + bytes.Length + "\n"));
+            hash.AppendData(bytes);
+        }
+
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
+    }
+
+    /// <summary>
+    /// Puts the mods <paramref name="recorded"/>, a recording's, into the empty mods folder <paramref name="into"/>, in
+    /// their order and with their options switched as recorded, each copied from the player's own installed copy in
+    /// <paramref name="installed"/>: what the recording is played with. A mod that changes play must be installed at the
+    /// version recorded and change play as it did, or the recording would not play as it was played; one of look and
+    /// sound alone that is not is left out.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A mod that changes play is not installed, or not as it was recorded with; the message names each.</exception>
+    public static void PlaceRecorded(IReadOnlyList<Input.RecordedMod> recorded, InstalledMods installed, string into)
+    {
+        ArgumentNullException.ThrowIfNull(recorded);
+        ArgumentNullException.ThrowIfNull(installed);
+        var placed = new List<Rebirth.Values.InstalledModData>();
+        var wrong = new List<string>();
+        foreach (Input.RecordedMod mod in recorded)
+        {
+            InstalledMod? own = installed.All.FirstOrDefault(each => each.Id == mod.Id);
+            string? why = own is null ? "is not installed"
+                : own.Manifest.Version != mod.Version ? $"is installed at {own.Manifest.Version}"
+                : installed.PlayPrint(own.Folder) != mod.Play ? "is installed with other files that change play"
+                : null;
+            if (why is not null)
+            {
+                if (mod.Play is not null)
+                    wrong.Add($"\"{mod.Id}\" {mod.Version} {why}");
+                continue;
+            }
+
+            CopyFolder(own!.Folder, Path.Combine(into, mod.Id));
+            placed.Add(new Rebirth.Values.InstalledModData { Id = mod.Id, On = true, Options = mod.Options });
+        }
+
+        if (wrong.Count > 0)
+            throw new InvalidDataException($"The recording was made with mods that change play, and is played only with them as they were: {string.Join("; ", wrong)}.");
+        Directory.CreateDirectory(into);
+        File.WriteAllText(Path.Combine(into, ListFile), new Rebirth.Values.InstalledModsData { Mods = placed }.Serialize());
+    }
+
+    /// <summary>Copies the folder <paramref name="from"/> and everything in it to <paramref name="to"/>.</summary>
+    private static void CopyFolder(string from, string to)
+    {
+        foreach (string file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            string target = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+    }
+
     /// <summary>Whether a file in <paramref name="folder"/> whose path there <paramref name="counts"/> is not only look or sound.</summary>
     private bool ChangesPlay(string folder, Func<string, bool> counts) => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
         .Select(file => Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'))

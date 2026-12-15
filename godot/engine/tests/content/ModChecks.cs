@@ -394,6 +394,57 @@ public sealed class ModChecks
         public void Dispose() => Directory.Delete(Folder, recursive: true);
     }
 
+    /// <summary>
+    /// A recording keeps the mods switched on with what of them changes play, and is played again with the player's own
+    /// copies of them only where those change play as they did: a mod's data changed, or missing, refuses it; a mod of
+    /// look and sound alone missing does not.
+    /// </summary>
+    [Check]
+    public void ARecordingIsPlayedWithItsModsAsTheyWereOrNotAtAll()
+    {
+        static bool LookOrSound(string path) => path.EndsWith(".png", StringComparison.Ordinal);
+        using var store = new ModStore(LookOrSound);
+        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("rules"), ("controls/controls.json", "{\"rules\": {}}"u8.ToArray()), ("look.png", [1])), folder));
+        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("look"), ("samus/a.png", [2])), folder));
+        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("off"), ("data/x.json", "{}"u8.ToArray())), folder));
+        store.Mods.Switch("off", false);
+
+        IReadOnlyList<Engine.Input.RecordedMod> recorded = store.Mods.Recorded();
+        Expect.Equal("look,rules", string.Join(",", recorded.Select(mod => mod.Id).Order(StringComparer.Ordinal)), "the mods switched on are kept, the one off is not");
+        Expect.True(recorded.Single(mod => mod.Id == "look").Play is null, "a mod of look alone has no fingerprint of play");
+        string print = recorded.Single(mod => mod.Id == "rules").Play ?? "";
+        Expect.Equal(64, print.Length, "a mod of data has the SHA-256 of it");
+
+        // The fingerprint is of what changes play alone: a picture changed leaves it.
+        File.WriteAllBytes(Path.Combine(store.Folder, "rules", "look.png"), [9]);
+        Expect.Equal(print, store.Mods.PlayPrint(Path.Combine(store.Folder, "rules")), "a picture changed leaves the fingerprint as it was");
+
+        using var played = new ModStore(LookOrSound);
+        InstalledMods.PlaceRecorded(recorded, store.Mods, played.Folder);
+        Expect.Equal("look,rules", string.Join(",", new InstalledMods(played.Folder, LookOrSound).All.Where(mod => mod.On).Select(mod => mod.Id).Order(StringComparer.Ordinal)),
+            "the mods recorded are placed for the play, switched on");
+
+        // Without the mod of look, the recording is still played; with the mod of data changed, it is not.
+        Engine.Input.RecordedMod[] lookGone = [.. recorded.Select(mod => mod.Id == "look" ? new Engine.Input.RecordedMod { Id = "gone", Version = "1" } : mod)];
+        using var withoutLook = new ModStore(LookOrSound);
+        InstalledMods.PlaceRecorded(lookGone, store.Mods, withoutLook.Folder);
+        Expect.Equal("rules", string.Join(",", new InstalledMods(withoutLook.Folder, LookOrSound).All.Select(mod => mod.Id)), "a missing mod of look is left out");
+
+        File.WriteAllText(Path.Combine(store.Folder, "rules", "controls", "controls.json"), "{\"rules\": {\"x\": null}}");
+        using var refused = new ModStore(LookOrSound);
+        string message = "";
+        try
+        {
+            InstalledMods.PlaceRecorded(recorded, store.Mods, refused.Folder);
+        }
+        catch (InvalidDataException wrong)
+        {
+            message = wrong.Message;
+        }
+
+        Expect.True(message.Contains("\"rules\"", StringComparison.Ordinal), $"a mod whose data changed refuses the recording, by name: {message}");
+    }
+
     /// <summary>A throwaway folder the mods are installed in, every file of a mod look or sound unless <paramref name="isLookOrSound"/> says otherwise.</summary>
     private sealed class ModStore(Func<string, bool>? isLookOrSound = null) : IDisposable
     {

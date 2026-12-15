@@ -214,7 +214,8 @@ public partial class GameLoop : Node
 
             // The saves and the mods are kept in the game's own folder, each copy of the game with its own (#4860); where
             // earlier versions kept them among the player's files, they are moved in, in place of any there. A recording
-            // played keeps to its own folder, which holds its saves and no mods.
+            // played keeps to its own folder, which holds its saves and the mods it was made with, copied from the
+            // player's own as they were (InstalledMods.PlaceRecorded), or it is not played.
             string savesFolder = _playback is not null
                 ? PlayerFiles.PathOf(InputRecording.SavesFolder)
                 : Path.Combine(ContentLibrary.GameFolder, InputRecording.SavesFolder);
@@ -226,12 +227,17 @@ public partial class GameLoop : Node
                 PlayerFiles.Move(PlayerFiles.PathOf(InputRecording.SavesFolder), savesFolder);
                 PlayerFiles.Move(PlayerFiles.PathOf(InstalledMods.Folder), modsFolder);
             }
+            else
+            {
+                InstalledMods.PlaceRecorded(_playback.Mods, new InstalledMods(Path.Combine(ContentLibrary.GameFolder, InstalledMods.Folder), definition.IsLookOrSound), modsFolder);
+            }
 
             // Started with --record, the session is recorded from the player's files it starts with, as they stand
             // before anything of the game reads or writes them.
             if (InputRecording.AskedFile(arguments, recordings) is { } file)
             {
-                _recording = InputRecording.Begin(file, PlayerFiles.Folder, savesFolder, ProjectSettings.GetSetting("application/config/version", "").AsString());
+                _recording = InputRecording.Begin(file, PlayerFiles.Folder, savesFolder, ProjectSettings.GetSetting("application/config/version", "").AsString(),
+                    new InstalledMods(modsFolder, definition.IsLookOrSound).Recorded());
                 GD.Print($"Recording the inputs to {_recording.File}");
             }
 

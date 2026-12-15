@@ -78,6 +78,11 @@ is one of these, and only those parts stay on under TAS SYNC:
 
 A mod's details say CHANGES PLAY of a mod with any part that holds anything else.
 
+A recording (`--record`) keeps the mods that were on, their versions and options, and a fingerprint of their parts
+that change play. It plays again (`--play`) only with those mods installed as they were: a mod that changes play and is
+missing, at another version or with other data, stops the recording from playing, naming the mod. A mod of look and
+sound alone that is missing is left out.
+
 ## Game versions
 
 A mod says which game versions it is made for as NuGet writes a range of versions:

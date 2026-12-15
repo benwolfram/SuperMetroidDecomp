@@ -12,9 +12,11 @@ namespace Engine.Input;
 /// <remarks>
 /// The file is JSON lines, each written on one line (<see cref="RecordingStart"/>, <see cref="RecordingLine"/>). The first
 /// is what the session starts from:
-/// <code>{ "recording": 2, "version": "1.2.9", "started": "2026-12-08T12:00:00+00:00", "files": { "options.json": "...", "debug.json": "...", "saves/slot1.json": "..." } }</code>
+/// <code>{ "recording": 3, "version": "1.2.9", "started": "2026-12-08T12:00:00+00:00", "files": { "options.json": "...", "debug.json": "...", "saves/slot1.json": "..." }, "mods": [{ "id": "gba_aim", "version": "1.0.0", "play": "4f2a..." }] }</code>
 /// the player's files as they stood, each as its text: every data file of the player's folder (the options, the tester's
-/// assists and the like) and every file of its saves. (A recording of the first form, 1, gives "options", the options file
+/// assists and the like) and every file of its saves; and the mods switched on (<see cref="RecordedMod"/>), which it is played
+/// again with, as the player's own installed copies of them, or not played at all (a recording of the form 2 gives none,
+/// and is played with none). (A recording of the first form, 1, gives "options", the options file
 /// or null, and "saves", the saves by name, alone.) Then, in the order they come, one line each:
 /// <code>
 /// { "update": 1, "held": ["right", "jump"], "buttons": ["pad:0"] }   the actions held in an update, and the buttons that went down
@@ -35,7 +37,7 @@ public sealed class InputRecording : IDisposable
     private const string Argument = "--record";
 
     /// <summary>The form of the recording written.</summary>
-    internal const int Form = 2;
+    internal const int Form = 3;
 
     /// <summary>The folder of the player's folder the saves are kept in.</summary>
     internal const string SavesFolder = "saves";
@@ -94,9 +96,9 @@ public sealed class InputRecording : IDisposable
     /// <summary>
     /// Begins a recording to <paramref name="file"/> of a session that starts from the player's files in
     /// <paramref name="playerFolder"/> and the saves in <paramref name="saves"/> as they stand now, of the game's version
-    /// <paramref name="version"/>.
+    /// <paramref name="version"/>, with the mods <paramref name="mods"/> switched on.
     /// </summary>
-    public static InputRecording Begin(string file, string playerFolder, string saves, string version)
+    public static InputRecording Begin(string file, string playerFolder, string saves, string version, IReadOnlyList<RecordedMod> mods)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(file);
         ArgumentException.ThrowIfNullOrWhiteSpace(saves);
@@ -114,6 +116,7 @@ public sealed class InputRecording : IDisposable
             Version = version,
             Started = DateTimeOffset.Now.ToString("O"),
             Files = files,
+            Mods = mods.Count == 0 ? null : [.. mods],
         }.Serialize());
         return recording;
     }

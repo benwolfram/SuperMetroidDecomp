@@ -8,7 +8,7 @@ namespace Engine.Input;
 [Rebirth.Json.JsonLine]
 public sealed partial class RecordingStart
 {
-    /// <summary>The form of the recording: 2, <see cref="InputRecording.Form"/>, or the first form, 1.</summary>
+    /// <summary>The form of the recording: 3, <see cref="InputRecording.Form"/>, which gives its mods; 2, which does not; or the first form, 1.</summary>
     public int Recording { get; set; }
 
     /// <summary>The game's version that made the recording.</summary>
@@ -22,6 +22,12 @@ public sealed partial class RecordingStart
 
     /// <summary>The options file's text, or none; in the first form alone.</summary>
     public string? Options { get; set; }
+
+    /// <summary>
+    /// The mods switched on as it started, the first laid over the rest, each with its options switched on and what of it
+    /// changes play; in the form 3, and there none for none.
+    /// </summary>
+    public List<RecordedMod>? Mods { get; set; }
 
     /// <summary>The saves, by their names, each its text; in the first form alone.</summary>
     public Dictionary<string, string>? Saves { get; set; }
@@ -80,4 +86,28 @@ public sealed partial class RecordingLine
 
     /// <summary>The size of the picture, in the game's pixels: its width and its height.</summary>
     public List<int>? Screen { get; set; }
+}
+
+/// <summary>
+/// A mod a recording was made with (<see cref="RecordingStart.Mods"/>): which, at which version, with which of its options
+/// switched on, and a fingerprint of its files that change play, so that it is played again with that mod as it was or
+/// not at all (<see cref="Content.InstalledMods.PlaceRecorded"/>).
+/// </summary>
+[Rebirth.Json.JsonSerializable]
+public sealed partial class RecordedMod
+{
+    /// <summary>The mod's id.</summary>
+    public string Id { get; set; } = "";
+
+    /// <summary>The mod's version.</summary>
+    public string Version { get; set; } = "";
+
+    /// <summary>Its options by their ids, each switched on or off; none where it has no options.</summary>
+    public Dictionary<string, bool>? Options { get; set; }
+
+    /// <summary>
+    /// The SHA-256 of its files that change play, every one of them, options' included, by path and contents
+    /// (<see cref="Content.InstalledMods.PlayPrint"/>); none for a mod of look and sound alone, which play does not need.
+    /// </summary>
+    public string? Play { get; set; }
 }
