@@ -63,6 +63,12 @@
           "name": "Gunship Landing",
           "description": "The gunship slows sooner as it lands, as in Redux.",
           "on": true
+        },
+        {
+          "id": "elevator_speed",
+          "name": "Elevator Speed",
+          "description": "Elevators ride faster, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

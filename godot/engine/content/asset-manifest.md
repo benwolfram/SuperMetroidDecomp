@@ -204,7 +204,7 @@ class in core/Rebirth.Core/Values reads, as its JSON reader names them.
 | `objects/door_cap_yellow_left.json` | `Barrier` | any_hit, close_sound, colliders, damaged_by, health, hurt_sound, open_sound, opens_around_player, picture_offset, plain_opened_by, reactions, refused_sound, sealed_sound, shown_on_first_turn, timelines |
 | `objects/door_cap_yellow_right.json` | `Barrier` | any_hit, close_sound, colliders, damaged_by, health, hurt_sound, open_sound, opens_around_player, picture_offset, plain_opened_by, reactions, refused_sound, sealed_sound, shown_on_first_turn, timelines |
 | `objects/door_cap_yellow_up.json` | `Barrier` | any_hit, close_sound, colliders, damaged_by, health, hurt_sound, open_sound, opens_around_player, picture_offset, plain_opened_by, reactions, refused_sound, sealed_sound, shown_on_first_turn, timelines |
-| `objects/elevator.json` | `Elevator` | colliders, picture_offset, timelines |
+| `objects/elevator.json` | `Elevator` | arriving_speed, colliders, leaving_down_speed, leaving_down_speed_into_door, leaving_up_speed, picture_offset, timelines |
 | `objects/escape_dachora.json` | `EscapeDachora` | colliders, picture_offset, timelines |
 | `objects/escape_etecoon.json` | `EscapeEtecoon` | colliders, picture_offset, timelines |
 | `objects/etecoon.json` | `Etecoon` | colliders, jump_sound, picture_offset, timelines, wake_sound, wall_sound |

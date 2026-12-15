@@ -1,0 +1,6 @@
+{
+  "leaving_up_speed": 2.5,
+  "leaving_down_speed": 2,
+  "leaving_down_speed_into_door": 1,
+  "arriving_speed": 2.5
+}

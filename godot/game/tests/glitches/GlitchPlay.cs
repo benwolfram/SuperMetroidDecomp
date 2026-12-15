@@ -34,9 +34,10 @@ public sealed class GlitchPlay : IDisposable
     /// </summary>
     /// <param name="projectMods">The project's own mods it plays with (<see cref="ProjectMods"/>), with the options of each named, the first laid over the rest; with none, the game's own assets alone.</param>
     /// <param name="tasSync">Whether TAS SYNC is on as play begins, as it is for the harnesses that play recordings.</param>
-    public GlitchPlay(string room, PixelPosition at, Facing facing, (int X, int Y)? viewAt = null, IReadOnlyList<ProjectMod>? projectMods = null,
-        bool tasSync = true)
-        : this(room, null, at, facing, viewAt, projectMods: projectMods, tasSync: tasSync)
+    /// <param name="settingsOn">The player's settings that are on as play begins.</param>
+    public GlitchPlay(string room, PixelPosition at, Facing facing, (int X, int Y)? viewAt = null,
+        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true, IReadOnlyList<Game.Settings.FlagSetting>? settingsOn = null)
+        : this(room, null, at, facing, viewAt, null, projectMods, tasSync, settingsOn)
     {
     }
 
@@ -57,7 +58,7 @@ public sealed class GlitchPlay : IDisposable
     }
 
     private GlitchPlay(string scene, GlitchRoom? synthetic, PixelPosition at, Facing facing, (int X, int Y)? viewAt, GlitchAssets? shared = null,
-        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true)
+        IReadOnlyList<ProjectMod>? projectMods = null, bool tasSync = true, IReadOnlyList<Game.Settings.FlagSetting>? settingsOn = null)
     {
         _room = scene;
         Engine.Content.ContentLibrary content;
@@ -79,6 +80,8 @@ public sealed class GlitchPlay : IDisposable
         Options options = Options.Load(Path.Combine(_saves, "options.json"), definition.StandardBindings);
         // Recordings of the cartridge play as the cartridge does (#4375).
         Game.Settings.PlayerSettings.TasSync.Set(options.Settings, tasSync);
+        foreach (Game.Settings.FlagSetting setting in settingsOn ?? [])
+            setting.Set(options.Settings, on: true);
         options.AddMissingControls(definition.StandardControls);
         _loop = new GameLoop { Name = "GlitchLoop" };
         Engine.Content.InstalledMods mods = projectMods is { Count: > 0 } ids
