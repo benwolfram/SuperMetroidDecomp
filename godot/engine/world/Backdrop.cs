@@ -156,6 +156,33 @@ public partial class Backdrop : Node2D, IPlaced, Ui.IRecoloured
     }
 
     /// <summary>
+    /// The parts of its picture within <paramref name="area"/> (the room's pixels), each where it lies in the room and
+    /// where it is taken from in the picture, for a layer that scrolls with the room and is shown behind it: the rock
+    /// of a room drawn behind it, as a scope that sees through the room shows it in its cone. Any other kind has none.
+    /// </summary>
+    internal IEnumerable<(Texture2D Picture, Rect2 To, Rect2 From)> PartsScrollingWithRoom(Rect2 area)
+    {
+        if (ScrollShare != Vector2.One || DarkensRoom || _texture is not { } texture)
+            yield break;
+        if (_roomArea is { } room)
+            area = area.Intersection(room);
+        Vector2 size = texture.GetSize();
+        Vector2 from = (area.Position - Position) / size, to = (area.End - Position) / size;
+        (int left, int top) = Repeats ? ((int)MathF.Floor(from.X), (int)MathF.Floor(from.Y)) : (0, 0);
+        (int right, int bottom) = Repeats ? ((int)MathF.Ceiling(to.X), (int)MathF.Ceiling(to.Y)) : (1, 1);
+        for (int row = top; row < bottom; row++)
+        {
+            for (int column = left; column < right; column++)
+            {
+                var copy = new Rect2(Position + new Vector2(column, row) * size, size);
+                Rect2 shown = area.Intersection(copy);
+                if (shown.HasArea())
+                    yield return (texture, shown, new Rect2(shown.Position - copy.Position, shown.Size));
+            }
+        }
+    }
+
+    /// <summary>
     /// Loads the layer's pictures, its emission maps and its moving pictures with them: as it is set up, and ahead of
     /// that, as its room is made ready (<see cref="Room.Prepare"/>, #4938), when its setup finds them loaded.
     /// </summary>

@@ -22,7 +22,11 @@ namespace Game;
 /// backdrops and does not wash it, as the cartridge's sees none where the room's effect is the Firefleas' ($91:D143):
 /// such a room draws its rock behind itself, which the scope hid. Their dark is lifted inside its cone and kept outside
 /// it (<see cref="DarkOutsideCone"/>), as the cartridge's blending there ($88:81DB) makes the beam's window the colour
-/// window (WOBJSEL $80) and does its colour math, the Firefleas' dark, only outside it (CGWSEL $20).
+/// window (WOBJSEL $80) and does its colour math, the Firefleas' dark, only outside it (CGWSEL $20). Where her data
+/// says it shows the backdrops that scroll with the room (<c>XrayShowsBackdropsScrollingWithRoom</c>), it shows them in
+/// its cone under the room's tiles in any room whose blocks it sees (<see cref="ShowsRockAt"/>), the rock a room draws
+/// behind itself; and as it then loses nothing of a Fireflea room, it sees through one as any other, the Firefleas'
+/// dark lifted from the whole room while it looks and the room washed.
 /// It is a child of Samus. While it is open it suspends some of the
 /// room (<see cref="Suspends"/>), and its beam runs its own course (<see cref="StepBeam"/>) whoever has hold of her:
 /// it warms up, is looked along while the run action is held, closes once that is let go, and then finishes, which
@@ -68,6 +72,13 @@ public partial class SamusXray : Node2D
     private readonly Node2D _window = new() { Name = "Window", LightMask = 0, ClipChildren = ClipChildrenMode.Only, ZAsRelative = false, ZIndex = RoomDepth.Sight },
         _seen = new() { Name = "Seen", LightMask = 0 };
 
+    /// <summary>
+    /// Its window again, at the depth of what lies behind the room, and inside it the rock a room it sees through draws
+    /// behind itself, where it lies, where her data says the scope shows it.
+    /// </summary>
+    private readonly Node2D _windowBehind = new() { Name = "WindowBehind", LightMask = 0, ClipChildren = ClipChildrenMode.Only, ZAsRelative = false, ZIndex = RoomDepth.Backdrop },
+        _seenBehind = new() { Name = "SeenBehind", LightMask = Backdrop.FarLightMask };
+
     /// <summary>The scope's grey taken from the room outside its cone, and the near-black behind a room whose backdrops it hides.</summary>
     private readonly Node2D _wash = new() { Name = "Wash", LightMask = 0, ZAsRelative = false, ZIndex = RoomDepth.OverRoom },
         _behind = new() { Name = "Behind", LightMask = 0, ZAsRelative = false, ZIndex = RoomDepth.BackdropColour };
@@ -90,6 +101,9 @@ public partial class SamusXray : Node2D
 
     /// <summary>Whether the room it was opened in sees its blocks through it, and whether it is washed outside its cone.</summary>
     private bool _seesThrough, _washes;
+
+    /// <summary>Whether it shows in its cone the backdrops that scroll with a room it sees through (<see cref="ShowsRockAt"/>).</summary>
+    private bool _showsRock;
 
     /// <summary>The dark the Firefleas of the room it was opened in lay over it, if they do, and the world's light it is laid in.</summary>
     private FirefleaDarkness? _firefleaDark;
@@ -121,8 +135,12 @@ public partial class SamusXray : Node2D
         _behind.Draw += DrawBehind;
         _dark.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Mul };
         _dark.Draw += DrawDark;
+        _windowBehind.Draw += () => DrawCone(_windowBehind, Colors.White);
+        _seenBehind.Draw += DrawSeenBehind;
         _window.AddChild(_seen);
+        _windowBehind.AddChild(_seenBehind);
         AddChild(_window);
+        AddChild(_windowBehind);
         AddChild(_wash);
         AddChild(_behind);
         AddChild(_dark);
@@ -136,6 +154,11 @@ public partial class SamusXray : Node2D
         {
             _seen.GlobalPosition = sight.Terrain.GlobalPosition;
             _seen.QueueRedraw();
+            if (_showsRock && _hidingBackdrops is { } room && IsInstanceValid(room))
+            {
+                _seenBehind.GlobalPosition = room.GlobalPosition;
+                _seenBehind.QueueRedraw();
+            }
         }
         // The dark it lays again pulses with the Firefleas' own.
         if (_liftedDark is not null)
@@ -208,8 +231,10 @@ public partial class SamusXray : Node2D
         Room room = samus.Room;
         _firefleaDark = room.GetChildren().OfType<FirefleaDarkness>().FirstOrDefault();
         _light = room.Session.Light;
-        _seesThrough = room.ShowsBlocksToSight && _firefleaDark is null;
-        _washes = _firefleaDark is null;
+        _showsRock = samus.Values.XrayShowsBackdropsScrollingWithRoom;
+        bool seesFireflea = _firefleaDark is null || _showsRock;
+        _seesThrough = room.ShowsBlocksToSight && seesFireflea;
+        _washes = seesFireflea;
         Redraw();
     }
 
@@ -309,7 +334,9 @@ public partial class SamusXray : Node2D
                 _hidingBackdrops = samus.Room;
                 _hidingBackdrops.ShowBackdrops(false);
             }
-            // The Firefleas' dark is lifted inside the cone: the scope lifts it from the room and lays it outside.
+            // The Firefleas' dark is lifted inside the cone: the scope lifts it from the room and lays it outside, or
+            // where it sees through the room, lifts it from the whole room, as the colour math laid for the Firefleas'
+            // dark gives way to the scope's.
             if (_firefleaDark is { } dark && IsInstanceValid(dark))
             {
                 _liftedDark = dark;
@@ -370,6 +397,8 @@ public partial class SamusXray : Node2D
     {
         _window.QueueRedraw();
         _seen.QueueRedraw();
+        _windowBehind.QueueRedraw();
+        _seenBehind.QueueRedraw();
         _wash.QueueRedraw();
         _behind.QueueRedraw();
         _dark.QueueRedraw();
@@ -380,6 +409,38 @@ public partial class SamusXray : Node2D
     {
         if (IsOpen && _lookedThrough && _sight is { } sight)
             sight.Terrain.DrawSeen(_seen, sight.Tiles);
+    }
+
+    /// <summary>
+    /// The parts of the backdrops that scroll with the room it sees through that it shows in its cone, where they lie in
+    /// the room, within its reach: none where her data does not say it shows them, or while it sees no blocks.
+    /// </summary>
+    private IEnumerable<(Texture2D Picture, Rect2 To, Rect2 From)> RockParts()
+    {
+        if (!_showsRock || !IsOpen || !_lookedThrough || _sight is not { } sight || _hidingBackdrops is not { } room || !IsInstanceValid(room))
+            return [];
+        int size = sight.Terrain.TileSize;
+        return room.BackdropPartsScrollingWithRoom(new Rect2(sight.Tiles.Position * size, sight.Tiles.Size * size));
+    }
+
+    /// <summary>Draws, where it lies, the rock the room draws behind itself, within its reach: its tiles and what it sees of them lie over it.</summary>
+    private void DrawSeenBehind()
+    {
+        foreach ((Texture2D picture, Rect2 to, Rect2 from) in RockParts())
+            _seenBehind.DrawTextureRectRegion(picture, to, from);
+    }
+
+    /// <summary>
+    /// Whether it shows at <paramref name="at"/>, a point in the game's space, the rock the room it sees through draws
+    /// behind itself: a part of a backdrop that scrolls with the room lies there (<see cref="RockParts"/>), and inside
+    /// its cone, which its window clips the rock to.
+    /// </summary>
+    public bool ShowsRockAt(Vector2 at)
+    {
+        if (_hidingBackdrops is not { } room || Cone() is not { } cone || !Geometry2D.IsPointInPolygon(ToLocal(at), cone))
+            return false;
+        Vector2 inRoom = at - room.GlobalPosition;
+        return RockParts().Any(part => part.To.HasPoint(inRoom));
     }
 
     /// <summary>The length of a direction in its own numbers: the peak of the cartridge's fine sine.</summary>
@@ -451,23 +512,22 @@ public partial class SamusXray : Node2D
         // Nothing is seen until the scope is first looked through.
         if (!IsOpen || !_lookedThrough)
             return;
-        float forward = _facingLeft ? -1 : 1;
-        (long upperAhead, long upperBelow) = Direction(_swing - _halfWidth);
-        (long lowerAhead, long lowerBelow) = Direction(_swing + _halfWidth);
-        const float length = 400f / DirectionLength;
-        Vector2 upperEnd = _eye + new Vector2(upperAhead * forward, upperBelow) * length;
         // A cone with no width is a ray one pixel wide.
-        if (_halfWidth == 0)
-        {
-            on.DrawLine(_eye, upperEnd, colour, 1);
-            return;
-        }
-        Vector2[] cone =
-        [
-            _eye,
-            upperEnd,
-            _eye + new Vector2(lowerAhead * forward, lowerBelow) * length,
-        ];
-        on.DrawColoredPolygon(cone, colour);
+        if (Cone() is { } cone)
+            on.DrawColoredPolygon(cone, colour);
+        else
+            on.DrawLine(_eye, _eye + Ahead(_swing), colour, 1);
+    }
+
+    /// <summary>The cone, where the scope lies, as it is now opened and swung; none while it has no width.</summary>
+    private Vector2[]? Cone() =>
+        _halfWidth == 0 ? null : [_eye, _eye + Ahead(_swing - _halfWidth), _eye + Ahead(_swing + _halfWidth)];
+
+    /// <summary>How far and which way the cone's edge at <paramref name="angle"/> below level reaches from the eye.</summary>
+    private Vector2 Ahead(int angle)
+    {
+        (long ahead, long below) = Direction(angle);
+        const float length = 400f / DirectionLength;
+        return new Vector2(ahead * (_facingLeft ? -1 : 1), below) * length;
     }
 }

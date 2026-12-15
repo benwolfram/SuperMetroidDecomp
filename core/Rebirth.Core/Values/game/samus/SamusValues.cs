@@ -263,6 +263,14 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>How far the X-ray scope sees, in pixels.</summary>
     public int XrayReach { get; set; } = 256;
 
+    /// <summary>
+    /// Whether the X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the
+    /// rock a room draws behind itself, in any room whose blocks it sees; and, as it then loses nothing of a room its
+    /// Firefleas darken, sees the blocks of one as of any other, lifting their dark while it looks. The cartridge's
+    /// shows none, and sees no blocks in a Fireflea room.
+    /// </summary>
+    public bool XrayShowsBackdropsScrollingWithRoom { get; set; }
+
     /// <summary>The whole pixels an update a plain fall must reach for its fast-fall pictures to be shown.</summary>
     public int FastFallLookSpeed { get; set; } = 5;
 

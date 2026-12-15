@@ -268,25 +268,25 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship
   Landing**, its **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear
-  Time** and its **Item Sounds**, each a folder of data files that give only the values Redux changes. One-Shot Doors
-  gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning
-  gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her
-  `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the
-  ice special attack's circle, `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1
-  (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn
-  each side, and her `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version
-  2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship
-  Landing gives, from game version 2.0.0-unstable.11, the gunship's `descent_slows_above` (`objects/gunship.json`), how
-  many pixels above where it rests the ship coming down to land slows from 4.5 pixels an update to 2.5, as 373 in place
-  of the cartridge's 351; older versions of the mod carry the option empty. Elevator Speed, from game version
-  2.0.0-unstable.11, gives the elevator's pixels an update at each stage of a ride (`objects/elevator.json`):
-  `leaving_up_speed` 2.5, `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, for the updates a ride down goes on
-  behind its door, and `arriving_speed` 2.5, each 1.5 on the cartridge. The player's Fast Elevators setting, when on,
-  wins over them. Older versions of the mod carry the option empty. Door Speed, from game version 2.0.0-unstable.11,
-  gives the pace of every door's passage (`rooms/door_passage.json`): its `scroll_step` 8 pixels an update for the
-  cartridge's 4, so the scroll takes half the updates and carries Samus twice as far each, and its `fade_parts` 6 for
-  the cartridge's 12, so each fade takes nine updates for fifteen. VARIA's fast doors double only the cartridge's own
-  scroll, so with both the scroll is Door Speed's. It also gives each door cap's looks Redux's pace
+  Time**, its **Item Sounds** and its **Fireflea X-ray**, each a folder of data files that give only the values Redux
+  changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile
+  opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's
+  `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed`
+  (`samus/weapons/beam.json`) and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
+  `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26,
+  so the cone opens to 26 256ths of a turn each side, and her `xray_widening_step` as 27, so it is fully open the first
+  update it widens; and, from game version 2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update,
+  as 2 (`samus/samus.json`). Gunship Landing gives, from game version 2.0.0-unstable.11, the gunship's
+  `descent_slows_above` (`objects/gunship.json`), how many pixels above where it rests the ship coming down to land
+  slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's 351; older versions of the mod carry the
+  option empty. Elevator Speed, from game version 2.0.0-unstable.11, gives the elevator's pixels an update at each stage
+  of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5, `leaving_down_speed` 2, `leaving_down_speed_into_door` 1,
+  for the updates a ride down goes on behind its door, and `arriving_speed` 2.5, each 1.5 on the cartridge. The player's
+  Fast Elevators setting, when on, wins over them. Older versions of the mod carry the option empty. Door Speed, from
+  game version 2.0.0-unstable.11, gives the pace of every door's passage (`rooms/door_passage.json`): its `scroll_step` 8
+  pixels an update for the cartridge's 4, so the scroll takes half the updates and carries Samus twice as far each, and
+  its `fade_parts` 6 for the cartridge's 12, so each fade takes nine updates for fifteen. VARIA's fast doors double only
+  the cartridge's own scroll, so with both the scroll is Door Speed's. It also gives each door cap's looks Redux's pace
   (`objects/door_cap_<colour>_<side>.json`, Redux's InstructionLists.asm): a cap opens in three updates, one for each of
   its ajar, half-open and nearly open pictures, where the cartridge's shows each for four (grey, and yellow facing left)
   or six. Closing behind her, a grey, green or yellow cap shows its cleared doorway for eight updates in place of two
@@ -314,6 +314,11 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   heard, the cartridge's empty `sound` and its `fanfare` `item_fanfare` back, as Redux leaves those three alone; and
   message boxes (`messages/box.json`) a `silences_sounds` of false, so a box leaves the sounds playing, and a
   `fanfare_silences_sounds` of true, so the sounds still stop for a fanfare. Older versions of the mod carry the option
-  empty.
+  empty. Fireflea X-ray gives, from game version 2.0.0-unstable.11, her `xray_shows_backdrops_scrolling_with_room` as
+  true (`samus/samus.json`): in any room whose blocks it sees, the X-ray scope shows inside its cone, under the room's
+  tiles, the backdrops that scroll with the room, the rock the room draws behind itself; and so it sees the hidden
+  blocks of a room its Firefleas darken too, lifts their dark while it looks and washes the room outside its cone, as in
+  any other room. The cartridge's shows no backdrop in its cone and sees no blocks in a Fireflea room. Older versions of
+  the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.
