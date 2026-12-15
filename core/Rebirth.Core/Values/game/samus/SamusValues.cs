@@ -221,6 +221,12 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>How many updates of the charge it takes for a spin jump to hurt what it touches.</summary>
     public int ChargedSpinUpdates { get; set; } = 60;
 
+    /// <summary>How many updates of the charge it takes for her suit to pulse with a full charge.</summary>
+    public int ChargePulseUpdates { get; set; } = 60;
+
+    /// <summary>How many updates of the charge it takes for a bomb spread to be let loose from the ball.</summary>
+    public int BombSpreadChargeUpdates { get; set; } = 60;
+
     /// <summary>
     /// How much faster the X-ray scope's cone opens each update, in 256ths of a turn: it opens by nothing at first, and
     /// each update by this much more than the update before.

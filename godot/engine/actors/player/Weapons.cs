@@ -504,7 +504,7 @@ public sealed class Weapons
     /// <summary>The speed a weapon gives a shot the player fires the way <paramref name="across"/> and <paramref name="down"/> say.</summary>
     private static PixelVelocity VelocityOf(Player player, WeaponStats weapon, int across, int down)
     {
-        Pixels alongAxis = across != 0 && down != 0 ? weapon.DiagonalSpeed : weapon.Speed;
+        Pixels alongAxis = weapon.SpeedFor(player.Inventory, diagonal: across != 0 && down != 0);
         var velocity = new PixelVelocity(alongAxis * across, alongAxis * down);
         return weapon.InheritsSpeed ? player.ShotVelocity(weapon, velocity, across, down) : velocity;
     }

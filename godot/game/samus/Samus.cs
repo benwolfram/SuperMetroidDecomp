@@ -1904,7 +1904,8 @@ public partial class Samus : Player
 
         // A full charge is remembered for as long as the button stays down, even into the morph ball.
         bool held = input.IsHeld(GameAction.Attack);
-        bool beamCharged = Weapons.Selected is { Name: Arsenal.Beam, ChargeUpdates: > 0 } selectedBeam && ChargeReaches(selectedBeam.ChargeUpdates);
+        // The spread asks for its own full charge, which need not be the beam's: a mod may charge the beam sooner.
+        bool beamCharged = Weapons.Selected is { Name: Arsenal.Beam, ChargeUpdates: > 0 } && ChargeReaches(Values.BombSpreadChargeUpdates);
         if (!held)
             (_spreadCharged, _spreadHeld) = (false, 0);
         else if (beamCharged)

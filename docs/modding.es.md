@@ -266,9 +266,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 
 - **Example** cambia un texto: el PLAY del título pasa a ser START.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
-  las dos están activadas), su **Weapon Cooldown** y su **One-Shot Doors**, cada una una carpeta de archivos de datos
-  que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
-  (`objects/door_cap_red_<lado>.json`), así que un misil la abre.
+  las dos están activadas), su **Weapon Cooldown**, su **Weapon Tuning** y su **One-Shot Doors**, cada una una carpeta
+  de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de
+  puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y
+  los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del
+  rayo y el `charge_pulse_updates` de ella, y la `speed` y la `diagonal_speed` propias de cada variante del rayo
+  (`samus/weapons/beam.json`).
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.
