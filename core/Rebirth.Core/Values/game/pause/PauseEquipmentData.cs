@@ -33,4 +33,10 @@ public sealed partial class PauseEquipmentData
     /// tenth, <c>045.0%</c> (#4806); not shown on the cartridge's page.
     /// </summary>
     public PauseFiguresData ItemsFound { get; set; } = new();
+
+    /// <summary>
+    /// The time she has played, as hours, minutes and seconds of two figures each, <c>01:02:03</c> (#4806); not shown on
+    /// the cartridge's page.
+    /// </summary>
+    public PauseFiguresData PlayTime { get; set; } = new();
 }

@@ -303,10 +303,13 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   2.0.0-unstable.11 del juego, da el `message_hold_updates` de cada objeto (`items/<objeto>.json`), cuántas
   actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32 en lugar de los 360 del cartucho
   ($85:8491); los mensajes de una estación conservan los suyos. Las versiones anteriores del mod llevan la opción vacía.
-  Equipment Page, desde la versión 2.0.0-unstable.11 del juego, activa los `items_found` de la página de equipo
-  (`pause/pause.json`), cifras que el extractor coloca y dibuja con los tiles propios del cartucho pero deja ocultas: la
-  parte de los lugares de objetos del mundo cuyos objetos ella ha encontrado, como `045.0%`, en un recuadro titulado
-  ITEMS sobre el recuadro de reservas. Las versiones anteriores del mod llevan la opción vacía.
+  Equipment Page, desde la versión 2.0.0-unstable.11 del juego, activa los `items_found` y el `play_time` de la página
+  de equipo (`pause/pause.json`), cifras que el extractor coloca y dibuja con los tiles propios del cartucho pero deja
+  ocultas: la parte de los lugares de objetos del mundo cuyos objetos ella ha encontrado, como `045.0%`, en un recuadro
+  titulado ITEMS sobre el recuadro de reservas, y el tiempo que lleva jugado, como `01:23:45`, en un recuadro titulado
+  TIME sobre el recuadro del traje. Los `lowers` de `play_time` bajan una fila el lado derecho de la página, su base,
+  textos, controles y lugares del selector, para dejar sitio a su recuadro. Las versiones anteriores del mod llevan la
+  opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

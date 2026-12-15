@@ -15,4 +15,7 @@ public sealed partial class PauseFiguresData : PlaceData
 
     /// <summary>The box they are written in, with its heading.</summary>
     public PlacedPictureData Frame { get; set; } = new();
+
+    /// <summary>The parts of the page moved down to make room for them while they are shown; none for most.</summary>
+    public List<LoweredPartData> Lowers { get; set; } = [];
 }

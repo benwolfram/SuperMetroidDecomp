@@ -85,7 +85,7 @@
         {
           "id": "equipment_page",
           "name": "Equipment Page",
-          "description": "The equipment page shows her item percentage, as in Redux.",
+          "description": "The equipment page shows her item percentage and game time, as in Redux.",
           "on": true
         }
       ],

@@ -27,6 +27,22 @@ public static partial class PauseEquipmentFiguresDefinitions
     /// <summary>The column the figures of the items found begin at, the third inside their box.</summary>
     public const int ItemsFiguresColumn = SupplyLeft + 2;
 
+    /// <summary>The suit box's first column, the right side's, and its top row.</summary>
+    public const int SuitLeft = 20, SuitTop = 8;
+
+    /// <summary>
+    /// The box of the time played: one line, as wide as the suit box and in its columns, its top as high as the items'
+    /// box's; its heading three cells from its fifth column. The right side, from the suit box's top down, goes a row
+    /// lower to make room for it.
+    /// </summary>
+    public const int TimeWidth = 11, TimeHeadingStart = 4, TimeHeadingCells = 3;
+
+    /// <summary>The column the figures of the time played begin at, the third inside their box.</summary>
+    public const int TimeFiguresColumn = SuitLeft + 2;
+
+    /// <summary>How many rows of the right side go down a row for the box of the time played: the suit box's top to the boots box's bottom.</summary>
+    public const int LoweredRows = 15;
+
     /// <summary>The page's character of a percent sign, which no stock page shows (character 2 of $B6:8000).</summary>
     public const int PercentCharacter = 0x02;
 

@@ -211,6 +211,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>The share of the world's items she had found as the page was built, as its figures write it.</summary>
     private string _itemsFound = "";
 
+    /// <summary>The time she had played as the page was built, as its figures write it.</summary>
+    private string _playTime = "";
+
     /// <summary>Who asked for this pause: the player, or something of the room, a map station.</summary>
     private readonly PauseAsker _askedBy;
 
@@ -558,6 +561,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         // The figures a mod may show of the game so far are taken as the screen is built, and stay as they were.
         WorldLayout layout = Session.Layout;
         _itemsFound = ItemsFoundFigures(layout.Items.Keys.Count(Session.Progress.Has), layout.Items.Count);
+        _playTime = PlayTimeFigures(Session.Progress.PlayUpdates);
 
         bool onMap = hasMap && !_onEquipment;
         _lit = onMap ? Lit.OnMapPage : Lit.OnEquipmentPage;
@@ -1480,7 +1484,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         var equipment = new Node2D { Name = "Equipment" };
         shown.AddChild(equipment);
         Inventory inventory = Samus.Inventory;
-        Show(page.Base, parent: equipment);
+        ShowBase(page, equipment);
         _controls.Clear();
 
         // Her reserves: with none, their place says so; with some, how they refill and how much they hold.
@@ -1538,6 +1542,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         }
 
         ShowFigures("ItemsFound", page.ItemsFound, _itemsFound, equipment);
+        ShowFigures("PlayTime", page.PlayTime, _playTime, equipment);
 
         // The hyper beam stands in the place of the beams, which cannot then be switched.
         bool hyper = inventory.IsOn(Equipment.HyperBeam);
@@ -1555,13 +1560,16 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             column.Add((name, owns));
             if (!owns)
                 continue;
+            // A control in a part of the page moved down goes down with it, and its selector's place with it.
+            int down = Down(page, At(control));
+            PlaceData at = Lowered(control, down);
             if (Has(control))
             {
                 bool on = inventory.IsOn(name);
-                Show(control, on ? control.On : control.Off, equipment);
-                ShowWords(equipment, At(control), on ? control.OnWords : control.OffWords);
+                Show(at, on ? control.On : control.Off, equipment);
+                ShowWords(equipment, At(at), on ? control.OnWords : control.OffWords);
             }
-            _controls.Add(new Line(name, group, control.Selector));
+            _controls.Add(new Line(name, group, Lowered(control.Selector, down)));
         }
 
         string wireframe = (inventory.IsOn(Equipment.VariaSuit), inventory.IsOn(Equipment.HiJumpBoots)) switch
@@ -1597,6 +1605,94 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         int tenths = places == 0 ? 0 : found * 1000 / places;
         return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{tenths / 10:000}.{tenths % 10}%");
     }
+
+    /// <summary>
+    /// <paramref name="updates"/> played, 60 a second, as hours, minutes and seconds of two figures each,
+    /// <c>01:02:03</c>; at 100 hours and on, the most the figures hold, <c>99:59:59</c>.
+    /// </summary>
+    internal static string PlayTimeFigures(long updates)
+    {
+        long seconds = Math.Min(updates / 60, (99 * 60 + 59) * 60 + 59);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}");
+    }
+
+    /// <summary>
+    /// Shows the page's base, each part of it moved down for the figures shown drawn that far lower and taken from where
+    /// it lay, so that the band it leaves shows what lies under the page; and its words, those in a part moved down with it.
+    /// </summary>
+    private void ShowBase(PauseEquipmentData page, Node2D parent)
+    {
+        PlacedPictureData placed = page.Base;
+        List<LoweredPartData> parts = [.. Lowered(page)];
+        if (parts.Count == 0 || placed.Picture.Length == 0)
+        {
+            Show(placed, placed.Picture, parent);
+        }
+        else
+        {
+            Texture2D texture = Session.Content.LoadTexture(placed.Picture);
+            var corner = new Vector2(placed.X, placed.Y);
+            // The base but for each part and the band it goes down over, then each part, lower.
+            List<Rect2> left = [new Rect2(Vector2.Zero, texture.GetSize())];
+            foreach (LoweredPartData part in parts)
+            {
+                var taken = new Rect2(new Vector2(part.X, part.Y) - corner, part.Width, part.Height + part.Down);
+                left = [.. left.SelectMany(rect => Without(rect, taken))];
+            }
+
+            foreach (Rect2 piece in left)
+                ShowCut(parent, texture, piece, corner + piece.Position);
+            foreach (LoweredPartData part in parts)
+                ShowCut(parent, texture, new Rect2(new Vector2(part.X, part.Y) - corner, part.Width, part.Height), new Vector2(part.X, part.Y + part.Down));
+        }
+
+        Vector2 at = At(placed);
+        ShowWords(parent, at, [.. placed.Words.Select(words => LoweredWords(words, Down(page, at + At(words))))]);
+    }
+
+    /// <summary>What is left of <paramref name="rect"/> with <paramref name="taken"/> taken from it: up to four pieces about it.</summary>
+    private static IEnumerable<Rect2> Without(Rect2 rect, Rect2 taken)
+    {
+        Rect2 overlap = rect.Intersection(taken);
+        if (overlap.Area <= 0)
+        {
+            yield return rect;
+            yield break;
+        }
+
+        float top = overlap.Position.Y, bottom = overlap.End.Y;
+        if (top > rect.Position.Y)
+            yield return new Rect2(rect.Position.X, rect.Position.Y, rect.Size.X, top - rect.Position.Y);
+        if (bottom < rect.End.Y)
+            yield return new Rect2(rect.Position.X, bottom, rect.Size.X, rect.End.Y - bottom);
+        if (overlap.Position.X > rect.Position.X)
+            yield return new Rect2(rect.Position.X, top, overlap.Position.X - rect.Position.X, bottom - top);
+        if (overlap.End.X < rect.End.X)
+            yield return new Rect2(overlap.End.X, top, rect.End.X - overlap.End.X, bottom - top);
+    }
+
+    /// <summary>Shows the piece <paramref name="cut"/> of <paramref name="texture"/> with its corner at <paramref name="at"/>.</summary>
+    private static void ShowCut(Node2D parent, Texture2D texture, Rect2 cut, Vector2 at) =>
+        parent.AddChild(new Sprite2D
+        {
+            Texture = texture, Centered = false, RegionEnabled = true, RegionRect = cut, Position = at,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        });
+
+    /// <summary>How far down the part of the page moved down that <paramref name="at"/> lies in goes; 0 in none.</summary>
+    private static int Down(PauseEquipmentData page, Vector2 at) =>
+        Lowered(page).FirstOrDefault(part => at.X >= part.X && at.X < part.X + part.Width && at.Y >= part.Y && at.Y < part.Y + part.Height)?.Down ?? 0;
+
+    /// <summary>The parts of the page moved down to make room for the figures it shows.</summary>
+    private static IEnumerable<LoweredPartData> Lowered(PauseEquipmentData page) =>
+        new[] { page.ItemsFound, page.PlayTime }.Where(figures => figures.Shown).SelectMany(figures => figures.Lowers);
+
+    /// <summary><paramref name="place"/>, <paramref name="down"/> pixels lower.</summary>
+    private static PlaceData Lowered(PlaceData place, int down) => down == 0 ? place : new PlaceData { X = place.X, Y = place.Y + down };
+
+    /// <summary><paramref name="words"/>, written <paramref name="down"/> pixels lower.</summary>
+    private static PlacedWordsData LoweredWords(PlacedWordsData words, int down) => down == 0 ? words
+        : new PlacedWordsData { X = words.X, Y = words.Y + down, Words = words.Words, Lettering = words.Lettering, Centred = words.Centred };
 
     /// <summary>Shows <paramref name="figures"/>, writing <paramref name="text"/> in their box, where the data has them shown.</summary>
     private void ShowFigures(string name, PauseFiguresData figures, string text, Node2D parent)

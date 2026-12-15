@@ -298,8 +298,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   version 2.0.0-unstable.11, gives every item's `message_hold_updates` (`items/<item>.json`), how many updates its
   message holds before a press closes it, as 32 for the cartridge's 360 ($85:8491); a station's messages keep their own.
   Older versions of the mod carry the option empty. Equipment Page, from game version 2.0.0-unstable.11, switches on the
-  equipment page's `items_found` (`pause/pause.json`), figures the extractor places and draws in the cartridge's own
-  tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in a box headed
-  ITEMS above the supply box. Older versions of the mod carry the option empty.
+  equipment page's `items_found` and `play_time` (`pause/pause.json`), figures the extractor places and draws in the
+  cartridge's own tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in
+  a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME above the
+  suit box. `play_time`'s `lowers` moves the page's right side, its base, words, controls and selector places, a row
+  down to make room for its box. Older versions of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

@@ -1,7 +1,1 @@
-{
-  "equipment": {
-    "items_found": {
-      "shown": true
-    }
-  }
-}
+{"equipment": {"items_found": {"shown": true}, "play_time": {"shown": true}}}

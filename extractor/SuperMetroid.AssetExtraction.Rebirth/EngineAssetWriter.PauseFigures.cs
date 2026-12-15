@@ -12,7 +12,8 @@ namespace SuperMetroid.AssetExtraction.Engine;
 /// <summary>
 /// Figures of the game so far that the equipment page may write, which no stock page shows (#4806), for a mod to
 /// switch on: the share of the world's items she has found, in a box of one line above the supply box, as wide as it and
-/// headed ITEMS. The box is drawn from the supply box's own corners, edges and black, its heading written in the
+/// headed ITEMS, and the time she has played, in a box of one line above the suit box, as wide as it and headed TIME,
+/// with the right side of the page a row lower to make room for it. The boxes are drawn from the supply box's own corners, edges and black, its heading written in the
 /// supply box's lettering; the figures are written in a lettering of the reserves' figures with the page's own percent
 /// sign, in its grey, and a stop drawn in its white.
 /// </summary>
@@ -22,8 +23,8 @@ public sealed partial class EngineAssetWriter
     private const string FiguresLettering = "pause/equipment_figures";
 
     /// <summary>
-    /// Writes the lettering of the page's figures: the reserves' ten, the page's percent sign, and a stop two pixels
-    /// square low in its cell; each on the page's black. Its data file is given back.
+    /// Writes the lettering of the page's figures: the reserves' ten, the page's percent sign, a stop two pixels square
+    /// low in its cell and a colon of two pixels; each on the page's black. Its data file is given back.
     /// </summary>
     private string WriteFiguresLettering()
     {
@@ -37,6 +38,7 @@ public sealed partial class EngineAssetWriter
         }
 
         lettering.Add('.', Mark(maps, [(2, 5), (3, 5), (2, 6), (3, 6)]), "a stop drawn in the page's white");
+        lettering.Add(':', Mark(maps, [(3, 2), (3, 6)]), "a colon drawn in the page's white");
         lettering.Add('%', PageCells(maps, "Pause.Equipment.Figures.Percent", [new BackgroundTile(PercentCharacter, MarksPalette, false)], 1),
             "the page's percent sign");
         return lettering.Write(_tree);
@@ -133,5 +135,29 @@ public sealed partial class EngineAssetWriter
         Y = equipmentBase.Y + (ItemsTop + 1) * Cell,
         Frame = OneLineBoxPicture(equipmentBase, "pause/pause_equipment_items_box.png", SupplyRight - SupplyLeft + 1, ItemsHeadingStart, ItemsHeadingCells,
             SupplyLeft, ItemsTop, "pause_heading_items", "ITEMS"),
+    };
+
+    /// <summary>The figures of the time she has played, not shown: their box, headed TIME, and where they are written in it.</summary>
+    private PauseFiguresData PlayTimeFigures(PlacedPictureData equipmentBase, string lettering) => new()
+    {
+        Lettering = lettering,
+        X = equipmentBase.X + TimeFiguresColumn * Cell,
+        Y = equipmentBase.Y + (ItemsTop + 1) * Cell,
+        Frame = OneLineBoxPicture(equipmentBase, "pause/pause_equipment_time_box.png", TimeWidth, TimeHeadingStart, TimeHeadingCells,
+            SuitLeft, ItemsTop, "pause_heading_time", "TIME"),
+        Lowers = [RightSideLowered(equipmentBase)],
+    };
+
+    /// <summary>
+    /// The right side of the page from the suit box's top down, to the page's right edge, moved a row down to make room
+    /// for the box of the time played.
+    /// </summary>
+    private static LoweredPartData RightSideLowered(PlacedPictureData equipmentBase) => new()
+    {
+        X = equipmentBase.X + SuitLeft * Cell,
+        Y = equipmentBase.Y + SuitTop * Cell,
+        Width = (PauseEquipmentBaseDefinitions.Columns - SuitLeft) * Cell,
+        Height = LoweredRows * Cell,
+        Down = Cell,
     };
 }
