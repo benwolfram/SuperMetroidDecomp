@@ -270,8 +270,8 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   the cartridge's, its `boost_stage_step` 1 and the rules `boost_outlasts_spin_turn` and `spark_costs_nothing` off), its
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
   **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
-  Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal** and its **Missile Station**, each a folder of data files
-  that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
+  Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station** and its **Save Refill**, each a
+  folder of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
   and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
   variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
@@ -334,6 +334,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   `refills` (`objects/missile_station.json`) as `missiles`, `super_missiles` and `power_bombs`, so it fills all three at
   once as it finishes, where the cartridge's fills the Missiles alone, and its `works_when_full` as true, so it takes
   her, works and says it is done though she is full, where the cartridge's turns her away once her Missiles are. Older
-  versions of the mod carry the option empty.
+  versions of the mod carry the option empty. Save Refill gives, from game version 2.0.0-unstable.11, the save station's
+  `fills_before_asking` (`objects/save_station.json`): before it asks to save it holds her and fills her `energy` and
+  `reserve_energy` by 5 an update and her `missiles`, `super_missiles` and `power_bombs` by 2, no further than full, and
+  asks once all are full, so the game saved keeps them full. The cartridge's station fills nothing. Older versions of
+  the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

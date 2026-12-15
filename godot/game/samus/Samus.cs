@@ -2958,8 +2958,8 @@ public partial class Samus : Player
     private int StrideSlowing => PictureHold(asChangeBegins: false);
 
     /// <summary>
-    /// Turns the low-energy warning off and stops what sounds on its channel, as a save station that refills her in hard
-    /// mode does as it begins (#3038): while her energy is still low the warning starts again on her next update.
+    /// Turns the low-energy warning off and stops what sounds on its channel, as a save station that fills her does as
+    /// it begins (<see cref="SaveRefill"/>): while her energy is still low the warning starts again on her next update.
     /// </summary>
     public void SilenceLowEnergyWarning()
     {

@@ -270,12 +270,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
-  Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal** y su **Missile
-  Station**, cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como
-  1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon
-  Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el
-  `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada
-  variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
+  Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile Station**
+  y su **Save Refill**, cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot
+  Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la
+  abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego,
+  como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de
+  cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
   `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
   da como 26 su `xray_widest_half_width`, así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada
   lado, y como 27 su `xray_widening_step`, así que está del todo abierto la primera actualización en que se ensancha; y,
@@ -344,7 +344,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   estación de misiles (`objects/missile_station.json`), así que llena los tres a la vez al terminar, donde la del
   cartucho llena solo los misiles, y como true su `works_when_full`, así que la toma, trabaja y dice que ha terminado
   aunque esté llena, donde la del cartucho la rechaza en cuanto sus misiles están llenos. Las versiones anteriores del
-  mod llevan la opción vacía.
+  mod llevan la opción vacía. Save Refill da, desde la versión 2.0.0-unstable.11 del juego, los `fills_before_asking` de
+  la estación de guardado (`objects/save_station.json`): antes de preguntar si guardar la retiene y llena su `energy` y
+  su `reserve_energy` de 5 en 5 por actualización y sus `missiles`, `super_missiles` y `power_bombs` de 2 en 2, sin
+  pasar del máximo, y pregunta cuando todo está lleno, así que la partida guardada lo conserva lleno. La estación del
+  cartucho no llena nada. Las versiones anteriores del mod llevan la opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

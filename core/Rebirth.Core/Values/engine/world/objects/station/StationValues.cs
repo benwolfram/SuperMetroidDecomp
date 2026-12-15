@@ -2,7 +2,7 @@ namespace Rebirth.Values;
 
 /// <summary>What the data file of a station gives it.</summary>
 [Rebirth.Json.JsonSerializable]
-public sealed partial class StationValues : RoomObjectValues
+public partial class StationValues : RoomObjectValues
 {
     /// <summary>The inventory amounts a refilling station fills to their capacity as it finishes, by name.</summary>
     public List<string> Refills { get; set; } = [];

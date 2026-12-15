@@ -50,6 +50,9 @@ public sealed partial class EngineAssetWriter
         _tree.WriteData("objects/save_station_rest.json", Display(StationAnimation.SaveIdle, savePadX, savePadY).Serialize());
         _tree.WriteData("objects/save_station_working.json", Display(StationAnimation.SaveFlash, savePadX, savePadY).Serialize());
 
+        // Its values: it fills nothing before it asks to save, as the cartridge's asks at once ($84:AFEE).
+        _tree.WriteData("objects/save_station.json", new SaveStationValues().Serialize());
+
         // Its electricity: a band that sweeps down the pod over and over while the save is made. The old game places
         // it from the pad's block and moves it a step each update.
         {

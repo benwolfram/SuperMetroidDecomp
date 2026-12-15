@@ -123,6 +123,12 @@
           "name": "Missile Station",
           "description": "Missile stations refill Super Missiles and Power Bombs too, even when full.",
           "on": true
+        },
+        {
+          "id": "save_refill",
+          "name": "Save Refill",
+          "description": "Save stations refill energy, reserve tanks and ammunition before they save.",
+          "on": false
         }
       ],
       "tags": [
