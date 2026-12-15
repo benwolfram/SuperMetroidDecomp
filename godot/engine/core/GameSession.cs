@@ -95,7 +95,28 @@ public sealed class GameSession
             return false;
         _text = null;
         _font = null;
+        // The world read so far may be the mods' laid before: it is read again, from what is laid now. A game in play
+        // keeps the world it began in, its layout made from it, until it is over (BeginAgain).
+        if (RoomInPlay is null)
+            ForgetWorld();
+        else
+            _worldOutlaid = true;
         return true;
+    }
+
+    /// <summary>Whether the mods laid changed while a game was in play, which kept the world it began in until it is over.</summary>
+    private bool _worldOutlaid;
+
+    /// <summary>Lets go of the world read, and the layout made from it, to be read again from what is laid now.</summary>
+    private void ForgetWorld()
+    {
+        WorldIndex.Forget(Content);
+        AbandonReadingAhead();
+        _worldIndex = null;
+        _layout = null;
+        _readAheadFailed = false;
+        _readAheadOwed = TimeSpan.Zero;
+        _worldOutlaid = false;
     }
 
     /// <summary>The save slots.</summary>
@@ -161,10 +182,72 @@ public sealed class GameSession
     /// </summary>
     public Dictionary<string, string> GameLayer { get; } = [];
 
-    /// <summary>The world as the game's rooms' scenes give it, read from them once when it is first asked for.</summary>
-    public WorldIndex WorldIndex => _worldIndex ??= WorldIndex.Of(Definition, Content);
+    /// <summary>
+    /// The world as the game's rooms' scenes give it, read from them once: when it is first asked for, or ahead of that
+    /// a few rooms an update (<see cref="ReadWorldAhead"/>), the rest of which is read here at once.
+    /// </summary>
+    public WorldIndex WorldIndex => _worldIndex ??= _worldReading is { } reading ? Finished(reading) : WorldIndex.Of(Definition, Content);
 
     private WorldIndex? _worldIndex;
+    private WorldIndex.Reading? _worldReading;
+
+    /// <summary>Whether reading the world ahead found it could not be read: it is not read ahead again, and the mistake is met where the world is asked for.</summary>
+    private bool _readAheadFailed;
+
+    /// <summary>How long a menu's update may spend reading the world ahead (<see cref="ReadWorldAhead"/>): a quarter of an update.</summary>
+    public static readonly TimeSpan ReadAheadEachUpdate = TimeSpan.FromMilliseconds(4);
+
+    /// <summary>How much longer than they were given the last reads ahead took, to be given back by reading nothing until it is.</summary>
+    private TimeSpan _readAheadOwed;
+
+    /// <summary>
+    /// Reads a few more of the world's rooms, for no longer than <paramref name="budget"/>, on the main thread, so that
+    /// the first room set up does not stop the game to read them all: the title reads it while it plays, ahead of the
+    /// options' picture of play, a game loaded and a game begun, each of which needs it. A room that takes longer than
+    /// the budget is paid for by updates that read none, so a slow device is held up once a room, not every update. A
+    /// world that cannot be read is not read ahead again: the mistake is met where it is asked for
+    /// (<see cref="WorldIndex"/>), not by whatever reads ahead.
+    /// </summary>
+    public void ReadWorldAhead(TimeSpan budget)
+    {
+        if (_worldIndex is not null || _readAheadFailed)
+            return;
+        if (_readAheadOwed > TimeSpan.Zero)
+        {
+            _readAheadOwed -= budget;
+            return;
+        }
+
+        _worldReading ??= WorldIndex.ReadingOf(Definition, Content);
+        try
+        {
+            _readAheadOwed = _worldReading.Step(budget) - budget;
+        }
+        catch (Exception mistake)
+        {
+            GD.PushWarning($"The world could not be read ahead: {mistake.Message}");
+            (_worldReading, _readAheadFailed) = (null, true);
+            return;
+        }
+
+        if (_worldReading.Read is { } read)
+            (_worldIndex, _worldReading) = (read, null);
+    }
+
+    /// <summary>Lets go of the rooms read ahead, as the game ends with the world not yet all read.</summary>
+    public void AbandonReadingAhead()
+    {
+        _worldReading?.Abandon();
+        _worldReading = null;
+    }
+
+    private WorldIndex Finished(WorldIndex.Reading reading)
+    {
+        _worldReading = null;
+        while (reading.Read is null)
+            reading.Step(TimeSpan.MaxValue);
+        return reading.Read;
+    }
 
     /// <summary>
     /// How the world of the game being played is put together: where its exits lead and what lies where. It is the
@@ -208,6 +291,8 @@ public sealed class GameSession
         SaveRequested = null;
         foreach (ISessionService service in Services)
             service.BeginAgain();
+        if (_worldOutlaid)
+            ForgetWorld();
     }
 
     /// <summary>
@@ -533,6 +618,28 @@ public sealed class GameSession
             if (!kept[index].HasTakenControl)
                 Show(kept[index]);
         }
+    }
+
+    /// <summary>
+    /// Puts <paramref name="beneath"/> on screen beneath the mode in control, which has just come to keep it, and gives
+    /// it control: for a mode laid over another only once it needs it, as the options at home lay their picture of the
+    /// game beneath them only as a page first shows it, sparing every other visit the room it costs to make.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The mode in control does not keep it, or it has already taken control.</exception>
+    public void ShowBeneath(GameMode beneath)
+    {
+        ArgumentNullException.ThrowIfNull(beneath);
+        if (!ReferenceEquals(Mode.Keeps, beneath))
+            throw new InvalidOperationException($"{Mode.GetType().Name} does not keep the {beneath.GetType().Name} to be shown beneath it.");
+        if (beneath.HasTakenControl)
+            throw new InvalidOperationException($"{beneath.GetType().Name} is already on screen.");
+
+        _host.AddChild(beneath);
+        _host.MoveChild(beneath, Mode.GetIndex());
+        beneath.TakeControl(this);
+        GD.Print($"[update {UpdateNumber}] beneath {Mode.GetType().Name}: {beneath.GetType().Name}");
+        Darkness.DrawWhile(KeepsPlay(Mode));
+        Light.DrawWhile(KeepsPlay(Mode));
     }
 
     private void Show(GameMode mode)

@@ -18,8 +18,8 @@ public partial class StandInMode : GameMode
     /// <summary>Where this mode came, as it was entered, among every stand-in mode entered: from one.</summary>
     public int EnteredAs { get; private set; }
 
-    /// <summary>The mode it is laid over and keeps, if any.</summary>
-    public GameMode? LaidOver { get; init; }
+    /// <summary>The mode it is laid over and keeps, if any; one it comes to keep later is shown beneath it then.</summary>
+    public GameMode? LaidOver { get; set; }
 
     /// <inheritdoc/>
     public override GameMode? Keeps => LaidOver;

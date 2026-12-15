@@ -114,30 +114,90 @@ public sealed class WorldIndex
     /// </summary>
     public static WorldIndex Of(GameDefinition definition, ContentLibrary content)
     {
+        Reading reading = ReadingOf(definition, content);
+        while (reading.Read is null)
+            reading.Step(TimeSpan.MaxValue);
+        return reading.Read;
+    }
+
+    /// <summary>
+    /// The world of <paramref name="definition"/>'s rooms as <see cref="Of(GameDefinition, ContentLibrary)"/> gives it,
+    /// to be read a few rooms at a time (<see cref="Reading.Step"/>), so that reading it need not hold up an update;
+    /// already read if it was.
+    /// </summary>
+    public static Reading ReadingOf(GameDefinition definition, ContentLibrary content)
+    {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(content);
-        string rooms = string.Join("\n", definition.Rooms);
-        Dictionary<string, WorldIndex> made = Made.GetOrCreateValue(content);
-        lock (made)
+        return new Reading(definition, content);
+    }
+
+    /// <summary>The world being read from its rooms' scenes a few at a time, on the main thread (<see cref="ReadingOf"/>).</summary>
+    public sealed class Reading
+    {
+        private readonly GameDefinition _definition;
+        private readonly ContentLibrary _content;
+        private readonly string _rooms;
+        // The rooms as they were when reading began, read and kept under that list whatever the definition's becomes.
+        private readonly string[] _scenes;
+        private readonly List<(string Scene, Room Room)> _scanned = [];
+
+        internal Reading(GameDefinition definition, ContentLibrary content)
         {
-            if (made.TryGetValue(rooms, out WorldIndex? index))
-                return index;
+            (_definition, _content) = (definition, content);
+            _scenes = [.. definition.Rooms];
+            _rooms = string.Join("\n", _scenes);
+            Dictionary<string, WorldIndex> made = Made.GetOrCreateValue(content);
+            lock (made)
+                Read = made.GetValueOrDefault(_rooms);
         }
 
-        var scanned = new List<(string Scene, Room Room)>();
-        try
+        /// <summary>The world, once every room is read; none until then.</summary>
+        public WorldIndex? Read { get; private set; }
+
+        /// <summary>
+        /// Reads rooms until <paramref name="budget"/> is spent, at least one, and the world once all are: reading a
+        /// room is making it from its scene, which takes the most. Returns how long it took.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The rooms make no world (<see cref="Of(IEnumerable{ValueTuple{string, Room}})"/>); the rooms read are let go.</exception>
+        public TimeSpan Step(TimeSpan budget)
         {
-            foreach (string scene in definition.Rooms)
-                scanned.Add((scene, definition.CreateRoom(scene, content)));
-            WorldIndex index = Of(scanned);
-            lock (made)
-                made[rooms] = index;
-            return index;
+            if (Read is not null)
+                return TimeSpan.Zero;
+            long began = System.Diagnostics.Stopwatch.GetTimestamp();
+            try
+            {
+                // At least one room each step, so that every step goes on; none where there are none.
+                bool first = true;
+                while (_scanned.Count < _scenes.Length && (first || System.Diagnostics.Stopwatch.GetElapsedTime(began) < budget))
+                {
+                    string scene = _scenes[_scanned.Count];
+                    _scanned.Add((scene, _definition.CreateRoom(scene, _content)));
+                    first = false;
+                }
+
+                if (_scanned.Count < _scenes.Length)
+                    return System.Diagnostics.Stopwatch.GetElapsedTime(began);
+                Read = Of(_scanned);
+                Dictionary<string, WorldIndex> made = Made.GetOrCreateValue(_content);
+                lock (made)
+                    made[_rooms] = Read;
+                Abandon();
+                return System.Diagnostics.Stopwatch.GetElapsedTime(began);
+            }
+            catch
+            {
+                Abandon();
+                throw;
+            }
         }
-        finally
+
+        /// <summary>Lets go of the rooms read so far, unfinished; read again from the start if stepped again.</summary>
+        public void Abandon()
         {
-            foreach ((_, Room room) in scanned)
+            foreach ((_, Room room) in _scanned)
                 room.Free();
+            _scanned.Clear();
         }
     }
 
@@ -191,6 +251,15 @@ public sealed class WorldIndex
 
     /// <summary>The indexes made so far, by the content they were made from and the list of rooms.</summary>
     private static readonly ConditionalWeakTable<ContentLibrary, Dictionary<string, WorldIndex>> Made = [];
+
+    /// <summary>Forgets every world read from <paramref name="content"/>, as what is laid over it changes: each is read again as next asked for.</summary>
+    public static void Forget(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (Made.TryGetValue(content, out Dictionary<string, WorldIndex>? made))
+            lock (made)
+                made.Clear();
+    }
 
     /// <summary>Every node beneath <paramref name="node"/>, in tree order.</summary>
     private static IEnumerable<Node> Descendants(Node node)

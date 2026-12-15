@@ -65,6 +65,47 @@ public sealed class GameLoopChecks
     }
 
     /// <summary>
+    /// A mode that comes to keep another only once it needs it shows it beneath itself then: the one beneath enters,
+    /// stands before it on screen, and goes with it as it is left.
+    /// </summary>
+    [Check]
+    public void AModeShowsAnotherBeneathItselfOnceItKeepsIt()
+    {
+        var loop = new GameLoop();
+        loop.StartStandIn(new StandInDefinition { UpdatesBeforeHandOver = 2 }, new ScriptedInputSource());
+        var first = (StandInMode)loop.Session.Mode;
+        loop.Step();
+        var beneath = new StandInMode { Name = "Beneath" };
+        first.LaidOver = beneath;
+
+        loop.Session.ShowBeneath(beneath);
+
+        Expect.Equal(1, beneath.TimesEntered);
+        Expect.True(loop.Picture.GetChildren().OfType<GameMode>().SequenceEqual([beneath, first]), "the one beneath stands first");
+        Expect.True(ReferenceEquals(first, loop.Session.Mode), "the mode in control keeps control");
+        loop.Step();
+        Expect.False(Godot.GodotObject.IsInstanceValid(beneath), "the one beneath goes with the mode that kept it");
+        loop.Free();
+    }
+
+    /// <summary>A mode is shown beneath the one in control only if that one keeps it, and only once.</summary>
+    [Check]
+    public void AModeIsShownBeneathOnlyIfTheModeInControlKeepsItAndOnlyOnce()
+    {
+        var loop = new GameLoop();
+        loop.StartStandIn(new StandInDefinition { UpdatesBeforeHandOver = 0 }, new ScriptedInputSource());
+        var first = (StandInMode)loop.Session.Mode;
+        var beneath = new StandInMode { Name = "Beneath" };
+
+        Expect.Throws<InvalidOperationException>(() => loop.Session.ShowBeneath(beneath));
+        first.LaidOver = beneath;
+        loop.Session.ShowBeneath(beneath);
+        Expect.Throws<InvalidOperationException>(() => loop.Session.ShowBeneath(beneath));
+        Expect.Equal(1, beneath.TimesEntered);
+        loop.Free();
+    }
+
+    /// <summary>
     /// The rumble an update asks for is felt on the source of the player's actions as that update ends. One asked for while
     /// another is felt takes its place if it is harder, or as hard and longer than what is left; otherwise it is not felt.
     /// </summary>

@@ -357,11 +357,15 @@ public partial class GameLoop : Node
         return devices;
     }
 
-    /// <summary>Closes the recording, if there is one, once every line asked for is written.</summary>
+    /// <summary>
+    /// Lets go of the world's rooms read ahead, and closes the recording, if there is one, once every line asked for
+    /// is written.
+    /// </summary>
     public override void _ExitTree()
     {
         try
         {
+            _session?.AbandonReadingAhead();
             _recording?.Dispose();
             _recording = null;
         }
