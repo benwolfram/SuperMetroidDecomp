@@ -513,6 +513,7 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     /// <see cref="MoveAgainstTerrain"/>), so that its speed carries it nowhere of itself: it then only meets what is
     /// where its class left it. Its speed is still its speed, for whatever reads it.
     /// </summary>
+    [AsksMods]
     protected virtual bool MovesItself => false;
 
     /// <inheritdoc/>

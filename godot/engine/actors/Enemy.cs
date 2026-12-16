@@ -1560,17 +1560,30 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// Called each update that a part of the enemy touches the player. The engine's enemy hurts the player with its
     /// contact damage; an enemy that does something else to whoever it touches says so here.
     /// </summary>
+    [AsksMods("on_touching_player")]
     protected virtual void Touch(Collider part)
     {
-        if (Values.ContactDamage <= 0 && !TouchesWithoutDamage)
-            return;
+        if (Values.ContactDamage > 0 || TouchesWithoutDamage)
+            StrikePlayer(Values.ContactDamage);
+    }
+
+    /// <summary>
+    /// Strikes the player with the enemy's body for <paramref name="damage"/>, as its touch does: they are knocked away
+    /// from it, unless they are safe from hits or their own body is an attack, which strikes the enemy. Returns whether
+    /// it hurt them.
+    /// </summary>
+    [ForMods]
+    private bool StrikePlayer(int damage)
+    {
         // The player is knocked away from the enemy by where the two stand in whole pixels, to the right when level.
         var direction = new PixelOffset(Pixels.FromWhole(Room.Player.Position.X.Whole >= Position.X.Whole ? 1 : -1), Pixels.Zero);
         Collider hurtbox = Room.Player.Hurtbox;
         HitResult result = Room.Player.TakeHit(
-            new Hit(Values.ContactDamage, HitSide.Enemies, HitKind.Contact) { Direction = direction, Source = this }, hurtbox);
-        if (result is HitResult.Hurt or HitResult.Destroyed)
-            OnTouchedPlayer();
+            new Hit(damage, HitSide.Enemies, HitKind.Contact) { Direction = direction, Source = this }, hurtbox);
+        if (result is not (HitResult.Hurt or HitResult.Destroyed))
+            return false;
+        OnTouchedPlayer();
+        return true;
     }
 
     /// <summary>Called when the enemy's touch has hurt the player.</summary>

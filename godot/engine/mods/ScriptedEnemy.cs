@@ -1,4 +1,5 @@
 using Engine.Actors;
+using Engine.Collision;
 using Engine.Content;
 using Engine.Shared;
 using Engine.World;
@@ -31,7 +32,19 @@ public sealed partial class ScriptedEnemy : Enemy
     {
         EntityNode.AddColliders(this, Values.Colliders);
         base.ReadValues(content);
+        _poses = Values.Poses is { } poses ? ColliderPoses.From(poses, this) : null;
     }
+
+    private ColliderPoses? _poses;
+
+    /// <summary>
+    /// Takes the pose <paramref name="name"/> of those its data file gives in its <c>poses</c>: each collider the pose
+    /// names is put where the pose has it, and every other that any pose names is switched off.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Its data gives no such pose.</exception>
+    [ForMods]
+    private void TakePose(string name) =>
+        (_poses ?? throw new InvalidOperationException($"{DataFile} gives no poses.")).Take(name);
 
     /// <summary>The number its data file gives under <paramref name="name"/> in its <c>numbers</c>.</summary>
     /// <exception cref="ArgumentException">It gives none.</exception>

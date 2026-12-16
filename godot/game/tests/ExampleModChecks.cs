@@ -75,6 +75,9 @@ public sealed class ExampleModChecks
         Expect.Equal("rooms/crateria/example_arena.room 15 morph", $"{arena.Scene} {session.Player.Inventory.Amount(Data.Amounts.Missiles)} {(session.Player.Inventory.Can(Data.Abilities.Morph) ? "morph" : "")}");
         Expect.True(session.Saves.Has(session.Slot), "the game is saved as it begins");
 
+        // The enemy on foot has a check of its own.
+        arena.Enemies.Single(enemy => enemy.Name == "ExampleHopper").Die();
+        play.Run(1);
         var boss = (ScriptedEnemy)arena.Enemies.Single();
         PixelPosition stood = boss.Position;
         Expect.False(session.Player.Decides(PlayerDecisions.FallKeepsSpeedOffFloor), "the code answers no while the boss lives");
@@ -101,6 +104,54 @@ public sealed class ExampleModChecks
         Expect.True(ending.IsRunning && arena.ShakeStrength > 0, "its end started the sequence, which shakes the room");
         play.Until(_ => !ending.IsRunning);
         Expect.Equal(60, ending.Elapsed - 1);
+    }
+
+    /// <summary>
+    /// An enemy on foot that is code: its touch hurts only as it leaps, and heals it; it takes the shape of its leap and
+    /// its own again as it lands on ground; and the ball it spits, which its code moves, bounces and flickers (#5071).
+    /// </summary>
+    [Check]
+    public void AnEnemyOnFootStrikesOnlyAsItLeapsAndItsBallBounces()
+    {
+        using var play = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/example_arena.room", "InExampleArena", [], static _ => { }), "code");
+        play.Until(static session => session.RoomInPlay is not null);
+        GameSession session = play.Session;
+        Room arena = session.RoomInPlay!;
+        arena.Enemies.Single(enemy => enemy.Name == "ExampleBoss").Die();
+        play.Run(1);
+        var hopper = (ScriptedEnemy)arena.Enemies.Single(enemy => enemy.Name == "ExampleHopper");
+        Engine.Collision.Collider body = hopper.GetChildren().OfType<Engine.Collision.Collider>().Single(part => part.Name == "Body");
+        Player player = session.Player;
+        int Energy() => player.Inventory.Amount(Data.Amounts.Energy);
+
+        // At rest on the ground it touches her and does nothing.
+        play.Until(_ => hopper.Playing == "idle" && hopper.Updates > 20);
+        int energy = Energy();
+        player.Position = hopper.Position;
+        play.Run(10);
+        Expect.Equal($"{energy} 16", $"{Energy()} {body.Size.X}");
+
+        // Out of the ball's way and safe from it, so that nothing but the room meets it.
+        player.Position = PixelPosition.FromWhole(40, 100);
+        player.BeInvincibleFor(1000);
+        ScriptedShot? ball = null;
+        play.Until(_ => (ball = arena.Projectiles.OfType<ScriptedShot>().FirstOrDefault()) is not null);
+        play.Until(_ => ball!.Velocity.Y > Pixels.Zero);
+        play.Until(_ => ball!.HasEnded || ball.Velocity.Y.IsNegative);
+        Expect.False(ball!.HasEnded, "it bounces");
+        play.Until(_ => ball.HasEnded || !ball.Visible);
+        Expect.False(ball.HasEnded, "it flickers before it is gone");
+
+        hopper.TakeHit(new Hit(30, HitSide.Player, HitKind.Contact), body);
+        int left = hopper.Health.Current;
+        play.Until(_ => hopper.Playing == "bouncing");
+        Expect.Equal(12, body.Size.X);
+        player.BeInvincibleFor(0);
+        player.Position = hopper.Position;
+        play.Until(_ => Energy() < energy);
+        Expect.Equal($"{energy - 8} {left + 20}", $"{Energy()} {hopper.Health.Current}");
+        play.Until(_ => hopper.Playing == "idle");
+        Expect.Equal(16, body.Size.X);
     }
 
     /// <summary>A page of a mod's own has the rows its code gives, and does what its code says of the one chosen; BACK leads to the mods.</summary>

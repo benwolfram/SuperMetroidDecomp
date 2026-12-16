@@ -1,0 +1,23 @@
+// An enemy on foot: it walks at the player, leaps, and spits a ball that bounces. Its poses are the shapes its code has it take.
+{
+  "made_from": "enemies/boyon.json",
+  "scene": "res://engine/mods/scripted_enemy.tscn",
+  "code": "code/hopper.luau",
+  "health": 60,
+  "poses": {
+    "resting": { "colliders": { "Body": { "left": -8, "top": -8, "width": 16, "height": 16 }, "Hurtbox": { "left": -8, "top": -8, "width": 16, "height": 16 } } },
+    "leaping": { "colliders": { "Body": { "left": -6, "top": -8, "width": 12, "height": 16 }, "Hurtbox": { "left": -6, "top": -8, "width": 12, "height": 16 } } },
+  },
+  "numbers": { "speed": 0.5, "leap": 4, "leap_damage": 8, "drinks": 20 },
+  "shots": {
+    "ball": {
+      "damage": 5,
+      "code": "code/ball.luau",
+      // Its code moves it and bounces it, so the room does not end it.
+      "projectile": {
+        "width": 8, "height": 8, "meeting_terrain": "passes_through", "meeting_target": "ends", "met_by_shot": "destroyed",
+        "timeline": "bosses/bomb_torizo/orb_{side}.json", "shot_timeline": "bosses/bomb_torizo/orb_shot.json",
+      },
+    },
+  },
+}

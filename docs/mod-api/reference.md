@@ -19,6 +19,9 @@ It has:
 | `turn_round()` |  | Turns it to face the other way. |
 | `move_across(distance)` | boolean, whether it was stopped | Moves it across by `distance`, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it. |
 | `move_down(distance)` | boolean, whether it was stopped | Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it. |
+| `walk(distance)` | boolean, whether it was stopped | Walks it across by `distance`, rightward or, where that is less than nothing, leftward: as move_across does, and where it stood on ground that falls away it is kept on it. Says whether the room's blocks stopped it. |
+| `is_on_ground()` | boolean | Whether it stands on the room's blocks. |
+| `restore_energy(amount)` |  | Gives it `amount` of its energy back, up to what it began with. |
 | `leave_effect(file, at_x, at_y)` |  | Leaves an effect, the timeline `file`, at `at`. |
 | `position()` | x: number, y: number | Where it is, exactly. |
 | `set_position(x, y)` |  | Sets it: where it is, exactly. |
@@ -42,6 +45,7 @@ It has:
 | `die()` |  | Destroys the enemy: it is recorded as gone and taken out of its room, and it leaves its remains, which play its death and then leave its drop. One with no death to play leaves its drop at once. The death is the one its data gives for what destroyed it. |
 | `begin_status(status, updates)` |  | Puts the enemy in a status for a number of updates. Frozen, it stops and blocks and carries: by its solid collider, or, having none, by one the shape of its body. |
 | `shake_for(shows)` |  | Shakes the enemy where it is shown: for the next `shows` updates it is shown a pixel to the right or to the left by turns, by its own count of turns. Only what is seen moves: it is met where it is. |
+| `strike_player(damage)` | boolean | Strikes the player with the enemy's body for `damage`, as its touch does: they are knocked away from it, unless they are safe from hits or their own body is an attack, which strikes the enemy. Returns whether it hurt them. |
 
 ## player
 
@@ -87,6 +91,9 @@ It has:
 | Function | Gives | What it does |
 | --- | --- | --- |
 | `end_now()` |  | Ends it where it is, leaving what its data says it leaves. |
+| `move_across(distance)` | boolean | Moves it across by `distance`, for one its code moves itself, until the room's blocks are in the way, and says whether they were. |
+| `move_down(distance)` | boolean | Moves it down by `distance`, or up where that is less than nothing, for one its code moves itself, until the room's blocks are in the way, and says whether they were. |
+| `set_shown(shown)` |  | Shows or hides it, as one that flickers is. Only what is seen changes. |
 | `position()` | x: number, y: number | Where it is, exactly. |
 | `set_position(x, y)` |  | Sets it: where it is, exactly. |
 | `velocity()` | x: number, y: number | Its speed. |
@@ -103,6 +110,7 @@ Its code may give:
 | `on_launched(self, room)` |  | Called once as the projectile enters its room. |
 | `on_cue(self, room, cue)` |  | Called for each cue the projectile's timeline reaches, but a cue of its size, which the projectile takes itself. A projectile of its own class acts on its cues here. |
 | `before_travel(self, room)` |  | Called each update before the projectile changes speed and travels. A projectile of its own class acts here. |
+| `moves_itself(self)` | boolean | Whether the projectile's own class moves it (in before travel, as by move against terrain), so that its speed carries it nowhere of itself: it then only meets what is where its class left it. Its speed is still its speed, for whatever reads it. |
 | `on_met_terrain(self, room)` |  | Called as the projectile is stopped by terrain or a solid, before it ends. |
 | `on_ended(self, room)` |  | Called as the projectile ends, after it has left what its settings say it leaves. |
 
@@ -116,6 +124,7 @@ It has:
 
 | Function | Gives | What it does |
 | --- | --- | --- |
+| `take_pose(name)` |  | Takes the pose `name` of those its data file gives in its poses: each collider the pose names is put where the pose has it, and every other that any pose names is switched off. |
 | `number(name)` | number | The number its data file gives under `name` in its numbers. |
 
 Its code may give:
@@ -133,6 +142,7 @@ Its code may give:
 | `on_status_began(self, status)` |  | Called as the enemy is put in a status. |
 | `on_status_ended(self, status)` |  | Called as a status the enemy was in ends. |
 | `while_frozen(self)` |  | Called in its behaviour's place on each turn that begins with it frozen and no hurt holding it, as while hurt is on a turn a hurt holds it: what of the enemy goes on while its body stands frozen. The turn that finds the freeze's time run out is one of them: the freeze has ended by the time this is called on it (is frozen is false), and its behaviour comes back on the turn after. Nothing, unless the enemy says otherwise. |
+| `on_touching_player(self, part)` |  | Called each update that a part of the enemy touches the player. The engine's enemy hurts the player with its contact damage; an enemy that does something else to whoever it touches says so here. |
 | `on_touched_player(self)` |  | Called when the enemy's touch has hurt the player. |
 
 ## scripted_object

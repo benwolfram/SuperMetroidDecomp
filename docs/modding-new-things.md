@@ -240,6 +240,9 @@ return Boss
   its fields, `self.rest`.
 - A thing in the game, such as the room (`self:room()`) or Samus (`self:room():player()`), is always the same one when you ask
   again. One that is gone, as an enemy killed, is an error to use.
+- An enemy's touch does the `contact_damage` of its data, unless its code gives `on_touching_player`: then it does what that
+  says, as `self:strike_player(20)` only while it leaps.
+- `poses` in a definition are shapes by name, each the `colliders` of that shape. `self:take_pose("curled")` takes one.
 - Distances are in pixels and times in updates, sixty a second. Right and down are more.
 
 **[The reference](mod-api/reference.md)** lists every function the game offers and asks for. For an editor that checks Luau,
@@ -261,6 +264,12 @@ its types are in [`mod-api/rebirth.d.luau`](mod-api/rebirth.d.luau).
 
 A definition's `"numbers"` are for its code: `self:number("speed")` gives one, so that another definition can use the same code
 with other numbers.
+
+### Sounds of your own
+
+A sound is an Ogg Vorbis file, `sounds/<name>.ogg`, and code has it heard by that name: `self:sound("enemy_my_jump")`. Its name
+begins with one of the game's three libraries, `samus_`, `enemy_` or `room_`. One sound of a library is heard at a time, so a
+new one cuts off the last of its library: give what must be heard together to different libraries.
 
 ### What code cannot do
 

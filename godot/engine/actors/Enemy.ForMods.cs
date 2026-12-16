@@ -31,6 +31,25 @@ public abstract partial class Enemy
     [ForMods("move_down")]
     private MoveResult MoveDownFor(Pixels distance) => Room.Mover.MoveDown(MovingBody(), distance, MoveOptions.AmongBlocks);
 
+    /// <summary>
+    /// Walks it across by <paramref name="distance"/>, rightward or, where that is less than nothing, leftward: as
+    /// move_across does, and where it stood on ground that falls away it is kept on it. Says whether the room's blocks
+    /// stopped it.
+    /// </summary>
+    [ForMods("walk")]
+    private MoveResult WalkFor(Pixels distance) => Room.Mover.MoveAcross(MovingBody(), distance, Walking);
+
+    /// <summary>How a walk is tried: ground that falls away is followed down as steeply as the steepest slope goes.</summary>
+    private static readonly MoveOptions Walking = MoveOptions.AmongBlocks with { ClimbPerPixel = 2, FollowGroundDown = 2 };
+
+    /// <summary>Whether it stands on the room's blocks.</summary>
+    [ForMods("is_on_ground")]
+    private bool StandsOnGround => Room.Mover.IsOnGround(MovingBody(), MoveOptions.AmongBlocks);
+
+    /// <summary>Gives it <paramref name="amount"/> of its energy back, up to what it began with.</summary>
+    [ForMods]
+    private void RestoreEnergy(int amount) => Health.Restore(amount);
+
     /// <summary>Leaves an effect, the timeline <paramref name="file"/>, at <paramref name="at"/>.</summary>
     [ForMods("leave_effect")]
     private void LeaveEffectAt(string file, PixelPosition at) => LeaveEffect(file, at);

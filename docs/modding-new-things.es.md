@@ -245,6 +245,9 @@ return Boss
   `self.rest`.
 - Una cosa del juego, como la sala (`self:room()`) o Samus (`self:room():player()`), es siempre la misma cuando la pides otra vez.
   Usar una que ya no está, como un enemigo muerto, es un error.
+- El toque de un enemigo hace el `contact_damage` de sus datos, salvo que su código dé `on_touching_player`: entonces hace lo que
+  este diga, como `self:strike_player(20)` solo mientras salta.
+- `poses` en una definición son formas con nombre, cada una con los `colliders` de esa forma. `self:take_pose("curled")` toma una.
 - Las distancias van en píxeles y los tiempos en actualizaciones, sesenta por segundo. Hacia la derecha y hacia abajo es más.
 
 **[La referencia](mod-api/reference.md)** (en inglés) da cada función que el juego ofrece y cada una que pide. Para un editor que
@@ -266,6 +269,12 @@ compruebe Luau, sus tipos están en [`mod-api/rebirth.d.luau`](mod-api/rebirth.d
 
 Los `"numbers"` de una definición son para su código: `self:number("speed")` da uno, y así otra definición puede usar el mismo
 código con otros números.
+
+### Sonidos propios
+
+Un sonido es un archivo Ogg Vorbis, `sounds/<nombre>.ogg`, y el código lo hace sonar por ese nombre: `self:sound("enemy_my_jump")`.
+Su nombre empieza por una de las tres bibliotecas del juego, `samus_`, `enemy_` o `room_`. De cada biblioteca suena un solo sonido
+a la vez, así que uno nuevo corta el anterior de la suya: da a bibliotecas distintas lo que deba oírse a la vez.
 
 ### Lo que el código no puede hacer
 

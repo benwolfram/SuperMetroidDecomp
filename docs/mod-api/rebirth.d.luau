@@ -16,6 +16,12 @@ export type Enemy = {
     move_across: (self: Enemy, distance: number) -> boolean,
     -- Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.
     move_down: (self: Enemy, distance: number) -> boolean,
+    -- Walks it across by `distance`, rightward or, where that is less than nothing, leftward: as move_across does, and where it stood on ground that falls away it is kept on it. Says whether the room's blocks stopped it.
+    walk: (self: Enemy, distance: number) -> boolean,
+    -- Whether it stands on the room's blocks.
+    is_on_ground: (self: Enemy) -> boolean,
+    -- Gives it `amount` of its energy back, up to what it began with.
+    restore_energy: (self: Enemy, amount: number) -> (),
     -- Leaves an effect, the timeline `file`, at `at`.
     leave_effect: (self: Enemy, file: string, at_x: number, at_y: number) -> (),
     -- Where it is, exactly.
@@ -62,6 +68,8 @@ export type Enemy = {
     begin_status: (self: Enemy, status: string, updates: number) -> (),
     -- Shakes the enemy where it is shown: for the next `shows` updates it is shown a pixel to the right or to the left by turns, by its own count of turns. Only what is seen moves: it is met where it is.
     shake_for: (self: Enemy, shows: number) -> (),
+    -- Strikes the player with the enemy's body for `damage`, as its touch does: they are knocked away from it, unless they are safe from hits or their own body is an attack, which strikes the enemy. Returns whether it hurt them.
+    strike_player: (self: Enemy, damage: number) -> boolean,
     [string]: any,
 }
 
@@ -126,6 +134,12 @@ export type Player = {
 export type Shot = {
     -- Ends it where it is, leaving what its data says it leaves.
     end_now: (self: Shot) -> (),
+    -- Moves it across by `distance`, for one its code moves itself, until the room's blocks are in the way, and says whether they were.
+    move_across: (self: Shot, distance: number) -> boolean,
+    -- Moves it down by `distance`, or up where that is less than nothing, for one its code moves itself, until the room's blocks are in the way, and says whether they were.
+    move_down: (self: Shot, distance: number) -> boolean,
+    -- Shows or hides it, as one that flickers is. Only what is seen changes.
+    set_shown: (self: Shot, shown: boolean) -> (),
     -- Where it is, exactly.
     position: (self: Shot) -> (number, number),
     -- Sets it: where it is, exactly.
@@ -153,6 +167,8 @@ export type ShotCode = {
     on_cue: ((self: Shot, room: Room, cue: string) -> ())?,
     -- Called each update before the projectile changes speed and travels. A projectile of its own class acts here.
     before_travel: ((self: Shot, room: Room) -> ())?,
+    -- Whether the projectile's own class moves it (in before travel, as by move against terrain), so that its speed carries it nowhere of itself: it then only meets what is where its class left it. Its speed is still its speed, for whatever reads it.
+    moves_itself: ((self: Shot) -> boolean)?,
     -- Called as the projectile is stopped by terrain or a solid, before it ends.
     on_met_terrain: ((self: Shot, room: Room) -> ())?,
     -- Called as the projectile ends, after it has left what its settings say it leaves.
@@ -162,6 +178,8 @@ export type ShotCode = {
 
 -- An enemy whose behaviour is a mod's code: everything an enemy has is the base's, and each thing a particular enemy adds is asked of the code its data names, by the function of its name. A function the code leaves out does as the base does. Its definition names this class's scene, and its colliders are whatever the definition gives, each with the role of its name.
 export type ScriptedEnemy = Enemy & {
+    -- Takes the pose `name` of those its data file gives in its poses: each collider the pose names is put where the pose has it, and every other that any pose names is switched off.
+    take_pose: (self: ScriptedEnemy, name: string) -> (),
     -- The number its data file gives under `name` in its numbers.
     number: (self: ScriptedEnemy, name: string) -> number,
     [string]: any,
@@ -191,6 +209,8 @@ export type ScriptedEnemyCode = {
     on_status_ended: ((self: ScriptedEnemy, status: string) -> ())?,
     -- Called in its behaviour's place on each turn that begins with it frozen and no hurt holding it, as while hurt is on a turn a hurt holds it: what of the enemy goes on while its body stands frozen. The turn that finds the freeze's time run out is one of them: the freeze has ended by the time this is called on it (is frozen is false), and its behaviour comes back on the turn after. Nothing, unless the enemy says otherwise.
     while_frozen: ((self: ScriptedEnemy) -> ())?,
+    -- Called each update that a part of the enemy touches the player. The engine's enemy hurts the player with its contact damage; an enemy that does something else to whoever it touches says so here.
+    on_touching_player: ((self: ScriptedEnemy, part: string) -> ())?,
     -- Called when the enemy's touch has hurt the player.
     on_touched_player: ((self: ScriptedEnemy) -> ())?,
     [string]: any,

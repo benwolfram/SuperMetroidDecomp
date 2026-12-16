@@ -18,6 +18,7 @@
       "definition": "enemies/example_boss.json", "at": [192, 96],
       "present_when": { "none": [{ "fact_recorded": "example_boss_defeated" }] },
     },
+    "ExampleHopper": { "definition": "enemies/example_hopper.json", "at": [144, 176], "always_active": true },
     "ExampleLift": { "definition": "objects/example_lift.json", "at": [208, 176] },
     "ExampleEnd": { "kind": "scripted_sequence", "code_file": "code/ending.luau" },
     "Backdrop": { "kind": "backdrop", "picture": "backdrops/{graphics}/crateria_mechanical.png", "scroll_share": [0.75, 0.75] },

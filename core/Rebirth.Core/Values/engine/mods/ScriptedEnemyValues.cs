@@ -9,4 +9,7 @@ public sealed partial class ScriptedEnemyValues : EnemyValues
 
     /// <summary>The numbers its code asks for, each by its name.</summary>
     public Dictionary<string, double>? Numbers { get; set; }
+
+    /// <summary>The poses its code has it take, each by its name.</summary>
+    public Dictionary<string, ColliderPoseData>? Poses { get; set; }
 }
