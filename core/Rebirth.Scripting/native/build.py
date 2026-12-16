@@ -3,7 +3,7 @@
     python build.py windows|linux|android <output folder>
 
 Writes a static library, which a game compiled ahead of time links in, and for Windows and Linux a shared one beside it,
-which the editor's builds load. Windows needs Visual Studio's C++ tools, linux clang++, and android the NDK's, named by
+which the editor's builds load. Windows needs Visual Studio's C++ tools, linux clang++ and ar, and android the NDK's, named by
 ANDROID_NDK_ROOT. Every target computes in the same way: no fused multiplications, which would round otherwise."""
 import os
 import pathlib
@@ -85,7 +85,7 @@ def main() -> int:
     if sys.argv[1] == "windows":
         windows(out)
     elif sys.argv[1] == "linux":
-        clang(out, ["clang++"], "llvm-ar", shared=True)
+        clang(out, ["clang++"], "ar", shared=True)
     else:
         host = "windows-x86_64" if os.name == "nt" else "linux-x86_64"
         tools = pathlib.Path(os.environ["ANDROID_NDK_ROOT"]) / "toolchains/llvm/prebuilt" / host / "bin"
