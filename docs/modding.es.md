@@ -401,7 +401,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   true su `reserves_keep_the_rest` (`samus/samus.json`): un rellenado, por las propias reservas o vertido en la pantalla
   de pausa, toma de ellas solo lo que ella necesitaba y termina en la actualización siguiente a la última, como el de
   Redux termina en cuanto la encuentra llena o a ellas vacías ($82:DC46, $82:AF4F); el del cartucho las vacía de lo que
-  queda al llenarse ella. Las versiones anteriores del mod llevan vacíos sus otros archivos.
+  queda al llenarse ella. Da también como true su `refill_holds_invincibility`: cada actualización de un rellenado por
+  las propias reservas, también la última, suma uno a lo que le queda de su protección tras un daño antes de que se
+  descuente, como el rellenado de Redux hace cada fotograma ($82:DC34), así que sale de él tan protegida como entró; la
+  protección del cartucho se agota bajo el rellenado, y un golpe justo después la alcanza. Las versiones anteriores del
+  mod llevan vacíos sus otros archivos.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

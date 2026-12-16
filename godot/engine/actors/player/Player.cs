@@ -179,6 +179,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     private Collider? _hurtbox;
     private GameInput _input = GameInput.None;
     private Countdown _invincible = Countdown.Over;
+    private bool _invincibleHeld;
     private PlayerMedium? _medium;
     private int _addedOngoing;
 
@@ -992,6 +993,12 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         ThrowRanOut = false;
         _restedByLanding = null;
         _invincible = _invincible.Stepped();
+        if (_invincibleHeld)
+        {
+            _invincible = Countdown.Of(_invincible.Remaining + 1);
+            _invincibleHeld = false;
+        }
+
         (_asked, _askedOf) = (null, null);
 
         // The form taken since the last update began gives the body its shape only now.
@@ -1770,6 +1777,14 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
 
     /// <summary>Makes the player unable to be hurt for <paramref name="updates"/> updates, as after a hit.</summary>
     public void BeInvincibleFor(int updates) => _invincible = Countdown.Of(updates);
+
+    /// <summary>
+    /// Gives the player, asked as an update begins (<see cref="PlayerState.AsUpdateBegins"/>), one update more of being
+    /// unable to be hurt, added after the update's count: what is left of it stays as it was over the update, and one
+    /// already over runs for that update alone, as a count raised by one before the cartridge takes one off at a
+    /// frame's end.
+    /// </summary>
+    public void HoldInvincibleAnUpdate() => _invincibleHeld = true;
 
     /// <summary>The form named <paramref name="form"/> when the player has one of that name, and otherwise the upright form.</summary>
     public string FormOr(string form) => HasForm(form) ? form : Standing;

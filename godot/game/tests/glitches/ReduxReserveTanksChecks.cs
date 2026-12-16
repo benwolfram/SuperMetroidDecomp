@@ -11,7 +11,8 @@ namespace Game.Tests.Glitches;
 /// <summary>
 /// The Super Metroid Redux mod's Reserve Tanks, Nodever2's and Benox50's reserve tank fixes: a reserve tank comes full
 /// ($84:8986), and her reserves keep what is left once she is full, refilled by themselves or poured on the pause
-/// screen ($82:DC31, $82:AF4F); nothing of it but the reserve tank's data and her own.
+/// screen ($82:DC31, $82:AF4F), and a refill by themselves holds her safety from the hurt that started it ($82:DC34);
+/// nothing of it but the reserve tank's data and her own.
 /// </summary>
 public sealed class ReduxReserveTanksChecks
 {
@@ -105,6 +106,47 @@ public sealed class ReduxReserveTanksChecks
         Expect.True(play.Session.Mode is PauseScreen, "still paused");
         string refill = inventory.IsOn(Equipment.ReserveTank) ? "by themselves" : "by hand";
         return $"{inventory.Amount(Amounts.Energy)} {inventory.Amount(Amounts.ReserveEnergy)} {refill}";
+    }
+
+    /// <summary>
+    /// With 10 energy and 100 in her reserves, refilling by themselves, a hit of 20 runs her energy out and starts the
+    /// refill. With the option on she is still safe from a hurt as it ends, and a second hit of 20 then takes nothing,
+    /// as Redux's refill adds one to her count of it every frame ($82:DC34) before the cartridge takes one off
+    /// ($A0:9169); off, her safety ran down beneath the refill's 99 updates, and the second hit takes 20.
+    /// </summary>
+    [Check]
+    public void TheRefillHoldsHerSafetyFromTheHurtThatStartedIt()
+    {
+        Expect.Equal("safe 99", HitAfterRefill(On), "with the option on");
+        Expect.Equal("hurt 79", HitAfterRefill(Off), "with the option off");
+    }
+
+    /// <summary>
+    /// Stands her in a room of floor with 10 energy and her reserves holding 100, refilling by themselves, hits her
+    /// for 20, plays until the refill is over and hits her for 20 again: whether she was still safe from a hurt as it
+    /// ended, and her energy after the second hit.
+    /// </summary>
+    private static string HitAfterRefill(ProjectMod mod)
+    {
+        using GlitchPlay play = ReduxPhysicsChecks.Play("redux_reserve_tanks_safety", mod);
+        Samus samus = play.Samus;
+        Inventory inventory = samus.Inventory;
+        GiveReserves(samus, auto: true);
+        play.Steps(10);
+        inventory.Restore(Amounts.Energy, 10);
+        samus.TakeHit(new Hit(20, HitSide.Enemies, HitKind.Contact), samus.Hurtbox);
+        play.Step();
+        Expect.True(samus.State is RefillingFromReservesState, "the hit running her energy out starts the refill");
+        for (int update = 0; samus.State is RefillingFromReservesState; update++)
+        {
+            if (update == 400)
+                throw new CheckFailedException("The refill did not end in 400 updates.");
+            play.Step();
+        }
+
+        string safe = samus.IsInvincible ? "safe" : "hurt";
+        samus.TakeHit(new Hit(20, HitSide.Enemies, HitKind.Contact), samus.Hurtbox);
+        return $"{safe} {inventory.Amount(Amounts.Energy)}";
     }
 
     /// <summary>

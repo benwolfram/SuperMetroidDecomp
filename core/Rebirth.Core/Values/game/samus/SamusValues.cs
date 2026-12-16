@@ -199,6 +199,13 @@ public sealed partial class SamusValues : PlayerValues
     /// </summary>
     public bool ReservesKeepTheRest { get; set; }
 
+    /// <summary>
+    /// Whether a refill from her reserves holds what is left of her safety from a hurt: every update of it, its last
+    /// too, adds one to the count of it before the count is taken down, so she comes out of it as safe as she went in.
+    /// The cartridge's lets the count run down beneath the refill ($82:DC31, $A0:9169).
+    /// </summary>
+    public bool RefillHoldsInvincibility { get; set; }
+
     /// <summary>The energy below which a crystal flash can start.</summary>
     public int CrystalFlashEnergyBelow { get; set; } = 51;
 
