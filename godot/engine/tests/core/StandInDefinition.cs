@@ -10,6 +10,9 @@ public partial class StandInDefinition : GameDefinition
     /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => [];
 
+    /// <inheritdoc/>
+    public override IReadOnlyList<Engine.World.Decision> Decisions => [];
+
     /// <summary>How many updates the first mode runs before handing over.</summary>
     public int UpdatesBeforeHandOver { get; set; } = 3;
 

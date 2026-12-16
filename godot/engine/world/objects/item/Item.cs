@@ -207,6 +207,8 @@ public partial class Item : RoomObject, IFinishesAfterMessages
         if (Type.Message.Length > 0)
             Room.Session.RequestMessage(Type.Message, announced.Fanfare, announced.MessageHoldUpdates);
         Room.Player.OnItemCollected();
+        if (Room.AnswersMoments)
+            Room.Happens(Moment.ItemCollected, RememberedAs, TypeFile);
         _stage = Stage.AwaitingMessage;
         Room.FinishAfterMessages(this);
     }

@@ -29,26 +29,24 @@ public sealed class ReduxPhysicsChecks
     [Check]
     public void TheProfileSwitchesItsRulesOnAndTasSyncSetsItAside()
     {
-        System.Reflection.PropertyInfo[] rules = typeof(SamusRulesData).GetProperties();
+        Engine.World.Decision[] decisions = [.. PlayerDecisions.All, .. Decisions.All];
         using (var play = Play("redux_none"))
         {
-            Expect.Equal("", string.Join(" ", rules.Where(rule => (bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "no rule is on in the game's own data");
-            Expect.True(play.Samus.WallJumpGoesOnUnsteered && play.Samus.AttackEndsSafety && !play.Samus.KeepsSpeedOffFloor, "she moves as on the cartridge");
+            Expect.Equal("", string.Join(" ", decisions.Where(play.Samus.Decides).Select(decision => decision.Name)), "the game answers every decision no");
         }
 
         using (var play = Play("redux_on", Profile))
         {
-            Expect.Equal("", string.Join(" ", rules.Where(rule => !(bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "every rule is on in Redux's profile");
-            Expect.True(!play.Samus.WallJumpGoesOnUnsteered && !play.Samus.AttackEndsSafety && play.Samus.KeepsSpeedOffFloor, "she moves as Redux has her");
+            Expect.Equal("", string.Join(" ", decisions.Where(decision => !play.Samus.Decides(decision)).Select(decision => decision.Name)), "Redux's profile answers every one yes");
             PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
             ShownSettings.Apply(play.Session);
             play.Step();
             Expect.Equal(8, play.Samus.Values.WallJumpReach, "TAS SYNC switched on sets the profile's values aside at once");
-            Expect.False(play.Samus.Rules.Respin, "TAS SYNC switched on sets the profile's rules aside at once");
+            Expect.False(play.Samus.Decides(Decisions.Respin), "TAS SYNC switched on sets the profile's rules aside at once");
         }
 
         using (var play = new GlitchPlay(GlitchRoom.Open("redux_tas", 16, 16, (_, row) => row == 12), PixelPosition.FromWhole(128, 171), Facing.Right, projectMods: [Profile]))
-            Expect.False(play.Samus.Rules.Respin, "under TAS SYNC from the start, the profile is set aside");
+            Expect.False(play.Samus.Decides(Decisions.Respin), "under TAS SYNC from the start, the profile is set aside");
     }
 
     /// <summary>Redux's profile gives her mediums the patch's values; the game's own are the cartridge's.</summary>
@@ -103,12 +101,12 @@ public sealed class ReduxPhysicsChecks
         Expect.Equal("3 2 1 1 7 4", string.Join(" ",
             new[] { (0, false), (1, false), (2, false), (5, false), (0, true), (3, true) }.Select(each => SwitchedRules.RollPictureLength(each.Item1, each.Item2))));
 
-        Pixels pull = Pixels.FromNumber(1.125), limit = Pixels.FromNumber(2.5);
-        Expect.Equal((Pixels.Zero, Pixels.FromWhole(6)), SwitchedRules.SandPull(SwitchedRules.QuicksandSurfaceBlock, moving: true, eased: false, Pixels.FromWhole(2), limit));
-        Expect.Equal((Pixels.FromParts(0, 256), Pixels.FromWhole(6)), SwitchedRules.SandPull(SwitchedRules.QuicksandSurfaceBlock, moving: true, eased: true, Pixels.FromWhole(2), limit));
-        Expect.Equal((pull, Pixels.FromWhole(6)), SwitchedRules.SandPull(SwitchedRules.QuicksandSurfaceBlock, moving: false, eased: false, pull, limit));
-        Expect.Equal((Pixels.Zero, limit), SwitchedRules.SandPull(SwitchedRules.FastSandfallBlock, moving: true, eased: false, Pixels.FromNumber(1.75), limit));
-        Expect.Equal((pull, limit), SwitchedRules.SandPull("blocks/air_slow_sandfall.json", moving: true, eased: false, pull, limit));
+        using var play = Play("redux_sand", Profile);
+        Engine.World.BlockType surface = Engine.World.BlockType.Read(play.Session.Content, "blocks/air_quicksand_surface.json"),
+            fall = Engine.World.BlockType.Read(play.Session.Content, "blocks/air_fast_sandfall.json");
+        Expect.Equal((Pixels.FromNumber(1.125), Pixels.Zero, Pixels.FromWhole(6)), (surface.ContactSpeed, surface.MovingContactSpeed, surface.RiseLimit));
+        Expect.Equal((Pixels.FromWhole(1), Pixels.FromParts(0, 256), Pixels.FromWhole(6)), surface.Eased);
+        Expect.Equal((Pixels.Zero, Pixels.Zero), (fall.ContactSpeed, fall.MovingContactSpeed));
     }
 
     /// <summary>
@@ -153,12 +151,11 @@ public sealed class ReduxPhysicsChecks
     {
         using (var play = Play("redux_spikes_off"))
         {
-            Expect.False(play.Samus.HoldsRule(Samus.HeavySpikesRule), "off, the unpowered spikes hurt nothing");
-            Expect.Throws<InvalidOperationException>(() => play.Samus.HoldsRule("no_such_rule"));
+            Expect.False(play.Samus.Decides(Decisions.HeavySpikesHurtUnpowered), "off, the unpowered spikes hurt nothing");
         }
 
         using (var play = Play("redux_spikes_on", Profile))
-            Expect.True(play.Samus.HoldsRule(Samus.HeavySpikesRule), "on, they hurt");
+            Expect.True(play.Samus.Decides(Decisions.HeavySpikesHurtUnpowered), "on, they hurt");
     }
 
     /// <summary>Her launch speeds with a dash of 3.75 pixels: a jump's and a wall jump's, the speed booster off and on.</summary>

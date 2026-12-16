@@ -934,6 +934,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
         }
 
         OnDied();
+        if (Room.AnswersMoments)
+            Room.Happens(Moment.EnemyDied, Name, DataFile);
         Room.Remove(this);
     }
 
@@ -1220,7 +1222,11 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
                 else if (cue == "not_always_active")
                     AlwaysActive = false;
                 else
+                {
                     OnCue(cue);
+                    if (Room.AnswersMoments)
+                        Room.Happens(Moment.CueReached, cue, Name);
+                }
                 _cueBeingActedOn = -1;
                 if (IsDead)
                     return;
@@ -1431,7 +1437,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
     /// </summary>
     private void TouchPlayer()
     {
-        if (_animation is { Shown.Picture.Length: > 0 } && Room.Player.AttackEndsSafety && Room.Player.BodyPowers.Any(power => power.IsActive))
+        if (_animation is { Shown.Picture.Length: > 0 } && !Room.Player.Decides(PlayerDecisions.SafetyOutlastsAttack) && Room.Player.BodyPowers.Any(power => power.IsActive))
             Room.Player.BeInvincibleFor(0);
         if (Room.Player.IsInvincible)
             return;

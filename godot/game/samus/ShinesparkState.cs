@@ -285,7 +285,7 @@ public sealed class ShinesparkState : PlayerState, ISamusLook
 
         GameInput input = samus.Input;
         int forward = samus.Facing == Facing.Right ? 1 : -1;
-        if (samus.Rules.SparkLaunchedAsHeld)
+        if (samus.Decides(Decisions.SparkLaunchedAsHeld))
         {
             if (LaunchAsReduxAsks(samus, input, forward))
                 return;
@@ -390,7 +390,7 @@ public sealed class ShinesparkState : PlayerState, ISamusLook
             Pixels height = samus.Position.Y;
             MoveResult across = samus.MoveAcrossBy(samus.Slowed(samus.DashSpeed) * _across);
             stoppedAcross = across.Blocked;
-            if (samus.Rules.SparkRunsOnFromSlopes && _down == 0 && across.PutOnSlope && samus.Position.Y < height
+            if (samus.Decides(Decisions.SparkRunsOnFromSlopes) && _down == 0 && across.PutOnSlope && samus.Position.Y < height
                 && samus.Input.IsHeld(_across > 0 ? GameAction.Right : GameAction.Left))
                 return samus.RunOnFromSpark();
 
@@ -438,7 +438,7 @@ public sealed class ShinesparkState : PlayerState, ISamusLook
         bool cannotDie = Assists.TesterAssists.Of(samus.Room.Session).Now(samus.Room.Session).Invincible;
         int energy = samus.Inventory.Amount(Amounts.Energy);
         bool spent = !cannotDie && energy < samus.Values.ShinesparkLeastEnergy;
-        if (!samus.Rules.SparkCostsNothing && (cannotDie ? energy > 1 : !spent))
+        if (!samus.Decides(Decisions.SparkCostsNothing) && (cannotDie ? energy > 1 : !spent))
             samus.Inventory.Lose(Amounts.Energy, 1);
         if (!stopped && !spent)
             return null;
@@ -539,7 +539,7 @@ public sealed class ShinesparkState : PlayerState, ISamusLook
     private bool StepCrash(Samus samus)
     {
         // Under Redux each update of the echoes going out, round and in marks the backflip's count ($90:D34C).
-        if (samus.Rules.DamageBoostLifts && _crash != Crash.Holding)
+        if (samus.Decides(Decisions.DamageBoostLifts) && _crash != Crash.Holding)
             samus.MarkCrashForBackflip();
         switch (_crash)
         {
@@ -551,7 +551,7 @@ public sealed class ShinesparkState : PlayerState, ISamusLook
                     _crash = Crash.Circling;
                 break;
 
-            case Crash.Circling when samus.Rules.SparkCrashDrawsIn:
+            case Crash.Circling when samus.Decides(Decisions.SparkCrashDrawsIn):
                 // Under Redux they draw in from the first update they would circle on ($90:D396).
                 _crash = Crash.Contracting;
                 break;

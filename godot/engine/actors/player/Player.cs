@@ -72,54 +72,13 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public virtual bool KeepsSpeedLanding(PlayerState from) => false;
 
     /// <summary>
-    /// Whether the player, landed on their feet out of <paramref name="from"/>, holds still while they settle: they
-    /// neither move nor slow, keeping their speed across and their momentum for whatever they do next. None does,
-    /// unless the game says so.
-    /// </summary>
-    public virtual bool HoldsStillLanding(PlayerState from) => false;
-
-    /// <summary>
     /// How many updates each picture of <paramref name="turn"/> is held: the player's turn pictures
     /// (<see cref="TurnPictures"/>), unless the game's rules of movement in force say otherwise.
     /// </summary>
     public virtual int[] TurnPicturesFor(PlayerState turn) => Values.TurnPictures;
 
-    /// <summary>
-    /// Whether a player who walks or rolls off a floor keeps the speed up or down they had, in place of falling from
-    /// rest. None does, unless the game says so.
-    /// </summary>
-    public virtual bool KeepsSpeedOffFloor => false;
-
-    /// <summary>
-    /// Whether the player's dash builds while they roll along the ground in the low form with the dash action held,
-    /// as it builds in a run. It does not, unless the game says so.
-    /// </summary>
-    public virtual bool DashBuildsRolling => false;
-
-    /// <summary>
-    /// Whether the low form, falling with no jump of its own, moves as in a jump of its own: steered as a jump is,
-    /// by the jump's move values. It does not, unless the game says so.
-    /// </summary>
-    public virtual bool FallsInLowFormAsInJump => false;
-
-    /// <summary>
-    /// Whether a wall jump carries the player on across with no direction held, unsteered (the engine's), or is
-    /// steered as any jump is, stopping across at once with neither direction held.
-    /// </summary>
-    public virtual bool WallJumpGoesOnUnsteered => true;
-
-    /// <summary>
-    /// Whether a jump gathering itself for longer than an update listens to the input before its last update: the
-    /// jump with the way behind turns the player, an aim, the way ahead or the attack ends the gathering. It does,
-    /// unless the game says it listens to nothing.
-    /// </summary>
-    public virtual bool JumpGatheringListens => true;
-
-    /// <summary>
-    /// Whether a body that is an attack ends the safety an earlier hurt left the player as an enemy takes its turn to
-    /// touch them (the engine's), or keeps it.
-    /// </summary>
-    public virtual bool AttackEndsSafety => true;
+    /// <summary>The answer to <paramref name="decision"/> as things stand in the player's room (<see cref="DecisionAnswers"/>).</summary>
+    public bool Decides(Decision decision) => Room.Session.Decisions.To(decision, Room);
 
     /// <summary>Whether the player may take the low form now.</summary>
     public bool MayCrawl => Values.CanCrawl && HasWhatItNeeds(Values.CrawlNeeds);
@@ -128,7 +87,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public bool MayJumpWhileCrawling => Values.CanJumpWhileCrawling && HasWhatItNeeds(Values.JumpWhileCrawlingNeeds);
 
     /// <summary>Whether the player's jumps start with their boosted speeds now.</summary>
-    public bool JumpsAreBoosted => Values.JumpBoostNeeds.Length > 0 && Inventory.IsOn(Values.JumpBoostNeeds);
+    public bool JumpsAreBoosted => Values.JumpBoostNeeds.Length > 0 && Inventory.Can(Values.JumpBoostNeeds);
 
     /// <summary>The state that crouches the player down: the crouch, by way of the change into it where that takes time.</summary>
     public PlayerState Crouch() => Changing(Crouching, new CrouchingState(), Values.CrouchPictures, fallsInAir: false, attacks: true);
@@ -170,8 +129,8 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     private static PlayerState Changing(string form, PlayerState then, IReadOnlyList<int> pictures, bool fallsInAir, bool attacks) =>
         pictures.Count > 0 ? new ChangingPostureState(form, then, pictures, fallsInAir, attacks) : then;
 
-    /// <summary>Whether the equipment a mechanic needs is switched on; a mechanic that needs none always has it.</summary>
-    private bool HasWhatItNeeds(string equipment) => equipment.Length == 0 || Inventory.IsOn(equipment);
+    /// <summary>Whether the player has the ability a mechanic needs; one that needs none is always had.</summary>
+    private bool HasWhatItNeeds(string ability) => ability.Length == 0 || Inventory.Can(ability);
 
     private Room? _room;
     private StateMachine<Player>? _states;
@@ -1671,6 +1630,8 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         Inventory.Lose(Inventory.Energy, DamageFrom(hit));
         _invincible = Countdown.Of(Values.InvincibleUpdates);
         OnHurt(hit, SideOf(hit));
+        if (Room.AnswersMoments)
+            Room.Happens(Moment.PlayerHurt, hit.Source is Godot.Node source ? source.Name : "");
         return HitResult.Hurt;
     }
 
@@ -2088,7 +2049,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
             return;
         }
 
-        Pixels cap = Pixels.FromNumber(Values.DashBoostNeeds.Length > 0 && Inventory.IsOn(Values.DashBoostNeeds) ? Values.BoostedDashCap : Values.DashCap);
+        Pixels cap = Pixels.FromNumber(Values.DashBoostNeeds.Length > 0 && Inventory.Can(Values.DashBoostNeeds) ? Values.BoostedDashCap : Values.DashCap);
         DashSpeed = Readings.IsAtCap(DashSpeed, cap) ? cap : DashSpeed + Pixels.FromNumber(Values.DashAcceleration);
     }
 
@@ -2751,7 +2712,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     private Liquid? HinderingLiquid(PixelPosition point)
     {
         Liquid? liquid = Room.Liquid;
-        return liquid is not null && IsIn(liquid, point) && !Inventory.IsAnyOn(liquid.Type.SlowingCancelledBy) ? liquid : null;
+        return liquid is not null && IsIn(liquid, point) && !Inventory.CanAny(liquid.Type.SlowingCancelledBy) ? liquid : null;
     }
 
     /// <summary>Works out the medium the player is in.</summary>
@@ -2924,13 +2885,12 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
                 }
                 if (sand.PullsFeetOnly && !block.Rect.Overlaps(FeetRect))
                     continue;
-                bool eased = sand.EasedBy.Count > 0 && Inventory.IsAnyOn(sand.EasedBy);
+                bool eased = sand.EasedBy.Count > 0 && Inventory.CanAny(sand.EasedBy);
                 // Moving up or down is having a speed either way, or being on the way up or down though at rest, as
                 // the cartridge's vertical direction says: a ball whose rebound has no speed rises still.
                 bool moving = Velocity.Y != Pixels.Zero || IsRising || IsFalling;
-                (Pixels pull, Pixels limit) = SandPull(sand, moving, eased,
-                    moving ? (eased ? sand.Eased.MovingContactSpeed : sand.MovingContactSpeed) : (eased ? sand.Eased.ContactSpeed : speed),
-                    eased ? sand.Eased.RiseLimit : sand.RiseLimit);
+                Pixels pull = moving ? (eased ? sand.Eased.MovingContactSpeed : sand.MovingContactSpeed) : (eased ? sand.Eased.ContactSpeed : speed);
+                Pixels limit = eased ? sand.Eased.RiseLimit : sand.RiseLimit;
                 if (limit > Pixels.Zero && Velocity.Y < -limit)
                     Velocity = Velocity.WithY(-limit);
                 down = pull;
@@ -2939,14 +2899,6 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
 
         _blockMove = new PixelOffset(across, down);
     }
-
-    /// <summary>
-    /// What a block that pulls down, <paramref name="sand"/>, pulls the player by on this update and the most it lets
-    /// them rise at: its own <paramref name="pull"/> and <paramref name="riseLimit"/>, for one moving up or down or
-    /// not and eased by their equipment or not, unless the game's rules of movement in force say otherwise.
-    /// </summary>
-    protected virtual (Pixels Pull, Pixels RiseLimit) SandPull(BlockType sand, bool moving, bool eased, Pixels pull, Pixels riseLimit) =>
-        (pull, riseLimit);
 
     /// <summary>
     /// Whether a move down by <paramref name="distance"/> would leave the bottom row of the player's body, or a move up
@@ -3009,7 +2961,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         {
             if (Room.Liquid is { } liquid && source == liquid.Type.Name)
             {
-                if (!State.HarmedByLiquid || Inventory.IsAnyOn(liquid.Type.DamageCancelledBy) || IsCancelled(source))
+                if (!State.HarmedByLiquid || Inventory.CanAny(liquid.Type.DamageCancelledBy) || IsCancelled(source))
                     continue;
 
                 // What the liquid adds is the game's to say, by what the update has gathered before it.
@@ -3080,11 +3032,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// that holds where it names one, and the player's equipment does not cancel what blocks do.
     /// </summary>
     private bool Hurts(BlockType type) =>
-        type.Contact == BlockContact.Hurts && (type.HurtsOnlyUnder.Length == 0 || HoldsRule(type.HurtsOnlyUnder)) && !IsCancelled("blocks");
-
-    /// <summary>Whether the game's rule named <paramref name="rule"/>, which a block of the room hurts under, holds now.</summary>
-    /// <exception cref="InvalidOperationException">The game has no rule of that name.</exception>
-    protected internal abstract bool HoldsRule(string rule);
+        type.Contact == BlockContact.Hurts && (type.HurtsOnlyUnder.Length == 0 || Room.Session.Decisions.To(type.HurtsOnlyUnder, Room)) && !IsCancelled("blocks");
 
     /// <summary>
     /// Lands the hit of the blocks a form's fitting was stopped by, those met since there were
@@ -3134,5 +3082,5 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
 
     /// <summary>Whether switched-on equipment cancels ongoing damage from a source.</summary>
     private bool IsCancelled(string source) =>
-        _ongoingCancelledBy.TryGetValue(source, out IReadOnlyList<string>? equipment) && Inventory.IsAnyOn(equipment);
+        _ongoingCancelledBy.TryGetValue(source, out IReadOnlyList<string>? abilities) && Inventory.CanAny(abilities);
 }

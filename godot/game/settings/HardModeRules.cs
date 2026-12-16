@@ -129,11 +129,11 @@ public static class HardModeRules
         private readonly Inventory _inventory;
 
         /// <summary>The refill of <paramref name="samus"/>, its warning turned off as it begins.</summary>
-        public SaveRefill(Samus samus)
+        public SaveRefill(Player samus)
         {
             ArgumentNullException.ThrowIfNull(samus);
             _inventory = samus.Inventory;
-            samus.SilenceLowEnergyWarning();
+            ((IWarnsOfLowEnergy)samus).SilenceLowEnergyWarning();
         }
 
         /// <inheritdoc/>

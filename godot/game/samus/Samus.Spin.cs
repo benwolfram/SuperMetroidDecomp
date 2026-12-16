@@ -77,11 +77,11 @@ public partial class Samus
     private void StrikeInWallJump()
     {
         // With the rule the wall jump strikes from its first update, by what is switched on and the charge ($90:A734).
-        if (State is WallJumpingState && Rules.WallJumpStrikesAtOnce)
+        if (State is WallJumpingState && Decides(Decisions.WallJumpStrikesAtOnce))
         {
-            if (Inventory.IsOn(Equipment.ScrewAttack) && Power(HitKinds.ScrewAttack) is { } screwing)
+            if (Inventory.Can(Abilities.ScrewAttack) && Power(HitKinds.ScrewAttack) is { } screwing)
                 screwing.IsActive = true;
-            else if (!Inventory.IsOn(Equipment.ScrewAttack) && ChargeReaches(Values.ChargedSpinUpdates) && Power(HitKinds.ChargedSpin) is { } spinning)
+            else if (!Inventory.Can(Abilities.ScrewAttack) && ChargeReaches(Values.ChargedSpinUpdates) && Power(HitKinds.ChargedSpin) is { } spinning)
                 spinning.IsActive = true;
             return;
         }
@@ -127,9 +127,9 @@ public partial class Samus
 
         if (_wallJumpUpdates >= Values.WallJumpLaunchUpdates && _wallJumpSpin == WallJumpSpin.None)
         {
-            _wallJumpSpin = !Inventory.IsOn(Equipment.GravitySuit) && IsWhollyInLiquid ? WallJumpSpin.Plain
-                : Inventory.IsOn(Equipment.ScrewAttack) ? WallJumpSpin.Screw
-                : Inventory.IsOn(Equipment.SpaceJump) ? WallJumpSpin.Space
+            _wallJumpSpin = !Inventory.Can(Abilities.FreeInLiquid) && IsWhollyInLiquid ? WallJumpSpin.Plain
+                : Inventory.Can(Abilities.ScrewAttack) ? WallJumpSpin.Screw
+                : Inventory.Can(Abilities.SpaceJump) ? WallJumpSpin.Space
                 : WallJumpSpin.Plain;
         }
     }

@@ -109,6 +109,8 @@ public sealed class GameSession
         _text = null;
         _font = null;
         _worldIndex = null;
+        _player?.Inventory.GoBy(Abilities());
+        (_decisions, _rules) = (null, null);
         if (_layout is { IsAuthored: true })
             _layout = null;
         return true;
@@ -174,6 +176,24 @@ public sealed class GameSession
 
     private WorldIndex? _worldIndex;
 
+    /// <summary>The answers the mods laid over the assets give the game's decisions, worked out as they are laid.</summary>
+    public DecisionAnswers Decisions => _decisions ??= DecisionAnswers.Read(Content, Definition.DecisionsFile, [.. PlayerDecisions.All, .. Definition.Decisions]);
+
+    private DecisionAnswers? _decisions;
+
+    /// <summary>What follows the moments of every room (<see cref="World.MomentRule"/>), as the mods laid over the assets have it.</summary>
+    public IReadOnlyList<MomentRule> Rules => _rules ??= ReadRules();
+
+    private IReadOnlyList<MomentRule>? _rules;
+
+    private List<MomentRule> ReadRules()
+    {
+        List<MomentRule> rules = [];
+        if (Definition.RulesFile.Length > 0 && Content.Has(Definition.RulesFile))
+            Content.ReadData(Definition.RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
+        return rules;
+    }
+
     /// <summary>
     /// How the world of the game being played is put together: where its exits lead and what lies where. It is the
     /// authored world until a game says otherwise: one loaded takes its file's (<see cref="SaveData.ApplyTo"/>), a new
@@ -226,7 +246,7 @@ public sealed class GameSession
     public void RenewPlayer()
     {
         Player before = Player;
-        Player made = Definition.CreatePlayer();
+        Player made = NewPlayer();
         made.Inventory.TakeAllOf(before.Inventory);
 
         // As when the game begins again: a player left in a room goes with the room; one in no room is done with here.
@@ -316,7 +336,18 @@ public sealed class GameSession
     public SoundRequests Sounds { get; }
 
     /// <summary>The player. One lasts the whole session, going from room to room.</summary>
-    public Player Player => _player ??= Definition.CreatePlayer();
+    public Player Player => _player ??= NewPlayer();
+
+    private Player NewPlayer()
+    {
+        Player made = Definition.CreatePlayer();
+        made.Inventory.GoBy(Abilities());
+        return made;
+    }
+
+    /// <summary>What each piece of equipment lets the player do, as the mods laid over the assets have it.</summary>
+    private EquipmentAbilities Abilities() =>
+        Definition.EquipmentFile.Length == 0 ? EquipmentAbilities.ByName : EquipmentAbilities.Read(Content, Definition.EquipmentFile);
 
     /// <summary>The room the player stands in, or null while the player is in none (a screen of menus, or none made yet).</summary>
     public Room? RoomInPlay =>

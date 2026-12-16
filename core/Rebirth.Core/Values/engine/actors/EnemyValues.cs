@@ -14,8 +14,8 @@ public partial class EnemyValues
     /// <summary>The damage it does to the player on contact; zero for none.</summary>
     public int ContactDamage { get; set; }
 
-    /// <summary>How it answers hits of each kind; every hit does its full damage when none are given.</summary>
-    public List<ReactionData>? Reactions { get; set; }
+    /// <summary>How it answers hits of each kind, each answer by a name of its own, so that a mod may add one or change one by its name; every hit does its full damage when none are given.</summary>
+    public Dictionary<string, ReactionData>? Reactions { get; set; }
 
     /// <summary>What it leaves behind when it is destroyed; nothing when not given.</summary>
     public DropTableData? Drops { get; set; }

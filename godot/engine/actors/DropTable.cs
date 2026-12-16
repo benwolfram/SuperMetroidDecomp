@@ -49,8 +49,8 @@ public sealed class DropTable
     public static DropTable From(DropTableData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        IReadOnlyList<(string Pickup, int Chance)> minor = [.. (data.Minor ?? []).Select(drop => (drop.Pickup, drop.Chance))];
-        IReadOnlyList<(string Pickup, int Chance)> major = [.. (data.Major ?? []).Select(drop => (drop.Pickup, drop.Chance))];
+        IReadOnlyList<(string Pickup, int Chance)> minor = [.. (data.Minor ?? []).Select(drop => (drop.Key, drop.Value))];
+        IReadOnlyList<(string Pickup, int Chance)> major = [.. (data.Major ?? []).Select(drop => (drop.Key, drop.Value))];
         int nothing = data.Nothing ?? 0;
         if (nothing < 0 || minor.Concat(major).Any(drop => drop.Chance < 0))
             throw new InvalidDataException("A drop table gives a chance below zero.");

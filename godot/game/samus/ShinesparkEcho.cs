@@ -57,7 +57,7 @@ public partial class ShinesparkEcho : Projectile
     {
         ArgumentNullException.ThrowIfNull(player);
         player.Weapons.Become(
-            player, this, player.Weapons.Named(Data.Arsenal.Beam), [Data.Equipment.WaveBeam, Data.Equipment.PlasmaBeam], charged: false, across, down);
+            player, this, player.Weapons.Named(Data.Arsenal.Beam), [Data.Abilities.WaveShots, Data.Abilities.PlasmaShots], charged: false, across, down);
         Leave(player.Room);
     }
 

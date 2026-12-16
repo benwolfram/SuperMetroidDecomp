@@ -45,7 +45,7 @@ public sealed partial class BarrierValues : RoomObjectValues
     public List<string>? PlainOpenedBy { get; set; }
 
     /// <summary>How it answers hits of each kind.</summary>
-    public List<ReactionData>? Reactions { get; set; }
+    public Dictionary<string, ReactionData>? Reactions { get; set; }
 
     /// <summary>The amount each accepted hit kind takes off, by the kind's name; none when not given.</summary>
     public Dictionary<string, int>? DamagedBy { get; set; }

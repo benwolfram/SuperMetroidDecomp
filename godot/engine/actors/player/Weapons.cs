@@ -433,7 +433,7 @@ public sealed class Weapons
 
     /// <summary>Whether the player can use a weapon: they have its equipment switched on.</summary>
     public static bool CanUse(WeaponStats weapon, Inventory inventory) =>
-        weapon.Requires.Length == 0 || inventory.IsOn(weapon.Requires);
+        weapon.Requires.Length == 0 || inventory.Can(weapon.Requires);
 
     /// <summary>
     /// Launches a shot of <paramref name="weapon"/> if the cooldown, the live limit and the cost allow it. Returns

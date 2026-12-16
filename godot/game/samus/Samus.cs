@@ -18,7 +18,7 @@ namespace Game;
 /// engine's, switched on for her in her scene. Hers alone are the item she has selected, her suits and reserve tanks,
 /// the speed booster's boost and stored shine, and her own states.
 /// </summary>
-public partial class Samus : Player
+public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsItems, IMovesAsAirborne, ISettlesForARide, IShoots, IShownByScenes, ITakesHitsRegardless, IWarnsOfLowEnergy, IWearsASprite
 {
     /// <inheritdoc/>
     public override SamusValues Values => (SamusValues)base.Values;
@@ -198,7 +198,7 @@ public partial class Samus : Player
     /// power bomb's blast is under way.
     /// </summary>
     private bool ScopeStarts(GameInput input) =>
-        Selected == Equipment.XrayScope && input.IsHeld(Actions.Run) && !Stops.HasFlag(Engine.World.Stopped.Enemies)
+        InHand(Abilities.Xray) && input.IsHeld(Actions.Run) && !Stops.HasFlag(Engine.World.Stopped.Enemies)
         && _atRestForScopeBefore && !ScopeWithheld
         && State is not StandingState { IsSettling: true }
         && Velocity.Y.IsZero
@@ -583,7 +583,7 @@ public partial class Samus : Player
 
         // Her weapons are read with her values, and again with them as what is laid over the assets changes, as a mod's
         // option is switched (#4859).
-        WeaponStats[] weapons = [.. Values.WeaponFiles.Select(file => WeaponStats.Read(Room.Content, file))];
+        WeaponStats[] weapons = [.. Values.WeaponFiles.Values.Select(file => WeaponStats.Read(Room.Content, file))];
         if (Weapons.All.Count == 0)
         {
             foreach (WeaponStats weapon in weapons)
@@ -641,7 +641,7 @@ public partial class Samus : Player
     /// </summary>
     protected override void OnSplashed(Liquid liquid, bool entered)
     {
-        if (!entered && liquid.Type.Name == WaterName && !Inventory.IsOn(Equipment.GravitySuit)
+        if (!entered && liquid.Type.Name == WaterName && !Inventory.Can(Abilities.FreeInLiquid)
             && MovedAs is SpinJumpingState or WallJumpingState)
         {
             Room.Session.Sounds.Request(Sounds.SpinJumpResumed, channel: "samus");
@@ -1495,9 +1495,9 @@ public partial class Samus : Player
 
         // The spring ball switched on or off puts the ball in its pose of the ground where it is, in the air too,
         // with its speed left as it was: so a ball in the air may then jump as from the ground.
-        if (State is CrawlingState ball && Inventory.IsOn(Equipment.SpringBall) != _springBallWasOn)
+        if (State is CrawlingState ball && Inventory.Can(Abilities.JumpInBall) != _springBallWasOn)
             ball.TakeAsOnGround();
-        if (Inventory.IsOn(Equipment.SpeedBooster))
+        if (Inventory.Can(Abilities.SpeedBoost))
         {
             if (HasMomentum && _boostStage < 0)
                 OnMomentumBegan();
@@ -1550,7 +1550,7 @@ public partial class Samus : Player
 
         // The scope's beam takes its step before anything of her input: whoever has hold of her, it goes on.
         Xray?.StepBeam(this);
-        _springBallWasOn = Inventory.IsOn(Equipment.SpringBall);
+        _springBallWasOn = Inventory.Can(Abilities.JumpInBall);
         _bombsHeldOff = _bombsHeldOff.Stepped();
         // A shot handed over by the last update's change of pose is this update's to fire, or is lost.
         (_shotHandedNow, _shotHanded) = (_shotHanded, false);
@@ -1563,7 +1563,7 @@ public partial class Samus : Player
         if (MovedInsteadBy is WindupBeneathAPose && (!State.InControl || State is BombJumpingState))
             MovedInsteadBy = null;
         _ranFromStart = State is RunningState;
-        _rolledFromStart = Rules.SpringBallRollsAsRun && State is CrawlingState { IsAirborne: false } && Inventory.IsOn(Equipment.SpringBall);
+        _rolledFromStart = Decides(PlayerDecisions.RollingBuildsDash) && State is CrawlingState { IsAirborne: false } && MayJumpWhileCrawling;
         _lowFromStart = Form is Crouching or Crawling;
         _spunAtStart = State is SpinJumpingState or WallJumpingState;
         _aimAtUpdateStart = Aim;
@@ -1653,7 +1653,7 @@ public partial class Samus : Player
 
                 // Redux's backflip: crouched aiming up, the run and the jump held carry her off backward in a damage
                 // boost, once nothing pressed afresh has turned, raised or curled her (pose 85, #4291).
-                if (Rules.Backflip && current is CrouchingState && Aim == Aim.Up && input.IsHeld(Actions.Run) && input.IsHeld(GameAction.Jump) &&
+                if (Decides(Decisions.Backflip) && current is CrouchingState && Aim == Aim.Up && input.IsHeld(Actions.Run) && input.IsHeld(GameAction.Jump) &&
                     !input.WasPressed(GameAction.Up) && !input.WasPressed(GameAction.Down) && !input.WasPressed(Facing == Facing.Right ? GameAction.Left : GameAction.Right))
                     return new DamageBoostState(Facing.Opposite(), knockbackLeft: 0);
                 if (JumpPressed)
@@ -1700,7 +1700,7 @@ public partial class Samus : Player
 
                 if (ScopeStarts(input))
                     return TakeUpScope();
-                if (Selected == Equipment.GrappleBeam && GrappleAsked(input) && Grapple is { } grapple)
+                if (InHand(Abilities.Grapple) && GrappleAsked(input) && Grapple is { } grapple)
                     grapple.Fire(this);
 
                 // Settling from a landing she keeps the aim she came down in while nothing is asked of her that the
@@ -1714,14 +1714,14 @@ public partial class Samus : Player
                 // Stopped against a wall she may still look through the scope or fire the grapple.
                 if (ScopeStarts(input))
                     return TakeUpScope();
-                if (Selected == Equipment.GrappleBeam && GrappleAsked(input) && Grapple is { } againstWall)
+                if (InHand(Abilities.Grapple) && GrappleAsked(input) && Grapple is { } againstWall)
                     againstWall.Fire(this);
                 return null;
 
             case TurningState { Crouched: false } turn:
                 // A turn holding a shot handed out of a moonwalk takes a fresh press of the attack, with the grapple
                 // beam selected, as a firing of it, which the turn's pose, aiming nowhere, gives up at once.
-                if (HandedWay is not null && Selected == Equipment.GrappleBeam && input.WasPressed(GameAction.Attack) && Grapple is { } fromTurn)
+                if (HandedWay is not null && InHand(Abilities.Grapple) && input.WasPressed(GameAction.Attack) && Grapple is { } fromTurn)
                     fromTurn.FireAimingNowhere(this);
 
                 // A turn becomes a spin jump while the jump and the way she now faces are held; a turn begun aiming
@@ -1749,7 +1749,7 @@ public partial class Samus : Player
                     return new JumpingState(new AirStance(Aim.Forward, AirArm.Out));
                 return input.IsHeld(GameAction.Jump) ? current : new SpinJumpingState(SpinJumpingState.Start.AfterWallJump);
 
-            case JumpingState { GatheringListens: true } when Facing == Facing.Left && input.IsHeld(GameAction.Right) && !Rules.JumpGathersUnheard:
+            case JumpingState { GatheringListens: true } when Facing == Facing.Left && input.IsHeld(GameAction.Right) && !Decides(PlayerDecisions.JumpGathersUnheard):
                 // The cartridge's left-facing list for a jump's first pose alone turns her on Right held without the
                 // jump too; the right-facing one has no such rule for Left.
                 return new AirTurningState(fromJump: true);
@@ -1757,7 +1757,7 @@ public partial class Samus : Player
             case JumpingState or FallingState or SpinJumpingState:
                 // Redux's respin: a fresh press of jump in any fall, or in a jump aiming level, spins her on the path
                 // she was on, before anything else her input asks ($91:FC99, #4291).
-                if (Rules.Respin && JumpPressed && (current is FallingState || (current is JumpingState && Aim == Aim.Forward)))
+                if (Decides(Decisions.Respin) && JumpPressed && (current is FallingState || (current is JumpingState && Aim == Aim.Forward)))
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
                 if (QuickMorphAsked(current, input))
                     return TakeLowForm();
@@ -1774,7 +1774,7 @@ public partial class Samus : Player
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
                 // A spin jump fires no line: the press turns it into an aimed jump, and the line fires on the next
                 // update, from the jump's pose, as the cartridge's spin, out of reach of the line, does.
-                if (current is not SpinJumpingState && Selected == Equipment.GrappleBeam && GrappleAsked(input) && Grapple is { } inAir)
+                if (current is not SpinJumpingState && InHand(Abilities.Grapple) && GrappleAsked(input) && Grapple is { } inAir)
                     inAir.Fire(this);
                 return null;
 
@@ -1782,7 +1782,7 @@ public partial class Samus : Player
                 // A line fired out of the flight a swing let her go into ends the flight there: she is in an
                 // ordinary jump from this update and moves as one, as the cartridge hands her movement back to her
                 // pose as the line is fired.
-                if (Selected == Equipment.GrappleBeam && GrappleAsked(input) && Grapple is { } fromFlight)
+                if (InHand(Abilities.Grapple) && GrappleAsked(input) && Grapple is { } fromFlight)
                 {
                     fromFlight.Fire(this);
 
@@ -1826,6 +1826,15 @@ public partial class Samus : Player
 
     /// <summary>Her grapple beam, when her scene gives her one.</summary>
     public SamusGrapple? Grapple => Parts.Grapple;
+
+    /// <inheritdoc/>
+    public bool LineIsOut => Grapple is { IsOut: true };
+
+    /// <inheritdoc/>
+    public bool LineHolds => Grapple is { IsLatched: true };
+
+    /// <inheritdoc/>
+    public void DropFromLine() => Grapple?.Drop(this);
 
     /// <summary>The flare at the end of her arm cannon while she holds a charge.</summary>
     public SamusFlare? Flare => Parts.Flare;
@@ -1896,7 +1905,7 @@ public partial class Samus : Player
         // A turn out of a moonwalk fires only the beam handed to it: the cartridge's turning pose has no aim of its own
         // for a missile or for the hyper beam, which take no handed shot, so it launches neither and waits as a turn
         // does otherwise.
-        if (HandedWay is not null && (weapon != Arsenal.Beam || Inventory.IsOn(Equipment.HyperBeam)))
+        if (HandedWay is not null && (weapon != Arsenal.Beam || Inventory.Can(Abilities.HyperShots)))
         {
             WaitToAttack();
             return;
@@ -1931,7 +1940,7 @@ public partial class Samus : Player
 
         // A spread is thrown only with no bomb of hers out, a Power Bomb as much as a bomb, as the cartridge's one count
         // of her bombs holds both.
-        if (weapon == Arsenal.Bomb && _spreadCharged && Inventory.IsOn(Equipment.Bombs) && Weapons.PlacesHeld(Weapons.Named(Arsenal.Bomb).Pool) == 0)
+        if (weapon == Arsenal.Bomb && _spreadCharged && Inventory.Can(Abilities.LayBombs) && Weapons.PlacesHeld(Weapons.Named(Arsenal.Bomb).Pool) == 0)
         {
             // Holding down winds the throw up higher, for a while; otherwise the five bombs go at once.
             Weapons.StepCooldown();
@@ -2014,7 +2023,7 @@ public partial class Samus : Player
             // A hyper shot starts the hyper beam's glow of her suit, and a charged shot its flash. A hyper shot also
             // takes the place of whatever charge she held with its own count, which reads as past every charge until
             // her flare has counted back.
-            if (Inventory.IsOn(Equipment.HyperBeam))
+            if (Inventory.Can(Abilities.HyperShots))
             {
                 BeginShotGlow("hyper_shot_glow", rainbow: true);
                 ForgetCharge();
@@ -2055,7 +2064,7 @@ public partial class Samus : Player
     /// </summary>
     private string? SpecialAttackBeam()
     {
-        string[] carried = [.. new[] { Equipment.WaveBeam, Equipment.IceBeam, Equipment.Spazer, Equipment.PlasmaBeam }.Where(Inventory.IsOn)];
+        string[] carried = [.. new[] { Abilities.WaveShots, Abilities.IceShots, Abilities.SpazerShots, Abilities.PlasmaShots }.Where(Inventory.Can)];
         return carried.Length == 1 && SpecialAttackShots.ContainsKey(carried[0]) ? carried[0] : null;
     }
 
@@ -2162,7 +2171,7 @@ public partial class Samus : Player
             return true;
         if (Selected == Amounts.PowerBombs)
             return !Weapons.LiveOf(Arsenal.PowerBomb).Any(bomb => !bomb.HasEnded);
-        return Inventory.IsOn(Equipment.Bombs);
+        return Inventory.Can(Abilities.LayBombs);
     }
 
     /// <summary>
@@ -2196,17 +2205,17 @@ public partial class Samus : Player
     {
         if (State is SpinJumpingState or WallJumpingState)
             return "";
+        HandItemData? inHand = HandItems.GetValueOrDefault(Selected);
         if (Form == Crawling)
-            return Selected == Amounts.PowerBombs ? Arsenal.PowerBomb : Arsenal.Bomb;
-        return Selected switch
-        {
-            Amounts.Missiles => Arsenal.Missile,
-            Amounts.SuperMissiles => Arsenal.SuperMissile,
-            Equipment.GrappleBeam => "",
-            Equipment.XrayScope => Input.IsHeld(Actions.Run) ? "" : Arsenal.Beam,
-            _ => Arsenal.Beam,
-        };
+            return inHand?.FiresInBall ?? Arsenal.Bomb;
+        return InHand(Abilities.Xray) && Input.IsHeld(Actions.Run) ? "" : inHand?.Fires ?? Arsenal.Beam;
     }
+
+    /// <summary>What she can take in her hand, in the order the choice goes round them, with what each fires.</summary>
+    private Dictionary<string, HandItemData> HandItems => Values.HandItems ?? [];
+
+    /// <summary>Whether what she has selected is what lets her do what <paramref name="ability"/> names, as the grapple beam in her hand lets her grapple.</summary>
+    internal bool InHand(string ability) => Selected.Length > 0 && Inventory.Grants(Selected, ability);
 
     /// <summary>
     /// Handles the item actions: cancel selects the beam alone; select moves on to the next thing she can use; an item's
@@ -2250,7 +2259,7 @@ public partial class Samus : Player
 
         // As the cartridge's HUD does, the charge is dropped with no sound, and with it the marks of a charge that a bomb
         // spread and the morph ball read: its sound is not hushed now or later.
-        if (Selected != Equipment.GrappleBeam || Grapple is not { IsOut: true })
+        if (!InHand(Abilities.Grapple) || Grapple is not { IsOut: true })
             ForgetCharge();
     }
 
@@ -2294,7 +2303,7 @@ public partial class Samus : Player
     private bool CanSelect(string item) =>
         // A count is some while it is not nought: one a crystal flash has drained below nought is too, as the
         // cartridge's word reads.
-        item.Length == 0 || (Amounts.All.Contains(item) ? Inventory.Amount(item) != 0 : Inventory.IsOn(item));
+        item.Length == 0 || (Inventory.Capacity(item) > 0 ? Inventory.Amount(item) != 0 : Inventory.IsOn(item));
 
     /// <inheritdoc/>
     protected override bool AcceptsHit(Hit hit) => State is not IUntouchable;
@@ -2332,12 +2341,12 @@ public partial class Samus : Player
 
     /// <summary>What her suit divides damage by: a hit's, her ongoing damage's and a Metroid's drain.</summary>
     public int SuitDivisor =>
-        Inventory.IsOn(Equipment.GravitySuit) ? Values.GravityDamageOver : Inventory.IsOn(Equipment.VariaSuit) ? Values.VariaDamageOver : 1;
+        Inventory.Can(Abilities.GravityArmour) ? Values.GravityDamageOver : Inventory.Can(Abilities.VariaArmour) ? Values.VariaDamageOver : 1;
 
     /// <summary>With energy gone, reserve tanks that are switched on refill her before she can die.</summary>
     protected override bool SurvivesEmptyEnergy()
     {
-        if (!Inventory.IsOn(Equipment.ReserveTank) || Inventory.Amount(Amounts.ReserveEnergy) == 0)
+        if (!Inventory.Can(Abilities.AutoReserves) || Inventory.Amount(Amounts.ReserveEnergy) == 0)
             return false;
         // The refill stops her as she is: what she was doing is kept beneath it, and she goes on in it afterwards.
         if (State is not RefillingFromReservesState)
@@ -2494,7 +2503,7 @@ public partial class Samus : Player
     /// <inheritdoc/>
     protected override void OnMomentumBegan()
     {
-        if (!Inventory.IsOn(Equipment.SpeedBooster) || Values.BoostStrideCounts.Length == 0)
+        if (!Inventory.Can(Abilities.SpeedBoost) || Values.BoostStrideCounts.Length == 0)
             return;
         _boostStage = 0;
         _stridesLeft = Values.BoostStrideCounts[0];
@@ -2528,9 +2537,9 @@ public partial class Samus : Player
     public override Pixels LaunchSpeed(bool offWall, string form)
     {
         Pixels speed = base.LaunchSpeed(offWall, form);
-        if (!Inventory.IsOn(Equipment.SpeedBooster))
+        if (!Inventory.Can(Abilities.SpeedBoost))
             return speed;
-        if (Rules.JumpAddsHalfDash && !offWall)
+        if (Decides(Decisions.JumpAddsHalfDash) && !offWall)
         {
             long half = ((long)DashSpeed.Whole * Pixels.FractionsPerPixel + DashSpeed.Fraction) / 2;
             return speed + Pixels.FromParts((int)(half / Pixels.FractionsPerPixel), (int)(half % Pixels.FractionsPerPixel));
@@ -2919,14 +2928,14 @@ public partial class Samus : Player
             {
                 SoundAdmission echo = Room.Session.Sounds.Request(Sounds.SpeedBooster, channel: "samus");
                 _boostSounding = true;
-                if (!Rules.BoostPacedByStage && echo.Admitted && echo.Waiting == Values.BoostStrideCounts.Length)
+                if (!Decides(Decisions.BoostPacedByStage) && echo.Admitted && echo.Waiting == Values.BoostStrideCounts.Length)
                 {
                     // A stage past the last: no strides to count, and a first picture as long as whatever lies there.
                     _stridesLeft = 0;
                     return Room.Session.Service<Compatibility.LeftoverStridePace>().Updates(0);
                 }
 
-                if (!Rules.BoostPacedByStage)
+                if (!Decides(Decisions.BoostPacedByStage))
                     pace = echo.Admitted ? echo.Waiting : PaceAfterEchoTurnedAway;
             }
         }
@@ -2944,7 +2953,7 @@ public partial class Samus : Player
     {
         if (!MovedWithMomentum)
             return Values.RunStrideUpdates[picture] + StrideSlowing;
-        return StrideSlowing + (Inventory.IsOn(Equipment.SpeedBooster)
+        return StrideSlowing + (Inventory.Can(Abilities.SpeedBoost)
             ? Values.BoostStrideUpdates[BoostStage * Values.RunStrideUpdates.Length + picture]
             : Values.DashStrideUpdates[picture]);
     }

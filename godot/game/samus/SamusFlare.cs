@@ -250,7 +250,7 @@ public partial class SamusFlare : Node2D
             samus.Colours.ShowOn(part.Picture);
         }
 
-        if (samus.Inventory.IsOn(Equipment.HyperBeam))
+        if (samus.Inventory.Can(Abilities.HyperShots))
         {
             // Every part counts back, the fast ring first; the gift of the hyper beam takes each over where it stands.
             foreach (Part part in (Part[])[fast, slow, main])

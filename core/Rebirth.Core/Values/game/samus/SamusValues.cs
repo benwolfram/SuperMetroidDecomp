@@ -19,9 +19,15 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>How many updates a shinespark's glow lasts from the end of its crash.</summary>
     public int SparkFinishedGlowUpdates { get; set; } = 1;
 
-    /// <summary>The data files of her weapons.</summary>
+    /// <summary>The data files of her weapons, each by the weapon's name.</summary>
     [Rebirth.Json.JsonName("weapons")]
-    public string[] WeaponFiles { get; set; } = [];
+    public Dictionary<string, string> WeaponFiles { get; set; } = [];
+
+    /// <summary>
+    /// What she can take in her hand, by name, equipment or an amount she carries, in the order the choice goes round them,
+    /// with what each fires. With nothing in her hand she fires the beam, and lays bombs in the ball.
+    /// </summary>
+    public Dictionary<string, HandItemData>? HandItems { get; set; }
 
     /// <summary>With the Varia suit on, a hit does its damage over this many.</summary>
     public int VariaDamageOver { get; set; } = 2;
@@ -59,9 +65,6 @@ public sealed partial class SamusValues : PlayerValues
     /// the turn's own.
     /// </summary>
     public int[] StandingTurnPictures { get; set; } = [];
-
-    /// <summary>The rules of how she moves that the cartridge has not, switched on or off (#4859).</summary>
-    public SamusRulesData Rules { get; set; } = new();
 
     /// <summary>How many updates a stored shine lasts.</summary>
     public int StoredShineUpdates { get; set; } = 180;

@@ -319,7 +319,7 @@ public partial class MotherBrain
         _attackCooldown = 64;
         _attack = Attack.Cooldown;
         int roll = Random.Last.Part(0, 8);
-        if (((Samus)samus).MovesAsAirborne)
+        if (((IMovesAsAirborne)samus).MovesAsAirborne)
         {
             // Samus moving as one in the air gets rings or the laser: it is what she is doing that is asked, as the
             // cartridge asks it, and not whether anything lies under her.

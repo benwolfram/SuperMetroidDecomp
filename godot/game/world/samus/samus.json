@@ -1,0 +1,9 @@
+{
+ "hand_items": {
+  "missiles": { "fires": "missile" },
+  "super_missiles": { "fires": "super_missile" },
+  "power_bombs": { "fires_in_ball": "power_bomb" },
+  "grapple_beam": { "fires": "" },
+  "xray_scope": {}
+ }
+}

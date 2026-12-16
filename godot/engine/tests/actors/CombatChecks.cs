@@ -22,11 +22,11 @@ public sealed class CombatChecks
     private const string ToughEnemy = """
         {
           "health": 100, "contact_damage": 10,
-          "reactions": [
-            { "kinds": ["beam"], "damage": "half" },
-            { "kinds": ["beam", "plasma"], "damage": "double", "unhittable_updates": 5 },
-            { "kinds": ["ice"], "damage": "full", "status": "frozen", "status_when": "instead_of_dying", "status_updates": 50 }
-          ]
+          "reactions": {
+            "beam": { "kinds": ["beam"], "damage": "half" },
+            "plasma": { "kinds": ["beam", "plasma"], "damage": "double", "unhittable_updates": 5 },
+            "ice": { "kinds": ["ice"], "damage": "full", "status": "frozen", "status_when": "instead_of_dying", "status_updates": 50 }
+          }
         }
         """;
 
@@ -150,7 +150,7 @@ public sealed class CombatChecks
             .With("pickups/missile.json", """{ "name": "missile", "adds_to": "missiles", "quantity": 2, "lasts_updates": 100 }""")
             .With("enemy.json", """
                 { "health": 1, "contact_damage": 0,
-                  "drops": { "minor": [ { "pickup": "pickups/energy.json", "chance": 1 }, { "pickup": "pickups/missile.json", "chance": 1 } ] } }
+                  "drops": { "minor": { "pickups/energy.json": 1, "pickups/missile.json": 1 } } }
                 """);
         var first = world.Place(new StandInEnemy { Name = "First", DataFile = "enemy.json" }, 200, 72);
         var second = world.Place(new StandInEnemy { Name = "Second", DataFile = "enemy.json" }, 220, 72);
@@ -228,7 +228,7 @@ public sealed class CombatChecks
     private const string StruckEnemy = """
         {
           "health": 100, "contact_damage": 10,
-          "reactions": [ { "kinds": ["bomb"], "damage": "none", "touches": true } ]
+          "reactions": { "bomb": { "kinds": ["bomb"], "damage": "none", "touches": true } }
         }
         """;
 

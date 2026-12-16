@@ -349,7 +349,7 @@ internal sealed partial class EngineLayouts
             StandingLimit = EngineNames.Distance(QuicksandDefinitions.StationarySurfaceProbeLimit),
             Eased = new()
             {
-                By = ["gravity_suit"],
+                By = ["free_in_liquid"],
                 ContactSpeed = EngineNames.Distance(eased.StationaryDisplacement),
                 MovingContactSpeed = EngineNames.Distance(eased.MovingDisplacement),
                 RiseLimit = EngineNames.Distance(eased.UpwardSpeedLimit),

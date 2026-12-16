@@ -120,15 +120,15 @@ public partial class SpecialAttack : Projectile
         ArgumentNullException.ThrowIfNull(player);
         string beam = Kind switch
         {
-            Kinds.Wave => Data.Equipment.WaveBeam,
-            Kinds.Ice => Data.Equipment.IceBeam,
-            Kinds.Spazer => Data.Equipment.Spazer,
-            Kinds.Plasma => Data.Equipment.PlasmaBeam,
+            Kinds.Wave => Data.Abilities.WaveShots,
+            Kinds.Ice => Data.Abilities.IceShots,
+            Kinds.Spazer => Data.Abilities.SpazerShots,
+            Kinds.Plasma => Data.Abilities.PlasmaShots,
             _ => throw new InvalidOperationException($"There is no special attack of kind {Kind}."),
         };
         bool charged = Kind != Kinds.Spazer || (_part < 2 && _stage != Stage.Last);
         player.Weapons.Become(
-            player, this, player.Weapons.Named(Data.Arsenal.Beam), charged ? [beam, Data.Equipment.ChargeBeam] : [beam], charged, across, down);
+            player, this, player.Weapons.Named(Data.Arsenal.Beam), charged ? [beam, Data.Abilities.ChargeShots] : [beam], charged, across, down);
         Leave(player.Room);
     }
 

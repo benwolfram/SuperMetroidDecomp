@@ -707,12 +707,12 @@ public partial class Crocomire : Enemy, ILatchable
     /// </summary>
     private void BlockSamus()
     {
-        var samus = (Samus)Room.Player;
+        Player samus = Room.Player;
         int halfWidth = (Body?.Size.X ?? 0) / 2;
         int edge = Position.X.Whole - halfWidth - samus.BodyRect.Width / 2;
         if (edge >= samus.Position.X.Whole)
             return;
-        samus.TakeHitRegardless(new Hit(Values.ContactDamage, HitSide.Enemies, HitKind.Contact) { Direction = PixelOffset.FromWhole(-1, 0), Source = this });
+        ((ITakesHitsRegardless)samus).TakeHitRegardless(new Hit(Values.ContactDamage, HitSide.Enemies, HitKind.Contact) { Direction = PixelOffset.FromWhole(-1, 0), Source = this });
         samus.Position = new PixelPosition(samus.Position.X.WithWhole(edge), samus.Position.Y);
         ShiftPlayer(PixelOffset.FromWhole(-4, -1));
     }

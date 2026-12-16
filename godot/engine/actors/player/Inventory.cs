@@ -9,6 +9,11 @@ namespace Engine.Actors;
 /// doing: the world's questions about what it has given them (<see cref="Collected"/>, <see cref="CollectedCapacity"/>)
 /// leave it out until the world gives it again (<see cref="Collect"/>, <see cref="Expand"/>). A capacity carried over is
 /// given back by the world's expansions before they add to it, so the player never holds more than the world has.
+/// <para>
+/// Equipment is what the player owns and switches; an ability is what it lets them do, and what is asked for wherever
+/// something is done (<see cref="Can"/>). Which equipment grants which is the game's data (<see cref="EquipmentAbilities"/>),
+/// so that another piece may grant the same, or a new one a part of it (#4977).
+/// </para>
 /// </remarks>
 public sealed class Inventory
 {
@@ -22,6 +27,33 @@ public sealed class Inventory
     private readonly HashSet<string> _needs = new(StringComparer.Ordinal);
     private readonly HashSet<string> _carriedOver = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _carriedCapacities = new(StringComparer.Ordinal);
+
+    private readonly HashSet<string> _abilities = new(StringComparer.Ordinal);
+    private EquipmentAbilities _grants = EquipmentAbilities.ByName;
+
+    /// <summary>Whether anything switched on lets the player do what <paramref name="ability"/> names.</summary>
+    public bool Can(string ability) => _abilities.Contains(ability);
+
+    /// <summary>Whether anything switched on lets the player do any of what is named.</summary>
+    public bool CanAny(IEnumerable<string> abilities) => abilities.Any(_abilities.Contains);
+
+    /// <summary>Whether <paramref name="equipment"/>, switched on or not, is what lets the player do what <paramref name="ability"/> names.</summary>
+    public bool Grants(string equipment, string ability) => _grants.Of(equipment).Contains(ability);
+
+    /// <summary>Goes by <paramref name="grants"/> for what each piece of equipment lets the player do.</summary>
+    public void GoBy(EquipmentAbilities grants)
+    {
+        ArgumentNullException.ThrowIfNull(grants);
+        _grants = grants;
+        WorkOutAbilities();
+    }
+
+    private void WorkOutAbilities()
+    {
+        _abilities.Clear();
+        foreach (string equipment in _switchedOn)
+            _abilities.UnionWith(_grants.Of(equipment));
+    }
 
     /// <summary>Whether the player is in the named need: short of something, and not yet recovered.</summary>
     public bool IsInNeed(string need) => _needs.Contains(need);
@@ -49,8 +81,10 @@ public sealed class Inventory
     public void Grant(string equipment)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(equipment);
-        if (_owned.Add(equipment))
-            _switchedOn.Add(equipment);
+        if (!_owned.Add(equipment))
+            return;
+        _switchedOn.Add(equipment);
+        WorkOutAbilities();
     }
 
     /// <summary>
@@ -63,6 +97,7 @@ public sealed class Inventory
         _owned.Add(equipment);
         _switchedOn.Add(equipment);
         _carriedOver.Remove(equipment);
+        WorkOutAbilities();
     }
 
     /// <summary>Whether the player owns a piece of equipment.</summary>
@@ -83,9 +118,6 @@ public sealed class Inventory
     /// <summary>Whether a piece of equipment is switched on: owned and switched on, or lent (<see cref="Lend"/>).</summary>
     public bool IsOn(string equipment) => _switchedOn.Contains(equipment);
 
-    /// <summary>Whether any of the named pieces of equipment is switched on.</summary>
-    public bool IsAnyOn(IEnumerable<string> equipment) => equipment.Any(_switchedOn.Contains);
-
     /// <summary>
     /// Switches a piece of equipment on whether or not the player owns it: one they do not own is lent, theirs to use
     /// and not to keep. It is on and still not owned, so nothing counts it among what they have collected, and a save
@@ -95,6 +127,7 @@ public sealed class Inventory
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(equipment);
         _switchedOn.Add(equipment);
+        WorkOutAbilities();
     }
 
     /// <summary>Switches a piece of owned equipment on or off.</summary>
@@ -107,6 +140,7 @@ public sealed class Inventory
             _switchedOn.Add(equipment);
         else
             _switchedOn.Remove(equipment);
+        WorkOutAbilities();
     }
 
     /// <summary>How much of an amount the player has.</summary>
@@ -261,6 +295,7 @@ public sealed class Inventory
         _owned.UnionWith(other._owned);
         _switchedOn.Clear();
         _switchedOn.UnionWith(other._switchedOn);
+        GoBy(other._grants);
         _needs.Clear();
         _needs.UnionWith(other._needs);
         _capacities.Clear();

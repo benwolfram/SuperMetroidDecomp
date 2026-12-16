@@ -1306,7 +1306,7 @@ public partial class FxShots : Node
 
             // A row "_lights-ice" puts out that beam's special attack.
             if (System.Text.RegularExpressions.Regex.Match(name, "_lights-([a-z]+)") is { Success: true } lightsOf && _frames == 40)
-                Everything(_loop).OfType<Game.Samus>().First().PutOutSpecialAttack(lightsOf.Groups[1].Value switch { "ice" => Game.Data.Equipment.IceBeam, "wave" => Game.Data.Equipment.WaveBeam, "spazer" => Game.Data.Equipment.Spazer, string other => throw new ArgumentException($"No special attack is called {other}.") });
+                Everything(_loop).OfType<Game.Samus>().First().PutOutSpecialAttack(lightsOf.Groups[1].Value switch { "ice" => Game.Data.Abilities.IceShots, "wave" => Game.Data.Abilities.WaveShots, "spazer" => Game.Data.Abilities.SpazerShots, string other => throw new ArgumentException($"No special attack is called {other}.") });
 
             if (name.StartsWith("blast_missile", StringComparison.Ordinal) && _frames == 6)
                 Everything(_loop).OfType<Game.Samus>().First().Select(Game.Data.Amounts.Missiles);

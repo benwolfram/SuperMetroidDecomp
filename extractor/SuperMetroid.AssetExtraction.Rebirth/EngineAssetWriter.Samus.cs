@@ -248,16 +248,16 @@ public sealed partial class EngineAssetWriter
             .With(v => v.ClimbPerPixel = SteepestSlopeStep())
             .With(v => v.StartingEnergy = SamusEnergyDefinitions.StartingEnergy)
 
-            // What she can do, and the equipment each thing needs: the Godot game's own names.
+            // What she can do, and the ability each thing needs: the Godot game's own names.
             .With(v => v.CanCrouch = true)
             .With(v => v.CrouchWhileRunning = true)
             .With(v => v.CanCrawl = true)
-            .With(v => v.CrawlNeeds = "morph_ball")
+            .With(v => v.CrawlNeeds = "morph")
             .With(v => v.CanJumpWhileCrawling = true)
-            .With(v => v.JumpWhileCrawlingNeeds = "spring_ball")
-            .With(v => v.JumpBoostNeeds = "hi_jump_boots")
+            .With(v => v.JumpWhileCrawlingNeeds = "jump_in_ball")
+            .With(v => v.JumpBoostNeeds = "high_jump")
             .With(v => v.DashAction = "run")
-            .With(v => v.DashBoostNeeds = "speed_booster")
+            .With(v => v.DashBoostNeeds = "speed_boost")
 
             // A wall jump: she leaves the wall with no speed given her across and gains it by the wall jump's own
             // values for as long as the jump is held. The spin is ready to jump off a wall it has found for as long as
@@ -292,7 +292,7 @@ public sealed partial class EngineAssetWriter
             .With(v => v.DashAcceleration = Number(SamusMovementDefinitions.HorizontalMotion.ExtraRunAcceleration))
             .With(v => v.DashCap = Number(SamusHorizontalSpeedDefinitions.UnboostedExtraRunSpeedCap))
             .With(v => v.BoostedDashCap = Number(SamusHorizontalSpeedDefinitions.BoostedExtraRunSpeedCap))
-            .With(v => v.WeaponFiles = [.. SamusWeaponFiles])
+            .With(v => v.WeaponFiles = SamusWeaponFiles.ToDictionary(file => Path.GetFileNameWithoutExtension(file), StringComparer.Ordinal))
             .With(v => v.VariaDamageOver = SamusSuitDamageDefinitions.VariaDivisor)
             .With(v => v.GravityDamageOver = SamusSuitDamageDefinitions.GravityDivisor)
             .With(v => v.LowEnergy = SamusEnergyDefinitions.HealthyEnergy - 1)
@@ -303,7 +303,6 @@ public sealed partial class EngineAssetWriter
             // Each stage of the boost done climbs one; a physics profile may climb more (#4859).
             .With(v => v.BoostStageStep = 1)
             // The cartridge has none of the rules a physics profile may switch on (#4859).
-            .With(v => v.Rules = new SamusRulesData())
             .With(v => v.StoredShineUpdates = ShinesparkDefinitions.StoredShineFrames)
             .With(v => v.StoredShineSoundUpdates = ShinesparkDefinitions.StoredShineSoundDelayFrames)
             .With(v => v.WallJumpLaunchUpdates = SamusPoseTraits.Of(P.WallJumpRightPose).Animation.Segment(Seg.Launch).Delays.Sum())
@@ -388,7 +387,7 @@ public sealed partial class EngineAssetWriter
         })));
 
         // Heat is the one harm of a room itself her suits spare her; a liquid's type says what spares her its own.
-        file.With(v => v.OngoingDamageCancelledBy = new(StringComparer.Ordinal) { ["heat"] = ["varia_suit", "gravity_suit"] });
+        file.With(v => v.OngoingDamageCancelledBy = new(StringComparer.Ordinal) { ["heat"] = ["heat_protection"] });
         file.With(v => v.BodyPowers = new(StringComparer.Ordinal)
         {
             ["screw_attack"] = new() { Damage = EnemyCollisionDefinitions.ScrewAttackContactDamage, Kinds = ["screw_attack"] },
@@ -501,13 +500,13 @@ public sealed partial class EngineAssetWriter
         });
         var specialAttacks = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach ((SamusBeamFlags beam, SamusComboKind kind) in SamusComboDefinitions.KindsOfSingleBeams)
-            specialAttacks[SamusBeams.Single(one => one.Beam == beam).Equipment] = SpecialAttackFile(kind);
+            specialAttacks[SamusBeams.Single(one => one.Beam == beam).Ability] = SpecialAttackFile(kind);
         file.With(v => v.SpecialAttacks = specialAttacks);
 
         // The spazer attack's trailing pair of lights are a shot of their own.
         file.With(v => v.SpecialAttackTrails = new(StringComparer.Ordinal)
         {
-            [SamusBeams.Single(one => one.Beam == SamusBeamFlags.Spazer).Equipment] = SpazerAttackTrailFile,
+            [SamusBeams.Single(one => one.Beam == SamusBeamFlags.Spazer).Ability] = SpazerAttackTrailFile,
         });
 
         var timelines = new Dictionary<string, TimelineData>(StringComparer.Ordinal);

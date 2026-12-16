@@ -89,7 +89,7 @@ public sealed class GrabbedState : PlayerState, ISamusLook
         // Her grapple beam still works: it holds while the button is held, though she does not swing from it.
         if (samus.Grapple is { } grapple)
         {
-            bool wanted = samus.Selected == Equipment.GrappleBeam && input.IsHeld(GameAction.Attack);
+            bool wanted = samus.InHand(Abilities.Grapple) && input.IsHeld(GameAction.Attack);
             if (grapple.IsLatched && !wanted)
                 grapple.Release();
             else if (wanted && input.WasPressed(GameAction.Attack))

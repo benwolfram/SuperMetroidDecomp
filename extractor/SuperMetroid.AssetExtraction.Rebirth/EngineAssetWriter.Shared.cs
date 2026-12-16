@@ -160,15 +160,16 @@ public sealed partial class EngineAssetWriter
     {
         if (drops is not EnemyDrops.Rolled { Chances: var chances })
             return null;
-        static DropData Chance(EnemyPickupKind kind, int chance) => new() { Pickup = PickupFile(kind), Chance = chance };
         return new()
         {
             OutOf = EnemyDropSelectionDefinitions.FullWeightBudget,
             Nothing = chances.Nothing,
-            Minor = [
-                Chance(EnemyPickupKind.SmallEnergy, chances.SmallEnergy), Chance(EnemyPickupKind.BigEnergy, chances.BigEnergy),
-                Chance(EnemyPickupKind.Missile, chances.Missile)],
-            Major = [Chance(EnemyPickupKind.SuperMissile, chances.SuperMissile), Chance(EnemyPickupKind.PowerBomb, chances.PowerBomb)],
+            Minor = new(StringComparer.Ordinal)
+            {
+                [PickupFile(EnemyPickupKind.SmallEnergy)] = chances.SmallEnergy, [PickupFile(EnemyPickupKind.BigEnergy)] = chances.BigEnergy,
+                [PickupFile(EnemyPickupKind.Missile)] = chances.Missile,
+            },
+            Major = new(StringComparer.Ordinal) { [PickupFile(EnemyPickupKind.SuperMissile)] = chances.SuperMissile, [PickupFile(EnemyPickupKind.PowerBomb)] = chances.PowerBomb },
             // While Samus is short of energy, only energy is offered.
             Need = new()
             {

@@ -179,7 +179,7 @@ public sealed class WeaponStats
 
     /// <summary>Whether the weapon charges for a player carrying <paramref name="inventory"/>.</summary>
     public bool Charges(Inventory inventory) =>
-        ChargeUpdates > 0 && (ChargeNeeds.Length == 0 || inventory.IsOn(ChargeNeeds)) && (VariantFor(inventory)?.Charges ?? true);
+        ChargeUpdates > 0 && (ChargeNeeds.Length == 0 || inventory.Can(ChargeNeeds)) && (VariantFor(inventory)?.Charges ?? true);
 
     /// <summary>Reads a weapon from its data file.</summary>
     /// <summary>The weapon the data file at <paramref name="path"/> writes.</summary>
@@ -245,21 +245,21 @@ public sealed class WeaponStats
     }
 
     /// <summary>The variant that applies for a player carrying <paramref name="inventory"/>, or null when the weapon's own shot does.</summary>
-    public WeaponVariant? VariantFor(Inventory inventory) => VariantFor(inventory.IsOn);
+    public WeaponVariant? VariantFor(Inventory inventory) => VariantFor(inventory.Can);
 
     /// <summary>
-    /// The variant that applies with the equipment <paramref name="isOn"/> answers for switched on, or null when the
+    /// The variant that applies with the equipment <paramref name="can"/> answers for switched on, or null when the
     /// weapon's own shot does: for a shot of the weapon that goes by equipment other than what the player has on now.
     /// </summary>
     /// <exception cref="InvalidOperationException">Two variants that name as much equipment both apply.</exception>
-    public WeaponVariant? VariantFor(Func<string, bool> isOn)
+    public WeaponVariant? VariantFor(Func<string, bool> can)
     {
-        ArgumentNullException.ThrowIfNull(isOn);
+        ArgumentNullException.ThrowIfNull(can);
         WeaponVariant? best = null;
         bool tied = false;
         foreach (WeaponVariant variant in Variants)
         {
-            if (!variant.When.All(isOn))
+            if (!variant.When.All(can))
                 continue;
             if (best is null || variant.When.Count > best.When.Count)
                 (best, tied) = (variant, false);
@@ -275,19 +275,19 @@ public sealed class WeaponStats
     /// <summary>The hit one shot delivers for a player carrying <paramref name="inventory"/>.</summary>
     /// <param name="inventory">The player's inventory, which says which equipment is switched on.</param>
     /// <param name="charged">Whether the shot is charged.</param>
-    public Hit HitFor(Inventory inventory, bool charged) => HitFor(inventory.IsOn, charged);
+    public Hit HitFor(Inventory inventory, bool charged) => HitFor(inventory.Can, charged);
 
-    /// <summary>The hit one shot delivers with the equipment <paramref name="isOn"/> answers for switched on.</summary>
-    public Hit HitFor(Func<string, bool> isOn, bool charged)
+    /// <summary>The hit one shot delivers with the equipment <paramref name="can"/> answers for switched on.</summary>
+    public Hit HitFor(Func<string, bool> can, bool charged)
     {
-        WeaponVariant? variant = VariantFor(isOn);
+        WeaponVariant? variant = VariantFor(can);
         int damage = variant?.Damage ?? Damage;
         var kinds = new List<HitKind>(variant?.Kinds ?? Kinds);
         if (variant is null)
         {
             foreach (WeaponProperty property in Properties)
             {
-                if (!isOn(property.Equipment))
+                if (!can(property.Equipment))
                     continue;
                 damage += property.Damage;
                 kinds.AddRange(property.Kinds);
@@ -305,12 +305,12 @@ public sealed class WeaponStats
     }
 
     /// <summary>The projectiles one shot launches for a player carrying <paramref name="inventory"/>.</summary>
-    public IReadOnlyList<WeaponShot> ShotsFor(Inventory inventory, bool charged) => ShotsFor(inventory.IsOn, charged);
+    public IReadOnlyList<WeaponShot> ShotsFor(Inventory inventory, bool charged) => ShotsFor(inventory.Can, charged);
 
-    /// <summary>The projectiles one shot launches with the equipment <paramref name="isOn"/> answers for switched on.</summary>
-    public IReadOnlyList<WeaponShot> ShotsFor(Func<string, bool> isOn, bool charged)
+    /// <summary>The projectiles one shot launches with the equipment <paramref name="can"/> answers for switched on.</summary>
+    public IReadOnlyList<WeaponShot> ShotsFor(Func<string, bool> can, bool charged)
     {
-        WeaponVariant? variant = VariantFor(isOn);
+        WeaponVariant? variant = VariantFor(can);
         if (variant is null)
             return charged ? ChargedShots : [new WeaponShot(0, Projectile)];
         return charged ? variant.ChargedShots : variant.Shots;

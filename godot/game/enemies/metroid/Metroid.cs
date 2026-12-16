@@ -118,7 +118,7 @@ public partial class Metroid : Enemy
                 return;
             _escapeMovesLeft = EscapeMoves.Length;
             _moving = Moving.Escaping;
-            (Room.Player as Samus)?.SetDrainFlash(false);
+            ((IDrained)Room.Player).SetDrainFlash(false);
             Play("chasing", restart: true);
             return;
         }
@@ -130,7 +130,7 @@ public partial class Metroid : Enemy
 
         // It is thrown back from what holds the first of her shots' places, whatever struck it, a bomb as much as a
         // shot, and from the room's corner when nothing holds that place; harder the further off that is.
-        PixelPosition from = ((Samus)Room.Player).FirstShotStands;
+        PixelPosition from = ((IShoots)Room.Player).FirstShotStands;
         Velocity = new PixelVelocity(
             Pixels.FromWhole(Position.X.Whole - from.X.Whole).Share(1, 8),
             Pixels.FromWhole(Position.Y.Whole - from.Y.Whole).Share(1, 8));
@@ -162,9 +162,9 @@ public partial class Metroid : Enemy
     /// Drains one update's share of an energy from her, lessened by her suit, at once: a part more than it holds over
     /// takes a whole energy, with no hurt, flash or knockback.
     /// </summary>
-    private void Drain(Samus samus)
+    private void Drain(Player samus)
     {
-        int taken = _drained.Take(Values.DrainHundredths, samus.SuitDivisor, samus.Inventory.Amount(Inventory.Energy));
+        int taken = _drained.Take(Values.DrainHundredths, ((IDrained)samus).SuitDivisor, samus.Inventory.Amount(Inventory.Energy));
         if (taken > 0)
             samus.Inventory.Lose(Inventory.Energy, taken);
     }
@@ -192,7 +192,7 @@ public partial class Metroid : Enemy
             if (Room.Session.EnemyPasses % Values.FeedingSoundEvery == Values.FeedingSoundEvery - 1
                 && samus.Inventory.Amount(Inventory.Energy) >= Values.FeedingSoundLeastEnergy)
                 Sound(Values.FeedingSound);
-            Drain((Samus)samus);
+            Drain(samus);
         }
 
         if (_moving is Moving.Attached or Moving.Escaping)
@@ -203,7 +203,7 @@ public partial class Metroid : Enemy
         _moving = Moving.Attached;
 
         // Fastened on, it has her flash for as long as it holds her.
-        (Room.Player as Samus)?.SetDrainFlash(true);
+        ((IDrained)Room.Player).SetDrainFlash(true);
         Play("draining", restart: true);
     }
 
@@ -267,7 +267,7 @@ public partial class Metroid : Enemy
     /// <inheritdoc/>
     protected override void OnDied()
     {
-        (Room.Player as Samus)?.SetDrainFlash(false);
+        ((IDrained)Room.Player).SetDrainFlash(false);
 
         // Killed frozen by a missile, beside its death's own drop it leaves its full count more, scattered about, each
         // placed by a fresh random number. Killed by a power bomb's blast it leaves only its death's own.

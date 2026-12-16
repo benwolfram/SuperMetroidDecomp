@@ -16,6 +16,16 @@ namespace Game.Tests.Glitches;
 /// </summary>
 public sealed partial class ComboChecks
 {
+    /// <summary>The ability the beam <paramref name="beam"/> grants, by which its special attack is known.</summary>
+    private static string AbilityOf(string beam) => beam switch
+    {
+        Equipment.WaveBeam => Abilities.WaveShots,
+        Equipment.IceBeam => Abilities.IceShots,
+        Equipment.Spazer => Abilities.SpazerShots,
+        Equipment.PlasmaBeam => Abilities.PlasmaShots,
+        _ => throw new CheckFailedException($"{beam} has no special attack."),
+    };
+
     /// <summary>
     /// Every one of the twelve combinations of the Wave, Ice, Spazer and Plasma beams with the Charge Beam, none, one or
     /// two Power Bombs selected, and the beam charged to one update short of full; then the attack held, held in a spin
@@ -253,7 +263,7 @@ public sealed partial class ComboChecks
                 {
                     // Hand-authored: the attack's lights put out with the charge full, then the case set.
                     Expect.True(samus.Weapons.ChargedFor >= samus.Values.SpecialAttackUpdates, $"{label}: the charge full before the lights");
-                    Expect.True(samus.PutOutSpecialAttack(existing == 1 ? Equipment.IceBeam : Equipment.PlasmaBeam), $"{label}: the lights put out");
+                    Expect.True(samus.PutOutSpecialAttack(existing == 1 ? Abilities.IceShots : Abilities.PlasmaShots), $"{label}: the lights put out");
                     Equip(beam);
                     samus.Inventory.Fill(Amounts.PowerBombs);
                     if (selected)
@@ -631,9 +641,9 @@ public sealed partial class ComboChecks
             data["health"] = health;
             data["reactions"] = System.Text.Json.Nodes.JsonNode.Parse(vulnerability switch
             {
-                2 => """[{"kinds": ["ice"], "damage": "full", "status": "frozen", "status_when": "instead_of_dying", "status_updates": 400, "status_unhittable_updates": 10}]""",
-                0x82 => """[{"kinds": ["ice"], "damage": "full"}]""",
-                0xFF => """[{"kinds": ["ice"], "damage": "none", "status": "frozen", "status_when": "always", "status_updates": 400, "status_unhittable_updates": 10}]""",
+                2 => """{"ice": {"kinds": ["ice"], "damage": "full", "status": "frozen", "status_when": "instead_of_dying", "status_updates": 400, "status_unhittable_updates": 10}}""",
+                0x82 => """{"ice": {"kinds": ["ice"], "damage": "full"}}""",
+                0xFF => """{"ice": {"kinds": ["ice"], "damage": "none", "status": "frozen", "status_when": "always", "status_updates": 400, "status_unhittable_updates": 10}}""",
                 _ => throw new CheckFailedException($"{label}: the probe has no vulnerability {vulnerability}."),
             });
             string definition = assets.WriteData($"ice_target_{health}_{vulnerability}", data);
@@ -1151,7 +1161,7 @@ public sealed partial class ComboChecks
             if (setup.Key.History)
                 Crash();
             if (beam is not null)
-                Expect.True(samus.PutOutSpecialAttack(beam), $"the {beam}'s combo is put out");
+                Expect.True(samus.PutOutSpecialAttack(AbilityOf(beam)), $"the {beam}'s combo is put out");
             for (int update = 0; update < setup.Key.Age; update++)
                 StepWithTheViewStill(play);
             var lengths = new List<int>();
@@ -1304,14 +1314,14 @@ public sealed partial class ComboChecks
             // The capture's order 0 is the combo first.
             bool comboFirst = !finishFirst;
             if (comboFirst)
-                Expect.True(samus.PutOutSpecialAttack(beam), "the combo is put out");
+                Expect.True(samus.PutOutSpecialAttack(AbilityOf(beam)), "the combo is put out");
             else
                 FinishACrash(play, samus);
             record();
             if (comboFirst)
                 FinishACrash(play, samus);
             else
-                Expect.True(samus.PutOutSpecialAttack(beam), "the combo is put out");
+                Expect.True(samus.PutOutSpecialAttack(AbilityOf(beam)), "the combo is put out");
             record();
             for (int update = 0; update < 20; update++)
             {
@@ -1330,7 +1340,7 @@ public sealed partial class ComboChecks
         RunSharedPlaces("spark-reset-466-v1.csv", "left", 8, (play, samus, beam, left, record) =>
         {
             FinishACrash(play, samus);
-            Expect.True(samus.PutOutSpecialAttack(beam), "the combo is put out");
+            Expect.True(samus.PutOutSpecialAttack(AbilityOf(beam)), "the combo is put out");
             record();
             play.Restart(PixelPosition.FromWhole(128, 128), left ? Facing.Left : Facing.Right);
             record();
@@ -1348,7 +1358,7 @@ public sealed partial class ComboChecks
         RunSharedPlaces("spark-reentry-466-v1.csv", "left", 8, (play, samus, beam, left, record) =>
         {
             FinishACrash(play, samus);
-            Expect.True(samus.PutOutSpecialAttack(beam), "the combo is put out");
+            Expect.True(samus.PutOutSpecialAttack(AbilityOf(beam)), "the combo is put out");
             record();
             samus.Position = PixelPosition.FromWhole(128, 128);
             samus.Inventory.Restore(Amounts.Energy, 29);

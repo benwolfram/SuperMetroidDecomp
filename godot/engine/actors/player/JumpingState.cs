@@ -19,6 +19,9 @@ namespace Engine.Actors;
 /// </remarks>
 public sealed class JumpingState : PlayerState
 {
+    /// <inheritdoc/>
+    public override bool MayLandStill(Player owner) => Stance.Aim == Aim.Forward && Stance.Arm != AirArm.AtRest;
+
     /// <summary>A throw that goes on carrying the player in this state carries them by the move values the state itself steers by.</summary>
     public override string? MovesWhenThrown => JumpingMoves;
 
@@ -140,7 +143,7 @@ public sealed class JumpingState : PlayerState
             bool right = owner.Facing == Facing.Right;
             bool jump = input.IsHeld(GameAction.Jump);
             bool ahead = input.IsHeld(right ? GameAction.Right : GameAction.Left), behind = input.IsHeld(right ? GameAction.Left : GameAction.Right);
-            bool listens = GatheringListens && owner.JumpGatheringListens;
+            bool listens = GatheringListens && !owner.Decides(PlayerDecisions.JumpGathersUnheard);
             if (listens && jump && behind)
                 return new AirTurningState(fromJump: true);
             if (!listens || !((jump && (owner.AimIsHeld || ahead)) || input.IsHeld(GameAction.Attack)))

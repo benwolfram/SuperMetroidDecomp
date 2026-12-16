@@ -38,6 +38,9 @@ public partial class SuperMetroid : GameDefinition
     }
 
     /// <inheritdoc/>
+    public override IReadOnlyList<Engine.World.Decision> Decisions => Data.Decisions.All;
+
+    /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => Rooms.RoomKinds.All;
 
     /// <inheritdoc/>
@@ -225,7 +228,7 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>An enemy stays frozen only while the ice beam is switched on: switched off, it thaws on its next turn.</summary>
     public override bool StatusLasts(GameSession session, string status) =>
-        status != Engine.Actors.Enemy.Frozen || session.Player.Inventory.IsOn(Data.Equipment.IceBeam);
+        status != Engine.Actors.Enemy.Frozen || session.Player.Inventory.Can(Data.Abilities.IceShots);
 
     /// <summary>Sounds and music wait their turn as the cartridge's do, the sound program answering by its own clock.</summary>
     public override ISoundFlow CreateSoundFlow(Engine.Content.ContentLibrary content) =>

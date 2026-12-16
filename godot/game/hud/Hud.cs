@@ -254,10 +254,10 @@ public partial class Hud : GameHud
         (_mapControl.Position, _mapControl.Size) = (new Vector2I(parts[2].From, 0) + sides[2], parts[2].Picture.GetSize());
 
         // Her selectable things: each she has shows, and the one selected shows lit.
-        string selected = (samus as Samus)?.ShownSelected ?? "";
+        string selected = ((IHoldsItems)samus).ShownSelected;
         foreach (Icon icon in _icons)
         {
-            bool has = Amounts.All.Contains(icon.Selects) ? inventory.Capacity(icon.Selects) > 0 : inventory.Owns(icon.Selects);
+            bool has = inventory.Capacity(icon.Selects) > 0 || inventory.Owns(icon.Selects);
             if (has)
                 Draw(icon.Selects == selected ? icon.SelectedPicture : icon.Picture, icon.At);
 
@@ -287,7 +287,7 @@ public partial class Hud : GameHud
         }
 
         // Reserves that refill by themselves show their sign, full or empty; reserves that do not show its place cleared.
-        if (inventory.IsOn(Equipment.ReserveTank))
+        if (inventory.Can(Abilities.AutoReserves))
             Draw(inventory.Amount(Amounts.ReserveEnergy) > 0 ? _reserveFull : _reserveEmpty, _reserveAt + left);
         else if (inventory.Capacity(Amounts.ReserveEnergy) > 0)
             Draw(_reserveCleared, _reserveAt + left);

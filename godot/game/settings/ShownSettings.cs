@@ -111,8 +111,8 @@ public sealed class ShownSettings(UndrawablePresets undrawable) : ISessionServic
         if (!session.LayMods())
             return;
         session.Service<ShownSettings>().ForgetFilter();
-        if (session.RoomInPlay is not null && session.Player is Samus samus)
-            samus.TakeUpSprite();
+        if (session.RoomInPlay is not null && session.Player is IWearsASprite wearer)
+            wearer.TakeUpSprite();
     }
 
     /// <summary>Lets go of the filter made, so that it is made again as next asked for, from the mods laid now.</summary>

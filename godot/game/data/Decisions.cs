@@ -1,0 +1,77 @@
+using Engine.World;
+
+namespace Game.Data;
+
+/// <summary>
+/// The decisions of play that are this game's own (<see cref="Decision"/>), beside those of any player's
+/// (<see cref="Engine.Actors.PlayerDecisions"/>). Each is answered no by the game itself, which is the cartridge's way;
+/// Super Metroid Redux's physics (#4291), a mod, answer yes to all of them.
+/// </summary>
+public static class Decisions
+{
+    /// <summary>A wall jump strikes with the screw attack or a charged spin from its first update (Redux's $90:A734).</summary>
+    public static Decision WallJumpStrikesAtOnce { get; } = new("wall_jump_strikes_at_once");
+
+    /// <summary>A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten.</summary>
+    public static Decision HeavySpikesHurtUnpowered { get; } = new("heavy_spikes_hurt_unpowered");
+
+    /// <summary>The boost reached, its pace is its stage's, not the one the speed booster's echo picks by how many sounds it found waiting, as Redux's is.</summary>
+    public static Decision BoostPacedByStage { get; } = new("boost_paced_by_stage");
+
+    /// <summary>Her boost outlasts her momentum's end as a spin turns her (Redux's $91:F66F).</summary>
+    public static Decision BoostOutlastsSpinTurn { get; } = new("boost_outlasts_spin_turn");
+
+    /// <summary>The item cancel and down held together curl her into the ball out of standing, a run, a jump, a fall or a stop at a wall (Redux's quick morph).</summary>
+    public static Decision QuickMorph { get; } = new("quick_morph");
+
+    /// <summary>Crouched aiming up, the run and the jump held carry her off backward in a damage boost (Redux's pose 85).</summary>
+    public static Decision Backflip { get; } = new("backflip");
+
+    /// <summary>A damage boost lifts her as it begins and on its updates after, as Redux's backflip does ($A0:FF00).</summary>
+    public static Decision DamageBoostLifts { get; } = new("damage_boost_lifts");
+
+    /// <summary>A fresh press of jump in any fall, or in a jump aiming level, spins her on the path she was on (Redux's $91:FC99).</summary>
+    public static Decision Respin { get; } = new("respin");
+
+    /// <summary>A jump off the ground with the speed booster adds exactly half her dash, carried as any sum (Redux's $90:9927).</summary>
+    public static Decision JumpAddsHalfDash { get; } = new("jump_adds_half_dash");
+
+    /// <summary>A shinespark's windup launches it as Redux's does (poses C7 and C8): the way behind her pressed afresh turns her and launches her across that way; up with the jump, straight up; the angle-up action, diagonally the way she faces; and the way she faces, across, with the jump or without.</summary>
+    public static Decision SparkLaunchedAsHeld { get; } = new("spark_launched_as_held");
+
+    /// <summary>A horizontal shinespark lifted onto a slope the way it flies held turns into a run at full boost (Redux's $94:B1F0).</summary>
+    public static Decision SparkRunsOnFromSlopes { get; } = new("spark_runs_on_from_slopes");
+
+    /// <summary>A shinespark costs her no energy as it flies.</summary>
+    public static Decision SparkCostsNothing { get; } = new("spark_costs_nothing");
+
+    /// <summary>A shinespark's crash draws its echoes in from the first update they would circle on (Redux's $90:D396).</summary>
+    public static Decision SparkCrashDrawsIn { get; } = new("spark_crash_draws_in");
+
+    /// <summary>A spin wholly under a liquid that hinders her jumps again and hurts as out of any liquid (Redux's $90:A445).</summary>
+    public static Decision SpinFreeInLiquid { get; } = new("spin_free_in_liquid");
+
+    /// <summary>Let go of a grapple swing, she flies in a spin and goes on spinning (Redux's $9B:CB97).</summary>
+    public static Decision GrappleLetsGoSpinning { get; } = new("grapple_lets_go_spinning");
+
+    /// <summary>A bomb laid on the ground with down held goes off on the next update, and throws her not (Redux's $90:F750, $A0:F800).</summary>
+    public static Decision InstantBomb { get; } = new("instant_bomb");
+
+    /// <summary>A Super Missile fired straight down in the air sends her up (Redux's $90:FAA0).</summary>
+    public static Decision SuperMissileRecoil { get; } = new("super_missile_recoil");
+
+    /// <summary>Draygon lets her go in a damage boost away from the way she faces, in place of standing (Redux's $90:E2E9).</summary>
+    public static Decision DraygonLetsGoInDamageBoost { get; } = new("draygon_lets_go_in_damage_boost");
+
+    /// <summary>Her body attacking as the speed booster's boost, the shinespark or the screw attack passes through a frozen enemy (Redux's $A0:FFD0).</summary>
+    public static Decision PassesFrozenEnemies { get; } = new("passes_frozen_enemies");
+
+    /// <summary>Every one of them.</summary>
+    public static IReadOnlyList<Decision> All { get; } =
+    [
+        WallJumpStrikesAtOnce, HeavySpikesHurtUnpowered, BoostPacedByStage, BoostOutlastsSpinTurn, QuickMorph,
+        Backflip, DamageBoostLifts, Respin, JumpAddsHalfDash, SparkLaunchedAsHeld,
+        SparkRunsOnFromSlopes, SparkCostsNothing, SparkCrashDrawsIn, SpinFreeInLiquid, GrappleLetsGoSpinning,
+        InstantBomb, SuperMissileRecoil, DraygonLetsGoInDamageBoost, PassesFrozenEnemies,
+    ];
+}

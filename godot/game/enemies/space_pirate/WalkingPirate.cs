@@ -91,7 +91,7 @@ public partial class WalkingPirate : SpacePirate
             return;
         // It watches one thing: what holds the highest of her shots' places that holds anything, a shot or what a
         // shot left, and nothing else when that is far off.
-        if (((Samus)Room.Player).HighestShotStands(flyingOnly: false) is not { } shot
+        if (((IShoots)Room.Player).HighestShotStands(flyingOnly: false) is not { } shot
             || Math.Abs(shot.X.Whole - Position.X.Whole) >= Values.FlinchReach || Math.Abs(shot.Y.Whole - Position.Y.Whole) >= Values.FlinchReach)
         {
             return;

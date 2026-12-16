@@ -114,7 +114,7 @@ public partial class BabyMetroid : Enemy
         // Whatever hit it, a bomb as much as a shot, it is knocked away from what holds the first of Samus's shots'
         // places, and from the room's corner when nothing holds it; harder the more the hit would have hurt.
         double strength = Math.Min(hit.Damage / 32.0, 15 / 16.0);
-        PushAwayFrom(((Samus)Room.Player).FirstShotStands, Pixels.FromNumber(strength));
+        PushAwayFrom(((IShoots)Room.Player).FirstShotStands, Pixels.FromNumber(strength));
         return HitResult.Absorbed;
     }
 
@@ -283,9 +283,8 @@ public partial class BabyMetroid : Enemy
 
             case Doing.BeginDrainingSamus:
                 // Clamped on, it has her flash for as long as it drains her.
-                (samus as Samus)?.SetDrainFlash(true);
-                if (samus is Samus withheldFrom)
-                    withheldFrom.ScopeWithheld = true;
+                ((IDrained)samus).SetDrainFlash(true);
+                ((IDrained)samus).ScopeWithheld = true;
                 _doing = Doing.DrainSamus;
                 return true;
 
@@ -378,10 +377,10 @@ public partial class BabyMetroid : Enemy
             (_feeding, _cries) = (false, false);
 
             // Her flash ends, and as she is let fall her suit's colours show.
-            (samus as Samus)?.SetDrainFlash(false);
-            if (samus is Samus givenBack)
-                givenBack.ScopeWithheld = false;
-            ((Samus)samus).LetFallDrained(canStand: false);
+            var drained = (IDrained)samus;
+            drained.SetDrainFlash(false);
+            drained.ScopeWithheld = false;
+            drained.LetFallDrained(canStand: false);
             Room.Session.Sounds.RequestMusic(AfterwardMusic);
             return;
         }
@@ -401,7 +400,7 @@ public partial class BabyMetroid : Enemy
         }
 
         StandOver(samus.Position + shake + PixelOffset.FromWhole(right ? 1 : 0, -20));
-        int taken = inventory.IsOn(Equipment.VariaSuit) ? 2 : 4;
+        int taken = inventory.Can(Abilities.DrainProtection) ? 2 : 4;
         inventory.Lose(Inventory.Energy, taken >= energy ? energy - 1 : taken);
     }
 

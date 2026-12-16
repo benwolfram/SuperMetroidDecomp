@@ -62,7 +62,7 @@ internal static partial class EngineReactions
     /// The reactions of the enemy the old game defines as <paramref name="definition"/>; a shot that does it no harm
     /// only strikes it where <paramref name="shotsOnlyStrike"/> says its own reaction marks such a shot without an impact.
     /// </summary>
-    internal static List<ReactionData> Of(RoomEnemyDefinition definition, bool shotsOnlyStrike = false)
+    internal static Dictionary<string, ReactionData> Of(RoomEnemyDefinition definition, bool shotsOnlyStrike = false)
     {
         EnemyVulnerabilities table = definition.Vulnerability;
         // An enemy whose shots are duds, are ignored or pass it by is harmed by none of them whatever its table says.
@@ -147,7 +147,7 @@ internal static partial class EngineReactions
         string answering = string.Join(';', hits.Select(hit => $"{string.Join(',', hit.Kinds)}={hit.Outcome}"));
         (string[] Kinds, Outcome Outcome)[] reactions = FewestByHits.GetOrAdd(answering, _ => Fewest(hits));
 
-        var written = new List<ReactionData>();
+        var written = new Dictionary<string, ReactionData>(StringComparer.Ordinal);
         foreach ((string[] kinds, Outcome outcome) in reactions)
         {
             var reaction = new ReactionData { Kinds = [.. kinds.Order(StringComparer.Ordinal)], Damage = Damage(outcome, definition) };
@@ -167,7 +167,7 @@ internal static partial class EngineReactions
                 reaction.Swallows = true;
             if (outcome.Touches)
                 reaction.Touches = true;
-            written.Add(reaction);
+            written.Add(string.Join("_", reaction.Kinds), reaction);
         }
 
         return written;

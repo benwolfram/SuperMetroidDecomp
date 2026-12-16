@@ -57,6 +57,21 @@ public abstract partial class GameDefinition : Resource
     [Export]
     public string FirstRoom { get; set; } = "";
 
+    /// <summary>The data file that says what each piece of equipment lets the player do (<see cref="EquipmentAbilities"/>); empty for a game in which each is an ability of its own.</summary>
+    [Export]
+    public string EquipmentFile { get; set; } = "";
+
+    /// <summary>The data file in which mods answer the game's decisions (<see cref="DecisionAnswers"/>); empty for a game with none.</summary>
+    [Export]
+    public string DecisionsFile { get; set; } = "";
+
+    /// <summary>The data file in which mods say what follows the moments of every room (<see cref="MomentRule"/>); empty for a game with none.</summary>
+    [Export]
+    public string RulesFile { get; set; } = "";
+
+    /// <summary>The decisions of play that are this game's own, beside the engine's of any player's (<see cref="PlayerDecisions"/>).</summary>
+    public abstract IReadOnlyList<Decision> Decisions { get; }
+
     /// <summary>The name of the entry point in that room where the player starts.</summary>
     [Export]
     public string FirstEntryPoint { get; set; } = "";

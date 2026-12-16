@@ -35,18 +35,18 @@ public sealed class Reactions
 
     /// <summary>The reactions <paramref name="list"/> writes, in its order; none when it writes none.</summary>
     /// <exception cref="InvalidDataException">One says when a status applies but names none.</exception>
-    public static Reactions From(IReadOnlyList<ReactionData>? list)
+    public static Reactions From(IReadOnlyDictionary<string, ReactionData>? list)
     {
         if (list is null)
             return None;
         var reactions = new List<Reaction>();
-        foreach (ReactionData entry in list)
+        foreach ((string name, ReactionData entry) in list)
         {
             ReactionDamage damage = entry.Damage ?? ReactionDamage.Full;
             string status = entry.Status ?? "";
             StatusWhen when = entry.StatusWhen ?? (status.Length > 0 ? StatusWhen.Always : StatusWhen.Never);
             if (when != StatusWhen.Never && status.Length == 0)
-                throw new InvalidDataException($"A reaction to {string.Join(", ", entry.Kinds)} says when a status applies but names no status.");
+                throw new InvalidDataException($"The reaction \"{name}\" says when a status applies but names no status.");
             reactions.Add(new Reaction(
                 [.. entry.Kinds.Select(kind => new HitKind(kind))], damage.Times, damage.Over, status, when,
                 entry.StatusUpdates ?? 0,

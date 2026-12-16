@@ -12,5 +12,5 @@ public partial class SaveStation : Station
 {
     /// <inheritdoc/>
     protected override IStationPrelude? PreludeFor(Player player) =>
-        HardModeRules.Holds(Room.Session) ? new HardModeRules.SaveRefill((Samus)player) : null;
+        HardModeRules.Holds(Room.Session) ? new HardModeRules.SaveRefill(player) : null;
 }

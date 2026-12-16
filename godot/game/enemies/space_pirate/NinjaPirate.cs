@@ -353,7 +353,7 @@ public partial class NinjaPirate : SpacePirate, ITurnsShots
     /// </summary>
     private bool Flinches()
     {
-        if (((Samus)Room.Player).HighestShotStands(flyingOnly: true) is not { } shot
+        if (((IShoots)Room.Player).HighestShotStands(flyingOnly: true) is not { } shot
             || Math.Abs(shot.X.Whole - Position.X.Whole) >= Values.FlinchDistance || Math.Abs(shot.Y.Whole - Position.Y.Whole) >= Values.FlinchDistance)
         {
             return false;

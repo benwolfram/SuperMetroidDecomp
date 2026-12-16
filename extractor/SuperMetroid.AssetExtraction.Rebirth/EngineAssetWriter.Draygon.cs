@@ -473,7 +473,7 @@ public sealed partial class EngineAssetWriter
         {
             MaxHealth = DraygonCannonDefinitions.HitsToDestroy * missile.Value,
             GrappleDrain = drain.WholeEnergy * 100,
-            Reactions = reactions,
+            Reactions = reactions.ToDictionary(reaction => string.Join("_", reaction.Kinds), StringComparer.Ordinal),
             PictureOffsets = new DraygonCannonOffsetsData { Left = Corner(DraygonCannonDraw.LeftShield), Right = Corner(DraygonCannonDraw.RightShield) },
             Shots = new(StringComparer.Ordinal) { ["shot"] = shot },
             // Its two blocks are drawn whole in front of everything, its shield, the shield's flash and its sparks alike

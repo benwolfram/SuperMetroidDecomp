@@ -366,7 +366,7 @@ public sealed class CrawlingState : PlayerState
         else
         {
             // Its dash builds as a run's does where the player's does so rolling.
-            owner.StepDash(building: owner.DashBuildsRolling && owner.DashIsHeld && !owner.IsHinderedByLiquid);
+            owner.StepDash(building: owner.Decides(PlayerDecisions.RollingBuildsDash) && owner.MayJumpWhileCrawling && owner.DashIsHeld && !owner.IsHinderedByLiquid);
             owner.Steer(owner.Moves(CrawlingMoves));
             owner.MoveAcross();
         }
@@ -381,7 +381,7 @@ public sealed class CrawlingState : PlayerState
         if (!owner.PressToGround())
         {
             // Rolled off a floor: it falls from rest, unless the player keeps their speed off a floor.
-            if (!owner.KeepsSpeedOffFloor)
+            if (!owner.Decides(PlayerDecisions.FallKeepsSpeedOffFloor))
                 owner.FallFromRest();
             (_airborne, _jumping, _bounces) = (true, false, 0);
             return true;
@@ -402,7 +402,7 @@ public sealed class CrawlingState : PlayerState
             JumpingState.CutShort(owner);
             owner.SteerAndMoveInAir(owner.Moves(CrawlingJumpingMoves));
         }
-        else if (!_jumping && _bounces == 0 && owner.FallsInLowFormAsInJump)
+        else if (!_jumping && _bounces == 0 && owner.Decides(PlayerDecisions.LowFormFallsAsJump) && owner.MayJumpWhileCrawling)
         {
             // A fall the player's low form makes as in a jump of its own is steered as that jump is.
             owner.SteerAndMoveInAir(owner.Moves(CrawlingJumpingMoves));

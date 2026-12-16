@@ -49,6 +49,30 @@ public partial class Room : Node2D
     [Export]
     public Godot.Collections.Array<RoomVersion> Versions { get; set; } = [];
 
+    /// <summary>What follows the moments of this room (<see cref="MomentRule"/>), each by its name, in order; after them come the rules of every room (<see cref="GameSession.Rules"/>).</summary>
+    [Export]
+    public Godot.Collections.Array<MomentRule> Rules { get; set; } = [];
+
+    /// <summary>
+    /// Something has just happened in the room: what its rules, and then those of every room, say follows is done now.
+    /// </summary>
+    /// <param name="moment">What has happened.</param>
+    /// <param name="by">Who or what it is by, by each of the names a rule may name it by.</param>
+    internal void Happens(Moment moment, params ReadOnlySpan<string> by)
+    {
+        foreach (MomentRule rule in _momentRules)
+        {
+            if (rule.On == moment)
+                rule.Answer(this, by);
+        }
+    }
+
+    /// <summary>Whether anything follows any moment here: what has none to name says nothing, as most rooms' cues have not.</summary>
+    internal bool AnswersMoments => _momentRules.Length > 0;
+
+    /// <summary>The room's rules and then every room's, as the room was set up.</summary>
+    private MomentRule[] _momentRules = [];
+
     /// <summary>
     /// How many updates a status lasts in this room, by the status's name, in place of what the hit that gave it says.
     /// A status not listed lasts as long as the hit says.
@@ -328,6 +352,7 @@ public partial class Room : Node2D
         ArgumentNullException.ThrowIfNull(entry);
         _session = session;
         _player = player;
+        _momentRules = [.. Rules, .. session.Rules];
         _gone.Clear();
         _hurt.Clear();
         ItemWasTaken = false;
@@ -514,6 +539,7 @@ public partial class Room : Node2D
 
         foreach (RoomSequence sequence in _sequences)
             sequence.Setup(this);
+        Happens(Moment.RoomEntered, entry.EntryPoint, Scene);
         ShowAll();
     }
 

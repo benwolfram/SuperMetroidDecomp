@@ -90,7 +90,7 @@ public sealed class RidingElevatorState : PlayerState, ISamusLook
             owner.Position = new PixelPosition(owner.Position.X, owner.Position.Y.WithFraction(Pixels.FractionsPerPixel - 1));
 
             // Stopped by the blocks the elevator rests on, she stands at its door again; in a later suit she does not.
-            if (leaving && owner is Samus samus && !samus.Inventory.IsOn(Equipment.VariaSuit) && !samus.Inventory.IsOn(Equipment.GravitySuit))
+            if (leaving && owner is Samus samus && !samus.Inventory.Can(Abilities.Suited))
                 samus.NoteElevatorStand(under);
         }
 

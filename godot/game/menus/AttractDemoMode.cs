@@ -115,7 +115,7 @@ public partial class AttractDemoMode : PlayingMode
                 if (_left == LoadingUpdates)
                 {
                     Equip(Session.Player.Inventory);
-                    Stage((Samus)Session.Player);
+                    Stage(Session.Player);
                     SetUpRoom();
                 }
 
@@ -194,7 +194,7 @@ public partial class AttractDemoMode : PlayingMode
     /// Puts Samus as the demo says she starts, once she has what the demo gives her: the room set her down standing
     /// at the demo's place, and she takes the body of what she starts as about that same middle.
     /// </summary>
-    private void Stage(Samus samus)
+    private void Stage(Player samus)
     {
         int forward = samus.Facing == Facing.Right ? 1 : -1;
         switch (_data.Start.As)
@@ -234,7 +234,7 @@ public partial class AttractDemoMode : PlayingMode
     }
 
     /// <summary>Puts Samus in <paramref name="state"/>, in the body that state is entered in, about the middle she has.</summary>
-    private static void Begin(Samus samus, PlayerState state)
+    private static void Begin(Player samus, PlayerState state)
     {
         if (state.EntersIn(samus) is { } wants && !samus.TrySetForm(wants.Form, aroundMiddle: true))
             throw new InvalidOperationException($"A demo starts Samus in the body \"{wants.Form}\" where it does not fit.");

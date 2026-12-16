@@ -82,8 +82,8 @@ public partial class Samus
     /// (<see cref="ShowSuitPutOn"/>); what it does for her is hers from the item's touch all the same.
     /// </summary>
     public string SuitWorn =>
-        Inventory.IsOn(Equipment.GravitySuit) && _suitUnseen != Equipment.GravitySuit ? "gravity"
-        : Inventory.IsOn(Equipment.VariaSuit) && _suitUnseen != Equipment.VariaSuit ? "varia"
+        Inventory.Can(Abilities.GravityLook) && _suitUnseen != Equipment.GravitySuit ? "gravity"
+        : Inventory.Can(Abilities.VariaLook) && _suitUnseen != Equipment.VariaSuit ? "varia"
         : "power";
 
     /// <summary>
@@ -93,8 +93,11 @@ public partial class Samus
     public bool IsShownByScene { get; set; }
 
     /// <summary>The beams whose colours her pictures draw on, in the order their colourings are named for them.</summary>
-    private static readonly (string Equipment, string Name)[] ColouredBeams =
-        [(Equipment.Spazer, "spazer"), (Equipment.PlasmaBeam, "plasma"), (Equipment.IceBeam, "ice"), (Equipment.WaveBeam, "wave")];
+    private static readonly (string Equipment, string Ability, string Name)[] ColouredBeams =
+        [
+            (Equipment.Spazer, Abilities.SpazerShots, "spazer"), (Equipment.PlasmaBeam, Abilities.PlasmaShots, "plasma"),
+            (Equipment.IceBeam, Abilities.IceShots, "ice"), (Equipment.WaveBeam, Abilities.WaveShots, "wave"),
+        ];
 
     /// <summary>How many of those beams she owned when last looked at, to tell one newly hers.</summary>
     private int _beamsOwned;
@@ -123,7 +126,7 @@ public partial class Samus
     {
         get
         {
-            string[] on = [.. ColouredBeams.Where(beam => Inventory.IsOn(beam.Equipment)).Select(beam => beam.Name)];
+            string[] on = [.. ColouredBeams.Where(beam => Inventory.Can(beam.Ability)).Select(beam => beam.Name)];
             return on.Length == 0 ? "power" : string.Join('_', on);
         }
     }
@@ -156,7 +159,7 @@ public partial class Samus
     /// </summary>
     private void StepHyperBeamColouring()
     {
-        if (!Inventory.IsOn(Equipment.HyperBeam))
+        if (!Inventory.Can(Abilities.HyperShots))
         {
             _hyperBeamCycle = null;
             return;
@@ -258,7 +261,7 @@ public partial class Samus
         string? speed = SpeedGlowShade();
         string? shot = EndingGlowShade(ref _shotGlow);
         string? pulse = ChargePulseShade();
-        bool dulled = !Inventory.IsOn(Equipment.GravitySuit) && FeetAreInLiquid;
+        bool dulled = !Inventory.Can(Abilities.FreeInLiquid) && FeetAreInLiquid;
         string shown = appearing ?? drained ?? drain ?? hurt ?? shine ?? (dulled ? null : screw ?? speed) ?? shot ?? pulse ?? suit;
         Colours.ShowSuit(shown);
         bool pseudoScrew = pulse is not null && Power(HitKinds.ChargedSpin) is { IsActive: true };
@@ -327,7 +330,7 @@ public partial class Samus
     /// </summary>
     private string? ScrewGlowShade()
     {
-        bool glows = Inventory.IsOn(Equipment.ScrewAttack) && State switch
+        bool glows = Inventory.Can(Abilities.ScrewAttack) && State switch
         {
             WallJumpingState or SpinJumpingState { IsOfWallJump: true } when _wallJumpUpdates >= 0 => _wallJumpUpdates >= Values.WallJumpLaunchUpdates,
             SpinJumpingState spin => _spinUpdates >= Values.SpinStartUpdates && !spin.IsReadyForWall,

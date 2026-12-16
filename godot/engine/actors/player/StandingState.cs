@@ -33,19 +33,19 @@ public sealed class StandingState : PlayerState
     /// <summary>
     /// Lands the player on their feet out of <paramref name="from"/>, the state they came down in, and stands them
     /// settling for as long as a landing out of it takes (<see cref="Player.SettlingPicturesAfter"/>). Where the
-    /// player holds still landing out of it (<see cref="Player.HoldsStillLanding"/>), their speed across is not brought
+    /// player holds still landing out of it (<see cref="PlayerDecisions.LandingHoldsStill"/>), their speed across is not brought
     /// to rest, and they hold still while they settle.
     /// </summary>
     public static StandingState Landed(Player owner, PlayerState from)
     {
-        bool still = owner.HoldsStillLanding(from);
+        bool still = owner.Decides(PlayerDecisions.LandingHoldsStill) && from.MayLandStill(owner);
         owner.Land(owner.Velocity.Y, keepsSpeedAcross: still);
         return new StandingState(PictureCount.Begin(owner, owner.SettlingPicturesAfter(from))) { _holdsStill = still };
     }
 
     /// <summary>
     /// Whether the player holds still while they settle: they neither move nor are pressed to the ground, and keep
-    /// their speed across, their dash and their momentum (<see cref="Player.HoldsStillLanding"/>).
+    /// their speed across, their dash and their momentum (<see cref="PlayerDecisions.LandingHoldsStill"/>).
     /// </summary>
     private bool _holdsStill;
 

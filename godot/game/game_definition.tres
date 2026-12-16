@@ -27,4 +27,7 @@ ShakenEnemyShows = 2
 ClockPeriod = 65536
 ShortClockPeriod = 256
 FirstRoom = "rooms/ceres/ceres_elevator.room"
+EquipmentFile = "equipment.json"
+DecisionsFile = "decisions.json"
+RulesFile = "rules.json"
 FirstEntryPoint = "AtCeresElevator"

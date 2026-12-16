@@ -53,6 +53,9 @@ public abstract class PlayerState : State<Player>
     /// <summary>The name of the move values a throw carries the player by through a change of posture.</summary>
     public const string ChangingPostureMoves = "changing_posture";
 
+    /// <summary>Whether a landing out of this state is one that may hold <paramref name="owner"/> still (<see cref="PlayerDecisions.LandingHoldsStill"/>): a spin's, or one aiming level.</summary>
+    public virtual bool MayLandStill(Player owner) => false;
+
     /// <summary>Whether the player can use weapons in this state.</summary>
     public virtual bool CanAttack => true;
 

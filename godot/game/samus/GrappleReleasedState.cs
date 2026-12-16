@@ -1,6 +1,7 @@
 using Engine.Actors;
 using Engine.Collision;
 using Engine.Shared;
+using Game.Data;
 
 namespace Game;
 
@@ -36,7 +37,7 @@ public sealed class GrappleReleasedState : PlayerState, ISamusLook
 
     /// <inheritdoc/>
     public override void Enter(Player owner) =>
-        _spin = owner is Samus { Rules.GrappleLetsGoSpinning: true } ? SpinJumpingState.LookFor(owner) : null;
+        _spin = owner.Decides(Decisions.GrappleLetsGoSpinning) ? SpinJumpingState.LookFor(owner) : null;
 
     /// <summary>The body she flies in from the flight's second update: a spin's under Redux, else a jump's.</summary>
     private string FlightForm(Player owner) => owner.FormOr(_spin is null ? Player.Jumping : Samus.Spinning);

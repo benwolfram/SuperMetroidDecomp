@@ -56,10 +56,10 @@ public partial class Samus
     /// <summary>What the HUD shows as selected: in the GBA style the item chosen, otherwise the one in her hand.</summary>
     public string ShownSelected => _style == ControlStyle.Kind.Gba ? _chosen : Selected;
 
-    /// <summary>The next thing she can select after <paramref name="from"/>, round the cartridge's ring of them.</summary>
+    /// <summary>The next thing she can select after <paramref name="from"/>, round the ring of them.</summary>
     private string NextOnRing(string from)
     {
-        string[] ring = ["", Amounts.Missiles, Amounts.SuperMissiles, Amounts.PowerBombs, Equipment.GrappleBeam, Equipment.XrayScope];
+        string[] ring = ["", .. HandItems.Keys];
         int at = Array.IndexOf(ring, from);
         do
         {
@@ -85,7 +85,7 @@ public partial class Samus
             _chosen = _chosen == item ? "" : CanSelect(item) ? item : _chosen;
         Selected = Input.IsHeld(Actions.Arm) && CanSelect(_chosen) ? _chosen : "";
         _autoCancel = false;
-        if (Selected != before && (Selected != Equipment.GrappleBeam || Grapple is not { IsOut: true }))
+        if (Selected != before && (!InHand(Abilities.Grapple) || Grapple is not { IsOut: true }))
             ForgetCharge();
     }
 

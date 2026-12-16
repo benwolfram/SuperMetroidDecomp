@@ -367,7 +367,7 @@ public partial class MotherBrain
             case Rainbow.LetSamusFall:
                 // She is let fall on her knees from whatever her own move made of her (Samus.LetFallDrained). She is
                 // carried down meanwhile, and once her collapse is over she falls by herself as well.
-                ((Samus)samus).LetFallDrained(_samusCanStand);
+                ((IDrained)samus).LetFallDrained(_samusCanStand);
                 RainbowStage = Rainbow.WaitForSamusToLand;
                 return true;
 
@@ -411,7 +411,7 @@ public partial class MotherBrain
         (_nextBeamExplosion, _beamExplosionWait) = (0, 1);
         _beamSounding = false;
         (NeckTurn, NeckMoves, LowerNeckMove, UpperNeckMove) = (NeckSlow, true, NeckMove.BobDown, NeckMove.BobUp);
-        ((Samus)samus).PinInBeam(samus.Inventory.Amount(Inventory.Energy) >= Values.SamusStandsEnergy);
+        ((IDrained)samus).PinInBeam(samus.Inventory.Amount(Inventory.Energy) >= Values.SamusStandsEnergy);
         RainbowStage = Rainbow.MoveSamusTowardWall;
     }
 
@@ -524,9 +524,9 @@ public partial class MotherBrain
     {
         Inventory inventory = samus.Inventory;
         int energy = inventory.Amount(Inventory.Energy);
-        int taken = inventory.IsOn(Equipment.VariaSuit) ? 1 : 2;
+        int taken = inventory.Can(Abilities.DrainProtection) ? 1 : 2;
         inventory.Lose(Inventory.Energy, Math.Min(energy, taken));
-        var her = (Samus)samus;
+        var her = (IDrained)samus;
         if (Room.Session.EnemyPasses % 4 == 0)
         {
             her.LoseOneToDrain(Amounts.Missiles);

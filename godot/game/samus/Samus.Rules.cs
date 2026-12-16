@@ -7,61 +7,14 @@ using Rebirth.Values;
 namespace Game;
 
 /// <summary>
-/// The rules of how Samus moves that a physics profile may switch on (#4859): each is off in the game's own data, and
-/// she is the cartridge's; a profile laid over it, a mod's <c>samus/samus.json</c>, switches on the ones it names
-/// (<see cref="SamusRulesData"/>), and its values are hers. Super Metroid Redux's physics are such a profile (#4291).
+/// How Samus moves where a decision of how she does is answered otherwise than the cartridge's way
+/// (<see cref="Decisions"/>), as Super Metroid Redux's physics answer them (#4291).
 /// </summary>
 public partial class Samus
 {
-    /// <summary>The rules switched on for her, as her data gives them.</summary>
-    public SamusRulesData Rules => Values.Rules;
-
-    /// <summary>
-    /// With the landing rule, she holds still while she settles from a landing out of a spin, a wall jump, a jump aiming
-    /// level with her arm out or steering ahead, or a fall aiming level ($90:FA00): the patch skips standing's movement
-    /// while the pose before her landing's is one of those.
-    /// </summary>
-    public override bool HoldsStillLanding(PlayerState from) => Rules.LandingHoldsStill && from switch
-    {
-        SpinJumpingState or WallJumpingState => true,
-        JumpingState jump => jump.Stance.Aim == Aim.Forward && jump.Stance.Arm != AirArm.AtRest,
-        FallingState fall => (fall.Stance?.Aim ?? Aim) == Aim.Forward,
-        _ => false,
-    };
-
     /// <summary>Her turn's pictures: her turn standing with her arm level has its own, and every other turn the turn's.</summary>
     public override int[] TurnPicturesFor(PlayerState turn) =>
         turn is TurningState { Crouched: false } && Aim == Aim.Forward ? Values.StandingTurnPictures : Values.TurnPictures;
-
-    /// <inheritdoc/>
-    public override bool KeepsSpeedOffFloor => Rules.FallKeepsSpeedOffFloor;
-
-    /// <summary>With the rule, the spring ball rolling on the ground counts as running for her dash and her boost ($90:854D, $90:9774).</summary>
-    public override bool DashBuildsRolling => Rules.SpringBallRollsAsRun && Inventory.IsOn(Equipment.SpringBall);
-
-    /// <summary>With the rule, the spring ball falls as it moves in its own jump ($91:BA11, poses 7D and 7E).</summary>
-    public override bool FallsInLowFormAsInJump => Rules.SpringBallFallsAsJump && Inventory.IsOn(Equipment.SpringBall);
-
-    /// <inheritdoc/>
-    public override bool JumpGatheringListens => !Rules.JumpGathersUnheard;
-
-    /// <inheritdoc/>
-    public override bool WallJumpGoesOnUnsteered => !Rules.WallJumpSteered;
-
-    /// <inheritdoc/>
-    public override bool AttackEndsSafety => !Rules.SafetyOutlastsAttack;
-
-    /// <summary>With light sand, quicksand and fast sandfalls pull her as <see cref="SwitchedRules.SandPull"/> has them.</summary>
-    protected override (Pixels Pull, Pixels RiseLimit) SandPull(BlockType sand, bool moving, bool eased, Pixels pull, Pixels riseLimit) =>
-        Rules.LightSand ? SwitchedRules.SandPull(sand.File, moving, eased, pull, riseLimit) : (pull, riseLimit);
-
-    /// <summary>The name of the game's one rule a block hurts under, by which a heavy spike of an area without power hurts.</summary>
-    public const string HeavySpikesRule = "heavy_spikes_hurt_unpowered";
-
-    /// <summary>The game's one rule a block hurts under: that a heavy spike of an area without power hurts (<see cref="SamusRulesData.HeavySpikesHurtUnpowered"/>).</summary>
-    protected internal override bool HoldsRule(string rule) => rule == HeavySpikesRule
-        ? Rules.HeavySpikesHurtUnpowered
-        : throw new InvalidOperationException($"The game has no rule \"{rule}\" for a block to hurt under.");
 
     /// <summary>Whether she ends her momentum turning in a spin without losing her boost, as the rule has it ($91:F66F).</summary>
     private bool _boostOutlastsMomentum;
@@ -72,7 +25,7 @@ public partial class Samus
     /// </summary>
     internal void EndMomentumTurningInSpin()
     {
-        _boostOutlastsMomentum = Rules.BoostOutlastsSpinTurn;
+        _boostOutlastsMomentum = Decides(Decisions.BoostOutlastsSpinTurn);
         try
         {
             EndMomentum();
@@ -90,7 +43,7 @@ public partial class Samus
     /// 6B, 6C, the falls and D2).
     /// </summary>
     private bool QuickMorphAsked(PlayerState current, Engine.Input.GameInput input) =>
-        Rules.QuickMorph && MayCrawl && input.IsHeld(Actions.ItemCancel) && input.IsHeld(Engine.Input.GameAction.Down) && current switch
+        Decides(Decisions.QuickMorph) && MayCrawl && input.IsHeld(Actions.ItemCancel) && input.IsHeld(Engine.Input.GameAction.Down) && current switch
         {
             StandingState => Aim == Aim.Forward,
             RunningState => Aim == Aim.DiagonalDown,
@@ -110,10 +63,11 @@ public partial class Samus
     private bool _backflipBegun;
 
     /// <summary>
-    /// Lets her go into a damage boost carrying her away from the way she faces, as Draygon's release does with the rule
-    /// ($90:E2E9): the pose is set outright, not asked for, so the boost lifts her only as it goes on.
+    /// Lets her go as Draygon does: standing, or with the rule in a damage boost carrying her away from the way she faces
+    /// ($90:E2E9), whose pose is set outright, not asked for, so that the boost lifts her only as it goes on.
     /// </summary>
-    internal void PutIntoDamageBoost() => ChangeState(new DamageBoostState(Facing.Opposite(), knockbackLeft: 0));
+    public void BeReleased() =>
+        ChangeState(Decides(Decisions.DraygonLetsGoInDamageBoost) ? new DamageBoostState(Facing.Opposite(), knockbackLeft: 0) : new StandingState());
 
     /// <summary>Marks a shinespark's crash in the damage boost's count, as Redux's crash does on each of its updates ($90:D34C).</summary>
     internal void MarkCrashForBackflip() => _backflipCount = 1;
@@ -127,7 +81,7 @@ public partial class Samus
     {
         bool begun = _backflipBegun;
         _backflipBegun = false;
-        if (!Rules.DamageBoostLifts)
+        if (!Decides(Decisions.DamageBoostLifts))
             return;
         if (MovedAs is StandingState)
             _backflipCount = 0;
@@ -171,12 +125,12 @@ public partial class Samus
     /// </summary>
     private void FireByRules(WeaponStats weapon, IReadOnlyList<Projectile> shots)
     {
-        if (Rules.InstantBomb && weapon.Name == Arsenal.Bomb && IsOnGround && Input.IsHeld(Engine.Input.GameAction.Down))
+        if (Decides(Decisions.InstantBomb) && weapon.Name == Arsenal.Bomb && IsOnGround && Input.IsHeld(Engine.Input.GameAction.Down))
         {
             foreach (Projectile bomb in shots)
                 bomb.EndsWithin(SwitchedRules.InstantBombFuse);
         }
-        else if (Rules.SuperMissileRecoil && weapon.Name == Arsenal.SuperMissile && !IsOnGround && Aim == Aim.Down)
+        else if (Decides(Decisions.SuperMissileRecoil) && weapon.Name == Arsenal.SuperMissile && !IsOnGround && Aim == Aim.Down)
         {
             Rise(Pixels.FromParts(SwitchedRules.SuperMissileRecoil, Velocity.Y.Abs().Fraction));
         }
@@ -213,5 +167,5 @@ public partial class Samus
 
     /// <summary>How long a picture of the spring ball's roll lasts now.</summary>
     private int RollPictureLength => SwitchedRules.RollPictureLength(DashSpeed.Whole,
-        Room.Liquid is { } liquid && liquid.Type.Name == WaterName && IsWhollyInLiquid && !Inventory.IsOn(Equipment.GravitySuit));
+        Room.Liquid is { } liquid && liquid.Type.Name == WaterName && IsWhollyInLiquid && !Inventory.Can(Abilities.FreeInLiquid));
 }

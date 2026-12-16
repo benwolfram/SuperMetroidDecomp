@@ -61,7 +61,7 @@ public sealed class ReduxCooldownChecks
         Samus samus = play.Samus;
         Expect.Equal(8, samus.Weapons.Named(Arsenal.Missile).CooldownFor(samus.Inventory, charged: false));
         Expect.Equal(10, samus.Weapons.Named(Arsenal.SuperMissile).CooldownFor(samus.Inventory, charged: false));
-        string bombFile = samus.Values.WeaponFiles.Single(file => WeaponStats.Read(Engine.Content.ContentLibrary.ForProject(), file).Name == Arsenal.Bomb);
+        string bombFile = samus.Values.WeaponFiles.Values.Single(file => WeaponStats.Read(Engine.Content.ContentLibrary.ForProject(), file).Name == Arsenal.Bomb);
         Expect.Equal(WeaponStats.Read(Engine.Content.ContentLibrary.ForProject(), bombFile).CooldownFor(samus.Inventory, charged: false),
             samus.Weapons.Named(Arsenal.Bomb).CooldownFor(samus.Inventory, charged: false), "the bomb's wait is the game's own");
     }

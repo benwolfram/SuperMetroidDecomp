@@ -11,10 +11,10 @@ public sealed partial class DropTableData
     public int? Nothing { get; set; }
 
     /// <summary>The minor pickups, which share out what the offered major ones leave.</summary>
-    public List<DropData>? Minor { get; set; }
+    public Dictionary<string, int>? Minor { get; set; }
 
     /// <summary>The major pickups, which keep exactly the chances given them.</summary>
-    public List<DropData>? Major { get; set; }
+    public Dictionary<string, int>? Major { get; set; }
 
     /// <summary>The need the table follows; none when it follows none.</summary>
     public DropNeedData? Need { get; set; }

@@ -223,7 +223,7 @@ public partial class SamusGrapple : Node2D
 
     /// <summary>Whether <paramref name="samus"/> holds on to the line: it has hold of something, the attack is held, and the grapple beam is still what she has in hand.</summary>
     internal static bool HoldsOn(Samus samus, SamusGrapple grapple) =>
-        grapple.IsLatched && samus.Input.IsHeld(GameAction.Attack) && samus.Selected == Equipment.GrappleBeam;
+        grapple.IsLatched && samus.Input.IsHeld(GameAction.Attack) && samus.InHand(Abilities.Grapple);
 
     /// <summary>Ends the line's swing, as a stop that holds her in place does: the line holds her there and swings her no more.</summary>
     internal void EndSwing() => Swinging = null;
@@ -457,7 +457,7 @@ public partial class SamusGrapple : Node2D
             return;
         }
 
-        if (!samus.Input.IsHeld(GameAction.Attack) || samus.Selected != Equipment.GrappleBeam)
+        if (!samus.Input.IsHeld(GameAction.Attack) || !samus.InHand(Abilities.Grapple))
         {
             GiveUp();
             return;

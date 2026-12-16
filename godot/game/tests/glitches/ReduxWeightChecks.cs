@@ -64,7 +64,7 @@ public sealed class ReduxWeightChecks
         Expect.Equal(1.0, air.Speeds["space_jump_least_fall"]);
         Expect.Equal(2, Of(both, "water").PictureHold);
         Expect.Equal(3.75, Of(both, "lava").JumpSpeed);
-        Expect.True(play.Samus.Rules.Respin, "the physics' rules hold under Heavy Physics");
+        Expect.True(play.Samus.Decides(Decisions.Respin), "the physics' rules hold under Heavy Physics");
 
         play.Step();
         Expect.Equal(0x3400 / 65536.0, play.Samus.Medium.Gravity);

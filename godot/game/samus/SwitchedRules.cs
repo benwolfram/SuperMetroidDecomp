@@ -59,24 +59,6 @@ public static class SwitchedRules
     public static int RollPictureLength(int runWhole, bool submerged) =>
         Math.Max(1, (submerged ? SubmergedRollPictureUpdates : RollPictureUpdates) - runWhole);
 
-    /// <summary>The block whose surface is quicksand's, which light sand lets hold her in the air no longer.</summary>
-    public const string QuicksandSurfaceBlock = "blocks/air_quicksand_surface.json";
-
-    /// <summary>The block of a fast sandfall, which light sand lets pull her down no longer ($84:B4B6).</summary>
-    public const string FastSandfallBlock = "blocks/air_fast_sandfall.json";
-
-    /// <summary>
-    /// What a sand block pulls her by, and the most it lets her rise at, as light sand has it: quicksand's surface pulls
-    /// her nothing in the air, a 256th of a pixel with the gravity suit, and lets her rise at up to six pixels an update
-    /// ($84:B48B, $84:B493); a fast sandfall pulls her nothing ($84:B4B6). Any other pull is as the cartridge's.
-    /// </summary>
-    public static (Pixels Pull, Pixels RiseLimit) SandPull(string block, bool moving, bool eased, Pixels pull, Pixels riseLimit) => block switch
-    {
-        QuicksandSurfaceBlock => (moving ? (eased ? Pixels.FromParts(0, Pixels.FractionsPerPixel / 256) : Pixels.Zero) : pull, Pixels.FromWhole(6)),
-        FastSandfallBlock => (Pixels.Zero, riseLimit),
-        _ => (pull, riseLimit),
-    };
-
     /// <summary>
     /// Whether her move passes through <paramref name="solid"/> where she passes frozen enemies ($A0:FFD0): a frozen
     /// enemy, one solid only while frozen, met by a move that does not go down while her body attacks as the speed
@@ -86,7 +68,7 @@ public static class SwitchedRules
     public static bool PassesFrozenEnemy(Collider solid, bool downward)
     {
         if (downward || solid.CollisionOwner is not Enemy enemy || !enemy.IsFrozen || enemy.IsSolidWhenNotFrozen
-            || enemy.Room.Player is not Samus { Rules.PassesFrozenEnemies: true } samus)
+            || enemy.Room.Player is not Samus samus || !samus.Decides(Decisions.PassesFrozenEnemies))
             return false;
         if (!new[] { HitKinds.SpeedBoost, HitKinds.Shinespark, HitKinds.ScrewAttack }.Any(kind => samus.Power(kind) is { IsActive: true }))
             return false;

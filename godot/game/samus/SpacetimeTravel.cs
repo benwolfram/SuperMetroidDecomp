@@ -48,7 +48,7 @@ public sealed class SpacetimeTravel : ISessionService
             return null;
         _asked = false;
         GameSession session = playing.Room.Session;
-        return new SpacetimeFold(playing, playing.Room.Player.Inventory.IsOn(Data.Equipment.ChargeBeam),
+        return new SpacetimeFold(playing, playing.Room.Player.Inventory.Can(Data.Abilities.ChargeShots),
             () => GameLoad.OfSpacetimeWarp(RoomOutsideCeres(session), OpenPlace), GameLoad.OfSpacetimeReset);
     }
 

@@ -175,12 +175,13 @@ public partial class Elevator : RoomObject
 
         // Every shot and bomb of hers is gone, and her charge with them, and the wait her shots and bombs share is over.
         // Each of her shot places keeps the part of a pixel of what held it, as when a room is left.
-        (samus as Samus)?.KeepWhatShotPlacesHold();
+        var settling = (ISettlesForARide)samus;
+        settling.KeepWhatShotPlacesHold();
         foreach (Projectile shot in Room.Projectiles.Where(projectile => projectile.Side == HitSide.Player).ToList())
             Room.Remove(shot);
-        (samus as Samus)?.ForgetCharge();
+        settling.ForgetCharge();
         // A shot's glow of her suit ends where it stands, and a full charge's pulse starts over.
-        (samus as Samus)?.EndShotGlow();
+        settling.EndShotGlow();
         samus.Weapons.SetWait(0);
         Hold(samus);
         journey.Begin(GoesDown);

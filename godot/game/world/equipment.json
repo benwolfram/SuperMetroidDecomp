@@ -1,0 +1,22 @@
+{
+ "equipment": {
+  "varia_suit": { "grants": { "heat_protection": true, "varia_armour": true, "drain_protection": true, "suited": true, "varia_look": true } },
+  "gravity_suit": { "grants": { "heat_protection": true, "lava_protection": true, "free_in_liquid": true, "gravity_armour": true, "suited": true, "gravity_look": true } },
+  "morph_ball": { "grants": { "morph": true } },
+  "bombs": { "grants": { "lay_bombs": true } },
+  "spring_ball": { "grants": { "jump_in_ball": true } },
+  "screw_attack": { "grants": { "screw_attack": true } },
+  "hi_jump_boots": { "grants": { "high_jump": true } },
+  "space_jump": { "grants": { "space_jump": true } },
+  "speed_booster": { "grants": { "speed_boost": true } },
+  "grapple_beam": { "grants": { "grapple": true } },
+  "xray_scope": { "grants": { "xray": true } },
+  "charge_beam": { "grants": { "charge_shots": true } },
+  "ice_beam": { "grants": { "ice_shots": true } },
+  "wave_beam": { "grants": { "wave_shots": true } },
+  "spazer": { "grants": { "spazer_shots": true } },
+  "plasma_beam": { "grants": { "plasma_shots": true } },
+  "hyper_beam": { "grants": { "hyper_shots": true } },
+  "reserve_tank": { "grants": { "auto_reserves": true } }
+ }
+}

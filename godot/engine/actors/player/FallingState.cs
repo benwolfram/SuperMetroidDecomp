@@ -8,6 +8,9 @@ namespace Engine.Actors;
 /// </summary>
 public sealed class FallingState : PlayerState
 {
+    /// <inheritdoc/>
+    public override bool MayLandStill(Player owner) => (Stance?.Aim ?? owner.Aim) == Aim.Forward;
+
     /// <summary>A throw that goes on carrying the player in this state carries them by the move values the state itself steers by.</summary>
     public override string? MovesWhenThrown => FallingMoves;
 
@@ -29,7 +32,7 @@ public sealed class FallingState : PlayerState
     /// <summary>A fall.</summary>
     /// <param name="offFloor">
     /// Whether the player has walked off a floor, and so falls from rest unless they are rising or keep their speed
-    /// off a floor (<see cref="Player.KeepsSpeedOffFloor"/>).
+    /// off a floor (<see cref="PlayerDecisions.FallKeepsSpeedOffFloor"/>).
     /// </param>
     public FallingState(bool offFloor = false) => _offFloor = offFloor;
 
@@ -39,7 +42,7 @@ public sealed class FallingState : PlayerState
     /// <inheritdoc/>
     public override void Enter(Player owner)
     {
-        if (_offFloor && !owner.IsRising && !owner.KeepsSpeedOffFloor)
+        if (_offFloor && !owner.IsRising && !owner.Decides(PlayerDecisions.FallKeepsSpeedOffFloor))
             owner.FallFromRest();
         owner.SteerAfresh();
     }

@@ -21,6 +21,9 @@ namespace Game;
 /// </remarks>
 public sealed class SpinJumpingState : PlayerState, ISamusLook
 {
+    /// <inheritdoc/>
+    public override bool MayLandStill(Player owner) => true;
+
     /// <summary>The name of the move values a spin jump is steered by.</summary>
     public const string Moves = "spin_jumping";
 
@@ -136,8 +139,8 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
     internal static string LookFor(Player owner)
     {
         bool swamped = owner.IsWhollyInLiquid;
-        return !swamped && owner.Inventory.IsOn(Equipment.ScrewAttack) ? "screw_attacking"
-            : !swamped && owner.Inventory.IsOn(Equipment.SpaceJump) ? "space_jumping"
+        return !swamped && owner.Inventory.Can(Abilities.ScrewAttack) ? "screw_attacking"
+            : !swamped && owner.Inventory.Can(Abilities.SpaceJump) ? "space_jumping"
             : "spin_jumping";
     }
 
@@ -282,12 +285,12 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
 
         // Wholly under a liquid that hinders her, the spin neither jumps again nor hurts anything; under Redux it does
         // both as out of any liquid, with no sound of its own under water ($90:A445).
-        bool swamped = owner.IsWhollyInLiquid && !samus.Rules.SpinFreeInLiquid;
+        bool swamped = owner.IsWhollyInLiquid && !samus.Decides(Decisions.SpinFreeInLiquid);
         CountPicture(samus, swamped);
         if (!swamped)
         {
             TrySpaceJump(owner);
-            if (owner.Inventory.IsOn(Equipment.ScrewAttack) && samus.Power(HitKinds.ScrewAttack) is { } screw)
+            if (owner.Inventory.Can(Abilities.ScrewAttack) && samus.Power(HitKinds.ScrewAttack) is { } screw)
                 screw.IsActive = true;
             else if (samus.ChargeReaches(samus.Values.ChargedSpinUpdates) && samus.Power(HitKinds.ChargedSpin) is { } charged)
                 charged.IsActive = true;
@@ -476,7 +479,7 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
     /// </summary>
     private void TrySpaceJump(Player owner)
     {
-        if (!owner.Inventory.IsOn(Equipment.SpaceJump) || !owner.JumpPressed || owner.IsRising || owner.IsAdrift)
+        if (!owner.Inventory.Can(Abilities.SpaceJump) || !owner.JumpPressed || owner.IsRising || owner.IsAdrift)
             return;
         Pixels falling = owner.Velocity.Y;
         // The least speed is the medium's she was in as her last update ended, as the cartridge remembers it.
@@ -505,8 +508,8 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
 
     /// <summary>The sound of the spin she is in, out of a liquid.</summary>
     private static string SpinSound(Player owner) =>
-        owner.Inventory.IsOn(Equipment.ScrewAttack) ? Sounds.ScrewAttack
-        : owner.Inventory.IsOn(Equipment.SpaceJump) ? Sounds.SpaceJump
+        owner.Inventory.Can(Abilities.ScrewAttack) ? Sounds.ScrewAttack
+        : owner.Inventory.Can(Abilities.SpaceJump) ? Sounds.SpaceJump
         : Sounds.SpinJump;
 
     /// <summary>Left and right held together are read as the way ahead: the spin keeps its way.</summary>

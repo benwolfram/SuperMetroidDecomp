@@ -184,7 +184,13 @@ public static class PlacedSettings
     {
         (Variant.Type type, string of) = ItemsOf(setting);
         if (type == Variant.Type.Object && of == nameof(RoomVersion))
-            return Versions(value, at);
+        {
+            // In order, those with a condition before those with none, which would be chosen before any after it.
+            return new Godot.Collections.Array<RoomVersion>(Named<RoomVersion>(value, at).OrderBy(version => version.When is null));
+        }
+
+        if (type == Variant.Type.Object && of == nameof(MomentRule))
+            return new Godot.Collections.Array<MomentRule>(Named<MomentRule>(value, at));
         IReadOnlyList<JsonValue> items = Items(value, at);
         string At(int index) => $"{at}[{index}]";
         return type switch
@@ -206,22 +212,18 @@ public static class PlacedSettings
         return ((Variant.Type)int.Parse(parts[0].Split('/')[0], CultureInfo.InvariantCulture), parts.Length > 1 ? parts[1] : "");
     }
 
-    /// <summary>
-    /// A room's versions, each by a name, for a mod to change one or add another by it: in order, those with a condition
-    /// before those with none, which would be chosen before any after it.
-    /// </summary>
-    private static Variant Versions(JsonValue value, string at)
+    /// <summary>Things each by a name, as a room's versions and its rules are, for a mod to change one, add another or take one away (null) by it.</summary>
+    internal static List<T> Named<T>(JsonValue value, string at)
+        where T : Resource, new()
     {
-        var versions = new List<RoomVersion>();
-        foreach ((string name, JsonValue version) in Members(value, at))
+        var named = new List<T>();
+        foreach ((string name, JsonValue each) in Members(value, at))
         {
-            if (version is JsonNull)
-                continue;
-            RoomVersion made = Filled(new RoomVersion { ResourceName = name }, version, $"{at}.{name}");
-            versions.Add(made);
+            if (each is not JsonNull)
+                named.Add(Filled(new T { ResourceName = name }, each, at.Length == 0 ? name : $"{at}.{name}"));
         }
 
-        return new Godot.Collections.Array<RoomVersion>(versions.OrderBy(version => version.When is null));
+        return named;
     }
 
     private static Variant ResourceOf(string of, JsonValue value, string at) => of switch
@@ -283,6 +285,7 @@ public static class PlacedSettings
         {
             RoomVersion => new RoomVersion(),
             RelayRule => new RelayRule(),
+            MomentRule => new MomentRule(),
             _ => throw new InvalidDataException($"holds a {resource.GetType().Name}, which a room's file cannot hold"),
         };
         foreach ((string name, Setting setting) in SettingsOf(resource))
@@ -333,16 +336,16 @@ public static class PlacedSettings
                 return new JsonNull();
             case Variant.Type.Object when value.AsGodotObject() is Condition condition:
                 return Written(condition);
-            case Variant.Type.Array when ItemsOf(setting).Class == nameof(RoomVersion):
-                var versions = new JsonObject();
+            case Variant.Type.Array when ItemsOf(setting).Class is nameof(RoomVersion) or nameof(MomentRule):
+                var named = new JsonObject();
                 foreach (Variant each in value.AsGodotArray())
                 {
-                    var version = (RoomVersion)each.AsGodotObject();
-                    string name = version.ResourceName.Length > 0 ? version.ResourceName : throw new InvalidDataException("has a version with no name (its resource's name)");
-                    versions.Add(name, Written((Resource)version));
+                    var resource = (Resource)each.AsGodotObject();
+                    string name = resource.ResourceName.Length > 0 ? resource.ResourceName : throw new InvalidDataException($"has one of its {setting.Property} with no name (its resource's name)");
+                    named.Add(name, Written(resource));
                 }
 
-                return versions;
+                return named;
             case Variant.Type.Array:
                 Variant.Type type = ItemsOf(setting).Type;
                 return new JsonArray([.. value.AsGodotArray().Select(item => item.Obj is Condition part ? Written(part)
