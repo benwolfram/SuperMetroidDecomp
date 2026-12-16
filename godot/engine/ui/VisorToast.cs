@@ -69,7 +69,7 @@ public partial class VisorToast : Node2D
         if (toast is not null)
         {
             // It stands at the top centre where the HUD leaves room: under its strip, or under a countdown there.
-            toast.Position = toast.Position with { Y = play.Hud?.TopReadoutY(Half + 2) + 5 ?? 17 };
+            toast.Position = toast.Position with { Y = play.Hud?.TopReadoutY(Half + 2) ?? 12 };
             toast.Step(work);
         }
     }

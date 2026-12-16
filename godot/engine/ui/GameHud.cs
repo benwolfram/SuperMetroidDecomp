@@ -20,11 +20,11 @@ public abstract partial class GameHud : ScreenLayer
     public virtual int StripHeight => 0;
 
     /// <summary>
-    /// How far down the top of a readout of play's own, as a station's work, stands at the top centre of the standard screen, laid
+    /// How far down the top of the letters of a readout of play's own, as a station's work, stands at the top centre of the standard screen, laid
     /// out <paramref name="halfWidth"/> pixels each side of the middle: under the strip, and under anything the HUD
     /// shows there now.
     /// </summary>
-    public virtual int TopReadoutY(int halfWidth) => StripHeight + 7;
+    public virtual int TopReadoutY(int halfWidth) => StripHeight + 12;
 
     /// <summary>Called as each room is set up and after each update of play, to show things as they now are.</summary>
     public abstract void Refresh(GameSession session, Room room);
