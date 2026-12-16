@@ -182,6 +182,40 @@ public sealed class PauseRingChecks
         Expect.True(Shows(play, options, "menu_mapping"), "the CONFIG page is back, in the language chosen");
     }
 
+    /// <summary>
+    /// On the pause screen's Mapping page, a new button for the row that turns the pages turns none while it is held yet
+    /// from being given, which it did as it came to give R (#5048); let go and pressed again, it turns the page.
+    /// </summary>
+    [Check]
+    public void GivingTheTurningRowAButtonTurnsNoPage()
+    {
+        GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
+        play.Step(GameAction.Pause);
+        StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
+        PageFade fade = ((PauseScreen)play.Session.Mode).PageFade;
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        play.Steps(fade.InUpdates);
+        var options = (OptionsMenuMode)play.Session.Mode;
+
+        play.PointAt(Shown(play, options, "menu_mapping"), press: true);
+        play.Step();
+        play.PointAt(Shown(play, options, "mapping_angle_up"), press: true);
+        play.Step();
+
+        // The button goes down and is bound, and from the next update on it gives the row's action, held yet.
+        play.Session.Step(new GameInput([], [], ["pad:5"]));
+        Expect.Equal("pad:5", play.Session.Options.ButtonsOf(Actions.AngleUp.Name).Single(), "the row has the button");
+        for (int update = 0; update < fade.OutUpdates + fade.InUpdates + 2; update++)
+            play.Step(Actions.AngleUp);
+        Expect.True(play.Session.Mode is OptionsMenuMode, $"the button given turned the page to {play.Session.Mode.GetType().Name}");
+        Expect.True(Shows(play, options, "menu_reset_to_default"), "the Mapping page is shown yet");
+
+        play.Step();
+        play.Step(Actions.AngleUp);
+        StepUntil(play, () => play.Session.Mode is PauseScreen, [], "the button let go and pressed again turns the page");
+    }
+
     /// <summary>The label <paramref name="options"/> shows with the words named <paramref name="words"/>, a page's opener with its mark after them.</summary>
     private static Godot.Label Shown(GlitchPlay play, OptionsMenuMode options, string words) =>
         options.FindChildren("*", "Label", true, false).OfType<Godot.Label>().FirstOrDefault(label => IsOf(play, label, words))

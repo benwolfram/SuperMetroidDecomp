@@ -107,6 +107,12 @@ public partial class OptionsMenuMode : GameMode
     private ButtonMapping? _mapping;
 
 
+    /// <summary>
+    /// What the button a Mapping row was last given gives, while it is held yet from being given: the press was the row's,
+    /// and gives the menu none of it until it is let go (#5048).
+    /// </summary>
+    private GameAction[] _givenAsBound = [];
+
     /// <summary>The action of the Mapping row confirmed, whose button is the next pressed; null while no row waits for one.</summary>
     private GameAction? _binding;
 
@@ -845,6 +851,8 @@ public partial class OptionsMenuMode : GameMode
         // actions of play (#4747); Start stops it waiting.
         ButtonMapping mapping = Mapping();
         mapping.NoteDevice(input);
+        _givenAsBound = [.. _givenAsBound.Where(input.IsHeld)];
+        input = _givenAsBound.Aggregate(input, (left, given) => left.Without(given));
         OptionsRow[] shown = Rows;
         if (_binding is { } binding)
         {
@@ -853,6 +861,7 @@ public partial class OptionsMenuMode : GameMode
             else if (mapping.Pressed(input) is { } pressed && mapping.Bind(binding, pressed))
             {
                 _binding = null;
+                _givenAsBound = [.. Session.Definition.AllActions.Where(action => Session.Options.ButtonsOf(action.Name).Contains(pressed))];
                 Sound(menu => menu.SelectSound);
             }
 
