@@ -15,17 +15,29 @@ internal static class HungScript
     /// <summary>How long a call goes on before the notice is shown, in milliseconds. It only says when to tell the player: the call goes on as long as it will.</summary>
     private const long Noticed = 1000;
 
-    private static CanvasLayer? _notice;
+    /// <summary>How large the notice's words are, and how far they stand from the window's sides and the notice's edges.</summary>
+    private const int FontSize = 8, Margin = 8;
+
+    /// <summary>The canvas the notice is drawn on and the one thing on it; none while none is shown.</summary>
+    private static (Rid Canvas, Rid Item)? _notice;
 
     /// <summary>The words of the notice, from the game's own in the player's language; the session gives them as it lays the mods.</summary>
     public static string Words { get; set; } = "";
+
+    /// <summary>What the mod laid from a folder is called, to the player; the session gives it with the words.</summary>
+    public static Func<string, string> NameOf { get; set; } = static folder => folder;
 
     /// <summary>The code of the mod <paramref name="code"/> goes on, <paramref name="milliseconds"/> after it was called; or is over, where that is null.</summary>
     public static void Watch(LuauMod code, long? milliseconds)
     {
         if (milliseconds is null)
         {
-            _notice?.QueueFree();
+            if (_notice is { } shown)
+            {
+                RenderingServer.FreeRid(shown.Item);
+                RenderingServer.FreeRid(shown.Canvas);
+            }
+
             _notice = null;
             return;
         }
@@ -41,18 +53,22 @@ internal static class HungScript
             code.Stop();
     }
 
+    /// <summary>
+    /// Draws the notice over the window's picture: by the rendering server itself, as a node added now is drawn only once
+    /// Godot's own turn comes, which waits on the code.
+    /// </summary>
     private static void Show(SceneTree tree, LuauMod code)
     {
-        _notice = new CanvasLayer { Name = "HungScript", Layer = 100 };
-        var ground = new ColorRect { Color = new Color(0, 0, 0, 0.8f), AnchorRight = 1, AnchorTop = 0.35f, AnchorBottom = 0.65f };
-        _notice.AddChild(ground);
-        var words = new Label
-        {
-            Text = $"{Path.GetFileName(Path.GetDirectoryName(code.Mod))}\n{Words}", AnchorRight = 1, AnchorTop = 0.35f, AnchorBottom = 0.65f, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-        };
-        words.AddThemeFontSizeOverride("font_size", 8);
-        _notice.AddChild(words);
-        tree.Root.AddChild(_notice);
+        Rid canvas = RenderingServer.CanvasCreate(), item = RenderingServer.CanvasItemCreate();
+        _notice = (canvas, item);
+        RenderingServer.CanvasItemSetParent(item, canvas);
+        RenderingServer.ViewportAttachCanvas(tree.Root.GetViewportRid(), canvas);
+        RenderingServer.ViewportSetCanvasStacking(tree.Root.GetViewportRid(), canvas, 100, 0);
+        Vector2 size = tree.Root.GetVisibleRect().Size;
+        Font font = ThemeDB.FallbackFont;
+        string words = $"{NameOf(code.Mod)}\n{Words}";
+        float height = font.GetMultilineStringSize(words, HorizontalAlignment.Center, size.X - 2 * Margin, FontSize).Y, top = (size.Y - height) / 2;
+        RenderingServer.CanvasItemAddRect(item, new Rect2(0, top - Margin, size.X, height + 2 * Margin), new Color(0, 0, 0, 0.85f));
+        font.DrawMultilineString(item, new Vector2(Margin, top + font.GetAscent(FontSize)), words, HorizontalAlignment.Center, size.X - 2 * Margin, FontSize);
     }
 }

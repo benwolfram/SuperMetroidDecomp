@@ -202,7 +202,7 @@ public sealed class GameSession
         _font = null;
         _worldIndex = null;
         if (layers.Count > 0 && Text.Has("mod_hung"))
-            Engine.Mods.HungScript.Words = Text.Get("mod_hung");
+            (Engine.Mods.HungScript.Words, Engine.Mods.HungScript.NameOf) = (Text.Get("mod_hung"), folder => Mods.HolderOf(folder)?.Mod.Manifest.Name ?? folder);
         _player?.Inventory.GoBy(Definition.ReadAbilities(Content));
         (_decisions, _rules) = (null, null);
         if (_layout is { IsAuthored: true })
