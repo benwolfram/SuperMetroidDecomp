@@ -100,8 +100,9 @@ distribution. `release.py package-rebirth-appimage-<machine>` makes it: the AppI
 **How it runs.** An AppImage is mounted where nothing can be written, and the game keeps its assets, saves, options, mods
 and renderer in its own folder. So its `AppRun` (`tools/appimage/AppRun`) lays the game out in the folder
 `SuperMetroidRebirth` beside the AppImage, once for each build (told by a hash of its files, `build`), and runs it from
-there: the game itself knows nothing of AppImages. A newer AppImage lays its programs over the old ones and leaves the
-player's files.
+there: the game itself knows nothing of AppImages. Where the AppImage lies in a folder that cannot be written, that folder
+is in the player's home instead, `~/.local/share/SuperMetroidRebirth` (`$XDG_DATA_HOME`, #5076). A newer AppImage lays its
+programs over the old ones and leaves the player's files.
 
 **What checks it.** The Linux job runs each AppImage once (`--appimage-extract-and-run`, as a runner has no FUSE), and the
 game laid out of it says its version.

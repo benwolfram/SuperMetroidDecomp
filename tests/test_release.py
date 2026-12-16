@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -80,6 +81,29 @@ class ReleaseTests(unittest.TestCase):
             (source / "SuperMetroidRebirth.arm64").write_text("another build")
             release.lay_out_appimage(source, files, "arm64", folder)
             self.assertNotEqual((folder / "build").read_text(), first, "another build is told from the first")
+
+    @unittest.skipIf(os.name == "nt", "runs the AppImage's own program, which Linux runs")
+    def test_appimage_kept_where_nothing_can_be_written_lays_the_game_out_in_the_players_home(self):
+        with tempfile.TemporaryDirectory() as root:
+            source, folder, kept, home = (Path(root) / name for name in ("export", "AppDir", "kept", "home"))
+            for made in (source, folder, kept, home):
+                made.mkdir()
+            for name in release.REBIRTH_DESKTOP_FILES["rebirth-appimage-arm64"]:
+                (source / name).write_text('#!/bin/sh\necho "$0"\n')
+            release.lay_out_appimage(source, [p for p in source.rglob("*") if p.is_file()], "arm64", folder)
+            places = {name: value for name, value in os.environ.items() if name != "XDG_DATA_HOME"}
+            places.update(HOME=str(home), APPIMAGE=str(kept / "Game.AppImage"))
+
+            def ran_from():
+                return Path(subprocess.run([folder / "AppRun"], env=places, check=True, capture_output=True, text=True).stdout.strip()).parent
+
+            kept.chmod(0o555)
+            self.assertEqual(ran_from(), home / ".local/share/SuperMetroidRebirth", "the folder cannot be written")
+            kept.chmod(0o755)
+            self.assertEqual(ran_from(), kept.resolve() / "SuperMetroidRebirth", "the folder can be written")
+            kept.chmod(0o555)
+            self.assertEqual(ran_from(), kept.resolve() / "SuperMetroidRebirth", "the game's own folder there can be written")
+            kept.chmod(0o755)
 
     def test_an_appimage_is_told_by_its_marks(self):
         with tempfile.TemporaryDirectory() as root:
