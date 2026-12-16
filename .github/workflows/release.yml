@@ -46,7 +46,7 @@ jobs:
           RELEASE_EVENT: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) && 'push' || 'build' }}
           RELEASE_RUN: ${{ github.run_number }}
         run: python tools/release.py version
-      - run: python -m unittest discover -s tests -p 'test_release.py'
+      - run: python -m unittest discover -s tests -p 'test_*.py'
 
   # Each platform's game is compiled ahead of time (NativeAOT, #4778, #4865), which compiles only for the system it runs
   # on: Windows is exported on a Windows runner, Linux and Android on Linux ones.
@@ -333,12 +333,8 @@ jobs:
           godot="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v*_mono_linux.x86_64')"
           [ -x "$godot" ]
           echo "GODOT=$godot" >> "$GITHUB_ENV"
-      - name: Build the game and import the project
-        run: |
-          set -euo pipefail
-          python tools/release.py stamp-version godot/project.godot "$RELEASE_VERSION"
-          dotnet build godot/Engine.csproj --configuration Debug --nologo
-          "$GODOT" --headless --path godot --import
+      - name: Stamp the version
+        run: python tools/release.py stamp-version godot/project.godot "$RELEASE_VERSION"
       - name: Export Rebirth for Android and sign it
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -349,15 +345,6 @@ jobs:
         run: |
           set -euo pipefail
           python tools/release.py stamp-android godot/export_presets.cfg "$RELEASE_VERSION" "$RELEASE_CODE"
-          # The Android game runs on our own build of Godot's engine, without what it does not use (#4818): fetched from
-          # our fork's release, checked, and swapped into the Android build template. See docs/releases.md.
-          python tools/release.py prepare-android-template \
-            ~/.local/share/godot/export_templates/"$GODOT_TEMPLATES"/android_source.zip out/engine godot/.rebirth-engine/android_source.zip
-          # The Android game is compiled ahead of time (#4778), linked by the Android NDK's clang from the PATH.
-          ndk_bin="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          [ -x "$ndk_bin/clang" ]
-          export PATH="$ndk_bin:$PATH"
-          mkdir -p out/rebirth-android
           # Godot holds Gradle's output until the build ends, so a build waiting on a refused download would show nothing.
           # Gradle's daemon writes its own log as it goes: it is followed into this step while Godot runs the export, all
           # but the daemon's DEBUG lines, each marked [gradle]. The follower is a process group of its own, ended with the
@@ -373,9 +360,10 @@ jobs:
           ' "$started" &
           follower=$!
           trap 'kill -- -"$follower" 2>/dev/null || true' EXIT
-          # Exported by Godot's gradle build, from the build template installed with it (#4778).
-          "$GODOT" --headless --path godot --install-android-build-template --export-release "Android" "$PWD/out/rebirth-android/unsigned.apk"
-          [ -s out/rebirth-android/unsigned.apk ]
+          # Built as every Android build is, on any machine (docs/android-build.md): the game built, the project imported,
+          # our own engine (#4818) swapped into the build template, the game compiled ahead of time by the NDK's clang
+          # (#4778), and an APK that holds no game refused.
+          GODOT4_BIN="$GODOT" python tools/android_build.py build out/rebirth-android/unsigned.apk
           python tools/release.py sign-android out/rebirth-android/unsigned.apk out/rebirth-android/signed.apk
           python tools/release.py package-rebirth-android out/rebirth-android/signed.apk out/artifacts
           # The frame-time diagnostic is an app of its own beside the game (#4942), signed with the same key.

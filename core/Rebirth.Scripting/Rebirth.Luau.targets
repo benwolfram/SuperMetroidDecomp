@@ -5,18 +5,23 @@
     <LuauNative>$(MSBuildThisFileDirectory)native/</LuauNative>
     <LuauPlatform Condition=" '$(GodotTargetPlatform)' == 'android' ">android</LuauPlatform>
     <LuauPlatform Condition=" '$(LuauPlatform)' == '' and '$(OS)' == 'Windows_NT' ">windows</LuauPlatform>
+    <LuauPlatform Condition=" '$(LuauPlatform)' == '' and $([MSBuild]::IsOSPlatform('OSX')) ">macos</LuauPlatform>
     <LuauPlatform Condition=" '$(LuauPlatform)' == '' ">linux</LuauPlatform>
+    <LuauPython Condition=" '$(OS)' == 'Windows_NT' ">python</LuauPython>
+    <LuauPython Condition=" '$(OS)' != 'Windows_NT' ">python3</LuauPython>
     <LuauOutput>$(MSBuildThisFileDirectory)obj/native/$(LuauPlatform)/</LuauOutput>
     <LuauStatic Condition=" '$(LuauPlatform)' == 'windows' ">$(LuauOutput)rebirth_luau.lib</LuauStatic>
     <LuauStatic Condition=" '$(LuauPlatform)' != 'windows' ">$(LuauOutput)librebirth_luau.a</LuauStatic>
     <LuauShared Condition=" '$(LuauPlatform)' == 'windows' ">rebirth_luau.dll</LuauShared>
     <LuauShared Condition=" '$(LuauPlatform)' == 'linux' ">librebirth_luau.so</LuauShared>
+    <LuauShared Condition=" '$(LuauPlatform)' == 'macos' ">librebirth_luau.dylib</LuauShared>
   </PropertyGroup>
   <ItemGroup Condition=" '$(PublishAot)' == 'true' ">
     <NativeLibrary Include="$(LuauStatic)" />
     <DirectPInvoke Include="rebirth_luau" />
     <!-- Luau is C++, whose own library the linker is told of; on Android it is within Luau's (build.py). -->
     <LinkerArg Condition=" '$(LuauPlatform)' == 'linux' " Include="-lstdc++" />
+    <LinkerArg Condition=" '$(LuauPlatform)' == 'macos' " Include="-lc++" />
   </ItemGroup>
   <ItemGroup Condition=" '$(PublishAot)' != 'true' ">
     <None Include="$(LuauOutput)$(LuauShared)" Link="$(LuauShared)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
@@ -25,6 +30,7 @@
     <LuauSource Include="$(LuauNative)**/*.cpp;$(LuauNative)**/*.h;$(LuauNative)build.py" />
   </ItemGroup>
   <Target Name="BuildLuau" BeforeTargets="AssignTargetPaths;Build" Inputs="@(LuauSource)" Outputs="$(LuauStatic)">
-    <Exec Command="python &quot;$(LuauNative)build.py&quot; $(LuauPlatform) &quot;$(LuauOutput.TrimEnd('/'))&quot;" />
+    <!-- Python is python on Windows, and python3 on macOS and most Linux, which have no python unless one is made. -->
+    <Exec Command="$(LuauPython) &quot;$(LuauNative)build.py&quot; $(LuauPlatform) &quot;$(LuauOutput.TrimEnd('/'))&quot;" />
   </Target>
 </Project>

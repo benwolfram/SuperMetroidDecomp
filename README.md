@@ -153,6 +153,7 @@ played, your platform, and how to make the problem happen. For a crash or a slow
 - The test fixtures (`glitch-demos/`, `csharp/test-fixtures/`, the Godot glitch fixtures) are kept in Git LFS, and a
   clone leaves them out. To run the checks, fetch them: `git config lfs.fetchexclude ""` then `git lfs pull`.
 - [Tagged releases and Discord announcements](docs/releases.md).
+- [Building the Android game](docs/android-build.md) on Linux or macOS.
 
 The cartridge's behaviour is cross-checked against:
 

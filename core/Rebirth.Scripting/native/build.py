@@ -1,9 +1,9 @@
 """Compiles Luau and the game's bridge to it (#4973).
 
-    python build.py windows|linux|android <output folder>
+    python3 build.py windows|linux|macos|android <output folder>
 
 Writes a static library, which a game compiled ahead of time links in, and for Windows and Linux a shared one beside it,
-which the editor's builds load. Windows needs Visual Studio's C++ tools, linux clang++ and ar, and android the NDK's, named by
+which the editor's builds load. Windows needs Visual Studio's C++ tools, linux and macos clang++ and ar, and android the NDK's, named by
 ANDROID_NDK_ROOT. Every target computes in the same way: no fused multiplications, which would round otherwise."""
 import os
 import pathlib
@@ -59,7 +59,7 @@ def seal(out: pathlib.Path, compiler: list[str], copier: str, objects: list[str]
     return str(sealed)
 
 
-def clang(out: pathlib.Path, compiler: list[str], archiver: str, shared: bool, copier: str | None = None) -> None:
+def clang(out: pathlib.Path, compiler: list[str], archiver: str, shared: str | None, copier: str | None = None) -> None:
     objects = []
     for source in sources():
         made = out / (source.stem + ".o")
@@ -73,11 +73,11 @@ def clang(out: pathlib.Path, compiler: list[str], archiver: str, shared: bool, c
     library.unlink(missing_ok=True)
     subprocess.run([archiver, "rcs", str(library), *objects], check=True)
     if shared:
-        subprocess.run([*compiler, "-shared", *objects, "-o", str(out / f"lib{NAME}.so")], check=True)
+        subprocess.run([*compiler, "-shared", *objects, "-o", str(out / f"lib{NAME}.{shared}")], check=True)
 
 
 def main() -> int:
-    if len(sys.argv) != 3 or sys.argv[1] not in ("windows", "linux", "android"):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("windows", "linux", "macos", "android"):
         sys.stderr.write(__doc__ + "\n")
         return 2
     out = pathlib.Path(sys.argv[2]).resolve()
@@ -85,13 +85,16 @@ def main() -> int:
     if sys.argv[1] == "windows":
         windows(out)
     elif sys.argv[1] == "linux":
-        clang(out, ["clang++"], "ar", shared=True)
+        clang(out, ["clang++"], "ar", shared="so")
+    elif sys.argv[1] == "macos":
+        clang(out, ["clang++"], "ar", shared="dylib")
     else:
-        host = "windows-x86_64" if os.name == "nt" else "linux-x86_64"
+        # The NDK's prebuilt tools are named for the machine they run on; the macOS NDK's are universal, under darwin-x86_64.
+        host = "windows-x86_64" if os.name == "nt" else "darwin-x86_64" if sys.platform == "darwin" else "linux-x86_64"
         tools = pathlib.Path(os.environ["ANDROID_NDK_ROOT"]) / "toolchains/llvm/prebuilt" / host / "bin"
         suffix = ".exe" if os.name == "nt" else ""
         # The level .NET's own linux-bionic build links for.
-        clang(out, [str(tools / f"clang++{suffix}"), "--target=aarch64-linux-android21"], str(tools / f"llvm-ar{suffix}"), shared=False,
+        clang(out, [str(tools / f"clang++{suffix}"), "--target=aarch64-linux-android21"], str(tools / f"llvm-ar{suffix}"), shared=None,
               copier=str(tools / f"llvm-objcopy{suffix}"))
     return 0
 
