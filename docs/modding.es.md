@@ -271,67 +271,68 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
-  Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors** y su **Enemy Drops**, cada una una carpeta de
-  archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de
-  puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los
-  lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y
-  el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
-  (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo, `ice_special_attack_circle_radius` 96 e
-  `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope da como 26 su `xray_widest_half_width`,
-  así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada lado, y como 27 su `xray_widening_step`,
-  así que está del todo abierto la primera actualización en que se ensancha; y, desde la versión 2.0.0-unstable.11 del
-  juego, como 2 su `xray_swing_step`, cuánto gira el cono cada actualización (`samus/samus.json`). Gunship Landing da,
-  desde la versión 2.0.0-unstable.11 del juego, el `descent_slows_above` de la nave (`objects/gunship.json`), cuántos
-  píxeles por encima de donde se posa la nave que baja a aterrizar pasa de 4.5 píxeles por actualización a 2.5, como 373
-  en lugar de los 351 del cartucho; las versiones anteriores del mod llevan la opción vacía. Elevator Speed, desde la
-  versión 2.0.0-unstable.11 del juego, da los píxeles por actualización del ascensor en cada etapa de un viaje
-  (`objects/elevator.json`): `leaving_up_speed` 2.5, `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, para las
-  actualizaciones en que un viaje hacia abajo sigue tras su puerta, y `arriving_speed` 2.5, cada uno 1.5 en el cartucho.
-  El ajuste Fast Elevators del jugador, si está activado, se impone a ellos. Las versiones anteriores del mod llevan la
-  opción vacía. Door Speed, desde la versión 2.0.0-unstable.11 del juego, da el ritmo del paso por cada puerta
-  (`rooms/door_passage.json`): su `scroll_step` de 8 píxeles por actualización en lugar de los 4 del cartucho, así que
-  el desplazamiento tarda la mitad de las actualizaciones y lleva a Samus el doble de lejos en cada una, y su
-  `fade_parts` de 6 en lugar de 12, así que cada fundido tarda nueve actualizaciones en lugar de quince. Las puertas
-  rápidas de VARIA solo doblan el desplazamiento propio del cartucho, así que con las dos el desplazamiento es el de
-  Door Speed. También da a las imágenes de cada tapa de puerta el ritmo de Redux
-  (`objects/door_cap_<color>_<lado>.json`, InstructionLists.asm de Redux): una tapa se abre en tres actualizaciones, una
-  por cada una de sus imágenes entreabierta, medio abierta y casi abierta, donde el cartucho muestra cada una durante
-  cuatro (la gris, y la amarilla que mira a la izquierda) o seis. Al cerrarse tras ella, una tapa gris, verde o amarilla
-  muestra su hueco despejado durante ocho actualizaciones en lugar de dos y cada imagen siguiente durante una en lugar
-  de dos, aunque la amarilla que mira a la derecha muestra su hueco despejado solo una, así que se cierra sin oírse, con
-  su sonido pedido mientras la sala aún aparece; una tapa azul, una que vuelve como azul una vez abierta y una roja que
-  mira a la izquierda, a la derecha o abajo muestran su hueco despejado durante ocho y se cierran al ritmo del cartucho,
-  una roja que mira a la izquierda o a la derecha con el sonido de la escotilla de la nave (`sound:` en su paso); la
-  tapa roja que mira arriba se cierra como la del cartucho. Las versiones anteriores del mod llevan las tapas de la
-  opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y ningún paso. Message Boxes, desde la versión
-  2.0.0-unstable.11 del juego, da el `message_hold_updates` de cada objeto (`items/<objeto>.json`), cuántas
-  actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32 en lugar de los 360 del cartucho
-  ($85:8491); los mensajes de una estación conservan los suyos. Las versiones anteriores del mod llevan la opción vacía.
-  Equipment Page, desde la versión 2.0.0-unstable.11 del juego, activa los `items_found` y el `play_time` de la página
-  de equipo (`pause/pause.json`), cifras que el extractor coloca y dibuja con los tiles propios del cartucho pero deja
-  ocultas: la parte de los lugares de objetos del mundo cuyos objetos ella ha encontrado, como `045.0%`, en un recuadro
-  titulado ITEMS sobre el recuadro de reservas, y el tiempo que lleva jugado, como `01:23:45`, en un recuadro titulado
-  TIME sobre el recuadro del traje. Los `lowers` de `play_time` bajan una fila el lado derecho de la página, su base,
-  textos, controles y lugares del selector, para dejar sitio a su recuadro. Las versiones anteriores del mod llevan la
-  opción vacía. Clear Time, desde la versión 2.0.0-unstable.11 del juego, hace que el tiempo de la partida del final
-  muestre los segundos de juego tras los minutos (`cinematics/ending.json`): su `clear_time_seconds` true, así que el
-  tiempo se lee en horas, minutos y segundos, las dos cifras de cada número puestas juntas en los cinco pasos del
-  cartucho, y las palabras y las cifras más a la izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en
-  la `x` 48 en lugar de la 64 del cartucho y `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones
-  anteriores del mod llevan la opción vacía. Item Sounds, desde la versión 2.0.0-unstable.11 del juego, da a cada tanque
-  de expansión (`items/<objeto>.json`: el tanque de energía, el de reserva y los de misiles, supermisiles y superbombas)
-  el `sound` `samus_charged_plasma` y un `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en
-  el `in_shell` de los tanques de misiles, supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound`
-  vacío del cartucho y su `fanfare` `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje
-  (`messages/box.json`) un `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un
-  `fanfare_silences_sounds` verdadero, así que los sonidos se siguen parando con una fanfarria. Las versiones anteriores
-  del mod llevan la opción vacía. Fireflea X-ray da, desde la versión 2.0.0-unstable.11 del juego, como true su
-  `xray_shows_backdrops_scrolling_with_room` (`samus/samus.json`): en cualquier sala cuyos bloques ve, el visor de rayos
-  X muestra dentro de su cono, bajo los tiles de la sala, los fondos que se desplazan con la sala, la roca que la sala
-  dibuja detrás de sí; y así ve también los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su
-  oscuridad mientras mira y oscurece la sala fuera de su cono, como en cualquier otra sala. El del cartucho no muestra
-  ningún fondo en su cono y no ve ningún bloque en una sala de Firefleas. Las versiones anteriores del mod llevan la
-  opción vacía. Power Bomb Reveal da como `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
+  Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops** y su **Quicksand**, cada
+  una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health`
+  de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las
+  mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el
+  `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada
+  variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
+  `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
+  da como 26 su `xray_widest_half_width`, así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada
+  lado, y como 27 su `xray_widening_step`, así que está del todo abierto la primera actualización en que se ensancha; y,
+  desde la versión 2.0.0-unstable.11 del juego, como 2 su `xray_swing_step`, cuánto gira el cono cada actualización
+  (`samus/samus.json`). Gunship Landing da, desde la versión 2.0.0-unstable.11 del juego, el `descent_slows_above` de la
+  nave (`objects/gunship.json`), cuántos píxeles por encima de donde se posa la nave que baja a aterrizar pasa de 4.5
+  píxeles por actualización a 2.5, como 373 en lugar de los 351 del cartucho; las versiones anteriores del mod llevan la
+  opción vacía. Elevator Speed, desde la versión 2.0.0-unstable.11 del juego, da los píxeles por actualización del
+  ascensor en cada etapa de un viaje (`objects/elevator.json`): `leaving_up_speed` 2.5, `leaving_down_speed` 2,
+  `leaving_down_speed_into_door` 1, para las actualizaciones en que un viaje hacia abajo sigue tras su puerta, y
+  `arriving_speed` 2.5, cada uno 1.5 en el cartucho. El ajuste Fast Elevators del jugador, si está activado, se impone a
+  ellos. Las versiones anteriores del mod llevan la opción vacía. Door Speed, desde la versión 2.0.0-unstable.11 del
+  juego, da el ritmo del paso por cada puerta (`rooms/door_passage.json`): su `scroll_step` de 8 píxeles por
+  actualización en lugar de los 4 del cartucho, así que el desplazamiento tarda la mitad de las actualizaciones y lleva
+  a Samus el doble de lejos en cada una, y su `fade_parts` de 6 en lugar de 12, así que cada fundido tarda nueve
+  actualizaciones en lugar de quince. Las puertas rápidas de VARIA solo doblan el desplazamiento propio del cartucho,
+  así que con las dos el desplazamiento es el de Door Speed. También da a las imágenes de cada tapa de puerta el ritmo
+  de Redux (`objects/door_cap_<color>_<lado>.json`, InstructionLists.asm de Redux): una tapa se abre en tres
+  actualizaciones, una por cada una de sus imágenes entreabierta, medio abierta y casi abierta, donde el cartucho
+  muestra cada una durante cuatro (la gris, y la amarilla que mira a la izquierda) o seis. Al cerrarse tras ella, una
+  tapa gris, verde o amarilla muestra su hueco despejado durante ocho actualizaciones en lugar de dos y cada imagen
+  siguiente durante una en lugar de dos, aunque la amarilla que mira a la derecha muestra su hueco despejado solo una,
+  así que se cierra sin oírse, con su sonido pedido mientras la sala aún aparece; una tapa azul, una que vuelve como
+  azul una vez abierta y una roja que mira a la izquierda, a la derecha o abajo muestran su hueco despejado durante ocho
+  y se cierran al ritmo del cartucho, una roja que mira a la izquierda o a la derecha con el sonido de la escotilla de
+  la nave (`sound:` en su paso); la tapa roja que mira arriba se cierra como la del cartucho. Las versiones anteriores
+  del mod llevan las tapas de la opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y ningún paso.
+  Message Boxes, desde la versión 2.0.0-unstable.11 del juego, da el `message_hold_updates` de cada objeto
+  (`items/<objeto>.json`), cuántas actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32
+  en lugar de los 360 del cartucho ($85:8491); los mensajes de una estación conservan los suyos. Las versiones
+  anteriores del mod llevan la opción vacía. Equipment Page, desde la versión 2.0.0-unstable.11 del juego, activa los
+  `items_found` y el `play_time` de la página de equipo (`pause/pause.json`), cifras que el extractor coloca y dibuja
+  con los tiles propios del cartucho pero deja ocultas: la parte de los lugares de objetos del mundo cuyos objetos ella
+  ha encontrado, como `045.0%`, en un recuadro titulado ITEMS sobre el recuadro de reservas, y el tiempo que lleva
+  jugado, como `01:23:45`, en un recuadro titulado TIME sobre el recuadro del traje. Los `lowers` de `play_time` bajan
+  una fila el lado derecho de la página, su base, textos, controles y lugares del selector, para dejar sitio a su
+  recuadro. Las versiones anteriores del mod llevan la opción vacía. Clear Time, desde la versión 2.0.0-unstable.11 del
+  juego, hace que el tiempo de la partida del final muestre los segundos de juego tras los minutos
+  (`cinematics/ending.json`): su `clear_time_seconds` true, así que el tiempo se lee en horas, minutos y segundos, las
+  dos cifras de cada número puestas juntas en los cinco pasos del cartucho, y las palabras y las cifras más a la
+  izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en la `x` 48 en lugar de la 64 del cartucho y
+  `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod llevan la opción vacía. Item
+  Sounds, desde la versión 2.0.0-unstable.11 del juego, da a cada tanque de expansión (`items/<objeto>.json`: el tanque
+  de energía, el de reserva y los de misiles, supermisiles y superbombas) el `sound` `samus_charged_plasma` y un
+  `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en el `in_shell` de los tanques de misiles,
+  supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound` vacío del cartucho y su `fanfare`
+  `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje (`messages/box.json`) un
+  `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un `fanfare_silences_sounds` verdadero, así que
+  los sonidos se siguen parando con una fanfarria. Las versiones anteriores del mod llevan la opción vacía. Fireflea
+  X-ray da, desde la versión 2.0.0-unstable.11 del juego, como true su `xray_shows_backdrops_scrolling_with_room`
+  (`samus/samus.json`): en cualquier sala cuyos bloques ve, el visor de rayos X muestra dentro de su cono, bajo los
+  tiles de la sala, los fondos que se desplazan con la sala, la roca que la sala dibuja detrás de sí; y así ve también
+  los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su oscuridad mientras mira y oscurece la sala
+  fuera de su cono, como en cualquier otra sala. El del cartucho no muestra ningún fondo en su cono y no ve ningún
+  bloque en una sala de Firefleas. Las versiones anteriores del mod llevan la opción vacía. Power Bomb Reveal da como
+  `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
   (`blocks/shot_block_respawning_super_missile_block.json` y `blocks/shot_block_permanent_super_missile_block.json`), de
   los bloques que se desmoronan (`blocks/special_respawning_crumble1x1.json` y los otros siete
   `blocks/special_*_crumble*.json`) y de los bloques de Speed Booster (`blocks/special_respawning_speed_block.json`,
@@ -367,7 +368,14 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   reescribe en el banco $B4 ($B4:F1F4 a $B4:F4B7) (`enemies/<enemigo>.json`, `nothing`, `minor` y `major`), y los
   botines de la lava de un Magdollite y de las esporas de Spore Spawn (`shots`, como los `drops` de su `projectile`): la
   mayoría ya no deja nada y ofrece un Super Missile y una Power Bomb con 60 de 255 cada uno, donde los del cartucho
-  ofrecen 5 o 10.
+  ofrecen 5 o 10. Quicksand da como 0 el `moving_contact_speed` de la superficie de arena movediza, lo que tira de ella
+  hacia abajo en una actualización en que sube o cae dentro, por los 2 píxeles del cartucho, y como 0.00390625 (un
+  256avo de píxel) el de `eased`, con el Gravity Suit, por 2 ($84:B48B); y como 6 su `rise_limit` y el `rise_limit` de
+  `eased`, lo más rápido que la deja subir, por los 2.5 y 3.5 del cartucho ($84:B493), así que un salto sale de ella a
+  toda velocidad (`blocks/air_quicksand_surface.json`). Quieta se hunde como en el cartucho ($84:B48F). El
+  `contact_speed` de una caída de arena rápida es 0 por los 1.75 del cartucho ($84:B4B6,
+  `blocks/air_fast_sandfall.json`), así que ya no tira de ella hacia abajo. Las versiones anteriores del mod llevan la
+  opción vacía, ya que su Physics tiene el mismo cambio.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

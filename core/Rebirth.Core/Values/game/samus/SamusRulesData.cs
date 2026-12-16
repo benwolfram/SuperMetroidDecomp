@@ -32,7 +32,11 @@ public sealed partial class SamusRulesData
     /// <summary>The safety a hurt left her outlasts her body's attacks on what she touches (Redux's $A0:9A90, $A0:A096).</summary>
     public bool SafetyOutlastsAttack { get; set; }
 
-    /// <summary>Quicksand's surface and fast sandfalls pull her less (Redux's $84:B48B-$84:B4B6).</summary>
+    /// <summary>
+    /// Nothing now: quicksand's pulls are its blocks' data (blocks/air_quicksand_surface.json,
+    /// blocks/air_fast_sandfall.json). Mods made for older games still name it, and their copies installed stay as
+    /// made.
+    /// </summary>
     public bool LightSand { get; set; }
 
     /// <summary>A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten.</summary>

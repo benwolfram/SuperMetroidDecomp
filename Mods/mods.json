@@ -147,6 +147,12 @@
           "name": "Enemy Drops",
           "description": "Redux's chances of what each enemy leaves: more Super Missiles and Power Bombs, and seldom nothing.",
           "on": true
+        },
+        {
+          "id": "quicksand",
+          "name": "Quicksand",
+          "description": "Quicksand barely pulls her down as she jumps or falls in it, and fast sand falls not at all, as in Redux.",
+          "on": true
         }
       ],
       "tags": [

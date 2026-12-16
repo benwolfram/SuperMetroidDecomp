@@ -29,7 +29,9 @@ public sealed class ReduxPhysicsChecks
     [Check]
     public void TheProfileSwitchesItsRulesOnAndTasSyncSetsItAside()
     {
-        System.Reflection.PropertyInfo[] rules = typeof(SamusRulesData).GetProperties();
+        // LightSand does nothing now, kept only so older Redux versions still read.
+        System.Reflection.PropertyInfo[] rules = [.. typeof(SamusRulesData).GetProperties()
+            .Where(rule => rule.Name != nameof(SamusRulesData.LightSand))];
         using (var play = Play("redux_none"))
         {
             Expect.Equal("", string.Join(" ", rules.Where(rule => (bool)rule.GetValue(play.Samus.Rules)!).Select(rule => rule.Name)), "no rule is on in the game's own data");
@@ -92,23 +94,17 @@ public sealed class ReduxPhysicsChecks
     }
 
     /// <summary>
-    /// The arithmetic of the rules Redux switches on: a backflip's lift by its count, the spring ball's roll by her dash,
-    /// and sand's pull by what it is and how she moves.
+    /// The arithmetic of the rules Redux switches on: a backflip's lift by its count, and the spring ball's roll by her
+    /// dash.
     /// </summary>
     [Check]
-    public void ReduxsLiftRollAndSandAreThePatchs()
+    public void ReduxsLiftAndRollAreThePatchs()
     {
         Expect.Equal("0 5 5 5 5 3 3 0 0", string.Join(" ", new[] { 0, 1, 2, 3, 4, 5, 0x24, 0x25, 0x40 }.Select(SwitchedRules.BackflipLift)));
         Expect.Equal(116, Enumerable.Range(1, 0x40).Sum(SwitchedRules.BackflipLift));
         Expect.Equal("3 2 1 1 7 4", string.Join(" ",
             new[] { (0, false), (1, false), (2, false), (5, false), (0, true), (3, true) }.Select(each => SwitchedRules.RollPictureLength(each.Item1, each.Item2))));
 
-        Pixels pull = Pixels.FromNumber(1.125), limit = Pixels.FromNumber(2.5);
-        Expect.Equal((Pixels.Zero, Pixels.FromWhole(6)), SwitchedRules.SandPull(SwitchedRules.QuicksandSurfaceBlock, moving: true, eased: false, Pixels.FromWhole(2), limit));
-        Expect.Equal((Pixels.FromParts(0, 256), Pixels.FromWhole(6)), SwitchedRules.SandPull(SwitchedRules.QuicksandSurfaceBlock, moving: true, eased: true, Pixels.FromWhole(2), limit));
-        Expect.Equal((pull, Pixels.FromWhole(6)), SwitchedRules.SandPull(SwitchedRules.QuicksandSurfaceBlock, moving: false, eased: false, pull, limit));
-        Expect.Equal((Pixels.Zero, limit), SwitchedRules.SandPull(SwitchedRules.FastSandfallBlock, moving: true, eased: false, Pixels.FromNumber(1.75), limit));
-        Expect.Equal((pull, limit), SwitchedRules.SandPull("blocks/air_slow_sandfall.json", moving: true, eased: false, pull, limit));
     }
 
     /// <summary>

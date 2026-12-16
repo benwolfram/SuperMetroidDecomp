@@ -16,7 +16,6 @@
     "wall_jump_steered": true,
     "wall_jump_strikes_at_once": true,
     "safety_outlasts_attack": true,
-    "light_sand": true,
     "heavy_spikes_hurt_unpowered": true,
     "boost_paced_by_stage": true,
     "boost_outlasts_spin_turn": true,

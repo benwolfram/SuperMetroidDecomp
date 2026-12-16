@@ -51,10 +51,6 @@ public partial class Samus
     /// <inheritdoc/>
     public override bool AttackEndsSafety => !Rules.SafetyOutlastsAttack;
 
-    /// <summary>With light sand, quicksand and fast sandfalls pull her as <see cref="SwitchedRules.SandPull"/> has them.</summary>
-    protected override (Pixels Pull, Pixels RiseLimit) SandPull(BlockType sand, bool moving, bool eased, Pixels pull, Pixels riseLimit) =>
-        Rules.LightSand ? SwitchedRules.SandPull(sand.File, moving, eased, pull, riseLimit) : (pull, riseLimit);
-
     /// <summary>The name of the game's one rule a block hurts under, by which a heavy spike of an area without power hurts.</summary>
     public const string HeavySpikesRule = "heavy_spikes_hurt_unpowered";
 

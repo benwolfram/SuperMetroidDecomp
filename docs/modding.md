@@ -271,90 +271,97 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
   **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
   Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its **Skip
-  Ceres**, its **Tourian Doors** and its **Enemy Drops**, each a folder of data files that give only the values Redux
-  changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile
-  opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's
-  `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed`
-  (`samus/weapons/beam.json`) and the ice special attack's circle, `ice_special_attack_circle_radius` 96 and
-  `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope gives her `xray_widest_half_width` as 26,
-  so the cone opens to 26 256ths of a turn each side, and her `xray_widening_step` as 27, so it is fully open the first
-  update it widens; and, from game version 2.0.0-unstable.11, her `xray_swing_step`, how far the cone swings each update,
-  as 2 (`samus/samus.json`). Gunship Landing gives, from game version 2.0.0-unstable.11, the gunship's
-  `descent_slows_above` (`objects/gunship.json`), how many pixels above where it rests the ship coming down to land
-  slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's 351; older versions of the mod carry the
-  option empty. Elevator Speed, from game version 2.0.0-unstable.11, gives the elevator's pixels an update at each stage
-  of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5, `leaving_down_speed` 2, `leaving_down_speed_into_door` 1,
-  for the updates a ride down goes on behind its door, and `arriving_speed` 2.5, each 1.5 on the cartridge. The player's
-  Fast Elevators setting, when on, wins over them. Older versions of the mod carry the option empty. Door Speed, from
-  game version 2.0.0-unstable.11, gives the pace of every door's passage (`rooms/door_passage.json`): its `scroll_step` 8
-  pixels an update for the cartridge's 4, so the scroll takes half the updates and carries Samus twice as far each, and
-  its `fade_parts` 6 for the cartridge's 12, so each fade takes nine updates for fifteen. VARIA's fast doors double only
-  the cartridge's own scroll, so with both the scroll is Door Speed's. It also gives each door cap's looks Redux's pace
-  (`objects/door_cap_<colour>_<side>.json`, Redux's InstructionLists.asm): a cap opens in three updates, one for each of
-  its ajar, half-open and nearly open pictures, where the cartridge's shows each for four (grey, and yellow facing left)
-  or six. Closing behind her, a grey, green or yellow cap shows its cleared doorway for eight updates in place of two
-  and each picture after it for one in place of two, but the yellow cap facing right its cleared doorway for one, so it
-  closes unheard, its sound asked for while the room still fades in; a blue cap, one back as blue once opened, and a red
-  cap facing left, right or down show their cleared doorway for eight and close at the cartridge's pace, a red one
-  facing left or right to the gunship hatch's sound (`sound:` on its step); the red cap facing up closes as the
-  cartridge's. Older versions of the mod carry the option's door caps, their red caps closing with the door's own sound,
-  and no passage. Message Boxes, from game version 2.0.0-unstable.11, gives every item's `message_hold_updates`
-  (`items/<item>.json`), how many updates its message holds before a press closes it, as 32 for the cartridge's 360
-  ($85:8491); a station's messages keep their own. Older versions of the mod carry the option empty. Equipment Page,
-  from game version 2.0.0-unstable.11, switches on the equipment page's `items_found` and `play_time`
-  (`pause/pause.json`), figures the extractor places and draws in the cartridge's own tiles but leaves off: the share of
-  the world's item places whose items she has found, as `045.0%`, in a box headed ITEMS above the supply box, and the
-  time she has played, as `01:23:45`, in a box headed TIME above the suit box. `play_time`'s `lowers` moves the page's
-  right side, its base, words, controls and selector places, a row down to make room for its box. Older versions of the
-  mod carry the option empty. Clear Time, from game version 2.0.0-unstable.11, has the ending's clear time show the
-  seconds of play after the minutes (`cinematics/ending.json`): its `clear_time_seconds` true, so the time reads hours,
-  minutes and seconds, each number's two figures put up together in the cartridge's five steps, and the words and the
-  figures set farther left to make room, `result_texts`' `ending_clear_time` at `x` 48 for the cartridge's 64 and
-  `clear_time_figures` at `x` 144 for 152. Older versions of the mod carry the option empty. Item Sounds, from game
-  version 2.0.0-unstable.11, gives each expansion tank (`items/<item>.json`: the Energy Tank, the Reserve Tank and the
-  Missile, Super Missile and Power Bomb tanks) the `sound` `samus_charged_plasma` and an empty `fanfare`, so the room's
-  music plays on, but gives the Missile, Super Missile and Power Bomb tanks' `in_shell`, how one in a Chozo ball is
-  heard, the cartridge's empty `sound` and its `fanfare` `item_fanfare` back, as Redux leaves those three alone; and
-  message boxes (`messages/box.json`) a `silences_sounds` of false, so a box leaves the sounds playing, and a
-  `fanfare_silences_sounds` of true, so the sounds still stop for a fanfare. Older versions of the mod carry the option
-  empty. Fireflea X-ray gives, from game version 2.0.0-unstable.11, her `xray_shows_backdrops_scrolling_with_room` as
-  true (`samus/samus.json`): in any room whose blocks it sees, the X-ray scope shows inside its cone, under the room's
-  tiles, the backdrops that scroll with the room, the rock the room draws behind itself; and so it sees the hidden
-  blocks of a room its Firefleas darken too, lifts their dark while it looks and washes the room outside its cone, as in
-  any other room. The cartridge's shows no backdrop in its cone and sees no blocks in a Fireflea room. Older versions of
-  the mod carry the option empty. Power Bomb Reveal gives `hidden_until` as `bomb` and `power_bomb` to the Super Missile
-  blocks (`blocks/shot_block_respawning_super_missile_block.json` and
-  `blocks/shot_block_permanent_super_missile_block.json`), the crumble blocks
-  (`blocks/special_respawning_crumble1x1.json` and the other seven `blocks/special_*_crumble*.json`) and the Speed
-  Booster blocks (`blocks/special_respawning_speed_block.json`, `blocks/special_permanent_speed_block.json` and
-  `blocks/special_brinstar_respawning_speed_block.json`), so a Power Bomb's blast shows a hidden one for what it is, as
-  a bomb's does, and leaves it whole. The cartridge's blast leaves them hidden: their setups ($84:CF67 and $84:CFA0)
-  keep a bomb's reaction alone. Redux's change to the crumble and Speed Booster blocks' setup ($84:CFA9) returns from it
-  early, so it keeps the reaction to any blast. Older versions of the mod carry the option empty. Missile Station gives,
-  from game version 2.0.0-unstable.11, the missile station's `refills` (`objects/missile_station.json`) as `missiles`,
-  `super_missiles` and `power_bombs`, so it fills all three at once as it finishes, where the cartridge's fills the
-  Missiles alone, and its `works_when_full` as true, so it takes her, works and says it is done though she is full,
-  where the cartridge's turns her away once her Missiles are. Older versions of the mod carry the option empty. Save
-  Refill gives, from game version 2.0.0-unstable.11, the save station's `fills_before_asking`
-  (`objects/save_station.json`): before it asks to save it holds her and fills her `energy` and `reserve_energy` by 5 an
-  update and her `missiles`, `super_missiles` and `power_bombs` by 2, no further than full, and asks once all are full,
-  so the game saved keeps them full. The cartridge's station fills nothing. Older versions of the mod carry the option
-  empty. Skip Ceres, off unless chosen, gives, from game version 2.0.0-unstable.11, a new game's `begins_at_gunship` as
-  true (`menus/new_game.json`): once its difficulty is chosen, a new game has no opening and no Ceres, but is saved at
-  once in Samus's gunship at the Landing Site, shows that place on its map, and is taken up from there as a game saved
-  in the gunship is, as Redux's START GAME sends a new game to Crateria's first load station by the cartridge's debug
-  path ($82:EEB7). The cartridge's is false: the opening plays and she starts on Ceres. Older versions of the mod carry
-  the option empty. Tourian Doors, Redux's Fixed Tourian Unlocked Doors, gives, from game version 2.0.0-unstable.11, the
-  baby Metroid's `records_as_it_lets_go` (`enemies/baby_metroid.json`) as `baby_metroid_let_samus_go`, recorded as it
-  has drained Samus below 2 energy and lets her go, where Redux sets Tourian's Torizo bit ($A9:F29A); and locks
-  (`rooms/door_locks.json`) the right doors of Dust Torizo's room and Big Boy's room, the way back from the baby
-  Metroid, each with a grey door's cap held shut until that fact is recorded and remembered once opened, as Redux's grey
-  doors there wait on that bit and keep their door bits ($8F:C823, $8F:C836). The game's own leaves those doors blue, so
-  that a game saved before Mother Brain is never shut in (#4420); the cartridge's are grey doors that never open. Older
-  versions of the mod carry the option empty. Enemy Drops gives, in every version of the mod, the `drops` of each enemy
-  whose drop chances Redux rewrites in bank $B4 ($B4:F1F4 to $B4:F4B7) (`enemies/<enemy>.json`, `nothing`, `minor` and
-  `major`), and the drops of a Magdollite's lava and of Spore Spawn's spores (`shots`, as `projectile`'s `drops`): most
-  leave nothing no more and offer a Super Missile and a Power Bomb each 60 in 255, where the cartridge's offer each 5 or
-  10.
+  Ceres**, its **Tourian Doors**, its **Enemy Drops** and its **Quicksand**, each a folder of data files that give only
+  the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`),
+  so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version
+  2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed`
+  and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
+  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
+  gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
+  `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version 2.0.0-unstable.11,
+  her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship Landing gives, from
+  game version 2.0.0-unstable.11, the gunship's `descent_slows_above` (`objects/gunship.json`), how many pixels above
+  where it rests the ship coming down to land slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's
+  351; older versions of the mod carry the option empty. Elevator Speed, from game version 2.0.0-unstable.11, gives the
+  elevator's pixels an update at each stage of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5,
+  `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, for the updates a ride down goes on behind its door, and
+  `arriving_speed` 2.5, each 1.5 on the cartridge. The player's Fast Elevators setting, when on, wins over them. Older
+  versions of the mod carry the option empty. Door Speed, from game version 2.0.0-unstable.11, gives the pace of every
+  door's passage (`rooms/door_passage.json`): its `scroll_step` 8 pixels an update for the cartridge's 4, so the scroll
+  takes half the updates and carries Samus twice as far each, and its `fade_parts` 6 for the cartridge's 12, so each
+  fade takes nine updates for fifteen. VARIA's fast doors double only the cartridge's own scroll, so with both the
+  scroll is Door Speed's. It also gives each door cap's looks Redux's pace (`objects/door_cap_<colour>_<side>.json`,
+  Redux's InstructionLists.asm): a cap opens in three updates, one for each of its ajar, half-open and nearly open
+  pictures, where the cartridge's shows each for four (grey, and yellow facing left) or six. Closing behind her, a grey,
+  green or yellow cap shows its cleared doorway for eight updates in place of two and each picture after it for one in
+  place of two, but the yellow cap facing right its cleared doorway for one, so it closes unheard, its sound asked for
+  while the room still fades in; a blue cap, one back as blue once opened, and a red cap facing left, right or down show
+  their cleared doorway for eight and close at the cartridge's pace, a red one facing left or right to the gunship
+  hatch's sound (`sound:` on its step); the red cap facing up closes as the cartridge's. Older versions of the mod carry
+  the option's door caps, their red caps closing with the door's own sound, and no passage. Message Boxes, from game
+  version 2.0.0-unstable.11, gives every item's `message_hold_updates` (`items/<item>.json`), how many updates its
+  message holds before a press closes it, as 32 for the cartridge's 360 ($85:8491); a station's messages keep their own.
+  Older versions of the mod carry the option empty. Equipment Page, from game version 2.0.0-unstable.11, switches on the
+  equipment page's `items_found` and `play_time` (`pause/pause.json`), figures the extractor places and draws in the
+  cartridge's own tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in
+  a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME above the
+  suit box. `play_time`'s `lowers` moves the page's right side, its base, words, controls and selector places, a row
+  down to make room for its box. Older versions of the mod carry the option empty. Clear Time, from game version
+  2.0.0-unstable.11, has the ending's clear time show the seconds of play after the minutes (`cinematics/ending.json`):
+  its `clear_time_seconds` true, so the time reads hours, minutes and seconds, each number's two figures put up together
+  in the cartridge's five steps, and the words and the figures set farther left to make room, `result_texts`'
+  `ending_clear_time` at `x` 48 for the cartridge's 64 and `clear_time_figures` at `x` 144 for 152. Older versions of
+  the mod carry the option empty. Item Sounds, from game version 2.0.0-unstable.11, gives each expansion tank
+  (`items/<item>.json`: the Energy Tank, the Reserve Tank and the Missile, Super Missile and Power Bomb tanks) the
+  `sound` `samus_charged_plasma` and an empty `fanfare`, so the room's music plays on, but gives the Missile, Super
+  Missile and Power Bomb tanks' `in_shell`, how one in a Chozo ball is heard, the cartridge's empty `sound` and its
+  `fanfare` `item_fanfare` back, as Redux leaves those three alone; and message boxes (`messages/box.json`) a
+  `silences_sounds` of false, so a box leaves the sounds playing, and a `fanfare_silences_sounds` of true, so the sounds
+  still stop for a fanfare. Older versions of the mod carry the option empty. Fireflea X-ray gives, from game version
+  2.0.0-unstable.11, her `xray_shows_backdrops_scrolling_with_room` as true (`samus/samus.json`): in any room whose
+  blocks it sees, the X-ray scope shows inside its cone, under the room's tiles, the backdrops that scroll with the
+  room, the rock the room draws behind itself; and so it sees the hidden blocks of a room its Firefleas darken too,
+  lifts their dark while it looks and washes the room outside its cone, as in any other room. The cartridge's shows no
+  backdrop in its cone and sees no blocks in a Fireflea room. Older versions of the mod carry the option empty. Power
+  Bomb Reveal gives `hidden_until` as `bomb` and `power_bomb` to the Super Missile blocks
+  (`blocks/shot_block_respawning_super_missile_block.json` and `blocks/shot_block_permanent_super_missile_block.json`),
+  the crumble blocks (`blocks/special_respawning_crumble1x1.json` and the other seven `blocks/special_*_crumble*.json`)
+  and the Speed Booster blocks (`blocks/special_respawning_speed_block.json`,
+  `blocks/special_permanent_speed_block.json` and `blocks/special_brinstar_respawning_speed_block.json`), so a Power
+  Bomb's blast shows a hidden one for what it is, as a bomb's does, and leaves it whole. The cartridge's blast leaves
+  them hidden: their setups ($84:CF67 and $84:CFA0) keep a bomb's reaction alone. Redux's change to the crumble and
+  Speed Booster blocks' setup ($84:CFA9) returns from it early, so it keeps the reaction to any blast. Older versions of
+  the mod carry the option empty. Missile Station gives, from game version 2.0.0-unstable.11, the missile station's
+  `refills` (`objects/missile_station.json`) as `missiles`, `super_missiles` and `power_bombs`, so it fills all three at
+  once as it finishes, where the cartridge's fills the Missiles alone, and its `works_when_full` as true, so it takes
+  her, works and says it is done though she is full, where the cartridge's turns her away once her Missiles are. Older
+  versions of the mod carry the option empty. Save Refill gives, from game version 2.0.0-unstable.11, the save station's
+  `fills_before_asking` (`objects/save_station.json`): before it asks to save it holds her and fills her `energy` and
+  `reserve_energy` by 5 an update and her `missiles`, `super_missiles` and `power_bombs` by 2, no further than full, and
+  asks once all are full, so the game saved keeps them full. The cartridge's station fills nothing. Older versions of
+  the mod carry the option empty. Skip Ceres, off unless chosen, gives, from game version 2.0.0-unstable.11, a new
+  game's `begins_at_gunship` as true (`menus/new_game.json`): once its difficulty is chosen, a new game has no opening
+  and no Ceres, but is saved at once in Samus's gunship at the Landing Site, shows that place on its map, and is taken
+  up from there as a game saved in the gunship is, as Redux's START GAME sends a new game to Crateria's first load
+  station by the cartridge's debug path ($82:EEB7). The cartridge's is false: the opening plays and she starts on Ceres.
+  Older versions of the mod carry the option empty. Tourian Doors, Redux's Fixed Tourian Unlocked Doors, gives, from
+  game version 2.0.0-unstable.11, the baby Metroid's `records_as_it_lets_go` (`enemies/baby_metroid.json`) as
+  `baby_metroid_let_samus_go`, recorded as it has drained Samus below 2 energy and lets her go, where Redux sets
+  Tourian's Torizo bit ($A9:F29A); and locks (`rooms/door_locks.json`) the right doors of Dust Torizo's room and Big
+  Boy's room, the way back from the baby Metroid, each with a grey door's cap held shut until that fact is recorded and
+  remembered once opened, as Redux's grey doors there wait on that bit and keep their door bits ($8F:C823, $8F:C836).
+  The game's own leaves those doors blue, so that a game saved before Mother Brain is never shut in (#4420); the
+  cartridge's are grey doors that never open. Older versions of the mod carry the option empty. Enemy Drops gives, in
+  every version of the mod, the `drops` of each enemy whose drop chances Redux rewrites in bank $B4 ($B4:F1F4 to
+  $B4:F4B7) (`enemies/<enemy>.json`, `nothing`, `minor` and `major`), and the drops of a Magdollite's lava and of Spore
+  Spawn's spores (`shots`, as `projectile`'s `drops`): most leave nothing no more and offer a Super Missile and a Power
+  Bomb each 60 in 255, where the cartridge's offer each 5 or 10. Quicksand gives the quicksand surface's
+  `moving_contact_speed`, what it pulls her down by in an update she rises or falls in it, as 0 for the cartridge's 2
+  pixels, and its `eased` one, with the Gravity Suit, as 0.00390625 (a 256th of a pixel) for 2 ($84:B48B); and its
+  `rise_limit` and `eased` `rise_limit`, the most it lets her rise at, as 6 for the cartridge's 2.5 and 3.5 ($84:B493),
+  so a jump leaves it at its full speed (`blocks/air_quicksand_surface.json`). Standing still she sinks as on the
+  cartridge ($84:B48F). A fast sand fall's `contact_speed` is 0 for the cartridge's 1.75 ($84:B4B6,
+  `blocks/air_fast_sandfall.json`), so it pulls her down no more. Older versions of the mod carry the option empty, as
+  their Physics has the same change.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

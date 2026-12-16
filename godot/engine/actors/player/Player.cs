@@ -2928,9 +2928,10 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
                 // Moving up or down is having a speed either way, or being on the way up or down though at rest, as
                 // the cartridge's vertical direction says: a ball whose rebound has no speed rises still.
                 bool moving = Velocity.Y != Pixels.Zero || IsRising || IsFalling;
-                (Pixels pull, Pixels limit) = SandPull(sand, moving, eased,
-                    moving ? (eased ? sand.Eased.MovingContactSpeed : sand.MovingContactSpeed) : (eased ? sand.Eased.ContactSpeed : speed),
-                    eased ? sand.Eased.RiseLimit : sand.RiseLimit);
+                Pixels pull = moving
+                    ? (eased ? sand.Eased.MovingContactSpeed : sand.MovingContactSpeed)
+                    : (eased ? sand.Eased.ContactSpeed : speed);
+                Pixels limit = eased ? sand.Eased.RiseLimit : sand.RiseLimit;
                 if (limit > Pixels.Zero && Velocity.Y < -limit)
                     Velocity = Velocity.WithY(-limit);
                 down = pull;
@@ -2939,14 +2940,6 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
 
         _blockMove = new PixelOffset(across, down);
     }
-
-    /// <summary>
-    /// What a block that pulls down, <paramref name="sand"/>, pulls the player by on this update and the most it lets
-    /// them rise at: its own <paramref name="pull"/> and <paramref name="riseLimit"/>, for one moving up or down or
-    /// not and eased by their equipment or not, unless the game's rules of movement in force say otherwise.
-    /// </summary>
-    protected virtual (Pixels Pull, Pixels RiseLimit) SandPull(BlockType sand, bool moving, bool eased, Pixels pull, Pixels riseLimit) =>
-        (pull, riseLimit);
 
     /// <summary>
     /// Whether a move down by <paramref name="distance"/> would leave the bottom row of the player's body, or a move up
