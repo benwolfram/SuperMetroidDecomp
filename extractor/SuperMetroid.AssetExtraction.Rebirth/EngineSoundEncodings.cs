@@ -43,9 +43,24 @@ internal sealed partial class EngineSoundEncodings(int sampleRate, TaskScheduler
     /// <summary>The file of <paramref name="clip"/>, looping from <paramref name="loopStart"/>.</summary>
     internal byte[] Of(AudioClipFile clip, long? loopStart) => Encoding(clip).GetAwaiter().GetResult().File(loopStart);
 
-    /// <summary>Waits for every encoding begun.</summary>
+    /// <summary>
+    /// Waits for every encoding begun, and lets them all go: their files are written by now, and the last piece of
+    /// work the renders' threads ran still holds this, measured, and with it every sound encoded, 60 MB, for as long
+    /// as the rest of the assets take (#4898).
+    /// </summary>
     /// <exception cref="AggregateException">Some failed: each of their failures.</exception>
-    internal void Finish() => Task.WaitAll([.. _encodings.Values.Select(begun => begun.Value)]);
+    internal void Finish()
+    {
+        try
+        {
+            Task.WaitAll([.. _encodings.Values.Select(begun => begun.Value)]);
+        }
+        finally
+        {
+            _encodings.Clear();
+            _clips.Clear();
+        }
+    }
 
     /// <summary>The encoding of <paramref name="clip"/>, begun the first time it is asked for.</summary>
     private Task<EncodedSound> Encoding(AudioClipFile clip) =>

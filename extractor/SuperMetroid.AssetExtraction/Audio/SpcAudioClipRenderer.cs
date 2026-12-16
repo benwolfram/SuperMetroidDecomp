@@ -58,14 +58,17 @@ internal sealed partial class SpcAudioClipRenderer
 
     /// <summary>
     /// The clip of native samples [<paramref name="start"/>, <paramref name="end"/>) at <see cref="Rate"/>:
-    /// <paramref name="native"/>, the DSP's own output of the span, at the native rate, or the render at the rate.
+    /// <paramref name="native"/>, the DSP's own output of the span, at the native rate, or the render at the rate,
+    /// which keeps its own frames and reads nothing of <paramref name="native"/>.
     /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="native"/> is not the span's length.</exception>
+    /// <exception cref="ArgumentException">At the native rate, <paramref name="native"/> is not the span's length.</exception>
     internal short[] Cut(short[] native, long start, long end)
     {
+        if (atRate is not null)
+            return atRate.Cut(start, end);
         if (native.Length != (end - start) * 2)
             throw new ArgumentException($"The native clip holds {native.Length / 2} frames, not the {end - start} of its span.", nameof(native));
-        return atRate is null ? native : atRate.Cut(start, end);
+        return native;
     }
 
     /// <summary>

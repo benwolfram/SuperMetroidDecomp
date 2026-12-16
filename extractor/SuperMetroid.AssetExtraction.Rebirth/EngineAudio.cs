@@ -88,13 +88,21 @@ internal sealed partial class EngineAudio
     private const bool LoopMusicAfterOnePass = true;
 
     /// <summary>
+    /// How many steps the rendering of the sounds and the music is told in (<see cref="Write(EngineAssetTree, string, Action?)"/>):
+    /// no file of them is written until all are rendered, and on two cores that was two fifths of the whole writing
+    /// with nothing a watcher sees changing (#4898).
+    /// </summary>
+    internal const int Steps = 24;
+
+    /// <summary>
     /// Writes every sound, every stop of sounds, and every piece of music, from clips rendered for the Godot game at its
     /// own rate (<see cref="Rate"/>), not the S-DSP's: the Godot game plays its files through a mixer tied to no clock. The clips are rendered
     /// from the audio data of the ROM, decoded again for them, which reads nothing else.
     /// </summary>
     /// <param name="tree">The tree they are written into.</param>
     /// <param name="romFile">The ROM file.</param>
-    internal static void Write(EngineAssetTree tree, string romFile)
+    /// <param name="step">Told <see cref="Steps"/> times as the clips are rendered, by how long each takes; null for a writing nobody watches.</param>
+    internal static void Write(EngineAssetTree tree, string romFile, Action? step = null)
     {
         byte[] rom;
         using (Stream source = File.OpenRead(romFile))
@@ -112,7 +120,9 @@ internal sealed partial class EngineAudio
                     if (!SoundEffectSources.ContainsKey(music.Track))
                         encodings.Encode(music.Clip);
                 },
-                effect => EncodeLayers(encodings, effect));
+                effect => EncodeLayers(encodings, effect),
+                Steps,
+                step);
             SongParts[] parts = [.. SoundEffectSources.Select(song => Split(catalog, song.Key, song.Value))];
             new EngineAudio(tree).Write(manifest, encodings, parts);
         }

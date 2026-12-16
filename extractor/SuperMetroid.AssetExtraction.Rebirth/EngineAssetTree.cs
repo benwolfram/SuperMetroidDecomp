@@ -42,7 +42,10 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// </summary>
     private readonly Dictionary<string, (Task<string> Made, Task OnDisk)> _written = new(StringComparer.Ordinal);
 
-    /// <summary>Every writing begun: each first writing of a path to the disk, and each second making of one.</summary>
+    /// <summary>
+    /// Every writing begun: each first writing of a path to the disk, each second making of one, and each writing of
+    /// a picture's file, which is written again where it comes to be kept another way round.
+    /// </summary>
     private readonly List<Task> _writings = [];
 
     /// <summary>Taken around <see cref="_written"/> and <see cref="_writings"/>: the sounds and the music are written alongside the rest.</summary>
@@ -115,10 +118,10 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// <summary>
     /// The buffers the pictures' pixels and their turns are held in, lent again and again while the tree is written, and
     /// gone with it: .NET's shared pool keeps hundreds of megabytes of them for the process, which on a handheld is the game
-    /// that plays on afterwards (#4898).
+    /// that plays on afterwards (#4898). Four of each size are kept, where fifty of each held 300 MB the whole writing long.
     /// </summary>
-    private readonly ArrayPool<RgbaPixel> _colourBuffers = ArrayPool<RgbaPixel>.Create();
-    private readonly ArrayPool<byte> _greyBuffers = ArrayPool<byte>.Create();
+    private readonly ArrayPool<RgbaPixel> _colourBuffers = ArrayPool<RgbaPixel>.Create(1 << 21, 4);
+    private readonly ArrayPool<byte> _greyBuffers = ArrayPool<byte>.Create(1 << 21, 4);
 
     /// <summary>The buffers every picture is encoded with on this thread.</summary>
     [ThreadStatic]
@@ -128,7 +131,13 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// The maps of regions given so far, by their names beside their pictures: each map's size, its greys, and what
     /// tells it from another, for a part that reads them back (<see cref="ReadRegionMap"/>). Taken around by <see cref="_writtenGate"/>.
     /// </summary>
-    private readonly Dictionary<string, (int Width, int Height, byte[] Greys, string Content)> _regionMaps = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (int Width, int Height, byte[]? Greys, string Content)> _regionMaps = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The pictures whose maps of regions are read back (<see cref="KeepRegionsForReading"/>): only theirs keep their
+    /// greys, as the maps of every picture together are over a hundred megabytes (#4898).
+    /// </summary>
+    private Func<string, bool> _regionsRead = static _ => false;
 
     /// <summary>
     /// The names of the pictures drawn so far, where the tree refuses a picture drawn twice (<see cref="WritePicture"/>);
@@ -263,11 +272,14 @@ internal sealed partial class EngineAssetTree : IDisposable
     {
         lock (_writtenGate)
         {
-            return _regionMaps.TryGetValue(path, out var map)
-                ? [.. map.Greys]
-                : throw new InvalidOperationException($"No map of regions is written at {path}.");
+            if (!_regionMaps.TryGetValue(path, out var map))
+                throw new InvalidOperationException($"No map of regions is written at {path}.");
+            return [.. map.Greys ?? throw new InvalidOperationException($"The map of regions at {path} is not kept to read back: no part that reads maps back declared its picture.")];
         }
     }
+
+    /// <summary>Keeps the maps of regions of the pictures <paramref name="pictures"/> takes, by their paths, for reading back (<see cref="ReadRegionMap"/>).</summary>
+    internal void KeepRegionsForReading(Func<string, bool> pictures) => _regionsRead = pictures;
 
     /// <summary>
     /// Waits for every file given to be written, and fails with every writing that failed: those begun while it waits
@@ -365,7 +377,7 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// (<see cref="StoredPicture"/>), whose id is the first digits of the least SHA-256 of its eight turns
     /// (<see cref="PictureTurn"/>), whatever order they come in; it is kept the way round most of its names show it,
     /// encoded (<paramref name="encode"/>) from the pixels of whichever name makes that way round the most shown, and
-    /// written once every name is given (<see cref="WritePictureNames"/>). A picture no other flips or rotates is kept as
+    /// written as it is kept, again where a later name has it kept another way round. A picture no other flips or rotates is kept as
     /// it is drawn. A name given again must show the same. Its turns are held in a buffer of <paramref name="buffers"/>.
     /// <paramref name="done"/> is called once it is dealt with, whatever happened.
     /// </summary>
@@ -433,8 +445,16 @@ internal sealed partial class EngineAssetTree : IDisposable
                 lock (picture)
                 {
                     // Only the way round this name shows can have become the most shown: it alone has gained a name.
+                    // Its file is put on the disk as it is kept, and its bytes held no longer (#4898): one kept another way
+                    // round later is put again, after it, as its folder's files are put in the order they are given.
                     if (picture.Show(shown.Turn, path))
-                        picture.Keep(shown.Turn, encode(new Extent16<ImagePixels>(width, height), given));
+                    {
+                        byte[] encoded = encode(new Extent16<ImagePixels>(width, height), given);
+                        var onDisk = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                        lock (_writtenGate)
+                            _writings.Add(onDisk.Task);
+                        Put(PictureFile(id), encoded, onDisk, again: picture.Keep(shown.Turn));
+                    }
                 }
 
                 named.SetResult(shown);
@@ -483,14 +503,6 @@ internal sealed partial class EngineAssetTree : IDisposable
         // Every name is stored once its making is done: each stored picture is now kept the way round it is written.
         (string Name, string Id, PictureTurn Turn)[] shown =
             [.. names.Select(each => (each.Name, each.Shown.GetAwaiter().GetResult())).Select(each => (each.Name, each.Item2.Id, each.Item2.Turn))];
-        foreach ((string id, StoredPicture picture) in _stored)
-        {
-            var onDisk = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            lock (_writtenGate)
-                _writings.Add(onDisk.Task);
-            Put(PictureFile(id), picture.Encoded, onDisk);
-        }
-
         var pictures = new PictureNamesData();
         var tagged = new List<(string Name, string Id, PictureTurn FromFile, (int Width, int Height) Size)>();
         foreach ((string name, string id, PictureTurn turn) in shown.OrderBy(each => each.Name, StringComparer.Ordinal))
@@ -576,7 +588,7 @@ internal sealed partial class EngineAssetTree : IDisposable
                 return;
             }
 
-            _regionMaps[path] = (width, height, greys, content);
+            _regionMaps[path] = (width, height, _regionsRead(picture) ? greys : null, content);
         }
 
         NoteKind(path, PictureKind.Regions, source);
@@ -670,17 +682,17 @@ internal sealed partial class EngineAssetTree : IDisposable
     }
 
     /// <summary>Gives the file at <paramref name="path"/>, made, to its folder's turn on the disk; <paramref name="onDisk"/> is done once it is there.</summary>
-    private void Put(string path, byte[] bytes, TaskCompletionSource onDisk)
+    private void Put(string path, byte[] bytes, TaskCompletionSource onDisk, bool again = false)
     {
         string full = Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
         FolderWrites folder = _folders.GetOrAdd(Path.GetDirectoryName(full)!, made => new FolderWrites(this, made));
-        if (folder.Give(new FileWrite(full, bytes, onDisk, Interlocked.Increment(ref _files))))
+        if (folder.Give(new FileWrite(full, bytes, onDisk, again ? Volatile.Read(ref _files) : Interlocked.Increment(ref _files), again)))
             _foldersWaiting.Add(folder);
     }
 
     /// <summary>
     /// A picture stored with every flip and rotation of it: how many names show it each way round, from the turn of it
-    /// that hashes least, and the first of them by name; and the way round it is kept, with its encoding. It is kept the
+    /// that hashes least, and the first of them by name; and the way round it is kept, as its file holds it. It is kept the
     /// way round most of its names show it, and of two shown by as many, the one whose first name is first by name; so
     /// what is kept is the same whatever order the names come in. Taken around by itself.
     /// </summary>
@@ -689,16 +701,13 @@ internal sealed partial class EngineAssetTree : IDisposable
     {
         private readonly int[] _shown = new int[PictureTurns.All.Length];
         private readonly string?[] _firstNames = new string?[PictureTurns.All.Length];
-        private byte[]? _encoded;
+        private bool _kept;
 
         /// <summary>The whole SHA-256 of its turn that hashes least.</summary>
         internal string Whole { get; } = whole;
 
         /// <summary>The way round it is kept, from the turn that hashes least.</summary>
         internal PictureTurn Kept { get; private set; }
-
-        /// <summary>Its file's bytes, the way round it is kept.</summary>
-        internal byte[] Encoded => _encoded ?? throw new InvalidOperationException("A stored picture is kept no way round before a name shows it.");
 
         /// <summary>
         /// Counts the name <paramref name="name"/>, which shows it turned by <paramref name="turn"/>; true where that way
@@ -710,7 +719,7 @@ internal sealed partial class EngineAssetTree : IDisposable
             _shown[way]++;
             if (_firstNames[way] is null || string.CompareOrdinal(name, _firstNames[way]) < 0)
                 _firstNames[way] = name;
-            return (_encoded is null || Kept != turn) && Leads(way);
+            return (!_kept || Kept != turn) && Leads(way);
         }
 
         /// <summary>Whether the way round <paramref name="way"/> is shown by more names than any other, or by as many with the first name.</summary>
@@ -726,8 +735,13 @@ internal sealed partial class EngineAssetTree : IDisposable
             return true;
         }
 
-        /// <summary>Keeps it the way round <paramref name="turn"/>, its file's bytes <paramref name="encoded"/>.</summary>
-        internal void Keep(PictureTurn turn, byte[] encoded) => (Kept, _encoded) = (turn, encoded);
+        /// <summary>Keeps it the way round <paramref name="turn"/>; true where it was kept another way round before.</summary>
+        internal bool Keep(PictureTurn turn)
+        {
+            bool again = _kept;
+            (Kept, _kept) = (turn, true);
+            return again;
+        }
     }
 
     /// <summary>A file made and waiting to be put on the disk.</summary>
@@ -735,7 +749,8 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// <param name="Bytes">Its bytes.</param>
     /// <param name="OnDisk">Done once it is on the disk.</param>
     /// <param name="Count">How many files had been given when it was.</param>
-    private sealed partial record FileWrite(string Full, byte[] Bytes, TaskCompletionSource OnDisk, int Count);
+    /// <param name="Again">Whether it takes the place of a file put at its path before.</param>
+    private sealed partial record FileWrite(string Full, byte[] Bytes, TaskCompletionSource OnDisk, int Count, bool Again);
 
     /// <summary>
     /// One folder of the tree and the files waiting to be put in it. The disk adds one file to a folder at a time: threads
@@ -788,7 +803,7 @@ internal sealed partial class EngineAssetTree : IDisposable
                     Directory.CreateDirectory(folder);
                     _made = true;
                 }
-                using (Microsoft.Win32.SafeHandles.SafeFileHandle handle = File.OpenHandle(file.Full, FileMode.CreateNew, FileAccess.Write,
+                using (Microsoft.Win32.SafeHandles.SafeFileHandle handle = File.OpenHandle(file.Full, file.Again ? FileMode.Create : FileMode.CreateNew, FileAccess.Write,
                     FileShare.None, FileOptions.None, file.Bytes.Length))
                     RandomAccess.Write(handle, file.Bytes, 0);
                 tree._onWritten?.Invoke(file.Count);

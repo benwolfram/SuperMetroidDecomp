@@ -30,6 +30,33 @@ internal sealed partial class InkedPicture : IEquatable<InkedPicture>
         hash = content.ToHashCode();
     }
 
+    /// <summary>
+    /// The pictures of the families of sheets now composed (<see cref="Sharing"/>), each by itself: none outside a
+    /// composition, where equal pictures are not shared.
+    /// </summary>
+    private static readonly AsyncLocal<System.Collections.Concurrent.ConcurrentDictionary<InkedPicture, InkedPicture>?> shared = new();
+
+    /// <summary>
+    /// Has equal pictures of different sheets held once (<see cref="Shared"/>) by the work begun from here until what
+    /// is returned is disposed of: the rooms' sheets paint the same blocks in different colours, and held each its own
+    /// copy, some 64 MB of them (#4898).
+    /// </summary>
+    internal static IDisposable Sharing()
+    {
+        shared.Value = new();
+        return new SharingEnds();
+    }
+
+    /// <summary>This picture, or the equal picture another sheet of the composition holds already.</summary>
+    internal InkedPicture Shared() => shared.Value is { } held ? held.GetOrAdd(this, this) : this;
+
+    /// <summary>Ends a sharing (<see cref="Sharing"/>).</summary>
+    private sealed partial class SharingEnds : IDisposable
+    {
+        /// <inheritdoc />
+        public void Dispose() => shared.Value = null;
+    }
+
     /// <summary>The picture's width and height; zero for an empty picture.</summary>
     internal Extent16<ImagePixels> Size { get; }
 

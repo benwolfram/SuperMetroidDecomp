@@ -8,7 +8,8 @@ namespace SuperMetroid.AssetExtraction.Audio;
 /// their envelopes, volumes, noise and echo cycle by cycle, while this reads every sample voice band-limited at each
 /// frame of the rate, at the exact place the DSP's voice is in its sample at that moment. The DSP's echo and noise-voice
 /// output, which this does not play itself, is carried to the rate with the same band-limited read and added. The whole
-/// render from frame 0 is kept, so any span of native samples can be cut out of it at the rate.
+/// render from frame 0 is kept, so any span of native samples can be cut out of it at the rate: kept as it is cut, in
+/// 16 bits, each frame cut as soon as the DSP's output reaches past its read, and what it was cut from let go (#4898).
 /// </summary>
 internal sealed partial class RateVoiceRender : IDspVoiceTap
 {
@@ -16,10 +17,30 @@ internal sealed partial class RateVoiceRender : IDspVoiceTap
     private readonly ClipRate rate;
     /// <summary>Each voice's reading this cycle.</summary>
     private readonly VoiceReading[] voices = new VoiceReading[ManagedSnesDsp.VoiceCount];
-    /// <summary>The sample voices' interleaved stereo at the rate, from frame 0, before the master volume's clamp.</summary>
+    /// <summary>
+    /// The sample voices' interleaved stereo at the rate, before the master volume's clamp, of the frames not yet cut:
+    /// from the frame <see cref="cut"/> on.
+    /// </summary>
     private readonly List<float> dry = [];
-    /// <summary>The DSP's echo and noise-voice output, interleaved stereo at the native rate, from frame 0.</summary>
-    private readonly List<short> side = [];
+
+    /// <summary>
+    /// The DSP's echo and noise-voice output at the native rate, each channel's frames one after another, of the
+    /// frames the frames not yet cut are read from: <see cref="sideHeld"/> of them, from the frame <see cref="sideFirst"/> on.
+    /// </summary>
+    private readonly short[][] side = [[], []];
+
+    /// <summary>The first native frame <see cref="side"/> holds.</summary>
+    private long sideFirst;
+
+    /// <summary>How many native frames <see cref="side"/> holds.</summary>
+    private int sideHeld;
+
+    /// <summary>The frames cut so far, interleaved stereo at the rate from frame 0, as <see cref="Cut"/> gives them.</summary>
+    private short[] cutFrames = [];
+
+    /// <summary>How many frames at the rate are cut: every frame whose read lies within the DSP's output so far.</summary>
+    private long cut;
+
     /// <summary>Native cycles run.</summary>
     private long cycle;
     /// <summary>The next frame at the rate to render.</summary>
@@ -35,8 +56,9 @@ internal sealed partial class RateVoiceRender : IDspVoiceTap
     internal void Reserve(long end)
     {
         long natives = checked(end + ManagedSnesDsp.NativeStereoFramesPerVideoFrame);
-        side.EnsureCapacity(checked((int)(natives * 2)));
-        dry.EnsureCapacity(checked((int)((rate.Frame(natives) + 1) * 2)));
+        int frames = checked((int)((rate.Frame(natives) + 1) * 2));
+        if (cutFrames.Length < frames)
+            Array.Resize(ref cutFrames, frames);
     }
 
     /// <inheritdoc />
@@ -87,35 +109,124 @@ internal sealed partial class RateVoiceRender : IDspVoiceTap
     }
 
     /// <inheritdoc />
-    public void FrameEnded(ReadOnlySpan<short> side) => this.side.AddRange(side);
+    public void FrameEnded(ReadOnlySpan<short> side)
+    {
+        int frames = side.Length / 2;
+        for (int channel = 0; channel < 2; channel++)
+        {
+            ref short[] held = ref this.side[channel];
+            if (held.Length < sideHeld + frames)
+                Array.Resize(ref held, Math.Max(held.Length * 2, sideHeld + frames));
+            for (int at = 0; at < frames; at++)
+                held[sideHeld + at] = side[at * 2 + channel];
+        }
+
+        sideHeld += frames;
+        CutWhatIsHeld();
+    }
+
+    /// <summary>Native frames stepped through per frame at the rate.</summary>
+    private double FramesPerOutput => (double)ManagedSnesDsp.NativeStereoFramesPerVideoFrame / rate.FramesPerUpdate;
+
+    /// <summary>
+    /// Cuts every frame at the rate whose read lies wholly within the DSP's output so far, which more output never
+    /// changes, and lets go of what only those frames were cut from.
+    /// </summary>
+    private void CutWhatIsHeld()
+    {
+        double framesPerOutput = FramesPerOutput;
+        int reach = BandLimitedRead.Reach(framesPerOutput);
+        long natives = sideFirst + sideHeld, from = cut, to = cut;
+        while (to < frame && (long)Math.Floor(rate.NativeAt(to)) + reach < natives)
+            to++;
+        if (to == from)
+            return;
+        if (cutFrames.Length < to * 2)
+            Array.Resize(ref cutFrames, checked((int)Math.Max(cutFrames.Length * 2L, to * 2)));
+        CutFrames(from, to, cutFrames.AsSpan(checked((int)(from * 2))), framesPerOutput);
+        dry.RemoveRange(0, checked((int)((to - from) * 2)));
+        cut = to;
+
+        // The next frame's read begins a reach before where it lies: what lies before that is read no more.
+        long kept = (long)Math.Floor(rate.NativeAt(cut)) - reach + 1;
+        if (kept <= sideFirst)
+            return;
+        int gone = checked((int)(kept - sideFirst));
+        for (int channel = 0; channel < 2; channel++)
+            Array.Copy(side[channel], gone, side[channel], 0, sideHeld - gone);
+        sideHeld -= gone;
+        sideFirst = kept;
+    }
 
     /// <summary>
     /// The render of native samples [<paramref name="start"/>, <paramref name="end"/>) at the rate, as 16-bit interleaved
     /// stereo: the sample voices with the echo and noise carried over and added, held within 16 bits as the DSP holds its
-    /// own output.
+    /// own output. A frame whose read reaches past the DSP's output so far is read as silent there, and is not kept: it
+    /// is cut again once there is more.
     /// </summary>
     /// <exception cref="InvalidOperationException">The span reaches past what has been rendered.</exception>
     internal short[] Cut(long start, long end)
     {
         long first = rate.Frame(start), last = rate.Frame(end);
-        if (last * 2 > dry.Count || end * 2 > side.Count)
-            throw new InvalidOperationException($"Native samples {start} to {end} reach past the {side.Count / 2} rendered.");
-        double framesPerOutput = (double)ManagedSnesDsp.NativeStereoFramesPerVideoFrame / rate.FramesPerUpdate;
+        if (last > frame || end > sideFirst + sideHeld)
+            throw new InvalidOperationException($"Native samples {start} to {end} reach past the {sideFirst + sideHeld} rendered.");
         var output = new short[checked((last - first) * 2)];
-        ReadOnlySpan<short> sides = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(side);
-        for (int channel = 0; channel < 2; channel++)
-            CutChannel(ChannelFrames.Of(sides, channel), channel, first, last, framesPerOutput, output);
+        long held = Math.Min(cut, last);
+        if (first < held)
+            cutFrames.AsSpan(checked((int)(first * 2)), checked((int)((held - first) * 2))).CopyTo(output);
+        long from = Math.Max(first, cut);
+        if (from < last)
+            CutFrames(from, last, output.AsSpan(checked((int)((from - first) * 2))), FramesPerOutput);
         return output;
     }
 
-    /// <summary>Channel <paramref name="channel"/> of <see cref="Cut"/>, frames [<paramref name="first"/>, <paramref name="last"/>) into <paramref name="output"/>.</summary>
+    /// <summary>
+    /// Cuts the frames [<paramref name="first"/>, <paramref name="last"/>) at the rate, none of them cut before, into
+    /// <paramref name="output"/>, interleaved: each the sample voices' frame with the DSP's output read at its moment added.
+    /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void CutChannel(ChannelFrames native, int channel, long first, long last, double framesPerOutput, short[] output)
+    private void CutFrames(long first, long last, Span<short> output, double framesPerOutput)
     {
-        for (long at = first; at < last; at++)
+        for (int channel = 0; channel < 2; channel++)
         {
-            double value = dry[(int)(at * 2 + channel)] + BandLimitedRead.At(native, rate.NativeAt(at), framesPerOutput);
-            output[(at - first) * 2 + channel] = (short)Math.Clamp(Math.Round(value), short.MinValue, short.MaxValue);
+            var native = new HeldFrames(side[channel], sideFirst, sideHeld);
+            for (long at = first; at < last; at++)
+            {
+                double value = dry[(int)((at - cut) * 2 + channel)] + BandLimitedRead.At(native, rate.NativeAt(at), framesPerOutput);
+                output[(int)((at - first) * 2 + channel)] = (short)Math.Clamp(Math.Round(value), short.MinValue, short.MaxValue);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One channel of the DSP's output from the native frame <paramref name="first"/> on, <paramref name="held"/> frames
+    /// of it at the start of <paramref name="frames"/>: silent before frame 0 and after the last held. The frames
+    /// between frame 0 and the first held were let go of, and are never read.
+    /// </summary>
+    private readonly partial struct HeldFrames(short[] frames, long first, int held) : IFrameSource
+    {
+        /// <inheritdoc />
+        public void Read(int from, Span<double> into)
+        {
+            for (int at = 0; at < into.Length; at++)
+            {
+                long index = from + at;
+                into[at] = index < 0 || index >= first + held ? 0 : frames[index - first];
+            }
+        }
+
+        /// <inheritdoc />
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool TryHeld(int from, int count, out ReadOnlySpan<short> span)
+        {
+            if (from < first || from + count > first + held)
+            {
+                span = default;
+                return false;
+            }
+
+            span = new ReadOnlySpan<short>(frames, (int)(from - first), count);
+            return true;
         }
     }
 

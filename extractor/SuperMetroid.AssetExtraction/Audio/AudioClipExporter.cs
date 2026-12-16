@@ -73,7 +73,8 @@ internal static partial class AudioClipExporter
     /// returns their index. Each distinct clip is handed to <paramref name="keep"/> once, with the path the index names it
     /// at, on the thread that rendered it, before any listing names it. Each listing of a track, and each effect, is told
     /// to <paramref name="musicRendered"/> or <paramref name="effectRendered"/> as it is rendered, on the thread that
-    /// rendered it.
+    /// rendered it. <paramref name="step"/> is told <paramref name="steps"/> times as the songs and effects are done, by
+    /// how long each takes to render (<see cref="EffectWeight"/>), the last as the last is done.
     /// </summary>
     internal static AudioClipManifest Render(
         ExtractedAudioAssetCatalog catalog,
@@ -83,7 +84,9 @@ internal static partial class AudioClipExporter
         ClipRate rate,
         MusicLoopPoint loopPoint,
         Action<MusicClipEntry>? musicRendered = null,
-        Action<SoundEffectClip>? effectRendered = null)
+        Action<SoundEffectClip>? effectRendered = null,
+        int steps = 0,
+        Action? step = null)
     {
         Ensure.NotNull(catalog);
         Ensure.NotNull(keep);
@@ -116,6 +119,11 @@ internal static partial class AudioClipExporter
         var soundEffects = new SoundEffectClip[effects.Count];
         ILookup<bool, int> effectsLooping = Enumerable.Range(0, effects.Count).ToLookup(effect => Loops(scans, EffectOf(catalog, effects[effect])));
         int[] work = [.. effectsLooping[true].Select(effect => songs.Length + effect), .. longestFirst, .. effectsLooping[false].Select(effect => songs.Length + effect)];
+        HashSet<int> looping = [.. effectsLooping[true]];
+        long Weight(int piece) => piece < songs.Length
+            ? firstAnalyses[piece].ClipEndSample - firstAnalyses[piece].StartSample
+            : looping.Contains(piece - songs.Length) ? LoopingEffectWeight : EffectWeight;
+        ExtractionSteps? told = step is null ? null : new ExtractionSteps(work.Sum(Weight), steps, step);
         ExtractionWork.For(0, work.Length, index =>
         {
             int piece = work[index];
@@ -129,6 +137,7 @@ internal static partial class AudioClipExporter
                 soundEffects[piece - songs.Length] = effect;
                 effectRendered?.Invoke(effect);
             }
+            told?.Done(Weight(piece));
         });
 
         return new AudioClipManifest(
@@ -139,6 +148,13 @@ internal static partial class AudioClipExporter
             music,
             soundEffects);
     }
+
+    /// <summary>
+    /// What an effect is weighed as among the songs, which are weighed by their samples, for the steps told as they are
+    /// rendered: measured, a song renders in about 0.8 s for each million of its samples, an effect that goes on and on
+    /// in about 0.4 s and any other in about 0.1 s. A song's length is known before it is rendered; an effect's is not.
+    /// </summary>
+    private const long EffectWeight = 120_000, LoopingEffectWeight = 500_000;
 
     /// <summary>
     /// Exports every listing of one song, <paramref name="listings"/> of <paramref name="tracks"/>, into

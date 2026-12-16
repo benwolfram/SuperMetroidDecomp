@@ -64,6 +64,7 @@ public sealed partial class EngineAssetWriter
         _tree = tree;
         foreach (Func<string, bool> pictures in PicturesReadBack)
             tree.KeepForReading(pictures);
+        tree.KeepRegionsForReading(IsPictureGlowingInRegions);
         tree.WhenGiven(IsOnePicture, GiveEnemyGlows);
         _sheets = new EngineSheets(families);
         _cartridge = cartridge;
@@ -204,10 +205,11 @@ public sealed partial class EngineAssetWriter
     private const string ComposingTheSheets = "assets_part_sheets";
 
     /// <summary>
-    /// How many parts the assets are written in: how many times <see cref="Write"/> tells its progress, the composing of
-    /// the sheets (<see cref="ComposingTheSheets"/>) with the rest.
+    /// How many parts the assets are written in: how many times <see cref="Write"/> tells its progress or takes a step, the composing of
+    /// each family of sheets (<see cref="ComposingTheSheets"/>) and each step of the sounds and the music with the rest. The sheets take a third of the time
+    /// before any file is written, and told once left the bar still for all of it, as if nothing were done (#4898).
     /// </summary>
-    public static int PartCount => 1 + RoomParts.Length + AlongsideParts.Length + FinishingParts.Length;
+    public static int PartCount => ComposedSheetFamilies.Families + EngineAudio.Steps + RoomParts.Length + AlongsideParts.Length + FinishingParts.Length;
 
     /// <summary>
     /// Writes the assets from the ROM at <paramref name="rom"/> into the directory <paramref name="assets"/>, which is
@@ -217,9 +219,13 @@ public sealed partial class EngineAssetWriter
     /// <param name="rom">The ROM file the assets are written from.</param>
     /// <param name="assets">The folder the assets are written into.</param>
     /// <param name="progress">Told each part of the writing as it starts; null for a writing nobody watches.</param>
+    /// <param name="step">
+    /// Told each step of the sounds and the music (<see cref="EngineAudio.Steps"/>), rendered while the parts are written
+    /// and in no part of their own until the last; null for a writing nobody watches.
+    /// </param>
     /// <param name="written">Told how many files have been written, after each; null for a writing nobody watches.</param>
     /// <param name="refuseCopies">Whether a picture drawn twice is refused (<see cref="EngineAssetTree.WritePicture"/>).</param>
-    internal static void Write(string rom, string assets, IProgress<string>? progress, Action<int>? written, bool refuseCopies)
+    internal static void Write(string rom, string assets, IProgress<string>? progress, Action? step, Action<int>? written, bool refuseCopies)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rom);
         ArgumentException.ThrowIfNullOrWhiteSpace(assets);
@@ -228,7 +234,7 @@ public sealed partial class EngineAssetWriter
         // nothing waits on them until the end.
         using var idle = new IdleProcessorScheduler();
         using var tree = new EngineAssetTree(assets, refuseCopies, written);
-        Task audio = idle.Run(() => EngineAudio.Write(tree, rom));
+        Task audio = idle.Run(() => EngineAudio.Write(tree, rom, step));
         var failures = new List<Exception>();
         try
         {
@@ -239,8 +245,7 @@ public sealed partial class EngineAssetWriter
 
             // Every family of sheets is composed first, all at once on every core, so that nothing waits on one being
             // composed while holding a thread its composition needs (#4774).
-            progress?.Report(ComposingTheSheets);
-            ComposedSheetFamilies families = ComposedSheetFamilies.Compose(cartridge);
+            ComposedSheetFamilies families = ComposedSheetFamilies.Compose(cartridge, () => progress?.Report(ComposingTheSheets));
             // What composing them took goes back before anything more is asked for (#4898).
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
             var writer = new EngineAssetWriter(cartridge, families, tree, audio);
