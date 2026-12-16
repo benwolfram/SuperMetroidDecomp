@@ -60,11 +60,12 @@ public static class ControlStyle
     public static GameInput Interprets(GameSession session, GameInput input)
     {
         ArgumentNullException.ThrowIfNull(session);
-        input = Of(session).Interprets(input);
+        InputPlay play = session.Player is Samus samus ? samus.RulePlay() : new InputPlay();
+        input = Of(session).Interprets(input, play);
         if (CartridgePlay.Holds(session))
             return input;
         foreach (InputRule rule in ModRules(session.Content))
-            input = rule.Apply(input);
+            input = rule.Apply(input, play);
         return input;
     }
 
@@ -161,8 +162,8 @@ public static class ControlStyle
             .OrderBy(rule => rule.Value!.Order ?? 0).ThenBy(rule => rule.Key, StringComparer.Ordinal)
             .Select(rule => InputRule.From(rule.Key, rule.Value!, known))];
 
-    /// <summary>The names of the game's own actions.</summary>
-    private static IEnumerable<string> GameActions => GameAction.Standard.Concat(Actions.All).Select(action => action.Name);
+    /// <summary>The names of the game's own actions, the morph among them, which only rules give.</summary>
+    private static IEnumerable<string> GameActions => GameAction.Standard.Concat(Actions.All).Append(Actions.Morph).Select(action => action.Name);
 
     /// <summary>The actions <paramref name="data"/> gives, in order of their names, one given as null left out.</summary>
     /// <exception cref="InvalidDataException">An action has a name the game's actions or controls have, or one a control could not be.</exception>

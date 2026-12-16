@@ -252,22 +252,26 @@ find newer versions in your repository.
 - Doors: a mod's `rooms/door_passage.json`, a file the game itself does not have, gives a door's pace: the pixels an
   update the view is squared (`square_pixels_per_update`) and the steps of the scroll an update
   (`scroll_steps_per_update`), each 1 where left out.
-- Controls: a mod's `controls/controls.json` gives rules laid over the input of play after the control style's, each
-  by a name of its own under `rules`: while every action of its `held` is held and none of its `not_held`, it holds the
+- Controls: a mod's `controls/controls.json` gives rules laid over the input of play after the control style's, each by
+  a name of its own under `rules`: while every action of its `held` is held and none of its `not_held`, it holds the
   actions of its `gives` (and presses them on an update one of `held` was pressed) and then takes away those of its
-  `drops`. Rules are laid in order of their `order`, then of their names, each reading the input the ones before it
-  left. An action is named as the game's controls name it (`attack`, `jump`, `run`, `angle_up`, `angle_down`, `down`,
-  `missile`); a name the game does not know is an error. TAS SYNC sets every rule aside. A mod also gives buttons of
-  its own, each by a name of its own under `actions`: its `buttons` are what it is on until the player binds it
-  otherwise (`key:W`, `axis:4+`), and its `words` name the words of its row on the Mapping page, the action's own name
-  where there are none. A rule names it as it names the game's; play reads it only as the rules and hands do. Its name
-  may not be one of the game's actions or controls. A mod's `hands`, each by a name of its own, put an item in Samus's
-  hand: while every action of its `held` is held, and she is in the morph ball or not as its `morphed` asks (either
-  where left out), the first of its `items` she can select (`missiles`, `super_missiles`, `power_bombs`,
-  `grapple_beam`, `xray_scope`) is in her hand, and what she chose comes back as it is let go. Hands are tried after
-  the control style's, in order of their `order`, then of their names; an item button a hand holds no longer toggles
-  its item. The Mods page reads a mod's controls as it is switched on, installed or moved, and switches it back off,
-  saying why, where they cannot be taken.
+  `drops`. A rule's `on_ground` and `morphed` put it in force only while Samus stands on the ground or not, and is in
+  the morph ball or not, as they ask (either where left out). A rule whose `latches` is true turns on and off with each
+  press of its `held` instead: on, it holds its `held` and `gives` actions and takes away its `drops`; off, it takes
+  away its `held` actions; it is off as play begins. The action `morph`, which no button gives, curls Samus into the
+  morph ball wherever she may crawl. Rules are laid in order of their `order`, then of their names, each reading the
+  input the ones before it left. An action is named as the game's controls name it (`attack`, `jump`, `run`, `angle_up`,
+  `angle_down`, `down`, `missile`); a name the game does not know is an error. TAS SYNC sets every rule aside. A mod
+  also gives buttons of its own, each by a name of its own under `actions`: its `buttons` are what it is on until the
+  player binds it otherwise (`key:W`, `axis:4+`), and its `words` name the words of its row on the Mapping page, the
+  action's own name where there are none. A rule names it as it names the game's; play reads it only as the rules and
+  hands do. Its name may not be one of the game's actions or controls. A mod's `hands`, each by a name of its own, put
+  an item in Samus's hand: while every action of its `held` is held, and she is in the morph ball or not as its
+  `morphed` asks (either where left out), the first of its `items` she can select (`missiles`, `super_missiles`,
+  `power_bombs`, `grapple_beam`, `xray_scope`) is in her hand, and what she chose comes back as it is let go. Hands are
+  tried after the control style's, in order of their `order`, then of their names; an item button a hand holds no longer
+  toggles its item. The Mods page reads a mod's controls as it is switched on, installed or moved, and switches it back
+  off, saying why, where they cannot be taken.
 - Control styles: each style the CONTROLS page offers is a file of `controls/schemes/`, the game's own `classic.json`,
   `gba.json` and `modern.json` among them, so a mod changes one by giving its file and adds one by giving a file of a
   new name. A style's `order` places it among the others, its `words` name the words it is shown by

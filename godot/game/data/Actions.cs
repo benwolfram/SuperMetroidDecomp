@@ -52,6 +52,12 @@ public static class Actions
         (Xray, Equipment.XrayScope), (Grapple, Equipment.GrappleBeam),
     ];
 
+    /// <summary>
+    /// The morph: pressed, it curls her into the morph ball out of standing, a run, a crouch, a jump, a fall or a stop at
+    /// a wall, wherever she may crawl. No button gives it; a control style's or a mod's rule does (<c>controls/</c>).
+    /// </summary>
+    public static GameAction Morph { get; } = new("morph");
+
     /// <summary>Every one of them that a button gives.</summary>
     public static IReadOnlyList<GameAction> All { get; } =
         [Run, ItemSelect, ItemCancel, AngleUp, AngleDown, Missile, SuperMissile, PowerBomb, Xray, Grapple, Arm];

@@ -1648,7 +1648,7 @@ public partial class Samus : Player
         switch (current)
         {
             case StandingState or RunningState or CrouchingState:
-                if (QuickMorphAsked(current, input))
+                if (QuickMorphAsked(current, input) || MorphAsked(input))
                     return TakeLowForm();
 
                 // Redux's backflip: crouched aiming up, the run and the jump held carry her off backward in a damage
@@ -1708,7 +1708,7 @@ public partial class Samus : Player
                 return KeepsLandingAim(current) ? current : null;
 
             case WallStoppedState:
-                if (QuickMorphAsked(current, input))
+                if (QuickMorphAsked(current, input) || MorphAsked(input))
                     return TakeLowForm();
 
                 // Stopped against a wall she may still look through the scope or fire the grapple.
@@ -1759,7 +1759,7 @@ public partial class Samus : Player
                 // she was on, before anything else her input asks ($91:FC99, #4291).
                 if (Rules.Respin && JumpPressed && (current is FallingState || (current is JumpingState && Aim == Aim.Forward)))
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
-                if (QuickMorphAsked(current, input))
+                if (QuickMorphAsked(current, input) || MorphAsked(input))
                     return TakeLowForm();
 
                 // Down pressed again while she aims straight down curls her into the ball in the air: her aim here

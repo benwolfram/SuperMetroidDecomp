@@ -100,6 +100,9 @@ public partial class Samus
             _ => false,
         };
 
+    /// <summary>Whether her input asks for the morph (<see cref="Actions.Morph"/>), pressed where she may crawl, which only a control style's or a mod's rule gives.</summary>
+    private bool MorphAsked(Engine.Input.GameInput input) => MayCrawl && input.WasPressed(Actions.Morph);
+
     /// <summary>
     /// The count of updates her damage boost has lifted her for, which the patch keeps at $05D5: begun at nought by
     /// her standing, and at one by a shinespark's crash.

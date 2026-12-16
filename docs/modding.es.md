@@ -255,23 +255,27 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 - Puertas: el `rooms/door_passage.json` de un mod, un archivo que el juego no tiene, da el paso de una puerta: los
   píxeles por actualización con que se cuadra la vista (`square_pixels_per_update`) y los pasos del desplazamiento por
   actualización (`scroll_steps_per_update`), cada uno 1 si se deja fuera.
-- Controles: el `controls/controls.json` de un mod da reglas colocadas sobre la entrada del juego tras las del estilo
-  de control, cada una por un nombre propio bajo `rules`: mientras todas las acciones de su `held` estén pulsadas y
-  ninguna de su `not_held`, mantiene las acciones de su `gives` (y las pulsa en la actualización en que se pulsó una de
-  `held`) y después quita las de su `drops`. Las reglas se colocan por orden de su `order` y luego de sus nombres, y
-  cada una lee la entrada que dejaron las anteriores. Una acción se nombra como la nombran los controles del juego
-  (`attack`, `jump`, `run`, `angle_up`, `angle_down`, `down`, `missile`); un nombre que el juego no conoce es un error.
-  TAS SYNC deja de lado todas las reglas. Un mod da también botones propios, cada uno por un nombre propio bajo
-  `actions`: sus `buttons` son aquellos en que está hasta que el jugador lo asigna de otro modo (`key:W`, `axis:4+`), y
-  sus `words` nombran las palabras de su fila en la página de asignación, el propio nombre de la acción si no hay.
-  Una regla lo nombra como nombra los del juego; el juego lo lee solo como lo leen las reglas y las manos. Su nombre no
-  puede ser el de una acción ni un control del juego. Las `hands` de un mod, cada una por un nombre propio, ponen un
-  objeto en la mano de Samus: mientras todas las acciones de su `held` estén pulsadas, y ella esté en la morfosfera o no
-  según pida su `morphed` (cualquiera si falta), el primero de sus `items` que pueda seleccionar (`missiles`,
-  `super_missiles`, `power_bombs`, `grapple_beam`, `xray_scope`) está en su mano, y lo que eligió vuelve al soltarla.
-  Las manos se prueban tras las del estilo de control, por orden de su `order` y luego de sus nombres; un botón de objeto
-  que una mano usa ya no alterna su objeto. La página de mods lee los controles de un mod al activarlo, instalarlo o
-  moverlo, y lo vuelve a desactivar, diciendo por qué, si no se pueden tomar.
+- Controles: el `controls/controls.json` de un mod da reglas colocadas sobre la entrada del juego tras las del estilo de
+  control, cada una por un nombre propio bajo `rules`: mientras todas las acciones de su `held` estén pulsadas y ninguna
+  de su `not_held`, mantiene las acciones de su `gives` (y las pulsa en la actualización en que se pulsó una de `held`)
+  y después quita las de su `drops`. Las `on_ground` y `morphed` de una regla la ponen en vigor solo mientras Samus esté
+  en el suelo o no, y en la morfosfera o no, según pidan (cualquiera si faltan). Una regla cuyo `latches` es true se
+  activa y se desactiva con cada pulsación de su `held`: activa, mantiene las acciones de su `held` y `gives` y quita
+  las de su `drops`; inactiva, quita las de su `held`; empieza inactiva. La acción `morph`, que ningún botón da, enrolla
+  a Samus en la morfosfera dondequiera que pueda arrastrarse. Las reglas se colocan por orden de su `order` y luego de
+  sus nombres, y cada una lee la entrada que dejaron las anteriores. Una acción se nombra como la nombran los controles
+  del juego (`attack`, `jump`, `run`, `angle_up`, `angle_down`, `down`, `missile`); un nombre que el juego no conoce es
+  un error. TAS SYNC deja de lado todas las reglas. Un mod da también botones propios, cada uno por un nombre propio
+  bajo `actions`: sus `buttons` son aquellos en que está hasta que el jugador lo asigna de otro modo (`key:W`,
+  `axis:4+`), y sus `words` nombran las palabras de su fila en la página de asignación, el propio nombre de la acción si
+  no hay. Una regla lo nombra como nombra los del juego; el juego lo lee solo como lo leen las reglas y las manos. Su
+  nombre no puede ser el de una acción ni un control del juego. Las `hands` de un mod, cada una por un nombre propio,
+  ponen un objeto en la mano de Samus: mientras todas las acciones de su `held` estén pulsadas, y ella esté en la
+  morfosfera o no según pida su `morphed` (cualquiera si falta), el primero de sus `items` que pueda seleccionar
+  (`missiles`, `super_missiles`, `power_bombs`, `grapple_beam`, `xray_scope`) está en su mano, y lo que eligió vuelve al
+  soltarla. Las manos se prueban tras las del estilo de control, por orden de su `order` y luego de sus nombres; un
+  botón de objeto que una mano usa ya no alterna su objeto. La página de mods lee los controles de un mod al activarlo,
+  instalarlo o moverlo, y lo vuelve a desactivar, diciendo por qué, si no se pueden tomar.
 - Estilos de control: cada estilo que ofrece la página CONTROLS es un archivo de `controls/schemes/`, entre ellos los
   propios del juego, `classic.json`, `gba.json` y `modern.json`, así que un mod cambia uno dando su archivo y añade uno
   dando un archivo de nombre nuevo. El `order` de un estilo lo sitúa entre los demás, sus `words` nombran las palabras

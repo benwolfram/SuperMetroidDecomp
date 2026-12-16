@@ -130,10 +130,24 @@ public partial class Samus
             .Select(button => button.Item).FirstOrDefault();
     }
 
+    /// <summary>Whether she is in the morph ball, as the hands and the rules over her input ask.</summary>
+    private bool IsMorphed => State is CrawlingState or BombJumpingState { Pose: BombJumpingState.ThrowPose.Ball };
+
+    /// <summary>The latching rules turned on (<see cref="Settings.InputPlay"/>), which last as long as she does.</summary>
+    private readonly InputPlay _inputPlay = new();
+
+    /// <summary>What the rules over her input read of her as her last update left her: on the ground or not, in the ball or not, and the latches on.</summary>
+    internal InputPlay RulePlay()
+    {
+        _inputPlay.OnGround = IsOnGround;
+        _inputPlay.Morphed = IsMorphed;
+        return _inputPlay;
+    }
+
     /// <summary>The item the first hand in force puts in her hand, the first of its items she can select; none where no hand is.</summary>
     private string? HandItem()
     {
-        bool morphed = State is CrawlingState or BombJumpingState { Pose: BombJumpingState.ThrowPose.Ball };
+        bool morphed = IsMorphed;
         foreach (ItemHand hand in ControlStyle.Hands(Room.Session))
         {
             if (hand.IsInForce(Input, morphed) && hand.Items.FirstOrDefault(CanSelect) is { } item)

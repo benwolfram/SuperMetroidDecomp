@@ -97,4 +97,18 @@ public sealed partial class InputRuleData
 
     /// <summary>The actions it takes away, once it has read them.</summary>
     public List<string>? Drops { get; set; }
+
+    /// <summary>
+    /// Whether it turns on and off with each press of <see cref="Held"/> rather than holding only while they are held
+    /// (a missile/super swap). While on, its <see cref="Held"/> and <see cref="Gives"/> actions are held, pressed on the
+    /// update it turned on, and its <see cref="Drops"/> taken away; while off, its <see cref="Held"/> actions are taken
+    /// away, the press being the rule's. Off where left out, and off as play begins.
+    /// </summary>
+    public bool? Latches { get; set; }
+
+    /// <summary>Whether it is in force only while Samus stands on the ground (true) or only while she is off it (false); either where left out.</summary>
+    public bool? OnGround { get; set; }
+
+    /// <summary>Whether it is in force only in the morph ball (true) or only out of it (false); either where left out.</summary>
+    public bool? Morphed { get; set; }
 }

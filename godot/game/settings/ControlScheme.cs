@@ -52,10 +52,14 @@ public sealed record ItemHand(IReadOnlyList<GameAction> Held, bool? Morphed, IRe
 /// <see cref="Held"/> is held and none of <see cref="NotHeld"/>, the actions of <see cref="Gives"/> are held too, and
 /// pressed on an update one of <see cref="Held"/> was (a press counting as held toward it); then the actions of <see cref="Drops"/> are taken away. It names
 /// the actions it works on, so a scheme, the game's or a mod's (<c>controls/controls.json</c>), is made of rules rather
-/// than written as code of its own. With nothing held asked for it is in force always.
+/// than written as code of its own. With nothing held asked for it is in force always. Where <see cref="OnGround"/> or
+/// <see cref="Morphed"/> is given it is in force only while Samus is as it asks; a rule that <see cref="Latches"/> turns
+/// on and off with each press of <see cref="Held"/> (<see cref="Rebirth.Values.InputRuleData.Latches"/>), the latch kept
+/// under <see cref="Name"/> in <see cref="InputPlay"/>.
 /// </summary>
 public sealed record InputRule(IReadOnlyList<GameAction> Held, IReadOnlyList<GameAction> NotHeld,
-    IReadOnlyList<GameAction> Gives, IReadOnlyList<GameAction> Drops)
+    IReadOnlyList<GameAction> Gives, IReadOnlyList<GameAction> Drops, string Name = "", bool Latches = false,
+    bool? OnGround = null, bool? Morphed = null)
 {
     /// <summary>The action <paramref name="action"/> does nothing: it is neither held nor pressed.</summary>
     public static InputRule Drop(GameAction action) => new([], [], [], [action]);
@@ -74,13 +78,21 @@ public sealed record InputRule(IReadOnlyList<GameAction> Held, IReadOnlyList<Gam
         ArgumentNullException.ThrowIfNull(known);
         GameAction[] Actions(List<string>? names) => [.. (names ?? []).Select(action => known.Contains(action) ? new GameAction(action)
             : throw new InvalidDataException($"The input rule \"{name}\" names the action \"{action}\", which the game does not know."))];
-        return new(Actions(data.Held), Actions(data.NotHeld), Actions(data.Gives), Actions(data.Drops));
+        if (data.Latches == true && data.Held is not { Count: > 0 })
+            throw new InvalidDataException($"The input rule \"{name}\" latches, so it needs an action held to turn it on and off.");
+        return new(Actions(data.Held), Actions(data.NotHeld), Actions(data.Gives), Actions(data.Drops), name, data.Latches == true, data.OnGround, data.Morphed);
     }
 
-    /// <summary>The input as this rule leaves it.</summary>
-    public GameInput Apply(GameInput input)
+    /// <summary>The input as this rule leaves it, Samus and the latches as <paramref name="play"/> has them.</summary>
+    public GameInput Apply(GameInput input, InputPlay play)
     {
         ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(play);
+        bool asked = (OnGround is not { } ground || ground == play.OnGround) && (Morphed is not { } ball || ball == play.Morphed);
+        if (Latches)
+            return Latch(input, play, asked);
+        if (!asked)
+            return input;
         // An action pressed counts as held toward it, as a press too short to be held still is one.
         if (!Held.All(action => input.IsHeld(action) || input.WasPressed(action)) || NotHeld.Any(input.IsHeld))
             return input;
@@ -90,6 +102,45 @@ public sealed record InputRule(IReadOnlyList<GameAction> Held, IReadOnlyList<Gam
             input = input.Without(action);
         return input;
     }
+
+    /// <summary>
+    /// A latching rule's turn: a press of all of <see cref="Held"/>, with none of <see cref="NotHeld"/> held and Samus as
+    /// it asks (<paramref name="asked"/>), turns it on or off; then, on, its held and given actions are held, pressed on the
+    /// update it turned on, and its drops taken away, and off, its held actions are taken away.
+    /// </summary>
+    private GameInput Latch(GameInput input, InputPlay play, bool asked)
+    {
+        bool turned = asked && Held.All(action => input.IsHeld(action) || input.WasPressed(action)) && Held.Any(input.WasPressed) && !NotHeld.Any(input.IsHeld);
+        bool on = play.Latched.Contains(Name) != turned;
+        if (turned && !play.Latched.Remove(Name))
+            play.Latched.Add(Name);
+        foreach (GameAction action in Held)
+            input = input.Without(action);
+        if (!on)
+            return input;
+        GameAction[] holds = [.. Held, .. Gives];
+        input = input.With(holds, turned ? holds : []);
+        foreach (GameAction action in Drops)
+            input = input.Without(action);
+        return input;
+    }
+}
+
+/// <summary>
+/// What the rules over the input of play read beside it (<see cref="InputRule"/>): whether Samus stands on the ground
+/// and whether she is in the morph ball, as her last update left her, and the latching rules turned on, by name, which
+/// last the session. Each update the game sets where she is before the rules are laid.
+/// </summary>
+public sealed class InputPlay
+{
+    /// <summary>Whether she stands on the ground.</summary>
+    public bool OnGround { get; set; } = true;
+
+    /// <summary>Whether she is in the morph ball.</summary>
+    public bool Morphed { get; set; }
+
+    /// <summary>The names of the latching rules turned on.</summary>
+    public HashSet<string> Latched { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>
@@ -101,18 +152,19 @@ public sealed record InputRule(IReadOnlyList<GameAction> Held, IReadOnlyList<Gam
 /// </summary>
 public sealed record ControlScheme(string Name, string Words, ItemChoice Choice, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules)
 {
-    /// <summary>The input of play once each of the scheme's rules has been laid over it in turn.</summary>
-    public GameInput Interprets(GameInput input)
+    /// <summary>The input of play once each of the scheme's rules has been laid over it in turn, Samus and the latches as <paramref name="play"/> has them (standing, out of the ball, none on, where none is given).</summary>
+    public GameInput Interprets(GameInput input, InputPlay? play = null)
     {
         ArgumentNullException.ThrowIfNull(input);
+        play ??= new InputPlay();
         foreach (InputRule rule in Rules)
-            input = rule.Apply(input);
+            input = rule.Apply(input, play);
         return input;
     }
 
     /// <summary>Whether <paramref name="action"/> does nothing in it at all: a rule in force always takes it away, so it has no row to bind.</summary>
     public bool Drops(GameAction action) =>
-        Rules.Any(rule => rule.Held.Count == 0 && rule.NotHeld.Count == 0 && rule.Drops.Contains(action));
+        Rules.Any(rule => rule.Held.Count == 0 && rule.NotHeld.Count == 0 && rule.OnGround is null && rule.Morphed is null && rule.Drops.Contains(action));
 
     /// <summary>Whether <paramref name="button"/> alone held puts an item in her hand, as each of the Modern style's item buttons does.</summary>
     public bool HandsOn(GameAction button) => Hands.Any(hand => hand.Held.Count == 1 && hand.Held[0] == button);

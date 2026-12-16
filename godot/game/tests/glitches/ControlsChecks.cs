@@ -139,17 +139,54 @@ public sealed class ControlsChecks
     {
         var chord = new InputRule([Actions.AngleDown, GameAction.Down], [GameAction.Jump], [Actions.AngleUp], [GameAction.Down]);
 
-        GameInput both = chord.Apply(new GameInput([Actions.AngleDown, GameAction.Down], [GameAction.Down]));
+        GameInput both = chord.Apply(new GameInput([Actions.AngleDown, GameAction.Down], [GameAction.Down]), new InputPlay());
         Expect.True(both.IsHeld(Actions.AngleUp) && both.WasPressed(Actions.AngleUp), "both held, one pressed now: it holds and presses its action");
         Expect.False(both.IsHeld(GameAction.Down) || both.WasPressed(GameAction.Down), "and drops the action it drops");
         Expect.True(both.IsHeld(Actions.AngleDown), "and leaves the rest held");
 
-        GameInput one = chord.Apply(new GameInput([Actions.AngleDown], []));
+        GameInput one = chord.Apply(new GameInput([Actions.AngleDown], []), new InputPlay());
         Expect.False(one.IsHeld(Actions.AngleUp), "one of the two held: it is not in force");
 
-        GameInput forbidden = chord.Apply(new GameInput([Actions.AngleDown, GameAction.Down, GameAction.Jump], []));
+        GameInput forbidden = chord.Apply(new GameInput([Actions.AngleDown, GameAction.Down, GameAction.Jump], []), new InputPlay());
         Expect.False(forbidden.IsHeld(Actions.AngleUp), "an action it forbids held: it is not in force");
         Expect.True(forbidden.IsHeld(GameAction.Down), "nor does it drop anything then");
+    }
+
+    [Check]
+    public void ALatchingRuleTurnsOnAndOffWithEachPressOfItsButton()
+    {
+        var latch = new InputRule([Actions.Missile], [], [Actions.SuperMissile], [GameAction.Jump], "swap", Latches: true);
+        var play = new InputPlay();
+
+        GameInput first = latch.Apply(new GameInput([Actions.Missile, GameAction.Jump], [Actions.Missile]), play);
+        Expect.True(first.WasPressed(Actions.SuperMissile) && first.IsHeld(Actions.Missile), "a press turns it on: its actions are held, and pressed as it turns on");
+        Expect.False(first.IsHeld(GameAction.Jump), "and, on, it drops what it drops");
+
+        GameInput afterward = latch.Apply(new GameInput([], []), play);
+        Expect.True(afterward.IsHeld(Actions.SuperMissile) && afterward.IsHeld(Actions.Missile), "let go, it stays on");
+        Expect.False(afterward.WasPressed(Actions.SuperMissile), "held, not pressed again");
+
+        latch.Apply(new GameInput([Actions.Missile], [Actions.Missile]), play);
+        GameInput off = latch.Apply(new GameInput([Actions.Missile, GameAction.Jump], []), play);
+        Expect.False(off.IsHeld(Actions.SuperMissile) || off.IsHeld(Actions.Missile), "a second press turns it off, its button taken as the rule's");
+        Expect.True(off.IsHeld(GameAction.Jump), "and off it drops nothing");
+
+        var other = new InputPlay();
+        Expect.False(latch.Apply(new GameInput([], []), other).IsHeld(Actions.SuperMissile), "each play keeps its own latches, off as it begins");
+    }
+
+    [Check]
+    public void ARuleAskingForTheGroundOrTheBallIsInForceOnlyThere()
+    {
+        var plant = new InputRule([Actions.AngleUp, GameAction.Right], [], [], [GameAction.Right], OnGround: true, Morphed: false);
+        var input = new GameInput([Actions.AngleUp, GameAction.Right], []);
+
+        Expect.False(plant.Apply(input, new InputPlay { OnGround = true }).IsHeld(GameAction.Right), "standing out of the ball it is in force");
+        Expect.True(plant.Apply(input, new InputPlay { OnGround = false }).IsHeld(GameAction.Right), "off the ground it is not");
+        Expect.True(plant.Apply(input, new InputPlay { OnGround = true, Morphed = true }).IsHeld(GameAction.Right), "nor in the ball");
+
+        var scheme = new ControlScheme("test", "test", ItemChoice.Toggle, [], [plant]);
+        Expect.False(scheme.Drops(GameAction.Right), "a rule asking where she is does not drop an action always");
     }
 
     [Check]
