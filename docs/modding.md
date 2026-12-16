@@ -276,13 +276,13 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
   **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
   Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its **Skip
-  Ceres**, its **Tourian Doors**, its **Enemy Drops**, its **Quicksand** and its **Spazer + Plasma**, each a folder of
-  data files that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
-  (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
-  and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
-  variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
-  `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
-  gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
+  Ceres**, its **Tourian Doors**, its **Enemy Drops**, its **Quicksand**, its **Spazer + Plasma** and its **Reserve
+  Tanks**, each a folder of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's
+  `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
+  fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates`
+  as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's
+  circle, `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`).
+  X-ray Scope gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
   `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version 2.0.0-unstable.11,
   her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship Landing gives, from
   game version 2.0.0-unstable.11, the gunship's `descent_slows_above` (`objects/gunship.json`), how many pixels above
@@ -379,6 +379,9 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   Spazer's colours, or the Spazer with the Wave Beam's, Ice Beam's or both (`samus/colours.json` `beams`, $90:FF20), her
   charge flare is the Plasma Beam's (`samus/samus.json`, $90:FF40), and the Power Beam's fifth colour is $10A0 for
   $10AD, as Redux's word at $90:C3E8 leaves it (`shades`). It changes play, so it is off with TAS SYNC. Older versions
-  of the mod carry the option empty.
+  of the mod carry the option empty. Reserve Tanks, Nodever2's and Benox50's reserve tank fixes, gives, in every version
+  of the mod, the reserve tank's `fills` as true (`items/reserve_tank.json`), so one collected fills her reserves to
+  their new capacity, as Redux's grant stores that capacity as what they hold ($84:8986); the cartridge's gives none of
+  it.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

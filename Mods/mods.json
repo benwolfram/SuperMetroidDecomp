@@ -159,6 +159,12 @@
           "name": "Quicksand",
           "description": "Quicksand barely pulls her down as she jumps or falls in it, and fast sand falls not at all, as in Redux.",
           "on": true
+        },
+        {
+          "id": "reserve_tanks",
+          "name": "Reserve Tanks",
+          "description": "A reserve tank comes full, as in Redux.",
+          "on": true
         }
       ],
       "tags": [
