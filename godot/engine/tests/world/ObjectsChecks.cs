@@ -134,6 +134,76 @@ public sealed class ObjectsChecks
         Expect.Throws<ArgumentException>(() => gate.Triggered("explode"));
     }
 
+    /// <summary>
+    /// A step of a barrier's look that names a sound ("sound:" and the name) asks for it as that step begins, and only
+    /// then: a gate told to close is heard shutting at once, by its closing sound, and clanging two updates later, by
+    /// the sound its look's second step names.
+    /// </summary>
+    [Check]
+    public void ABarriersLookAsksForTheSoundItsStepNames()
+    {
+        using var world = new StandInWorld(OpenRoom).StartAt(40, 80);
+        Barrier gate = PlaceBarrier(world, "Gate", 96, 40, new BarrierValues
+        {
+            CloseSound = "gate_shut",
+            Timelines = new()
+            {
+                ["closing"] = new TimelineData
+                {
+                    Steps =
+                    [
+                        new TimelineStepData { Updates = 2 },
+                        new TimelineStepData { Updates = 2, Cues = ["sound:gate_clang"] },
+                    ],
+                },
+            },
+        });
+        world.Setup();
+        gate.Triggered("open");
+        world.Step(1);
+        world.Session.Sounds.TakeAccepted();
+        gate.Triggered("close");
+        var heard = new List<string>();
+        for (int update = 1; update <= 6; update++)
+        {
+            world.Step(1);
+            heard.AddRange(world.Session.Sounds.TakeAccepted().Select(sound => $"{update}:{sound.Sound}"));
+        }
+
+        Expect.Equal("1:gate_shut, 3:gate_clang", string.Join(", ", heard));
+    }
+
+    /// <summary>
+    /// A sound named on the first step of a look a barrier rests in is heard once as the look is taken up, though that
+    /// step says how the barrier stands from the moment it is taken up and is then played through.
+    /// </summary>
+    [Check]
+    public void ASoundOnTheFirstStepOfALookABarrierRestsInIsHeardOnce()
+    {
+        using var world = new StandInWorld(OpenRoom).StartAt(40, 80);
+        Barrier gate = PlaceBarrier(world, "Gate", 96, 40, new BarrierValues
+        {
+            Timelines = new()
+            {
+                ["open"] = new TimelineData
+                {
+                    Steps = [new TimelineStepData { Updates = 100, Cues = ["sound:gate_hum"] }],
+                },
+            },
+        });
+        world.Setup();
+        world.Session.Sounds.TakeAccepted();
+        gate.Triggered("open");
+        var heard = new List<string>();
+        for (int update = 1; update <= 6; update++)
+        {
+            world.Step(1);
+            heard.AddRange(world.Session.Sounds.TakeAccepted().Select(sound => $"{update}:{sound.Sound}"));
+        }
+
+        Expect.Equal("1:gate_hum", string.Join(", ", heard));
+    }
+
     [Check]
     public void AnItemIsCollectedOnceAndRemembered()
     {
