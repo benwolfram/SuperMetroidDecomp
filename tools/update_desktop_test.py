@@ -81,8 +81,10 @@ def stamp(original, version, cert):
     os.environ["REBIRTH_TEST_UPDATE_KEY"] = "1"
     release.stamp_version(PROJECT, version)
     text = PROJECT.read_text(encoding="utf-8")
-    text = text.replace("[rebirth]\n", f'[rebirth]\n\nupdate/releases="{BASE}/releases.json"\n', 1)
     text = text.replace('run/main_scene=', f'run/main_scene="{SCENE}"\nrun/old_main_scene=', 1)
+    if "update/releases" in text or "[rebirth]" in text:
+        raise RuntimeError("The project already has a [rebirth] section; the feed setting would be written twice.")
+    text += f'\n[rebirth]\n\nupdate/releases="{BASE}/releases.json"\n'
     text += f'\n[autoload]\n\nUpdateNowTest="*res://game/menus/UpdateNowTest.cs"\n'
     PROJECT.write_text(text, encoding="utf-8")
 
