@@ -294,6 +294,7 @@
   "menu_bgm": "MÚSICA",
   "menu_cant_use": "NO DISPONIBLE",
   "menu_charge_saw": "SIERRA DE CARGA",
+  "menu_test_releases": "ACTUALIZ. DE PRUEBA",
   "menu_chooser_failed": "NO SE PUDO MOSTRAR EL SELECTOR DE ARCHIVOS: {error}.",
   "menu_configuration": "CONFIGURACIÓN",
   "menu_continue": "CONTINUAR",

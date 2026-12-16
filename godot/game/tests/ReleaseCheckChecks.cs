@@ -30,4 +30,45 @@ public sealed class ReleaseCheckChecks
         Expect.Equal<string?>("full120", ReleaseCheck.NewestNewer("1.1.0", released));
         Expect.Equal<string?>(null, ReleaseCheck.NewestNewer("1.2.0", released));
     }
+
+    /// <summary>The release chosen is the release itself, not found again by its page, which several releases may share.</summary>
+    [Check]
+    public void TheChosenReleaseIsTheNewestEvenWherePagesAreTheSame()
+    {
+        (string Tag, string Page)[] samePage = [("v1.0.0", ""), ("v1.2.0", ""), ("v1.1.0", "")];
+        Expect.Equal("v1.2.0", ReleaseCheck.NewestNewer("1.0.0", samePage, static release => release.Tag, tests: false).Tag);
+    }
+
+    /// <summary>
+    /// With TEST UPDATES on, a test release newer than the running game is offered as a full one is, ordered as NuGet
+    /// orders them: test.10 after test.9, and the full release after every test version of it.
+    /// </summary>
+    [Check]
+    public void TestReleasesAreOfferedOnlyWhenWanted()
+    {
+        (string Tag, string Page)[] released = [("v2.1.0-test.9", "t9"), ("v2.1.0-test.10", "t10"), ("v2.0.1", "full201"), ("v2.0.0", "full200")];
+        Expect.Equal("full201", ReleaseCheck.NewestNewer("2.0.0", released, static release => release.Tag, tests: false).Page);
+        Expect.Equal("t10", ReleaseCheck.NewestNewer("2.0.0", released, static release => release.Tag, tests: true).Page);
+        Expect.Equal("t10", ReleaseCheck.NewestNewer("2.1.0-test.9", released, static release => release.Tag, tests: true).Page);
+        Expect.Equal<string?>(null, ReleaseCheck.NewestNewer("2.1.0-test.10", released, static release => release.Tag, tests: true).Page);
+        (string Tag, string Page)[] withFull = [("v2.1.0", "full210"), .. released];
+        Expect.Equal("full210", ReleaseCheck.NewestNewer("2.1.0-test.10", withFull, static release => release.Tag, tests: true).Page);
+        Expect.Equal("full210", ReleaseCheck.NewestNewer("2.1.0-test.10", withFull, static release => release.Tag, tests: false).Page);
+    }
+
+    /// <summary>Switching TEST UPDATES off never offers an older full release to a game on a newer test version.</summary>
+    [Check]
+    public void AGameOnATestVersionIsNeverOfferedAnOlderFullRelease()
+    {
+        (string Tag, string Page)[] released = [("v2.1.0-test.3", "t3"), ("v2.0.1", "full201")];
+        Expect.Equal<string?>(null, ReleaseCheck.NewestNewer("2.1.0-test.3", released, static release => release.Tag, tests: false).Page);
+    }
+
+    /// <summary>A tag NuGet cannot order is passed over, never offered, with TEST UPDATES on or off.</summary>
+    [Check]
+    public void AnUnorderableTagIsPassedOver()
+    {
+        (string Tag, string Page)[] released = [("v2.1.0-test_1", "bad"), ("v2.1.0-", "bad2"), ("v2.0.1", "full201")];
+        Expect.Equal("full201", ReleaseCheck.NewestNewer("2.0.0", released, static release => release.Tag, tests: true).Page);
+    }
 }

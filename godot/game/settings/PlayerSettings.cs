@@ -37,6 +37,12 @@ public static class PlayerSettings
     /// </summary>
     public static readonly LevelSetting VisorLight = new("visor_light", DefaultVisorLight, FullLevel, LevelStep / 2);
 
+    /// <summary>
+    /// TEST UPDATES: whether UPDATE offers the project's test releases as well as its full ones (<c>Game.Menus.ReleaseCheck</c>).
+    /// Off by default: a test release is for those who chose to try what is not finished.
+    /// </summary>
+    public static readonly FlagSetting TestReleases = new("test_releases", fallback: false);
+
     /// <summary>Every effect drawn in depth in place of the cartridge's pictures: shots, blasts, liquids and particles.</summary>
     public static readonly FlagSetting Effects3D = new("effects_3d", fallback: true);
 

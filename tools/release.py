@@ -350,10 +350,24 @@ def stamp_windows(presets, version_name, code):
     print(f"Windows version {windows_version}")
 
 
+# The mark of the key made to test the in-game update. A release must carry the release workflow's own key instead: any
+# game that trusts the test key installs whatever the test key's holder signs.
+PROTOTYPE_KEY_MARK = "PROTOTYPE KEY"
+RELEASE_KEY_SOURCE = Path(__file__).resolve().parent.parent / "godot/game/menus/ReleaseCheck.cs"
+
+
+def check_release_key(source=RELEASE_KEY_SOURCE):
+    # Every release stamps its version, so no release is built that trusts the test key. A test build of the update
+    # (never released) says REBIRTH_TEST_UPDATE_KEY=1.
+    if PROTOTYPE_KEY_MARK in Path(source).read_text(encoding="utf-8") and os.environ.get("REBIRTH_TEST_UPDATE_KEY") != "1":
+        raise ValueError(f"{Path(source).name} still trusts the key made to test the update; a release must trust the release key.")
+
+
 def stamp_version(project, version_name):
     # The Godot game's version is the release's, which it compares with GitHub's full releases for its title's UPDATE (#4586).
     if not TAG.fullmatch("v" + version_name):
         raise ValueError("The game's version must be the release's version.")
+    check_release_key()
     path = Path(project)
     text = path.read_text(encoding="utf-8")
     if re.search(r"(?m)^config/version=", text):

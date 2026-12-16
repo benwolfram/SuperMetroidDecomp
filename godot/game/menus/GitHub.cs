@@ -19,6 +19,9 @@ public static class GitHub
     /// <summary>The project's own repository: its releases, and its base mods (<see cref="ModRepository"/>).</summary>
     public const string Project = "MrJackSpade/SuperMetroidDecomp";
 
+    /// <summary>The most of a body read in one frame, so that a fast download never holds a frame up.</summary>
+    private const long PerFrame = 4 * 1024 * 1024;
+
     /// <summary>What the game says of itself and of the answer it wants.</summary>
     private static readonly string[] Headers = ["User-Agent: SuperMetroidRebirth", "Accept: application/vnd.github+json"];
 
@@ -27,16 +30,45 @@ public static class GitHub
     /// answers with.
     /// </summary>
     /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, or its answer was cut off.</exception>
-    public static async Task<byte[]> Get(string url, SceneTree frames)
+    public static Task<byte[]> Get(string url, SceneTree frames) => Get(url, frames, static _ => { });
+
+    /// <summary>
+    /// The body of the answer to a GET of <paramref name="url"/>, as <see cref="Get(string, SceneTree)"/>, telling
+    /// <paramref name="received"/> the length of each part of the body as it comes (#4926).
+    /// </summary>
+    /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, or its answer was cut off.</exception>
+    public static async Task<byte[]> Get(string url, SceneTree frames, Action<int> received)
+    {
+        using var body = new MemoryStream();
+        await Fetch(url, frames, received, body);
+        return body.ToArray();
+    }
+
+    /// <summary>
+    /// Writes the body of the answer to a GET of <paramref name="url"/> to the file <paramref name="path"/> as it comes,
+    /// as <see cref="Get(string, SceneTree)"/> asks, holding none of it whole: a release's game is too big to (#4586).
+    /// What <paramref name="path"/> held is replaced; where the download fails, it is left part written.
+    /// </summary>
+    /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, its answer was cut off, or the file could not be written.</exception>
+    public static async Task Download(string url, string path, SceneTree frames)
+    {
+        await using var file = new FileStream(path, FileMode.Create, System.IO.FileAccess.Write);
+        await Fetch(url, frames, static _ => { }, file);
+    }
+
+    /// <summary>Writes the body of the answer to a GET of <paramref name="url"/> to <paramref name="body"/>, following the redirects it answers with.</summary>
+    /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, or its answer was cut off.</exception>
+    private static async Task Fetch(string url, SceneTree frames, Action<int> received, Stream body)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
         ArgumentNullException.ThrowIfNull(frames);
+        ArgumentNullException.ThrowIfNull(received);
         var asked = new HashSet<string>(StringComparer.Ordinal);
         while (true)
         {
             if (!asked.Add(url))
                 throw new IOException($"GitHub redirected back to {url}.");
-            (int code, string? location, byte[] body) = await Ask(url, frames);
+            (int code, string? location) = await Ask(url, frames, received, body);
             if (code is (int)HttpClient.ResponseCode.MovedPermanently or (int)HttpClient.ResponseCode.Found
                 or (int)HttpClient.ResponseCode.TemporaryRedirect or (int)HttpClient.ResponseCode.PermanentRedirect)
             {
@@ -46,12 +78,15 @@ public static class GitHub
 
             if (code != (int)HttpClient.ResponseCode.Ok)
                 throw new IOException($"{url} answered {code}.");
-            return body;
+            return;
         }
     }
 
-    /// <summary>One request: the answer's code, where a redirect points, and its body.</summary>
-    private static async Task<(int Code, string? Location, byte[] Body)> Ask(string url, SceneTree frames)
+    /// <summary>
+    /// One request: the answer's code and where a redirect points. The body of an OK answer is written to
+    /// <paramref name="body"/>, each part's length told to <paramref name="received"/>; any other answer's is let go.
+    /// </summary>
+    private static async Task<(int Code, string? Location)> Ask(string url, SceneTree frames, Action<int> received, Stream body)
     {
         var address = new Uri(url);
         if (address.Scheme != Uri.UriSchemeHttps)
@@ -73,19 +108,31 @@ public static class GitHub
                 ? headers[name].AsString()
                 : null
             : null;
-        using var body = new MemoryStream();
+        bool kept = code == (int)HttpClient.ResponseCode.Ok;
+        long sinceFrame = 0;
         while (client.GetStatus() == HttpClient.Status.Body)
         {
             byte[] part = client.ReadResponseBodyChunk();
-            if (part.Length == 0)
+            if (part.Length == 0 || sinceFrame >= PerFrame)
+            {
+                // A body that comes faster than it is read is still read a frame at a time, so play never stalls on it.
+                sinceFrame = 0;
                 await NextFrame(client, frames);
-            else
+            }
+
+            if (part.Length == 0)
+                continue;
+            sinceFrame += part.Length;
+            if (kept)
+            {
                 body.Write(part);
+                received(part.Length);
+            }
         }
 
         if (client.GetStatus() is not (HttpClient.Status.Connected or HttpClient.Status.Disconnected))
             throw new IOException($"{address.Host}'s answer was cut off: {client.GetStatus()}.");
-        return (code, location, body.ToArray());
+        return (code, location);
     }
 
     /// <summary>Waits for the tree's next frame, then works <paramref name="client"/> on.</summary>

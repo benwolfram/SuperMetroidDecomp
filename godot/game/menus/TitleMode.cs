@@ -685,6 +685,22 @@ public partial class TitleMode : GameMode
     }
 
     /// <summary>
+    /// UPDATE, taken by Y at rest: where the game installs its own updates (Android), the system's installer opens on the
+    /// checked download; elsewhere, or where the installer cannot be opened, the release's page opens in the web browser.
+    /// Either way the title stays as it is.
+    /// </summary>
+    private static void Update(ReleaseCheck release)
+    {
+        string page = release.NewerRelease ?? throw new InvalidOperationException("UPDATE is taken with no newer release.");
+        Error opened = release.Downloaded is { } downloaded ? OS.ShellOpen(downloaded) : Error.Unavailable;
+        if (opened == Error.Ok)
+            return;
+        if (release.Downloaded is not null)
+            GD.PrintErr($"The system's installer could not open {release.Downloaded} ({opened}); the release's page opens instead.");
+        OS.ShellOpen(page);
+    }
+
+    /// <summary>
     /// Plays one update at rest, where play is not held to the cartridge's (<see cref="TitleRest"/>): the game's own X,
     /// Select and Y are read from the buttons bound to them, so that the corner's marks name what is pressed. Says what
     /// the title goes on to do, if it leaves.
@@ -692,7 +708,10 @@ public partial class TitleMode : GameMode
     private Doing? StepRest(GameInput input)
     {
         TitleRestLook look = _look ?? throw NotShown();
-        bool updateOffered = Session.Service<ReleaseCheck>().NewerRelease is not null;
+        // TEST UPDATES may choose another release; its Y mark comes and goes with it.
+        ReleaseCheck releases = Session.Service<ReleaseCheck>();
+        releases.Want(PlayerSettings.TestReleases.In(Session.Settings));
+        bool updateOffered = releases.NewerRelease is not null;
         look.Step(_rest, updateOffered);
         TitleSpot? over = look.SpotOf(input.Pointer);
         (int? marks, bool takes) = input.Pointer.Asks(over is { } spot ? (int)spot : null);
@@ -741,8 +760,7 @@ public partial class TitleMode : GameMode
             case TitleTake.Quit:
                 return Doing.ToQuit;
             case TitleTake.Update:
-                // The release's page opens in the web browser; the title stays as it is.
-                OS.ShellOpen(Session.Service<ReleaseCheck>().NewerRelease ?? throw new InvalidOperationException("UPDATE is taken with no newer release."));
+                Update(releases);
                 return null;
             default:
                 return null;

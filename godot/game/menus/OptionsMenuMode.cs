@@ -379,6 +379,8 @@ public partial class OptionsMenuMode : GameMode
                 PlayFlag("menu_speedkeep", PlayerSettings.Speedkeep),
                 PlayFlag("menu_infinite_space_jump", PlayerSettings.InfiniteSpaceJump),
                 PlayFlag("menu_charge_saw", PlayerSettings.ChargeSaw),
+                // Only where the game asks for releases at all: a release's build, not one RecompLauncher installs.
+                .. (OptionsRow[])(Session.Service<ReleaseCheck>().Asks ? [Flag("menu_test_releases", PlayerSettings.TestReleases)] : []),
             ], values: WideValueX),
             Page(AudioPage,
             [

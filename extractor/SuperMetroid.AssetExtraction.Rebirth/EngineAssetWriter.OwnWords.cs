@@ -111,6 +111,7 @@ public sealed partial class EngineAssetWriter
         ["menu_speedkeep"] = "SPEEDKEEP",
         ["menu_infinite_space_jump"] = "INFINITE SPACE JUMP",
         ["menu_charge_saw"] = "CHARGE SAW",
+        ["menu_test_releases"] = "TEST UPDATES",
 
         // Audio and text.
         ["menu_bgm"] = "BGM",

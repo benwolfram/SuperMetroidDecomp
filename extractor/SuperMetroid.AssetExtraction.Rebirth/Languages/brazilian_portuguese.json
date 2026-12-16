@@ -294,6 +294,7 @@
   "menu_bgm": "MÚSICA",
   "menu_cant_use": "INDISPONÍVEL",
   "menu_charge_saw": "SERRA CARREGADA",
+  "menu_test_releases": "ATUALIZ. DE TESTE",
   "menu_chooser_failed": "NÃO FOI POSSÍVEL ABRIR O SELETOR DE ARQUIVOS: {error}.",
   "menu_configuration": "CONFIGURAÇÃO",
   "menu_continue": "CONTINUAR",
