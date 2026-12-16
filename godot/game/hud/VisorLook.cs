@@ -27,6 +27,7 @@ uniform float t_on = 0.0;
 uniform float t_countdown = 0.0;
 uniform float alarm = 0.0;
 uniform float alarm_t = 0.0;
+uniform float t_off = -1.0;
 uniform float light = 0.7;
 uniform float glow = 0.6;
 uniform float depth = 0.45;
@@ -59,15 +60,27 @@ void fragment() {
 				if (tb > 0.2) g = 1.0 + 1.1 * exp(-(tb - 0.2) * 9.0);
 			}
 		}
+		// power off, last part first: it closes to a line, the line shrinks to a dot, and it is gone
+		if (t_off >= 0.0) {
+			float tf = t_off - (float(part_count) - 1.0 - k) * stagger;
+			if (tf > 0.0) {
+				oy = min(oy, max(0.04, 1.0 - clamp(tf / 0.05, 0.0, 1.0)));
+				ox = min(ox, 1.0 - clamp((tf - 0.05) / 0.04, 0.0, 1.0));
+				if (tf >= 0.09) { ox = 0.0; oy = 0.0; }
+			}
+		}
 		float vis = step(abs(q.x - c.x), hb.x * ox) * step(abs(q.y - c.y), hb.y * oy);
 		vec2 cq = q; cq.y = c.y + (q.y - c.y) / max(oy, 0.04);
 		float ca = 0.0005 * lit * (1.0 + 2.0 * abs(q.x - 0.5));
 		vec4 m = H(cq);
 		vec3 col = vec3(H(cq + vec2(ca, 0.0)).r, m.g, H(cq - vec2(ca, 0.0)).b);
-		// The countdown's last seconds: its light turns the alarm's red and breathes twice a second.
+		// The countdown's last seconds: its light turns the alarm's red, its letters hot toward white at their middles so
+		// they read at once, and its glow breathes twice a second.
 		float red = counts ? alarm : 0.0;
-		vec3 alarm_red = vec3(1.0, 0.24, 0.16) * (0.7 + 1.0 * dot(col, vec3(0.3, 0.55, 0.15))) * m.a;
-		col = mix(col, alarm_red * (0.75 + 0.25 * cos(alarm_t * 12.566)), red);
+		float bright = dot(col, vec3(0.3, 0.55, 0.15));
+		vec3 alarm_red = mix(vec3(1.0, 0.22, 0.14), vec3(1.0, 0.72, 0.62), clamp(bright * 0.7, 0.0, 1.0)) * (0.85 + 0.5 * bright) * m.a;
+		col = mix(col, alarm_red, red);
+		float breath = mix(1.0, 0.55 + 0.9 * (0.5 + 0.5 * cos(alarm_t * 12.566)), red);
 		float a = m.a * vis;
 		vec2 px = 1.0 / screen_px;
 		float n = 0.0;
@@ -76,7 +89,7 @@ void fragment() {
 		vec3 hc = col * vis * g;
 		vec3 b = vec3(0.0);
 		for (int j = 0; j < 12; j++) { vec2 d = vec2(cos(float(j) * 0.5236), sin(float(j) * 0.5236)) * vec2(0.006, 0.011); b += H(cq + d).rgb; }
-		b = mix(b, vec3(dot(b, vec3(0.33))) * vec3(1.0, 0.24, 0.16) * 1.5, red);
+		b = mix(b, vec3(dot(b, vec3(0.33))) * vec3(1.0, 0.24, 0.16) * 1.5, red) * breath;
 		hc += min(b / 12.0, vec3(0.6)) * 1.4 * glow * lit * vis * g * (1.0 - m.a);
 		hc += mix(H(cq + vec2(0.004, 0.007)).rgb, col, red) * 0.4 * depth * lit * vis * g * (1.0 - m.a);
 		hc *= 1.0 - 0.4 * lit * step(0.6, fract(cq.y * screen_px.y));
@@ -109,7 +122,9 @@ void fragment() {
         {
             Vector2 from = toScreen * (areas[part].Position - new Vector2(6, 6));
             Vector2 to = toScreen * (areas[part].End + new Vector2(6, 6));
-            rects[part] = new Vector4(from.X / screen.X, from.Y / screen.Y, to.X / screen.X, to.Y / screen.Y);
+            // An area that is not there, as the countdown's when no escape runs, lights nothing.
+            if (areas[part].Size != Vector2I.Zero)
+                rects[part] = new Vector4(from.X / screen.X, from.Y / screen.Y, to.X / screen.X, to.Y / screen.Y);
         }
 
         return rects;

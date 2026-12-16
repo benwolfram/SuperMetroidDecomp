@@ -16,7 +16,8 @@ namespace Game.Menus;
 /// no to the title. A yes for the game saved on arriving at Ceres starts it at once, with no fade; one for the game
 /// saved as Ceres was left fades out and takes it up with Ceres blowing up. Its fades go a level of brightness an update.
 /// With the HUD on the visor (the VISOR and VISOR STATIC styles) the page is the visor's light too, in its own colours:
-/// where it would fade in, its lines power on in turn, as the HUD's parts do, on the same updates.
+/// where it would fade in, its lines power on in turn, as the HUD's parts do, and it takes no answer until the last is
+/// lit; where an answer would fade it out, its lines power off in turn, last first, within the fade's updates.
 /// </summary>
 /// <remarks>
 /// Its data names its "music", its "backdrop" colour, its "page" picture, the sound of the cursor moving
@@ -168,6 +169,10 @@ public partial class GameOverMode : GameMode
             return this;
         }
 
+        // On the visor an answer waits until the page's last line has lit.
+        if (_visor is not null && _visorUpdates < _litUpdates)
+            return this;
+
         // The pointer marks the answer it moves onto, yes above no, and a press there gives it (#4627).
         CinematicSprite cursor = _cursor ?? throw NotShown();
         int[] rowsDown = [Place("cursor_yes").Y.Whole, Place("cursor_no").Y.Whole];
@@ -195,7 +200,6 @@ public partial class GameOverMode : GameMode
             }
 
             _continues = _yes;
-            fade.Visible = true;
             fade.FadeOut(_levels);
             _holdLeft = Data().AnswerHoldUpdates;
         }
@@ -213,6 +217,8 @@ public partial class GameOverMode : GameMode
     private CanvasGroup? _visor;
     private Sprite2D? _page;
     private int _visorUpdates;
+    private int _litUpdates;
+    private int _offUpdates = -1;
 
     /// <summary>
     /// Lights the page on the visor, its lines powering on in turn from the update it would begin to fade in: the
@@ -242,11 +248,16 @@ public partial class GameOverMode : GameMode
         material.SetShaderParameter("parts", VisorLook.ScreenParts(parts, page.GetGlobalTransformWithCanvas(), screen));
         material.SetShaderParameter("part_count", parts.Count);
         material.SetShaderParameter("countdown_part", -1);
-        material.SetShaderParameter("stagger", VisorStagger);
         material.SetShaderParameter("screen_px", screen);
         material.SetShaderParameter("motion", Vector2.Zero);
         material.SetShaderParameter("lit", 1f);
         material.SetShaderParameter("t_on", _musicAsked ? _visorUpdates++ / 60f : -1f);
+        _litUpdates = VisorLitUpdates(parts.Count);
+        // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
+        if (_continues is not null)
+            _offUpdates++;
+        material.SetShaderParameter("t_off", _offUpdates < 0 ? -1f : _offUpdates / 60f);
+        material.SetShaderParameter("stagger", _offUpdates < 0 ? VisorStagger : VisorOffStagger);
     }
 
     /// <summary>
@@ -280,7 +291,16 @@ public partial class GameOverMode : GameMode
     // Where the larva's egg lies from its place, how far the cursor's picture reaches from its place, and how far apart
     // the lines power on, in seconds.
     private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10;
-    private const float VisorStagger = 0.09f;
+    private const float VisorStagger = 0.09f, VisorOffStagger = 1 / 60f;
+
+    /// <summary>
+    /// The updates from its first until a page of <paramref name="parts"/> lines on the visor has lit: the last line
+    /// begins to light that many staggers in, and takes as long as any to open and settle.
+    /// </summary>
+    public static int VisorLitUpdates(int parts) => (int)Math.Ceiling(((parts - 1) * VisorStagger + VisorOpenSeconds) * 60);
+
+    // How long a line of the visor takes to open, from its first light until its overshoot has all but settled.
+    private const float VisorOpenSeconds = 0.4f;
 
     /// <summary>Plays one update of the larva, its egg and the cursor.</summary>
     private void StepSprites()

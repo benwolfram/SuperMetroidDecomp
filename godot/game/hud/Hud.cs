@@ -375,7 +375,7 @@ public partial class Hud : GameHud
             Node2D timer = Timer(session);
             timer.Position = at;
             // On the visor its figures decode as it powers on, left to right, before they show the time.
-            int[] figures = VisorLook.CountdownFigures(escape.Remaining, classic ? int.MaxValue : shown);
+            int[] figures = VisorLook.CountdownFigures(escape.Remaining, style is PlayerSettings.VisorHud or PlayerSettings.StaticVisorHud ? shown : int.MaxValue);
 
             (_minutes ?? throw new InvalidOperationException("The timer has no minutes.")).Text = $"{figures[0]}{figures[1]}";
             (_seconds ?? throw new InvalidOperationException("The timer has no seconds.")).Text = $"{figures[2]}{figures[3]}";

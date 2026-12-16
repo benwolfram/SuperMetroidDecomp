@@ -103,4 +103,21 @@ public sealed class VisorMotionChecks
         Expect.Equal(no.Merge(toTitle).Merge(noCursor), parts[5]);
         Expect.True(parts.Count <= VisorLook.MostParts);
     }
+
+    [Check]
+    public void AnAreaThatIsNotThereLightsNothingOnTheVisor()
+    {
+        Vector4[] parts = VisorLook.ScreenParts([new Rect2I(20, 20, 40, 10), default], Transform2D.Identity, new Vector2(426, 240));
+        Expect.Equal(VisorLook.MostParts, parts.Length);
+        Expect.True(parts[0].X < 20 / 426f && parts[0].Z > 60 / 426f);
+        Expect.Equal(Vector4.Zero, parts[1]);
+    }
+
+    [Check]
+    public void TheGameOverPageTakesNoAnswerUntilItsLastLineHasLit()
+    {
+        // Its lines power on 0.09 s apart, each taking 0.4 s to open and settle: six take over a second, past its fade.
+        Expect.Equal(51, Menus.GameOverMode.VisorLitUpdates(6));
+        Expect.True(Menus.GameOverMode.VisorLitUpdates(7) > Menus.GameOverMode.VisorLitUpdates(6));
+    }
 }
