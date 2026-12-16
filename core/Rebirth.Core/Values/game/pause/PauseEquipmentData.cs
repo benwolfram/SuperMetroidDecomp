@@ -16,6 +16,12 @@ public sealed partial class PauseEquipmentData
     /// <summary>The equipment the selector enters on moving right from the beams.</summary>
     public string BeamsRightEnters { get; set; } = "";
 
+    /// <summary>
+    /// The groups of equipment that are not on together: one of a group switched on from the column its control lies
+    /// in switches the others of the group off. The cartridge keeps the spazer and the plasma beam apart.
+    /// </summary>
+    public List<List<string>> Apart { get; set; } = [];
+
     /// <summary>Its controls.</summary>
     public List<EquipmentControlData> Controls { get; set; } = [];
 

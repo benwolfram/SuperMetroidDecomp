@@ -47,6 +47,14 @@ public sealed partial class EngineAssetWriter
         _ => throw new InvalidDataException($"The Godot game has no one name for {beam}."),
     };
 
+    /// <summary>The Godot game's name for what one of the equipment page's controls switches.</summary>
+    private static string UpgradeName(PauseUpgradeControl control) => control.Upgrade switch
+    {
+        BeamPauseUpgrade beamUpgrade => BeamName(beamUpgrade.Beam),
+        ItemPauseUpgrade item => EquipmentName(item.Item),
+        _ => throw new InvalidDataException($"The pause screen switches {control.Upgrade}, which this does not know."),
+    };
+
     /// <summary>Writes the pause screen's data file and pictures.</summary>
     private void WritePause()
     {
@@ -138,12 +146,7 @@ public sealed partial class EngineAssetWriter
             bool beam = control.Category == PauseEquipmentCategory.Beams;
             controls.Add(new EquipmentControlData
             {
-                Equipment = control.Upgrade switch
-                {
-                    BeamPauseUpgrade beamUpgrade => BeamName(beamUpgrade.Beam),
-                    ItemPauseUpgrade item => EquipmentName(item.Item),
-                    _ => throw new InvalidDataException($"The pause screen switches {control.Upgrade}, which this does not know."),
-                },
+                Equipment = UpgradeName(control),
                 Side = beam ? "left" : "right",
                 Beam = beam,
                 // The column of the page it is in, which the selector moves along and between.
@@ -285,6 +288,7 @@ public sealed partial class EngineAssetWriter
                 HyperSide = "left",
                 // The suit the selector goes to from the beams when it is sent right.
                 BeamsRightEnters = EquipmentName(((ItemPauseUpgrade)PauseEquipmentControls.BeamsRightSuitEntry.Upgrade).Item),
+                Apart = [.. PauseEquipmentControls.Apart.Select(group => group.Select(UpgradeName).ToList())],
                 Controls = controls,
                 Selector = new EquipmentSelectorData
                 {

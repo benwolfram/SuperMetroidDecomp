@@ -54,7 +54,8 @@ namespace Game;
 /// the corner of her cell; the "area_folder" of the areas' maps; the "switched_areas" the map page switches between,
 /// in order (#4521); its "sounds" ("move", "switch", "mode", "page",
 /// "leave", "scroll", "highlight", "pour", and "pour_every", the updates from one pouring sound to the next); and its
-/// "equipment" page: the "base" picture, the "hyper" beam's picture, the "controls" (each the "equipment" it
+/// "equipment" page: the "base" picture, the "hyper" beam's picture, the groups of equipment it keeps "apart" (one
+/// of a group switched on from its own column switches the others off), the "controls" (each the "equipment" it
 /// switches, the "side" of the page it is on, the "group" it is in ("beams", "suits" or "boots", each a column the
 /// selector moves along, in the order given), its picture switched "on" and "off" with where that goes, and the
 /// place of its "selector"), the "selector" (the "updates" each of its looks lasts, the first of them
@@ -240,6 +241,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     {
         _data = new PauseData();
         Session.Content.ReadData(DataFile, _data.Deserialize);
+        CheckApart(_data.Equipment);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);
         _levels = _data.Fade.Levels;
@@ -255,6 +257,18 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         }
 
         Doing = Phase.Darkening;
+    }
+
+    /// <summary>Each group the page keeps apart names two or more of the equipment its controls switch.</summary>
+    private static void CheckApart(PauseEquipmentData page)
+    {
+        foreach (List<string> group in page.Apart)
+        {
+            if (group.Count < 2)
+                throw new ContentException(DataFile, "keeps apart a group of fewer than two pieces of equipment.");
+            if (group.FirstOrDefault(name => page.Controls.All(control => control.Equipment != name)) is { } unknown)
+                throw new ContentException(DataFile, $"keeps apart \"{unknown}\", which it has no control for.");
+        }
     }
 
     /// <summary>
@@ -969,7 +983,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 Sound(sounds => sounds.Switch);
                 if (target.Group != ReserveGroup)
                 {
-                    Switch(target.Equipment, keepsBeamsApart: chosen.Group == "beams");
+                    Switch(target.Equipment, keepsApart: chosen.Group == target.Group);
                     changed = true;
                 }
             }
@@ -1785,21 +1799,22 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     }
 
     /// <summary>
-    /// Switches a piece of equipment on or off. Switched from the beams' own column, the spazer and the plasma beam
-    /// do not go together: one on turns the other off. Switched on the update the selector came onto it from another
-    /// column, they are left as they are.
+    /// Switches a piece of equipment on or off. Switched on from the column its control lies in, it switches off the
+    /// others of any group the page keeps apart from it (on the cartridge, the spazer and the plasma beam). Switched on
+    /// the update the selector came onto it from another column, they are left as they are.
     /// </summary>
-    private void Switch(string equipment, bool keepsBeamsApart)
+    private void Switch(string equipment, bool keepsApart)
     {
         Inventory inventory = Samus.Inventory;
         bool on = !inventory.IsOn(equipment);
         inventory.Switch(equipment, on);
-        if (!on || !keepsBeamsApart)
+        if (!on || !keepsApart)
             return;
-        if (equipment == Equipment.Spazer && inventory.IsOn(Equipment.PlasmaBeam))
-            inventory.Switch(Equipment.PlasmaBeam, false);
-        else if (equipment == Equipment.PlasmaBeam && inventory.IsOn(Equipment.Spazer))
-            inventory.Switch(Equipment.Spazer, false);
+        foreach (List<string> group in Data().Equipment.Apart.Where(group => group.Contains(equipment)))
+        {
+            foreach (string other in group.Where(other => other != equipment && inventory.IsOn(other)))
+                inventory.Switch(other, false);
+        }
     }
 
     /// <summary>Shows a picture the data places; an empty picture shows nothing.</summary>
