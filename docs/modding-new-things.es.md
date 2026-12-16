@@ -297,10 +297,10 @@ nombra, todo el código, y las salas encajadas en el mundo. Si algo está mal, e
 pasa, deja fuera el mod y sigue sin él. Un error del código durante el juego lo detiene en la misma pantalla, con **TITLE** y
 **MODS** debajo. El error completo queda en el registro del juego.
 
-**Mientras haces un mod,** instálalo una vez y cambia sus archivos donde están instalados, en `mods/<id>/<versión>/` de la
-carpeta del juego. En la página de tu mod, **READ AGAIN** los toma como están ahora, código incluido, sin reiniciar. (Está en el
-lugar de **UPDATE**, en un mod sin `source`.) Una partida guardada conserva los archivos con los que empezó, así que tras un
-cambio empieza una nueva.
+**Mientras haces un mod,** inicia el juego con la carpeta de tu mod: `SuperMetroidRebirth.exe --mod="C:\ruta\a\mi-mod"`. Se juega
+con él donde está, solo esa vez, y no se instala nada. En la página de tu mod, **READ AGAIN** toma sus archivos como están ahora,
+código incluido, sin reiniciar. (Está en el lugar de **UPDATE**, en un mod sin `source`.) Una partida guardada se juega exactamente
+con los archivos con los que empezó, así que tras un cambio empieza una nueva; la que empezó así no se juega sin el mod.
 
 ## Partidas guardadas
 

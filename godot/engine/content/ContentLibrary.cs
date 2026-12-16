@@ -29,17 +29,22 @@ public sealed class ContentLibrary
     /// </summary>
     /// <exception cref="ArgumentException">The argument names no folder.</exception>
     /// <exception cref="DirectoryNotFoundException">There is no folder where it names.</exception>
-    public static string? AskedFolder(IEnumerable<string> arguments)
+    public static string? AskedFolder(IEnumerable<string> arguments) => AskedFolder(arguments, FolderArgument);
+
+    /// <summary>The folder <paramref name="arguments"/> name after <paramref name="argument"/>, as an absolute path; null when none does.</summary>
+    /// <exception cref="ArgumentException">The argument names no folder.</exception>
+    /// <exception cref="DirectoryNotFoundException">There is no folder where it names.</exception>
+    internal static string? AskedFolder(IEnumerable<string> arguments, string argument)
     {
         ArgumentNullException.ThrowIfNull(arguments);
-        string? asked = arguments.FirstOrDefault(argument => argument.StartsWith(FolderArgument, StringComparison.Ordinal));
+        string? asked = arguments.FirstOrDefault(each => each.StartsWith(argument, StringComparison.Ordinal));
         if (asked is null)
             return null;
-        string folder = asked[FolderArgument.Length..];
+        string folder = asked[argument.Length..];
         if (folder.Length == 0)
-            throw new ArgumentException($"\"{asked}\" names no folder to read the assets from.");
+            throw new ArgumentException($"\"{asked}\" names no folder.");
         folder = Path.GetFullPath(folder);
-        return Directory.Exists(folder) ? folder : throw new DirectoryNotFoundException($"There is no assets folder at {folder}, as \"{asked}\" asks.");
+        return Directory.Exists(folder) ? folder : throw new DirectoryNotFoundException($"There is no folder at {folder}, as \"{asked}\" asks.");
     }
 
     /// <summary>

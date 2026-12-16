@@ -558,7 +558,8 @@ placed from the `ShownView` and fills the display, not the standard screen.
   build and the capture scenes read their assets from that folder in place of the project's or the installed one
   (`ContentLibrary.FolderArgument`, `ContentLibrary.ProjectFolder`), so assets made from another ROM, or edited, are
   tried without being copied over those; an exported game makes nothing into a folder named so, and a folder that is
-  not there fails the start.
+  not there fails the start. Started with `--mod=<folder>` in the same way, the game is played with the mod in that folder
+  for that run alone, read where it lies and never installed (`InstalledMods.PlayWith`, #5073).
 - Mods (#4860) are archives of files laid out as the assets are, with a manifest (`mod.json`), installed into the
   game's own folder (`mods`, beside `assets`, `Engine.Content.InstalledMods`, `PlayerFiles.PathWithGame`), never into
   the assets, which updates make again, each copy of the game with its own; they are

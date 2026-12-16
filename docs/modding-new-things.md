@@ -292,10 +292,10 @@ code, and the rooms fitted to the world. If anything is wrong the game says whic
 the mod out, and goes on without it. An error in code while the game is played stops it on the same screen, with **TITLE** and
 **MODS** beneath. The whole error is in the game's log.
 
-**While you make a mod,** install it once, then change its files where they are installed, in `mods/<id>/<version>/` of the
-game's folder. On your mod's page **READ AGAIN** takes them as they are now, code and all, with no restart. (It stands in
-**UPDATE**'s place, for a mod with no `source`.) A saved game keeps the files it was begun with, so after a change begin a new
-one.
+**While you make a mod,** start the game with your mod's folder: `SuperMetroidRebirth.exe --mod="C:\path\to\my-mod"`. It is played
+with where it lies, for that run alone, and nothing is installed. On your mod's page **READ AGAIN** takes its files as they are
+now, code and all, with no restart. (It stands in **UPDATE**'s place, for a mod with no `source`.) A saved game is played with
+exactly the files it was begun with, so after a change begin a new one; one begun so is not played without the mod.
 
 ## Saved games
 

@@ -39,6 +39,17 @@ public sealed partial class InstalledMods
     /// </summary>
     public static InstalledMods None { get; } = new();
 
+    /// <summary>
+    /// The argument that has the running program play with the mod in the folder after it, where it lies, installing nothing
+    /// (<see cref="PlayWith"/>, #5073).
+    /// </summary>
+    public const string FolderArgument = "--mod=";
+
+    /// <summary>The folder of the mod <paramref name="arguments"/> ask to be played with, after <see cref="FolderArgument"/>, as an absolute path; null when none asks.</summary>
+    /// <exception cref="ArgumentException">The argument names no folder.</exception>
+    /// <exception cref="DirectoryNotFoundException">There is no folder where it names.</exception>
+    public static string? AskedFolder(IEnumerable<string> arguments) => ContentLibrary.AskedFolder(arguments, FolderArgument);
+
     /// <summary>The list of the mods installed, beside their folders.</summary>
     private const string ListFile = "installed.json";
 
@@ -125,6 +136,34 @@ public sealed partial class InstalledMods
         return version;
     }
 
+    /// <summary>
+    /// Plays with the mod in <paramref name="folder"/> for as long as the program runs, read where it lies: as one installed
+    /// is, switched on, in the place of an installed one of its id, or else last. Nothing of it is copied or kept in the
+    /// list, and its folder is never changed.
+    /// </summary>
+    /// <exception cref="ContentException">Its manifest is missing or wrong, or its options' folders are not its options'.</exception>
+    public void PlayWith(string folder)
+    {
+        string files = Path.GetFullPath(folder);
+        Rebirth.Values.ModManifestData manifest;
+        try
+        {
+            manifest = ReadManifest(Path.Combine(files, ManifestFile));
+        }
+        catch (InvalidDataException wrong)
+        {
+            throw new ContentException(Path.Combine(files, ManifestFile), wrong.Message, wrong);
+        }
+
+        int at = _mods.FindIndex(mod => mod.Id == manifest.Id);
+        InstalledMod played = LoadFrom(files, manifest.Id, on: true, new Dictionary<string, bool>()) with { IsTemporary = true, InPlaceOf = at < 0 ? null : _mods[at] };
+        if (at < 0)
+            _mods.Add(played);
+        else
+            _mods[at] = played;
+        Changes++;
+    }
+
     /// <summary>Each mod installed, in the player's order: the first is laid over the rest.</summary>
     public IReadOnlyList<InstalledMod> All => _mods;
 
@@ -209,7 +248,7 @@ public sealed partial class InstalledMods
     internal void ReadAgain()
     {
         for (int at = 0; at < _mods.Count; at++)
-            _mods[at] = Load(_mods[at].Id, Path.GetFileName(_mods[at].Folder), _mods[at].On, _mods[at].Options.ToDictionary(option => option.Id, option => option.On));
+            _mods[at] = LoadFrom(_mods[at].Folder, _mods[at].Id, _mods[at].On, _mods[at].Options.ToDictionary(option => option.Id, option => option.On)) with { IsTemporary = _mods[at].IsTemporary, InPlaceOf = _mods[at].InPlaceOf };
         _checked.Clear();
         Changed();
     }
@@ -222,6 +261,8 @@ public sealed partial class InstalledMods
     {
         if (!Installs)
             return null;
+        if (_mods.FirstOrDefault(mod => mod.IsTemporary && (folder == mod.Folder || folder.StartsWith(mod.Folder + Path.DirectorySeparatorChar, StringComparison.Ordinal))) is { } temporary)
+            return (temporary, folder == temporary.Folder ? "" : Path.GetRelativePath(temporary.Folder, folder).Replace(Path.DirectorySeparatorChar, '/') + "/");
         string[] names = Path.GetRelativePath(_folder, folder).Split(Path.DirectorySeparatorChar);
         if (names.Length < 2 || names[0] == "..")
             return null;
@@ -275,6 +316,9 @@ public sealed partial class InstalledMods
     /// <summary>The files of the folders <paramref name="layers"/>, laid in that order, are right.</summary>
     internal void NoteChecked(IReadOnlyList<string> layers)
     {
+        // The files of one played with where it lies may be others by the next start, with nothing to tell.
+        if (layers.Any(layer => HolderOf(layer)?.Mod.IsTemporary == true))
+            return;
         _checked.Add(SetOf(layers));
         Save();
     }
@@ -296,10 +340,10 @@ public sealed partial class InstalledMods
         Directory.CreateDirectory(to);
         foreach (SavedMod saved in play.Concat(kept))
         {
-            string from = VersionOf(saved).Folder;
-            foreach (string file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            InstalledMod version = VersionOf(saved);
+            foreach (string file in Directory.EnumerateFiles(version.Folder, "*", SearchOption.AllDirectories))
             {
-                string copy = Path.Combine(to, Path.GetRelativePath(_folder, file));
+                string copy = Path.Combine(to, saved.Id, KeptAs(version), Path.GetRelativePath(version.Folder, file));
                 Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                 File.Copy(file, copy, overwrite: true);
             }
@@ -310,7 +354,7 @@ public sealed partial class InstalledMods
             Mods = [.. play.Select(saved => (Saved: saved, Version: VersionOf(saved))).Select(mod => new Rebirth.Values.InstalledModData
             {
                 Id = mod.Saved.Id,
-                Folder = Path.GetFileName(mod.Version.Folder),
+                Folder = KeptAs(mod.Version),
                 On = true,
                 Options = mod.Version.Options.ToDictionary(option => option.Id, option => mod.Saved.Options.Contains(option.Id)),
             })],
@@ -383,10 +427,25 @@ public sealed partial class InstalledMods
         Save();
     }
 
-    /// <summary>Takes the mod <paramref name="id"/> away, its files with it, but for a version a saved game was begun with.</summary>
+    /// <summary>
+    /// Takes the mod <paramref name="id"/> away, its files with it, but for a version a saved game was begun with. One played
+    /// with where it lies (<see cref="PlayWith"/>) is only played with no more, and what was installed in its place is there again.
+    /// </summary>
     public void Uninstall(string id)
     {
-        _mods.Remove(Find(id));
+        InstalledMod mod = Find(id);
+        if (mod.IsTemporary)
+        {
+            int at = _mods.IndexOf(mod);
+            if (mod.InPlaceOf is { } installed)
+                _mods[at] = installed;
+            else
+                _mods.RemoveAt(at);
+            Changed();
+            return;
+        }
+
+        _mods.Remove(mod);
         FilesChanged(id);
     }
 
@@ -544,8 +603,17 @@ public sealed partial class InstalledMods
     private InstalledMod Load(string id, string version, bool on, IReadOnlyDictionary<string, bool> choices)
     {
         string folder = Path.Combine(_folder, id, version);
-        if (!Directory.Exists(folder))
-            throw new ContentException(Path.Combine(_folder, ListFile), $"lists the mod \"{id}\", which has no folder {version}.");
+        return Directory.Exists(folder) ? LoadFrom(folder, id, on, choices)
+            : throw new ContentException(Path.Combine(_folder, ListFile), $"lists the mod \"{id}\", which has no folder {version}.");
+    }
+
+    /// <summary>What the folder of <paramref name="mod"/> is named where it is kept by its version: as it is, or as it would be installed.</summary>
+    private static string KeptAs(InstalledMod mod) => mod.IsTemporary ? VersionFolder(mod.Folder) : Path.GetFileName(mod.Folder);
+
+    /// <summary>The mod <paramref name="id"/> whose files lie in <paramref name="folder"/>, its options switched as <paramref name="choices"/> says where it says.</summary>
+    /// <exception cref="ContentException">Its manifest cannot be read, or its options' folders are not its options'.</exception>
+    private InstalledMod LoadFrom(string folder, string id, bool on, IReadOnlyDictionary<string, bool> choices)
+    {
         Rebirth.Values.ModManifestData manifest;
         try
         {
@@ -712,12 +780,12 @@ public sealed partial class InstalledMods
         Save();
     }
 
-    /// <summary>Writes the list of the mods, in order.</summary>
+    /// <summary>Writes the list of the mods installed, in order: one played with where it lies is none of them, and what is installed in its place is.</summary>
     private void Save()
     {
         var installed = new Rebirth.Values.InstalledModsData
         {
-            Mods = [.. _mods.Select(mod => new Rebirth.Values.InstalledModData
+            Mods = [.. _mods.Select(mod => mod.IsTemporary ? mod.InPlaceOf : mod).OfType<InstalledMod>().Select(mod => new Rebirth.Values.InstalledModData
             {
                 Id = mod.Id,
                 Folder = Path.GetFileName(mod.Folder),
@@ -779,6 +847,12 @@ public sealed record InstalledMod(string Id, Rebirth.Values.ModManifestData Mani
 {
     /// <summary>Whether a part of it, its own files or an option's, changes play, which TAS SYNC sets aside.</summary>
     public bool ChangesPlay => OwnFilesChangePlay || Options.Any(option => option.ChangesPlay);
+
+    /// <summary>Whether it is played with where it lies for as long as the program runs, and is not installed (<see cref="InstalledMods.PlayWith"/>).</summary>
+    public bool IsTemporary { get; init; }
+
+    /// <summary>For one played with so, the mod installed under its id, which it stands in the place of; null where none is.</summary>
+    internal InstalledMod? InPlaceOf { get; init; }
 
     /// <summary>What <see cref="PlayHash"/> gives, worked out as it is first asked for.</summary>
     public required Lazy<string> Played { get; init; }

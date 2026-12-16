@@ -181,6 +181,47 @@ public sealed class GameModsChecks
         Expect.True(session.Content.Has("code/mine.luau"), "it is laid again");
     }
 
+    /// <summary>
+    /// A mod the command line names is played with where it lies, in place of an installed one of its id (#5073): none of it
+    /// is listed, remembered as read through or taken away; a failure names it; and a recording made with it holds it.
+    /// </summary>
+    [Check]
+    public void AModIsPlayedWithWhereItLiesAndNothingOfItIsKept()
+    {
+        using var play = new ModPlay();
+        play.Install("mine", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{ \"backflip\": true }"));
+        string list = Path.Combine(play.Folder, InstalledMods.Folder, "installed.json"), listed = File.ReadAllText(list);
+        string lies = Path.Combine(play.Folder, "made", "mine");
+        File.WriteAllText(InstalledMods.PlaceIn(lies, "mod.json"), "{ \"id\": \"mine\", \"name\": \"Mine\", \"version\": \"2\", \"game_versions\": \"0\", \"api\": 1 }");
+        File.WriteAllText(InstalledMods.PlaceIn(lies, "decisions.json"), "{ \"quick_morph\": { \"code\": \"code/mine.luau\" } }");
+        string code = InstalledMods.PlaceIn(lies, "code/mine.luau");
+        File.WriteAllText(code, "return { quick_morph = function() return true end }");
+        Expect.Equal(lies, InstalledMods.AskedFolder(["--record", $"--mod={lies}"]));
+        Expect.Equal(null, InstalledMods.AskedFolder([$"--assets={lies}"]));
+
+        play.Mods.PlayWith(lies);
+        play.Start();
+        GameSession session = play.Session;
+        Expect.Equal($"mine 2 {code}", $"{string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"))} {Path.GetFullPath(session.Content.FileOf("code/mine.luau"))}");
+        Expect.Equal(listed, File.ReadAllText(list));
+
+        File.WriteAllText(code, "return { quick_morph = 1 }");
+        session.ReadModsAgain();
+        Expect.Equal("mine code/mine.luau", string.Join(" ", session.Mods.AllSetAside.Select(wrong => $"{wrong.Mod} {wrong.File}")));
+        File.WriteAllText(code, "return { quick_morph = function() return true end }");
+        session.ReadModsAgain();
+
+        play.Mods.CopyTo(Path.Combine(play.Folder, "copied"), play.Mods.InPlay(playHeld: false), []);
+        var copied = new InstalledMods(Path.Combine(play.Folder, "copied"), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+        Expect.Equal("mine 2", string.Join(" ", copied.InPlay(playHeld: false).Select(mod => $"{mod.Id} {mod.Version}")));
+
+        play.Mods.Uninstall("mine");
+        Expect.True(File.Exists(code), "its folder is left as it is");
+        Expect.Equal("1 False", $"{play.Mods.Find("mine").Manifest.Version} {play.Mods.Find("mine").IsTemporary}");
+        var next = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+        Expect.Equal("1", string.Join(" ", next.All.Select(mod => mod.Manifest.Version)));
+    }
+
     /// <summary>A part of a mod that holds code changes play wherever the code lies, so TAS SYNC sets it aside.</summary>
     [Check]
     public void CodeChangesPlayWhereverItLies()

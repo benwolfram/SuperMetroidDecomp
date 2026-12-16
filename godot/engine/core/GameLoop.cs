@@ -282,9 +282,14 @@ public partial class GameLoop : Node
     /// <summary>The saved games kept with the game.</summary>
     private static SaveFile SavesOf(GameDefinition definition) => new(PlayerFiles.PathWithGame(InputRecording.SavesFolder), definition.SaveSlots);
 
-    /// <summary>The mods installed with the game, the versions <paramref name="saves"/> were begun with kept among them.</summary>
-    private static InstalledMods ModsOf(GameDefinition definition, SaveFile saves) =>
-        new(PlayerFiles.PathWithGame(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);
+    /// <summary>The mods installed with the game, the versions <paramref name="saves"/> were begun with kept among them, and the one the command line names.</summary>
+    private static InstalledMods ModsOf(GameDefinition definition, SaveFile saves)
+    {
+        var mods = new InstalledMods(PlayerFiles.PathWithGame(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);
+        if (InstalledMods.AskedFolder([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]) is { } folder)
+            mods.PlayWith(folder);
+        return mods;
+    }
 
     /// <summary>What the game's start has settled by the time it can be played: what <see cref="Play"/> begins it with.</summary>
     private sealed record Started(

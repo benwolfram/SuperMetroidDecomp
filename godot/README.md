@@ -68,6 +68,19 @@ game takes it as it is: `SuperMetroidRebirth.exe --assets="C:\path\to\other\asse
 folder. The capture scene (`game/tests/fx_shots.tscn`) reads the same folder when given it. A folder that is not there
 stops the game at start with an error naming it.
 
+### Running with a mod that is not installed
+
+To try a mod where it lies, with nothing installed, start the game with `--mod=` and the mod's folder, the one its `mod.json`
+is in:
+
+```powershell
+Godot_v4.7.2-stable_mono_win64.exe --path godot -- --mod="C:\path\to\my-mod"
+```
+
+An exported game takes it as it is: `SuperMetroidRebirth.exe --mod="C:\path\to\my-mod"`. It is on for that run alone, in place of
+an installed mod of the same id, and the game never changes its folder. A folder that is not there, or has no `mod.json`, stops the
+game at start with an error naming it.
+
 ### Making the assets again
 
 The assets are made by the extractor as the checkout has it. After pulling a change to the extractor (anything
