@@ -29,7 +29,7 @@ AppImage and as an archive.
 or its properties in your file manager), and start it. It lays the game out in a folder `SuperMetroidRebirth` beside
 itself, which then holds the game, its assets, your saves and your options, and runs it from there; go on from step 2
 below. Put a newer AppImage in its place, and it updates the game in that folder and leaves the rest. Move the two
-together.
+together. Kept in a folder you cannot write to, it uses `~/.local/share/SuperMetroidRebirth` instead.
 
 **The archive:**
 
