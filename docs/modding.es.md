@@ -296,7 +296,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   las dos están activadas), su **Classic Booster** (colocada también sobre la física: el parche opcional de Redux que
   devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **Coloured Samus**, su **X-ray
-  Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
+  Scope**, su **Gunship Landing**, su **Door Speed**, su **Message Boxes**, su **Equipment
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
   Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops**, su **Quicksand**, su
   **Spazer + Plasma** y su **Reserve Tanks**, cada una una carpeta de archivos de datos que dan solo los valores que
@@ -311,11 +311,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   actualización (`samus/samus.json`). Gunship Landing da, desde la versión 2.1.0 del juego, el
   `descent_slows_above` de la nave (`objects/gunship.json`), cuántos píxeles por encima de donde se posa la nave que
   baja a aterrizar pasa de 4.5 píxeles por actualización a 2.5, como 373 en lugar de los 351 del cartucho; las versiones
-  anteriores del mod llevan la opción vacía. Elevator Speed, desde la versión 2.1.0 del juego, da los
-  píxeles por actualización del ascensor en cada etapa de un viaje (`objects/elevator.json`): `leaving_up_speed` 2.5,
-  `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, para las actualizaciones en que un viaje hacia abajo sigue
-  tras su puerta, y `arriving_speed` 2.5, cada uno 1.5 en el cartucho. El ajuste Fast Elevators del jugador, si está
-  activado, se impone a ellos. Las versiones anteriores del mod llevan la opción vacía. Door Speed, desde la versión
+  anteriores del mod llevan la opción vacía. Door Speed, desde la versión
   2.1.0 del juego, da el ritmo del paso por cada puerta (`rooms/door_passage.json`): su `scroll_step` de 8
   píxeles por actualización en lugar de los 4 del cartucho, así que el desplazamiento tarda la mitad de las
   actualizaciones y lleva a Samus el doble de lejos en cada una, y su `fade_parts` de 6 en lugar de 12, así que cada
@@ -394,7 +390,10 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   `baby_metroid_let_samus_go`, donde Redux marca el bit del Torizo de Tourian ($A9:F29A); y hace de las puertas derechas
   de la sala de Dust Torizo y de la de Big Boy (`rooms/tourian/`), el camino de vuelta desde el Metroid bebé, tapas de
   puerta gris retenidas (`held_shut_by`) hasta que se registra ese hecho y recordada una vez
-  abierta, como las puertas grises de Redux allí esperan ese bit y guardan sus bits de puerta ($8F:C823, $8F:C836). Las
+  abierta, como las puertas grises de Redux allí esperan ese bit y guardan sus bits de puerta ($8F:C823, $8F:C836).
+  Cuando ella entra por primera vez en la sala de Big Boy, otra regla registra `baby_metroid_music_skipped`, donde Redux
+  marca un evento ($8F:E9A0), así que desde entonces esa sala no tiene Metroid bebé ni el Sidehopper que este deja seco,
+  y en ella y en las dos salas anteriores suena la música de Tourian ($8F:DC45, $8F:DCDD, $8F:E9A8). Las
   del juego dejan esas puertas azules, para que una partida guardada antes de Mother Brain nunca quede encerrada
   (#4420); las del cartucho son puertas grises que nunca se abren. Las versiones anteriores del mod llevan la opción
   vacía. Enemy Drops da, en todas las versiones del mod, los `drops` de cada enemigo cuyas probabilidades de botín Redux

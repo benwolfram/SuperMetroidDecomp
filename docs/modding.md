@@ -294,7 +294,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   are on), its **Classic Booster** (laid over the physics too: Redux's optional patch that gives the Speed Booster back
   the cartridge's, its `boost_stage_step` 1 and the rules `boost_outlasts_spin_turn` and `spark_costs_nothing` off), its
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **Coloured Samus**, its **X-ray Scope**, its **Gunship Landing**, its
-  **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
+  **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
   Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its **Skip
   Ceres**, its **Tourian Doors**, its **Enemy Drops**, its **Quicksand**, its **Spazer + Plasma** and its **Reserve
   Tanks**, each a folder of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's
@@ -307,11 +307,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship Landing gives, from
   game version 2.1.0, the gunship's `descent_slows_above` (`objects/gunship.json`), how many pixels above
   where it rests the ship coming down to land slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's
-  351; older versions of the mod carry the option empty. Elevator Speed, from game version 2.1.0, gives the
-  elevator's pixels an update at each stage of a ride (`objects/elevator.json`): `leaving_up_speed` 2.5,
-  `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, for the updates a ride down goes on behind its door, and
-  `arriving_speed` 2.5, each 1.5 on the cartridge. The player's Fast Elevators setting, when on, wins over them. Older
-  versions of the mod carry the option empty. Door Speed, from game version 2.1.0, gives the pace of every
+  351; older versions of the mod carry the option empty. Door Speed, from game version 2.1.0, gives the pace of every
   door's passage (`rooms/door_passage.json`): its `scroll_step` 8 pixels an update for the cartridge's 4, so the scroll
   takes half the updates and carries Samus twice as far each, and its `fade_parts` 6 for the cartridge's 12, so each
   fade takes nine updates for fifteen. VARIA's fast doors double only the cartridge's own scroll, so with both the
@@ -380,6 +376,9 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   right doors of Dust Torizo's room and Big Boy's room (`rooms/tourian/`), the way back from the baby Metroid, each a grey
   door's cap `held_shut_by` that fact not being recorded: shut until that fact is recorded and
   remembered once opened, as Redux's grey doors there wait on that bit and keep their door bits ($8F:C823, $8F:C836).
+  As she first comes into Big Boy's room another rule records `baby_metroid_music_skipped`, where Redux marks an event
+  ($8F:E9A0), so that from then on that room has no baby Metroid and no Sidehopper for it to drain, and it and the two
+  rooms before it play Tourian's music ($8F:DC45, $8F:DCDD, $8F:E9A8).
   The game's own leaves those doors blue, so that a game saved before Mother Brain is never shut in (#4420); the
   cartridge's are grey doors that never open. Older versions of the mod carry the option empty. Enemy Drops gives, in
   every version of the mod, the `drops` of each enemy whose drop chances Redux rewrites in bank $B4 ($B4:F1F4 to

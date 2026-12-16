@@ -20,17 +20,10 @@ namespace Game;
 /// </summary>
 /// <remarks>
 /// It takes its turn among the enemies, and holds still through a door's passage. The ride itself is the session's
-/// (<see cref="ElevatorJourney"/>). Its data names the timeline that shows it: "rest", and how far it moves each
-/// update of a ride at each stage (<see cref="ElevatorPace"/>).
+/// (<see cref="ElevatorJourney"/>). Its data names the timeline that shows it: "rest".
 /// </remarks>
 public partial class Elevator : RoomObject
 {
-    /// <inheritdoc/>
-    public override ElevatorValues Values => (ElevatorValues)base.Values;
-
-    /// <inheritdoc/>
-    protected override ElevatorValues NewValues() => new();
-
     /// <summary>Whether it takes Samus down; otherwise up.</summary>
     [Export]
     public bool GoesDown { get; set; }
@@ -42,6 +35,10 @@ public partial class Elevator : RoomObject
     /// <summary>The blocks it rests on, which Samus stands on to arm it: their rectangle in the room, in pixels.</summary>
     [Export]
     public Rect2I RestsOn { get; set; }
+
+    /// <summary>How far it moves each update of a ride, as a number of pixels.</summary>
+    [Export]
+    public double Speed { get; set; } = 1.5;
 
     /// <summary>How far above it Samus's middle is held, in pixels.</summary>
     [Export]
@@ -60,8 +57,6 @@ public partial class Elevator : RoomObject
     /// <summary>Whether its shaft has a door its way over it: none where the world's layout leads its door nowhere.</summary>
     private bool _shaftLeads;
 
-    /// <summary>The updates of leaving since the door's passage got under way, none before (<see cref="ElevatorPace"/>).</summary>
-    private int _updatesIntoDoor;
     private TimelineSet _timelines = TimelineSet.None;
     private TimelinePlayer? _showing;
 
@@ -144,18 +139,17 @@ public partial class Elevator : RoomObject
                 break;
 
             case ElevatorJourney.Stage.Leaving:
-                _updatesIntoDoor = door is null ? 0 : _updatesIntoDoor + 1;
-                MoveBy(ElevatorPace.Leaving(Values, fast, journey.GoesDown, _updatesIntoDoor));
+                MoveBy(ElevatorPace.Leaving(Speed, fast, journey.GoesDown, intoDoor: door is not null));
                 Hold(samus);
                 break;
 
             case ElevatorJourney.Stage.Arriving:
                 journey.BeginReturn();
-                ReturnToRest(journey, samus, ElevatorPace.Arriving(Values, fast));
+                ReturnToRest(journey, samus, ElevatorPace.Arriving(Speed, fast));
                 break;
 
             case ElevatorJourney.Stage.Returning:
-                ReturnToRest(journey, samus, ElevatorPace.Arriving(Values, fast));
+                ReturnToRest(journey, samus, ElevatorPace.Arriving(Speed, fast));
                 break;
 
             default:

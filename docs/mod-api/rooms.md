@@ -627,6 +627,7 @@ It has all a [RoomObject](#roomobject) has, and:
 | `goes_down` | true or false | Whether it takes Samus down; otherwise up. |
 | `arrives_at_y` | a whole number | The height in the room at which it stands as a ride arrives, in pixels. |
 | `rests_on` | `[left, top, width, height]` | The blocks it rests on, which Samus stands on to arm it: their rectangle in the room, in pixels. |
+| `speed` | a number | How far it moves each update of a ride, as a number of pixels. |
 | `holds_samus_above` | a whole number | How far above it Samus's middle is held, in pixels. |
 | `departure_sound` | text | The sound of it setting off, by name. |
 | `rest_sound` | text | The sound asked for as it comes to rest, by name. |

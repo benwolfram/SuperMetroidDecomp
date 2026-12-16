@@ -75,19 +75,6 @@ A change of the colours of a room's doors.
 | --- | --- | --- |
 | `colours` | an object, each name with an object, each name with text | The colours, place by place. |
 
-## ElevatorValues
-
-What the data file of an elevator gives it.
-
-It has all a [RoomObjectValues](shared.md#roomobjectvalues) has, and:
-
-| Value | Written as | What it is |
-| --- | --- | --- |
-| `leaving_up_speed` | a number | How far it moves each update of leaving upward, in pixels. |
-| `leaving_down_speed` | a number | How far it moves each update of leaving downward until its door's wait begins, in pixels. |
-| `leaving_down_speed_into_door` | a number | How far it moves each update of leaving downward while its door waits, in pixels. One leaving upward holds still from the update its door is reached. |
-| `arriving_speed` | a number | How far it moves each update of coming to rest in the room reached, either way, in pixels. |
-
 ## EtecoonValues
 
 What the data file of an etecoon gives it.
