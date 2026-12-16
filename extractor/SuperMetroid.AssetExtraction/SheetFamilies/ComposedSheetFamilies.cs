@@ -1,7 +1,7 @@
 namespace SuperMetroid.AssetExtraction.SheetFamilies;
 
 /// <summary>
-/// Every family of sheets, composed from the cartridge's decoded parts all at once, before anything is cut from them.
+/// Every family of sheets, composed from the cartridge's decoded parts before anything is cut from them.
 /// </summary>
 /// <remarks>
 /// They are composed in one step that comes first, and never on first use: each family's composition runs its
@@ -18,19 +18,17 @@ internal sealed partial record ComposedSheetFamilies(
     BossBodySheetFamily.ComposedFamily BossBodies,
     Enemies.EnemySheetComposition Enemies)
 {
-    /// <summary>Composes every family of sheets from <paramref name="cartridge"/>'s decoded parts, the families at once.</summary>
+    /// <summary>
+    /// Composes every family of sheets from <paramref name="cartridge"/>'s decoded parts, one family after another: each runs
+    /// its pieces on every core, so at once they would be no sooner done, and would hold together what each takes to compose,
+    /// several times what it leaves (#4898). The rooms' come first, which take the most, while nothing else is held.
+    /// </summary>
     internal static ComposedSheetFamilies Compose(DecodedCartridge cartridge)
     {
-        Artwork.NamedConvertedSheet[]? sprites = null;
-        RoomBlockSheetFamily.ComposedFamily? roomBlocks = null;
-        BossBodySheetFamily.ComposedFamily? bossBodies = null;
-        Enemies.EnemySheetComposition? enemies = null;
-        Parallel.Invoke(
-            ExtractionWork.WhereCalled,
-            () => sprites = SpriteSheetFamily.Compose(cartridge),
-            () => roomBlocks = RoomBlockSheetFamily.Compose(cartridge),
-            () => bossBodies = BossBodySheetFamily.Compose(cartridge),
-            () => enemies = EnemySheetFamily.Compose(cartridge));
-        return new ComposedSheetFamilies(sprites!, roomBlocks!, bossBodies!, enemies!);
+        RoomBlockSheetFamily.ComposedFamily roomBlocks = RoomBlockSheetFamily.Compose(cartridge);
+        Artwork.NamedConvertedSheet[] sprites = SpriteSheetFamily.Compose(cartridge);
+        BossBodySheetFamily.ComposedFamily bossBodies = BossBodySheetFamily.Compose(cartridge);
+        Enemies.EnemySheetComposition enemies = EnemySheetFamily.Compose(cartridge);
+        return new ComposedSheetFamilies(sprites, roomBlocks, bossBodies, enemies);
     }
 }

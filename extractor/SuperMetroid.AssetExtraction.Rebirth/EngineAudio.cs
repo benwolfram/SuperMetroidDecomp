@@ -100,7 +100,7 @@ internal sealed partial class EngineAudio
         using (Stream source = File.OpenRead(romFile))
             rom = SupportedCartridge.Read(source);
         ExtractedAudioAssetCatalog catalog = ExtractedAudioAssetCatalog.Compile(SpcAudioAssetExtractor.Decode(new CartridgeAddressSpace(rom)));
-        // Each clip's encoding is begun as soon as its render is made, on the scheduler the sounds are written on.
+        // Each clip is encoded as soon as its render is made, before the next render is begun where it was made.
         var encodings = new EngineSoundEncodings(Rate.SampleRate, TaskScheduler.Current);
         try
         {
@@ -110,9 +110,9 @@ internal sealed partial class EngineAudio
                 music =>
                 {
                     if (!SoundEffectSources.ContainsKey(music.Track))
-                        encodings.Begin(music.Clip, music.LoopStart);
+                        encodings.Encode(music.Clip);
                 },
-                effect => BeginLayers(encodings, effect));
+                effect => EncodeLayers(encodings, effect));
             SongParts[] parts = [.. SoundEffectSources.Select(song => Split(catalog, song.Key, song.Value))];
             new EngineAudio(tree).Write(manifest, encodings, parts);
         }
@@ -166,8 +166,8 @@ internal sealed partial class EngineAudio
         _ => throw new InvalidDataException($"The sound {sound} is of a shape this does not know."),
     };
 
-    /// <summary>Begins encoding every layer of every version of <paramref name="effect"/> that is written (<see cref="Write(AudioClipManifest, EngineSoundEncodings, IReadOnlyList{SongParts})"/>).</summary>
-    private static void BeginLayers(EngineSoundEncodings encodings, SoundEffectClip effect)
+    /// <summary>Encodes every layer of every version of <paramref name="effect"/> that is written (<see cref="Write(AudioClipManifest, EngineSoundEncodings, IReadOnlyList{SongParts})"/>).</summary>
+    private static void EncodeLayers(EngineSoundEncodings encodings, SoundEffectClip effect)
     {
         // A request that only stops sounds has its own file of nothing.
         if (EngineNames.Sound(effect.Sound) is null)
@@ -177,14 +177,14 @@ internal sealed partial class EngineAudio
             foreach (SoundLayer layer in LayersOf(effect.Sound, shape))
             {
                 if (layer.Clip is { } clip)
-                    encodings.Begin(clip, layer.LoopStart);
+                    encodings.Encode(clip);
             }
         }
     }
 
     /// <summary>
     /// Writes every sound, every stop of sounds, and every piece of music from the clips <paramref name="manifest"/>
-    /// indexes, each file from its clip's encoding in <paramref name="encodings"/>, begun as the clip was rendered.
+    /// indexes, each file from its clip's encoding in <paramref name="encodings"/>, made as the clip was rendered.
     /// </summary>
     private void Write(AudioClipManifest manifest, EngineSoundEncodings encodings, IReadOnlyList<SongParts> parts)
     {
@@ -301,8 +301,8 @@ internal sealed partial class EngineAudio
                 string name = EngineAssetWriter.MusicName(track);
                 if ((split.LoopStart is null) != (entry.LoopStart is null))
                     throw new InvalidDataException($"The music of {name} loops otherwise than its clip.");
-                _tree.WriteSound($"{MusicFolder}/{name}.ogg", EngineAssetTree.EncodeSound($"the music of {name}", Rate.SampleRate, split.Music, split.LoopStart));
-                _tree.WriteSound($"{SoundFolder}/{name}.ogg", EngineAssetTree.EncodeSound($"the sound effects of {name}", Rate.SampleRate, split.SoundEffects, split.LoopStart));
+                _tree.WriteSound($"{MusicFolder}/{name}.ogg", EngineAssetTree.EncodeSound($"the music of {name}", Rate.SampleRate, split.Music).File(split.LoopStart));
+                _tree.WriteSound($"{SoundFolder}/{name}.ogg", EngineAssetTree.EncodeSound($"the sound effects of {name}", Rate.SampleRate, split.SoundEffects).File(split.LoopStart));
                 withSoundEffects.Songs.Add(name);
                 continue;
             }

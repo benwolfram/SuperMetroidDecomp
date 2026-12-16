@@ -13,17 +13,20 @@ internal sealed partial record ConvertedSheetFamily(string Directory, IReadOnlyL
 {
     /// <summary>
     /// <paramref name="sheets"/>, each converted as the assets hold it (#1633); the sheets convert in parallel, each
-    /// into its own place, so the order stays the sheets' own.
+    /// into its own place, so the order stays the sheets' own. A composed sheet is let go of as soon as it is converted, its
+    /// place in <paramref name="sheets"/> emptied: it is three times the size of what the assets hold of it (#4898).
     /// </summary>
-    /// <param name="sheets">The composed sheets, each under its written name.</param>
-    internal static NamedConvertedSheet[] Convert(IReadOnlyList<NamedComposedSheet> sheets)
+    /// <param name="sheets">The composed sheets, each under its written name; empty once they are converted.</param>
+    internal static NamedConvertedSheet[] Convert(NamedComposedSheet[] sheets)
     {
         Ensure.NotNull(sheets);
-        var installed = new NamedConvertedSheet[sheets.Count];
-        ExtractionWork.For(0, sheets.Count, index =>
+        var installed = new NamedConvertedSheet[sheets.Length];
+        ExtractionWork.For(0, sheets.Length, index =>
         {
-            ComposedSpriteSheet sheet = Ensure.NotNull(sheets[index].Sheet);
-            installed[index] = new NamedConvertedSheet(sheets[index].Name,
+            (string name, ComposedSpriteSheet composed) = sheets[index];
+            sheets[index] = default;
+            ComposedSpriteSheet sheet = Ensure.NotNull(composed);
+            installed[index] = new NamedConvertedSheet(name,
                 SheetConversion.Convert(sheet.Manifest, sheet.Size, sheet.Pixels, sheet.Inks) with { ShownWhole = sheet.ShownWhole });
         });
         return installed;
