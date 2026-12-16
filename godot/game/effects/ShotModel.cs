@@ -46,7 +46,8 @@ public static class ShotModel
         uniform sampler2D colours : source_color, filter_nearest, repeat_disable;
         uniform vec2 size;
         uniform float rough = 1.0;
-        varying vec2 at;
+        // All it hands from the vertex to the pixel, as one: a graphics card may take no more than one besides Godot's own,
+        // and a shader with more is not drawn at all there (a PowerVR BXM-8-256's 16, in Vulkan: #4898).
         varying vec3 place;
         """ + EffectNoise.Code + """
         // A cubic's weight at a distance, Catmull-Rom's (as Godot's own cubic enlarging of a picture weighs pixels).
@@ -72,8 +73,6 @@ public static class ShotModel
             return clamp(sum, 0.0, 1.0);
         }
         void vertex() {
-            // The picture's own place under this point, the form being built in the picture's pixels with up as up.
-            at = vec2(VERTEX.x / size.x + 0.5, 0.5 - VERTEX.y / size.y);
             place = VERTEX;
             // Its surface pushed a little in and out by moving noise: its own shape, not quite smooth about its outside.
             VERTEX += NORMAL * churn(VERTEX * 0.6, 0.0) * 3.0 * rough;
@@ -81,6 +80,8 @@ public static class ShotModel
         void fragment() {
             // Its colours stir a little with the noise, and its edge is a little ragged: frayed where the noise is low.
             float n = churn(place * 0.8, 3.1);
+            // The picture's own place under this point, the form being built in the picture's pixels with up as up.
+            vec2 at = vec2(place.x / size.x + 0.5, 0.5 - place.y / size.y);
             vec3 colour = smoothed(at) * (1.0 - 0.3 * rough + 0.75 * rough * (n + 0.5));
             vec3 seenFrom = FRONT_FACING ? NORMAL : -NORMAL;
             if (clamp(dot(seenFrom, VIEW), 0.0, 1.0) < (0.39 + n * 0.84) * rough) {
@@ -112,18 +113,19 @@ public static class ShotModel
         uniform float period;
         uniform float width;
         uniform float rough = 1.0;
-        varying float along;
-        varying float across;
-        varying vec3 seen;
+        // How far along the tube a point lies (w) and which way its surface faces there (xyz), handed on as one, as the
+        // form's own place is above.
+        varying vec4 surface;
         """ + EffectNoise.Code + """
         void vertex() {
-            along = dot(VERTEX.xy - origin, axis);
-            across = dot(NORMAL.xy, side);
-            seen = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+            surface = vec4(NORMAL, dot(VERTEX.xy - origin, axis));
             // Its tube pushed a little in and out by moving noise, as every form of a shot is.
             VERTEX += NORMAL * churn(VERTEX * 0.6, 1.7) * 2.55 * rough;
         }
         void fragment() {
+            float along = surface.w;
+            float across = dot(surface.xy, side);
+            vec3 seen = (VIEW_MATRIX * MODEL_MATRIX * vec4(surface.xyz, 0.0)).xyz;
             float facing = normalize(seen).z;
             // Only the near face: the bolt runs over the side seen.
             if (facing <= 0.0) {

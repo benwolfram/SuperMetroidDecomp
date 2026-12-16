@@ -3,6 +3,7 @@ using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
+using Engine.Ui;
 using Game.Data;
 using Game.Menus;
 using Game.Settings;
@@ -128,6 +129,55 @@ public sealed class ControlsChecks
         Expect.Equal("A", ButtonMapping.NameOf(options, text, GameAction.Jump.Name, onController: true), "bound where it lies, it is named by its letter");
         options.Bindings[GameAction.Jump.Name] = ["key:X", "pad:9"];
         Expect.Equal("PAD 9", ButtonMapping.NameOf(options, text, GameAction.Jump.Name, onController: true), "any other button is named by its number");
+    }
+
+    [Check]
+    public void AnItemsMessageDrawsNothingForAFaceButtonBoundBefore()
+    {
+        GlitchRoom room = Floor();
+        using GlitchPlay play = Standing(room, "MODERN");
+        GameSession session = play.Session;
+        MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
+
+        session.Options.Bindings[Actions.Grapple.Name] = ["pad:9"];
+        Expect.Equal(1, ButtonsDrawn(), "the grapple's button is drawn by its name");
+        session.Options.Bindings[Actions.Grapple.Name] = ["pad:1"];
+        Expect.Equal(0, ButtonsDrawn(), "a face button bound before is drawn as nothing (#5046)");
+
+        int ButtonsDrawn()
+        {
+            WrittenMessage written = ItemMessages.Write(session, "grapple_beam", lettering)
+                ?? throw new InvalidOperationException("The grapple beam has no written message.");
+            int drawn = written.Lines.Sum(line => line.Count(piece => piece.Drawn is not null));
+            lettering.Lay(written, session.Content).Free();
+            return drawn;
+        }
+    }
+
+    [Check]
+    public void TheReserveTanksMessageDrawsTheButtonTheMenusConfirmOn()
+    {
+        GlitchRoom room = Floor();
+        using GlitchPlay play = Standing(room, "CLASSIC");
+        GameSession session = play.Session;
+        MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
+
+        // As an options file from before #4896 has it, whose player never chose it (#5046).
+        session.Options.Bindings[GameAction.Confirm.Name] = ["key:X", "pad:0"];
+        session.Options.Label(ControllerInput.IdOf(0), FaceLabels.PlayStation);
+        int? played = Controllers.Played;
+        Controllers.Played = 0;
+        try
+        {
+            WrittenMessage written = ItemMessages.Write(session, "reserve_tank", lettering)
+                ?? throw new InvalidOperationException("The reserve tank has no written message.");
+            Expect.True(written.Lines.Any(line => line.Any(piece => piece.Picture.Length > 0 && piece.Picture == lettering.GlyphOf("cross"))),
+                "the message draws the cross, which the menus confirm on");
+        }
+        finally
+        {
+            Controllers.Played = played;
+        }
     }
 
     [Check]
