@@ -414,11 +414,146 @@ public sealed class ControlsChecks
             turning++;
             Expect.Equal(Facing.Left, play.Samus.Facing, "she turns to face left");
             Expect.True(play.Samus.ArmBend is null, "her turning pictures hold her arm cannon up as they are");
-            Expect.True(play.Samus.BarrelTip.Y < -20 && Math.Abs(play.Samus.BarrelTip.X) < 8, $"the sight starts at her arm cannon held up over her: {play.Samus.BarrelTip}");
+            Expect.True(play.Samus.BarrelTip.Y < -26, $"the sight starts up over her, between her two arms' ends: {play.Samus.BarrelTip}");
         }
 
         Expect.Equal(6, turning, "her turn lasts as long as her turning pictures");
         Expect.True(play.Samus.ArmBend is not null, "and then her arm turns to the angle again");
+    }
+
+    /// <summary>
+    /// Steps <paramref name="play"/> once with <paramref name="sticks"/> and <paramref name="held"/>, and expects her aim
+    /// and her sight's start to have moved on smoothly from <paramref name="was"/>: the aim a D-pad step at most, the
+    /// barrel's end as far as her arm's turn takes it and a share of the way from one arm's end to the other's, no more.
+    /// </summary>
+    private static (int Heading, Vector2 Tip) StepSmoothly(GlitchPlay play, (int Heading, Vector2 Tip) was, Sticks sticks, string how, params GameAction[] held)
+    {
+        play.StepSticks(sticks, held);
+        int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+        Vector2 tip = play.Samus.BarrelTip;
+        int turned = Math.Abs(Turns.Wrap(heading - was.Heading + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2));
+        Expect.True(turned <= 3, $"{how}, her aim steps on by a D-pad step at most: {was.Heading} to {heading}");
+        // Her arms reach about 21 pixels from the shoulder; held up, their ends are under 12 apart, crossed in 7 shares.
+        float far = (turned * 21 * Mathf.Tau / Turns.PerTurn) + 1.75f;
+        Expect.True(tip.DistanceTo(was.Tip) < far, $"{how}, her sight's start moves on with no jump at {heading}: {was.Tip} to {tip}, more than {far}");
+        return (heading, tip);
+    }
+
+    [Check]
+    public void CrossingStraightUpHerSightMovesOnSmoothlyEitherWayWithStickOrDPad()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        foreach ((int from, int to, GameAction way) in new[] { (60, -60, GameAction.Left), (-60, 60, GameAction.Right) })
+        {
+            Settle(play, LeftAt((from, -256)), plant, GameAction.Up);
+            var was = (play.Samus.FreeHeading ?? 0, play.Samus.BarrelTip);
+            Facing facing = play.Samus.Facing;
+            // The stick swept slowly over the top.
+            for (int x = from; x != to; x += Math.Sign(to - from))
+                was = StepSmoothly(play, was, LeftAt((x, -256)), $"the stick swept to {x}", plant, GameAction.Up);
+            for (int update = 0; update < 12; update++)
+                was = StepSmoothly(play, was, LeftAt((to, -256)), "the stick held as she turns", plant, GameAction.Up);
+            Expect.False(facing == play.Samus.Facing, "swept over the top, she turns");
+            Expect.False(play.Samus.TurnsOverTop, "and her turn ends");
+
+            // The D-pad back over the top, and back again halfway through her turn.
+            GameAction back = way == GameAction.Left ? GameAction.Right : GameAction.Left;
+            int turning = 0;
+            for (int update = 0; update < 40 && turning < 3; update++)
+            {
+                was = StepSmoothly(play, was, Sticks.None, "the D-pad held back over the top", plant, back);
+                if (play.Samus.TurnsOverTop)
+                    turning++;
+            }
+
+            Expect.Equal(3, turning, "she starts to turn back");
+            for (int update = 0; update < 30; update++)
+                was = StepSmoothly(play, was, Sticks.None, "the D-pad turned round as she turns", plant, way);
+            Expect.False(play.Samus.TurnsOverTop, "turned round, she turns again and ends it");
+        }
+    }
+
+    [Check]
+    public void FromStraightUpTheDPadTurnsHerDownOnTheSideSheFaces()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        foreach ((int x, Facing facing) in new[] { (-120, Facing.Left), (120, Facing.Right) })
+        {
+            Settle(play, LeftAt((x, -256)), plant, GameAction.Up);
+            for (int update = 0; update < 20; update++)
+                play.Step(plant, GameAction.Up);
+            Expect.Equal(3 * Turns.PerTurn / 4, play.Samus.FreeHeading, "the D-pad's up aims her straight up");
+            Expect.Equal(facing, play.Samus.Facing, $"facing {facing} still");
+            for (int update = 0; update < 10; update++)
+                play.Step(plant, GameAction.Down);
+            int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+            Expect.True(facing == Facing.Left ? heading is > 128 and < 192 : heading > 192, $"down from straight up turns her aim down the side she faces, {facing}: {heading}");
+            Expect.Equal(facing, play.Samus.Facing, "and she keeps facing it");
+        }
+    }
+
+    [Check]
+    public void OutOfTheStandHerFreeAimIsForgottenSoHerArmAndSightDoNotLinger()
+    {
+        using GlitchPlay play = Pad(Floor());
+        play.Samus.Inventory.Grant(Equipment.XrayScope);
+        GameAction plant = new("pad_plant");
+        void ExpectForgotten(string how)
+        {
+            Expect.Equal(null, play.Samus.FreeHeading, $"{how}, she does not aim freely");
+            Expect.Equal(null, play.Samus.ArmBend, $"{how}, her arm is not turned");
+            Expect.False(play.Samus.TurnsOverTop, $"{how}, she is not turning over the top");
+        }
+
+        // Turning over the top, the X-ray scope.
+        Settle(play, LeftAt((60, -256)), plant, GameAction.Up);
+        for (int update = 0; update < 12 && !play.Samus.TurnsOverTop; update++)
+            play.StepSticks(LeftAt((-120, -256)), plant, GameAction.Up);
+        Expect.True(play.Samus.TurnsOverTop, "she turns over the top");
+        for (int update = 0; update < 10; update++)
+        {
+            play.Step(plant, new GameAction("pad_angle"));
+            ExpectForgotten("holding the X-ray scope");
+        }
+
+        for (int update = 0; update < 20; update++)
+            play.Step();
+
+        // A jump, PLANT still held: not an update with her arm cut from her jumping picture.
+        PlantAtStick(play);
+        Expect.True(play.Samus.ArmBend is not null, "planted, her arm turns");
+        bool left = false;
+        for (int update = 0; update < 20; update++)
+        {
+            play.StepSticks(LeftAt((240, -100)), plant, new GameAction("pad_jump"));
+            if (play.Samus.State is StandingState)
+                continue;
+            left = true;
+            ExpectForgotten("jumping");
+        }
+
+        Expect.True(left, "she jumps");
+    }
+
+    [Check]
+    public void LettingGoOfPlantLetsGoOfAGrappleFiredInTheFreeAim()
+    {
+        using GlitchPlay play = Pad(Floor());
+        play.Samus.Inventory.Grant(Equipment.GrappleBeam);
+        GameAction plant = new("pad_plant"), grapple = new("pad_grapple");
+        PlantAtStick(play);
+        play.StepSticks(LeftAt((240, -100)), plant, grapple);
+        SamusGrapple line = play.Samus.Grapple ?? throw new CheckFailedException("Samus has no grapple beam.");
+        for (int update = 0; update < 3; update++)
+            play.StepSticks(LeftAt((240, -100)), plant, grapple);
+        Expect.True(line.IsOut, "the line is out along her free aim");
+        PixelPosition end = line.Anchor;
+        for (int update = 0; update < 3; update++)
+            play.StepSticks(LeftAt((240, -100)), grapple);
+        Expect.True(!line.IsOut || line.Anchor.Y.Whole >= end.Y.Whole,
+            $"PLANT let go, the line fired along the free aim does not go on along it: {end} to {line.Anchor}");
     }
 
     [Check]

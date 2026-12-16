@@ -88,7 +88,11 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
         _heading = heading;
         _headingSpeed = speed;
         Velocity = PixelVelocity.AlongHeading(speed, heading);
-        _direction = EighthNames[NearestEighth(heading)];
+        int eighth = NearestEighth(heading);
+        _direction = EighthNames[eighth];
+        // It meets the terrain at launch and ends at its front as one launched the nearest of the eight ways does: a
+        // shot all but level is level there, not diagonal.
+        (_launchedAcross, _launchedDown) = (Math.Sign(Math.Round(Math.Cos(eighth * Math.PI / 4))), Math.Sign(Math.Round(Math.Sin(eighth * Math.PI / 4))));
     }
 
     /// <summary>The names of the eight ways (<see cref="DirectionName"/>), each an eighth of a turn on from the right, clockwise.</summary>

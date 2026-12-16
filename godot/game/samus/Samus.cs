@@ -860,7 +860,7 @@ public partial class Samus : Player
             // take her place's whole words.
             // A shot handed out of a moonwalk's turn leaves from the muzzle of the way it is handed.
             PixelPosition at = TurnsOverTop
-                ? PixelPosition.FromWhole(Position.X.Whole + (int)MathF.Round(TurnTip.X), Position.Y.Whole + (int)MathF.Round(TurnTip.Y))
+                ? PixelPosition.FromWhole(Position.X.Whole + (int)MathF.Round(BarrelTip.X), Position.Y.Whole + (int)MathF.Round(BarrelTip.Y))
                 : ArmTurned(Origin(_muzzles, way: HandedWay));
             return PixelPosition.FromWhole(at.X.Whole, at.Y.Whole);
         }
@@ -974,7 +974,16 @@ public partial class Samus : Player
     /// How far, in 256ths of a turn clockwise on the screen, her arm turns at the shoulder in the control style's free aim,
     /// from the way her pose holds it to the angle she aims along; 0 out of it.
     /// </summary>
-    public int ArmTurn { get; private set; }
+    public int ArmTurn => InFreeAim ? _armTurn : 0;
+
+    /// <summary>How far her arm turns (<see cref="ArmTurn"/>) as she was last aimed freely.</summary>
+    private int _armTurn;
+
+    /// <summary>
+    /// Whether the free aim shows: she was aimed freely and still stands. A state she goes into out of it, a jump,
+    /// the scope, the grapple's swing or a hit, shows her own pictures and aims her own ways from its first update.
+    /// </summary>
+    private bool InFreeAim => _freeAngle is not null && State is StandingState;
 
     /// <summary>
     /// Her arm in the free aim's pose, arm raised diagonally, as she faces, from her place, in pixels, measured from her
@@ -1001,34 +1010,51 @@ public partial class Samus : Player
         : new(Arm.Joint, Arm.Limb, ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
-    public Vector2 BarrelTip => TurnsOverTop ? TurnTip : ArmTurned(Arm.Tip);
+    public Vector2 BarrelTip
+    {
+        get
+        {
+            if (!InFreeAim)
+                return Arm.Tip;
+            // Turning over the top, the barrel's end goes from where it would be facing one side to where it is facing
+            // the other, both at the angle she aims along, a share each update: the sight and her shots move on
+            // smoothly, with no jump, though her shoulder is on the other side of her once she has turned.
+            float right = (float)_rightness / TurnShares;
+            return (TurnedTip(RightArm, Facing.Right) * right) + (TurnedTip(LeftArm, Facing.Left) * (1 - right));
+        }
+    }
+
+    /// <summary>Where the barrel of <paramref name="arm"/> ends, facing <paramref name="facing"/>, turned to the angle she aims along.</summary>
+    private Vector2 TurnedTip((Vector2 Tip, Vector2 Joint, Vector2[] Limb) arm, Facing facing) =>
+        arm.Joint + (arm.Tip - arm.Joint).Rotated(ArmTurnFor(_freeAngle ?? 0, facing) * Mathf.Tau / Turns.PerTurn);
+
+    /// <summary>
+    /// How far her arm turns from her pose's diagonal up to <paramref name="angle"/>, facing <paramref name="facing"/>,
+    /// in 256ths of a turn, clockwise on the screen.
+    /// </summary>
+    private static int ArmTurnFor(int angle, Facing facing)
+    {
+        // The angle from straight ahead, upward below nothing, as she faces it.
+        int ahead = facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
+        int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
+        int poseAhead = -Turns.PerTurn / 8;
+        return facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;
+    }
 
     /// <summary>
     /// Whether, in the free aim, she is turning over the top to face the other side: her pose's turning pictures with
     /// her arm cannon held up, as the cartridge turns her, show for as many updates as they last.
     /// </summary>
-    public bool TurnsOverTop => _turnUpdates > 0;
-
-    /// <summary>The updates left of her turn over the top (<see cref="TurnsOverTop"/>).</summary>
-    private int _turnUpdates;
+    public bool TurnsOverTop => InFreeAim && _rightness != (Facing == Facing.Right ? TurnShares : 0);
 
     /// <summary>
-    /// Where her arm cannon's barrel ends in her turning pictures, from her place, in pixels, measured from them: a
-    /// turn to the left goes from her middle to her left, a turn to the right back from there to her middle.
+    /// How far she has turned to face right, in shares of <see cref="TurnShares"/>: all of them facing right, none facing
+    /// left, between them as she turns over the top, a share each update.
     /// </summary>
-    private Vector2 TurnTip
-    {
-        get
-        {
-            int[] steps = Values.TurnPictures;
-            int shown = steps.Sum() - _turnUpdates;
-            int step = 0;
-            for (int passed = steps[0]; step < steps.Length - 1 && shown >= passed; passed += steps[step])
-                step++;
-            bool middle = Facing == Facing.Left ? step == 0 : step == steps.Length - 1;
-            return new Vector2(middle ? -0.4f : -6.4f, -25);
-        }
-    }
+    private int _rightness;
+
+    /// <summary>The shares of her turn over the top: an update more than her turning pictures take, so they show throughout it.</summary>
+    private int TurnShares => Values.TurnPictures.Sum() + 1;
 
     /// <summary>The place <paramref name="at"/>, from her place, turned with her arm (<see cref="ArmTurn"/>) about its joint.</summary>
     private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : Arm.Joint + (at - Arm.Joint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
@@ -2654,7 +2680,7 @@ public partial class Samus : Player
     private int? _freeAngle;
 
     /// <summary>The angle her shots leave along while the control style's free aim is in force (<see cref="AimFreely"/>).</summary>
-    public override int? FreeHeading => HandedWay is null ? _freeAngle : null;
+    public override int? FreeHeading => HandedWay is null && InFreeAim ? _freeAngle : null;
 
     /// <summary>The input of the update as the free aim read it, its directions still in it, while the free aim is in force; none while it is not.</summary>
     private GameInput? _freeAimInput;
@@ -2670,7 +2696,9 @@ public partial class Samus : Player
         Settings.FreeAim? free = Settings.ControlStyle.Of(Room.Session).Aim;
         if (free is null || State is not StandingState || !IsOnGround || !free.IsHeld(input))
         {
+            // Out of it, in any state, the free aim is forgotten: it begins afresh when she is planted again.
             _freeAimInput = null;
+            _freeAngle = null;
             return input;
         }
 
@@ -2692,17 +2720,13 @@ public partial class Samus : Player
         if (free is null || _freeAimInput is not { } held || State is not StandingState)
         {
             _freeAngle = null;
-            ArmTurn = 0;
-            _turnUpdates = 0;
             return false;
         }
 
         (int across, int down) = AimDirection;
         bool wasFree = _freeAngle is not null;
         Aim = Aim.DiagonalUp;
-        Facing facedWas = Facing;
-        _turnUpdates = Math.Max(0, _turnUpdates - 1);
-        int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held);
+        int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held, Facing == Facing.Right);
         _freeAngle = angle;
         (int cosine, _) = Settings.FreeAim.Along(angle);
         // Turning over the top she keeps the side she faces until the angle is past straight up by an eighth of a
@@ -2712,16 +2736,13 @@ public partial class Samus : Player
         if (cosine != 0 && !(wasFree && nearUp))
             Facing = cosine > 0 ? Facing.Right : Facing.Left;
 
-        // Turning over the top she turns as the cartridge does, her arm cannon held up through her turning pictures.
-        if (wasFree && Facing != facedWas)
-            _turnUpdates = Values.TurnPictures.Sum();
+        // Turning over the top she turns a share each update, her turning pictures showing as she does; coming into the
+        // free aim she has already turned.
+        int turned = Facing == Facing.Right ? TurnShares : 0;
+        _rightness = wasFree ? _rightness + Math.Sign(turned - _rightness) : turned;
 
-        // The angle from straight ahead, upward below nothing, as she faces.
-        int ahead = Facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
-        int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
         // Her arm turns at the shoulder from her pose's diagonal to the angle, so her arm cannon points along it.
-        int poseAhead = -2 * sixteenth;
-        ArmTurn = Facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;
+        _armTurn = ArmTurnFor(angle, Facing);
         return true;
     }
 

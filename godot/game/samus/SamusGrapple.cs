@@ -457,7 +457,7 @@ public partial class SamusGrapple : Node2D
         }
 
         bool turned = _heading is { } fired
-            ? samus.FreeHeading is { } now && now != fired
+            ? samus.FreeHeading != fired
             : samus.AimDirection != (_across, _down);
         if (turned || samus.Facing != _firedFacing)
         {

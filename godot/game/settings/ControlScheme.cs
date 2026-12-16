@@ -229,14 +229,15 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
     /// <see cref="LeftStick"/> or <see cref="RightStick"/> is pushed, half the way (and at least a 256th) to the angle it
     /// points along, so a flick swings her arm over a few updates and settles where pushed, the left stick before the right; else turned
     /// toward the way held by <see cref="TurnPerUpdate"/> and no further than that way, over the top, never through
-    /// straight down; as it is where nothing is held, or the ways held cancel. Always within <see cref="Reachable"/>.
+    /// straight down; as it is where nothing is held, or the ways held cancel. Always within <see cref="Reachable"/>;
+    /// straight down from straight up goes to the side <paramref name="facesRight"/> says she faces.
     /// </summary>
-    public int Turned(int angle, GameInput input)
+    public int Turned(int angle, GameInput input, bool facesRight)
     {
         ArgumentNullException.ThrowIfNull(input);
         // Measured along her reach from as low as she aims on the left, over the top, to the same on the right.
         int at = Turns.Wrap(angle - LowLeft);
-        int Toward(int target) => Turns.Wrap(Reachable(target, angle) - LowLeft) - at;
+        int Toward(int target) => Turns.Wrap(Reachable(target, angle, facesRight) - LowLeft) - at;
         (int X, int Y)? pushed = LeftStick && input.Sticks.Left != default ? input.Sticks.Left
             : RightStick && input.Sticks.Right != default ? input.Sticks.Right
             : null;
@@ -255,15 +256,17 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
 
     /// <summary>
     /// <paramref name="angle"/> where she can aim it standing, from diagonally down on one side up and over to diagonally
-    /// down on the other; else the low diagonal nearest it, on the side <paramref name="from"/> lies where it is straight down.
+    /// down on the other; else the low diagonal nearest it, on the side <paramref name="from"/> lies where it is straight
+    /// down, or the side she faces (<paramref name="facesRight"/>) where that is straight up too.
     /// </summary>
-    public static int Reachable(int angle, int from)
+    public static int Reachable(int angle, int from, bool facesRight)
     {
         angle = Turns.Wrap(angle);
         return angle <= LowRight || angle >= LowLeft ? angle
             : angle < Turns.PerTurn / 4 ? LowRight
             : angle > Turns.PerTurn / 4 ? LowLeft
-            : Along(from).Across >= 0 ? LowRight : LowLeft;
+            : Along(from).Across is int across and not 0 ? (across > 0 ? LowRight : LowLeft)
+            : facesRight ? LowRight : LowLeft;
     }
 
     /// <summary>The angle of the way one step <paramref name="across"/> and one <paramref name="down"/>, each -1, 0 or 1, not both 0.</summary>
