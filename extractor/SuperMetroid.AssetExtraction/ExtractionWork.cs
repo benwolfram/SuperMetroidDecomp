@@ -4,7 +4,7 @@ namespace SuperMetroid.AssetExtraction;
 
 /// <summary>
 /// The extraction's long loops: each runs its pieces at once, handed out one at a time in order, on the scheduler of the
-/// work that runs it.
+/// work that runs it, the memory each piece is done with let go of as it ends (<see cref="ExtractionMemory"/>).
 /// </summary>
 internal static partial class ExtractionWork
 {
@@ -13,7 +13,11 @@ internal static partial class ExtractionWork
     /// order (<see cref="OneAtATime"/>), on the scheduler of the work that runs the loop (<see cref="WhereCalled"/>).
     /// </summary>
     internal static void For(int from, int to, Action<int> body) =>
-        Parallel.ForEach(OneAtATime(from, to), WhereCalled, body);
+        Parallel.ForEach(OneAtATime(from, to), WhereCalled, index =>
+        {
+            body(index);
+            ExtractionMemory.Keep();
+        });
 
     /// <summary>
     /// Runs <paramref name="body"/> for each index of a range at once, each thread with what <paramref name="local"/>
@@ -21,7 +25,12 @@ internal static partial class ExtractionWork
     /// scheduler of the work that runs the loop (<see cref="WhereCalled"/>).
     /// </summary>
     internal static void For<TLocal>(int from, int to, Func<TLocal> local, Func<int, ParallelLoopState, TLocal, TLocal> body, Action<TLocal> finished) =>
-        Parallel.ForEach(OneAtATime(from, to), WhereCalled, local, body, finished);
+        Parallel.ForEach(OneAtATime(from, to), WhereCalled, local, (index, state, own) =>
+        {
+            own = body(index, state, own);
+            ExtractionMemory.Keep();
+            return own;
+        }, finished);
 
     /// <summary>
     /// Has a loop run on the scheduler of the work that runs it: the thread pool for an extraction's, and the

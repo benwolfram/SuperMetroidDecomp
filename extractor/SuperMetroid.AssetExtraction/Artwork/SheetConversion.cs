@@ -59,8 +59,9 @@ internal static partial class SheetConversion
         RgbColor[] table = [.. composed.Colours];
         // Each colour as the opaque pixel showing it, which every composed pixel of its index is checked against.
         RgbaPixel[] tablePixels = [.. table.Select(colour => colour.ToRgbaPixel())];
-        // A clear pixel takes part in no colour key: it lies in no group.
-        var groupOf = new int?[area];
+        // Each pixel's group, its colour's place in the table. A clear pixel takes part in no colour key: it lies in no group.
+        const short noGroup = -1;
+        var groupOf = new short[area];
         var shown = new RgbaPixel[area];
         var blending = new bool[area];
         var used = new bool[tableColours];
@@ -78,7 +79,7 @@ internal static partial class SheetConversion
                     throw new InvalidDataException($"A {composed.Palette} sheet's pixel {pixel} of palette index {index} is clear but composed with alpha {composedPixel.A}.");
                 if (kind == ComposedPixelKind.Clear)
                     shown[pixel] = table[index].ToRgbaPixel() with { A = 0 };
-                groupOf[pixel] = null;
+                groupOf[pixel] = noGroup;
                 continue;
             }
             RgbaPixel tablePixel = tablePixels[index];
@@ -86,7 +87,7 @@ internal static partial class SheetConversion
                 throw new InvalidDataException($"A {composed.Palette} sheet's pixel {pixel} of palette index {index} is composed as {composedPixel}, not opaque {table[index]}.");
             shown[pixel] = composedPixel;
             blending[pixel] = kind == ComposedPixelKind.Blending;
-            groupOf[pixel] = index;
+            groupOf[pixel] = checked((short)index);
             if (!used[index])
             {
                 used[index] = true;
@@ -125,7 +126,7 @@ internal static partial class SheetConversion
             regionOf[group] = region;
         }
         bool mapped = regionsOf.Values.Any(regions => regions.Count > 1);
-        int[]? recolourRegions = mapped ? [.. groupOf.Select(group => group is int keyed ? regionOf[keyed] : 0)] : null;
+        int[]? recolourRegions = mapped ? Array.ConvertAll(groupOf, group => group == noGroup ? 0 : regionOf[group]) : null;
         Dictionary<string, ConvertedSheetShadeDocument>? installedShades = shades.Length == 0 ? null
             : Enumerable.Range(0, shades.Length).ToDictionary(place => shades[place].Key,
                 place => ConvertedShade(shades[place].Value, written[place], keys, keyGroups), StringComparer.Ordinal);

@@ -25,15 +25,15 @@ public static partial class RoomBlockSheetFamily
     /// Every tileset's block sheet and background image composed, what the Godot game's pictures are cut
     /// from.
     /// </summary>
-    /// <param name="Composition">The sheets as composed, with what each pictures.</param>
+    /// <param name="Backgrounds">The blocks of each background that change, with what they change with. The sheets as they were composed, three times the size of those the assets hold, are let go of (#4898).</param>
     /// <param name="Sheets">The sheets as the assets hold them.</param>
-    internal sealed partial record ComposedFamily(RoomSheetComposition Composition, IReadOnlyList<NamedConvertedSheet> Sheets);
+    internal sealed partial record ComposedFamily(IReadOnlyDictionary<string, IReadOnlyList<RoomBackgroundCell>> Backgrounds, IReadOnlyList<NamedConvertedSheet> Sheets);
 
     /// <summary>Composes every tileset's block sheet and background image from the cartridge's decoded parts.</summary>
     internal static ComposedFamily Compose(DecodedCartridge cartridge)
     {
         RoomSheetComposition composition = RoomBlockSheetComposer.Compose(RoomBlockSheetInputs.Load(cartridge), cartridge.RoomBlockInventory);
-        return new ComposedFamily(composition, ConvertedSheetFamily.Convert([
+        return new ComposedFamily(composition.Backgrounds.ToDictionary(entry => entry.Key, entry => entry.Value.Cells, StringComparer.Ordinal), ConvertedSheetFamily.Convert([
             .. composition.BlockSheets.Select(entry => new NamedComposedSheet(RoomBlockSheet.NameOf(entry.Key), entry.Value)),
             .. composition.Backgrounds.Select(entry => new NamedComposedSheet(entry.Key, entry.Value.Sheet)),
             .. WrittenSheets(composition).Select(written => new NamedComposedSheet(WrittenPictureSheet.NameOf(written.Layer, written.Tileset), written.Sheet)),

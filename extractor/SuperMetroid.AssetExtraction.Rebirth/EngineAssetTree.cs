@@ -449,6 +449,8 @@ internal sealed partial class EngineAssetTree : IDisposable
                 buffers.Return(turned);
                 done();
             }
+
+            ExtractionMemory.Keep();
         });
     }
 

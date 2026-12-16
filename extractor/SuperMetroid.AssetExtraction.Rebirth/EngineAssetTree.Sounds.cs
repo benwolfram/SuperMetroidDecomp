@@ -1,4 +1,3 @@
-using System.Globalization;
 using OggVorbisEncoder;
 
 namespace SuperMetroid.AssetExtraction.Engine;
@@ -26,8 +25,8 @@ internal sealed partial class EngineAssetTree
     private const int EncodeBlockFrames = 4096;
 
     /// <summary>
-    /// Encodes a sound as its Ogg Vorbis file. One that goes on and on says so in the file itself: from
-    /// <paramref name="loopStart"/>, a count of frames from its start, to its end it is played over and over.
+    /// Encodes a sound as Ogg Vorbis. One that goes on and on says so in its file (<see cref="EncodedSound.File"/>): from a
+    /// count of frames from its start to its end it is played over and over.
     /// </summary>
     /// <remarks>
     /// An Ogg Vorbis file holds exactly its frames: its last page's granule position is their count, which the decoder
@@ -40,49 +39,24 @@ internal sealed partial class EngineAssetTree
     /// <param name="name">What the sound is called in a failure: the clip it is encoded from.</param>
     /// <param name="sampleRate">How many frames of it are played a second.</param>
     /// <param name="samples">Its samples, left then right for each frame.</param>
-    /// <param name="loopStart">The frame it loops back to from its end, or null for a sound played once.</param>
-    /// <returns>The file's bytes, which <see cref="WriteSound"/> writes.</returns>
-    /// <exception cref="ArgumentException">The samples are not whole frames, there are none, or the loop starts outside them.</exception>
-    internal static byte[] EncodeSound(string name, int sampleRate, ReadOnlySpan<short> samples, long? loopStart)
+    /// <returns>The sound encoded, whose file (<see cref="EncodedSound.File"/>) says where it loops.</returns>
+    /// <exception cref="ArgumentException">The samples are not whole frames, or there are none.</exception>
+    internal static EncodedSound EncodeSound(string name, int sampleRate, ReadOnlySpan<short> samples)
     {
         const int given = 2;
         if (samples.Length == 0 || samples.Length % given != 0)
             throw new ArgumentException($"The sound {name} has {samples.Length} samples, which is no whole number of stereo frames.", nameof(samples));
         int frames = samples.Length / given;
-        if (loopStart is { } start && (start < 0 || start >= frames))
-            throw new ArgumentException($"The sound {name} loops from frame {start} of {frames}.", nameof(loopStart));
         int channels = SameOnBothSides(samples) ? 1 : 2;
 
         VorbisInfo info = VorbisInfo.InitVariableBitRate(channels, sampleRate, Quality);
-        var comments = new Comments();
-        if (loopStart is { } loopsFrom)
-            comments.AddTag(LoopStartComment, loopsFrom.ToString(CultureInfo.InvariantCulture));
-        var stream = new OggStream(1);
-        using var file = new MemoryStream();
-
-        void Pages(bool flush)
-        {
-            while (stream.PageOut(out OggPage page, flush))
-            {
-                file.Write(page.Header, 0, page.Header.Length);
-                file.Write(page.Body, 0, page.Body.Length);
-            }
-        }
+        var packets = new List<OggPacket>();
 
         void Packets(ProcessingState state)
         {
             while (state.PacketOut(out OggPacket packet))
-            {
-                stream.PacketIn(packet);
-                Pages(flush: false);
-            }
+                packets.Add(packet);
         }
-
-        // The three headers on pages of their own, so the first page of sound is where its first frame is.
-        stream.PacketIn(HeaderPacketBuilder.BuildInfoPacket(info));
-        stream.PacketIn(HeaderPacketBuilder.BuildCommentsPacket(comments));
-        stream.PacketIn(HeaderPacketBuilder.BuildBooksPacket(info));
-        Pages(flush: true);
 
         var encoding = ProcessingState.Create(info);
         float[][] block = new float[channels][];
@@ -103,11 +77,10 @@ internal sealed partial class EngineAssetTree
 
         encoding.WriteEndOfStream();
         Packets(encoding);
-        Pages(flush: true);
-        return file.ToArray();
+        return new EncodedSound(name, frames, HeaderPacketBuilder.BuildInfoPacket(info), HeaderPacketBuilder.BuildBooksPacket(info), packets);
     }
 
-    /// <summary>Writes the sound at <paramref name="path"/>, as <see cref="EncodeSound"/> encoded it.</summary>
+    /// <summary>Writes the sound at <paramref name="path"/>, as <see cref="EncodedSound.File"/> gives it.</summary>
     /// <exception cref="ArgumentException">The path is not an Ogg file's.</exception>
     internal void WriteSound(string path, byte[] encoded)
     {

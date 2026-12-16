@@ -230,7 +230,11 @@ public sealed partial class EngineAssetWriter
             // Every family of sheets is composed first, all at once on every core, so that nothing waits on one being
             // composed while holding a thread its composition needs (#4774).
             progress?.Report(ComposingTheSheets);
-            var writer = new EngineAssetWriter(cartridge, ComposedSheetFamilies.Compose(cartridge), tree, audio);
+            ComposedSheetFamilies families = ComposedSheetFamilies.Compose(cartridge);
+            // What composing them took, as much again as they hold, goes back before anything more is asked for: these are
+            // arrays so large that the collector otherwise leaves the room they took between them empty (#4898).
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            var writer = new EngineAssetWriter(cartridge, families, tree, audio);
 
             // The rooms, and what never reads them, are written at once, each in its own order, on threads of their
             // own; what reads what both gave is written once both are done, and not at all if either failed.

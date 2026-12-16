@@ -5,24 +5,23 @@ using SuperMetroid.Core.Audio;
 namespace SuperMetroid.AssetExtraction.Engine;
 
 /// <summary>
-/// The encodings of the game's sounds and music (<see cref="EngineAssetTree.EncodeSound"/>), each begun as soon as the
-/// render it encodes is made, and kept by what it encodes, a clip and where it loops, so each is encoded once however
-/// many files hold it. Encoding is most of the writing of a sound, and a long song's is long: begun as its render is
-/// made, it runs while the other renders are made rather than once every one of them is.
+/// The encodings of the game's sounds and music (<see cref="EngineAssetTree.EncodeSound"/>), each made as soon as the
+/// render it encodes is, so that the render's samples, ten times the encoding's size, are let go of at once: no more of
+/// them are held at a time than there are renders being made (#4898). Each clip is encoded once however many files hold it.
 /// </summary>
 /// <param name="sampleRate">The rate the clips are rendered at, in frames a second.</param>
 /// <param name="scheduler">Where the encodings run.</param>
 internal sealed partial class EngineSoundEncodings(int sampleRate, TaskScheduler scheduler)
 {
-    /// <summary>Each clip rendered, its interleaved stereo samples by the path the clips' index names it at.</summary>
+    /// <summary>Each clip rendered and not yet encoded, its interleaved stereo samples by the path the clips' index names it at.</summary>
     private readonly ConcurrentDictionary<string, short[]> _clips = new(StringComparer.Ordinal);
 
-    /// <summary>Each encoding begun, by the clip it encodes and the frame it loops from.</summary>
-    private readonly ConcurrentDictionary<(string Clip, long? LoopStart), Lazy<Task<byte[]>>> _begun = new();
+    /// <summary>Each clip's encoding, by the clip's path.</summary>
+    private readonly ConcurrentDictionary<string, Lazy<Task<EncodedSound>>> _encodings = new(StringComparer.Ordinal);
 
     /// <summary>The file of one silent frame: a sound the old game plays with nothing to hear, or a request that only stops sounds.</summary>
     private readonly Lazy<byte[]> _silence = new(() =>
-        EngineAssetTree.EncodeSound("of silence", sampleRate, new short[PcmSampleFormat.StereoChannelCount], null));
+        EngineAssetTree.EncodeSound("of silence", sampleRate, new short[PcmSampleFormat.StereoChannelCount]).File(null));
 
     /// <summary>The file of one silent frame (<see cref="_silence"/>).</summary>
     internal byte[] Silence => _silence.Value;
@@ -31,29 +30,30 @@ internal sealed partial class EngineSoundEncodings(int sampleRate, TaskScheduler
     /// <exception cref="InvalidOperationException">A clip of that path was kept before.</exception>
     internal void Keep(string clip, short[] samples)
     {
-        if (!_clips.TryAdd(clip, samples))
+        if (_encodings.ContainsKey(clip) || !_clips.TryAdd(clip, samples))
             throw new InvalidOperationException($"The audio clip {clip} was rendered twice.");
     }
 
-    /// <summary>Begins encoding <paramref name="clip"/>, looping from <paramref name="loopStart"/>, unless it is begun.</summary>
-    internal void Begin(AudioClipFile clip, long? loopStart) => _ = Encoding(clip, loopStart);
+    /// <summary>
+    /// Encodes <paramref name="clip"/>, unless it is encoded, and lets its samples go: done as this returns, on the
+    /// calling thread where it is the scheduler's.
+    /// </summary>
+    internal void Encode(AudioClipFile clip) => _ = Encoding(clip).GetAwaiter().GetResult();
 
-    /// <summary>The file of <paramref name="clip"/>, looping from <paramref name="loopStart"/>, once it is encoded.</summary>
-    internal byte[] Of(AudioClipFile clip, long? loopStart) => Encoding(clip, loopStart).GetAwaiter().GetResult();
+    /// <summary>The file of <paramref name="clip"/>, looping from <paramref name="loopStart"/>.</summary>
+    internal byte[] Of(AudioClipFile clip, long? loopStart) => Encoding(clip).GetAwaiter().GetResult().File(loopStart);
 
     /// <summary>Waits for every encoding begun.</summary>
     /// <exception cref="AggregateException">Some failed: each of their failures.</exception>
-    internal void Finish() => Task.WaitAll([.. _begun.Values.Select(begun => begun.Value)]);
+    internal void Finish() => Task.WaitAll([.. _encodings.Values.Select(begun => begun.Value)]);
 
-    /// <summary>The encoding of <paramref name="clip"/>, looping from <paramref name="loopStart"/>, begun the first time it is asked for.</summary>
-    private Task<byte[]> Encoding(AudioClipFile clip, long? loopStart) =>
-        _begun.GetOrAdd((clip.Path, loopStart), _ => new Lazy<Task<byte[]>>(() => Task.Factory.StartNew(
-            () => Encode(clip, loopStart), CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler))).Value;
+    /// <summary>The encoding of <paramref name="clip"/>, begun the first time it is asked for.</summary>
+    private Task<EncodedSound> Encoding(AudioClipFile clip) =>
+        _encodings.GetOrAdd(clip.Path, path => new Lazy<Task<EncodedSound>>(() => Task.Factory.StartNew(
+            () => EngineAssetTree.EncodeSound(path, sampleRate, Taken(path)), CancellationToken.None, TaskCreationOptions.DenyChildAttach, scheduler))).Value;
 
-    /// <summary>Encodes <paramref name="clip"/>, as it was rendered, looping from <paramref name="loopStart"/>.</summary>
+    /// <summary>The samples of the clip at <paramref name="path"/>, as it was rendered, which are kept here no longer.</summary>
     /// <exception cref="InvalidOperationException">The clip was not rendered.</exception>
-    private byte[] Encode(AudioClipFile clip, long? loopStart) =>
-        EngineAssetTree.EncodeSound(clip.Path, sampleRate,
-            _clips.TryGetValue(clip.Path, out short[]? samples) ? samples : throw new InvalidOperationException($"The audio clip {clip.Path} was never rendered."),
-            loopStart);
+    private short[] Taken(string path) =>
+        _clips.TryRemove(path, out short[]? samples) ? samples : throw new InvalidOperationException($"The audio clip {path} was never rendered.");
 }

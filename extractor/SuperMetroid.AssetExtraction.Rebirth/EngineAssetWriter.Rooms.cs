@@ -217,7 +217,7 @@ public sealed partial class EngineAssetWriter
         List<SuperMetroid.Core.Fx.BlockAnimation> going = [.. (state.Fx?.Effects ?? []).SelectMany(effect => effect.BlockAnimations).Distinct()];
         if (going.Count == 0)
             return;
-        if (!_families.RoomBlocks.Composition.Backgrounds.TryGetValue(sheet, out ComposedRoomBackground? composed))
+        if (!_families.RoomBlocks.Backgrounds.TryGetValue(sheet, out IReadOnlyList<RoomBackgroundCell>? cells))
             return;
         string blockSheet = RoomBlockSheet.NameOf(RoomTilesets.Get(state.GraphicsSet));
         const int cellSize = RoomGridConversions.BlockPixels;
@@ -227,7 +227,7 @@ public sealed partial class EngineAssetWriter
         {
             string input = $"animation {SuperMetroid.Core.Fx.BlockAnimationFrames.Frame(animation, "idle 0").Animation.Name}";
             var moved = new List<(int X, int Y, string Picture)>();
-            foreach (RoomBackgroundCell cell in composed.Cells)
+            foreach (RoomBackgroundCell cell in cells)
             {
                 string[] inputs = [.. cell.Inputs.Select(named => named.Token)];
                 if (!inputs.Contains(input, StringComparer.Ordinal))

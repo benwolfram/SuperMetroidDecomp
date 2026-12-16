@@ -90,8 +90,8 @@ public sealed partial class EngineAssetWriter
 
         // The background picture, and the blocks of it that change with a guardian's eyes.
         (RgbaPixel[] plain, int imageWidth, int imageHeight) = _sheets.FrameShown(RoomBlockFamily, imageSheet, RoomBackgroundImage.FrameName);
-        IReadOnlyList<RoomBackgroundCell> cells = _families.RoomBlocks.Composition.Backgrounds.TryGetValue(imageSheet, out ComposedRoomBackground? composed)
-            ? composed.Cells
+        IReadOnlyList<RoomBackgroundCell> cells = _families.RoomBlocks.Backgrounds.TryGetValue(imageSheet, out IReadOnlyList<RoomBackgroundCell>? changing)
+            ? changing
             : throw new InvalidDataException($"The installation lists no changing blocks for the background {imageSheet}.");
         const int cellSize = RoomGridConversions.BlockPixels;
         int columns = imageWidth / cellSize;
