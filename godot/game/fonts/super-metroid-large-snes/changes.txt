@@ -18,3 +18,6 @@ Changes made to this font for Super Metroid Rebirth, as the Creative Commons Att
   upright stroke and its top and bottom bars cut to three strokes wide, a closing one the same turned about. The game's
   page of mods shows the game versions a mod is made for, a range written as NuGet writes one, such as [1.5.0, 2.0.0)
   (#4860). They are made by tools/fonts/add_accents.py. The other files of the archive are as published.
+- 2026-12-16: super-metroid-large-snes.ttf has a percent sign (U+0025) added, which it had none of: its slash between two squares of its
+  stroke, in its capital E's top left and bottom right corners. The game's update page shows how far a download has
+  come (#4586). It is made by tools/fonts/add_accents.py. The other files of the archive are as published.

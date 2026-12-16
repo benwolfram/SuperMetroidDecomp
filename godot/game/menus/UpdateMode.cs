@@ -38,6 +38,9 @@ public partial class UpdateMode : GameMode
     private const int StatusY = 176, ButtonsY = 190, ButtonHeight = 16,
         NotesLines = (StatusY - 4 - NotesY) / LineStep;
 
+    /// <summary>How wide and high the download's bar is: the width of the notes, less room for its percent.</summary>
+    private const int BarWidth = OptionsMenuLook.ScreenWidth - 2 * NotesX - 5 * OptionsMenuLook.CellWidth, BarHeight = 6;
+
     /// <summary>The middles of the two buttons, each in its half of the screen.</summary>
     private static readonly int[] ButtonMiddles = [OptionsMenuLook.ScreenWidth / 4, OptionsMenuLook.ScreenWidth * 3 / 4];
 
@@ -54,6 +57,8 @@ public partial class UpdateMode : GameMode
     private OptionsMenuData? _data;
     private CinematicSprite? _cursor;
     private Label? _status;
+    private ColorRect? _bar, _barFill;
+    private Label? _percent;
     private ScreenFade? _fade;
     private Func<GameMode>? _afterFade;
     private Act _chosen = Act.Update;
@@ -82,6 +87,18 @@ public partial class UpdateMode : GameMode
             : [.. notes.SelectMany(line => UpdateRules.NoteLines(line.ToUpperInvariant(), NotesLetters))];
         _status = OptionsMenuLook.Words("Status", "", OptionsMenuLook.Lettering.Small, NotesX, StatusY);
         layer.AddChild(_status);
+        // The download's bar: a dim track, filled in the lettering's colour, its percent at its right.
+        Color letters = _status.LabelSettings.FontColor;
+        _bar = new ColorRect
+        {
+            Name = "Bar", Position = new Vector2(NotesX, StatusY + 1), Size = new Vector2(BarWidth, BarHeight),
+            Color = letters with { A = 0.25f }, MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        _barFill = new ColorRect { Name = "Fill", Size = new Vector2(0, BarHeight), Color = letters, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _bar.AddChild(_barFill);
+        layer.AddChild(_bar);
+        _percent = OptionsMenuLook.Words("Percent", "", OptionsMenuLook.Lettering.Small, NotesX + BarWidth + 8, StatusY);
+        layer.AddChild(_percent);
         ShowNotes();
         Refresh();
         _fade = new ScreenFade { Name = "Fade", Layer = 20, Levels = data.FadeLevels };
@@ -226,10 +243,12 @@ public partial class UpdateMode : GameMode
         ShowButton(Act.Update, Session.Text.Get(UpdateRules.UpdateRow(ReleaseCheck.Kind, releases.Progress is not null, releases.Ready)));
         (_buttons[(int)Act.Update] ?? throw NotShown()).Modulate = releases.Installing ? new Color(0.5f, 0.5f, 0.5f) : Colors.White;
         OptionsMenuLook.Rewrite(_status ?? throw NotShown(), UpdateRules.UpdateStatus(releases.Progress, releases.Installing, releases.Failed, releases.InstallFailed) is { } status
-            ? status == "update_downloading"
-                ? Session.Text.Get(status, ("percent", ((int)((releases.Progress ?? 0) * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture)))
-                : Session.Text.Get(status)
+            ? Session.Text.Get(status)
             : "");
+        int? percent = releases.Progress is < 1 and { } progress ? UpdateRules.Percent(progress) : null;
+        (_bar ?? throw NotShown()).Visible = percent is not null;
+        (_barFill ?? throw NotShown()).Size = new Vector2(BarWidth * (percent ?? 0) / 100, BarHeight);
+        OptionsMenuLook.Rewrite(_percent ?? throw NotShown(), percent is { } shown ? $"{shown}%" : "");
     }
 
     /// <summary>Shows <paramref name="act"/>'s button as <paramref name="words"/>, in the middle of its half of the screen; the cursor follows where it moved.</summary>

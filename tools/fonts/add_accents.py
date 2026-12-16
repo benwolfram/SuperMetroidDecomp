@@ -11,7 +11,8 @@ higher. One without a slash gets a diagonal of its stroke across its capital E's
 and one without an underscore its E's bottom bar: a GitHub repository is typed and named with them on the page of mods
 (#4860). One without square brackets gets, for an opening one, its E's upright stroke and its top and bottom bars cut
 to three strokes wide, and the same turned about for a closing one: the page of mods shows a mod's game versions as
-NuGet writes a range of them (#4860). A character the font already has is left as it is, so the tool may be run again.
+NuGet writes a range of them (#4860). One without a percent sign gets its slash between two squares of its stroke, in
+its E's top left and bottom right corners: the update's page shows how far a download has come (#4586). A character the font already has is left as it is, so the tool may be run again.
 
     python tools/fonts/add_accents.py        (from the root of the working tree)
 """
@@ -190,6 +191,14 @@ def main():
             slash = {(e_left + (e_bottom - row) * (e_right - e_left - (stroke - 1)) // span + wide, row)
                      for row in range(e_top, e_bottom + 1) for wide in range(stroke)}
             stops.append(('/', 'E', slash))
+        if ord('%') not in cmap:
+            # The slash between two squares of the stroke, one in E's top left corner, one in its bottom right.
+            span = max(1, e_bottom - e_top)
+            slash = {(e_left + (e_bottom - row) * (e_right - e_left - (stroke - 1)) // span + wide, row)
+                     for row in range(e_top, e_bottom + 1) for wide in range(stroke)}
+            square = {(x, row) for x in range(stroke) for row in range(stroke)}
+            stops.append(('%', 'E', slash | {(e_left + x, e_top + row) for x, row in square}
+                          | {(e_right - x, e_bottom - row) for x, row in square}))
         if ord('_') not in cmap:
             stops.append(('_', 'E', {(x, row) for x, row in letter_e if row == e_bottom}))
         if ord('[') not in cmap or ord(']') not in cmap:

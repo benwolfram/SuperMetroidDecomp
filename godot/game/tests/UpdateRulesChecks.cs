@@ -150,7 +150,10 @@ public sealed class UpdateRulesChecks
         Expect.Equal("update_restart", UpdateRules.UpdateRow(ReleaseCheck.UpdateKind.Restart, downloading: false, ready: true));
         Expect.Equal("update_installing", UpdateRules.UpdateStatus(null, installing: true, failed: true));
         Expect.Equal("update_checking", UpdateRules.UpdateStatus(1, installing: false, failed: false));
-        Expect.Equal("update_downloading", UpdateRules.UpdateStatus(0.42, installing: false, failed: true));
+        Expect.Equal(null, UpdateRules.UpdateStatus(0.42, installing: false, failed: true));
+        Expect.Equal(42, UpdateRules.Percent(0.429));
+        Expect.Equal(0, UpdateRules.Percent(-0.1));
+        Expect.Equal(100, UpdateRules.Percent(1.5));
         Expect.Equal("update_failed", UpdateRules.UpdateStatus(null, installing: false, failed: true));
         Expect.Equal("update_install_failed", UpdateRules.UpdateStatus(null, installing: false, failed: true, installFailed: true));
         Expect.Equal(null, UpdateRules.UpdateStatus(null, installing: false, failed: false));

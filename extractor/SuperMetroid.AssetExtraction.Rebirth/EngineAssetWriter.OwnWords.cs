@@ -222,7 +222,6 @@ public sealed partial class EngineAssetWriter
         ["update_install"] = "INSTALL",
         ["update_restart"] = "RESTART TO UPDATE",
         ["update_open_page"] = "OPEN RELEASE PAGE",
-        ["update_downloading"] = "DOWNLOADING {percent}%",
         ["update_checking"] = "CHECKING THE DOWNLOAD...",
         ["update_installing"] = "INSTALLING...",
         ["update_failed"] = "THE DOWNLOAD FAILED",

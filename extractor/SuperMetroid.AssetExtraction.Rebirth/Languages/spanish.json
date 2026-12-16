@@ -621,7 +621,6 @@
   "update_install": "INSTALAR",
   "update_restart": "REINICIAR Y ACTUALIZAR",
   "update_open_page": "ABRIR PÁGINA",
-  "update_downloading": "DESCARGANDO {percent}%",
   "update_checking": "COMPROBANDO LA DESCARGA...",
   "update_installing": "INSTALANDO...",
   "update_failed": "LA DESCARGA FALLÓ",

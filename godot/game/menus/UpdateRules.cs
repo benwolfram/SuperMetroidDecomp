@@ -172,18 +172,21 @@ public static partial class UpdateRules
     };
 
     /// <summary>
-    /// The words of the line above the update page's buttons, DOWNLOADING's alone with <c>{percent}</c> for how far the download has come:
-    /// INSTALLING while RESTART TO UPDATE puts the game in place; CHECKING while the download, all come, is checked;
-    /// DOWNLOADING while it comes; COULD NOT INSTALL THE UPDATE once RESTART TO UPDATE last could not put it in
+    /// The words of the line above the update page's buttons: INSTALLING while RESTART TO UPDATE puts the game in
+    /// place; CHECKING while the download, all come, is checked; none while it comes, which a bar shows
+    /// (<see cref="Percent"/>); COULD NOT INSTALL THE UPDATE once RESTART TO UPDATE last could not put it in
     /// place; THE DOWNLOAD FAILED once the last download failed; otherwise none.
     /// </summary>
     public static string? UpdateStatus(double? progress, bool installing, bool failed, bool installFailed = false) =>
         installing ? "update_installing"
         : progress >= 1 ? "update_checking"
-        : progress is not null ? "update_downloading"
+        : progress is not null ? null
         : installFailed ? "update_install_failed"
         : failed ? "update_failed"
         : null;
+
+    /// <summary>How far a download has come, as a whole percent, 0 to 100.</summary>
+    public static int Percent(double progress) => (int)Math.Clamp(progress * 100, 0, 100);
 
     /// <summary>
     /// What a game started again after its update is started with: the engine's arguments it was started with, then,
