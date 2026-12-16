@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.World;
 using Godot;
 
@@ -51,7 +52,7 @@ public partial class SpacetimePinch : Node2D
         Name = "ReadScreen", CopyMode = BackBufferCopy.CopyModeEnum.Viewport, ZAsRelative = false, ZIndex = RoomDepth.Overlay + 1, Visible = false,
     };
 
-    private readonly ShaderMaterial _look = new() { Shader = new Shader { Code = PinchCode } };
+    private readonly ShaderMaterial _look = new() { Shader = KeptShaders.Of(PinchCode) };
     private readonly Node2D _area = new() { Name = "Area", ZAsRelative = false, ZIndex = RoomDepth.Overlay + 1, Visible = false };
     private float _reach;
 

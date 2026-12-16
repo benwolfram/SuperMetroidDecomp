@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Game.Effects;
@@ -148,8 +149,8 @@ public static class ShotModel
         }
         """;
 
-    private static readonly Shader Look = new() { Code = Code };
-    private static readonly Shader Bolt = new() { Code = BoltCode };
+    private static readonly Shader Look = KeptShaders.Of(Code);
+    private static readonly Shader Bolt = KeptShaders.Of(BoltCode);
 
     /// <summary>A shot's form: its mesh, from the picture's middle with up as up, and the jets it trails.</summary>
     public sealed record Form(ArrayMesh Mesh, IReadOnlyList<Jet> Jets);

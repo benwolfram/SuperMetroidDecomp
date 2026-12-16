@@ -1,4 +1,5 @@
 using Engine.Actors.Components;
+using Engine.Core;
 using Godot;
 
 namespace Game.Enemies;
@@ -64,7 +65,7 @@ public partial class KraidEyeGlow : Node2D
         """;
 
     /// <summary>The look, compiled once.</summary>
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     private readonly ShaderMaterial _look = new() { Shader = Look };
     /// <summary>His eyes' light, one for each picture of them (<see cref="Engine.World.LightPerPicture"/>).</summary>

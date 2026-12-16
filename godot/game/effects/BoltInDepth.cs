@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Game.Effects;
@@ -47,8 +48,8 @@ public sealed class BoltInDepth
         }
         """;
 
-    private static readonly Shader Look = new() { Code = Code };
-    private static readonly Shader KnotLook = new() { Code = KnotCode };
+    private static readonly Shader Look = KeptShaders.Of(Code);
+    private static readonly Shader KnotLook = KeptShaders.Of(KnotCode);
 
     /// <summary>
     /// The shape of a bolt: a zigzag of even teeth (a pirate's eye beam, whose picture is one) or lightning; how far apart

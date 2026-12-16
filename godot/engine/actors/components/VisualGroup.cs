@@ -78,7 +78,6 @@ public partial class VisualGroup : CanvasGroup
     private Color? _oneColour;
     private bool _added;
     private ShaderMaterial? _material;
-    private Shader? _laidOver, _addedOn;
     private Image? _shiftImage;
     private ImageTexture? _shiftTexture;
 
@@ -145,9 +144,7 @@ public partial class VisualGroup : CanvasGroup
             _shiftImage.SetPixel(0, line, new Color(_rowShift?.Invoke(line) ?? 0, 0, 0));
         _shiftTexture!.Update(_shiftImage);
         _material ??= new ShaderMaterial();
-        _material.Shader = _added
-            ? _addedOn ??= new Shader { Code = AddedOnCode }
-            : _laidOver ??= new Shader { Code = LaidOverCode };
+        _material.Shader = KeptShaders.Of(_added ? AddedOnCode : LaidOverCode);
         _material.SetShaderParameter(ShiftsUniform, _shiftTexture);
         _material.SetShaderParameter(ScaleUniform, GamePicture.PixelsAround(this).Y / GetViewportRect().Size.Y);
         _material.SetShaderParameter(BlockUniform, _blockWidth);

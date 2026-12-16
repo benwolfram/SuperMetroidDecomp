@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.World;
@@ -177,31 +178,23 @@ internal sealed partial class FieldBeam : Node2D
     private const string WayTaps5 = WayHead + ShadowedStart + "\n" + Taps5 + "\n" + ShadowedEnd;
     private const string WayTaps13 = WayHead + ShadowedStart + "\n" + Taps13 + "\n" + ShadowedEnd;
 
-    private static readonly Dictionary<(LightFields.Kind Kind, int Taps), Shader> Looks = [];
-
     /// <summary>The look of a beam in a field of <paramref name="kind"/> whose light's shadows are read with <paramref name="taps"/> taps: none for a light that casts none there.</summary>
-    private static Shader LookOf(LightFields.Kind kind, int taps)
+    private static Shader LookOf(LightFields.Kind kind, int taps) => KeptShaders.Of((kind, taps) switch
     {
-        if (Looks.TryGetValue((kind, taps), out Shader? made))
-            return made;
-        string code = (kind, taps) switch
-        {
-            (LightFields.Kind.Air, 0) => AirUnshadowed,
-            (LightFields.Kind.Air, 1) => AirTaps1,
-            (LightFields.Kind.Air, 5) => AirTaps5,
-            (LightFields.Kind.Air, 13) => AirTaps13,
-            (LightFields.Kind.Over, 0) => OverUnshadowed,
-            (LightFields.Kind.Over, 1) => OverTaps1,
-            (LightFields.Kind.Over, 5) => OverTaps5,
-            (LightFields.Kind.Over, 13) => OverTaps13,
-            (LightFields.Kind.Way, 0) => WayUnshadowed,
-            (LightFields.Kind.Way, 1) => WayTaps1,
-            (LightFields.Kind.Way, 5) => WayTaps5,
-            (LightFields.Kind.Way, 13) => WayTaps13,
-            _ => throw new InvalidOperationException($"No beam is written for a field of the kind {kind} with {taps} taps."),
-        };
-        return Looks[(kind, taps)] = new Shader { Code = code };
-    }
+        (LightFields.Kind.Air, 0) => AirUnshadowed,
+        (LightFields.Kind.Air, 1) => AirTaps1,
+        (LightFields.Kind.Air, 5) => AirTaps5,
+        (LightFields.Kind.Air, 13) => AirTaps13,
+        (LightFields.Kind.Over, 0) => OverUnshadowed,
+        (LightFields.Kind.Over, 1) => OverTaps1,
+        (LightFields.Kind.Over, 5) => OverTaps5,
+        (LightFields.Kind.Over, 13) => OverTaps13,
+        (LightFields.Kind.Way, 0) => WayUnshadowed,
+        (LightFields.Kind.Way, 1) => WayTaps1,
+        (LightFields.Kind.Way, 5) => WayTaps5,
+        (LightFields.Kind.Way, 13) => WayTaps13,
+        _ => throw new InvalidOperationException($"No beam is written for a field of the kind {kind} with {taps} taps."),
+    });
 
     /// <summary>
     /// How many taps the shadows of <paramref name="light"/> are read with on what carries the light mask

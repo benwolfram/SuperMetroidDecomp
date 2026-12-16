@@ -1,4 +1,5 @@
 using Engine.Content;
+using Engine.Core;
 using Engine.Shared;
 using Engine.World;
 using Godot;
@@ -112,7 +113,7 @@ public partial class RealWater : Node2D, IPlaced
         """;
 
     /// <summary>The look, compiled once for every water.</summary>
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     /// <inheritdoc/>
     [Export]

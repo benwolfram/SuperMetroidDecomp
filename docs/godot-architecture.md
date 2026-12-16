@@ -422,7 +422,7 @@ it is remembered.
   driver has changed. The build works out what the shaders are: the source generator `core/Rebirth.Shaders.Generator`
   writes into `ShaderSetup` every shader the game's code holds (a string constant whose text begins `shader_type`,
   however it is put together from other constants; a static read-only interpolated string of constants; a constant
-  given to a `Shader` as its code), every 3D material its code makes with an initializer, and a hash of them all
+  `KeptShaders` is asked for), every 3D material its code makes with an initializer, and a hash of them all
   and of `ShaderSetup`'s own source as their version. Extending it: a shader the game uses is written from
   constants, so the build sees it; a shader put together as the game runs is one the build cannot see, and is
   written as one constant for each of its forms instead (`Recolouring`, `FieldBeam`). Only a whole shader begins
@@ -436,6 +436,14 @@ it is remembered.
   #4970), and the next start shows it, for the player to send, and writes it to the log with what the system says of the
   end (`ShaderCrashScreen`, `LastExit`, which every start on Android logs: #4898); CONTINUE takes it away and draws the shaders again, never skips them, so that a
   report left behind can never keep a player out.
+- **A shader is made once.** Godot keeps what a card compiles of a shader with the `Shader` object, and lets go of it with
+  that object: a shader made again from the same text is compiled again. So every shader of the game's is asked of
+  `KeptShaders` by its text, which makes one object of each and keeps it while the program runs, and `ShaderSetup` draws
+  those same objects, in scenes smoothed as the game's are. Godot's own materials have one shader for all of a kind, kept
+  only while there is one of it, so `ShaderSetup` keeps one of each kind (`KeepMaterials`). Before this, under Vulkan, every
+  room compiled shaders as it was entered, again on each visit, whatever was drawn before play, and a driver whose
+  compiler cannot be called on several threads at once crashed there (#4898). Extending it: no class makes a `Shader` of
+  its own; a filter's, read from a player's file, is the one exception, and goes with its filter.
 - **One graphics card's fault.** A driver can fail at a shader that breaks no rule and draws everywhere else, and no one
   shader suits every driver there is. So a known fault is one card's, not everyone's: `CardFault` names what fails and the
   cards it fails on, what draws it draws something else there that looks the same, and `ShaderSetup` leaves out what those

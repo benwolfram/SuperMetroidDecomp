@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.World;
@@ -123,7 +124,7 @@ public partial class EdgeLight : Node2D
         }
         """;
 
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     /// <summary>What it lights, drawn again on it: the thing's own drawing.</summary>
     internal Action<CanvasItem>? Draws { get; init; }

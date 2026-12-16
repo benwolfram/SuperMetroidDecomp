@@ -1,4 +1,5 @@
 using Engine.Content;
+using Engine.Core;
 using Engine.Shared;
 using Godot;
 
@@ -145,7 +146,7 @@ public static class HazeLook
     {
         ArgumentNullException.ThrowIfNull(look);
         FinePoint drift = look.Drift;
-        var made = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        var made = new ShaderMaterial { Shader = KeptShaders.Of(Code) };
         made.SetShaderParameter(DriftUniform, new Vector2(drift.X.ToDisplay(), drift.Y.ToDisplay()) * UpdatesPerSecond);
         return made;
     }

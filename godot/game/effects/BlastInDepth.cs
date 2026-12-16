@@ -1,4 +1,5 @@
 using Engine.Content;
+using Engine.Core;
 using Godot;
 
 namespace Game.Effects;
@@ -64,96 +65,87 @@ public sealed class BlastInDepth
     /// as it thins to a shell; arcs crackling over it where a moving noise crosses its middle; a dark heart for a
     /// bomb's pulse.
     /// </summary>
-    private static readonly Shader Orb = new()
-    {
-        Code = """
-            shader_type spatial;
-            render_mode unshaded, blend_add, depth_draw_never, cull_back;
-            uniform vec3 colour : source_color;
-            uniform float glow;
-            uniform float shell;
-            uniform float heart;
-            uniform float crackle;
-            uniform float seed;
-            varying vec3 local;
-            """ + Noise + """
-            void vertex() {
-                local = normalize(VERTEX);
-                // Pushed in and out by moving noise: an amorphous outline, alive, as the Fune's fireball's is.
-                VERTEX += NORMAL * churn(local * 2.4, seed) * 0.38;
-            }
-            void fragment() {
-                float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-                float rim = pow(1.0 - facing, 1.5);
-                vec3 hot = mix(colour, vec3(1.0), 0.8);
-                vec3 whole = mix(colour * 1.25, hot, facing * facing) * (0.85 + 0.6 * facing);
-                vec3 thin = colour * rim * 2.4;
-                vec3 shown = mix(whole, thin, shell);
-                shown *= 1.0 - heart * smoothstep(0.35, 0.95, facing);
-                float n = noise(local * 3.2 + vec3(seed, seed * 0.7, TIME * 7.0));
-                float arcs = smoothstep(0.1, 0.0, abs(n - 0.5)) * crackle;
-                ALBEDO = (shown + hot * arcs * 1.6) * glow;
-            }
-            """,
-    };
+    private static readonly Shader Orb = KeptShaders.Of("""
+        shader_type spatial;
+        render_mode unshaded, blend_add, depth_draw_never, cull_back;
+        uniform vec3 colour : source_color;
+        uniform float glow;
+        uniform float shell;
+        uniform float heart;
+        uniform float crackle;
+        uniform float seed;
+        varying vec3 local;
+        """ + Noise + """
+        void vertex() {
+            local = normalize(VERTEX);
+            // Pushed in and out by moving noise: an amorphous outline, alive, as the Fune's fireball's is.
+            VERTEX += NORMAL * churn(local * 2.4, seed) * 0.38;
+        }
+        void fragment() {
+            float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+            float rim = pow(1.0 - facing, 1.5);
+            vec3 hot = mix(colour, vec3(1.0), 0.8);
+            vec3 whole = mix(colour * 1.25, hot, facing * facing) * (0.85 + 0.6 * facing);
+            vec3 thin = colour * rim * 2.4;
+            vec3 shown = mix(whole, thin, shell);
+            shown *= 1.0 - heart * smoothstep(0.35, 0.95, facing);
+            float n = noise(local * 3.2 + vec3(seed, seed * 0.7, TIME * 7.0));
+            float arcs = smoothstep(0.1, 0.0, abs(n - 0.5)) * crackle;
+            ALBEDO = (shown + hot * arcs * 1.6) * glow;
+        }
+        """);
 
     /// <summary>
     /// A fireball: turbulent flame, white-hot where it is hottest, through yellow and orange to red, cooling toward its
     /// edge and as it burns down, and going over to a dim purple smoke.
     /// </summary>
-    private static readonly Shader Fire = new()
-    {
-        Code = """
-            shader_type spatial;
-            render_mode unshaded, blend_add, depth_draw_never, cull_back;
-            uniform float heat;
-            uniform float smoke;
-            uniform float glow;
-            uniform float seed;
-            varying vec3 local;
-            """ + Noise + """
-            void vertex() {
-                local = normalize(VERTEX);
-                // Pushed in and out by moving noise: an amorphous outline, alive, as the Fune's fireball's is.
-                VERTEX += NORMAL * churn(local * 2.4, seed) * 0.38;
-            }
-            void fragment() {
-                float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-                float n = noise(local * 2.6 + vec3(seed, 0.0, TIME * 3.0)) * 0.6 + noise(local * 5.5 - vec3(0.0, TIME * 4.0, seed)) * 0.4;
-                float t = clamp(heat * (0.45 + 0.75 * facing) + (n - 0.5) * 0.7, 0.0, 1.0);
-                vec3 fire = t > 0.75 ? mix(vec3(1.0, 0.85, 0.3), vec3(1.0, 1.0, 0.92), (t - 0.75) / 0.25)
-                    : t > 0.45 ? mix(vec3(1.0, 0.45, 0.05), vec3(1.0, 0.85, 0.3), (t - 0.45) / 0.3)
-                    : t > 0.2 ? mix(vec3(0.55, 0.08, 0.04), vec3(1.0, 0.45, 0.05), (t - 0.2) / 0.25)
-                    : mix(vec3(0.0), vec3(0.55, 0.08, 0.04), t / 0.2);
-                vec3 purple = vec3(0.35, 0.08, 0.45) * (0.4 + 0.6 * n) * pow(1.0 - facing, 0.6);
-                ALBEDO = mix(fire, purple, smoke) * glow;
-            }
-            """,
-    };
+    private static readonly Shader Fire = KeptShaders.Of("""
+        shader_type spatial;
+        render_mode unshaded, blend_add, depth_draw_never, cull_back;
+        uniform float heat;
+        uniform float smoke;
+        uniform float glow;
+        uniform float seed;
+        varying vec3 local;
+        """ + Noise + """
+        void vertex() {
+            local = normalize(VERTEX);
+            // Pushed in and out by moving noise: an amorphous outline, alive, as the Fune's fireball's is.
+            VERTEX += NORMAL * churn(local * 2.4, seed) * 0.38;
+        }
+        void fragment() {
+            float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+            float n = noise(local * 2.6 + vec3(seed, 0.0, TIME * 3.0)) * 0.6 + noise(local * 5.5 - vec3(0.0, TIME * 4.0, seed)) * 0.4;
+            float t = clamp(heat * (0.45 + 0.75 * facing) + (n - 0.5) * 0.7, 0.0, 1.0);
+            vec3 fire = t > 0.75 ? mix(vec3(1.0, 0.85, 0.3), vec3(1.0, 1.0, 0.92), (t - 0.75) / 0.25)
+                : t > 0.45 ? mix(vec3(1.0, 0.45, 0.05), vec3(1.0, 0.85, 0.3), (t - 0.45) / 0.3)
+                : t > 0.2 ? mix(vec3(0.55, 0.08, 0.04), vec3(1.0, 0.45, 0.05), (t - 0.2) / 0.25)
+                : mix(vec3(0.0), vec3(0.55, 0.08, 0.04), t / 0.2);
+            vec3 purple = vec3(0.35, 0.08, 0.45) * (0.4 + 0.6 * n) * pow(1.0 - facing, 0.6);
+            ALBEDO = mix(fire, purple, smoke) * glow;
+        }
+        """);
 
     /// <summary>A shockwave's ring: brightest along its middle, its colour going from hot to cool over its life.</summary>
-    private static readonly Shader Wave = new()
-    {
-        Code = """
-            shader_type spatial;
-            render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
-            uniform vec3 hot : source_color;
-            uniform vec3 cool : source_color;
-            uniform float cooled;
-            uniform float glow;
-            uniform float size = 1.0;
-            """ + Noise + """
-            void vertex() {
-                // Not smooth about its outside: pushed in and out by the moving noise, as far as half a shot's full
-                // roughness (1.5 pixels), the noise as fine as a shot's, whatever the ring's size.
-                VERTEX += NORMAL * churn(VERTEX * size * 0.6, 2.3) * 1.5 / size;
-            }
-            void fragment() {
-                float facing = clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
-                ALBEDO = mix(hot, cool, cooled) * (0.35 + 0.65 * facing) * glow;
-            }
-            """,
-    };
+    private static readonly Shader Wave = KeptShaders.Of("""
+        shader_type spatial;
+        render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
+        uniform vec3 hot : source_color;
+        uniform vec3 cool : source_color;
+        uniform float cooled;
+        uniform float glow;
+        uniform float size = 1.0;
+        """ + Noise + """
+        void vertex() {
+            // Not smooth about its outside: pushed in and out by the moving noise, as far as half a shot's full
+            // roughness (1.5 pixels), the noise as fine as a shot's, whatever the ring's size.
+            VERTEX += NORMAL * churn(VERTEX * size * 0.6, 2.3) * 1.5 / size;
+        }
+        void fragment() {
+            float facing = clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+            ALBEDO = mix(hot, cool, cooled) * (0.35 + 0.65 * facing) * glow;
+        }
+        """);
 
     /// <summary>What lights a particle: its own colour, added on.</summary>
     /// <remarks>Its colours are given as sRGB, as the Compatibility renderer takes them; Vulkan and Direct3D 12 would take them as linear, and draw them paler.</remarks>

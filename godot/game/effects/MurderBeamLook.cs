@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.World;
 using Godot;
 
@@ -55,7 +56,7 @@ public partial class MurderBeamLook : Node2D
         {
             Name = "ReadScreen", CopyMode = BackBufferCopy.CopyModeEnum.Viewport, ZAsRelative = false, ZIndex = RoomDepth.Overlay + 1,
         });
-        var look = new ShaderMaterial { Shader = new Shader { Code = VoidCode } };
+        var look = new ShaderMaterial { Shader = KeptShaders.Of(VoidCode) };
         look.SetShaderParameter("reach", Reach);
         look.SetShaderParameter("seed", (GlobalPosition.X * 0.37f + GlobalPosition.Y * 0.11f) % 100f);
         var area = new Node2D { Name = "Void", ZAsRelative = false, ZIndex = RoomDepth.Overlay + 1, Material = look };
