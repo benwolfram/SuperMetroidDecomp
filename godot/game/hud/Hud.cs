@@ -68,21 +68,11 @@ public partial class Hud : GameHud
     private string _timerFigures = "";
     private Node2D? _timer;
 
-    // Where the escape's countdown settles on the standard screen while it runs, shown or not, so a readout at the top centre
-    // stands clear of it and does not move as the countdown comes and goes; null while none runs.
-    private Rect2I? _countdownSettled;
     private Engine.Ui.PixelText? _minutes, _seconds, _hundredths;
     private string _template = "";
 
     /// <summary>How tall the HUD's strip at the top of the screen is, in pixels: its background's height.</summary>
     public override int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
-
-    /// <inheritdoc/>
-    /// <remarks>Under the escape's countdown where it settles across the readout's width: the readout does not move as the countdown comes up to it.</remarks>
-    public override int TopReadoutY(int halfWidth) =>
-        _countdownSettled is { } countdown && countdown.Position.X < 128 + halfWidth && countdown.End.X > 128 - halfWidth
-            ? Math.Max(base.TopReadoutY(halfWidth), countdown.End.Y + 3)
-            : base.TopReadoutY(halfWidth);
     private string _tankFull = "";
     private string _tankEmpty = "";
     private Vector2I _energyAt;
@@ -95,15 +85,6 @@ public partial class Hud : GameHud
     private string _timerLabel = "";
     private Vector2I _timerLabelAt, _minutesAt, _secondsAt, _hundredthsAt;
     private ContentLibrary? _content;
-
-    // Where the countdown's label and figures lie, it standing at <paramref name="at"/>.
-    private Rect2I CountdownBox(Vector2I at, ContentLibrary content)
-    {
-        var box = new Rect2I(at + _timerLabelAt, (Vector2I)content.LoadTexture(_timerLabel).GetSize());
-        foreach (Vector2I figures in new[] { _minutesAt, _secondsAt, _hundredthsAt })
-            box = box.Merge(new Rect2I(at + figures, new Vector2I(16, 16)));
-        return box;
-    }
 
     /// <summary>The strip's picture cut where its three parts begin, made the first time it is drawn.</summary>
     private (Texture2D Picture, int From)[]? _templateParts;
@@ -323,7 +304,9 @@ public partial class Hud : GameHud
         ShowMinimap(session, room, _minimapAt + right);
 
         Escape escape = session.Service<Escape>();
-        if (escape.IsShown)
+        // A readout of play's own at the top takes the countdown's place while it shows: never the two at once.
+        bool countdownShows = escape.IsShown && !TopReadoutShows;
+        if (countdownShows)
         {
             // On a display larger than the standard screen it waits in the display's middle and settles under the map,
             // which keeps to the display's right edge: each way, it moves as far on the display as it moves between the
@@ -341,8 +324,7 @@ public partial class Hud : GameHud
         }
 
         if (_timer is not null)
-            _timer.Visible = escape.IsShown;
-        _countdownSettled = escape.IsRunning ? CountdownBox(new Vector2I(Escape.SettledX + right.X, Escape.SettledY), content) : null;
+            _timer.Visible = countdownShows;
 
         GetNode<HudCanvas>("Canvas").Show(pictures, marks);
         (_overlay ?? throw new InvalidOperationException("The HUD has not been presented.")).Refresh(session, ShowsControls);
