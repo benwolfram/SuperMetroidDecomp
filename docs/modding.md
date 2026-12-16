@@ -382,6 +382,9 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   of the mod carry the option empty. Reserve Tanks, Nodever2's and Benox50's reserve tank fixes, gives, in every version
   of the mod, the reserve tank's `fills` as true (`items/reserve_tank.json`), so one collected fills her reserves to
   their new capacity, as Redux's grant stores that capacity as what they hold ($84:8986); the cartridge's gives none of
-  it.
+  it. From game version 2.0.0-unstable.11 it gives her `reserves_keep_the_rest` as true (`samus/samus.json`): a refill,
+  by the reserves themselves or poured on the pause screen, takes from them only what she needed and ends on the update
+  after its last, as Redux's ends once it finds her full or them empty ($82:DC46, $82:AF4F); the cartridge's empties
+  them of the rest as she becomes full. Older versions of the mod carry its other files empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

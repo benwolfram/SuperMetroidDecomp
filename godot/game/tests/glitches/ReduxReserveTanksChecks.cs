@@ -10,7 +10,8 @@ namespace Game.Tests.Glitches;
 
 /// <summary>
 /// The Super Metroid Redux mod's Reserve Tanks, Nodever2's and Benox50's reserve tank fixes: a reserve tank comes full
-/// ($84:8986); nothing of it but the reserve tank's data.
+/// ($84:8986), and her reserves keep what is left once she is full, refilled by themselves or poured on the pause
+/// screen ($82:DC31, $82:AF4F); nothing of it but the reserve tank's data and her own.
 /// </summary>
 public sealed class ReduxReserveTanksChecks
 {
@@ -19,6 +20,12 @@ public sealed class ReduxReserveTanksChecks
 
     /// <summary>The project's mod of Super Metroid Redux, with its Reserve Tanks off.</summary>
     private static readonly ProjectMod Off = new("redux");
+
+    /// <summary>A press down on the equipment page.</summary>
+    private static readonly GameAction[] Down = [GameAction.MenuDown];
+
+    /// <summary>A press of confirm on the equipment page, as the cartridge's A.</summary>
+    private static readonly GameAction[] Confirm = [GameAction.Jump, GameAction.Confirm];
 
     /// <summary>
     /// With one reserve tank holding 40, a second collected in the Morph Ball's room raises her reserves to 200 and,
@@ -30,6 +37,128 @@ public sealed class ReduxReserveTanksChecks
     {
         Expect.Equal("200/200", Collected(On), "with the option on");
         Expect.Equal("40/200", Collected(Off), "with the option off");
+    }
+
+    /// <summary>
+    /// With no energy left of 99 and her reserves holding 100, refilling by themselves: with the option on the refill
+    /// gives her 99 and leaves 1 in them, ending an update later than the cartridge's, on the first update that gives
+    /// her nothing, as Redux's refill finds her full ($82:DC46); off, being full empties them, as the cartridge's does,
+    /// and the refill ends on that update.
+    /// </summary>
+    [Check]
+    public void TheReservesKeepWhatIsLeftAfterRefillingByThemselves()
+    {
+        (string on, int onUpdates) = RefilledByThemselves(On);
+        (string off, int offUpdates) = RefilledByThemselves(Off);
+        Expect.Equal("99 1", on, "her energy and reserves after the refill, with the option on");
+        Expect.Equal("99 0", off, "her energy and reserves after the refill, with the option off");
+        Expect.Equal(offUpdates + 1, onUpdates, "the refill's updates with the option on, for the cartridge's");
+    }
+
+    /// <summary>
+    /// With 50 energy of 99 and her reserves holding 100, poured on the pause screen: down to the pouring line and
+    /// confirm. With the option on she is full and they keep 51, as Redux's pouring finds her full ($82:AF4F); off,
+    /// she is full and they are empty, as the cartridge's pouring leaves them.
+    /// </summary>
+    [Check]
+    public void TheReservesKeepWhatIsLeftAfterPouring()
+    {
+        Expect.Equal("99 51", Poured(On, [Down, Confirm]), "with the option on");
+        Expect.Equal("99 0", Poured(Off, [Down, Confirm]), "with the option off");
+    }
+
+    /// <summary>
+    /// With 50 energy of 399 and her reserves holding 200, poured by hand: down to the pouring line and confirm, and
+    /// confirm again once they are empty. With the option on all 200 go in, a whole number of sounds' worth, so the
+    /// pouring's count runs out on its last update and it is over with the selector still on the pouring line, as
+    /// Redux's is ($82:AF4F, its count at 0 taking the way that starts a pouring); the second press starts one that
+    /// ends at once, the selector going up, and they still refill by hand. Off, the cartridge's pouring ends with the
+    /// selector going up, and the second press switches them to refill by themselves.
+    /// </summary>
+    [Check]
+    public void PouringAWholeCountOfSoundsEndsOnThePouringLine()
+    {
+        Expect.Equal("250 0 by hand", PouredAll(On), "with the option on");
+        Expect.Equal("250 0 by themselves", PouredAll(Off), "with the option off");
+    }
+
+    /// <summary>
+    /// Pauses with 50 energy of 399 and her reserves holding 200, poured by hand, turns to the equipment page, presses
+    /// down and confirm, and confirm again 220 updates later: her energy and reserves then, and how they refill.
+    /// </summary>
+    private static string PouredAll(ProjectMod mod)
+    {
+        using GlitchPlay play = ReduxEquipmentPageChecks.Paused([mod], found: 0, setup: samus =>
+        {
+            GiveReserves(samus, auto: false);
+            samus.Inventory.SetCapacity(Amounts.ReserveEnergy, 200);
+            samus.Inventory.Restore(Amounts.ReserveEnergy, 200);
+            samus.Inventory.SetCapacity(Amounts.Energy, 399);
+            samus.Inventory.Restore(Amounts.Energy, 50);
+        });
+        play.Step(Down);
+        play.Step(Confirm);
+        play.Steps(220);
+        play.Step(Confirm);
+        play.Steps(20);
+        Inventory inventory = play.Samus.Inventory;
+        Expect.True(play.Session.Mode is PauseScreen, "still paused");
+        string refill = inventory.IsOn(Equipment.ReserveTank) ? "by themselves" : "by hand";
+        return $"{inventory.Amount(Amounts.Energy)} {inventory.Amount(Amounts.ReserveEnergy)} {refill}";
+    }
+
+    /// <summary>
+    /// Stands her in a room of floor with no energy left and her reserves holding 100, refilling by themselves, and
+    /// plays until the refill is over: her energy and reserves then, and the updates she was refilled on.
+    /// </summary>
+    private static (string Left, int Updates) RefilledByThemselves(ProjectMod mod)
+    {
+        using GlitchPlay play = ReduxPhysicsChecks.Play("redux_reserve_tanks_auto", mod);
+        Samus samus = play.Samus;
+        Inventory inventory = samus.Inventory;
+        GiveReserves(samus, auto: true);
+        play.Steps(10);
+        inventory.Spend(Amounts.Energy, inventory.Amount(Amounts.Energy));
+        play.Step();
+        Expect.True(samus.State is RefillingFromReservesState, "her energy run out starts the refill");
+        int updates = 0;
+        for (; samus.State is RefillingFromReservesState; updates++)
+        {
+            if (updates == 400)
+                throw new CheckFailedException("The refill did not end in 400 updates.");
+            play.Step();
+        }
+
+        return ($"{inventory.Amount(Amounts.Energy)} {inventory.Amount(Amounts.ReserveEnergy)}", updates);
+    }
+
+    /// <summary>
+    /// Pauses with 50 energy and her reserves holding 100, poured by hand, turns to the equipment page, whose selector
+    /// rests on how they refill, presses each of <paramref name="presses"/> on an update of its own, then plays two
+    /// hundred updates more: her energy and reserves then.
+    /// </summary>
+    private static string Poured(ProjectMod mod, GameAction[][] presses)
+    {
+        using GlitchPlay play = ReduxEquipmentPageChecks.Paused([mod], found: 0, setup: samus =>
+        {
+            GiveReserves(samus, auto: false);
+            samus.Inventory.Restore(Amounts.Energy, 50);
+        });
+        foreach (GameAction[] press in presses)
+            play.Step(press);
+        play.Steps(200);
+        Inventory inventory = play.Samus.Inventory;
+        Expect.True(play.Session.Mode is PauseScreen, "still paused");
+        return $"{inventory.Amount(Amounts.Energy)} {inventory.Amount(Amounts.ReserveEnergy)}";
+    }
+
+    /// <summary>Gives her one reserve tank holding 100, refilling by themselves or poured by hand.</summary>
+    private static void GiveReserves(Samus samus, bool auto)
+    {
+        samus.Inventory.Grant(Equipment.ReserveTank);
+        samus.Inventory.Switch(Equipment.ReserveTank, auto);
+        samus.Inventory.SetCapacity(Amounts.ReserveEnergy, 100);
+        samus.Inventory.Restore(Amounts.ReserveEnergy, 100);
     }
 
     /// <summary>

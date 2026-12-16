@@ -1000,6 +1000,11 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// how they refill, confirm changes it. On the pouring line, confirm starts the pouring, which then goes on every
     /// update the selector is there: a part of her reserves goes into her energy, with a sound every so often, until
     /// she is full or they have run out; either way they are then empty and the selector goes back to the line above.
+    /// Where her values say her reserves keep the rest
+    /// (<see cref="Rebirth.Values.SamusValues.ReservesKeepTheRest"/>), they keep what she did not need, and the pouring
+    /// ends on the update after its last, the first that gives her nothing, unless its count of updates, which starts
+    /// at what they held rounded up to a whole sound's worth, ran out on that last: then it is over with the selector
+    /// still on its line.
     /// </summary>
     private bool StepReserves(bool confirm, Line chosen)
     {
@@ -1026,6 +1031,27 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         _pourLeft = Math.Max(0, left - 1);
 
         int pour = Data().Equipment.Reserve.PourPerUpdate;
+        if (Session.Player is global::Game.Samus { Values.ReservesKeepTheRest: true })
+        {
+            int given = Math.Min(pour, Math.Min(
+                inventory.Capacity(Inventory.Energy) - inventory.Amount(Inventory.Energy),
+                inventory.Amount(Amounts.ReserveEnergy)));
+            if (given > 0)
+            {
+                inventory.Restore(Inventory.Energy, inventory.Amount(Inventory.Energy) + given);
+                inventory.Restore(Amounts.ReserveEnergy, inventory.Amount(Amounts.ReserveEnergy) - given);
+                // A count run out on an update that gave something leaves the pouring over, with no sound and the
+                // selector kept on its line: only a press starts it again, to end on that update with its sound.
+                if (_pourLeft == 0)
+                    _pourLeft = null;
+                return true;
+            }
+
+            _pourLeft = null;
+            _chosen = ReserveMode;
+            return true;
+        }
+
         int energy = inventory.Amount(Inventory.Energy) + pour, most = inventory.Capacity(Inventory.Energy);
         if (energy < most)
         {

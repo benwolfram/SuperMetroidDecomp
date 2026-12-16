@@ -397,7 +397,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   versiones anteriores del mod llevan la opción vacía. Reserve Tanks, los arreglos de los tanques de reserva de Nodever2
   y Benox50, da, en todas las versiones del mod, como true el `fills` del tanque de reserva (`items/reserve_tank.json`),
   así que uno recogido llena sus reservas hasta su nueva capacidad, como la concesión de Redux guarda esa capacidad como
-  lo que contienen ($84:8986); la del cartucho no da nada de ella.
+  lo que contienen ($84:8986); la del cartucho no da nada de ella. Desde la versión 2.0.0-unstable.11 del juego da como
+  true su `reserves_keep_the_rest` (`samus/samus.json`): un rellenado, por las propias reservas o vertido en la pantalla
+  de pausa, toma de ellas solo lo que ella necesitaba y termina en la actualización siguiente a la última, como el de
+  Redux termina en cuanto la encuentra llena o a ellas vacías ($82:DC46, $82:AF4F); el del cartucho las vacía de lo que
+  queda al llenarse ella. Las versiones anteriores del mod llevan vacíos sus otros archivos.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

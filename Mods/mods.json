@@ -163,7 +163,7 @@
         {
           "id": "reserve_tanks",
           "name": "Reserve Tanks",
-          "description": "A reserve tank comes full, as in Redux.",
+          "description": "A reserve tank comes full, and a refill leaves in the reserves what she did not need, as in Redux.",
           "on": true
         }
       ],

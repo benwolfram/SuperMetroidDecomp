@@ -192,6 +192,13 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>How much energy the reserve tanks give back each update while refilling her.</summary>
     public int ReserveRefillPerUpdate { get; set; } = 1;
 
+    /// <summary>
+    /// Whether her reserves keep what is left once she is full: a refill, by itself or poured on the pause screen,
+    /// takes from them only what she needed and ends on the update after the last it gave, the first to give her
+    /// nothing. The cartridge's empties them of the rest as she becomes full ($82:DC31, $82:AF4F).
+    /// </summary>
+    public bool ReservesKeepTheRest { get; set; }
+
     /// <summary>The energy below which a crystal flash can start.</summary>
     public int CrystalFlashEnergyBelow { get; set; } = 51;
 

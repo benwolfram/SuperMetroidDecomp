@@ -89,9 +89,11 @@ public sealed class ReduxEquipmentPageChecks
     /// <summary>
     /// Pauses in a room of floor alone with <paramref name="mods"/> laid and TAS SYNC off, the option being one that
     /// may change play, with the items of the first <paramref name="found"/> places found and <paramref name="playUpdates"/>
-    /// updates played, and turns to the equipment page.
+    /// updates played, and turns to the equipment page; <paramref name="setup"/> gives her what else the check needs
+    /// before she pauses.
     /// </summary>
-    internal static GlitchPlay Paused(ProjectMod[] mods, int found, long playUpdates = 0, string[]? had = null)
+    internal static GlitchPlay Paused(
+        ProjectMod[] mods, int found, long playUpdates = 0, string[]? had = null, Action<Samus>? setup = null)
     {
         GlitchRoom room = GlitchRoom.Open("redux_equipment_page", 16, 16, (_, row) => row == 12);
         var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right, projectMods: mods, tasSync: false);
@@ -100,6 +102,7 @@ public sealed class ReduxEquipmentPageChecks
         play.Session.Progress.RestorePlayUpdates(playUpdates);
         foreach (string equipment in had ?? [])
             play.Samus.Inventory.Grant(equipment);
+        setup?.Invoke(play.Samus);
         play.Step(GameAction.Pause);
         // Up angled turns to the equipment page, which takes its presses once it has slid in.
         for (int update = 0, inUse = 0; inUse < 200; update++)
