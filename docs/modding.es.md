@@ -330,6 +330,13 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva estos:
 - **GBA Aim** es un botón GBA AIM propio en `controls/controls.json`, en el gatillo izquierdo y W, y dos reglas: solo
   apunta en diagonal hacia arriba, y con abajo pulsado en diagonal hacia abajo, sin agacharse, como en Zero Mission y
   Fusion.
+- **Pad Controls** es un estilo de control, PAD (`controls/schemes/pad.json`), para un mando moderno con la cruceta
+  primero, hecho de botones propios (`controls/controls.json`), manos y reglas: Y dispara, B salta, A corre, X lanza el
+  rayo enganche al momento; el gatillo derecho pulsado arma los misiles, o las bombas de energía en la morfosfera, y el
+  gatillo izquierdo alterna entre misiles y supermisiles (una regla que se engancha); L1 pulsado planta sus pies en el
+  suelo para que la cruceta apunte (reglas que piden el suelo); R1 inclina su puntería, con abajo pulsado en diagonal
+  hacia abajo; L1 y R1 juntos miran por el visor de rayos X; el stick derecho apunta; cualquier stick pulsado la enrolla
+  en la morfosfera y la desenrolla (la acción `morph`).
 - **VARIA Tweaks** son los parches de comodidad de VARIA, cada uno una opción hecha solo de datos: **Fast Doors**
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (cada
   `items/<objeto>.json` y `messages/box.json`), y **Respin**, **Speedkeep** e **Infinite Space Jump**

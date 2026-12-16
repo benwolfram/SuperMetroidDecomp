@@ -1,0 +1,334 @@
+{
+  "order": 3,
+  "item_choice": "toggle",
+  "hands": {
+    "grapple": {
+      "order": 0,
+      "held": [
+        "grapple"
+      ],
+      "items": [
+        "grapple_beam"
+      ]
+    },
+    "xray": {
+      "order": 1,
+      "held": [
+        "xray"
+      ],
+      "items": [
+        "xray_scope"
+      ]
+    },
+    "armed_supers": {
+      "order": 2,
+      "held": [
+        "pad_arm",
+        "pad_swap"
+      ],
+      "morphed": false,
+      "items": [
+        "super_missiles",
+        "missiles"
+      ]
+    },
+    "armed_missiles": {
+      "order": 3,
+      "held": [
+        "pad_arm"
+      ],
+      "morphed": false,
+      "items": [
+        "missiles",
+        "super_missiles"
+      ]
+    },
+    "armed_power_bombs": {
+      "order": 4,
+      "held": [
+        "pad_arm"
+      ],
+      "morphed": true,
+      "items": [
+        "power_bombs"
+      ]
+    }
+  },
+  "rules": {
+    "cartridge_buttons_off": {
+      "order": 0,
+      "drops": [
+        "attack",
+        "jump",
+        "run",
+        "item_select",
+        "item_cancel",
+        "angle_up",
+        "angle_down"
+      ]
+    },
+    "shot": {
+      "order": 1,
+      "held": [
+        "pad_shot"
+      ],
+      "gives": [
+        "attack"
+      ]
+    },
+    "jump": {
+      "order": 2,
+      "held": [
+        "pad_jump"
+      ],
+      "gives": [
+        "jump"
+      ]
+    },
+    "dash": {
+      "order": 3,
+      "held": [
+        "pad_dash"
+      ],
+      "gives": [
+        "run"
+      ]
+    },
+    "grapple": {
+      "order": 4,
+      "held": [
+        "pad_grapple"
+      ],
+      "gives": [
+        "grapple",
+        "attack"
+      ]
+    },
+    "xray": {
+      "order": 10,
+      "held": [
+        "pad_plant",
+        "pad_angle"
+      ],
+      "gives": [
+        "xray",
+        "run"
+      ],
+      "drops": [
+        "pad_plant",
+        "pad_angle"
+      ]
+    },
+    "swap_to_supers": {
+      "order": 11,
+      "held": [
+        "pad_swap"
+      ],
+      "latches": true
+    },
+    "plant_up_left": {
+      "order": 20,
+      "held": [
+        "pad_plant",
+        "up",
+        "left"
+      ],
+      "gives": [
+        "angle_up"
+      ],
+      "drops": [
+        "up",
+        "left"
+      ],
+      "on_ground": true,
+      "morphed": false
+    },
+    "plant_up_right": {
+      "order": 21,
+      "held": [
+        "pad_plant",
+        "up",
+        "right"
+      ],
+      "gives": [
+        "angle_up"
+      ],
+      "drops": [
+        "up",
+        "right"
+      ],
+      "on_ground": true,
+      "morphed": false
+    },
+    "plant_down_left": {
+      "order": 22,
+      "held": [
+        "pad_plant",
+        "down",
+        "left"
+      ],
+      "gives": [
+        "angle_down"
+      ],
+      "drops": [
+        "down",
+        "left"
+      ],
+      "on_ground": true,
+      "morphed": false
+    },
+    "plant_down_right": {
+      "order": 23,
+      "held": [
+        "pad_plant",
+        "down",
+        "right"
+      ],
+      "gives": [
+        "angle_down"
+      ],
+      "drops": [
+        "down",
+        "right"
+      ],
+      "on_ground": true,
+      "morphed": false
+    },
+    "plant_left": {
+      "order": 24,
+      "held": [
+        "pad_plant",
+        "left"
+      ],
+      "drops": [
+        "left"
+      ],
+      "on_ground": true,
+      "morphed": false
+    },
+    "plant_right": {
+      "order": 25,
+      "held": [
+        "pad_plant",
+        "right"
+      ],
+      "drops": [
+        "right"
+      ],
+      "on_ground": true,
+      "morphed": false
+    },
+    "angle_down": {
+      "order": 30,
+      "held": [
+        "pad_angle",
+        "down"
+      ],
+      "gives": [
+        "angle_down"
+      ],
+      "drops": [
+        "pad_angle",
+        "down"
+      ]
+    },
+    "angle_up": {
+      "order": 31,
+      "held": [
+        "pad_angle"
+      ],
+      "gives": [
+        "angle_up"
+      ],
+      "drops": [
+        "pad_angle"
+      ]
+    },
+    "stick_up_left": {
+      "order": 40,
+      "held": [
+        "pad_aim_up",
+        "pad_aim_left"
+      ],
+      "gives": [
+        "angle_up"
+      ]
+    },
+    "stick_up_right": {
+      "order": 41,
+      "held": [
+        "pad_aim_up",
+        "pad_aim_right"
+      ],
+      "gives": [
+        "angle_up"
+      ]
+    },
+    "stick_down_left": {
+      "order": 42,
+      "held": [
+        "pad_aim_down",
+        "pad_aim_left"
+      ],
+      "gives": [
+        "angle_down"
+      ]
+    },
+    "stick_down_right": {
+      "order": 43,
+      "held": [
+        "pad_aim_down",
+        "pad_aim_right"
+      ],
+      "gives": [
+        "angle_down"
+      ]
+    },
+    "stick_up": {
+      "order": 44,
+      "held": [
+        "pad_aim_up"
+      ],
+      "not_held": [
+        "pad_aim_left",
+        "pad_aim_right"
+      ],
+      "gives": [
+        "up"
+      ]
+    },
+    "stick_down": {
+      "order": 45,
+      "held": [
+        "pad_aim_down"
+      ],
+      "not_held": [
+        "pad_aim_left",
+        "pad_aim_right"
+      ],
+      "gives": [
+        "down"
+      ]
+    },
+    "morph_curls": {
+      "order": 50,
+      "held": [
+        "pad_morph"
+      ],
+      "morphed": false,
+      "gives": [
+        "morph"
+      ]
+    },
+    "morph_uncurls": {
+      "order": 51,
+      "held": [
+        "pad_morph"
+      ],
+      "morphed": true,
+      "gives": [
+        "up"
+      ]
+    }
+  }
+}

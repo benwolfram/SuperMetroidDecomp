@@ -189,6 +189,86 @@ public sealed class ControlsChecks
         Expect.False(scheme.Drops(GameAction.Right), "a rule asking where she is does not drop an action always");
     }
 
+    /// <summary>A play on the floor in the Pad Controls mod's PAD style, Samus with the morph ball too.</summary>
+    private static GlitchPlay Pad(GlitchRoom room)
+    {
+        GlitchPlay play = Standing(room, "PAD", new ProjectMod("pad_controls"));
+        play.Samus.Inventory.Grant(Equipment.MorphBall);
+        play.Step();
+        // She begins above the floor: let her land.
+        for (int update = 0; update < 60; update++)
+            play.Step();
+        Expect.True(play.Samus.IsOnGround, "she stands on the floor");
+        return play;
+    }
+
+    [Check]
+    public void ThePadControlsTakeTheCartridgesButtonsOffAndGiveTheirOwn()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameInput cartridge = ControlStyle.Interprets(play.Session, new GameInput([GameAction.Attack, Actions.AngleUp], [GameAction.Attack]));
+        Expect.False(cartridge.IsHeld(GameAction.Attack) || cartridge.IsHeld(Actions.AngleUp), "the cartridge's shot and angle do nothing");
+        GameInput shot = ControlStyle.Interprets(play.Session, new GameInput([new GameAction("pad_shot")], [new GameAction("pad_shot")]));
+        Expect.True(shot.WasPressed(GameAction.Attack), "SHOT shoots");
+    }
+
+    [Check]
+    public void ThePadControlsArmMissilesAndTheLeftTriggerSwapsToSupers()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction arm = new("pad_arm"), swap = new("pad_swap");
+        play.Step(arm);
+        Expect.Equal(Amounts.Missiles, play.Samus.Selected, "ARM held puts the missiles in hand");
+        play.Step();
+        Expect.Equal("", play.Samus.Selected, "let go, the beam is back");
+        play.Step(swap);
+        play.Step();
+        play.Step(arm);
+        Expect.Equal(Amounts.SuperMissiles, play.Samus.Selected, "after SWAP, ARM held puts the super missiles in hand");
+        play.Step(arm, swap);
+        play.Step(arm);
+        Expect.Equal(Amounts.Missiles, play.Samus.Selected, "SWAP again, even with ARM held, puts the missiles back");
+    }
+
+    [Check]
+    public void ThePadControlsPlantHerFeetOnTheGroundAndTheDPadAims()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        int x = play.Samus.Position.X.Whole;
+        for (int update = 0; update < 20; update++)
+            play.Step(plant, GameAction.Right);
+        Expect.Equal(x, play.Samus.Position.X.Whole, "PLANT held, the D-pad does not move her");
+        for (int update = 0; update < 4; update++)
+            play.Step(plant, GameAction.Up, GameAction.Right);
+        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "up and across aim diagonally up");
+        for (int update = 0; update < 4; update++)
+            play.Step(plant, GameAction.Down, GameAction.Right);
+        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "down and across aim diagonally down");
+        Expect.False(play.Samus.State is CrouchingState, "standing, not crouched");
+        for (int update = 0; update < 20; update++)
+            play.Step(GameAction.Right);
+        Expect.True(play.Samus.Position.X.Whole > x, "let go, the D-pad moves her again");
+    }
+
+    [Check]
+    public void ThePadControlsMorphButtonCurlsAndUncurlsHer()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction morph = new("pad_morph");
+        play.Step(morph);
+        for (int update = 0; update < 30; update++)
+            play.Step();
+        Expect.True(play.Samus.State is CrawlingState, "MORPH pressed standing curls her into the ball");
+        play.Step(morph);
+        for (int update = 0; update < 30; update++)
+            play.Step();
+        Expect.False(play.Samus.State is CrawlingState, "pressed in the ball, she stands");
+
+        using GlitchPlay classic = Standing(Floor(), "CLASSIC");
+        Expect.False(ControlStyle.Interprets(classic.Session, new GameInput([morph], [morph])).WasPressed(Actions.Morph), "in another style MORPH gives nothing");
+    }
+
     [Check]
     public void AModsRuleNamingAnActionTheGameDoesNotKnowIsRefused()
     {

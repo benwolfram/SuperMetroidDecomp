@@ -1,0 +1,11 @@
+{
+  "menu_control_style_pad": "PAD",
+  "mapping_pad_plant": "PLANT",
+  "mapping_pad_angle": "ANGLE",
+  "mapping_pad_swap": "SWAP",
+  "mapping_pad_morph": "MORPH",
+  "mapping_pad_aim_up": "AIM UP",
+  "mapping_pad_aim_down": "AIM DOWN",
+  "mapping_pad_aim_left": "AIM LEFT",
+  "mapping_pad_aim_right": "AIM RIGHT"
+}

@@ -1,0 +1,92 @@
+{
+  "actions": {
+    "pad_shot": {
+      "words": "mapping_shot",
+      "buttons": [
+        "key:J",
+        "face:2"
+      ]
+    },
+    "pad_jump": {
+      "words": "mapping_jump",
+      "buttons": [
+        "key:K",
+        "face:0"
+      ]
+    },
+    "pad_dash": {
+      "words": "mapping_dash",
+      "buttons": [
+        "key:L",
+        "face:1"
+      ]
+    },
+    "pad_grapple": {
+      "words": "mapping_grapple",
+      "buttons": [
+        "key:I",
+        "face:3"
+      ]
+    },
+    "pad_plant": {
+      "words": "mapping_pad_plant",
+      "buttons": [
+        "key:Q",
+        "pad:9"
+      ]
+    },
+    "pad_angle": {
+      "words": "mapping_pad_angle",
+      "buttons": [
+        "key:O",
+        "pad:10"
+      ]
+    },
+    "pad_arm": {
+      "words": "mapping_arm",
+      "buttons": [
+        "key:E",
+        "axis:5+"
+      ]
+    },
+    "pad_swap": {
+      "words": "mapping_pad_swap",
+      "buttons": [
+        "key:R",
+        "axis:4+"
+      ]
+    },
+    "pad_morph": {
+      "words": "mapping_pad_morph",
+      "buttons": [
+        "key:F",
+        "pad:7",
+        "pad:8"
+      ]
+    },
+    "pad_aim_up": {
+      "words": "mapping_pad_aim_up",
+      "buttons": [
+        "axis:3-"
+      ]
+    },
+    "pad_aim_down": {
+      "words": "mapping_pad_aim_down",
+      "buttons": [
+        "axis:3+"
+      ]
+    },
+    "pad_aim_left": {
+      "words": "mapping_pad_aim_left",
+      "buttons": [
+        "axis:2-"
+      ]
+    },
+    "pad_aim_right": {
+      "words": "mapping_pad_aim_right",
+      "buttons": [
+        "axis:2+"
+      ]
+    }
+  }
+}
