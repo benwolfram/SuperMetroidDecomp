@@ -65,7 +65,7 @@ public partial class Room : Node2D
     {
         foreach (MomentRule rule in _momentRules)
         {
-            if (rule.On == moment)
+            if (rule.On == moment.Name)
                 rule.Answer(this, by);
         }
     }
@@ -558,7 +558,7 @@ public partial class Room : Node2D
 
         foreach (RoomSequence sequence in _sequences)
             sequence.Setup(this);
-        Happens(Moment.RoomEntered, entry.EntryPoint, Scene);
+        Happens(RoomMoments.RoomEntered, entry.EntryPoint, Scene);
         ShowAll();
     }
 
@@ -1520,6 +1520,14 @@ public partial class Room : Node2D
         foreach (Backdrop backdrop in _backdrops.Where(backdrop => backdrop is not TurningFloor))
             backdrop.Visible = shown;
     }
+
+    /// <summary>
+    /// The parts within <paramref name="area"/> (the room's pixels) of its backdrops that scroll with it, each where it
+    /// lies in the room and where it is taken from in its picture: the rock of a room drawn behind it, for a scope that
+    /// sees it (<see cref="Backdrop.PartsScrollingWithRoom"/>).
+    /// </summary>
+    public IEnumerable<(Texture2D Picture, Rect2 To, Rect2 From)> BackdropPartsScrollingWithRoom(Rect2 area) =>
+        _backdrops.Where(backdrop => backdrop is not TurningFloor).SelectMany(backdrop => backdrop.PartsScrollingWithRoom(area));
 
     /// <summary>
     /// Adds a room-wide condition to the room while it is being played: whatever starts one that the room's scene does

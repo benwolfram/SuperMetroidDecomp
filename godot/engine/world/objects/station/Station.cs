@@ -1,6 +1,7 @@
 using Engine.Actors;
 using Engine.Actors.Components;
 using Engine.Collision;
+using Engine.Content;
 using Engine.Shared;
 using Godot;
 
@@ -44,13 +45,42 @@ public partial class Station : RoomObject
         RunningAgainst,
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// A refilling station's data file gives what it fills and whether it takes one who is full already; one with no
+    /// data file fills nothing.
+    /// </remarks>
+    public override StationValues Values => (StationValues)base.Values;
+
+    /// <inheritdoc/>
+    protected override StationValues NewValues() => new();
+
+    /// <inheritdoc/>
+    /// <exception cref="ContentException">
+    /// It names an amount to fill that is not written as an amount's name is, lower-case words joined by underscores,
+    /// or one amount twice.
+    /// </exception>
+    protected override void ReadValues(ContentLibrary content)
+    {
+        base.ReadValues(content);
+        var named = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string amount in Values.Refills)
+        {
+            if (!AmountName().IsMatch(amount) || !named.Add(amount))
+            {
+                throw new ContentException(DataFile,
+                    $"refills \"{amount}\": each amount it fills is named once, as an amount's name is written.");
+            }
+        }
+    }
+
+    /// <summary>How an amount's name is written: lower-case words joined by underscores.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex("^[a-z0-9]+(_[a-z0-9]+)*$")]
+    private static partial System.Text.RegularExpressions.Regex AmountName();
+
     /// <summary>What the station does.</summary>
     [Export]
     public Does Kind { get; set; }
-
-    /// <summary>The inventory amounts a refilling station fills, by name.</summary>
-    [Export]
-    public string[] Refills { get; set; } = [];
 
     /// <summary>How the player comes to use it.</summary>
     [Export]
@@ -415,12 +445,13 @@ public partial class Station : RoomObject
 
 
     /// <summary>
-    /// Whether the station has anything to do for the player: a refill station does nothing for one who is full, and
-    /// a map station nothing once its area's map is revealed.
+    /// Whether the station has anything to do for the player: a refill station does nothing for one who is full,
+    /// unless its data says it works for them all the same, and a map station nothing once its area's map is
+    /// revealed.
     /// </summary>
     protected virtual bool CanBeUsed(Player player) => Kind switch
     {
-        Does.Refills => Refills.Any(amount => !player.Inventory.IsFull(amount)),
+        Does.Refills => Values.WorksWhenFull || Values.Refills.Any(amount => !player.Inventory.IsFull(amount)),
         Does.RevealsMap => !MapIsRevealed,
         _ => true,
     };
@@ -446,7 +477,7 @@ public partial class Station : RoomObject
                 Room.Session.Progress.Record(MapRevealedFact(Room.Place.Area));
                 break;
             case Does.Refills:
-                foreach (string amount in Refills)
+                foreach (string amount in Values.Refills)
                     player.Inventory.Fill(amount);
                 break;
             default:

@@ -7,7 +7,11 @@ namespace Game;
 
 /// <summary>
 /// Being refilled from the reserve tanks after her energy ran out: energy comes back a little each update until she
-/// is full, which empties the tanks of what is left, or the tanks are empty. She neither moves nor can be hit meanwhile, and everything else in the room waits.
+/// is full, which empties the tanks of what is left, or the tanks are empty. Where her reserves keep the rest
+/// (<see cref="Decisions.ReservesKeepTheRest"/>), being full leaves in them what she did not need, and the refill ends on
+/// the update after its last, the first that gives her nothing. She neither moves nor can be hit meanwhile, and everything
+/// else in the room waits. Her safety from a hurt runs down beneath it, unless the refill holds it
+/// (<see cref="Decisions.RefillHoldsSafety"/>): then every update of it, its last too, keeps what is left of it.
 /// What she was doing is kept beneath it, neither left nor played, and she goes on in it once the refill is over.
 /// The energy is given as each update begins: on the update that leaves the tanks empty she is her own again before
 /// anything of it is decided, and that whole update is played, she and the enemies moving, as the cartridge's refill
@@ -56,8 +60,15 @@ public sealed class RefillingFromReservesState : PlayerState, IUntouchable, ISam
     {
         var samus = (Samus)owner;
         Inventory inventory = owner.Inventory;
+        bool keepsTheRest = owner.Decides(Decisions.ReservesKeepTheRest);
+        if (owner.Decides(Decisions.RefillHoldsSafety))
+            owner.HoldInvincibleAnUpdate();
         int wanted = Math.Min(samus.Values.ReserveRefillPerUpdate, inventory.Capacity(Amounts.Energy) - inventory.Amount(Amounts.Energy));
         int given = Math.Min(wanted, inventory.Amount(Amounts.ReserveEnergy));
+        // Tanks that keep the rest ask for the refill's sound on every update of it, its last too: such a refill sounds
+        // before it looks at the tanks.
+        if (keepsTheRest)
+            SoundRefill(owner);
         if (given <= 0)
         {
             End(samus);
@@ -66,17 +77,25 @@ public sealed class RefillingFromReservesState : PlayerState, IUntouchable, ISam
 
         inventory.Spend(Amounts.ReserveEnergy, given);
         inventory.Add(Amounts.Energy, given);
-        // Once she is full, whatever is left in the tanks is lost.
-        if (inventory.Amount(Amounts.Energy) >= inventory.Capacity(Amounts.Energy))
+        // Once she is full, whatever is left in the tanks is lost, unless they keep it.
+        if (!keepsTheRest && inventory.Amount(Amounts.Energy) >= inventory.Capacity(Amounts.Energy))
             inventory.Spend(Amounts.ReserveEnergy, inventory.Amount(Amounts.ReserveEnergy));
-        if (owner.Room.Session.Clock.IsEvery(8))
-            owner.Room.Session.Sounds.Request(Sounds.EnergyRefill, channel: "samus", priority: SoundPriority.Low);
+        if (!keepsTheRest)
+            SoundRefill(owner);
 
         // The refill is over on the update that leaves the tanks empty: she is her own again, and the room goes on,
-        // on this same update.
-        if (inventory.Amount(Amounts.ReserveEnergy) == 0)
+        // on this same update. Tanks that keep the rest end it on the next, which gives her nothing: such a refill ends
+        // only once it finds the tanks empty or her full.
+        if (!keepsTheRest && inventory.Amount(Amounts.ReserveEnergy) == 0)
             End(samus);
         return null;
+    }
+
+    /// <summary>Asks for the refill's sound on every eighth update of the game's clock.</summary>
+    private static void SoundRefill(Player owner)
+    {
+        if (owner.Room.Session.Clock.IsEvery(8))
+            owner.Room.Session.Sounds.Request(Sounds.EnergyRefill, channel: "samus", priority: SoundPriority.Low);
     }
 
     /// <summary>

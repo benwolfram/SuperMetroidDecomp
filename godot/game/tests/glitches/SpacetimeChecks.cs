@@ -82,13 +82,12 @@ public sealed class SpacetimeChecks
     public void AChargeLetGoBeforeItsEndWarpsHer()
     {
         using GlitchPlay play = ArmedPlay(charge: true);
-        play.Session.Definition.FirstRoom = ProjectDefinition.Loaded.FirstRoom;
         for (int update = 0; update < SpacetimeFold.ChargeUpdates - 10; update++)
             play.Step(GameAction.Attack);
         Expect.True(play.Session.Mode is SpacetimeFold, $"held short of three seconds, it still charges ({play.Session.Mode.GetType().Name})");
         PlayingMode playing = PlayAgain(play);
         Expect.False(playing.Room.Name == "spacetime", "let go, the beam warps her");
-        Expect.False(playing.Room.SceneFilePath == play.Session.Definition.FirstRoom, "let go short of the charge's end, the world is not reset");
+        Expect.False(playing.Room.SceneFilePath == Menus.GameLoad.NewGame(play.Session.Content).Room, "let go short of the charge's end, the world is not reset");
     }
 
     /// <summary>
@@ -117,8 +116,6 @@ public sealed class SpacetimeChecks
         string[] onBefore = [.. samus.Inventory.SwitchedOn];
         play.Session.Progress.Record("spacetime_check_fact");
 
-        // The glitch game begins in the check's room as its first; the reset goes to the game's own, Ceres's elevator.
-        play.Session.Definition.FirstRoom = ProjectDefinition.Loaded.FirstRoom;
         int held = 0;
         while (play.Session.Mode is SpacetimeFold || (play.Session.Mode is PlayingMode stillPlaying && stillPlaying.Room.Name == "spacetime"))
         {
@@ -129,7 +126,7 @@ public sealed class SpacetimeChecks
 
         Expect.Equal(SpacetimeFold.ChargeUpdates, held, "the reset comes as the hold reaches three seconds, the attack still held");
         PlayingMode playing = PlayAgain(play, GameAction.Attack);
-        Expect.Equal(play.Session.Definition.FirstRoom, playing.Room.SceneFilePath, "she arrives in the game's first room");
+        Expect.Equal(Menus.GameLoad.NewGame(play.Session.Content).Room, playing.Room.SceneFilePath, "she arrives in the game's first room");
         Expect.False(play.Session.Progress.Has("spacetime_check_fact"), "what had happened in the game is forgotten");
         Engine.Actors.Inventory kept = play.Samus.Inventory;
         Expect.True(kept.Owns(Equipment.ChargeBeam) && kept.Owns(Equipment.IceBeam) && kept.Owns(Equipment.Spazer) && kept.Owns(Equipment.PlasmaBeam),
@@ -179,9 +176,8 @@ public sealed class SpacetimeChecks
         }
 
         inventory.Switch(Equipment.Spazer, false);
-        play.Session.Definition.FirstRoom = ProjectDefinition.Loaded.FirstRoom;
-        play.Session.Definition.FirstEntryPoint = ProjectDefinition.Loaded.FirstEntryPoint;
-        play.Session.Saves.Write(play.Session.Slot, SaveData.Capture(play.Session, play.Session.Definition.FirstRoom, play.Session.Definition.FirstEntryPoint));
+        NewGameData begins = Menus.GameLoad.NewGame(play.Session.Content);
+        play.Session.Saves.Write(play.Session.Slot, SaveData.Capture(play.Session, begins.Room, begins.EntryPoint));
 
         // She dies, and the game over's continue loads the save: confirmed now and then until play has control again.
         inventory.Restore(Amounts.Energy, 0);

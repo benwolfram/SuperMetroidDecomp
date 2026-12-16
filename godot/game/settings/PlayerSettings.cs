@@ -249,7 +249,7 @@ public static class PlayerSettings
     /// <summary>VARIA's fast doors (#3025): a door's view squared and its scroll taken twice as fast. Off by default.</summary>
     public static readonly FlagSetting FastDoors = new("fast_doors", fallback: false);
 
-    /// <summary>VARIA's fast elevators (#3027): an elevator rides at more than twice its speed. Off by default.</summary>
+    /// <summary>Fast elevators (#3027), as Super Metroid Redux's are (the class ElevatorPace). Off by default.</summary>
     public static readonly FlagSetting FastElevators = new("fast_elevators", fallback: false);
 
     /// <summary>VARIA's no item fanfare (#3026): a short sound in place of an item's fanfare (the class NoItemFanfare). Off by default.</summary>

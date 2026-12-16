@@ -7,12 +7,12 @@
 
 [node name="EnergyStation" type="Node2D"]
 script = ExtResource("1")
+DataFile = "objects/energy_station.json"
 RestTimeline = "objects/energy_station_rest.json"
 Kind = 2
 HowUsed = 1
 Size = Vector2i(48, 16)
 WorkUpdates = 102
-Refills = PackedStringArray("energy")
 DoneMessage = "energy_recharge_completed"
 MessageHoldUpdates = 10
 WorkingEffect = "objects/energy_station_arm_left.json"

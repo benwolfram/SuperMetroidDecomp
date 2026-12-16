@@ -1,0 +1,136 @@
+{
+  "timelines": {
+    "plain_opening": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/up_ajar.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_half_open.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_nearly_open.png",
+          "updates": 1
+        }
+      ]
+    },
+    "plain_closing": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_up.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_nearly_open.png",
+          "updates": 2
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_half_open.png",
+          "updates": 2
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_ajar.png",
+          "updates": 2
+        }
+      ]
+    },
+    "plain_closing_behind": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_up.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_nearly_open.png",
+          "updates": 2,
+          "cues": [
+            "shut_unheard"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_half_open.png",
+          "updates": 2,
+          "cues": [
+            "close_sound"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/up_ajar.png",
+          "updates": 2
+        }
+      ]
+    },
+    "opening": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_ajar.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_half_open.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_nearly_open.png",
+          "updates": 1
+        }
+      ]
+    },
+    "closing": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_up.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_nearly_open.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_half_open.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_ajar.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_closed.png",
+          "updates": 1
+        }
+      ]
+    },
+    "closing_behind": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_up.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_nearly_open.png",
+          "updates": 1,
+          "cues": [
+            "shut_unheard"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_half_open.png",
+          "updates": 1,
+          "cues": [
+            "close_sound"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_ajar.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/green_up_closed.png",
+          "updates": 1
+        }
+      ]
+    }
+  }
+}

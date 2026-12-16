@@ -354,8 +354,13 @@ public sealed partial class EngineAssetWriter
             .With(v => v.CrystalFlashEnergyEach = CrystalFlashDefinitions.EnergyPerAmmunition)
             .With(v => v.CrystalFlashDrainEvery = SamusCadenceDefinitions.CrystalFlashDrain.Period)
             .With(v => v.ChargedSpinUpdates = BeamChargeDefinitions.FullyChargedCounter)
+            .With(v => v.ChargePulseUpdates = BeamChargeDefinitions.FullyChargedCounter)
+            .With(v => v.BombSpreadChargeUpdates = BeamChargeDefinitions.FullyChargedCounter)
+            .With(v => v.IceSpecialAttackCircleRadius = BeamComboDefinitions.IceCircleRadius)
+            .With(v => v.IceSpecialAttackCircleHoldUpdates = BeamComboDefinitions.IceCircleCooldown)
             .With(v => v.XrayWideningStep = Steps(XrayScopeDefinitions.Cone.WideningStep))
             .With(v => v.XrayWidestHalfWidth = WholeSteps(XrayScopeDefinitions.Cone.WidestHalfWidth))
+            .With(v => v.XraySwingStep = WholeSteps(XrayScopeDefinitions.Cone.SwingStep))
             .With(v => v.XrayWarmUpUpdates = SuperMetroid.Core.Compatibility.XrayWarmUp.Updates)
             .With(v => v.XrayClosingUpdates = SuperMetroid.Core.Compatibility.XrayClosing.Updates)
             .With(v => v.XrayAimBands =

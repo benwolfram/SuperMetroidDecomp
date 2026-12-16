@@ -48,6 +48,8 @@ public sealed partial class EngineAssetWriter
         IsRoomBlockPicture,
         // The pause screen's options field and page.
         IsPausePicture,
+        // Samus waiting in her suit in the ending, whom the pause screen draws in colour.
+        IsSuitedSamusAtRestPicture,
         // The guardians' eyes in the statue hall.
         IsStatueHallPicture,
         // The stars beside a planet in the menus' and Ceres's space.
@@ -96,7 +98,11 @@ public sealed partial class EngineAssetWriter
         ("assets_part_draygon", "Draygon", writer => writer.WriteDraygon()),
         ("assets_part_rooms_patches", "the rooms' patches", writer => writer.WriteRoomPatches()),
         ("assets_part_backdrops", "the backdrops", writer => writer.WriteBackdrops()),
-        ("assets_part_doors_lit_colours", "the doors' lit colours", writer => writer.WriteDoorLitColours()),
+        ("assets_part_doors_lit_colours", "the doors' lit colours", writer =>
+        {
+            writer.WriteDoorLitColours();
+            writer.WriteDoorPassage();
+        }),
         ("assets_part_statue_hall", "the statue hall", writer => writer.WriteStatueHall()),
         ("assets_part_liquids_and_overlays", "the liquids and overlays", writer => writer.WriteLiquidsAndOverlays()),
         ("assets_part_ceres_floors", "Ceres's floors", writer => writer.WriteCeresFloors()),
@@ -133,7 +139,11 @@ public sealed partial class EngineAssetWriter
         ("assets_part_ending", "the ending", writer => writer.WriteEnding()),
         ("assets_part_pause_screen", "the pause screen", writer => writer.WritePause()),
         ("assets_part_choice_of_saved_game", "the choice of saved game", writer => writer.WriteFileSelect()),
-        ("assets_part_options", "the options", writer => writer.WriteOptions()),
+        ("assets_part_options", "the options", writer =>
+        {
+            writer.WriteOptions();
+            writer.WriteNewGame();
+        }),
         ("assets_part_save_map", "the save map", writer => writer.WriteSaveMap()),
         ("assets_part_music_sets", "the music sets", writer => writer.WriteMusicSets()),
     ];

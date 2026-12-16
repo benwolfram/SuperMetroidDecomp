@@ -102,6 +102,7 @@ internal static partial class ModCheck
         Room room = definition.CreateRoom(path, content);
         try
         {
+            definition.CheckMoments(room.Rules, path);
             ReadThings(content, room);
         }
         finally

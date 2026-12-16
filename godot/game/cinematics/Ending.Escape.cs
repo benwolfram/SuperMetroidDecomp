@@ -23,7 +23,7 @@ namespace Game.Cinematics;
 /// "explosion_stars" (cues "finale" and "end"), "explosion_afterglow" and "animal_escape". The result's lines are its
 /// "result_texts": each by the name of its words ("ending_operation_was", "ending_completed_successfully",
 /// "ending_clear_time"), with the font it is typed in and where its first character's cell lies; the clear time's
-/// figures are "clear_time_figures", their font, a cell a figure, and where the first figure's cell lies.
+/// figures are "clear_time_figures" (<see cref="Rebirth.Values.ClearTimeFiguresData"/>).
 /// </remarks>
 public partial class Ending
 {
@@ -38,15 +38,31 @@ public partial class Ending
 
     /// <summary>Where the figures of the clear time go across the screen: hours, a colon, minutes.</summary>
     /// <summary>
-    /// The figures of the clear time, one put up after another: the hours and minutes of play, as the cartridge shows
-    /// them, or the time shown in their place to the second (<see cref="ShownTime"/>).
+    /// The figures of the clear time, as its data words them: the time of play, as the cartridge shows it, or the time shown in
+    /// its place to the second (<see cref="ShownTime"/>).
     /// </summary>
     private string ClearTimeFigures()
     {
-        if (ShownTime is not { } shown)
-            return $"{ClearHours / 10 % 10}{ClearHours % 10}:{ClearMinutes / 10}{ClearMinutes % 10}";
-        int hours = (int)Math.Min(99, shown.TotalHours);
-        return $"{hours / 10}{hours % 10}:{shown.Minutes / 10}{shown.Minutes % 10}:{shown.Seconds / 10}{shown.Seconds % 10}";
+        ClearTimeFiguresData figures = Data().ClearTimeFigures;
+        return Session.Text.Fill(ShownTime is null ? figures.Words : figures.AccurateWords, Figures.Of(Session, ShownTime ?? ClearTime));
+    }
+
+    /// <summary>
+    /// How many of the clear time's <paramref name="figures"/> show once the next are put up, <paramref name="shown"/>
+    /// showing: as many as its data puts up together, and one after another past those
+    /// (<see cref="ClearTimeFiguresData.PutUp"/>).
+    /// </summary>
+    private int FiguresShownNext(string figures, int shown)
+    {
+        int up = 0;
+        foreach (int together in Data().ClearTimeFigures.PutUp)
+        {
+            up += together;
+            if (up > shown)
+                return Math.Min(figures.Length, up);
+        }
+
+        return shown + 1;
     }
 
     /// <summary>Plays one update of the escape, the explosion and the flight away.</summary>
@@ -599,7 +615,7 @@ public partial class Ending
                     // A figure shows on the update it is put up, a cell after the one before.
                     PixelText clearTime = _clearTime ?? throw NotEntered();
                     (clearTime.Text, clearTime.Visible) = (figures, true);
-                    clearTime.VisibleCharacters = ++_digitsShown;
+                    clearTime.VisibleCharacters = _digitsShown = FiguresShownNext(figures, _digitsShown);
                     _typeWait = _digitsShown < figures.Length ? FigureUpdates : ClearTimeUpdates;
                     break;
                 }

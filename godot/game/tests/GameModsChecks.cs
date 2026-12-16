@@ -52,6 +52,9 @@ public sealed class GameModsChecks
             ("objects/mine.json", "{\n\"scene\": \"res://game/objects/none.tscn\" }", 2, "none.tscn"),
             ("enemies/nothing.json", "{ \"value\": 1 }", 0, "no data file"),
             ("decisions.json", "{\n\n  \"fly\": true }", 3, "decision"),
+            ("rules.json", "{ \"rule\": { \"on\": \"enemy_flew\" } }", 0, "enemy_flew"),
+            ("rooms/crateria/mine.room", "{ \"area\": \"crateria\", \"map_cell\": [1, 1], \"rules\": { \"rule\": { \"on\": \"enemy_flew\" } }, \"things\": {} }", 0, "enemy_flew"),
+            ("menus/new_game.json", "{ \"room\": \"rooms/crateria/none.room\" }", 1, "none.room"),
             ("rooms/crateria/mine.room", "{ \"area\": \"crateria\", \"map_cell\": [1, 1],\n \"things\": { \"Waver\": { \"definition\": \"enemies/waver.json\",\n \"att\": [1, 2] } } }", 3, "att"),
         })
         {
@@ -105,7 +108,8 @@ public sealed class GameModsChecks
         GameSession session = play.Session;
         session.TakeUpGameMods();
         Expect.Equal("physics 1", Playing(session));
-        session.Saves.Write(1, SaveData.Capture(session, session.Definition.FirstRoom, session.Definition.FirstEntryPoint));
+        NewGameData begins = GameLoad.NewGame(session.Content);
+        session.Saves.Write(1, SaveData.Capture(session, begins.Room, begins.EntryPoint));
         session.LeaveGameMods();
 
         // Updated: the title has the new version, the game the old.
@@ -156,6 +160,24 @@ public sealed class GameModsChecks
         Expect.Equal("physics 2", Playing(session));
 
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
+    }
+
+    /// <summary>Every option of the project's Redux is read through and right, each with no other on and all of them together: what one of them gives is of the form the game reads.</summary>
+    [Check]
+    public void EveryOptionOfReduxIsRightAloneAndWithTheRest()
+    {
+        var manifest = new Rebirth.Values.ModRepositoryData();
+        manifest.Deserialize(File.ReadAllText(Path.Combine(Godot.ProjectSettings.GlobalizePath("res://"), "..", ModRepository.Folder, ModRepository.Manifest)));
+        string[] options = [.. (manifest.Mods["redux"].Options ?? []).Select(option => option.Id)];
+        var wrong = new List<string>();
+        foreach (string[] on in options.Select(option => new[] { option }).Append(options))
+        {
+            using var play = new ModPlay(new Glitches.ProjectMod("redux", on));
+            play.Start();
+            wrong.AddRange(play.Mods.AllSetAside.Select(each => $"{string.Join("+", on)}: {each.File}:{each.Line} {each.Problem}"));
+        }
+
+        Expect.Equal("", string.Join("\n", wrong));
     }
 
     /// <summary>READ AGAIN takes a mod's files as they are in its folder now, its data and its code, and tells of one that has been made wrong, with no restart.</summary>
@@ -259,10 +281,12 @@ public sealed class GameModsChecks
         /// <summary>The folder the play keeps its files in.</summary>
         public string Folder { get; } = Path.Combine(Path.GetTempPath(), "game-mods-" + Guid.NewGuid().ToString("N"));
 
-        public ModPlay()
+        /// <summary>A play with the project's own mods <paramref name="mods"/> installed, and none where none is given.</summary>
+        public ModPlay(params Glitches.ProjectMod[] mods)
         {
             Saves = new SaveFile(Path.Combine(Folder, "saves"), ProjectDefinition.Loaded.SaveSlots);
-            Mods = new InstalledMods(Path.Combine(Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, () => Saves.ModsNeeded);
+            string folder = Path.Combine(Folder, InstalledMods.Folder);
+            Mods = mods.Length > 0 ? Glitches.ProjectMods.InstallInto(folder, mods) : new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound, () => Saves.ModsNeeded);
         }
 
         /// <summary>The saved games.</summary>

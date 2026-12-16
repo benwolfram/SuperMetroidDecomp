@@ -52,6 +52,12 @@
           "on": false
         },
         {
+          "id": "classic_booster",
+          "name": "Classic Booster",
+          "description": "The Speed Booster charges, sparks and keeps its boost as on the cartridge, over Redux's physics.",
+          "on": false
+        },
+        {
           "id": "physics",
           "name": "Physics",
           "description": "How Samus runs, jumps, lands and sparks under Redux.",
@@ -64,9 +70,123 @@
           "on": true
         },
         {
+          "id": "spazer_plasma",
+          "name": "Spazer + Plasma",
+          "description": "The Spazer and the Plasma Beam can be on together, firing three Plasma beams, as in Redux; off there, for its glitches.",
+          "on": false
+        },
+        {
+          "id": "weapon_tuning",
+          "name": "Weapon Tuning",
+          "description": "Redux's quicker charge, beam speeds and bomb spread.",
+          "on": true
+        },
+        {
+          "id": "coloured_samus",
+          "name": "Coloured Samus",
+          "description": "Samus in her suit's colours on the equipment screen, in place of the wireframe.",
+          "on": true
+        },
+        {
           "id": "one_shot_doors",
           "name": "One-Shot Doors",
           "description": "A red door opens with one missile, as in Zero Mission and Fusion, in place of five.",
+          "on": true
+        },
+        {
+          "id": "xray_scope",
+          "name": "X-ray Scope",
+          "description": "Redux's wider X-ray cone, which opens at once and swings faster.",
+          "on": true
+        },
+        {
+          "id": "gunship_landing",
+          "name": "Gunship Landing",
+          "description": "The gunship slows sooner as it lands, as in Redux.",
+          "on": true
+        },
+        {
+          "id": "door_speed",
+          "name": "Door Speed",
+          "description": "Doors scroll and fade twice as fast, and their caps open and close at Redux's pace.",
+          "on": true
+        },
+        {
+          "id": "message_boxes",
+          "name": "Message Boxes",
+          "description": "A press closes an item's message box after half a second, as in Redux.",
+          "on": true
+        },
+        {
+          "id": "equipment_page",
+          "name": "Equipment Page",
+          "description": "The equipment page shows her item percentage and game time, and a search down the suits finds the Screw Attack past a Spring Ball she has not got, as in Redux.",
+          "on": true
+        },
+        {
+          "id": "clear_time",
+          "name": "Clear Time",
+          "description": "The ending's clear time shows the seconds too, as in Redux.",
+          "on": true
+        },
+        {
+          "id": "item_sounds",
+          "name": "Item Sounds",
+          "description": "Expansion tanks play a short sound, not the item fanfare.",
+          "on": true
+        },
+        {
+          "id": "fireflea_xray",
+          "name": "Fireflea X-ray",
+          "description": "The X-ray scope shows the rock behind a room, and sees through Fireflea rooms.",
+          "on": true
+        },
+        {
+          "id": "power_bomb_reveal",
+          "name": "Power Bomb Reveal",
+          "description": "A Power Bomb's blast shows hidden Super Missile, crumble and Speed Booster blocks, as a bomb's does.",
+          "on": true
+        },
+        {
+          "id": "missile_station",
+          "name": "Missile Station",
+          "description": "Missile stations refill Super Missiles and Power Bombs too, even when full.",
+          "on": true
+        },
+        {
+          "id": "save_refill",
+          "name": "Save Refill",
+          "description": "Save stations refill energy, reserve tanks and ammunition before they save.",
+          "on": false
+        },
+        {
+          "id": "skip_ceres",
+          "name": "Skip Ceres",
+          "description": "A new game begins in the gunship on Zebes, with no opening and no Ceres.",
+          "on": false
+        },
+        {
+          "id": "tourian_doors",
+          "name": "Tourian Doors",
+          "description": "The doors back from the baby Metroid's room stay locked until it lets Samus go, then open for good.",
+          "on": true
+        },
+        {
+          "id": "enemy_drops",
+          "name": "Enemy Drops",
+          "description": "Redux's chances of what each enemy leaves: more Super Missiles and Power Bombs, and seldom nothing.",
+          "on": true
+        },
+        {
+          "id": "quicksand",
+          "name": "Quicksand",
+          "description": "Quicksand barely pulls her down as she jumps or falls in it, and fast sand falls not at all, as in Redux.",
+          "on": true
+        },
+        {
+          "id": "reserve_tanks",
+          "name": "Reserve Tanks",
+          "description": "A reserve tank comes full, a refill leaves in the reserves what she did not need and keeps her safe from a hurt, and pouring them by hand stops when asked, as in Redux.",
           "on": true
         }
       ],

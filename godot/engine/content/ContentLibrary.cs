@@ -117,6 +117,12 @@ public sealed class ContentLibrary
         /// <summary>Each picture's front part by the picture's name; null for one with none (<see cref="FrontOf"/>).</summary>
         public Dictionary<string, string?> Fronts { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>
+        /// The pictures others are drawn from, read as images as large as their files are, by their names: many pictures share
+        /// a few parts, read once for as long as what is laid over the tree stays (<see cref="DrawnFromParts"/>).
+        /// </summary>
+        public Dictionary<string, Image> Parts { get; } = new(StringComparer.Ordinal);
+
         /// <summary>The folders laid over the tree, first first, as absolute paths; none while none are (<see cref="LayOver"/>).</summary>
         public IReadOnlyList<string> Layers { get; set; } = [];
 
@@ -320,6 +326,7 @@ public sealed class ContentLibrary
         _textures.Maps.Clear();
         _textures.Fronts.Clear();
         _textures.DefinedScenes.Clear();
+        _textures.Parts.Clear();
         _textures.Layings++;
         return true;
     }
@@ -735,17 +742,66 @@ public sealed class ContentLibrary
 
     /// <summary>
     /// The picture named <paramref name="path"/>, read as an image: its file read and turned as the name shows it
-    /// (<see cref="PictureNames.TurnOf"/>).
+    /// (<see cref="PictureNames.TurnOf"/>), or one drawn from its parts (<see cref="DrawnFromParts"/>).
     /// </summary>
     private Image ReadImage(string path)
     {
+        if (PartsOf(path) is { } parts)
+            return DrawnFromParts(path, parts);
         Image image = Image.LoadFromFile(RequireFile(path)) ?? throw new ContentException(path, "is not a picture the game can read.");
         PictureTurns.Turn(image, TurnOf(path));
         return image;
     }
 
-    /// <summary>What tells the picture named <paramref name="path"/> from others: its file and the turn it is read by.</summary>
-    private string Stored(string path) => $"{RequireFile(path)}#{TurnOf(path)}";
+    /// <summary>The parts the picture named <paramref name="path"/> is drawn from; null for one in a file.</summary>
+    private IReadOnlyList<PicturePart>? PartsOf(string path) =>
+        Replacement(path) is null && IsPicture(path) ? Pictures.PartsOf(ForSet(path)) : null;
+
+    /// <summary>
+    /// The picture named <paramref name="path"/> drawn from its parts: each, or the piece of it that is the part, turned by
+    /// its turn and laid over those before it where it lies, clear where none is. It is drawn as many pixels to a game
+    /// pixel as the largest of their files has, so that one a player has redrawn larger (#4812) is shown as large as it is.
+    /// </summary>
+    private Image DrawnFromParts(string path, IReadOnlyList<PicturePart> parts)
+    {
+        Vector2I SizeOf(string name) => Pictures.SizeOf(ForSet(name)) ?? throw new ContentException(name, "is drawn from parts, or one of them, but has no size.");
+        (PicturePart Part, Image Read, Vector2I Size)[] drawn = [.. parts.Select(part => (part, PartRead(part.Picture), SizeOf(part.Picture)))];
+        int scale = drawn.Max(each => Mathf.CeilToInt(Math.Max(each.Read.GetWidth() / (float)each.Size.X, each.Read.GetHeight() / (float)each.Size.Y)));
+        Vector2I size = SizeOf(path) * scale;
+        Image whole = Image.CreateEmpty(size.X, size.Y, false, Image.Format.Rgba8);
+        foreach ((PicturePart part, Image read, Vector2I own) in drawn)
+        {
+            var scaled = (Image)read.Duplicate();
+            if (scaled.GetSize() != own * scale)
+                scaled.Resize(own.X * scale, own.Y * scale, Image.Interpolation.Nearest);
+            Image piece = part.From is { } from ? scaled.GetRegion(new Rect2I(from.Position * scale, from.Size * scale)) : scaled;
+            PictureTurns.Turn(piece, part.Turn);
+            whole.BlendRect(piece, new Rect2I(Vector2I.Zero, piece.GetSize()), part.At * scale);
+        }
+
+        return whole;
+    }
+
+    /// <summary>The picture named <paramref name="path"/>, which others are drawn from, read once.</summary>
+    private Image PartRead(string path)
+    {
+        string name = ForSet(path);
+        if (!_textures.Parts.TryGetValue(name, out Image? read))
+        {
+            read = ReadImage(path);
+            read.Convert(Image.Format.Rgba8);
+            _textures.Parts[name] = read;
+        }
+
+        return read;
+    }
+
+    /// <summary>
+    /// What tells the picture named <paramref name="path"/> from others: its file and the turn it is read by, or its
+    /// name where it is drawn from parts.
+    /// </summary>
+    private string Stored(string path) =>
+        PartsOf(path) is null ? $"{RequireFile(path)}#{TurnOf(path)}" : $"parts:{ForSet(path)}";
 
     /// <summary>How steep a picture's surface is made from the change in its height from pixel to pixel.</summary>
     private const float SurfaceSteepness = 3f;

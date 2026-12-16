@@ -30,15 +30,12 @@ public partial class Ending : Cinematic
     /// <summary>The data file of what it shows.</summary>
     public string DataFile { get; set; } = "cinematics/ending.json";
 
-    /// <summary>The hours of play the game was cleared in.</summary>
-    public int ClearHours { get; set; }
-
-    /// <summary>The minutes of play past those hours.</summary>
-    public int ClearMinutes { get; set; }
+    /// <summary>The time the game was cleared in, which the reward goes by: the time played, or the one the player has set.</summary>
+    public TimeSpan ClearTime { get; set; }
 
     /// <summary>
-    /// The time the clear time shows in place of the hours and minutes of play, to the second (ACCURATE TIME, #3035);
-    /// none to show those. The reward still goes by the hours of play.
+    /// The time the clear time shows in its place, to the second (ACCURATE TIME, #3035); none to show that. The reward
+    /// still goes by that.
     /// </summary>
     public TimeSpan? ShownTime { get; set; }
 
@@ -57,11 +54,9 @@ public partial class Ending : Cinematic
         ArgumentNullException.ThrowIfNull(session);
         // The settings may give the ending a clear time of their own; the time played is not changed.
         int? setTime = Settings.PlayerSettings.EndingTime.In(session.Settings);
-        long minutes = setTime ?? session.Progress.PlayUpdates / 3600;
         return new Ending
         {
-            ClearHours = (int)Math.Min(99, minutes / 60),
-            ClearMinutes = (int)(minutes % 60),
+            ClearTime = setTime is { } minutes ? TimeSpan.FromMinutes(minutes) : Figures.Played(session),
             // ACCURATE TIME shows every update the game was under way, to the second, at sixty updates a second.
             ShownTime = setTime is null && Settings.PlayerSettings.AccurateTime.In(session.Settings)
                 ? TimeSpan.FromSeconds(session.Progress.GameUpdates / 60) : null,
@@ -262,7 +257,9 @@ public partial class Ending : Cinematic
             _resultTexts[words] = text;
         }
 
-        PlacedFontData figures = _data.ClearTimeFigures;
+        ClearTimeFiguresData figures = _data.ClearTimeFigures;
+        if (figures.PutUp.Any(static together => together < 1))
+            throw new ContentException(DataFile, "puts up fewer than one of the clear time's figures at a step.");
         _clearTime = new PixelText
         {
             Name = "ClearTime", Font = PixelFont.Read(Session.Content, figures.Font), Position = new Vector2(figures.X, figures.Y),

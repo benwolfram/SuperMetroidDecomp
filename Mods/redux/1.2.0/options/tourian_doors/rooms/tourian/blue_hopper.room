@@ -1,0 +1,9 @@
+{
+ "versions": {
+  "baby_metroid_music_skipped": {
+   "music": "tourian",
+   "music_set": "tourian",
+   "keeps_music": false
+  }
+ }
+}

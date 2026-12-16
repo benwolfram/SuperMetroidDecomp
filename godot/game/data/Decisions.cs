@@ -5,7 +5,7 @@ namespace Game.Data;
 /// <summary>
 /// The decisions of play that are this game's own (<see cref="Decision"/>), beside those of any player's
 /// (<see cref="Engine.Actors.PlayerDecisions"/>). Each is answered no by the game itself, which is the cartridge's way;
-/// Super Metroid Redux's physics (#4291), a mod, answer yes to all of them.
+/// Super Metroid Redux (#4291, #4806), a mod, answers yes to them all, each in the option it belongs to.
 /// </summary>
 [Engine.Mods.ModNames("Decisions")]
 public static class Decisions
@@ -67,12 +67,31 @@ public static class Decisions
     /// <summary>Her body attacking as the speed booster's boost, the shinespark or the screw attack passes through a frozen enemy (Redux's $A0:FFD0).</summary>
     public static Decision PassesFrozenEnemies { get; } = new("passes_frozen_enemies");
 
+    /// <summary>Her reserves keep what is left once she is full: a refill, by itself or poured on the pause screen, takes from them only what she needed and ends on the update after the last it gave, the first to give her nothing. The cartridge's empties them of the rest as she becomes full ($82:DC31, $82:AF4F).</summary>
+    public static Decision ReservesKeepTheRest { get; } = new("reserves_keep_the_rest");
+
+    /// <summary>A refill from her reserves holds what is left of her safety from a hurt: every update of it, its last too, adds one to the count of it before the count is taken down, so she comes out of it as safe as she went in. The cartridge's lets the count run down beneath the refill ($82:DC31, $A0:9169).</summary>
+    public static Decision RefillHoldsSafety { get; } = new("refill_holds_safety");
+
+    /// <summary>The pouring of her reserves on the pause screen can be stopped: it stops as the selector leaves its line, not to go on by itself when the selector comes back, and at a press of confirm while it pours, the selector going back to the line above. The cartridge's goes on where it left off, and a press does nothing to it ($82:AF4F).</summary>
+    public static Decision PouringCanStop { get; } = new("pouring_can_stop");
+
+    /// <summary>Looking down the pause screen's suits for something she has can find the last of them, the Screw Attack. The cartridge's search gives up before it once it passes one she has not got ($82:B4C4).</summary>
+    public static Decision SuitSearchReachesLast { get; } = new("suit_search_reaches_last");
+
+    /// <summary>The X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the rock a room draws behind itself, in any room whose blocks it sees. The cartridge's shows none.</summary>
+    public static Decision ScopeShowsRockBehind { get; } = new("scope_shows_rock_behind");
+
+    /// <summary>The X-ray scope sees the blocks of a room its Firefleas darken as of any other, lifting their dark while it looks. The cartridge's sees none there ($91:D143). Such a room draws its rock behind itself, which the scope hides in a room it sees through unless it shows the rock behind too.</summary>
+    public static Decision ScopeSeesThroughDarkenedRooms { get; } = new("scope_sees_through_darkened_rooms");
+
     /// <summary>Every one of them.</summary>
     public static IReadOnlyList<Decision> All { get; } =
     [
         WallJumpStrikesAtOnce, HeavySpikesHurtUnpowered, BoostPacedByStage, BoostOutlastsSpinTurn, QuickMorph,
         Backflip, DamageBoostLifts, Respin, JumpAddsHalfDash, SparkLaunchedAsHeld,
         SparkRunsOnFromSlopes, SparkCostsNothing, SparkCrashDrawsIn, SpinFreeInLiquid, GrappleLetsGoSpinning,
-        InstantBomb, SuperMissileRecoil, DraygonLetsGoInDamageBoost, PassesFrozenEnemies,
+        InstantBomb, SuperMissileRecoil, DraygonLetsGoInDamageBoost, PassesFrozenEnemies, ReservesKeepTheRest,
+        RefillHoldsSafety, PouringCanStop, SuitSearchReachesLast, ScopeShowsRockBehind, ScopeSeesThroughDarkenedRooms,
     ];
 }

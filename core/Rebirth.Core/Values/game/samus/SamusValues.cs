@@ -224,6 +224,18 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>How many updates of the charge it takes for a spin jump to hurt what it touches.</summary>
     public int ChargedSpinUpdates { get; set; } = 60;
 
+    /// <summary>How many updates of the charge it takes for her suit to pulse with a full charge.</summary>
+    public int ChargePulseUpdates { get; set; } = 60;
+
+    /// <summary>How many updates of the charge it takes for a bomb spread to be let loose from the ball.</summary>
+    public int BombSpreadChargeUpdates { get; set; } = 60;
+
+    /// <summary>How far from her, in pixels, the ice special attack's lights circle her.</summary>
+    public int IceSpecialAttackCircleRadius { get; set; } = 32;
+
+    /// <summary>How long she is kept from firing each update the ice special attack's lights circle her.</summary>
+    public int IceSpecialAttackCircleHoldUpdates { get; set; } = 2;
+
     /// <summary>
     /// How much faster the X-ray scope's cone opens each update, in 256ths of a turn: it opens by nothing at first, and
     /// each update by this much more than the update before.
@@ -247,6 +259,9 @@ public sealed partial class SamusValues : PlayerValues
 
     /// <summary>The widest the X-ray scope's cone opens to each side of its middle, in 256ths of a turn.</summary>
     public int XrayWidestHalfWidth { get; set; } = 10;
+
+    /// <summary>How far the X-ray scope's cone swings each update up or down is held, in 256ths of a turn.</summary>
+    public int XraySwingStep { get; set; } = 1;
 
     /// <summary>How far the X-ray scope sees, in pixels.</summary>
     public int XrayReach { get; set; } = 256;

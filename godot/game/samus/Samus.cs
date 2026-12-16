@@ -1913,7 +1913,8 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
         // A full charge is remembered for as long as the button stays down, even into the morph ball.
         bool held = input.IsHeld(GameAction.Attack);
-        bool beamCharged = Weapons.Selected is { Name: Arsenal.Beam, ChargeUpdates: > 0 } selectedBeam && ChargeReaches(selectedBeam.ChargeUpdates);
+        // The spread asks for its own full charge, which need not be the beam's: a mod may charge the beam sooner.
+        bool beamCharged = Weapons.Selected is { Name: Arsenal.Beam, ChargeUpdates: > 0 } && ChargeReaches(Values.BombSpreadChargeUpdates);
         if (!held)
             (_spreadCharged, _spreadHeld) = (false, 0);
         else if (beamCharged)
@@ -2112,7 +2113,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
         for (int part = 0; part < lights.Length; part++)
         {
-            lights[part].Begin(part, Facing == Facing.Right, lights);
+            lights[part].Begin(part, Facing == Facing.Right, lights, Values);
 
             // The leading pair become the trailing pair's shot as they start to fall, as the cartridge's do.
             if (part < 2 && !ReferenceEquals(trailing, shot))
@@ -2968,8 +2969,8 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     private int StrideSlowing => PictureHold(asChangeBegins: false);
 
     /// <summary>
-    /// Turns the low-energy warning off and stops what sounds on its channel, as a save station that refills her in hard
-    /// mode does as it begins (#3038): while her energy is still low the warning starts again on her next update.
+    /// Turns the low-energy warning off and stops what sounds on its channel, as a save station that fills her does as
+    /// it begins (<see cref="SaveRefill"/>): while her energy is still low the warning starts again on her next update.
     /// </summary>
     public void SilenceLowEnergyWarning()
     {

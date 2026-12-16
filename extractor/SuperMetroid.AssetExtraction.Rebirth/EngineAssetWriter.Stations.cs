@@ -50,6 +50,9 @@ public sealed partial class EngineAssetWriter
         _tree.WriteData("objects/save_station_rest.json", Display(StationAnimation.SaveIdle, savePadX, savePadY).Serialize());
         _tree.WriteData("objects/save_station_working.json", Display(StationAnimation.SaveFlash, savePadX, savePadY).Serialize());
 
+        // Its values: it fills nothing before it asks to save, as the cartridge's asks at once ($84:AFEE).
+        _tree.WriteData("objects/save_station.json", new SaveStationValues().Serialize());
+
         // Its electricity: a band that sweeps down the pod over and over while the save is made. The old game places
         // it from the pad's block and moves it a step each update.
         {
@@ -98,6 +101,17 @@ public sealed partial class EngineAssetWriter
             if (rule.AcquiredAnimation is { } acquired)
                 _tree.WriteData($"objects/{name}_done.json", Display(acquired, stationX, 0).Serialize());
 
+            // A refill station's data: what it fills, and that it turns away one who is full already, as the
+            // cartridge's access checks do ($84:B29D, $84:B2D0, $84:B300) before its activation fills only what it
+            // names ($84:8CAF, $84:8CD0).
+            if (rule.Reward is StationReward.Refills { Refill: var refill })
+            {
+                new EngineObjectFile<StationValues>(_tree, $"objects/{name}.json")
+                    .With(v => v.Refills = [AmountFilled(refill)])
+                    .With(v => v.WorksWhenFull = false)
+                    .Write();
+            }
+
             foreach (HorizontalDirection side in new[] { HorizontalDirection.Left, HorizontalDirection.Right })
             {
                 StationAccessObjectDefinition arm = StationAccessObjectDefinitions.Arms[new StationAccess(kind, side)];
@@ -116,4 +130,12 @@ public sealed partial class EngineAssetWriter
             }
         }
     }
+
+    /// <summary>The name of the inventory amount a refill station fills.</summary>
+    private static string AmountFilled(StationRefill refill) => refill switch
+    {
+        StationRefill.Energy => "energy",
+        StationRefill.Missiles => "missiles",
+        _ => throw new InvalidDataException($"A station refills {refill}, which has no amount of the Godot game's."),
+    };
 }

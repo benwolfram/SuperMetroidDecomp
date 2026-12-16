@@ -36,4 +36,10 @@ public sealed partial class WeaponVariantData
 
     /// <summary>Its damage charged.</summary>
     public int? ChargedDamage { get; set; }
+
+    /// <summary>The speed of its shots straight; the weapon's when not given.</summary>
+    public Pixels? Speed { get; set; }
+
+    /// <summary>The speed of its shots diagonally, along each axis; the weapon's when not given.</summary>
+    public Pixels? DiagonalSpeed { get; set; }
 }

@@ -54,10 +54,6 @@ public abstract partial class GameDefinition : Resource
     [Export]
     public PackedScene? PlayerScene { get; set; }
 
-    /// <summary>The room a new game starts in, by its file's path in the assets tree (<see cref="RoomBuilder"/>).</summary>
-    [Export]
-    public string FirstRoom { get; set; } = "";
-
     /// <summary>The data file that says what each piece of equipment lets the player do; empty for a game in which each is an ability of its own (<see cref="EquipmentAbilities"/>).</summary>
     [Export]
     [ModFile(typeof(EquipmentListData))]
@@ -80,6 +76,9 @@ public abstract partial class GameDefinition : Resource
     /// <summary>The decisions of play that are this game's own, beside the engine's of any player's (<see cref="PlayerDecisions"/>).</summary>
     public abstract IReadOnlyList<Decision> Decisions { get; }
 
+    /// <summary>The moments that are this game's own, beside the engine's of any room (<see cref="RoomMoments"/>).</summary>
+    public abstract IReadOnlyList<Moment> Moments { get; }
+
     /// <summary>What this game's data files are written as, by their paths: the first that takes a path is its.</summary>
     public abstract IReadOnlyList<DataForm> DataForms { get; }
 
@@ -92,16 +91,22 @@ public abstract partial class GameDefinition : Resource
         List<MomentRule> rules = [];
         if (RulesFile.Length > 0 && content.Has(RulesFile))
             content.ReadData(RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
+        CheckMoments(rules, RulesFile);
         return rules;
+    }
+
+    /// <summary>Refuses a rule of <paramref name="rules"/>, which the file <paramref name="source"/> gives, that answers no moment there is.</summary>
+    /// <exception cref="ContentException">A rule is on what is no moment of the engine's or of this game's.</exception>
+    internal void CheckMoments(IEnumerable<MomentRule> rules, string source)
+    {
+        string[] moments = [.. RoomMoments.All.Concat(Moments).Select(moment => moment.Name)];
+        if (rules.FirstOrDefault(rule => !moments.Contains(rule.On)) is { } wrong)
+            throw new ContentException(source, $"has a rule on \"{wrong.On}\", which is none of the game's moments: {string.Join(", ", moments)}.");
     }
 
     /// <summary>What <paramref name="content"/> says each piece of equipment lets the player do.</summary>
     internal EquipmentAbilities ReadAbilities(ContentLibrary content) =>
         EquipmentFile.Length == 0 ? EquipmentAbilities.ByName : EquipmentAbilities.Read(content, EquipmentFile);
-
-    /// <summary>The name of the entry point in that room where the player starts.</summary>
-    [Export]
-    public string FirstEntryPoint { get; set; } = "";
 
     /// <summary>
     /// Every room of the game as <paramref name="content"/> gives them, those of the mods laid over it among them. As the

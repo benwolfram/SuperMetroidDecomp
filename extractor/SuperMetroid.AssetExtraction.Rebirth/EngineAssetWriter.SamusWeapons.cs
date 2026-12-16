@@ -415,6 +415,7 @@ public sealed partial class EngineAssetWriter
     /// <summary>Writes the beam: every combination she can carry, plain and charged, and the hyper beam.</summary>
     private void WriteSamusBeam()
     {
+        WriteBeamCharacters();
         const SamusBeamCombination plain = SamusBeamCombination.Power;
         static List<string> Kinds(SamusBeamCombination beams, bool charged = false)
         {

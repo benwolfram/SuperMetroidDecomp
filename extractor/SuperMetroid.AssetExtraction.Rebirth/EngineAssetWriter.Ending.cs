@@ -93,11 +93,13 @@ public sealed partial class EngineAssetWriter
         (int _, int _, int figureOriginX, int figureOriginY) = _sheets.SpriteSize(EndingSpriteSheets.Explosion, figureFrames[0]);
         if (figureFrames.Any(frame => _sheets.SpriteSize(EndingSpriteSheets.Explosion, frame) is var (_, _, x, y) && (x, y) != (figureOriginX, figureOriginY)))
             throw new InvalidDataException("The clear time's figures are not all placed alike from their points.");
-        var clearTimeFigures = new PlacedFontData
+        var clearTimeFigures = new ClearTimeFiguresData
         {
             Font = CellLettering(EndingSpriteSheets.Explosion, figureFrames, "0123456789:", $"{folder}/clear_time_figures", null, figures.Key),
             X = EndingActorDefinitions.ClearTimeColon.Position.X - 2 * Cell - figureOriginX,
             Y = EndingActorDefinitions.ClearTimeColon.Position.Y - figureOriginY,
+            Words = Words("ending_time_to_the_minute", "{play_hours}:{play_minutes}"),
+            AccurateWords = Words("ending_time_to_the_second", "{play_hours}:{play_minutes}:{play_seconds}"),
         };
 
         // Samus as the clear time has earned her being seen: waiting, making her gesture, and leaping.
@@ -108,9 +110,19 @@ public sealed partial class EngineAssetWriter
             name, sprite.Animation, sheet, CinematicSpriteFamily.EndingReward, EndingShade(sprite.Colouring, EndingColourLoad.PostCredits));
         Idle("suitless_idle", EndingActorDefinitions.SuitlessRewardBody, suitless);
         Idle("suitless_legs_idle", EndingActorDefinitions.SuitlessRewardLegs, suitless);
-        Idle("suited_idle", EndingActorDefinitions.ArmoredRewardBody, suited);
-        Idle("helmet_idle", EndingActorDefinitions.ArmoredRewardHead, suited);
+        Idle(SuitedIdle, EndingActorDefinitions.ArmoredRewardBody, suited);
+        Idle(HelmetIdle, EndingActorDefinitions.ArmoredRewardHead, suited);
         Idle("head_idle", EndingActorDefinitions.HelmetlessRewardHead, suited);
+        _suitedSamusAtRest = [AtRest(SuitedIdle, EndingActorDefinitions.ArmoredRewardBody), AtRest(HelmetIdle, EndingActorDefinitions.ArmoredRewardHead)];
+
+        // A piece of Samus waiting in her suit: its one picture, and where its corner lies on the screen.
+        SuitedSamusPiece AtRest(string name, EndingSpriteDefinition sprite)
+        {
+            TimelineData timeline = timelines[name]!;
+            if (timeline is not { Steps: [{ Picture: { Length: > 0 } picture }], Offset: { } offset })
+                throw new InvalidDataException($"Samus waiting in her suit ({name}) is not one picture placed from her point, which the pause screen draws her from.");
+            return new SuitedSamusPiece(picture, sprite.Position.X + offset.X, sprite.Position.Y + offset.Y);
+        }
 
         void Gesture(string name, EndingRewardActor actor, SpriteSheetId sheet)
         {

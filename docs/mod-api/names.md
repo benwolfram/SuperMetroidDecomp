@@ -141,7 +141,7 @@ The questions a condition can ask.
 
 The decisions of how a player moves (decision).
 
-The decisions of play that are this game's own (decision), beside those of any player's (player decisions). Each is answered no by the game itself, which is the cartridge's way; Super Metroid Redux's physics, a mod, answer yes to all of them.
+The decisions of play that are this game's own (decision), beside those of any player's (player decisions). Each is answered no by the game itself, which is the cartridge's way; Super Metroid Redux, a mod, answers yes to them all, each in the option it belongs to.
 
 | Name | What it is |
 | --- | --- |
@@ -171,6 +171,12 @@ The decisions of play that are this game's own (decision), beside those of any p
 | `super_missile_recoil` | A Super Missile fired straight down in the air sends her up (Redux's $90:FAA0). |
 | `draygon_lets_go_in_damage_boost` | Draygon lets her go in a damage boost away from the way she faces, in place of standing (Redux's $90:E2E9). |
 | `passes_frozen_enemies` | Her body attacking as the speed booster's boost, the shinespark or the screw attack passes through a frozen enemy (Redux's $A0:FFD0). |
+| `reserves_keep_the_rest` | Her reserves keep what is left once she is full: a refill, by itself or poured on the pause screen, takes from them only what she needed and ends on the update after the last it gave, the first to give her nothing. The cartridge's empties them of the rest as she becomes full ($82:DC31, $82:AF4F). |
+| `refill_holds_safety` | A refill from her reserves holds what is left of her safety from a hurt: every update of it, its last too, adds one to the count of it before the count is taken down, so she comes out of it as safe as she went in. The cartridge's lets the count run down beneath the refill ($82:DC31, $A0:9169). |
+| `pouring_can_stop` | The pouring of her reserves on the pause screen can be stopped: it stops as the selector leaves its line, not to go on by itself when the selector comes back, and at a press of confirm while it pours, the selector going back to the line above. The cartridge's goes on where it left off, and a press does nothing to it ($82:AF4F). |
+| `suit_search_reaches_last` | Looking down the pause screen's suits for something she has can find the last of them, the Screw Attack. The cartridge's search gives up before it once it passes one she has not got ($82:B4C4). |
+| `scope_shows_rock_behind` | The X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the rock a room draws behind itself, in any room whose blocks it sees. The cartridge's shows none. |
+| `scope_sees_through_darkened_rooms` | The X-ray scope sees the blocks of a room its Firefleas darken as of any other, lifting their dark while it looks. The cartridge's sees none there ($91:D143). Such a room draws its rock behind itself, which the scope hides in a room it sees through unless it shows the rock behind too. |
 
 ## Equipment
 
@@ -230,6 +236,17 @@ The names of the story events: things that happen once and are remembered as fac
 | `ceres_elevator_door_destroyed` | The way to Ceres's elevator has been blown open. |
 | `all_items_spawn` | The game is a randomizer's, in which every item lies in every state of its room, as Map Rando's All Items Spawn patch has it: the items the cartridge's rooms hold only once Phantoon is defeated, Zebes is awake or Samus has the Morph Ball and missiles (the rooms' files). Recorded as a randomizer game begins, and by no other game. |
 
+## Figures
+
+The figures of the game so far that the words of a screen may write, each by its name in braces where it goes (`"{play_hours}:{play_minutes}"`): the pause screen's, and the ending's clear time.
+
+| Name | What it is |
+| --- | --- |
+| `items_found_percent` | The share of the places items lie in the world whose items she has found, out of a hundred, as three figures, a stop and a tenth: `045.0`. |
+| `play_hours` | The hours of the time, in two figures, held at 99: of the time played, or on the ending of the time it shows. |
+| `play_minutes` | The minutes of the time past its hours, in two figures. |
+| `play_seconds` | The seconds of the time past its minutes, in two figures. |
+
 ## Kinds of hit
 
 A named kind of damage. The engine names the two it deals itself; a game names the rest. What can be hit lists its reactions by kind, and barriers and blocks list the kinds they accept.
@@ -261,7 +278,9 @@ The names of this game's kinds of damage, beside the engine's own two. A hit car
 
 ## Moments
 
-A named point of a room's update at which something has just happened, which rules answer (moment rule, #4978). Each is called where it happens, at once, and its rules act before anything else is played.
+The moments of any room (moment).
+
+The moments that are this game's own (moment), beside those of any room (room moments): points its enemies and bosses come to in its story. Nothing of the game's own follows them; a mod's rules may.
 
 | Name | What it is |
 | --- | --- |
@@ -270,6 +289,7 @@ A named point of a room's update at which something has just happened, which rul
 | `item_collected` | An item has been taken; by the name its place is remembered by, or its definition. |
 | `player_hurt` | The player has been hurt; by the name of what hurt them. |
 | `cue_reached` | An enemy's timeline has reached a cue; by the cue, or the enemy's name in the room. |
+| `baby_metroid_let_go` | The baby Metroid has drained Samus almost to nothing and lets her go, as her energy falls below 2 ($A9:F29A); by its name in the room, or its definition. |
 
 ## Music
 

@@ -47,6 +47,14 @@ public sealed partial class EngineAssetWriter
         _ => throw new InvalidDataException($"The Godot game has no one name for {beam}."),
     };
 
+    /// <summary>The Godot game's name for what one of the equipment page's controls switches.</summary>
+    private static string UpgradeName(PauseUpgradeControl control) => control.Upgrade switch
+    {
+        BeamPauseUpgrade beamUpgrade => BeamName(beamUpgrade.Beam),
+        ItemPauseUpgrade item => EquipmentName(item.Item),
+        _ => throw new InvalidDataException($"The pause screen switches {control.Upgrade}, which this does not know."),
+    };
+
     /// <summary>Writes the pause screen's data file and pictures.</summary>
     private void WritePause()
     {
@@ -130,20 +138,14 @@ public sealed partial class EngineAssetWriter
         }
 
         // The things she can switch: the beams on the left of the page, under her reserves; her suits and boots on the right.
-        var controls = new List<EquipmentControlData>();
+        var controls = new Dictionary<string, EquipmentControlData>(StringComparer.Ordinal);
         foreach (PauseUpgradeControl control in PauseEquipmentControls.Upgrades)
         {
             PlacedPictureData on = Worded(PauseEquipmentPictures.LabelFrame(control.Label, PauseEquipmentLabelState.Enabled), LabelWord(control.Label, 0));
             PlacedPictureData off = Worded(PauseEquipmentPictures.LabelFrame(control.Label, PauseEquipmentLabelState.Disabled), LabelWord(control.Label, 0));
             bool beam = control.Category == PauseEquipmentCategory.Beams;
-            controls.Add(new EquipmentControlData
+            controls.Add(UpgradeName(control), new EquipmentControlData
             {
-                Equipment = control.Upgrade switch
-                {
-                    BeamPauseUpgrade beamUpgrade => BeamName(beamUpgrade.Beam),
-                    ItemPauseUpgrade item => EquipmentName(item.Item),
-                    _ => throw new InvalidDataException($"The pause screen switches {control.Upgrade}, which this does not know."),
-                },
                 Side = beam ? "left" : "right",
                 Beam = beam,
                 // The column of the page it is in, which the selector moves along and between.
@@ -181,6 +183,7 @@ public sealed partial class EngineAssetWriter
                 _ => throw new InvalidDataException($"The pause screen draws her as {wireframe}, which this does not know."),
             };
             wireframes[name] = Placed(PauseEquipmentPictures.WireframeFrame(wireframe));
+            WriteSuitedSamusInColour(wireframe, wireframes[name].Picture, folder);
         }
 
         // The bar of her reserves: a little tank for each she has, full, empty or part filled, and a cap after the last.
@@ -238,6 +241,7 @@ public sealed partial class EngineAssetWriter
             PauseEquipmentPictures.LabelFrame(firstControl.Label, PauseEquipmentLabelState.Disabled),
             PauseEquipmentPictures.ReserveModeFrame(ReserveTankMode.Auto), selectorLooks[Named(PauseEquipmentCategory.Suits)][0].Picture);
         PlacedPictureData equipmentBase = Worded(PauseEquipmentPictures.BaseFrame, [.. BaseHeadings]);
+        WriteFiguresLettering();
         PlacedPictureData autoMode = Worded(PauseEquipmentPictures.ReserveModeFrame(ReserveTankMode.Auto), ModeWord("MODE [ AUTO ]"));
         // The options page's button, the game's own (game/pause), writes this on its plate (#4746, #4829).
         Words("pause_config", "CONFIG");
@@ -281,6 +285,7 @@ public sealed partial class EngineAssetWriter
                 HyperSide = "left",
                 // The suit the selector goes to from the beams when it is sent right.
                 BeamsRightEnters = EquipmentName(((ItemPauseUpgrade)PauseEquipmentControls.BeamsRightSuitEntry.Upgrade).Item),
+                Apart = [.. PauseEquipmentControls.Apart.Select(group => group.Select(UpgradeName).ToList())],
                 Controls = controls,
                 Selector = new EquipmentSelectorData
                 {

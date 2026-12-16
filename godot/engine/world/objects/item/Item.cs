@@ -77,6 +77,13 @@ public partial class Item : RoomObject, IFinishesAfterMessages
     public bool IsCovered => Room.Terrain.IsSolidIn(Area, SlopeTreatment.Wall)
         || Room.Objects.OfType<Barrier>().Any(barrier => !barrier.HasOpened && barrier.Covers(Area));
 
+    /// <summary>
+    /// Whether it lies in a shell: a barrier's solid part stands over it, opened or not, as the cartridge's orb stands
+    /// over an item in a Chozo ball and over no item in the open or hidden in scenery. It is collected as its type has
+    /// one so held (<see cref="ItemType.InShell"/>).
+    /// </summary>
+    public bool LiesInShell => Room.Objects.OfType<Barrier>().Any(barrier => barrier.Covers(Area));
+
     /// <inheritdoc/>
     public override bool MustBeRemembered => true;
 
@@ -200,15 +207,16 @@ public partial class Item : RoomObject, IFinishesAfterMessages
             _held = null;
         }
 
-        // The game says how it is heard and how long its message holds.
-        ItemAnnouncement announced = Room.Session.Definition.AnnouncesItem(Room.Session, Type);
+        // The game says how it is heard and how long its message holds, from its type as it lies.
+        ItemAnnouncement announced =
+            Room.Session.Definition.AnnouncesItem(Room.Session, LiesInShell ? Type.InShell : Type);
         if (announced.Sound.Length > 0)
             Room.Session.Sounds.Request(announced.Sound, channel: announced.SoundChannel, from: this);
         if (Type.Message.Length > 0)
             Room.Session.RequestMessage(Type.Message, announced.Fanfare, announced.MessageHoldUpdates);
         Room.Player.OnItemCollected();
         if (Room.AnswersMoments)
-            Room.Happens(Moment.ItemCollected, RememberedAs, TypeFile);
+            Room.Happens(RoomMoments.ItemCollected, RememberedAs, TypeFile);
         _stage = Stage.AwaitingMessage;
         Room.FinishAfterMessages(this);
     }

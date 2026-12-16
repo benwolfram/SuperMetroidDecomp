@@ -81,7 +81,7 @@ public partial class Ending
     private bool _percentageShown;
 
     /// <summary>Which reward the clear time has earned.</summary>
-    private RewardKind Reward => ClearHours < 3 ? RewardKind.Suitless : ClearHours < 10 ? RewardKind.Helmetless : RewardKind.Armoured;
+    private RewardKind Reward => ClearTime.TotalHours < 3 ? RewardKind.Suitless : ClearTime.TotalHours < 10 ? RewardKind.Helmetless : RewardKind.Armoured;
 
     /// <summary>Puts Samus up as she waits.</summary>
     private void SpawnIdleSamus()

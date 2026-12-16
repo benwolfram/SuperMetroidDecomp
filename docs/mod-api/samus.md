@@ -435,11 +435,16 @@ It has all a [PlayerValues](#playervalues) has, and:
 | `spin_landing_pictures` | a list, each a whole number | How many updates each picture of her settling after landing from a spin or a wall jump is held, in order. |
 | `wall_jump_ready_pictures` | a list, each a whole number | How many updates each picture of a spin that has found a wall to jump from is held, in order: the spin stays ready to jump off the wall as long as they last. |
 | `charged_spin_updates` | a whole number | How many updates of the charge it takes for a spin jump to hurt what it touches. |
+| `charge_pulse_updates` | a whole number | How many updates of the charge it takes for her suit to pulse with a full charge. |
+| `bomb_spread_charge_updates` | a whole number | How many updates of the charge it takes for a bomb spread to be let loose from the ball. |
+| `ice_special_attack_circle_radius` | a whole number | How far from her, in pixels, the ice special attack's lights circle her. |
+| `ice_special_attack_circle_hold_updates` | a whole number | How long she is kept from firing each update the ice special attack's lights circle her. |
 | `xray_widening_step` | a number | How much faster the X-ray scope's cone opens each update, in 256ths of a turn: it opens by nothing at first, and each update by this much more than the update before. |
 | `xray_aim_bands` | a list, each a whole number | The angles of the X-ray scope from straight up, in 256ths of a turn, at which her look changes: from looking up to raised, to level, to lowered, to looking down. |
 | `xray_warm_up_updates` | a whole number | How many updates the X-ray scope takes to open, in which the run action is not looked at. |
 | `xray_closing_updates` | a whole number | How many more updates the X-ray scope holds her and the room once the run action is found let go; the update after them lets go. |
 | `xray_widest_half_width` | a whole number | The widest the X-ray scope's cone opens to each side of its middle, in 256ths of a turn. |
+| `xray_swing_step` | a whole number | How far the X-ray scope's cone swings each update up or down is held, in 256ths of a turn. |
 | `xray_reach` | a whole number | How far the X-ray scope sees, in pixels. |
 | `fast_fall_look_speed` | a whole number | The whole pixels an update a plain fall must reach for its fast-fall pictures to be shown. |
 | `wall_jump_launch_pictures` | a list, each a whole number | How many updates each picture of a wall jump's launch is held, in order, before its spin begins. |
@@ -583,3 +588,5 @@ A form a weapon takes with some equipment.
 | `charged_sound` | text; may be left out | Its sound charged. |
 | `charges` | true or false; may be left out | Whether it charges; it does when not given. |
 | `charged_damage` | a whole number; may be left out | Its damage charged. |
+| `speed` | a [Pixels](shared.md#pixels); may be left out | The speed of its shots straight; the weapon's when not given. |
+| `diagonal_speed` | a [Pixels](shared.md#pixels); may be left out | The speed of its shots diagonally, along each axis; the weapon's when not given. |

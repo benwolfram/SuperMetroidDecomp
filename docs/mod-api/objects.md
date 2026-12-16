@@ -122,6 +122,7 @@ It has all a [RoomObjectValues](shared.md#roomobjectvalues) has, and:
 | `bottom` | text | The picture of its bottom half. |
 | `bottom_below_top` | a whole number | How far its bottom half lies below its top one, in pixels. |
 | `pad_above_top` | a whole number | How far its hatch lies above its top half, in pixels. |
+| `descent_slows_above` | a whole number | How far above where it rests it slows, coming down to land with her aboard, from 4.5 pixels an update to 2.5, in pixels. |
 | `hover_sound` | text | The sound of it hovering, by name. |
 | `pad_opening_sound` | text | The sound of its hatch opening. |
 | `pad_closing_sound` | text | The sound of its hatch closing. |
@@ -205,6 +206,36 @@ The plants that eat Samus: the floor's and the ceiling's, and what their chewing
 | `chew_sound` | text | The sound of chewing. |
 | `held_invincible_updates` | a whole number | How long she cannot be hurt while held. |
 | `released_invincible_updates` | a whole number | How long she cannot be hurt once let go. |
+
+## SaveRefillData
+
+One amount a save station fills before it asks to save, and by how much an update.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `amount` | text | The amount it fills, by its name in the inventory: "energy", "reserve_energy", "missiles" and so on. |
+| `each_update` | a whole number | How much of it is filled on each update, no further than full; more than none. |
+
+## SaveStationValues
+
+What the data file of a save station gives it.
+
+It has all a [StationValues](#stationvalues) has, and:
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `fills_before_asking` | a list, each a [SaveRefillData](#saverefilldata) | What it fills of the player's amounts before it asks to save, holding them while it does, each by its own step an update: the cartridge's station fills nothing and asks at once ($84:AFEE). With any given it asks on the first update that finds them all full, and the save written on a yes keeps them full. |
+
+## StationValues
+
+What the data file of a station gives it.
+
+It has all a [RoomObjectValues](shared.md#roomobjectvalues) has, and:
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `refills` | a list, each text | The inventory amounts a refilling station fills to their capacity as it finishes, by name. |
+| `works_when_full` | true or false | Whether a refilling station takes the player when every amount it fills is full already, and works and says it is done all the same. The cartridge's turns them away. |
 
 ## WingLeftoversData
 

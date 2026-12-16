@@ -344,7 +344,7 @@ public partial class Gunship : RoomObject, ITriggerTarget
         switch (_phase)
         {
             case Phase.DescendToLand:
-                MoveWithSamus(samus, Pixels.FromNumber(Position.Y.Whole < _restY - 351 ? 4.5 : 2.5));
+                MoveWithSamus(samus, Pixels.FromNumber(Position.Y.Whole < _restY - Values.DescentSlowsAbove ? 4.5 : 2.5));
                 if (Position.Y.Whole < _restY)
                     break;
 

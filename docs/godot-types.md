@@ -113,7 +113,8 @@ game is named by one project setting (its `GameDefinition`), not by engine code.
 - An engine base class distils what its kind of thing is and does, completely enough that a new game's version is
   a thin class on top. `Enemy` is what a metroidvania enemy is. The Waver is only what makes a Waver a Waver.
 - The engine never contains a list, a count or a name of this game's content.
-- The engine holds nothing that nothing uses. A kind, a setting or a default no game code reaches is removed.
+- The engine holds nothing that nothing uses. A kind, a setting or a default that neither the game nor a mod of `Mods/`
+  reaches is removed.
 - The test for a single line of code: would a different metroidvania built on this engine want it, unchanged?
 
 **The compatibility layer.** Some of this game's behaviour is odd in a way no new game would want, yet it touches
@@ -650,7 +651,8 @@ of its values class; never add a second way of loading data, and never put a val
 
 ## 9. What mods are joined by
 
-The game's own things go through each of these, and a mod's the same way. None exists for mods alone.
+The game's own things go through each of these, and a mod's the same way. What only a mod uses is questioned far harder than
+what the game does, and has a check that plays it, as the game being played does not.
 
 **Definition.** A data file that says what a thing is: its values, and the `scene` of the kind it is made from. A room
 places it, and code makes it, by the file's path and never by a scene, so a new file is a new thing. It may be `made_from`
@@ -671,7 +673,10 @@ both answers. A new rule a mod switches on is a decision asked where the rule is
 member added for it, or a test of which mod is on.
 
 **Moment.** A named point of the update at which something has happened (`Moment`), answered by rules of data (`MomentRule`),
-a room's own or the game's.
+a room's own or the game's. The engine's are `RoomMoments`, the game's `game/data/StoryMoments.cs`.
+
+**Figure.** A number of the game so far that the words of a screen may write, by its name in braces (`game/data/Figures.cs`).
+A new one is a constant there. A screen gives them to the words it lays (`PlacedWords.Lay`, `GameText.Fill`).
 
 **Code.** A class that stands in for what a mod's code is (`[ModStandIn]`, `engine/mods/`): `ScriptedEnemy`, `ScriptedShot`,
 `ScriptedObject`, `ScriptedSequence`, `ScriptedState`, and in the game, whose menus they are part of, `ScriptedMode` and
@@ -688,8 +693,8 @@ and nowhere else: a definition names it, a room places it, a decision or a momen
 
 **Why, and extending it.** Each part was first a thing the game did in its own way in many places: a switch over equipment, a
 list of scenes, a flag for a mod's rule. Named once and gone through by the game itself, it is kept working by the game being
-played. So a want of a mod's is met by finding which of these the game should have gone through, and having it go through
-there, never by a hook beside them. A new part, a new kind of stand-in or a new moment needs a user, in the game or in a mod
+played. So a want of a mod's is met first by finding which of these the game should have gone through, and having it go
+through there, not by a hook beside them. A new part, a new kind of stand-in or a new moment needs a user, in the game or in a mod
 of `Mods/`, in the same change.
 
 ## 10. Adding something

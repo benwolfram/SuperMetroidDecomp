@@ -71,6 +71,19 @@ The destruction of Ceres: the station's floors, its blast, the flight to Zebes a
 | `title_words` | a list, each a [PlacedWordsData](shared.md#placedwordsdata) | The words written over Zebes's name, placed from the name's point. |
 | `second_title_words` | a list, each a [PlacedWordsData](shared.md#placedwordsdata) | The words written over Zebes's name in Japanese, placed from its point. |
 
+## ClearTimeFiguresData
+
+The figures of the ending's clear time: their lettering, where the first of them lies, what they say and how they are put up.
+
+It has all a [PlaceData](shared.md#placedata) has, and:
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `font` | text | Their lettering, a cell a figure. |
+| `words` | text | The words they say, by name, which write [the figures](names.md#figures) of the time the game was cleared in. |
+| `accurate_words` | text | The words they say in their place where the player has the time shown to the second (ACCURATE TIME). |
+| `put_up` | a list, each a whole number | How many are put up together at each step, in order, each number one or more; past these, and where there are none, one is put up after another, as the cartridge's are. |
+
 ## DemoRecordingData
 
 A recorded demo: the room it is played in, and what is held through it.
@@ -122,7 +135,7 @@ The ending: the escape, the blast, the credits and Samus's reward.
 | `blast_finale` | a [ColourStepsData](shared.md#colourstepsdata) | The finale's flash. |
 | `explosion_afterglow_colours` | an object, each name with an object, each name with text | The colours the afterglow is loaded with. |
 | `explosion_afterglow_pulse` | a [ColourStepsData](shared.md#colourstepsdata) | The afterglow's pulse. |
-| `clear_time_figures` | a [PlacedFontData](#placedfontdata) | The clear time's figures: their lettering, a cell a figure, and the corner of the first. |
+| `clear_time_figures` | a [ClearTimeFiguresData](#cleartimefiguresdata) | The clear time's figures. |
 | `credits_words` | a list, each a [PlacedWordsData](shared.md#placedwordsdata) | The credits' words, each placed on the roll from its top. |
 | `credits_scroll` | a whole number | How far the credits scroll. |
 | `waiting_backdrop` | text | The backdrop Samus waits on. |
@@ -156,7 +169,6 @@ It has all a [PlaceData](shared.md#placedata) has, and:
 
 | Value | Written as | What it is |
 | --- | --- | --- |
-| `equipment` | text | The equipment. |
 | `side` | text | The side of the page it lies on. |
 | `beam` | true or false | Whether it is a beam, which the hyper beam closes. |
 | `group` | text | The column it is in. |
@@ -425,6 +437,7 @@ How message boxes look and pause play.
 | `before_opening` | a list, each a [MessagePauseUpdateData](#messagepauseupdatedata) | The updates of the pause before it opens. |
 | `after_closing` | a list, each a [MessagePauseUpdateData](#messagepauseupdatedata) | The updates of the pause after it closes. |
 | `silences_sounds` | true or false | Whether it silences the sounds. |
+| `fanfare_silences_sounds` | true or false | Whether a message that comes with a fanfare silences the sounds, whether or not others do. |
 | `first_read_updates` | a whole number | How many updates pass before the first read of the controls. |
 | `updates_between_reads` | a whole number | How many updates pass between reads of the controls. |
 | `move_actions` | a list, each text | The actions that move its cursor. |
@@ -454,6 +467,17 @@ One update of the pause around a message box.
 | `music` | true or false | Whether the music plays in it. |
 | `sound_turns` | a whole number | How many turns the sounds are given in it. |
 | `opens_room` | true or false | Whether the room is open in it. |
+
+## NewGameData
+
+Where a new game begins, once its difficulty is chosen.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `opening` | true or false | Whether the opening is played first, as on the cartridge. |
+| `room` | text | The room it begins in, by its file's path, as `rooms/ceres/ceres_elevator.room`. |
+| `entry_point` | text | The way into that room she begins at, by its name there. |
+| `saved_first` | true or false | Whether it is saved there before anything of it is played and the map of where it was saved is shown, from which it is taken up as any game saved there is. The entry point is then one the save map marks. The cartridge's is not: it is saved as she arrives. |
 
 ## NoticeData
 
@@ -600,10 +624,12 @@ The pause screen's equipment page.
 | `hyper` | a [PlacedPictureData](#placedpicturedata) | The hyper beam, in the place of the beams. |
 | `hyper_side` | text | The side of the page the beams the hyper beam closes lie on. |
 | `beams_right_enters` | text | The equipment the selector enters on moving right from the beams. |
-| `controls` | a list, each a [EquipmentControlData](#equipmentcontroldata) | Its controls. |
+| `apart` | a list, each a list, each text | The groups of equipment that are not on together: one of a group switched on from the column its control lies in switches the others of the group off. The cartridge keeps the spazer and the plasma beam apart. |
+| `controls` | an object, each name with a [EquipmentControlData](#equipmentcontroldata) | Its controls, each by the equipment it switches, in the order the selector moves along those of a column. |
 | `selector` | a [EquipmentSelectorData](#equipmentselectordata) | Its selector. |
 | `wireframes` | an object, each name with a [PlacedPictureData](#placedpicturedata) | Samus's wireframe for each set of what she wears, by its name. |
 | `reserve` | a [ReserveData](#reservedata) | How it shows her reserves. |
+| `panels` | an object, each name with a [PlacedPictureData](#placedpicturedata) | What is laid on the page beside what the cartridge's shows, each by a name of its own, so that mods add theirs beside one another: a picture, if it has one, and words, which may write [the figures](names.md#figures) of the game so far. The cartridge's page has none. |
 
 ## PauseFadeData
 

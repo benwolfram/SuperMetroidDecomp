@@ -155,6 +155,35 @@ que sigue. [Todo lo que puede dar una regla](mod-api/rooms.md#momentrule) está 
 
 Una regla hace cada cosa que da, en este orden, al momento.
 
+## Dónde empieza una partida nueva
+
+`menus/new_game.json` dice dónde empieza una partida nueva: la sala, `room`, y su punto de entrada, `entry_point`; si antes se
+ve la introducción, `opening`; y si se guarda primero, `saved_first`, y se muestra el mapa de dónde se guardó antes de jugar
+nada, para un punto de entrada que ese mapa marque. Un mod con un mundo propio empieza en él:
+
+```json
+{ "opening": false, "room": "rooms/crateria/my_hall.room", "entry_point": "InMyHall" }
+```
+
+## Cifras, y paneles propios en la página del equipo
+
+Las palabras de la pantalla de pausa pueden escribir [las cifras](mod-api/names.md#figures) de la partida hasta entonces, cada
+una por su nombre entre llaves: `"my_time": "{play_hours}:{play_minutes}"`, en `languages/`. También las del tiempo del final,
+cuyas palabras nombra `cinematics/ending.json`.
+
+Un panel es una imagen, si la quieres, y palabras, puestas en la página del equipo con un nombre tuyo. Los paneles de otros
+mods se ponen a su lado:
+
+```json
+// pause/pause.json
+{ "equipment": { "panels": { "my_time": {
+  "x": 160, "y": 47, "picture": "pause/my_box.png",
+  "words": [{ "x": 16, "y": 8, "words": "my_time", "lettering": "pause/equipment_figures.json", "centred": false }]
+} } } }
+```
+
+Los controles de la página, `controls`, van cada uno por el equipo que activa, así que un mod mueve uno por su nombre.
+
 ## Código
 
 Lo que los datos no pueden decir, lo puede el código. El código es [Luau](https://luau.org/getstarted), en archivos que acaban en

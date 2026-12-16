@@ -1,0 +1,157 @@
+{
+  "steps": [
+    {
+      "picture": "samus/shots/combined/spazer/a23f.png",
+      "updates": 1,
+      "offset": {
+        "x": -4,
+        "y": -4
+      },
+      "cues": [
+        "size:8:8"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/ef8c.png",
+      "updates": 1,
+      "offset": {
+        "x": -4,
+        "y": -4
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/bc75.png",
+      "updates": 1,
+      "offset": {
+        "x": -12,
+        "y": -4
+      },
+      "cues": [
+        "size:24:8"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/ef17.png",
+      "updates": 1,
+      "offset": {
+        "x": -12,
+        "y": -4
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/e85a.png",
+      "updates": 1,
+      "offset": {
+        "x": -24,
+        "y": -4
+      },
+      "cues": [
+        "size:48:8"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/e87a.png",
+      "updates": 1,
+      "offset": {
+        "x": -24,
+        "y": -4
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/bcc8.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -4
+      },
+      "cues": [
+        "size:56:8"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/c4a6.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -4
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/bc0a.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -8
+      },
+      "cues": [
+        "size:56:16"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/c147.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -8
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/bccd.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -12
+      },
+      "cues": [
+        "size:56:24"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/c4a1.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -12
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/a3e3.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -16
+      },
+      "cues": [
+        "size:56:32"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/a44e.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -16
+      }
+    },
+    {
+      "picture": "samus/shots/combined/spazer/bdad.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -20
+      },
+      "cues": [
+        "size:56:40"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/spazer/c5f6.png",
+      "updates": 1,
+      "offset": {
+        "x": -28,
+        "y": -20
+      }
+    }
+  ],
+  "loops_to": 14
+}

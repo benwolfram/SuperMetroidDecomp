@@ -65,7 +65,7 @@ All optional, except the map tiles.
 - [Samus sprite sets](docs/samus-sprites.md) ([Español](docs/samus-sprites.es.md)): SpriteSomething sheets imported as mods, or sprite sets made by hand
 - Hard mode (VARIA)
 - Fast doors (VARIA)
-- Fast elevators (VARIA)
+- Fast elevators (Super Metroid Redux)
 - No item fanfare (VARIA)
 - Respin (VARIA)
 - Speedkeep (VARIA)

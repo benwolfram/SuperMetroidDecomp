@@ -57,8 +57,6 @@ public partial class Elevator : RoomObject
     /// <summary>Whether its shaft has a door its way over it: none where the world's layout leads its door nowhere.</summary>
     private bool _shaftLeads;
 
-    /// <summary>The updates of leaving since the door's passage got under way, none before (<see cref="ElevatorPace"/>).</summary>
-    private int _updatesIntoDoor;
     private TimelineSet _timelines = TimelineSet.None;
     private TimelinePlayer? _showing;
 
@@ -141,8 +139,7 @@ public partial class Elevator : RoomObject
                 break;
 
             case ElevatorJourney.Stage.Leaving:
-                _updatesIntoDoor = door is null ? 0 : _updatesIntoDoor + 1;
-                MoveBy(ElevatorPace.Leaving(Speed, fast, journey.GoesDown, _updatesIntoDoor));
+                MoveBy(ElevatorPace.Leaving(Speed, fast, journey.GoesDown, intoDoor: door is not null));
                 Hold(samus);
                 break;
 

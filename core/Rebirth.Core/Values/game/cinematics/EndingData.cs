@@ -76,8 +76,8 @@ public sealed partial class EndingData
     /// <summary>The afterglow's pulse.</summary>
     public ColourStepsData ExplosionAfterglowPulse { get; set; } = new();
 
-    /// <summary>The clear time's figures: their lettering, a cell a figure, and the corner of the first.</summary>
-    public PlacedFontData ClearTimeFigures { get; set; } = new();
+    /// <summary>The clear time's figures.</summary>
+    public ClearTimeFiguresData ClearTimeFigures { get; set; } = new();
 
     /// <summary>The credits' words, each placed on the roll from its top.</summary>
     public List<PlacedWordsData> CreditsWords { get; set; } = [];

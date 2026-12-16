@@ -41,6 +41,9 @@ public partial class SuperMetroid : GameDefinition
     public override IReadOnlyList<Engine.World.Decision> Decisions => Data.Decisions.All;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<Engine.World.Moment> Moments => Data.StoryMoments.All;
+
+    /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => Rooms.RoomKinds.All;
 
     /// <inheritdoc/>

@@ -16,8 +16,14 @@ public sealed partial class PauseEquipmentData
     /// <summary>The equipment the selector enters on moving right from the beams.</summary>
     public string BeamsRightEnters { get; set; } = "";
 
-    /// <summary>Its controls.</summary>
-    public List<EquipmentControlData> Controls { get; set; } = [];
+    /// <summary>
+    /// The groups of equipment that are not on together: one of a group switched on from the column its control lies
+    /// in switches the others of the group off. The cartridge keeps the spazer and the plasma beam apart.
+    /// </summary>
+    public List<List<string>> Apart { get; set; } = [];
+
+    /// <summary>Its controls, each by the equipment it switches, in the order the selector moves along those of a column.</summary>
+    public Dictionary<string, EquipmentControlData> Controls { get; set; } = [];
 
     /// <summary>Its selector.</summary>
     public EquipmentSelectorData Selector { get; set; } = new();
@@ -27,4 +33,11 @@ public sealed partial class PauseEquipmentData
 
     /// <summary>How it shows her reserves.</summary>
     public ReserveData Reserve { get; set; } = new();
+
+    /// <summary>
+    /// What is laid on the page beside what the cartridge's shows, each by a name of its own, so that mods add theirs beside
+    /// one another: a picture, if it has one, and words, which may write [the figures](names.md#figures) of the game so far.
+    /// The cartridge's page has none.
+    /// </summary>
+    public Dictionary<string, PlacedPictureData> Panels { get; set; } = [];
 }

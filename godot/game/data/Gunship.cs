@@ -12,4 +12,7 @@ public static class Gunship
 
     /// <summary>The entry point of a game in the gunship: Samus comes up out of it.</summary>
     public const string EntryPoint = "AtGunship";
+
+    /// <summary>The entry point of the landing on Zebes from Ceres, where the game saved by itself as Ceres is left is taken up.</summary>
+    public const string LandingEntryPoint = "AtZebesArrival";
 }

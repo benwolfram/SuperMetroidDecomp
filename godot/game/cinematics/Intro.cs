@@ -438,7 +438,7 @@ public partial class Intro : Cinematic, Filters.IShownOnCrt
         // forgotten there, and the game begins with her as she starts. A flashback skipped part way lets go of the
         // cartridge's look it was shown in.
         Session.Light.ShowsCartridgeOnly = false;
-        return Menus.GameLoad.OfNewGame(_newGameFacts, Session.WorldIndex.Authored);
+        return Menus.GameLoad.OfNewGame(_newGameFacts);
     }
 
     /// <summary>Starts a page: its words begin to be typed from the top.</summary>

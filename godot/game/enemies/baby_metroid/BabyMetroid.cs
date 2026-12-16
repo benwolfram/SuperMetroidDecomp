@@ -382,6 +382,7 @@ public partial class BabyMetroid : Enemy
             drained.ScopeWithheld = false;
             drained.LetFallDrained(canStand: false);
             Room.Session.Sounds.RequestMusic(AfterwardMusic);
+            Room.Happens(StoryMoments.BabyMetroidLetGo, Name, DataFile);
             return;
         }
 
