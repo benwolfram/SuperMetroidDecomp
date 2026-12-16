@@ -111,6 +111,7 @@ public static class GitHub
             await NextFrame(client, frames, quiet);
         if (!client.HasResponse())
             throw new IOException($"{address.Host} gave no answer: {client.GetStatus()}.");
+        quiet.Heard();
         int code = client.GetResponseCode();
         string? location = client.GetResponseHeadersAsDictionary() is { } headers
             ? headers.Keys.Select(key => key.AsString()).FirstOrDefault(key => key.Equals("Location", StringComparison.OrdinalIgnoreCase)) is { } name

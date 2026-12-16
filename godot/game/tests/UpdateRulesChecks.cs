@@ -11,12 +11,13 @@ public sealed class UpdateRulesChecks
     private static readonly string ZipHash = new('b', 64);
     private static readonly string Manifest = $"SuperMetroid Rebirth update v2.0.1\n{ApkHash}  {Apk}\n{ZipHash}  SuperMetroid-Rebirth-windows-x64.zip\n";
 
-    /// <summary>The manifest's hash of the file asked for is the one given, whatever line endings it was written with.</summary>
+    /// <summary>The manifest's hash of the file asked for is the one given, whatever line endings it was written with, with or without a byte order mark.</summary>
     [Check]
     public void TheListedHashIsGiven()
     {
         Expect.Equal(ApkHash, UpdateRules.ExpectedHash(Manifest, "v2.0.1", Apk));
         Expect.Equal(ApkHash, UpdateRules.ExpectedHash(Manifest.Replace("\n", "\r\n"), "v2.0.1", Apk));
+        Expect.Equal(ApkHash, UpdateRules.ExpectedHash("\uFEFF" + Manifest, "v2.0.1", Apk));
     }
 
     /// <summary>An older release's signed manifest is refused for a newer release, so an old release cannot be replayed as new.</summary>

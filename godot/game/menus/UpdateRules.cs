@@ -31,7 +31,7 @@ public static partial class UpdateRules
     public static string ExpectedHash(string manifest, string tag, string file)
     {
         ArgumentNullException.ThrowIfNull(manifest);
-        string[] lines = manifest.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+        string[] lines = manifest.TrimStart('\uFEFF').ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
         if (lines[0] != Heading(tag))
             throw new InvalidDataException($"The update manifest is not {tag}'s: it begins \"{lines[0]}\".");
         string? found = null;
