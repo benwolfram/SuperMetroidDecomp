@@ -71,4 +71,19 @@ public sealed class ReleaseCheckChecks
         (string Tag, string Page)[] released = [("v2.1.0-test_1", "bad"), ("v2.1.0-", "bad2"), ("v2.0.1", "full201")];
         Expect.Equal("full201", ReleaseCheck.NewestNewer("2.0.0", released, static release => release.Tag, tests: true).Page);
     }
+
+    /// <summary>
+    /// A start keeps the downloads of the newest full release and the newest test release, so switching TEST UPDATES
+    /// back and forth never throws a finished download away; an older release's, or one no longer newer, goes.
+    /// </summary>
+    [Check]
+    public void TheDownloadsKeptAreTheNewestFullAndTestReleases()
+    {
+        (string Tag, string Page)[] released = [("v2.1.0-test.2", ""), ("v2.1.0-test.1", ""), ("v2.0.2", ""), ("v2.0.1", ""), ("v2.0.0", "")];
+        IReadOnlySet<string> kept = ReleaseCheck.KeptDownloads("2.0.0", released, static release => release.Tag);
+        Expect.Equal(2, kept.Count);
+        Expect.True(kept.Contains("v2.0.2"));
+        Expect.True(kept.Contains("v2.1.0-test.2"));
+        Expect.Equal(0, ReleaseCheck.KeptDownloads("2.1.0-test.2", released, static release => release.Tag).Count);
+    }
 }

@@ -200,6 +200,7 @@ public sealed partial class ReleaseCheck : ISessionService
         try
         {
             _releases = ReadReleases(System.Text.Encoding.UTF8.GetString(await GitHub.Get(Feed, frames)));
+            ForgetDownloadsBut(KeptDownloads(_running!, _releases));
             Choose(_wantsTests);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
@@ -212,8 +213,8 @@ public sealed partial class ReleaseCheck : ISessionService
 
     /// <summary>
     /// Chooses the newer release, of the full releases or, where <paramref name="tests"/>, of the test releases too; its
-    /// game is downloaded only once UPDATE is taken (<see cref="Take"/>). What earlier starts downloaded of any other
-    /// release is deleted.
+    /// game is downloaded only once UPDATE is taken (<see cref="Take"/>). Nothing downloaded is deleted here: switching
+    /// TEST UPDATES back and forth keeps each release's download, and the installer may still be reading one.
     /// </summary>
     private void Choose(bool tests)
     {
@@ -222,7 +223,6 @@ public sealed partial class ReleaseCheck : ISessionService
         {
             _newer = NewestNewer(_running ?? throw new InvalidOperationException("A game that asks nothing chooses no release."),
                 _releases ?? throw new InvalidOperationException("The releases are chosen among before they are known."), static release => release.TagName, tests);
-            ForgetDownloadsBut(_newer?.TagName);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -322,17 +322,30 @@ public sealed partial class ReleaseCheck : ISessionService
     }
 
     /// <summary>
-    /// Deletes what earlier starts downloaded, but for the release tagged <paramref name="kept"/>, which may still be
-    /// wanted: every other was installed by now or is no longer the newest. A failure is logged and changes nothing else.
+    /// The tags of the releases whose downloads an earlier start left are kept at this one: the newest full release
+    /// newer than <paramref name="running"/>, and the newest test release, either of which UPDATE may offer as TEST
+    /// UPDATES is set. Every other was installed by now or is no longer the newest.
     /// </summary>
-    private static void ForgetDownloadsBut(string? kept)
+    public static IReadOnlySet<string> KeptDownloads<T>(string running, IEnumerable<T> releases, Func<T, string> tagOf) =>
+        new[] { false, true }.Select(tests => NewestNewer(running, releases, tagOf, tests))
+            .Where(release => !EqualityComparer<T>.Default.Equals(release, default)) // none, as a value type has it too
+            .Select(release => tagOf(release!)).ToHashSet(StringComparer.Ordinal);
+
+    private static IReadOnlySet<string> KeptDownloads(string running, IEnumerable<GitHubReleaseData> releases) =>
+        KeptDownloads(running, releases, static release => release.TagName);
+
+    /// <summary>
+    /// Deletes what earlier starts downloaded, but for the releases tagged <paramref name="kept"/>, as the game starts
+    /// and before any download of its own. A failure is logged and changes nothing else.
+    /// </summary>
+    private static void ForgetDownloadsBut(IReadOnlySet<string> kept)
     {
         try
         {
             string folder = ProjectSettings.GlobalizePath(Downloads);
             if (!Directory.Exists(folder))
                 return;
-            foreach (string release in Directory.GetDirectories(folder).Where(release => Path.GetFileName(release) != kept))
+            foreach (string release in Directory.GetDirectories(folder).Where(release => !kept.Contains(Path.GetFileName(release))))
                 Directory.Delete(release, recursive: true);
             foreach (string stray in Directory.GetFiles(folder))
                 File.Delete(stray);
