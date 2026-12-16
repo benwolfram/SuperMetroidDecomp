@@ -79,6 +79,13 @@ public sealed partial class EndingData
     /// <summary>The clear time's figures: their lettering, a cell a figure, and the corner of the first.</summary>
     public PlacedFontData ClearTimeFigures { get; set; } = new();
 
+    /// <summary>
+    /// Whether the clear time shows the seconds of play after the minutes, each two figures put up together: hours,
+    /// a colon, minutes, a colon, seconds, in the five steps the cartridge's hours and minutes are put up in. The
+    /// cartridge shows none.
+    /// </summary>
+    public bool ClearTimeSeconds { get; set; }
+
     /// <summary>The credits' words, each placed on the roll from its top.</summary>
     public List<PlacedWordsData> CreditsWords { get; set; } = [];
 

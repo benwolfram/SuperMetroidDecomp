@@ -1,0 +1,252 @@
+{
+  "steps": [
+    {
+      "picture": "samus/shots/combined/ice/df5e.png",
+      "updates": 1,
+      "offset": {
+        "x": -8,
+        "y": -4
+      },
+      "cues": [
+        "size:8:8"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/c41e.png",
+      "updates": 1,
+      "offset": {
+        "x": -4,
+        "y": -8
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/bc9c.png",
+      "updates": 1,
+      "offset": {
+        "x": -12,
+        "y": -8
+      },
+      "cues": [
+        "size:16:16"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/bcb2.png",
+      "updates": 1,
+      "offset": {
+        "x": -8,
+        "y": -12
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/83c1.png",
+      "updates": 1,
+      "offset": {
+        "x": -20,
+        "y": -16
+      },
+      "cues": [
+        "size:24:24"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/c377.png",
+      "updates": 1,
+      "offset": {
+        "x": -16,
+        "y": -20
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/ce95.png",
+      "updates": 1,
+      "offset": {
+        "x": -24,
+        "y": -20
+      },
+      "cues": [
+        "size:32:32"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/cb46.png",
+      "updates": 1,
+      "offset": {
+        "x": -24,
+        "y": -28
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/a665.png",
+      "updates": 1,
+      "offset": {
+        "x": -27,
+        "y": -23
+      },
+      "cues": [
+        "size:36:36"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/a277.png",
+      "updates": 1,
+      "offset": {
+        "x": -27,
+        "y": -31
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/ce9a.png",
+      "updates": 1,
+      "offset": {
+        "x": -30,
+        "y": -26
+      },
+      "cues": [
+        "size:40:40"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/cb4b.png",
+      "updates": 1,
+      "offset": {
+        "x": -30,
+        "y": -34
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/cf37.png",
+      "updates": 1,
+      "offset": {
+        "x": -33,
+        "y": -29
+      },
+      "cues": [
+        "size:44:44"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/cc06.png",
+      "updates": 1,
+      "offset": {
+        "x": -33,
+        "y": -37
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/cfd4.png",
+      "updates": 1,
+      "offset": {
+        "x": -35,
+        "y": -31
+      },
+      "cues": [
+        "size:46:46"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/ccc1.png",
+      "updates": 1,
+      "offset": {
+        "x": -35,
+        "y": -39
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/d071.png",
+      "updates": 1,
+      "offset": {
+        "x": -36,
+        "y": -32
+      },
+      "cues": [
+        "size:48:48"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/cd7c.png",
+      "updates": 1,
+      "offset": {
+        "x": -36,
+        "y": -40
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/cfd4.png",
+      "updates": 1,
+      "offset": {
+        "x": -35,
+        "y": -31
+      },
+      "cues": [
+        "size:46:46"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/ccc1.png",
+      "updates": 1,
+      "offset": {
+        "x": -35,
+        "y": -39
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/cf37.png",
+      "updates": 1,
+      "offset": {
+        "x": -33,
+        "y": -29
+      },
+      "cues": [
+        "size:44:44"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/cc06.png",
+      "updates": 1,
+      "offset": {
+        "x": -33,
+        "y": -37
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/ce9a.png",
+      "updates": 1,
+      "offset": {
+        "x": -30,
+        "y": -26
+      },
+      "cues": [
+        "size:40:40"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/cb4b.png",
+      "updates": 1,
+      "offset": {
+        "x": -30,
+        "y": -34
+      }
+    },
+    {
+      "picture": "samus/shots/combined/ice/a665.png",
+      "updates": 1,
+      "offset": {
+        "x": -27,
+        "y": -23
+      },
+      "cues": [
+        "size:36:36"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/a277.png",
+      "updates": 1,
+      "offset": {
+        "x": -27,
+        "y": -31
+      }
+    }
+  ],
+  "loops_to": 6
+}

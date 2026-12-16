@@ -1,3 +1,5 @@
 {
- "scene": "res://game/objects/station/map_station.tscn"
+ "scene": "res://game/objects/station/map_station.tscn",
+ "refills": [],
+ "works_when_full": false
 }

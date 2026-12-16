@@ -24,8 +24,10 @@ namespace Engine.World.Objects;
 /// that look is taken up. A step of "let_go" says where the barrier is shut ("shut"): until then it stands open
 /// as it did while held. One the player has just come in through (<see cref="ClosesBehindEntry"/>) stands open as
 /// the room is set up and plays "closing_behind", a step of which says where it is shut with no sound
-/// ("shut_unheard") and another where its closing is heard ("close_sound"). Its data may also name its "open_sound", "close_sound", "hurt_sound" and
-/// "sealed_sound", and its "refused_sound" for a hit of no kind that wears it down. One that opens when the player is
+/// ("shut_unheard") and another where its closing is heard ("close_sound"). Any step of any look may ask for a sound
+/// by its name ("sound:" and the name), as an enemy's may, once: the first step of a look it rests in as it is taken
+/// up. Its data may also name its "open_sound", "close_sound", "hurt_sound" and "sealed_sound", and its
+/// "refused_sound" for a hit of no kind that wears it down. One that opens when the player is
 /// near (<see cref="OpensWhenNear"/>) rests in its "closed", "open" and "sealed" looks, none of which loops: it looks
 /// how near the player is, and whether it is held shut, each time one of them has played through. One that is plain, having once been opened and remembered so, shows the timeline named with
 /// "plain_" before each of those names where its data has one, and is opened by the kinds its data lists under
@@ -736,15 +738,21 @@ public partial class Barrier : RoomObject, IHittable, ITriggerTarget, Engine.Act
         foreach (ActorVisual visual in EntityNode.ChildrenOf<ActorVisual>(this))
             visual.Show(_showing.Shown);
 
-        // A look it rests in says how it stands from the moment it is taken up; one it moves through, as its steps come.
+        // A look it rests in says how it stands from the moment it is taken up, and its first step's cues are then
+        // behind it, so that none comes twice; one it moves through, as its steps come.
         if (shown is "open" or "closed")
-            StandAs(_showing.Current.Cues);
+        {
+            IReadOnlyList<string> first = _showing.Current.Cues;
+            StandAs(first);
+            _showing = TimelinePlayer.Resuming(_showing.Timeline, 0, first.Count);
+        }
     }
 
     /// <summary>
     /// Stands in the way as a look's step says: blocking or not; with its solid part so many pixels tall from its top
     /// ("solid_height:"); with only so many pixels at each end of its length solid and its middle letting through
-    /// ("solid_ends:"), or whole again ("solid_whole").
+    /// ("solid_ends:"), or whole again ("solid_whole"). A step may also shut it, and ask for its closing sound
+    /// ("close_sound") or any sound by name ("sound:").
     /// </summary>
     private void StandAs(IEnumerable<string> cues)
     {
@@ -761,6 +769,12 @@ public partial class Barrier : RoomObject, IHittable, ITriggerTarget, Engine.Act
             if (cue == "close_sound")
             {
                 Sound(Values.CloseSound);
+                continue;
+            }
+
+            if (cue.StartsWith("sound:", StringComparison.Ordinal))
+            {
+                Sound(cue["sound:".Length..]);
                 continue;
             }
 

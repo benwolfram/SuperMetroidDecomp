@@ -1,6 +1,0 @@
-// Quicksand's surface pulls her nothing in the air, a 256th of a pixel with the gravity suit, and lets her rise at up to six pixels an update ($84:B48B, $84:B493).
-{
-  "moving_contact_speed": 0,
-  "rise_limit": 6,
-  "eased": { "moving_contact_speed": 0.00390625, "rise_limit": 6 }
-}

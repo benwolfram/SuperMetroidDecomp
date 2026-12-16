@@ -1,0 +1,18 @@
+{
+  "locks": {
+    "rooms/tourian/dust_torizo.room": {
+      "ToBlueHopper": {
+        "cap": "objects/door_cap_grey_left.json",
+        "held_shut_until": "baby_metroid_let_samus_go",
+        "remembered_as": "dust_torizo_grey_door_facing_left"
+      }
+    },
+    "rooms/tourian/big_boy.room": {
+      "ToDustTorizo": {
+        "cap": "objects/door_cap_grey_left.json",
+        "held_shut_until": "baby_metroid_let_samus_go",
+        "remembered_as": "big_boy_grey_door_facing_left"
+      }
+    }
+  }
+}

@@ -121,6 +121,33 @@ The colours a set of graphics keeps lit through a door's transition.
 | `lit` | a list, each text | Those kept lit, each six hexadecimal digits and, after a stroke, a region. |
 | `lit_between_common_rooms` | a list, each text | Those kept lit between rooms that show their tiles through it. |
 
+## DoorLockData
+
+What stands at a locked door: the cap that closes behind whoever comes in by it, and what lets it go.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `cap` | text | The data file of the cap, in place of the scene's: a grey door's, which looks held shut while it is. |
+| `held_shut_until` | text | The fact that, once recorded, no longer holds it shut: it opens to a hit as its data says. |
+| `remembered_as` | text | What its opening is remembered by: once opened, it is set up afterwards as a plain door any hit opens. Empty for one shut again, and held by its fact, on each visit. |
+
+## DoorLocksData
+
+The doors held shut until something has happened, in place of what their rooms put at them. The game's own holds none: every door's cap is its room's.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `locks` | an object, each name with an object, each name with a [DoorLockData](#doorlockdata) | The locked doors, by the file of their room, as rooms/tourian/big_boy.room, and then by the name of the exit in that room. |
+
+## DoorPassageData
+
+The pace of the passage through every door: how far its scroll moves the view an update, and how many parts its fades out and in change the colours in. What it plays as is the cartridge's, at whatever pace this gives.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `scroll_step` | a whole number | How far the view moves on each update of the scroll, in pixels: the cartridge's 4 ($80:AE9D). It divides 32, so that the scroll's steps fill a screen across and the play area down. The scroll takes as many updates as that many steps make, and Samus is carried through the doorway that much faster, each door's own step being written for the cartridge's 4. |
+| `fade_parts` | a whole number | The parts a door's fade out and its fade in change the colours in: the cartridge's 12 ($82:D962). A fade takes a step an update through its parts and one more, and completes on the update after. |
+
 ## DripBlockData
 
 A block of the room's tiles drawn over the water's drips.
@@ -167,6 +194,15 @@ What each piece of a game's equipment lets the player do.
 | --- | --- | --- |
 | `equipment` | an object, each name with a [EquipmentData](#equipmentdata) | Each piece of equipment, by its name. |
 
+## ItemInShellData
+
+How an item held in a shell is heard as it is collected, where that differs from its kind's own.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `sound` | text; may be left out | Its sound; its kind's own when not given. |
+| `fanfare` | text; may be left out | Its fanfare; its kind's own when not given. |
+
 ## ItemTypeData
 
 A kind of item: what it grants, and how it is shown and announced.
@@ -187,6 +223,7 @@ A kind of item: what it grants, and how it is shown and announced.
 | `fanfare` | text; may be left out | Its fanfare. |
 | `message_hold_updates` | a whole number; may be left out | How many updates its message is held. |
 | `sound` | text; may be left out | Its sound. |
+| `in_shell` | a [ItemInShellData](#iteminshelldata); may be left out | How it is heard when held in a shell; as anywhere else when not given. |
 | `struck_by` | a list, each text; may be left out | The kinds of hit that strike it. |
 
 ## LiquidTypeData
@@ -309,13 +346,14 @@ A kind of pickup: what it adds to, how much, and how long it lasts.
 
 ## PictureNameData
 
-A name of a picture: the file that holds what it shows, how that is turned, and its size.
+A name of a picture: the file that holds what it shows, how that is turned, and its size; or the parts it is drawn from, in place of a file.
 
 | Value | Written as | What it is |
 | --- | --- | --- |
-| `id` | text | The id of the file, as sixteen hexadecimal digits. |
-| `turn` | a whole number | The turn that makes what it shows from the file, as the number of its flags. |
+| `id` | text; may be left out | The id of the file, as sixteen hexadecimal digits; none for a picture drawn from parts. |
+| `turn` | a whole number; may be left out | The turn that makes what it shows from the file, as the number of its flags; none for one drawn from parts. |
 | `size` | a list, each a whole number | Its width and height in the game's pixels. |
+| `parts` | a list, each a [PicturePartData](#picturepartdata); may be left out | The pictures it is drawn from, each over those before it, within its size; none for a picture stored in a file. |
 
 ## PictureNamesData
 
@@ -324,6 +362,17 @@ The pictures of an assets tree by their names.
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `pictures` | an object, each name with a [PictureNameData](#picturenamedata) | Each picture, by its name. |
+
+## PicturePartData
+
+A part of a picture drawn from parts: another picture, by name, where it lies and its turn.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `picture` | text | The name of the picture drawn, one stored in a file of its own. |
+| `x` | a whole number | How far its left edge lies from the left edge of the whole, in the game's pixels. |
+| `y` | a whole number | How far its top edge lies from the top edge of the whole, in the game's pixels. |
+| `turn` | a whole number; may be left out | The turn it is drawn by, as the number of its flags, over its own name's; none, unturned. |
 
 ## RepositoryModData
 

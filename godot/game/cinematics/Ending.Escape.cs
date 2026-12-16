@@ -23,7 +23,8 @@ namespace Game.Cinematics;
 /// "explosion_stars" (cues "finale" and "end"), "explosion_afterglow" and "animal_escape". The result's lines are its
 /// "result_texts": each by the name of its words ("ending_operation_was", "ending_completed_successfully",
 /// "ending_clear_time"), with the font it is typed in and where its first character's cell lies; the clear time's
-/// figures are "clear_time_figures", their font, a cell a figure, and where the first figure's cell lies.
+/// figures are "clear_time_figures", their font, a cell a figure, and where the first figure's cell lies; and
+/// "clear_time_seconds" whether the seconds of play follow the minutes, each two figures put up together.
 /// </remarks>
 public partial class Ending
 {
@@ -43,11 +44,23 @@ public partial class Ending
     /// </summary>
     private string ClearTimeFigures()
     {
-        if (ShownTime is not { } shown)
-            return $"{ClearHours / 10 % 10}{ClearHours % 10}:{ClearMinutes / 10}{ClearMinutes % 10}";
-        int hours = (int)Math.Min(99, shown.TotalHours);
-        return $"{hours / 10}{hours % 10}:{shown.Minutes / 10}{shown.Minutes % 10}:{shown.Seconds / 10}{shown.Seconds % 10}";
+        if (ShownTime is { } shown)
+        {
+            int hours = (int)Math.Min(99, shown.TotalHours);
+            return $"{hours / 10}{hours % 10}:{shown.Minutes / 10}{shown.Minutes % 10}:{shown.Seconds / 10}{shown.Seconds % 10}";
+        }
+
+        string figures = $"{ClearHours / 10 % 10}{ClearHours % 10}:{ClearMinutes / 10}{ClearMinutes % 10}";
+        return Data().ClearTimeSeconds ? $"{figures}:{ClearSeconds / 10}{ClearSeconds % 10}" : figures;
     }
+
+    /// <summary>
+    /// How many of the clear time's <paramref name="figures"/> show once the next is put up, <paramref name="shown"/>
+    /// showing: one figure after another, or with its seconds shown a colon alone and each two figures of a number
+    /// together, in the cartridge's five steps.
+    /// </summary>
+    private int FiguresShownNext(string figures, int shown) =>
+        Data().ClearTimeSeconds && figures[shown] != ':' ? Math.Min(figures.Length, shown + 2) : shown + 1;
 
     /// <summary>Plays one update of the escape, the explosion and the flight away.</summary>
     private void StepEscape()
@@ -599,7 +612,7 @@ public partial class Ending
                     // A figure shows on the update it is put up, a cell after the one before.
                     PixelText clearTime = _clearTime ?? throw NotEntered();
                     (clearTime.Text, clearTime.Visible) = (figures, true);
-                    clearTime.VisibleCharacters = ++_digitsShown;
+                    clearTime.VisibleCharacters = _digitsShown = FiguresShownNext(figures, _digitsShown);
                     _typeWait = _digitsShown < figures.Length ? FigureUpdates : ClearTimeUpdates;
                     break;
                 }

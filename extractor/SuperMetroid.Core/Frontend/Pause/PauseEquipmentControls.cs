@@ -76,6 +76,12 @@ internal static partial class PauseEquipmentControls
     /// <summary>Every control the cursor can rest on: the reserve column, then the upgrades in page order.</summary>
     internal static readonly ImmutableArray<PauseEquipmentControl> All = [.. Reserves, .. Upgrades];
 
+    /// <summary>
+    /// The upgrades the page does not let be on together: switching the spazer or the plasma beam on switches the
+    /// other off ($82:AFD6).
+    /// </summary>
+    internal static readonly ImmutableArray<ImmutableArray<PauseUpgradeControl>> Apart = [[Spazer, Plasma]];
+
     /// <summary>Right from the beams without Up held searches the suit column from here, past the two suits.</summary>
     internal static readonly PauseUpgradeControl BeamsRightSuitEntry = MorphBall;
 }

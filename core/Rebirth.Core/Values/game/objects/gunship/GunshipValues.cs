@@ -31,6 +31,12 @@ public sealed partial class GunshipValues : RoomObjectValues
     /// <summary>How far its hatch lies above its top half, in pixels.</summary>
     public int PadAboveTop { get; set; }
 
+    /// <summary>
+    /// How far above where it rests it slows, coming down to land with her aboard, from 4.5 pixels an update to 2.5, in
+    /// pixels.
+    /// </summary>
+    public int DescentSlowsAbove { get; set; } = 351;
+
     /// <summary>The sound of it hovering, by name.</summary>
     public string HoverSound { get; set; } = "";
 

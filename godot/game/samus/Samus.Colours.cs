@@ -298,7 +298,7 @@ public partial class Samus
     /// </summary>
     private string? ChargePulseShade()
     {
-        if (Grapple is { IsOut: true } || !ChargeReaches(Values.ChargedSpinUpdates))
+        if (Grapple is { IsOut: true } || !ChargeReaches(Values.ChargePulseUpdates))
         {
             _chargePulsePlace = 0;
             return null;

@@ -158,6 +158,24 @@ public sealed class GameModsChecks
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
     }
 
+    /// <summary>Every option of the project's Redux is read through and right, each with no other on and all of them together: what one of them gives is of the form the game reads.</summary>
+    [Check]
+    public void EveryOptionOfReduxIsRightAloneAndWithTheRest()
+    {
+        var manifest = new Rebirth.Values.ModRepositoryData();
+        manifest.Deserialize(File.ReadAllText(Path.Combine(Godot.ProjectSettings.GlobalizePath("res://"), "..", ModRepository.Folder, ModRepository.Manifest)));
+        string[] options = [.. (manifest.Mods["redux"].Options ?? []).Select(option => option.Id)];
+        var wrong = new List<string>();
+        foreach (string[] on in options.Select(option => new[] { option }).Append(options))
+        {
+            using var play = new ModPlay(new Glitches.ProjectMod("redux", on));
+            play.Start();
+            wrong.AddRange(play.Mods.AllSetAside.Select(each => $"{string.Join("+", on)}: {each.File}:{each.Line} {each.Problem}"));
+        }
+
+        Expect.Equal("", string.Join("\n", wrong));
+    }
+
     /// <summary>READ AGAIN takes a mod's files as they are in its folder now, its data and its code, and tells of one that has been made wrong, with no restart.</summary>
     [Check]
     public void AModsFilesAreReadAgainWithNoRestart()
@@ -259,10 +277,12 @@ public sealed class GameModsChecks
         /// <summary>The folder the play keeps its files in.</summary>
         public string Folder { get; } = Path.Combine(Path.GetTempPath(), "game-mods-" + Guid.NewGuid().ToString("N"));
 
-        public ModPlay()
+        /// <summary>A play with the project's own mods <paramref name="mods"/> installed, and none where none is given.</summary>
+        public ModPlay(params Glitches.ProjectMod[] mods)
         {
             Saves = new SaveFile(Path.Combine(Folder, "saves"), ProjectDefinition.Loaded.SaveSlots);
-            Mods = new InstalledMods(Path.Combine(Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, () => Saves.ModsNeeded);
+            string folder = Path.Combine(Folder, InstalledMods.Folder);
+            Mods = mods.Length > 0 ? Glitches.ProjectMods.InstallInto(folder, mods) : new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound, () => Saves.ModsNeeded);
         }
 
         /// <summary>The saved games.</summary>

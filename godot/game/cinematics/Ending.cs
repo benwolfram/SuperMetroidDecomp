@@ -36,6 +36,9 @@ public partial class Ending : Cinematic
     /// <summary>The minutes of play past those hours.</summary>
     public int ClearMinutes { get; set; }
 
+    /// <summary>The seconds of play past those minutes, which the clear time shows when its data says so.</summary>
+    public int ClearSeconds { get; set; }
+
     /// <summary>
     /// The time the clear time shows in place of the hours and minutes of play, to the second (ACCURATE TIME, #3035);
     /// none to show those. The reward still goes by the hours of play.
@@ -62,6 +65,7 @@ public partial class Ending : Cinematic
         {
             ClearHours = (int)Math.Min(99, minutes / 60),
             ClearMinutes = (int)(minutes % 60),
+            ClearSeconds = setTime is null ? (int)(session.Progress.PlayUpdates / 60 % 60) : 0,
             // ACCURATE TIME shows every update the game was under way, to the second, at sixty updates a second.
             ShownTime = setTime is null && Settings.PlayerSettings.AccurateTime.In(session.Settings)
                 ? TimeSpan.FromSeconds(session.Progress.GameUpdates / 60) : null,

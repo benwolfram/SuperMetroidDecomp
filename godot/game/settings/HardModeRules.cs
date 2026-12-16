@@ -1,7 +1,6 @@
 using Engine.Actors;
 using Engine.Core;
 using Engine.Shared;
-using Engine.World.Objects;
 using Game.Data;
 
 namespace Game.Settings;
@@ -16,11 +15,19 @@ namespace Game.Settings;
 /// </summary>
 public static class HardModeRules
 {
-    /// <summary>How much of her energy and of her reserve a save station fills on each update, as VARIA's refill does.</summary>
-    public const int EnergyFilledEachUpdate = 5;
-
-    /// <summary>How many of her Missiles, Super Missiles and Power Bombs a save station fills on each update.</summary>
-    public const int SuppliesFilledEachUpdate = 2;
+    /// <summary>
+    /// What a save station fills in hard mode before it asks to save, as VARIA's refill does
+    /// (<see cref="SaveRefill"/>): her energy and her reserve by five an update, her Missiles, Super Missiles and Power
+    /// Bombs by two.
+    /// </summary>
+    public static IReadOnlyList<SaveRefillData> SaveRefills { get; } =
+    [
+        new() { Amount = Amounts.Energy, EachUpdate = 5 },
+        new() { Amount = Amounts.ReserveEnergy, EachUpdate = 5 },
+        new() { Amount = Amounts.Missiles, EachUpdate = 2 },
+        new() { Amount = Amounts.SuperMissiles, EachUpdate = 2 },
+        new() { Amount = Amounts.PowerBombs, EachUpdate = 2 },
+    ];
 
     /// <summary>How many 65536ths of a point of energy one point is: the cartridge keeps parts of a point so.</summary>
     private const int PartsPerPoint = 0x10000;
@@ -115,46 +122,6 @@ public static class HardModeRules
             Amounts.Missiles => rolled.WithQuantity(rolled.Quantity / 2),
             _ => rolled,
         };
-    }
-
-    /// <summary>
-    /// What a save station does with Samus in hard mode before it asks to save, as VARIA's refill does it: she is held
-    /// in the saving pose, the low-energy warning is turned off, and on each update her energy and her reserve fill by
-    /// <see cref="EnergyFilledEachUpdate"/> and her Missiles, Super Missiles and Power Bombs by
-    /// <see cref="SuppliesFilledEachUpdate"/>. It asks on the first update that finds all five full, which is the first
-    /// when she comes full.
-    /// </summary>
-    public sealed class SaveRefill : IStationPrelude
-    {
-        private readonly Inventory _inventory;
-
-        /// <summary>The refill of <paramref name="samus"/>, its warning turned off as it begins.</summary>
-        public SaveRefill(Player samus)
-        {
-            ArgumentNullException.ThrowIfNull(samus);
-            _inventory = samus.Inventory;
-            ((IWarnsOfLowEnergy)samus).SilenceLowEnergyWarning();
-        }
-
-        /// <inheritdoc/>
-        public bool Continues()
-        {
-            bool filling = Fill(Amounts.Energy, EnergyFilledEachUpdate);
-            filling |= Fill(Amounts.ReserveEnergy, EnergyFilledEachUpdate);
-            filling |= Fill(Amounts.Missiles, SuppliesFilledEachUpdate);
-            filling |= Fill(Amounts.SuperMissiles, SuppliesFilledEachUpdate);
-            filling |= Fill(Amounts.PowerBombs, SuppliesFilledEachUpdate);
-            return filling;
-        }
-
-        /// <summary>Fills one amount by <paramref name="by"/>, no further than full; whether it was not yet full.</summary>
-        private bool Fill(string amount, int by)
-        {
-            if (_inventory.IsFull(amount))
-                return false;
-            _inventory.Add(amount, by);
-            return true;
-        }
     }
 
     private static long PartsOf(int hundredths)

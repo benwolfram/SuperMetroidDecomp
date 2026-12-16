@@ -48,5 +48,8 @@ public static partial class XrayScopeDefinitions
 
         /// <summary>The half-width a full beam keeps: ten whole steps either side of its centre.</summary>
         public static readonly RotationAngle WidestHalfWidth = RotationAngle.FromSteps(10);
+
+        /// <summary>How far a full beam swings each update up or down is held: one step ($88:87F7, $88:8819, $88:884F, $88:887A).</summary>
+        public static readonly RotationAngle SwingStep = RotationAngle.FromSteps(1);
     }
 }

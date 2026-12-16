@@ -175,4 +175,11 @@ public sealed partial class EngineAssetWriter
             },
         }.Serialize());
     }
+
+    /// <summary>
+    /// Writes where a new game begins: with the opening and Ceres, as the options' START GAME begins one on the
+    /// cartridge (<c>$82:EEB4</c>, which sets the opening's game state when no game is saved).
+    /// </summary>
+    private void WriteNewGame() =>
+        _tree.WriteData("menus/new_game.json", new NewGameData { BeginsAtGunship = false }.Serialize());
 }

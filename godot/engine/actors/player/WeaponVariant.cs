@@ -10,8 +10,9 @@ namespace Engine.Actors;
 /// <remarks>
 /// Beyond what the weapon's own example shows, a variant may give "sound" and "charged_sound" where its shots sound
 /// their own way, "held_cooldown" where holding repeats it at its own pace, and "charges": false where the weapon
-/// does not charge while the variant applies, and "charged_damage" where its charged shot's damage is its own rather
-/// than its damage times the weapon's. A shot of a variant may give "scene" where its projectile is one of a class of
+/// does not charge while the variant applies, "charged_damage" where its charged shot's damage is its own rather
+/// than its damage times the weapon's, and "speed" and "diagonal_speed" where its shots fly at their own speed, each
+/// the weapon's where not given. A shot of a variant may give "scene" where its projectile is one of a class of
 /// its own (<see cref="WeaponShot.Scene"/>).
 /// </remarks>
 /// <param name="Name">Its name among the weapon's variants, by which a mod changes it.</param>
@@ -26,6 +27,8 @@ namespace Engine.Actors;
 /// <param name="ChargedSound">The sound of a charged shot, by name; empty for the weapon's own.</param>
 /// <param name="Charges">Whether the weapon can charge while this variant applies.</param>
 /// <param name="ChargedDamage">The damage of its charged hit, where it is its own; null for its damage times the weapon's.</param>
+/// <param name="Speed">How fast its shots are launched straight; null for the weapon's own.</param>
+/// <param name="DiagonalSpeed">How fast its shots are launched along each axis diagonally; null for the weapon's own.</param>
 public sealed record WeaponVariant(
     string Name,
     IReadOnlyList<string> When,
@@ -38,7 +41,9 @@ public sealed record WeaponVariant(
     string Sound = "",
     string ChargedSound = "",
     bool Charges = true,
-    int? ChargedDamage = null)
+    int? ChargedDamage = null,
+    Pixels? Speed = null,
+    Pixels? DiagonalSpeed = null)
 {
     /// <summary>
     /// Reads the variant named <paramref name="name"/> from a weapon's data file. A shot that gives no projectile uses
@@ -60,11 +65,13 @@ public sealed record WeaponVariant(
             data.Sound ?? "",
             data.ChargedSound ?? "",
             data.Charges ?? true,
-            data.ChargedDamage);
+            data.ChargedDamage,
+            data.Speed,
+            data.DiagonalSpeed);
         if (variant.When.Count == 0)
             throw new InvalidDataException($"The weapon's variant \"{name}\" names no equipment it applies with: a mod that changes a variant names one the weapon has.");
-        if (variant.Damage < 0 || variant.ChargedDamage < 0 || variant.Kinds.Count == 0 || variant.Shots.Count == 0 || variant.ChargedShots.Count == 0)
-            throw new InvalidDataException($"The weapon's variant \"{name}\" gives a negative damage, a hit that carries no kind, or no projectile to launch.");
+        if (variant.Damage < 0 || variant.ChargedDamage < 0 || variant.Speed < Pixels.Zero || variant.DiagonalSpeed < Pixels.Zero || variant.Kinds.Count == 0 || variant.Shots.Count == 0 || variant.ChargedShots.Count == 0)
+            throw new InvalidDataException($"The weapon's variant \"{name}\" gives a negative damage or speed, a hit that carries no kind, or no projectile to launch.");
         return variant;
     }
 }

@@ -54,15 +54,17 @@ namespace Game;
 /// the corner of her cell; the "area_folder" of the areas' maps; the "switched_areas" the map page switches between,
 /// in order (#4521); its "sounds" ("move", "switch", "mode", "page",
 /// "leave", "scroll", "highlight", "pour", and "pour_every", the updates from one pouring sound to the next); and its
-/// "equipment" page: the "base" picture, the "hyper" beam's picture, the "controls" (each the "equipment" it
+/// "equipment" page: the "base" picture, the "hyper" beam's picture, the groups of equipment it keeps "apart" (one
+/// of a group switched on from its own column switches the others off), the "controls" (each the "equipment" it
 /// switches, the "side" of the page it is on, the "group" it is in ("beams", "suits" or "boots", each a column the
 /// selector moves along, in the order given), its picture switched "on" and "off" with where that goes, and the
 /// place of its "selector"), the "selector" (the "updates" each of its looks lasts, the first of them
 /// "first_updates" each time the page is come to, and its "looks" for "reserves", "beams", "suits" and "boots":
 /// for each look a picture and where its corner lies from the selector's place), the suit the selector goes to
-/// from the beams when it is sent right
-/// ("beams_right_enters"), the "wireframes" of her suit by whether she wears the Varia suit and the high
-/// jump boots ("plain", "hi_jump", "varia", "varia_hi_jump"), and her "reserve": the pictures shown with none
+/// from the beams when it is sent right ("beams_right_enters"), whether looking down the suits for something she has
+/// finds their last ("suits_search_reaches_last", false as on the cartridge, whose search gives up before it), the
+/// "wireframes" of her suit by whether she wears the Varia suit and the high jump boots ("plain", "hi_jump", "varia",
+/// "varia_hi_jump"), and her "reserve": the pictures shown with none
 /// ("absent", "arrow_none"), and with some the "tank", the "arrow" (dim; "arrow_lit" while the selector is on the
 /// pouring line; and "arrow_pulse" while it is on the line of how they refill and they refill by themselves: its
 /// place and "pictures", each shown "updates_each" updates of the game's clock in turn), the "bar" (a little tank for each she has:
@@ -71,7 +73,8 @@ namespace Game;
 /// and that a tank fewer than "flicker_below_steps" steps full shows its next step on and off, "flicker_updates"
 /// each way), the mode ("auto", "manual"), three "digits"
 /// (each a place and ten pictures), the places of the selector on its two lines ("mode_selector",
-/// "transfer_selector") and how much pours an update ("pour_per_update").
+/// "transfer_selector"), how much pours an update ("pour_per_update"), and whether the pouring can be stopped
+/// ("pour_can_stop", by the selector leaving its line or a press while it pours; false as on the cartridge).
 /// Every picture is given with where its corner goes.
 /// </remarks>
 public partial class PauseScreen : GameMode, Menus.IPageRing
@@ -218,6 +221,12 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     private readonly Dictionary<string, List<(string Equipment, bool Had)>> _columns = new(StringComparer.Ordinal);
     private bool _beamsClosed;
 
+    /// <summary>The share of the world's items she had found as the page was built, as its figures write it.</summary>
+    private string _itemsFound = "";
+
+    /// <summary>The time she had played as the page was built, as its figures write it.</summary>
+    private string _playTime = "";
+
     /// <summary>Who asked for this pause: the player, or something of the room, a map station.</summary>
     private readonly PauseAsker _askedBy;
 
@@ -244,6 +253,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     {
         _data = new PauseData();
         Session.Content.ReadData(DataFile, _data.Deserialize);
+        CheckApart(_data.Equipment);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);
         _levels = _data.Fade.Levels;
@@ -259,6 +269,18 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         }
 
         Doing = Phase.Darkening;
+    }
+
+    /// <summary>Each group the page keeps apart names two or more of the equipment its controls switch.</summary>
+    private static void CheckApart(PauseEquipmentData page)
+    {
+        foreach (List<string> group in page.Apart)
+        {
+            if (group.Count < 2)
+                throw new ContentException(DataFile, "keeps apart a group of fewer than two pieces of equipment.");
+            if (group.FirstOrDefault(name => page.Controls.All(control => control.Equipment != name)) is { } unknown)
+                throw new ContentException(DataFile, $"keeps apart \"{unknown}\", which it has no control for.");
+        }
     }
 
     /// <summary>
@@ -561,6 +583,11 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         _indicator.Name = "Here";
         _map?.ShowSign(_indicator, overMarkers: true);
         _indicator.Step();
+
+        // The figures a mod may show of the game so far are taken as the screen is built, and stay as they were.
+        WorldLayout layout = Session.Layout;
+        _itemsFound = ItemsFoundFigures(layout.Items.Keys.Count(Session.Progress.Has), layout.Items.Count);
+        _playTime = PlayTimeFigures(Session.Progress.PlayUpdates);
 
         bool onMap = hasMap && !_onEquipment;
         _lit = onMap ? Lit.OnMapPage : Lit.OnEquipmentPage;
@@ -974,6 +1001,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         // A tap flashes what it takes, and takes it once the flash has played (#4838).
         taken = _tapTake.Taken(taken, input.Pointer.Tapped, () => TapFlash.Over(
             _selector?.GetParent() ?? throw NotShown(), LineArea(_controls[pointed ?? throw new InvalidOperationException("A tap took no line.")])));
+        // Pouring that can stop stops as the selector is anywhere but on its line, not to go on by itself there again.
+        if (_chosen != ReserveTransfer && Data().Equipment.Reserve.PourCanStop)
+            _pourLeft = null;
         Line chosen = Chosen();
         bool confirm = input.WasPressed(GameAction.Confirm) || taken;
         bool changed = false;
@@ -994,7 +1024,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 Sound(sounds => sounds.Switch);
                 if (target.Group != ReserveGroup)
                 {
-                    Switch(target.Equipment, keepsBeamsApart: chosen.Group == "beams");
+                    Switch(target.Equipment, keepsApart: chosen.Group == target.Group);
                     changed = true;
                 }
             }
@@ -1011,6 +1041,12 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// how they refill, confirm changes it. On the pouring line, confirm starts the pouring, which then goes on every
     /// update the selector is there: a part of her reserves goes into her energy, with a sound every so often, until
     /// she is full or they have run out; either way they are then empty and the selector goes back to the line above.
+    /// Where the page says the pouring can stop (<see cref="ReserveData.PourCanStop"/>), a press while it pours stops
+    /// it, as the selector leaving the line does. Where her values say her reserves keep the rest
+    /// (<see cref="Rebirth.Values.SamusValues.ReservesKeepTheRest"/>), they keep what she did not need, and the pouring
+    /// ends on the update after its last, the first that gives her nothing, unless its count of updates, which starts
+    /// at what they held rounded up to a whole sound's worth, ran out on that last: then it is over with the selector
+    /// still on its line.
     /// </summary>
     private bool StepReserves(bool confirm, Line chosen)
     {
@@ -1031,12 +1067,40 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 return false;
             left = (inventory.Amount(Amounts.ReserveEnergy) + every - 1) / every * every;
         }
+        else if (confirm && Data().Equipment.Reserve.PourCanStop)
+        {
+            // A press while it pours stops it, with nothing poured on that update, and the selector goes back up.
+            _pourLeft = null;
+            _chosen = ReserveMode;
+            return true;
+        }
 
         if (left % every == 0)
             Sound(sounds => sounds.Pour);
         _pourLeft = Math.Max(0, left - 1);
 
         int pour = Data().Equipment.Reserve.PourPerUpdate;
+        if (Session.Player is global::Game.Samus { Values.ReservesKeepTheRest: true })
+        {
+            int given = Math.Min(pour, Math.Min(
+                inventory.Capacity(Inventory.Energy) - inventory.Amount(Inventory.Energy),
+                inventory.Amount(Amounts.ReserveEnergy)));
+            if (given > 0)
+            {
+                inventory.Restore(Inventory.Energy, inventory.Amount(Inventory.Energy) + given);
+                inventory.Restore(Amounts.ReserveEnergy, inventory.Amount(Amounts.ReserveEnergy) - given);
+                // A count run out on an update that gave something leaves the pouring over, with no sound and the
+                // selector kept on its line: only a press starts it again, to end on that update with its sound.
+                if (_pourLeft == 0)
+                    _pourLeft = null;
+                return true;
+            }
+
+            _pourLeft = null;
+            _chosen = ReserveMode;
+            return true;
+        }
+
         int energy = inventory.Amount(Inventory.Energy) + pour, most = inventory.Capacity(Inventory.Energy);
         if (energy < most)
         {
@@ -1240,7 +1304,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>
     /// Puts the selector on the first thing she has in a column, looking from a place in it up or down, and says
     /// whether there was one. The beams are closed while she has the hyper beam. Looking down the suits past one she
-    /// has not got never finds the last of them, as the old game's search does not.
+    /// has not got never finds the last of them, as the old game's search does not, unless the page says its search
+    /// reaches the last (<see cref="PauseEquipmentData.SuitsSearchReachesLast"/>).
     /// </summary>
     private bool SelectFrom(string group, int start, int step)
     {
@@ -1251,7 +1316,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         {
             if (!column[place].Had)
             {
-                if (group == "suits" && step > 0 && place + step >= column.Count - 1)
+                if (group == "suits" && step > 0 && place + step >= column.Count - 1
+                    && !Data().Equipment.SuitsSearchReachesLast)
                     return false;
                 continue;
             }
@@ -1568,7 +1634,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         var equipment = new Node2D { Name = "Equipment" };
         shown.AddChild(equipment);
         Inventory inventory = Samus.Inventory;
-        Show(page.Base, parent: equipment);
+        ShowBase(page, equipment);
         _controls.Clear();
 
         // Her reserves: with none, their place says so; with some, how they refill and how much they hold.
@@ -1625,6 +1691,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 _controls.Add(new Line(ReserveTransfer, ReserveGroup, reserve.TransferSelector));
         }
 
+        ShowFigures("ItemsFound", page.ItemsFound, _itemsFound, equipment);
+        ShowFigures("PlayTime", page.PlayTime, _playTime, equipment);
+
         // The hyper beam stands in the place of the beams, which cannot then be switched.
         bool hyper = inventory.IsOn(Equipment.HyperBeam);
         if (hyper)
@@ -1641,13 +1710,16 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             column.Add((name, owns));
             if (!owns)
                 continue;
+            // A control in a part of the page moved down goes down with it, and its selector's place with it.
+            int down = Down(page, At(control));
+            PlaceData at = Lowered(control, down);
             if (Has(control))
             {
                 bool on = inventory.IsOn(name);
-                Show(control, on ? control.On : control.Off, equipment);
-                ShowWords(equipment, At(control), on ? control.OnWords : control.OffWords);
+                Show(at, on ? control.On : control.Off, equipment);
+                ShowWords(equipment, At(at), on ? control.OnWords : control.OffWords);
             }
-            _controls.Add(new Line(name, group, control.Selector));
+            _controls.Add(new Line(name, group, Lowered(control.Selector, down)));
         }
 
         string wireframe = (inventory.IsOn(Equipment.VariaSuit), inventory.IsOn(Equipment.HiJumpBoots)) switch
@@ -1672,6 +1744,113 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             _chosen = _controls[0].Equipment;
         ShowReserveArrow();
         ShowSelector();
+    }
+
+    /// <summary>
+    /// The share of <paramref name="places"/> places items lie whose items she has found, <paramref name="found"/>, as a
+    /// percentage of three figures, the hundreds written though none, a stop and its tenths: <c>045.0%</c>.
+    /// </summary>
+    internal static string ItemsFoundFigures(int found, int places)
+    {
+        int tenths = places == 0 ? 0 : found * 1000 / places;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{tenths / 10:000}.{tenths % 10}%");
+    }
+
+    /// <summary>
+    /// <paramref name="updates"/> played, 60 a second, as hours, minutes and seconds of two figures each,
+    /// <c>01:02:03</c>; at 100 hours and on, the most the figures hold, <c>99:59:59</c>.
+    /// </summary>
+    internal static string PlayTimeFigures(long updates)
+    {
+        long seconds = Math.Min(updates / 60, (99 * 60 + 59) * 60 + 59);
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}");
+    }
+
+    /// <summary>
+    /// Shows the page's base, each part of it moved down for the figures shown drawn that far lower and taken from where
+    /// it lay, so that the band it leaves shows what lies under the page; and its words, those in a part moved down with it.
+    /// </summary>
+    private void ShowBase(PauseEquipmentData page, Node2D parent)
+    {
+        PlacedPictureData placed = page.Base;
+        List<LoweredPartData> parts = [.. Lowered(page)];
+        if (parts.Count == 0 || placed.Picture.Length == 0)
+        {
+            Show(placed, placed.Picture, parent);
+        }
+        else
+        {
+            Texture2D texture = Session.Content.LoadTexture(placed.Picture);
+            var corner = new Vector2(placed.X, placed.Y);
+            // The base but for each part and the band it goes down over, then each part, lower.
+            List<Rect2> left = [new Rect2(Vector2.Zero, texture.GetSize())];
+            foreach (LoweredPartData part in parts)
+            {
+                var taken = new Rect2(new Vector2(part.X, part.Y) - corner, part.Width, part.Height + part.Down);
+                left = [.. left.SelectMany(rect => Without(rect, taken))];
+            }
+
+            foreach (Rect2 piece in left)
+                ShowCut(parent, texture, piece, corner + piece.Position);
+            foreach (LoweredPartData part in parts)
+                ShowCut(parent, texture, new Rect2(new Vector2(part.X, part.Y) - corner, part.Width, part.Height), new Vector2(part.X, part.Y + part.Down));
+        }
+
+        Vector2 at = At(placed);
+        ShowWords(parent, at, [.. placed.Words.Select(words => LoweredWords(words, Down(page, at + At(words))))]);
+    }
+
+    /// <summary>What is left of <paramref name="rect"/> with <paramref name="taken"/> taken from it: up to four pieces about it.</summary>
+    private static IEnumerable<Rect2> Without(Rect2 rect, Rect2 taken)
+    {
+        Rect2 overlap = rect.Intersection(taken);
+        if (overlap.Area <= 0)
+        {
+            yield return rect;
+            yield break;
+        }
+
+        float top = overlap.Position.Y, bottom = overlap.End.Y;
+        if (top > rect.Position.Y)
+            yield return new Rect2(rect.Position.X, rect.Position.Y, rect.Size.X, top - rect.Position.Y);
+        if (bottom < rect.End.Y)
+            yield return new Rect2(rect.Position.X, bottom, rect.Size.X, rect.End.Y - bottom);
+        if (overlap.Position.X > rect.Position.X)
+            yield return new Rect2(rect.Position.X, top, overlap.Position.X - rect.Position.X, bottom - top);
+        if (overlap.End.X < rect.End.X)
+            yield return new Rect2(overlap.End.X, top, rect.End.X - overlap.End.X, bottom - top);
+    }
+
+    /// <summary>Shows the piece <paramref name="cut"/> of <paramref name="texture"/> with its corner at <paramref name="at"/>.</summary>
+    private static void ShowCut(Node2D parent, Texture2D texture, Rect2 cut, Vector2 at) =>
+        parent.AddChild(new Sprite2D
+        {
+            Texture = texture, Centered = false, RegionEnabled = true, RegionRect = cut, Position = at,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        });
+
+    /// <summary>How far down the part of the page moved down that <paramref name="at"/> lies in goes; 0 in none.</summary>
+    private static int Down(PauseEquipmentData page, Vector2 at) =>
+        Lowered(page).FirstOrDefault(part => at.X >= part.X && at.X < part.X + part.Width && at.Y >= part.Y && at.Y < part.Y + part.Height)?.Down ?? 0;
+
+    /// <summary>The parts of the page moved down to make room for the figures it shows.</summary>
+    private static IEnumerable<LoweredPartData> Lowered(PauseEquipmentData page) =>
+        new[] { page.ItemsFound, page.PlayTime }.Where(figures => figures.Shown).SelectMany(figures => figures.Lowers);
+
+    /// <summary><paramref name="place"/>, <paramref name="down"/> pixels lower.</summary>
+    private static PlaceData Lowered(PlaceData place, int down) => down == 0 ? place : new PlaceData { X = place.X, Y = place.Y + down };
+
+    /// <summary><paramref name="words"/>, written <paramref name="down"/> pixels lower.</summary>
+    private static PlacedWordsData LoweredWords(PlacedWordsData words, int down) => down == 0 ? words
+        : new PlacedWordsData { X = words.X, Y = words.Y + down, Words = words.Words, Lettering = words.Lettering, Centred = words.Centred };
+
+    /// <summary>Shows <paramref name="figures"/>, writing <paramref name="text"/> in their box, where the data has them shown.</summary>
+    private void ShowFigures(string name, PauseFiguresData figures, string text, Node2D parent)
+    {
+        if (!figures.Shown)
+            return;
+        Show(figures.Frame, parent: parent);
+        parent.AddChild(new PixelText { Name = name, Font = PixelFont.Read(Session.Content, figures.Lettering), Text = text, Position = At(figures) });
     }
 
     /// <summary>
@@ -1756,21 +1935,22 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     }
 
     /// <summary>
-    /// Switches a piece of equipment on or off. Switched from the beams' own column, the spazer and the plasma beam
-    /// do not go together: one on turns the other off. Switched on the update the selector came onto it from another
-    /// column, they are left as they are.
+    /// Switches a piece of equipment on or off. Switched on from the column its control lies in, it switches off the
+    /// others of any group the page keeps apart from it (on the cartridge, the spazer and the plasma beam). Switched on
+    /// the update the selector came onto it from another column, they are left as they are.
     /// </summary>
-    private void Switch(string equipment, bool keepsBeamsApart)
+    private void Switch(string equipment, bool keepsApart)
     {
         Inventory inventory = Samus.Inventory;
         bool on = !inventory.IsOn(equipment);
         inventory.Switch(equipment, on);
-        if (!on || !keepsBeamsApart)
+        if (!on || !keepsApart)
             return;
-        if (equipment == Equipment.Spazer && inventory.IsOn(Equipment.PlasmaBeam))
-            inventory.Switch(Equipment.PlasmaBeam, false);
-        else if (equipment == Equipment.PlasmaBeam && inventory.IsOn(Equipment.Spazer))
-            inventory.Switch(Equipment.Spazer, false);
+        foreach (List<string> group in Data().Equipment.Apart.Where(group => group.Contains(equipment)))
+        {
+            foreach (string other in group.Where(other => other != equipment && inventory.IsOn(other)))
+                inventory.Switch(other, false);
+        }
     }
 
     /// <summary>Shows a picture the data places; an empty picture shows nothing.</summary>

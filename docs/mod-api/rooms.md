@@ -627,7 +627,6 @@ It has all a [RoomObject](#roomobject) has, and:
 | `goes_down` | true or false | Whether it takes Samus down; otherwise up. |
 | `arrives_at_y` | a whole number | The height in the room at which it stands as a ride arrives, in pixels. |
 | `rests_on` | `[left, top, width, height]` | The blocks it rests on, which Samus stands on to arm it: their rectangle in the room, in pixels. |
-| `speed` | a number | How far it moves each update of a ride, as a number of pixels. |
 | `holds_samus_above` | a whole number | How far above it Samus's middle is held, in pixels. |
 | `departure_sound` | text | The sound of it setting off, by name. |
 | `rest_sound` | text | The sound asked for as it comes to rest, by name. |
@@ -1491,7 +1490,7 @@ A placed, interactive fixture of a room that is not an enemy. It owns its place,
 
 | Setting | Written as | What it is |
 | --- | --- | --- |
-| `data_file` | text | The data file its values are read from (values); none for a kind that takes nothing from one, as an item, which reads its item type, and a station do: it keeps its kind's own values and reads nothing. |
+| `data_file` | text | The data file its values are read from (values); none for a kind that takes nothing from one, as an item, which reads its item type, and a map station do: it keeps its kind's own values and reads nothing. |
 | `present_when` | a [condition](names.md#conditions) | The condition under which the thing is present when its room is set up; null when it always is. |
 | `remembered_as` | text | The name this thing is remembered by in progress, when what happens to it must outlast the room; empty when nothing about it is remembered. Unique across the whole game. |
 | `turns_with_enemies` | true or false | Whether this one takes its turn among the enemies, as where it is placed says. |
@@ -1551,7 +1550,7 @@ It has all a [RoomSequence](#roomsequence) has, and:
 
 ## SaveStation
 
-A save station: a station that saves the game. In hard mode it refills Samus before it asks to save, as VARIA's refill does; otherwise it asks at once, as the cartridge's does. Through the escape of a randomizer game it does not work, as Map Rando has it: a game saved then would be taken up with no countdown.
+A save station: a station that saves the game. Its data may give amounts it fills before it asks to save (fills before asking, save refill); in hard mode, given none, it fills what VARIA's refill does. Otherwise it asks at once, as the cartridge's does. Its data is a station's, but a refill station's keys (`refills`, `works_when_full`) are refused in it: a save station fills only what it fills before it asks. Through the escape of a randomizer game it does not work, as Map Rando has it: a game saved then would be taken up with no countdown.
 
 It has all a [Station](#station) has.
 
@@ -1733,7 +1732,6 @@ It has all a [RoomObject](#roomobject) has, and:
 | Setting | Written as | What it is |
 | --- | --- | --- |
 | `kind` | `saves`: It asks for the game to be saved, resuming at this station.; `reveals_map`: It reveals the map of the room's area.; `refills`: It fills the listed inventory amounts. | What the station does. |
-| `refills` | a list, each text | The inventory amounts a refilling station fills, by name. |
 | `how_used` | `standing_in`: Standing still with their middle inside it. The station puts the player at the middle of its width and turns them to face out while it works. Used or refused, it cannot be used again until the room is entered anew; nor can it when the room was entered at the place its saved games resume at.; `running_against`: Running against its left or right side, facing it and aiming straight ahead. | How the player comes to use it. |
 | `size` | `[across, down]` | The station's width and height, in pixels; its top-left is where it stands. |
 | `work_updates` | a whole number | How many updates the station works for. |

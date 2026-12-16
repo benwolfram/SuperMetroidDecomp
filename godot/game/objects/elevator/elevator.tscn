@@ -7,7 +7,6 @@
 [node name="Elevator" type="Node2D"]
 script = ExtResource("1")
 DataFile = "objects/elevator.json"
-Speed = 1.5
 HoldsSamusAbove = 26
 DepartureSound = "room_elevator"
 RestSound = "room_stop_speed_booster_or_elevator"

@@ -75,7 +75,7 @@ public partial class WaysToPlayMode(IReadOnlyList<string> newGameFacts) : GameMo
         if (!taken && !input.WasPressed(GameAction.Confirm) && !input.WasPressed(GameAction.Pause))
             return this;
         Sound(menu => menu.SelectSound);
-        return _row == 0 ? DifficultyMode.AsTheGameBegins(Session.Content, newGameFacts)
+        return _row == 0 ? DifficultyMode.AsTheGameBegins(Session, newGameFacts)
             : _row > _ways.Length ? new DifficultyMode()
             : new ScriptedMode(_ways[_row - 1].Path, newGameFacts);
     }

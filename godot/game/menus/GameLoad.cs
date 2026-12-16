@@ -153,14 +153,62 @@ public partial class GameLoad : GameMode
     private static GameLoad OfNewGameWith(string[] facts, Engine.World.WorldLayout layout,
         Func<GameSession, (PlayingMode Playing, string Room, string EntryPoint)> begins) => new(session =>
     {
+        BeginNewGame(session, facts, layout);
+        (PlayingMode playing, string room, string entryPoint) = begins(session);
+        return new Arrival(playing, Arrival.OrdinaryWaits, savesAt: (room, entryPoint));
+    });
+
+    /// <summary>Forgets whatever came before and begins a new game with <paramref name="facts"/>, its world laid out
+    /// as <paramref name="layout"/> says.</summary>
+    private static void BeginNewGame(GameSession session, IEnumerable<string> facts, Engine.World.WorldLayout layout)
+    {
         session.BeginAgain();
         session.UseLayout(layout);
         foreach (string fact in facts)
             session.Progress.Record(fact);
         Assists.TesterAssists.Of(session).AfterNewGame(session);
-        (PlayingMode playing, string room, string entryPoint) = begins(session);
-        return new Arrival(playing, Arrival.OrdinaryWaits, savesAt: (room, entryPoint));
-    });
+    }
+
+    /// <summary>The data file of where a new game begins.</summary>
+    public const string NewGameFile = "menus/new_game.json";
+
+    /// <summary>
+    /// How a new game begun with <paramref name="facts"/> in the world as its scenes give it begins, once its
+    /// difficulty is chosen: with the opening, which leads to Ceres; or, where the new game's data says so (<see
+    /// cref="Rebirth.Values.NewGameData.BeginsAtGunship"/>), saved in the gunship at once (<see
+    /// cref="OfNewGameSavedAtGunship"/>).
+    /// </summary>
+    public static GameMode OfNewGameBegun(GameSession session, IReadOnlyList<string> facts)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(facts);
+        var data = new Rebirth.Values.NewGameData();
+        session.Content.ReadData(NewGameFile, data.Deserialize);
+        return data.BeginsAtGunship ? OfNewGameSavedAtGunship(facts) : new Cinematics.Intro(facts);
+    }
+
+    /// <summary>
+    /// A new game with no opening and no Ceres, saved in Samus's gunship (<see cref="Data.Gunship"/>) before anything
+    /// of it is played, as START GAME saves the game it sends to the Landing Site's load station (the cartridge's own
+    /// path for its debug mode, <c>$82:EEF6</c>): the live map is loaded from the Landing Site's area's, as at the
+    /// landing on Zebes, the game is saved there and remembers being saved there, and the map of where it was saved is
+    /// shown, which takes it up from the slot as any game saved in the gunship is: she appears on the ship. Its world
+    /// is the one the scenes give, and its items lie as they do in a game begun with the opening.
+    /// </summary>
+    public static GameLoad OfNewGameSavedAtGunship(IReadOnlyList<string> facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        string[] recorded = [.. facts];
+        return new(session =>
+        {
+            BeginNewGame(session, recorded, session.WorldIndex.Authored);
+            KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(Data.Gunship.Room).Area);
+            session.Progress.Record(SaveData.SavedAtFact(Data.Gunship.EntryPoint));
+            session.Saves.Write(session.Slot, SaveData.Capture(session, Data.Gunship.Room, Data.Gunship.EntryPoint));
+            return SaveMapMode.Of(session)
+                ?? throw new InvalidOperationException("The save map marks no gunship to take a new game up from.");
+        });
+    }
 
     /// <summary>
     /// The Spacetime Beam's warp (<see cref="SpacetimeTravel"/>): play going on in <paramref name="room"/>, Samus as she

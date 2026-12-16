@@ -316,6 +316,16 @@ public sealed class WeaponStats
         return charged ? variant.ChargedShots : variant.Shots;
     }
 
+    /// <summary>
+    /// How fast a shot is launched along each axis it flies on, <paramref name="diagonal"/>ly or straight, for a player
+    /// carrying <paramref name="inventory"/>.
+    /// </summary>
+    public Pixels SpeedFor(Inventory inventory, bool diagonal)
+    {
+        WeaponVariant? variant = VariantFor(inventory);
+        return diagonal ? variant?.DiagonalSpeed ?? DiagonalSpeed : variant?.Speed ?? Speed;
+    }
+
     /// <summary>The cooldown after one shot for a player carrying <paramref name="inventory"/>.</summary>
     public int CooldownFor(Inventory inventory, bool charged) =>
         charged ? ChargedCooldown : VariantFor(inventory)?.Cooldown ?? Cooldown;

@@ -193,6 +193,13 @@ public abstract partial class GameDefinition : Resource
     public string MessageBoxFile { get; set; } = "";
 
     /// <summary>
+    /// The data file, within the assets tree, of the doors held shut until something has happened
+    /// (<see cref="World.Room.ReadDoorLocks"/>); empty for a game whose every door's cap is its scene's.
+    /// </summary>
+    [Export]
+    public string DoorLocksFile { get; set; } = "";
+
+    /// <summary>
     /// The message named <paramref name="message"/> written out, in the lettering of the game's messages
     /// (<paramref name="lettering"/>), as <paramref name="session"/> shows it now; null for a message shown as its picture.
     /// </summary>

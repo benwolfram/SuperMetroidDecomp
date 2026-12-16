@@ -48,6 +48,8 @@ public static class DataForms
         // The rooms' own, beside their files.
         DataForm.Of<ScrollLayoutsData>("rooms/scroll_layouts.json", static () => new ScrollLayoutsData().Deserialize),
         DataForm.Of<StatueHallData>("rooms/tourian_statue_hall.json", static () => new StatueHallData().Deserialize),
+        DataForm.Of<DoorLocksData>("rooms/door_locks.json", static () => new DoorLocksData().Deserialize),
+        DataForm.Of<DoorPassageData>("rooms/door_passage.json", static () => new DoorPassageData().Deserialize),
         DataForm.Of<DripsData>("rooms/*.drips.json", static () => new DripsData().Deserialize),
 
         // Samus, the screens and the sounds.
@@ -57,6 +59,7 @@ public static class DataForms
         DataForm.Of<PowerBombValues>("samus/power_bomb.json", static () => new PowerBombValues().Deserialize),
         DataForm.Of<HudValues>("hud/hud.json", static () => new HudValues().Deserialize),
         DataForm.Of<PauseData>("pause/pause.json", static () => new PauseData().Deserialize),
+        DataForm.Of<NewGameData>("menus/new_game.json", static () => new NewGameData().Deserialize),
         DataForm.Of<TitleData>("menus/title.json", static () => new TitleData().Deserialize),
         DataForm.Of<OptionsMenuData>("menus/options.json", static () => new OptionsMenuData().Deserialize),
         DataForm.Of<FileSelectData>("menus/file_select.json", static () => new FileSelectData().Deserialize),

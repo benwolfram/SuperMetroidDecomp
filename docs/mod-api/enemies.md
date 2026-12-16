@@ -50,6 +50,7 @@ It has all a [EnemyValues](shared.md#enemyvalues) has, and:
 | `remorse_cry_sound` | text | Its cry of remorse. |
 | `calm_pulse_updates` | a whole number | How many updates each beat of its membrane lasts while it is calm. |
 | `feeding_pulse_updates` | a whole number | How many updates each beat of its membrane lasts while it feeds. |
+| `records_as_it_lets_go` | text | The fact recorded as it has drained Samus almost to nothing and lets her go, as her energy falls below 2 and the music after it is asked for ($A9:F29A); empty for none, as on the cartridge, which records nothing then. |
 | `pulse_beats` | a whole number | How many beats its membrane goes round. |
 | `cry_beat` | a whole number | The beat, counted from nought, on which it may cry. |
 | `beats_a_cry` | a whole number | How many times its membrane comes to that beat for each cry. |

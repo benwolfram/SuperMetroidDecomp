@@ -427,6 +427,8 @@ It has all a [PlayerValues](#playervalues) has, and:
 | `hard_landing_speed` | a whole number | The least falling speed, in whole pixels, at which her landing is a hard one, with its own sound. |
 | `shinespark_crash_updates` | a whole number | How many updates she is held where a shinespark ended. |
 | `reserve_refill_per_update` | a whole number | How much energy the reserve tanks give back each update while refilling her. |
+| `reserves_keep_the_rest` | true or false | Whether her reserves keep what is left once she is full: a refill, by itself or poured on the pause screen, takes from them only what she needed and ends on the update after the last it gave, the first to give her nothing. The cartridge's empties them of the rest as she becomes full ($82:DC31, $82:AF4F). |
+| `refill_holds_invincibility` | true or false | Whether a refill from her reserves holds what is left of her safety from a hurt: every update of it, its last too, adds one to the count of it before the count is taken down, so she comes out of it as safe as she went in. The cartridge's lets the count run down beneath the refill ($82:DC31, $A0:9169). |
 | `crystal_flash_energy_below` | a whole number | The energy below which a crystal flash can start. |
 | `crystal_flash_ammunition` | a whole number | How much of each kind of ammunition a crystal flash uses up. |
 | `crystal_flash_energy_each` | a whole number | How much energy each piece of ammunition becomes in a crystal flash. |
@@ -435,12 +437,18 @@ It has all a [PlayerValues](#playervalues) has, and:
 | `spin_landing_pictures` | a list, each a whole number | How many updates each picture of her settling after landing from a spin or a wall jump is held, in order. |
 | `wall_jump_ready_pictures` | a list, each a whole number | How many updates each picture of a spin that has found a wall to jump from is held, in order: the spin stays ready to jump off the wall as long as they last. |
 | `charged_spin_updates` | a whole number | How many updates of the charge it takes for a spin jump to hurt what it touches. |
+| `charge_pulse_updates` | a whole number | How many updates of the charge it takes for her suit to pulse with a full charge. |
+| `bomb_spread_charge_updates` | a whole number | How many updates of the charge it takes for a bomb spread to be let loose from the ball. |
+| `ice_special_attack_circle_radius` | a whole number | How far from her, in pixels, the ice special attack's lights circle her. |
+| `ice_special_attack_circle_hold_updates` | a whole number | How long she is kept from firing each update the ice special attack's lights circle her. |
 | `xray_widening_step` | a number | How much faster the X-ray scope's cone opens each update, in 256ths of a turn: it opens by nothing at first, and each update by this much more than the update before. |
 | `xray_aim_bands` | a list, each a whole number | The angles of the X-ray scope from straight up, in 256ths of a turn, at which her look changes: from looking up to raised, to level, to lowered, to looking down. |
 | `xray_warm_up_updates` | a whole number | How many updates the X-ray scope takes to open, in which the run action is not looked at. |
 | `xray_closing_updates` | a whole number | How many more updates the X-ray scope holds her and the room once the run action is found let go; the update after them lets go. |
 | `xray_widest_half_width` | a whole number | The widest the X-ray scope's cone opens to each side of its middle, in 256ths of a turn. |
+| `xray_swing_step` | a whole number | How far the X-ray scope's cone swings each update up or down is held, in 256ths of a turn. |
 | `xray_reach` | a whole number | How far the X-ray scope sees, in pixels. |
+| `xray_shows_backdrops_scrolling_with_room` | true or false | Whether the X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the rock a room draws behind itself, in any room whose blocks it sees; and, as it then loses nothing of a room its Firefleas darken, sees the blocks of one as of any other, lifting their dark while it looks. The cartridge's shows none, and sees no blocks in a Fireflea room. |
 | `fast_fall_look_speed` | a whole number | The whole pixels an update a plain fall must reach for its fast-fall pictures to be shown. |
 | `wall_jump_launch_pictures` | a list, each a whole number | How many updates each picture of a wall jump's launch is held, in order, before its spin begins. |
 | `spin_start_updates` | a whole number | How many updates a spin jump shows its first picture for, before it turns. |
@@ -583,3 +591,5 @@ A form a weapon takes with some equipment.
 | `charged_sound` | text; may be left out | Its sound charged. |
 | `charges` | true or false; may be left out | Whether it charges; it does when not given. |
 | `charged_damage` | a whole number; may be left out | Its damage charged. |
+| `speed` | a [Pixels](shared.md#pixels); may be left out | The speed of its shots straight; the weapon's when not given. |
+| `diagonal_speed` | a [Pixels](shared.md#pixels); may be left out | The speed of its shots diagonally, along each axis; the weapon's when not given. |

@@ -1,0 +1,66 @@
+{
+  "timelines": {
+    "opening": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/down_ajar.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_half_open.png",
+          "updates": 1
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_nearly_open.png",
+          "updates": 1
+        }
+      ]
+    },
+    "closing": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_down.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_nearly_open.png",
+          "updates": 2
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_half_open.png",
+          "updates": 2
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_ajar.png",
+          "updates": 2
+        }
+      ]
+    },
+    "closing_behind": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_down.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_nearly_open.png",
+          "updates": 2,
+          "cues": [
+            "shut_unheard"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_half_open.png",
+          "updates": 2,
+          "cues": [
+            "close_sound"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/down_ajar.png",
+          "updates": 2
+        }
+      ]
+    }
+  }
+}

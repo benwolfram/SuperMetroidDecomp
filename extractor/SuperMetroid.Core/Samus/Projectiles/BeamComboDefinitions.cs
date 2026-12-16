@@ -11,4 +11,10 @@ public static partial class BeamComboDefinitions
         [SamusComboKind.Spazer] = SamusSound.SpazerSpecialAttack,
         [SamusComboKind.Plasma] = SamusSound.PlasmaSpecialAttack,
     });
+
+    /// <summary>How far from Samus, in pixels, the ice attack's lights circle her ($90:CF33).</summary>
+    public const int IceCircleRadius = 0x20;
+
+    /// <summary>The cooldown the ice attack's circling lights set on Samus each frame ($90:CF70).</summary>
+    public const int IceCircleCooldown = 2;
 }

@@ -1,0 +1,89 @@
+{
+  "timelines": {
+    "opening": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/left_ajar.png",
+          "updates": 1,
+          "cues": [
+            "solid_whole"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_half_open.png",
+          "updates": 1,
+          "cues": [
+            "solid_whole"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_nearly_open.png",
+          "updates": 1,
+          "cues": [
+            "solid_ends:16"
+          ]
+        }
+      ]
+    },
+    "closing": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_left.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_nearly_open.png",
+          "updates": 2,
+          "cues": [
+            "solid_ends:16"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_half_open.png",
+          "updates": 2,
+          "cues": [
+            "solid_whole"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_ajar.png",
+          "updates": 2,
+          "cues": [
+            "solid_whole"
+          ]
+        }
+      ]
+    },
+    "closing_behind": {
+      "steps": [
+        {
+          "picture": "objects/door_cap/{graphics}/clear_left.png",
+          "updates": 8
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_nearly_open.png",
+          "updates": 2,
+          "cues": [
+            "shut_unheard",
+            "solid_ends:16"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_half_open.png",
+          "updates": 2,
+          "cues": [
+            "close_sound",
+            "solid_whole"
+          ]
+        },
+        {
+          "picture": "objects/door_cap/{graphics}/left_ajar.png",
+          "updates": 2,
+          "cues": [
+            "solid_whole"
+          ]
+        }
+      ]
+    }
+  }
+}
