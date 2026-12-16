@@ -154,6 +154,13 @@ internal sealed partial class EngineLayouts
         }
     }
 
+    /// <summary>How many pixels a state of a room's blocks laid together are (<see cref="RoomPixels"/>).</summary>
+    internal long RoomPixelCount(RoomStateSettings state)
+    {
+        RoomLevel level = _levels.Get(state.Level);
+        return (long)level.Size.X * Block * level.Size.Y * Block;
+    }
+
     /// <summary>
     /// The pictures of a state of a room's blocks laid together as the room shows them, its backdrop and what stands
     /// in it left out, see-through where a block shows nothing; and, block by block, whether a block is solid and shows

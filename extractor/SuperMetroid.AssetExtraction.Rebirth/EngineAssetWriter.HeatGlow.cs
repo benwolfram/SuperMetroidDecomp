@@ -100,14 +100,19 @@ public sealed partial class EngineAssetWriter
             return [];
         });
 
+        // The room's pixels, their regions, which lie in front, and what glows behind and in front: 17 bytes a pixel.
+        using ExtractionMemory.InHand held = ExtractionMemory.Holding(17 * Layouts.RoomPixelCount(state));
         (RgbaPixel[] pixels, int width, int height, _) = Layouts.RoomPixels(state);
         int[] regions = Layouts.RoomRegions(state);
         bool[] front = Layouts.RoomFront(state);
-        RgbaPixel[] glows = Glowing(pixels, regions, changed, effect);
-        var behind = new RgbaPixel[pixels.Length];
-        var inFront = new RgbaPixel[pixels.Length];
-        for (int i = 0; i < pixels.Length; i++)
-            (front[i] ? inFront : behind)[i] = glows[i];
+        // What glows, and out of it what lies in front: a room's pixels are megabytes, and are not held a third time (#4898).
+        RgbaPixel[] behind = Glowing(pixels, regions, changed, effect);
+        var inFront = new RgbaPixel[behind.Length];
+        for (int i = 0; i < behind.Length; i++)
+        {
+            if (front[i])
+                (inFront[i], behind[i]) = (behind[i], default);
+        }
 
         _tree.WriteMap(HeatGlowPath(layout, effect, "glow"), width, height, behind, PictureSource.Made("what of a hot room glows behind what stands in it, from its blocks and its heat's colours"));
         _tree.WriteMap(HeatGlowPath(layout, effect, "glow_front"), width, height, inFront, PictureSource.Made("what of a hot room glows in front of what stands in it, from its blocks and its heat's colours"));

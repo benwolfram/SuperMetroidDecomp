@@ -79,6 +79,7 @@ public static partial class RgbaPng
         Span<byte> rest = WriteChunk(file.AsSpan(Signature.Length), "IHDR"u8, header);
         rest = WriteChunk(rest, "IDAT"u8, data);
         WriteChunk(rest, "IEND"u8, []);
+        buffers.Encoded();
         return file;
     }
 

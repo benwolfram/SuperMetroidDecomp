@@ -117,7 +117,7 @@ internal static partial class SheetConversion
             : Enumerable.Range(0, shades.Length).ToDictionary(place => shades[place].Key,
                 place => ConvertedShade(shades[place].Value, written[place], keys, keyGroups), StringComparer.Ordinal);
         Dictionary<InkedPicture, ConvertedPicture> converted = placesOf.ToDictionary(picture => picture.Key,
-            picture => new ConvertedPicture(picture.Key, colours, picture.Value));
+            picture => new ConvertedPicture(picture.Key.Shared(), colours, picture.Value));
         return new ConvertedSheetDocument
         {
             Backdrop = composed.Backdrop is { } scene ? ColourKeyDocument.Of(new ColourKey(table[scene], regionOf[scene])) : null,

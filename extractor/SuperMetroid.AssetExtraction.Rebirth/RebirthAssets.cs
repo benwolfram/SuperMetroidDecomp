@@ -34,7 +34,7 @@ public static partial class RebirthAssets
         var tally = new Tally(progress);
         try
         {
-            EngineAssetWriter.Write(rom, making, tally, tally.Wrote, refuseCopies);
+            EngineAssetWriter.Write(rom, making, tally, tally.Step, tally.Wrote, refuseCopies);
             Remove(assets);
             Directory.Move(making, assets);
         }
@@ -136,12 +136,25 @@ public static partial class RebirthAssets
             }
         }
 
+        /// <summary>Takes a step of the writing that begins no part (<see cref="EngineAudio.Steps"/>).</summary>
+        internal void Step()
+        {
+            lock (_gate)
+            {
+                _part++;
+                // A step taken before the first part is begun is told with that part: there are no words for it yet.
+                if (_doing.Length > 0)
+                    Tell();
+            }
+        }
+
         /// <summary>Takes how many files have been written.</summary>
         internal void Wrote(int files)
         {
             lock (_gate)
             {
-                _files = files;
+                // A picture's file written again tells the count as it was when it was given, which others may be past.
+                _files = Math.Max(_files, files);
                 Tell();
             }
         }
