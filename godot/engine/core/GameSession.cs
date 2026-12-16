@@ -401,6 +401,11 @@ public sealed class GameSession
         return question;
     }
 
+    // TRIAL station readout (REBIRTH_STATION_TOAST): what a station's work this update is called, how far along it is (1
+    // as it finishes), and what it says done; set by the station on each update of work and taken by the readout, so
+    // null when none worked this update.
+    public (string Station, string Label, float Done, string Finished)? StationWork { get; set; }
+
     /// <summary>Where the game was last asked to be saved: the room's scene and the entry point in it. Null until it is asked.</summary>
     public (string Room, string EntryPoint)? SaveRequested { get; private set; }
 

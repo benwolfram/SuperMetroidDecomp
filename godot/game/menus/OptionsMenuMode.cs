@@ -394,6 +394,9 @@ public partial class OptionsMenuMode : GameMode
                 new(Words("menu_language"), () => Words("language_flag"), Opens: LanguagePage),
                 // The item messages' descriptions, or the cartridge's words (#4787).
                 Flag("menu_item_descriptions", PlayerSettings.ItemDescriptions),
+                // The cartridge's box, or Samus's visor.
+                new(Words("menu_message_box"), () => ChoiceWords(PlayerSettings.MessageBox, PlayerSettings.MessageBox.In(settings)),
+                    by => PlayerSettings.MessageBox.Step(settings, Session.Options.Settings, by)),
             ], values: WideValueX),
             // Each language the game offers, by the flag of its country and the name its own words give it (#4870), the
             // cursor on the one set; choosing one sets it and goes back.

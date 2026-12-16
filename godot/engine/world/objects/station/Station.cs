@@ -243,6 +243,9 @@ public partial class Station : RoomObject
         if (_busy)
         {
             _working = _working.Stepped();
+            // Each update of work tells the readout how far along it is, the last at 1; work that stops early tells it nothing.
+            if (WorkLabel is { } working)
+                Room.Session.StationWork = (working.Station, working.Label, WorkUpdates > 0 ? 1f - _working.Remaining / (float)WorkUpdates : 1f, working.Finished);
             if (_working.IsRunning)
                 return;
             _busy = false;
@@ -254,7 +257,7 @@ public partial class Station : RoomObject
             else
                 Sound(DoneSound);
             _resting = Countdown.Of(RestUpdates);
-            if (DoneMessage.Length > 0)
+            if (DoneMessage.Length > 0 && WorkLabel is null)
                 Room.Session.RequestMessage(DoneMessage, holdUpdates: MessageHoldUpdates);
             // A station that pauses the game keeps hold of the player through the pause, and lets them go as it ends.
             // One a pause has let go of meanwhile is not taken from what they now do.
@@ -397,8 +400,21 @@ public partial class Station : RoomObject
         player.UseStation(facingOut: standsIn, overWhatTheyDo: !standsIn);
     }
 
+    private static readonly bool ShowsWorkOnVisor = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("REBIRTH_STATION_TOAST"));
+
+    // TRIAL station readout (REBIRTH_STATION_TOAST): what its work is called on the visor, and what it says done; null for none.
+    private (string Station, string Label, string Finished)? WorkLabel => !ShowsWorkOnVisor || DoneMessage.Length == 0 ? null : DoneMessage switch
+    {
+        "energy_recharge_completed" => ("ENERGY STATION", "RECHARGING", "ENERGY FULL"),
+        "missile_recharge_completed" => ("MISSILE STATION", "RELOADING", "MISSILES FULL"),
+        "map_data_access_completed" => ("MAP STATION", "DOWNLOADING", "MAP UPDATED"),
+        _ => Kind == Does.Saves ? ("SAVE STATION", "SAVING", "SAVE COMPLETE") : null,
+    };
+
     private void BeginWork(string effect)
     {
+        if (WorkLabel is { } working)
+            Room.Session.StationWork = (working.Station, working.Label, 0f, working.Finished);
         // A save is made as the work begins, as the cartridge writes it as its question is answered: what the work
         // then shows and sounds comes after it, and a game ended meanwhile is saved all the same.
         if (Kind == Does.Saves)

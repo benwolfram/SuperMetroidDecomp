@@ -87,4 +87,16 @@ public sealed class PlayerSettingsChecks
         PlayerSettings.EndingTime.Set(values, null);
         Expect.True(PlayerSettings.EndingTime.In(settings) is null);
     }
+
+    /// <summary>Until the player sets it, a message is shown in the cartridge's box; stepped once, it is on Samus's visor.</summary>
+    [Check]
+    public void MessagesAreInTheCartridgesBoxUntilTheVisorIsSet()
+    {
+        var game = new Dictionary<string, string>();
+        var settings = new SettingValues(game);
+        Expect.Equal("DEFAULT", PlayerSettings.MessageBox.In(settings));
+        Expect.True(!PlayerSettings.OnVisor(settings), "not on the visor by default");
+        PlayerSettings.MessageBox.Step(settings, game, 1);
+        Expect.True(PlayerSettings.OnVisor(settings), "on the visor once stepped");
+    }
 }

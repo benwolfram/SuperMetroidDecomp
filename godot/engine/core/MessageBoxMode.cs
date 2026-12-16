@@ -7,7 +7,7 @@ namespace Engine.Core;
 /// A message being shown. The mode it was asked for in is kept beneath it and does not run. The game names how its
 /// messages are shown (<see cref="GameDefinition.MessageBoxFile"/>): each is seen through a window that opens and
 /// closes, as its <see cref="MessageBoxStyle"/> says, written out where the game writes it
-/// (<see cref="GameDefinition.WritesMessage"/>) and otherwise a picture of it. The answer is given to whoever asked as
+/// (<see cref="GameDefinition.WritesMessage"/>), in a band of the visor's where the message asks for one (<see cref="WrittenMessage.OnVisor"/>), and otherwise a picture of it. The answer is given to whoever asked as
 /// the mode beneath comes back.
 /// </summary>
 /// <remarks>
@@ -169,12 +169,21 @@ public partial class MessageBoxMode : GameMode
         MessageBox box = _box ?? throw NotShown();
         MessageBoxStyle style = _style ?? throw NotShown();
         (string, bool?) showing = (_shown, _asks ? _yes : null);
+        // TRIAL: a notice on the visor chooses its answer in place, not laid again.
+        if (_showing is { } was && was != showing && was.Message == _shown && box.Shown is VisorBand { Chooses: true } chooser)
+        {
+            _showing = showing;
+            chooser.Choose(_yes);
+        }
+
         if (_showing != showing)
         {
             _showing = showing;
             box.Show(Session.Definition.WritesMessage(Session, _shown, style.Lettering) is { } written
-                ? style.Lettering.Lay(written, Session.Content)
+                ? !written.OnVisor ? style.Lettering.Lay(written, Session.Content) : written.Notice ? VisorBand.LayNotice(written, style.Lettering, Session.Content, style.CentreY, (_returnsTo as PlayingMode)?.Hud?.StripHeight ?? 0, Session.Definition.Volumes(Session).Sounds) : VisorBand.Lay(written, style.Lettering, Session.Content, style.CentreY, (_returnsTo as PlayingMode)?.Hud?.StripHeight ?? 0, Session.Definition.Volumes(Session).Sounds)
                 : style.Notice(_shown, _asks ? _yes : null, Session.Content, Session.Text));
+            if (_asks && box.Shown is VisorBand { Chooses: true } laid)
+                laid.Choose(_yes);
         }
 
         box.Open(style.CentreY, _radius, style.FullRadius);
@@ -213,6 +222,7 @@ public partial class MessageBoxMode : GameMode
     private GameMode StepWindow(GameInput input, MessageBoxStyle style)
     {
         _closing = new ClosingSoundWork(MusicTurn: true, SoundTurns: 1);
+        _box?.Step();
         switch (_phase)
         {
             case Phase.BeforeOpening:

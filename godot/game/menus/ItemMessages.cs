@@ -47,18 +47,41 @@ public static class ItemMessages
         GameText text = session.Text;
         if (!text.Has(message + "_description"))
             return null;
+        // Only the visor draws the item's picture: the cartridge's box shows none.
+        bool onVisor = PlayerSettings.OnVisor(session.Settings);
+        Godot.Texture2D? picture = onVisor ? PictureOf(session, message) : null;
         if (!PlayerSettings.ItemDescriptions.In(session.Settings)
             || (FirstOnly.TryGetValue(message, out string? typeFile) && !FirstOfItsKind(session, typeFile)))
         {
             return new WrittenMessage(text.Get(message + "_title"),
-                text.Has(message + "_cartridge") ? [Pieces(session, message, lettering, text.Get(message + "_cartridge"))] : []);
+                text.Has(message + "_cartridge") ? [Pieces(session, message, lettering, text.Get(message + "_cartridge"))] : []) { Picture = picture, OnVisor = onVisor };
         }
         var lines = new List<IReadOnlyList<WrittenPiece>>();
         foreach (string line in text.Get(message + "_description").Split('\n'))
             lines.Add(Pieces(session, message, lettering, line));
+        int described = lines.Count;
         if (ControlsOf(session, message) is { } controls)
             lines.Add(Pieces(session, message, lettering, text.Get(controls)));
-        return new WrittenMessage(text.Get(message + "_title"), lines);
+        return new WrittenMessage(text.Get(message + "_title"), lines) { Picture = picture, Described = described, OnVisor = onVisor };
+    }
+
+    /// <summary>
+    /// The picture of the item <paramref name="message"/> announces as it lay in the room, in the room's set of
+    /// graphics: its type's one picture, or the first of the timeline that shows it. None for a message no item's type
+    /// names (its type's file is <c>items/&lt;message&gt;.json</c>) or for an item with no picture.
+    /// </summary>
+    private static Godot.Texture2D? PictureOf(GameSession session, string message)
+    {
+        // An item's pictures are named for the graphics of the room it lies in: with no room in play there are none to name.
+        if (session.RoomInPlay?.Content is not { } content)
+            return null;
+        string typeFile = $"items/{message}.json";
+        if (!content.Has(typeFile))
+            return null;
+        ItemType type = ItemType.Read(content, typeFile);
+        string picture = type.Picture.Length > 0 ? type.Picture
+            : type.Timeline.Length > 0 && content.Has(type.Timeline) && Engine.Shared.FrameTimeline.Read(content, type.Timeline).Steps is [var first, ..] ? first.Picture : "";
+        return picture.Length > 0 && content.Has(picture) ? content.LoadTexture(picture) : null;
     }
 
     /// <summary>
@@ -115,6 +138,9 @@ public static class ItemMessages
             string named = line[(open + 1)..close];
             if (named == "icon")
                 pieces.Add(WrittenPiece.PictureAt(lettering.IconOf(message)));
+            // A direction is its word in the cartridge's box, as the cartridge writes it, and its arrow on the visor.
+            else if (named is "up" or "down" or "left" or "right" && !PlayerSettings.OnVisor(session.Settings))
+                pieces.Add(WrittenPiece.Of(session.Text.Get("word_" + named)));
             else if (Glyph(session, lettering, named) is { } glyph)
                 pieces.Add(WrittenPiece.PictureAt(glyph));
             else
@@ -134,10 +160,13 @@ public static class ItemMessages
     /// The glyph a message draws for the action named <paramref name="action"/>: played on a controller, that of
     /// the controller button bound to it as the controller played on prints it (<see cref="FaceButtons.GlyphOf"/>), none where
     /// no button it has a glyph for is bound; without one, and where its control has a face button bound before #4896
-    /// (<see cref="Options.IsOldFaceButton"/>) and none since, the cartridge's glyph of the control the action is on.
+    /// (<see cref="Options.IsOldFaceButton"/>) and none since, the cartridge's glyph of the control the action is on. A direction is always its arrow.
     /// </summary>
     private static string? Glyph(GameSession session, MessageLettering lettering, string action)
     {
+        // A direction is its arrow however it is given: a pad's way, a stick's, or a key.
+        if (action is "up" or "down" or "left" or "right")
+            return lettering.GlyphOf(action);
         IReadOnlyList<string> buttons = session.Options.ButtonsOf(action);
         if (Controllers.Played is not int controller
             || (buttons.Any(Options.IsOldFaceButton) && !buttons.Any(button => Options.FacePlaceOf(button) is not null)))

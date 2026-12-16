@@ -70,14 +70,19 @@ public partial class Hud : GameHud
     private List<Rebirth.Values.PlacedWordsData> _timerLabelWords = [];
     private string _timerFigures = "";
     private Node2D? _timer;
+
     private Engine.Ui.PixelText? _minutes, _seconds, _hundredths;
     private string _template = "";
 
     /// <summary>How tall the HUD's strip at the top of the screen is, in pixels: its background's height.</summary>
-    public int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
+    public override int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
 
     /// <summary>How many rows at the top of the screen the strip covers: all of it in the CLASSIC style, none in the others, where the room shows there.</summary>
     public int CoveredRows => _style == PlayerSettings.ClassicHud ? StripHeight : 0;
+
+    /// <inheritdoc/>
+    /// <remarks>On the visor it stands where the escape countdown does, whose place it takes.</remarks>
+    public override int TopReadoutY => _style == PlayerSettings.ClassicHud ? base.TopReadoutY : VisorCountdownTop;
     private string _tankFull = "";
     private string _tankEmpty = "";
     private Vector2I _energyAt;
@@ -348,7 +353,9 @@ public partial class Hud : GameHud
         Escape escape = session.Service<Escape>();
         Rect2I countdownArea = default;
         ulong frame = Godot.Engine.GetPhysicsFrames();
-        if (escape.IsShown)
+        // A readout of play's own at the top takes the countdown's place while it shows: never the two at once.
+        bool countdownShows = escape.IsShown && !TopReadoutShows;
+        if (countdownShows)
         {
             Vector2I at;
             if (classic)
@@ -385,7 +392,7 @@ public partial class Hud : GameHud
             _countdownFrom = null;
 
         if (_timer is not null)
-            _timer.Visible = escape.IsShown;
+            _timer.Visible = countdownShows;
 
         if (!classic)
         {
@@ -572,13 +579,14 @@ public partial class Hud : GameHud
         material.SetShaderParameter("t_countdown", lit ? countdownSeconds : 10f);
 
         // The escape's alarm on the visor: the countdown's light turns red and breathes in its last ten seconds, and the
-        // glass's edges glow red the whole escape, breathing slowly and then as fast.
-        bool last = escape.IsShown && escape.Remaining <= CountdownLastHundredths;
+        // glass's edges glow red the whole escape, breathing slowly and then as fast; both rest while a readout at the
+        // top has the countdown's place, and come back with it.
+        bool last = escape.IsShown && !TopReadoutShows && escape.Remaining <= CountdownLastHundredths;
         material.SetShaderParameter("alarm", lit && last ? 1f : 0f);
         material.SetShaderParameter("alarm_t", countdownSeconds);
         if (_glass?.GetChild<ColorRect>(0).Material is ShaderMaterial glass)
         {
-            glass.SetShaderParameter("alarm", escape.IsShown ? Math.Min(1f, countdownSeconds / 0.5f) : 0f);
+            glass.SetShaderParameter("alarm", escape.IsShown && !TopReadoutShows ? Math.Min(1f, countdownSeconds / 0.5f) : 0f);
             glass.SetShaderParameter("alarm_t", countdownSeconds);
             glass.SetShaderParameter("alarm_rate", last ? 2f : 0.7f);
         }
