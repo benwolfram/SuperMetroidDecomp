@@ -93,6 +93,10 @@ filters and values, and it adds to it ([Adding to the game](modding-new-things.m
   question with a default answer) and the **moment** (a named point in the update where something has happened).
 - **Mods are for building in what the game has not.** Something may be added for mods that the game itself does not use. It
   is looked at far harder than what the game uses, since playing the game does not show whether it works.
+- **A mod is held to less than the game is.** A player chooses to install it, and whoever makes it answers for its being
+  complete and working, those in this repository (`Mods/`) among them. That is why a thing is put in a mod. It holds for as
+  long as the mod leaves the base game as it was: what is changed in the base game for a mod is held to the game's
+  standards.
 - **Data first.** What data can do is done in data. Code is for what it cannot.
 - **A mod's code is kept apart** from the player's files, the network, the system and other mods, and reaches the game only
   through what the game offers it.
