@@ -81,12 +81,11 @@ internal static partial class Program
         }
 
         string root = Root();
-        string godot = Path.Combine(root, "godot");
         string modFolder = NewestMod(Path.Combine(root, "Mods", "randomizer"));
         string output = Path.Combine(modFolder, RandomizerSettings.MapsFile), making = Path.Combine(root, "tools", "map-maker", "making", "maps.json");
         var watch = Stopwatch.StartNew();
         ModelFiles files = ModelFiles.In(Path.Combine(root, "tools", "map-maker", "model"));
-        Scenes scenes = Scenes.Read(godot, Path.Combine(godot, "game", "game_definition.tres"), Path.Combine(root, "tools", "godot-rooms", "legacy-definitions.json"));
+        Scenes scenes = Scenes.Read(Path.Combine(root, "godot", "game", "world"), Path.Combine(root, "tools", "movie-trace", "legacy-definitions.json"));
         var world = new World(scenes, files.Rooms, LogicNames(Path.Combine(modFolder, "randomizer", "logic.json")));
         var graph = new StartGraph(files.StartWays, world, files.Rooms);
         string held = File.Exists(making) ? making : output;

@@ -3,9 +3,9 @@
     python tools/godot-rooms/asset_manifest.py
 
 The Godot project commits no assets: the asset extractor writes them. This writes down what it must write, as
-godot/engine/content/asset-manifest.md, by reading the project's scenes and scripts as text:
+godot/engine/content/asset-manifest.md, by reading the project's scenes, its own files (game/world) and its scripts:
 
-- each data file a scene gives a thing, with the type that reads it and the values that type takes from it by name:
+- each data file a scene, a room's file or a definition gives a thing, with the type that reads it and the values that type takes from it by name:
   the names its values class (core/Rebirth.Core/Values, named by the type's NewValues or by the field it keeps its
   values in, _values or _data) reads, as the generated JSON reader names them;
 - each room layout, with the terrain patches the project asks it for by name;
@@ -16,6 +16,7 @@ type that reads it.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 
@@ -126,9 +127,9 @@ class Types:
 def scene_nodes(path: str, types: Types, roots: dict[str, tuple[str, str]]):
     """Each node of a scene that has a script or is an instance: (type name, its properties)."""
     text = read(path)
-    scripts = dict(re.findall(r'\[ext_resource type="Script" path="([^"]+)" id="([^"]+)"\]', text))
+    scripts = dict(re.findall(r'\[ext_resource type="Script"(?: uid="[^"]+")? path="([^"]+)" id="([^"]+)"\]', text))
     scripts = {ident: script for script, ident in scripts.items()}
-    scenes = dict(re.findall(r'\[ext_resource type="PackedScene" path="([^"]+)" id="([^"]+)"\]', text))
+    scenes = dict(re.findall(r'\[ext_resource type="PackedScene"(?: uid="[^"]+")? path="([^"]+)" id="([^"]+)"\]', text))
     scenes = {ident: scene for scene, ident in scenes.items()}
     for block in text.split('\n\n'):
         head = re.match(r'\[node name="[^"]+"(.*?)\]', block)
@@ -141,6 +142,18 @@ def scene_nodes(path: str, types: Types, roots: dict[str, tuple[str, str]]):
             yield types.of_script.get(scripts[script.group(1)], ''), properties, None
         elif instance:
             yield '', properties, scenes[instance.group(1)]
+
+
+def strings(value, key: str = ''):
+    """Every text in a data file's values, with the name it is given by: that of the list, for one in a list."""
+    if isinstance(value, dict):
+        for name, member in value.items():
+            yield from strings(member, name)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings(item, key)
+    elif isinstance(value, str):
+        yield key, value
 
 
 def main() -> None:
@@ -169,19 +182,31 @@ def main() -> None:
                 data.setdefault(file, set()).add(kind)
         for layout in re.findall(r'LayoutFile = "([^"]+)"', text):
             layouts.setdefault(layout, set())
-        if '/rooms/' in where:
-            patches = set()
-            for listed in re.findall(r'^Patches = PackedStringArray\((.*)\)$', text, re.M):
-                patches |= set(re.findall(r'"([^"]+)"', listed))
-            patches |= set(re.findall(r'^\w*Patch = "([^"]+)"$', text, re.M))
-            patches |= set(re.findall(r'^AppliesPatch = "([^"]+)"$', text, re.M))
-            for listed in re.findall(r'^\w*Patches = Array\[String\]\(\[(.*)\]\)$', text, re.M):
-                patches |= set(re.findall(r'"([^"]+)"', listed))
-            for layout in set(re.findall(r'LayoutFile = "([^"]+)"', text)):
-                layouts[layout] |= patches
         for file in ASSET.findall(text):
             if file not in data and file not in layouts:
                 others.setdefault(file, set()).add(where)
+    # The project's own files: a definition is given to the thing its scene is, and a room's file names its things'.
+    for path in files('.json') + files('.room'):
+        where = os.path.relpath(path, GODOT).replace(os.sep, '/')
+        if not where.startswith('game/world/'):
+            continue
+        own = json.loads(read(path))
+        if where.endswith('.json') and own.get('scene') in roots:
+            data.setdefault(where[len('game/world/'):], set()).add(roots[own['scene']][0])
+        patches: set[str] = set()
+        named: set[str] = set()
+        room_layouts: set[str] = set()
+        for key, text in strings(own):
+            if key == 'layout_file':
+                room_layouts.add(text)
+            elif key == 'patches' or key.endswith('_patch') or key.endswith('_patches'):
+                patches.add(text)
+            elif ASSET.fullmatch(f'"{text}"'):
+                named.add(text)
+        for layout in room_layouts:
+            layouts.setdefault(layout, set()).update(patches)
+        for file in named - set(data) - set(layouts):
+            others.setdefault(file, set()).add(where)
     for path in files('.cs'):
         where = os.path.relpath(path, GODOT).replace(os.sep, '/')
         code = re.sub(r'^\s*///.*$', '', read(path), flags=re.M)
@@ -191,7 +216,7 @@ def main() -> None:
 
     lines = ['# What the project asks of the assets', '',
              'Written by `tools/godot-rooms/asset_manifest.py`; do not edit it by hand. It lists every asset file the',
-             "project's scenes and scripts name. What lies inside each kind of file is in",
+             "project's scenes, rooms, definitions and scripts name. What lies inside each kind of file is in",
              '[asset-formats.md](asset-formats.md).', '',
              '## Data files given to things', '',
              'Each is read by the type shown, which takes the listed values from it by name: every value its values',

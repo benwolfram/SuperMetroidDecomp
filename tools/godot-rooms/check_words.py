@@ -115,6 +115,13 @@ for path in glob.glob(os.path.join(GODOT, 'game', '**', '*.tscn'), recursive=Tru
         asked_words[name] = where
     for name in re.findall(r'^(?:DoneMessage|AsksFirst|SaveQuestion|SavedMessage) = "([a-z0-9_]+)"', text, re.M):
         asked_messages[name] = where
+for path in glob.glob(os.path.join(GODOT, 'game', 'world', 'rooms', '*', '*.room')):
+    where = os.path.relpath(path, ROOT)
+    text = read(path)
+    for name in re.findall(r'"message": "([a-z0-9_]+)"', text):
+        asked_words[name] = where
+    for name in re.findall(r'"(?:done_message|asks_first|save_question|saved_message)": "([a-z0-9_]+)"', text):
+        asked_messages[name] = where
 
 written_words: set[str] = set()
 for path in glob.glob(os.path.join(ENGINE, '*.cs')):

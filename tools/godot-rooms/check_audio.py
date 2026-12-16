@@ -5,7 +5,7 @@ name there ("samus_", "enemy_" or "room_" and the old name in lower case with un
 one music file for each of the old game's tracks, named likewise. A sound's name may say the request's priority after
 a colon ("enemy_cry:low"), which must be one the game knows. A set of music a room's version or the game's code
 names must be one of the old game's sets, named likewise. This reads the sources as text: the Godot game's
-code and scenes, the room generator's rules and the extractor's writers, and lists every name asked for that is
+code, scenes and rooms and the extractor's writers, and lists every name asked for that is
 none of those.
 
     python tools/godot-rooms/check_audio.py        (from the root of the working tree; prints "0 problems")
@@ -81,7 +81,7 @@ for path in glob.glob(os.path.join(GODOT, '**', '*.cs'), recursive=True):
     for name in re.findall(r'public string (?!MusicSet\b)\w*(?:Music(?!Folder)|Fanfare)\w* \{ get; (?:set|init); \} = ' + NAME, text):
         asked_music[name] = where
 
-# Scenes, and the rules that generate the rooms' scenes: any property of a sound or of music.
+# Scenes, and the rooms' files: any property of a sound or of music.
 for path in glob.glob(os.path.join(GODOT, 'game', '**', '*.tscn'), recursive=True):
     where = os.path.relpath(path, ROOT)
     text = read(path)
@@ -94,15 +94,18 @@ for path in glob.glob(os.path.join(GODOT, 'game', '**', '*.tscn'), recursive=Tru
     for listed in re.findall(r'^\w*Sounds\w* = \w*\((.*)\)\s*$', text, re.M):
         for name in re.findall(NAME, listed):
             asked_sounds[name] = where
-for path in glob.glob(os.path.join(ROOT, 'tools', 'godot-rooms', '*.py')):
-    if os.path.basename(path).startswith('check_'):
-        continue
+for path in glob.glob(os.path.join(GODOT, 'game', 'world', 'rooms', '*', '*.room')):
     where = os.path.relpath(path, ROOT)
     text = read(path)
-    for name in re.findall(r"'\w*Sound\w*': quoted\('([a-z0-9_]*(?::[a-z_]*)?)'\)", text):
+    for name in re.findall(r'"\w*sound": ' + NAME, text):
         asked_sounds[name] = where
-    for name in re.findall(r"'(?!MusicSet\b)\w*(?:Music|Fanfare)\w*': quoted\('([a-z0-9_]*)'\)", text):
+    for name in re.findall(r'"(?!music_set")\w*(?:music|fanfare)": ' + NAME, text):
         asked_music[name] = where
+    for name in re.findall(r'"music_set": ' + NAME, text):
+        asked_sets[name] = where
+    for listed in re.findall(r'"\w*sounds\w*": \[([^\]]*)\]', text):
+        for name in re.findall(NAME, listed):
+            asked_sounds[name] = where
 
 # The extractor's writers name sounds through EngineNames.Sound, which names them rightly by its making; a name
 # written out by hand is checked.
