@@ -91,6 +91,9 @@ public static class ModRepository
             GameVersions = games,
             Source = repository,
             Options = mod.Options,
+            Api = mod.Api is { } written && written.TryGetValue(version, out int api) ? api : null,
+            Requires = mod.Requires,
+            Conflicts = mod.Conflicts,
             Tags = mod.Tags,
             Previews = mod.Previews,
         };

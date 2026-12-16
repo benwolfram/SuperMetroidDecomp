@@ -49,9 +49,9 @@ public partial class DraygonCannon : Enemy, ILatchable
     private bool _latched;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _pictureOffsets.Clear();
         _pictureOffsets[Facing.Left] = new Vector2I(Values.PictureOffsets.Left.X, Values.PictureOffsets.Left.Y);
         _pictureOffsets[Facing.Right] = new Vector2I(Values.PictureOffsets.Right.X, Values.PictureOffsets.Right.Y);

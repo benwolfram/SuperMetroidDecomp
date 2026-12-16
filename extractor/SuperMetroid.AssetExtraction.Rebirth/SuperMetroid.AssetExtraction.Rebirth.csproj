@@ -10,8 +10,6 @@
     <ProjectReference Include="../OggVorbisEncoder/OggVorbisEncoder.csproj" />
     <!-- The classes the Godot game reads its files as, which the files are written from (#4793). -->
     <ProjectReference Include="../../core/Rebirth.Core/Rebirth.Core.csproj" />
-    <!-- Writes the JSON of the extractor's own files, which only the room generator reads (#4793). -->
-    <ProjectReference Include="../../core/Rebirth.Json.Generator/Rebirth.Json.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- The translations made by hand, each a language the game offers beside the cartridge's two (#4834): adding a file

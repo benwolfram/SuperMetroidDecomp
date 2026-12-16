@@ -123,9 +123,9 @@ public partial class MorphBallEye : RoomObject
     private int _glowLeft;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _timelines = TimelineSet.From(DataFile, Values.Timelines).WithPictures(InLook);
         _mounts.Clear();
         foreach ((string side, MorphBallEyeMountData mount) in Values.Mounts)

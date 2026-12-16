@@ -66,9 +66,9 @@ public partial class Covern : Enemy
     public override bool IsHitBy(HitSide side) => _doing == Doing.Bobbing && base.IsHitBy(side);
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _flicker.Clear();
         _flicker.AddRange(Values.Flicker.Select(step => (step.Updates, step.Shows)));
         _dark = ColourChange.From(Values.Dark);

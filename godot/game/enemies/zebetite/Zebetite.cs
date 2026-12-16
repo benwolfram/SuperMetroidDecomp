@@ -51,9 +51,9 @@ public partial class Zebetite : Enemy
     private bool _makesLower;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _barriers.Clear();
         _barriers.AddRange(Values.Barriers.Select(barrier => new Barrier(barrier.X, barrier.Y, barrier.HalfHeight, barrier.Pair)));
         foreach ((List<(int, string)> pictures, List<ZebetitePictureData> given, string name) in new[]

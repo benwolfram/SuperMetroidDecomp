@@ -81,9 +81,9 @@ public partial class MotherBrainTurret : Enemy
     }
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _muzzles.Clear();
         _muzzles.AddRange(Values.Muzzles.Select(muzzle => PixelOffset.FromWhole(muzzle.X, muzzle.Y)));
         if (_muzzles.Count != 8)

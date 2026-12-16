@@ -229,6 +229,13 @@ internal sealed class AssetTree
         return best.Depth == names.Length || !(_tree ?? this)._given.ContainsKey(path) ? best.Place : null;
     }
 
+    /// <summary>Every file the folders laid over the tree hold, by its path, with each folder that holds it, the first first.</summary>
+    public IEnumerable<(string Path, string Folder)> Held => _holders.SelectMany(held => held.Value.Select(folder => (held.Key, folder)));
+
+    /// <summary>Whether some file's path, or picture's name, is like <paramref name="pattern"/>, a <c>*</c> in it standing for any part of one.</summary>
+    public bool HasLike(string pattern) =>
+        _files.Keys.Concat(Pictures.All).Any(path => System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, path, ignoreCase: false));
+
     /// <summary>Whether the file at <paramref name="path"/> is a data file: one written as JSON, but the pictures' names, which are the pictures' own form.</summary>
     internal static bool IsData(string path) =>
         (path.EndsWith(".json", StringComparison.Ordinal) && path != PictureNames.File) || path.EndsWith(World.RoomBuilder.Ending, StringComparison.Ordinal);

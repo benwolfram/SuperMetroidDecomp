@@ -87,7 +87,6 @@ public partial class GameLoop : Node
             throw new InvalidOperationException("The game loop has already been started.");
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(content);
-        definition.CheckRememberedNames(content);
         GodotValuesLetGo.KeepUntilShutdown();
         _input = new InputSampler(source);
         _source = source;
@@ -214,17 +213,19 @@ public partial class GameLoop : Node
             if (InputPlayback.AskedFile(arguments) is { } played)
             {
                 _playback = InputPlayback.Read(played);
-                PlayerFiles.PlayFrom(_playback.Unpack(PlayerFiles.PathOf("playback")));
+                PlayerFiles.PlayFrom(_playback.Unpack(PlayerFiles.PathOf("playback"), ModsOf(definition, SavesOf(definition)), definition.SaveSlots));
                 GD.Print($"Playing the recording {_playback.File}, {_playback.Updates} updates, from the player's files in {PlayerFiles.Folder}");
             }
 
-            string savesFolder = PlayerFiles.PathWithGame(InputRecording.SavesFolder), modsFolder = PlayerFiles.PathWithGame(InstalledMods.Folder);
+            SaveFile saves = SavesOf(definition);
+            InstalledMods mods = ModsOf(definition, saves);
 
             // Started with --record, the session is recorded from the player's files it starts with, as they stand
             // before anything of the game reads or writes them.
             if (InputRecording.AskedFile(arguments, recordings) is { } file)
             {
-                _recording = InputRecording.Begin(file, PlayerFiles.Folder, PlayerFiles.PathWithGame(PlayerFiles.OptionsFile), savesFolder, ProjectSettings.GetSetting("application/config/version", "").AsString());
+                _recording = InputRecording.Begin(file, PlayerFiles.Folder, PlayerFiles.PathWithGame(PlayerFiles.OptionsFile),
+                    PlayerFiles.PathWithGame(InputRecording.SavesFolder), ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString(), mods.InPlay(playHeld: false));
                 GD.Print($"Recording the inputs to {_recording.File}");
             }
 
@@ -254,7 +255,7 @@ public partial class GameLoop : Node
             // used now, so that none is compiled in play: once the renderer is settled, before anything of the game
             // runs, and outside its updates, so that a recording plays the same whether or not they are drawn.
             ContentLibrary content = ContentLibrary.ForProject();
-            var started = new Started(definition, options, actions, content, savesFolder, modsFolder, diagnosing, DiagnosticHost.IsAsked(arguments), app);
+            var started = new Started(definition, options, actions, content, saves, mods, diagnosing, DiagnosticHost.IsAsked(arguments), app);
             if (ShaderSetup.IsNeeded)
             {
                 // A start that ended drawing one says so first, and draws them again as the player goes on (#4970).
@@ -275,10 +276,17 @@ public partial class GameLoop : Node
         }
     }
 
+    /// <summary>The saved games kept with the game.</summary>
+    private static SaveFile SavesOf(GameDefinition definition) => new(PlayerFiles.PathWithGame(InputRecording.SavesFolder), definition.SaveSlots);
+
+    /// <summary>The mods installed with the game, the versions <paramref name="saves"/> were begun with kept among them.</summary>
+    private static InstalledMods ModsOf(GameDefinition definition, SaveFile saves) =>
+        new(PlayerFiles.PathWithGame(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);
+
     /// <summary>What the game's start has settled by the time it can be played: what <see cref="Play"/> begins it with.</summary>
     private sealed record Started(
-        GameDefinition Definition, Options Options, IReadOnlyList<GameAction> Actions, ContentLibrary Content, string SavesFolder,
-        string ModsFolder, bool Diagnosing, bool DiagnosticHostAsked, AndroidDiagnostic? DiagnosticApp);
+        GameDefinition Definition, Options Options, IReadOnlyList<GameAction> Actions, ContentLibrary Content, SaveFile Saves,
+        InstalledMods Mods, bool Diagnosing, bool DiagnosticHostAsked, AndroidDiagnostic? DiagnosticApp);
 
     /// <summary>The game's words the shaders' setup shows, in the language of the player's options.</summary>
     private static GameText ShaderWords(GameDefinition definition, Options options, ContentLibrary content) =>
@@ -289,13 +297,11 @@ public partial class GameLoop : Node
     {
         try
         {
-            (GameDefinition definition, Options options, IReadOnlyList<GameAction> actions, ContentLibrary content, string savesFolder,
-                string modsFolder, bool diagnosing, bool diagnosticHostAsked, AndroidDiagnostic? diagnosticApp) = started;
+            (GameDefinition definition, Options options, IReadOnlyList<GameAction> actions, ContentLibrary content, SaveFile saves,
+                InstalledMods mods, bool diagnosing, bool diagnosticHostAsked, AndroidDiagnostic? diagnosticApp) = started;
             options.AddMissingControls(definition.StandardControls);
             options.ApplyBindings(actions);
             IInputSource source = _playback is not null ? _playback : diagnosing ? new NothingPressed() : Devices(actions, options);
-            var saves = new SaveFile(savesFolder, definition.SaveSlots);
-            var mods = new InstalledMods(modsFolder, definition.IsLookOrSound);
             Start(definition, source, content, mods, saves, options);
             AddChild(new Engine.Audio.AudioDirector(Session));
 

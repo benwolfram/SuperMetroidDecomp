@@ -51,9 +51,9 @@ public partial class Hazard : RoomObject
             : new PixelRect(Position.X.Whole, Position.Y.Whole, Size.X, Size.Y);
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _timelines = TimelineSet.From(DataFile, Values.Timelines);
     }
 

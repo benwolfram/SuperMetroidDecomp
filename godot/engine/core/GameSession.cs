@@ -41,7 +41,7 @@ public sealed class GameSession
         Options = options;
         Settings = new SettingValues(options.Settings);
         LayMods();
-        Random =new GameRandom(definition.CreateRandomSequence());
+        Random = new GameRandom(definition.CreateRandomSequence());
         Services = definition.CreateServices();
         ScrollCells = definition.CreateScrollCells(this);
         Clock = new GameClock(definition.ClockPeriod, definition.ShortClockPeriod);
@@ -55,7 +55,8 @@ public sealed class GameSession
         Shown = new ShownView(standard);
         Darkness = new ScreenDarkness(host, definition.ScreenDarknessLevels);
         Light = new WorldLight(host);
-        Mode = definition.CreateFirstMode();
+        _begun = true;
+        Mode = TellOfMod() ?? definition.CreateFirstMode();
         ShowWithKept([.. Kept(Mode)]);
         Darkness.DrawWhile(KeepsPlay(Mode));
         Light.DrawWhile(KeepsPlay(Mode));
@@ -83,36 +84,112 @@ public sealed class GameSession
     /// <summary>The mods installed, whose switched-on ones are laid over the assets (<see cref="LayMods"/>).</summary>
     public InstalledMods Mods { get; }
 
-    /// <summary>The mods' files as last laid over the assets (<see cref="InstalledMods.Revision"/>).</summary>
-    private int _modsRevision;
+    /// <summary>The mods the game being played was begun with; null while none is, as at the title, when the player's mods are laid as they are switched.</summary>
+    private IReadOnlyList<SavedMod>? _gameMods;
+
+    /// <summary>Whether the session has been made, so that mods laid now are laid in place of others.</summary>
+    private bool _begun;
+
+    /// <summary>What went wrong in a mod as the mods were laid and the player has not been told of; null while nothing has.</summary>
+    private ModFailure? _untold;
+
+    /// <summary>The mods the game being played is played with, or a game begun now would be.</summary>
+    public IReadOnlyList<SavedMod> GameMods => _gameMods ?? Mods.InPlay(Definition.HoldsPlayToItsOwn(this));
 
     /// <summary>
-    /// Lays the mods switched on over the assets, but for those that change play while play is held to the game's own
-    /// (<see cref="GameDefinition.HoldsPlayToItsOwn"/>): as the session begins, and again whenever the mods or the hold may
-    /// have changed, their files read again where they have changed in their folders (an update). Where that changes what
-    /// is laid, the words and their font are read again as next asked. Returns whether it changed what is laid.
+    /// The game in the save slot is to be played: it has the mods it was begun with from now on, whatever the player
+    /// switches (#4974). A game saved before mods were kept with it has those it is now played with, and is saved with
+    /// them at once; with nothing in the slot, so does the new game.
     /// </summary>
+    /// <exception cref="ModException">
+    /// A mod it was begun with is not here; or it was saved before mods were kept with it and one switched on is wrong, so
+    /// that what it is to be played with cannot be settled.
+    /// </exception>
+    public void TakeUpGameMods()
+    {
+        IReadOnlyList<SavedMod> now = Mods.InPlay(Definition.HoldsPlayToItsOwn(this));
+        if (!Saves.Has(Slot))
+        {
+            _gameMods = now;
+            return;
+        }
+
+        SaveData save = Saves.Read(Slot);
+        if (save.Mods is null)
+        {
+            if (Mods.AllSetAside.FirstOrDefault() is { } wrong)
+                throw new ModException(wrong);
+            save.Mods = [.. now];
+            Saves.Write(Slot, save);
+        }
+
+        _gameMods = save.Mods;
+        LayMods();
+    }
+
+    /// <summary>No game is being played any more: the player's mods are laid as they are switched, from the next time they are laid (<see cref="LayMods"/>).</summary>
+    public void LeaveGameMods() => _gameMods = null;
+
+    /// <summary>
+    /// Lays the mods over the assets: those the game being played was begun with, or, while none is, those switched on,
+    /// but for the parts that change play while play is held to the game's own
+    /// (<see cref="GameDefinition.HoldsPlayToItsOwn"/>). It does so as the session begins, and again whenever the mods, the
+    /// game or the hold may have changed. Where that changes what is laid, the words and their font are read again as next
+    /// asked. Returns whether it changed what is laid.
+    /// </summary>
+    /// <remarks>
+    /// What is newly laid is read through first (<see cref="ModCheck"/>). One of the player's mods that is wrong is left out,
+    /// and the player told of it as the update ends; a game begun with one that is wrong is not played, and fails here.
+    /// </remarks>
     public bool LayMods()
     {
-        IReadOnlyList<string> layers = Mods.Layers(Definition.HoldsPlayToItsOwn(this));
-        // A mod updated keeps its folder: where the mods' files have changed since they were laid, they are read again.
-        if (Mods.Revision != _modsRevision)
+        bool changed = false;
+        while (true)
         {
-            _modsRevision = Mods.Revision;
-            Content.LayOverChanged(layers);
+            try
+            {
+                if (_gameMods is null && Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
+                    throw new ModException(unfit);
+                return Lay(_gameMods is { } play ? Mods.LayersFor(play) : Mods.Layers(Definition.HoldsPlayToItsOwn(this))) || changed;
+            }
+            catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+            {
+                if (_gameMods is not null)
+                {
+                    _gameMods = null;
+                    LayMods();
+                    throw;
+                }
+
+                GD.PrintErr($"The mod \"{failure.Mod}\" is not laid: {exception}");
+                Mods.SetAside(failure);
+                (_untold, changed) = (failure, true);
+            }
         }
-        else if (!Content.LayOver(layers))
-        {
+    }
+
+    /// <summary>Lays the folders <paramref name="layers"/> over the assets, and reads their files through where they have not been.</summary>
+    private bool Lay(IReadOnlyList<string> layers)
+    {
+        if (!Content.LayOver(layers))
             return false;
+        if (layers.Count > 0 && !Mods.AreChecked(layers))
+        {
+            ModCheck.Check(Content, Definition);
+            Mods.NoteChecked(layers);
         }
 
         _text = null;
         _font = null;
         _worldIndex = null;
-        _player?.Inventory.GoBy(Abilities());
+        _player?.Inventory.GoBy(Definition.ReadAbilities(Content));
         (_decisions, _rules) = (null, null);
         if (_layout is { IsAuthored: true })
             _layout = null;
+
+        // As the session begins there is nothing yet that was made from what was laid before.
+        if (_begun)
+            Definition.TakeUpMods(this);
         return true;
     }
 
@@ -177,22 +254,14 @@ public sealed class GameSession
     private WorldIndex? _worldIndex;
 
     /// <summary>The answers the mods laid over the assets give the game's decisions, worked out as they are laid.</summary>
-    public DecisionAnswers Decisions => _decisions ??= DecisionAnswers.Read(Content, Definition.DecisionsFile, [.. PlayerDecisions.All, .. Definition.Decisions]);
+    public DecisionAnswers Decisions => _decisions ??= Definition.ReadDecisions(Content);
 
     private DecisionAnswers? _decisions;
 
     /// <summary>What follows the moments of every room (<see cref="World.MomentRule"/>), as the mods laid over the assets have it.</summary>
-    public IReadOnlyList<MomentRule> Rules => _rules ??= ReadRules();
+    public IReadOnlyList<MomentRule> Rules => _rules ??= Definition.ReadRules(Content);
 
     private IReadOnlyList<MomentRule>? _rules;
-
-    private List<MomentRule> ReadRules()
-    {
-        List<MomentRule> rules = [];
-        if (Definition.RulesFile.Length > 0 && Content.Has(Definition.RulesFile))
-            Content.ReadData(Definition.RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
-        return rules;
-    }
 
     /// <summary>
     /// How the world of the game being played is put together: where its exits lead and what lies where. It is the
@@ -264,6 +333,7 @@ public sealed class GameSession
     /// </summary>
     public SaveData? LoadSlot()
     {
+        TakeUpGameMods();
         BeginAgain();
         if (!Saves.Has(Slot))
             return null;
@@ -341,13 +411,9 @@ public sealed class GameSession
     private Player NewPlayer()
     {
         Player made = Definition.CreatePlayer();
-        made.Inventory.GoBy(Abilities());
+        made.Inventory.GoBy(Definition.ReadAbilities(Content));
         return made;
     }
-
-    /// <summary>What each piece of equipment lets the player do, as the mods laid over the assets have it.</summary>
-    private EquipmentAbilities Abilities() =>
-        Definition.EquipmentFile.Length == 0 ? EquipmentAbilities.ByName : EquipmentAbilities.Read(Content, Definition.EquipmentFile);
 
     /// <summary>The room the player stands in, or null while the player is in none (a screen of menus, or none made yet).</summary>
     public Room? RoomInPlay =>
@@ -507,42 +573,32 @@ public sealed class GameSession
         Sounds.OpenUpdate(Mode.GivesMusicItsTurn);
         Darkness.OpenUpdate();
         _host.Filter = Definition.FiltersPicture(this);
-        GameMode next = Mode.Step(input)
-            ?? throw new InvalidOperationException($"{Mode.GetType().Name} named no mode to be in control next.");
+        GameMode next;
+        try
+        {
+            next = Mode.Step(input)
+                ?? throw new InvalidOperationException($"{Mode.GetType().Name} named no mode to be in control next.");
+        }
+        catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+        {
+            next = Stop(failure, exception);
+        }
+
+        next = TellOfMod() ?? next;
         ClosingSoundWork closing = Mode.SoundWorkAtClose;
         bool counts = Mode.CountsOnClock;
         if (KeepsPlay(Mode))
             Progress.CountGameUpdate();
         if (!ReferenceEquals(next, Mode))
         {
-            // A mode the next one is laid over is kept, on screen, to be handed back to. The mode that finished, and
-            // anything it was laid over, is done with unless the next mode is it or keeps it.
-            List<GameMode> kept = [.. Kept(next)];
-            List<GameMode> done = [.. Kept(Mode).Where(mode => !kept.Contains(mode))];
-
-            // The player lasts the session. One standing in a room that goes with a mode done with is taken out of
-            // it first, as on leaving any room, to go on to whatever room comes next; a player the session has already
-            // replaced goes with its room.
-            if (_player is not null && GodotObject.IsInstanceValid(_player) && _player.GetParent() is Room left
-                && done.Any(mode => mode.IsAncestorOf(left)))
+            try
             {
-                left.Teardown();
+                GiveControl(next);
             }
-
-            foreach (GameMode mode in done)
+            catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
             {
-                _host.RemoveChild(mode);
-                mode.Free();
+                GiveControl(Stop(failure, exception));
             }
-
-            Mode = next;
-            if (next.HasTakenControl)
-                next.Resume();
-            else
-                ShowWithKept(kept);
-
-            Darkness.DrawWhile(KeepsPlay(Mode));
-        Light.DrawWhile(KeepsPlay(Mode));
         }
 
         Sounds.CloseUpdate(closing);
@@ -551,7 +607,54 @@ public sealed class GameSession
         UpdateNumber++;
     }
 
-    /// <summary>Puts a mode on screen and gives it control.</summary>
+    /// <summary>The mode that tells the player of <paramref name="failure"/>, which <paramref name="exception"/> is: play stops at it (#4974).</summary>
+    private GameMode Stop(ModFailure failure, Exception exception)
+    {
+        GD.PrintErr($"[update {UpdateNumber}] play stops at a failure of the mod \"{failure.Mod}\": {exception}");
+        return Definition.CreateModFailureMode(failure);
+    }
+
+    /// <summary>The mode that tells the player of what went wrong in a mod as the mods were laid; null where nothing did, or it was told.</summary>
+    private GameMode? TellOfMod()
+    {
+        ModFailure? untold = _untold;
+        _untold = null;
+        return untold is null ? null : Definition.CreateModFailureMode(untold);
+    }
+
+    /// <summary>Puts <paramref name="next"/> in control, with what it is laid over, and lets go of what it is not.</summary>
+    private void GiveControl(GameMode next)
+    {
+        // A mode the next one is laid over is kept, on screen, to be handed back to. The mode that finished, and
+        // anything it was laid over, is done with unless the next mode is it or keeps it.
+        List<GameMode> kept = [.. Kept(next)];
+        List<GameMode> done = [.. Kept(Mode).Where(mode => !kept.Contains(mode))];
+
+        // The player lasts the session. One standing in a room that goes with a mode done with is taken out of
+        // it first, as on leaving any room, to go on to whatever room comes next; a player the session has already
+        // replaced goes with its room.
+        if (_player is not null && GodotObject.IsInstanceValid(_player) && _player.GetParent() is Room left
+            && done.Any(mode => mode.IsAncestorOf(left)))
+        {
+            left.Teardown();
+        }
+
+        foreach (GameMode mode in done)
+        {
+            _host.RemoveChild(mode);
+            mode.Free();
+        }
+
+        Mode = next;
+        if (next.HasTakenControl)
+            next.Resume();
+        else
+            ShowWithKept(kept);
+
+        Darkness.DrawWhile(KeepsPlay(Mode));
+        Light.DrawWhile(KeepsPlay(Mode));
+    }
+
     /// <summary><paramref name="mode"/>, and every mode it keeps beneath it, the first the mode itself.</summary>
     private static IEnumerable<GameMode> Kept(GameMode mode)
     {
@@ -573,6 +676,7 @@ public sealed class GameSession
         }
     }
 
+    /// <summary>Puts a mode on screen and gives it control.</summary>
     private void Show(GameMode mode)
     {
         _host.AddChild(mode);

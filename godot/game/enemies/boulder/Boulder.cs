@@ -61,9 +61,9 @@ public partial class Boulder : Enemy
     private int _reach;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         // The mark each later rebound starts at, one for each landing; after the last it rolls.
         _reboundMarks.Clear();
         _reboundMarks.AddRange(Values.ReboundMarks);

@@ -321,9 +321,9 @@ public partial class Kraid : Enemy
     public event Action? ArmTouched;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _headPoses = ColliderPoses.From(Values.HeadPoses, this);
         _armPoses = ColliderPoses.From(Values.ArmPoses, this);
         _footPoses = ColliderPoses.From(Values.FootPoses, this);

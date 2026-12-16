@@ -106,9 +106,9 @@ public partial class Dachora : Creature
     private string Side => Facing == Facing.Right ? "right" : "left";
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _speedGlow = ReadGlow(Values.GlowColours.Speed, "speed");
         _shineGlow = ReadGlow(Values.GlowColours.Shine, "shine");
 

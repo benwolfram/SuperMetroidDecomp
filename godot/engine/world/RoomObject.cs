@@ -17,7 +17,7 @@ namespace Engine.World;
 /// "picture_offset": { "x": -8, "y": -8 }
 /// </code>
 /// </remarks>
-public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IRemembered, Core.ISoundSource
+public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsDefinition, IRemembered, Core.ISoundSource
 {
     /// <inheritdoc/>
     public virtual bool MustBeRemembered => false;
@@ -60,17 +60,24 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IRememb
     protected bool IsRemembered => RememberedAs.Length > 0 && Room.Session.Progress.Has(RememberedAs);
 
     /// <inheritdoc/>
+    void IReadsDefinition.ReadDefinition(ContentLibrary content, string path)
+    {
+        DataFile = path;
+        RoomObjectValues values = NewValues();
+        content.ReadData(path, values.Deserialize);
+        _values = values;
+        ContentLibrary.Made(path, () => ReadValues(content));
+    }
+
+    /// <inheritdoc/>
     public void EnterRoom(Room room)
     {
         _room = room;
         Position = EntityNode.StartingPlace(this, Position);
-        RoomObjectValues values = NewValues();
-        _values = values;
         if (DataFile.Length > 0)
-        {
-            room.Content.ReadData(DataFile, values.Deserialize);
-            ContentLibrary.Made(DataFile, ReadValues);
-        }
+            ((IReadsDefinition)this).ReadDefinition(room.Content, DataFile);
+        else
+            _values = NewValues();
 
         foreach (ActorVisual visual in GetChildren().OfType<ActorVisual>())
         {
@@ -93,7 +100,7 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IRememb
     /// its own values takes them here too, after its base.
     /// </summary>
     /// <exception cref="InvalidDataException">The values cannot be used.</exception>
-    protected virtual void ReadValues()
+    protected virtual void ReadValues(ContentLibrary content)
     {
         EntityNode.SizeColliders(this, Values.Colliders);
         if (Values.PictureOffset is not { } offset)

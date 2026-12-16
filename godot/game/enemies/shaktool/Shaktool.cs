@@ -75,9 +75,9 @@ public partial class Shaktool : Enemy
     private int _struck;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         List<ShaktoolPartData> parts = Values.Parts;
         if (parts.Count != Parts)
             throw new InvalidDataException($"Shaktool's data lists {parts.Count} parts where Shaktool has {Parts}.");

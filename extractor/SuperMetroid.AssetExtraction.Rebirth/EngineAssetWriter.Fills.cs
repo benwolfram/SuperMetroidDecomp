@@ -55,7 +55,7 @@ public sealed partial class EngineAssetWriter
         }
     }
 
-    /// <summary>The name of the part of Green Brinstar's main shaft that is its way down to the Etecoons (#4512), as the room generator knows it.</summary>
+    /// <summary>The name of the part of Green Brinstar's main shaft that is its way down to the Etecoons (#4512).</summary>
     private const string GreenBrinstarWayDown = "way_down";
 
     /// <summary>The blocks of a rectangle of a room, its left column, top row, width and height in blocks, row by row.</summary>

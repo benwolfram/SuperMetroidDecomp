@@ -193,9 +193,10 @@ public partial class TitleMode : GameMode
         if (_beginning == Beginning.Afresh)
             Session.BeginAgain();
 
-        // However it is come to, the title shows the looks as the settings have them and lays the mods switched on: it
-        // is no recording, so a mod that changes play that a demo played before it set aside is laid again, and the
+        // However it is come to, the title shows the looks as the settings have them and lays the mods switched on, not a
+        // game's own (#4974): it is no recording, so a mod that changes play that a demo played before it set aside is laid again, and the
         // game begun from it has it (the randomizer's page, Redux's physics).
+        Session.LeaveGameMods();
         Game.Settings.ShownSettings.Apply(Session);
 
         _data = new TitleData();

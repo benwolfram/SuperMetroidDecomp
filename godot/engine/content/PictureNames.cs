@@ -189,6 +189,9 @@ public sealed class PictureNames
     /// <summary>Whether a picture is named <paramref name="name"/>.</summary>
     public bool Has(string name) => _ids.ContainsKey(name);
 
+    /// <summary>Every name a picture is shown by.</summary>
+    public IEnumerable<string> All => _ids.Keys;
+
     /// <summary>
     /// The file, a path within the tree, of the picture named <paramref name="name"/>, which a mod laid over the tree may
     /// hold in its place; null where none is.

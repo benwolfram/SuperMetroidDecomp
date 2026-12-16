@@ -199,9 +199,9 @@ public partial class MotherBrain : Enemy, IClosingStep, Engine.Actors.Components
     public PixelPosition HeadPosition { get; internal set; }
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _contacts.Clear();
         foreach ((string part, List<EdgesData> rects) in Values.Contacts)
             _contacts[part] = [.. rects.Select(rect => new Contact(rect.Left, rect.Top, rect.Right, rect.Bottom))];

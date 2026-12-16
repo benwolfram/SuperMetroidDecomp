@@ -149,8 +149,6 @@ public sealed partial class EngineAssetWriter
         ("assets_part_words", "the words", writer => writer.WriteWords()),
         // The letterings cut from pictures of words once every word has been cut (#4829).
         ("assets_part_cut_letterings", "the cut letterings", writer => writer.WriteCutLetterings()),
-        // The looks of the rooms' enemies after everything that writes an enemy.
-        ("assets_part_looks_of_rooms_enemies", "the looks of the rooms' enemies", writer => writer.WriteRoomLooks()),
         // The glass of Mother Brain's tank marks its tiles as lighting once its patches are given, before the layouts are written.
         ("assets_part_glass_of_mother_brain_tank", "the glass of Mother Brain's tank", writer => writer.WriteMotherBrainGlassGlows()),
         // The layouts after everything that gives them their patches.
@@ -320,7 +318,7 @@ public sealed partial class EngineAssetWriter
     /// One drawn from the sheet of its own name that the old game draws in colours of the room's own, a look for some
     /// rooms and another for others, has a set of its pictures for each look, in a folder named as its own with an
     /// underscore and the look's word after it, which its timelines name by <see cref="LookPlaceholder"/>; the room
-    /// places it with the look it is drawn in there, as <see cref="WriteRoomLooks"/> writes for the room generator.
+    /// places it with the look it is drawn in there.
     /// </remarks>
     /// <exception cref="InvalidDataException">Two of its looks differ in more than their colours.</exception>
     internal EngineEnemy<TValues> Enemy<TValues>(string file, EnemyDefinitionId id, params ReadOnlySpan<string> sheets)
@@ -351,16 +349,13 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>
     /// Cuts a set of the pictures of <paramref name="enemy"/>, an old enemy drawn in more than one look, for each of
-    /// its looks, into the folder named <paramref name="folder"/> with an underscore and the look's word after it, and
-    /// keeps which look each room's enemy population draws it in, for <see cref="WriteRoomLooks"/>.
+    /// its looks, into the folder named <paramref name="folder"/> with an underscore and the look's word after it.
     /// </summary>
     /// <param name="folder">The folder its pictures are named under where they name no look.</param>
     /// <param name="enemy">The old enemy, by the assets' name for it.</param>
     /// <param name="looks">Its looks, as the assets list them.</param>
     /// <param name="laidOut">Its pictures as one of its looks lays them out, which every look's set must match.</param>
-    /// <exception cref="InvalidDataException">
-    /// Two of its looks differ in more than their colours, or the rooms of one population draw it in two looks.
-    /// </exception>
+    /// <exception cref="InvalidDataException">Two of its looks differ in more than their colours.</exception>
     private void CutLooks(string folder, string enemy, IReadOnlyList<EngineEnemyLook> looks, EngineSheetPictures laidOut)
     {
         foreach (EngineEnemyLook look in looks)
@@ -368,17 +363,6 @@ public sealed partial class EngineAssetWriter
             EngineSheetPictures set = _sheets.Cut(_tree, AssetFamilyNames.EnemySheetDirectoryName, $"{folder}_{look.Word}", look.Sheet);
             if (!set.LaidOutAs(laidOut))
                 throw new InvalidDataException($"The look {look.Word} of {enemy} ({look.Sheet}) differs from its look {looks[0].Word} ({looks[0].Sheet}) in more than its colours.");
-            foreach (string population in look.Populations)
-            {
-                lock (_roomLooksGate)
-                {
-                    if (!_roomLooks.TryGetValue(population, out SortedDictionary<string, string>? drawnThere))
-                        _roomLooks[population] = drawnThere = new SortedDictionary<string, string>(StringComparer.Ordinal);
-                    if (drawnThere.TryGetValue(enemy, out string? had) && had != look.Word)
-                        throw new InvalidDataException($"The rooms of {population} draw {enemy} in the looks {had} and {look.Word}.");
-                    drawnThere[enemy] = look.Word;
-                }
-            }
         }
     }
 
@@ -396,28 +380,6 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>What a picture's name holds where the word of the look it is shown in goes, after the enemy's folder and an underscore.</summary>
     private const string LookPlaceholder = "_{look}";
-
-    /// <summary>The data file the room generator reads the looks of the rooms' enemies from.</summary>
-    private const string RoomLooksFile = "enemies/looks_by_room.json";
-
-    /// <summary>For each room's enemy population, the word of the look each enemy drawn in a look of the room's own is drawn in there.</summary>
-    private readonly SortedDictionary<string, SortedDictionary<string, string>> _roomLooks = new(StringComparer.Ordinal);
-
-    /// <summary>Taken around each change of <see cref="_roomLooks"/>: enemies are written in the rooms' parts and alongside them at once.</summary>
-    private readonly Lock _roomLooksGate = new();
-
-    /// <summary>
-    /// Writes, for the room generator, which look each room's enemy population draws each enemy in that is drawn in a
-    /// look of the room's own: by the population's name, each such enemy by its name in the old game's list of
-    /// enemies, with the word of its look.
-    /// </summary>
-    private void WriteRoomLooks()
-    {
-        var written = new RoomLooksData();
-        foreach ((string population, SortedDictionary<string, string> drawn) in _roomLooks)
-            written.Populations[population] = new Dictionary<string, string>(drawn, StringComparer.Ordinal);
-        _tree.WriteData(RoomLooksFile, written.Serialize());
-    }
 
     /// <summary>
     /// Starts an enemy's data file whose pictures are cut from the sheets <paramref name="named"/> into a folder beside

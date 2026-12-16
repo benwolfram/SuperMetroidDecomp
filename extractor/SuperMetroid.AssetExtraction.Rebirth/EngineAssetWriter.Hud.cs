@@ -241,7 +241,7 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>
     /// Where every item lies on the map: for each area, each cell holding items and the names the items are
-    /// remembered taken under, as the room generator names them (<c>tools/godot-rooms/objects.py</c>).
+    /// remembered taken under, as their rooms give them.
     /// </summary>
     private static Dictionary<AreaId, Dictionary<Position16<MapTiles>, SortedSet<string>>> ItemCells()
     {

@@ -13,6 +13,17 @@ public partial class StandInDefinition : GameDefinition
     /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.Decision> Decisions => [];
 
+    /// <inheritdoc/>
+    public override IReadOnlyList<Engine.Content.DataForm> DataForms => [];
+
+    /// <summary>The stand-in game keeps nothing it read.</summary>
+    public override void TakeUpMods(GameSession session)
+    {
+    }
+
+    /// <summary>The stand-in game has no screen for a mod's failure: no check of the engine's plays with one.</summary>
+    public override GameMode CreateModFailureMode(Engine.Content.ModFailure failure) => throw new Engine.Content.ModException(failure);
+
     /// <summary>How many updates the first mode runs before handing over.</summary>
     public int UpdatesBeforeHandOver { get; set; } = 3;
 

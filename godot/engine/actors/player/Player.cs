@@ -850,7 +850,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         _values = values;
         _valuesLaying = content.Layings;
         _medium = null;
-        ContentLibrary.Made(DataFile, ReadValues);
+        ContentLibrary.Made(DataFile, () => ReadValues(content));
         if (Mediums.All(medium => medium.MediumName != PlayerMedium.Air))
             throw new InvalidOperationException("The player has no medium named \"air\".");
     }
@@ -863,7 +863,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// keeps more of its own values takes them here too, after its base.
     /// </summary>
     /// <exception cref="InvalidDataException">The values cannot be used.</exception>
-    protected virtual void ReadValues()
+    protected virtual void ReadValues(ContentLibrary content)
     {
         _ongoingCancelledBy.Clear();
         foreach ((string source, List<string> equipment) in Values.OngoingDamageCancelledBy ?? [])

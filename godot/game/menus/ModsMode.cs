@@ -43,7 +43,8 @@ namespace Game.Menus;
 /// Cancel, or BACK, goes back a page; from the first, to the title at its rest. The pointer marks the row it moves onto and
 /// chooses the one it presses (#4627), and a tap flashes what it takes (#4838).
 /// </summary>
-public partial class ModsMode : GameMode
+/// <param name="opens">The mod, by its id, whose page it opens on where it is installed, as a failure of it leads here (<see cref="ModFailureMode"/>); null to begin at the first page.</param>
+public partial class ModsMode(string? opens = null) : GameMode
 {
     /// <summary>Where the values stand across, where the rows end, and where the lines beneath them stand and how far apart.</summary>
     private const int ValueX = 200, RowsBottom = 184, LinesY = 192, LineStep = 10;
@@ -212,7 +213,10 @@ public partial class ModsMode : GameMode
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         (_layer, _cursor) = (layer, cursor);
         layer.AddChild(_measure);
-        Open(Page.Top, null, 0);
+        if (opens is not null && Mods.Has(opens))
+            Open(Page.InstalledMod, opens, 0);
+        else
+            Open(Page.Top, null, 0);
         Read();
         _fade = new ScreenFade { Name = "Fade", Layer = 20, Levels = data.FadeLevels };
         AddChild(_fade);
@@ -884,8 +888,8 @@ public partial class ModsMode : GameMode
         }
     }
 
-    /// <summary>A mod installed's version and maker, and that it changes play, where it does.</summary>
-    private string Described(InstalledMod mod) => mod.ChangesPlay ? $"{About(mod.Manifest)} {Session.Text.Get("mods_changes_play")}" : About(mod.Manifest);
+    /// <summary>A mod installed's version and maker, and that it changes play, where it does; or that it is wrong and so is not laid, though it is on.</summary>
+    private string Described(InstalledMod mod) => Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id) ? Session.Text.Get("mods_set_aside") : mod.ChangesPlay ? $"{About(mod.Manifest)} {Session.Text.Get("mods_changes_play")}" : About(mod.Manifest);
 
     /// <summary>A mod's version, and its maker where it names one.</summary>
     private string About(Rebirth.Values.ModManifestData manifest)

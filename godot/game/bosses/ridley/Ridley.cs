@@ -53,9 +53,8 @@ public partial class Ridley : Enemy
     /// </summary>
     public override bool Stops(Hit hit, Collider part) => !OnCeres && hit.Carries(new HitKind(Game.Data.HitKinds.Beam));
 
-    /// <summary>Whether this is its fight aboard Ceres station, not the one in Norfair.</summary>
-    [Export]
-    public bool OnCeres { get; set; }
+    /// <summary>Whether this is its fight aboard Ceres station, not the one in Norfair: his definition there gives him colours of his own.</summary>
+    public bool OnCeres => Values.Colours.Own is not null;
 
     /// <summary>The music of the fight, by name.</summary>
     [Export]
@@ -153,9 +152,9 @@ public partial class Ridley : Enemy
         ClawHeight switch { Claws.Standing => 35, Claws.Half => 46, _ => 56 });
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         foreach ((List<string> pictures, List<string> given) in new[] { (_wingPictures, Values.WingPictures), (_tailPictures, Values.TailPictures), (_tailTipPictures, Values.TailTipPictures) })
         {
             pictures.Clear();
@@ -177,9 +176,9 @@ public partial class Ridley : Enemy
         _bodyColours.AddRange(colours.Body.Select(ColourChange.From));
         if (_eyeColours.Count != Values.FadeSteps || _bodyColours.Count != Values.FadeSteps - 1)
             throw new InvalidDataException("Ridley must be given his eyes' colours for each step of their showing, and his body's for each step of its showing but the last.");
-        if (OnCeres)
+        if (colours.Own is { } own)
         {
-            _ownColours = ColourChange.From(colours.Own ?? throw new InvalidDataException("Ridley aboard Ceres must be given his own colours."));
+            _ownColours = ColourChange.From(own);
             ReadCeresBands();
         }
         else

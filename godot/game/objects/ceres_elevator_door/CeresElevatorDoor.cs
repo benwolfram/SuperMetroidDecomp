@@ -67,9 +67,9 @@ public partial class CeresElevatorDoor : RoomObject
     private int _blast;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _glow = [.. Values.Glow.Select(ColourChange.From)];
         if (_glow.Length == 0)
             throw new InvalidDataException("The Ceres elevator door must be given at least one step of the room's glow.");

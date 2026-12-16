@@ -37,9 +37,9 @@ public abstract partial class Creature : RoomObject, IMoves
     protected string Playing { get; private set; } = "";
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         Timelines = TimelineSet.From(DataFile, Values.Timelines);
     }
 

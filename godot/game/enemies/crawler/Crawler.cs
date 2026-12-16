@@ -50,9 +50,9 @@ public partial class Crawler : Enemy
     private RoomShake? _fallsWith;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _fallsWith = Values.FallsWithShake is { } shake ? RoomShake.From(shake) : null;
     }
 

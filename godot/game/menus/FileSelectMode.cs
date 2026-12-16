@@ -622,10 +622,12 @@ public partial class FileSelectMode : GameMode
     /// <summary>
     /// Gives the explored maps the cartridge keeps what choosing the saved game does to them: a saved game sets the
     /// copies from what it saved and loads the live map from the copy of the area it is taken up in; a new one clears
-    /// the copies and leaves the live map as it was.
+    /// the copies and leaves the live map as it was. The game has the mods it was begun with from here on, its map drawn
+    /// with them (<see cref="GameSession.TakeUpGameMods"/>).
     /// </summary>
     private void TakeSlotMaps()
     {
+        Session.TakeUpGameMods();
         Compatibility.KeptExploredMaps maps = Compatibility.KeptExploredMaps.Of(Session);
         if (!Session.Saves.Has(Session.Slot))
         {

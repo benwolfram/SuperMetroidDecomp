@@ -47,9 +47,9 @@ public partial class DeadTorizo : Enemy
     private int _restY;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _touchAreas.Clear();
         _touchAreas.AddRange(Values.TouchAreas.Select(area => new Area(area.Left, area.Top, area.Right, area.Bottom)));
     }

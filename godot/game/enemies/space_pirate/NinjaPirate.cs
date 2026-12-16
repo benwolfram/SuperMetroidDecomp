@@ -58,9 +58,9 @@ public partial class NinjaPirate : SpacePirate, ITurnsShots
     private const string GoldColours = "Gold";
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _gold = Engine.Ui.ColourChange.From(Values.GoldColours);
         _boxes.Clear();
         foreach ((string name, PiratePoseData pose) in Values.Poses)

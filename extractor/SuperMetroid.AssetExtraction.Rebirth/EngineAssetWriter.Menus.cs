@@ -34,7 +34,7 @@ namespace SuperMetroid.AssetExtraction.Engine;
 /// </summary>
 public sealed partial class EngineAssetWriter
 {
-    /// <summary>The scene of one of the old game's rooms, as the Godot project's room generator names it.</summary>
+    /// <summary>The file of one of the old game's rooms, as the Godot project names it.</summary>
     private static string RoomScene(RoomDefinition room) =>
         $"rooms/{EngineSheets.FileName(room.Area.ToString())}/{EngineSheets.FileName(room.Name)}.room";
 

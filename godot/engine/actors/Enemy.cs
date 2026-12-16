@@ -35,7 +35,7 @@ namespace Engine.Actors;
 /// "death" names the timeline its death plays, which its <see cref="Remains"/> play out before its drop appears;
 /// "by_kind" names another for a death by a hit carrying a kind, the first listed that the hit carries.
 /// </remarks>
-public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, Movement.IMoves, ISoundSource
+public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, IReadsDefinition, Movement.IMoves, ISoundSource
 {
     /// <inheritdoc/>
     Collider Movement.IMoves.MovingBody => RequireBody();
@@ -220,6 +220,16 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
     protected GameRandom Random => Room.Session.Random;
 
     /// <inheritdoc/>
+    void IReadsDefinition.ReadDefinition(ContentLibrary content, string path)
+    {
+        DataFile = path;
+        EnemyValues values = NewValues();
+        content.ReadData(path, values.Deserialize);
+        _values = values;
+        ContentLibrary.Made(path, () => ReadValues(content));
+    }
+
+    /// <inheritdoc/>
     public void EnterRoom(Room room)
     {
         // The one that takes its place is a copy of it as it was placed, taken before anything about it changes.
@@ -228,10 +238,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
         _room = room;
         Position = EntityNode.StartingPlace(this, Position);
         Facing = StartsFacing;
-        EnemyValues values = NewValues();
-        room.Content.ReadData(DataFile, values.Deserialize);
-        _values = values;
-        ContentLibrary.Made(DataFile, ReadValues);
+        ((IReadsDefinition)this).ReadDefinition(room.Content, DataFile);
         _health = new Health(Values.MaxHealth);
         Body = EntityNode.ColliderOf(this, ColliderRole.Body);
         Solid = EntityNode.ColliderOf(this, ColliderRole.Solid);
@@ -338,7 +345,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
     /// its own values takes them here too, after its base.
     /// </summary>
     /// <exception cref="InvalidDataException">The values cannot be used.</exception>
-    protected virtual void ReadValues()
+    protected virtual void ReadValues(ContentLibrary content)
     {
         EnemyValues values = Values;
         _reactions = Reactions.From(values.Reactions);
@@ -366,7 +373,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, M
             _statusSounds[status] = sound;
         _shots.Clear();
         foreach ((string name, ShotData shot) in values.Shots ?? [])
-            _shots[name] = ShotType.From(shot, Room.Content);
+            _shots[name] = ShotType.From(shot, content);
         if (values.PictureOffset is { } offset)
         {
             foreach (ActorVisual visual in Visuals)

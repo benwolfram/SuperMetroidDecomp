@@ -91,9 +91,9 @@ public partial class YappingMaw : Enemy
     private TimelinePlayer? _root;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _heldOffsets.Clear();
         foreach ((string way, Point offset) in Values.HeldOffsets)
             _heldOffsets[way] = PixelOffset.FromWhole(offset.X, offset.Y);

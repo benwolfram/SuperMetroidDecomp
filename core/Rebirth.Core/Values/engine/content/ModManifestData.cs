@@ -33,6 +33,17 @@ public sealed partial class ModManifestData
     public string GameVersions { get; set; } = "";
 
     /// <summary>
+    /// The version of what the game offers mods' code that the mod's code is written for (#4974); null for a mod with no code.
+    /// </summary>
+    public int? Api { get; set; }
+
+    /// <summary>The mods it needs switched on beside it, each by its id with the versions of it that serve, a range written as <see cref="GameVersions"/> is; none for a mod that needs none.</summary>
+    public Dictionary<string, string>? Requires { get; set; }
+
+    /// <summary>The mods, by their ids, it cannot be switched on beside; none for a mod that has none.</summary>
+    public List<string>? Conflicts { get; set; }
+
+    /// <summary>
     /// The GitHub repository whose <c>Mods</c> folder holds it, <c>owner/repository</c>, which it is updated from; none for
     /// a mod with no source to update from. The game writes it for a mod it installs from a repository.
     /// </summary>

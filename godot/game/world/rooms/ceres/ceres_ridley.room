@@ -40,7 +40,6 @@
    "definition": "bosses/ceres_ridley.json",
    "at": [186, 171],
    "told_when_gone": ["Getaway"],
-   "on_ceres": true,
    "fight_music": "ridley_and_draygon_battle",
    "present_when": {
     "none": [

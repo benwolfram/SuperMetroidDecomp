@@ -31,7 +31,7 @@ public sealed class ModCode
         if (_files.TryGetValue(path, out (ModThings Things, int Module) loaded))
             return loaded;
         if (!_byFolder.TryGetValue(folder, out ModThings? things))
-            _byFolder[folder] = things = new ModThings(Path.GetFileName(folder));
+            _byFolder[folder] = things = new ModThings(folder);
         loaded = (things, things.Code.Load(path, File.ReadAllText(file)));
         _files[path] = loaded;
         return loaded;
@@ -41,12 +41,18 @@ public sealed class ModCode
 /// <summary>One mod's code, and the game's things it knows, each by its handle.</summary>
 public sealed class ModThings
 {
+    /// <summary>
+    /// The version of what the game offers mods' code, which a mod's manifest says its code is written for: one more with
+    /// every change that code written for the one before would not bear.
+    /// </summary>
+    public const int Api = 1;
+
     private readonly Dictionary<int, object> _things = [];
 
-    /// <summary>Opens the code of a mod, offering it what each kind of thing lets code do.</summary>
-    public ModThings(string mod)
+    /// <summary>Opens the code of the mod laid from the folder at <paramref name="folder"/>, offering it what each kind of thing lets code do.</summary>
+    public ModThings(string folder)
     {
-        Code = new LuauMod(mod);
+        Code = new LuauMod(folder);
         ScriptedEnemy.Offer(this);
     }
 

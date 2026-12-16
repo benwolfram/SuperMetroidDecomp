@@ -31,8 +31,7 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>
     /// Where the lamp lies in the shaft's picture, in its pixels: the rows below the platform's slot that the glow's
-    /// yellows fill, and nothing else. The room generator lays the floor's lamp part at the same place (its
-    /// <c>FLOOR_LAMP_AT</c>).
+    /// yellows fill, and nothing else. The room lays the floor's lamp part at the same place.
     /// </summary>
     private const int CeresElevatorLampX = 117, CeresElevatorLampY = 123, CeresElevatorLampWidth = 22, CeresElevatorLampHeight = 5;
 

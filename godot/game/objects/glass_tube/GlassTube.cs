@@ -126,9 +126,9 @@ public partial class GlassTube : RoomObject, IHittable
     private int _timer;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _shardTimelines.Clear();
         _shardTimelines.AddRange(Values.Shards);
         if (_shardTimelines.Count != Shards.Length)

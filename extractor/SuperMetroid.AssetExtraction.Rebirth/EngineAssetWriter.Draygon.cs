@@ -350,7 +350,7 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>
     /// The patch of the room's terrain that makes the two blocks of a cannon of Draygon's chamber spikes once it is
-    /// broken, by the name its scene gives (the room generator's <c>draygon_cannon_broken_patch</c>).
+    /// broken, by the name its room gives.
     /// </summary>
     private static string DraygonCannonBrokenPatch(DraygonWallCannon cannon) => $"draygon_cannon_{EngineSheets.FileName(cannon.ToString())}_broken";
 

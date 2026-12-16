@@ -90,12 +90,12 @@ public sealed class CartridgeSounds : ISoundFlow
 
     /// <summary>How long a set of music takes to load.</summary>
     private readonly IMusicLoadTime _loads;
-    private readonly Dictionary<string, string> _themes;
+    private Dictionary<string, string> _themes = [];
     private readonly string _setAtPowerOn;
     private readonly MusicQueue _music;
     private readonly List<(string Library, string? Sound)> _askedOfProgram = [];
     private readonly List<AcceptedSound> _started = [];
-    private readonly HeardLibraries _heard;
+    private HeardLibraries _heard;
     private string _lastRoomAsked = "";
     private bool _programDropsAsked;
     private int _downtime;
@@ -111,11 +111,25 @@ public sealed class CartridgeSounds : ISoundFlow
         ArgumentNullException.ThrowIfNull(loads);
         _program = program;
         _loads = loads;
-        MusicSetsData sets = Read(content, SetsFile, new MusicSetsData(), data => data.Deserialize);
-        _themes = sets.Themes;
-        _setAtPowerOn = sets.LoadedAtStart;
+        _setAtPowerOn = Read(content, SetsFile, new MusicSetsData(), data => data.Deserialize).LoadedAtStart;
         _setNamed = _setAtPowerOn;
         _music = new MusicQueue(_setAtPowerOn);
+        TakeUp(content);
+    }
+
+    /// <summary>
+    /// Reads what the sounds go by from <paramref name="content"/>: the sets of music, the versions of sounds and tracks in
+    /// them, how each piece loops and what each library lets be heard. Again as other mods are laid over it (#4974); what
+    /// is playing goes on.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_heard))]
+    public void TakeUp(ContentLibrary content)
+    {
+        _themes = Read(content, SetsFile, new MusicSetsData(), data => data.Deserialize).Themes;
+        _versions.Clear();
+        _musicVersions.Clear();
+        _songsWithSoundEffects.Clear();
+        _musicLoops.Clear();
         foreach ((string sound, List<string> setsWithOne) in Read(content, VersionsFile, new SoundVersionsData(), data => data.Deserialize).Sounds)
             _versions[sound] = [.. setsWithOne];
         foreach ((string track, List<string> setsWithOne) in Read(content, MusicVersionsFile, new MusicVersionsData(), data => data.Deserialize).Tracks)

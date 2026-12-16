@@ -85,9 +85,9 @@ public partial class FaceBlock : Enemy, Engine.World.ISetInRock
     private static readonly PerPicture<ImageTexture> GlowMasks = new();
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _glowLevels = [.. Values.Glow.Select(ColourChange.From)];
         if (_glowLevels.Length == 0)
             throw new InvalidDataException("A face block must be given at least one level of its glow.");

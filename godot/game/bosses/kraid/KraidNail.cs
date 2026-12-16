@@ -56,9 +56,9 @@ public partial class KraidNail : Enemy
     public PixelVelocity Flight { get; private set; }
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _ledges.Clear();
         _ledges.AddRange(Values.Ledges.Select(ledge => (ledge.Top, ledge.Left)));
         if (_ledges.Count == 0)

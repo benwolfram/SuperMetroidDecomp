@@ -12,6 +12,12 @@ public sealed partial class InstalledModsData
 
     /// <summary>The places the player added to find mods in, beside the game's own, in the order they were added.</summary>
     public List<string> Sources { get; set; } = [];
+
+    /// <summary>
+    /// The sets of mods whose files were read through and found right, each the running game's version and the folders laid,
+    /// so that no start reads them all again. Emptied as a mod is installed or taken away.
+    /// </summary>
+    public List<string>? Checked { get; set; }
 }
 
 /// <summary>A mod installed: which, whether it is switched on, and which of its options the player switched.</summary>
@@ -20,6 +26,12 @@ public sealed partial class InstalledModData
 {
     /// <summary>Its id, which names its folder.</summary>
     public string Id { get; set; } = "";
+
+    /// <summary>
+    /// The folder within the mod's own that holds the version installed, as versions are kept side by side (#4974); null in
+    /// a list written before they were, when the mod's own folder held its files.
+    /// </summary>
+    public string? Folder { get; set; }
 
     /// <summary>Whether it is switched on: laid over the assets.</summary>
     public bool On { get; set; }

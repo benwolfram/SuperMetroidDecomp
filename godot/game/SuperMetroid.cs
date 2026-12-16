@@ -44,6 +44,16 @@ public partial class SuperMetroid : GameDefinition
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => Rooms.RoomKinds.All;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<Engine.Content.DataForm> DataForms => Data.DataForms.All;
+
+    /// <inheritdoc/>
+    public override void TakeUpMods(GameSession session) => Settings.ShownSettings.TakeUpMods(session);
+
+    /// <inheritdoc/>
+    public override GameMode CreateModFailureMode(Engine.Content.ModFailure failure) => new Menus.ModFailureMode(failure);
+
+
+    /// <inheritdoc/>
     public override Dictionary<string, List<string>> StandardBindings => Data.Actions.StandardBindings;
 
     /// <summary>The seven actions of play are on the cartridge's own controller's buttons, as a new file has them.</summary>

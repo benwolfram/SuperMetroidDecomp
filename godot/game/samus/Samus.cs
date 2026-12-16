@@ -533,9 +533,9 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     private const int WeaponFlashUpdates = 8;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         Timelines = TimelineSet.From(DataFile, Values.Timelines);
 
         _powers.Clear();
@@ -583,7 +583,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
         // Her weapons are read with her values, and again with them as what is laid over the assets changes, as a mod's
         // option is switched (#4859).
-        WeaponStats[] weapons = [.. Values.WeaponFiles.Values.Select(file => WeaponStats.Read(Room.Content, file))];
+        WeaponStats[] weapons = [.. Values.WeaponFiles.Values.Select(file => WeaponStats.Read(content, file))];
         if (Weapons.All.Count == 0)
         {
             foreach (WeaponStats weapon in weapons)

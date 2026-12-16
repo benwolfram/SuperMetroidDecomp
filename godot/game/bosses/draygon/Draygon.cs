@@ -139,9 +139,9 @@ public partial class Draygon : Enemy
     private Facing? _eyeFollows;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _dance.Clear();
         _dance.AddRange(Values.IntroDance.Select(step => PixelOffset.FromWhole(step.X, step.Y)));
         _dancerDelays.Clear();

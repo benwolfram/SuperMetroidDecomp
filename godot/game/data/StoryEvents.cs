@@ -78,7 +78,7 @@ public static class StoryEvents
     /// <summary>
     /// The game is a randomizer's, in which every item lies in every state of its room (#4931), as Map Rando's All Items
     /// Spawn patch has it: the items the cartridge's rooms hold only once Phantoon is defeated, Zebes is awake or Samus has
-    /// the Morph Ball and missiles (the rooms' scenes, generate_rooms.py's ALL_ITEMS_SPAWN). Recorded as a randomizer game
+    /// the Morph Ball and missiles (the rooms' files). Recorded as a randomizer game
     /// begins, and by no other game.
     /// </summary>
     public const string AllItemsSpawn = "all_items_spawn";

@@ -47,7 +47,7 @@ public sealed class ScriptedEnemyChecks
             said = error.Message;
         }
 
-        Expect.True(said.StartsWith($"{Path.GetFileName(mod.Folder)}: code/drifter.luau:2:", StringComparison.Ordinal), said);
+        Expect.True(said.StartsWith($"{mod.Folder}: code/drifter.luau:2:", StringComparison.Ordinal), said);
     }
 
     private static ScriptedEnemy Placed(StandInWorld world, CodeFolder mod)

@@ -80,9 +80,9 @@ public partial class ChozoStatue : Enemy, IClosingStep
     private Collider? _hand;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _handPlug = Values.HandPlug is { } plug ? PixelPosition.FromWhole(plug.X, plug.Y) : null;
         // Only a statue that walks throws up dust.
         if (Values.FootstepScatter is not { } scatter)

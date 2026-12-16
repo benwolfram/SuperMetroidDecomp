@@ -163,9 +163,9 @@ public partial class Gunship : RoomObject, ITriggerTarget
     private readonly List<string> _dustEffects = [];
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _dustEffects.Clear();
         _dustEffects.AddRange(Values.DustEffects);
         if (_dustEffects.Count != DustAcross.Length)

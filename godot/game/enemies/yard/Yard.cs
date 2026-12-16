@@ -111,9 +111,9 @@ public partial class Yard : Enemy
     private RoomShake? _fallsWith;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _fallsWith = RoomShake.From(Values.FallsWithShake);
         // The speed down a kick gives it, which is upward and so below nought, by the whole pixels of the camera's last measure of Samus's movement across.
         _kicks.Clear();

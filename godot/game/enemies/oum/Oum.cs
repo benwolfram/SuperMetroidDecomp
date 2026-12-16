@@ -66,9 +66,9 @@ public partial class Oum : Enemy
     private readonly Dictionary<(string Pose, string Part), (string Shot, string Touch)> _parts = [];
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _poses = ColliderPoses.From(Values.Poses, this);
         _parts.Clear();
         foreach ((string name, OumPoseData pose) in Values.Poses)

@@ -96,8 +96,7 @@ public sealed class ShownSettings(UndrawablePresets undrawable) : ISessionServic
     /// darkness at its share, reads the controller while the window is not in focus only as BACKGROUND INPUT has it
     /// (#4720), reads the controllers by the DEADZONE and the DIAGONAL (#4747) as the options say (Options.Stick):
     /// the sticks, and every axis read as a button, and lays the mods switched on over the assets (#4860), those that
-    /// change play set aside while it is held to the cartridge's. Where that changes what is laid, Samus takes up her
-    /// pictures again at once where she is in play, and the filter is made again from the mod that now gives its preset.
+    /// change play set aside while it is held to the cartridge's (<see cref="TakeUpMods"/>).
     /// </summary>
     public static void Apply(GameSession session)
     {
@@ -108,8 +107,18 @@ public sealed class ShownSettings(UndrawablePresets undrawable) : ISessionServic
         session.Light.Darkness = PlayerSettings.DarknessShare(settings);
         Input.IgnoreJoypadOnUnfocusedApplication = !PlayerSettings.BackgroundInput.In(settings);
         session.Options.Stick = PlayerSettings.StickReading(settings);
-        if (!session.LayMods())
-            return;
+        session.LayMods();
+    }
+
+    /// <summary>
+    /// Shows and sounds the game from the mods now laid over the assets, as others were before: the sounds go by what they
+    /// give, the filter is made again from the mod that now gives its preset, and Samus takes up her pictures again at once
+    /// where she is in play.
+    /// </summary>
+    public static void TakeUpMods(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        Compatibility.CartridgeSounds.Of(session).TakeUp(session.Content);
         session.Service<ShownSettings>().ForgetFilter();
         if (session.RoomInPlay is not null && session.Player is IWearsASprite wearer)
             wearer.TakeUpSprite();

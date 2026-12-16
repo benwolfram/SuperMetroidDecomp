@@ -72,6 +72,25 @@ public abstract partial class GameDefinition : Resource
     /// <summary>The decisions of play that are this game's own, beside the engine's of any player's (<see cref="PlayerDecisions"/>).</summary>
     public abstract IReadOnlyList<Decision> Decisions { get; }
 
+    /// <summary>What this game's data files are written as, by their paths: the first that takes a path is its.</summary>
+    public abstract IReadOnlyList<DataForm> DataForms { get; }
+
+    /// <summary>The answers <paramref name="content"/> gives the decisions of play.</summary>
+    internal DecisionAnswers ReadDecisions(ContentLibrary content) => DecisionAnswers.Read(content, DecisionsFile, [.. PlayerDecisions.All, .. Decisions]);
+
+    /// <summary>What <paramref name="content"/> says follows the moments of every room.</summary>
+    internal IReadOnlyList<MomentRule> ReadRules(ContentLibrary content)
+    {
+        List<MomentRule> rules = [];
+        if (RulesFile.Length > 0 && content.Has(RulesFile))
+            content.ReadData(RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
+        return rules;
+    }
+
+    /// <summary>What <paramref name="content"/> says each piece of equipment lets the player do.</summary>
+    internal EquipmentAbilities ReadAbilities(ContentLibrary content) =>
+        EquipmentFile.Length == 0 ? EquipmentAbilities.ByName : EquipmentAbilities.Read(content, EquipmentFile);
+
     /// <summary>The name of the entry point in that room where the player starts.</summary>
     [Export]
     public string FirstEntryPoint { get; set; } = "";
@@ -455,6 +474,12 @@ public abstract partial class GameDefinition : Resource
     /// where they arrive; how a game passes between its rooms is the game's own, and the engine has none.
     /// </summary>
     public abstract GameMode CreateRoomTransition(PlayingMode playing, RoomExit exit);
+
+    /// <summary>Other mods were laid over the assets: what the game keeps of its own that it read from them is taken up again, and what is shown is shown from them.</summary>
+    public abstract void TakeUpMods(GameSession session);
+
+    /// <summary>Makes the mode that tells the player of <paramref name="failure"/>, which stopped play, and goes on to the title or the mods from there (#4974).</summary>
+    public abstract GameMode CreateModFailureMode(ModFailure failure);
 
     /// <summary>Makes the session-long services this game adds, one of each.</summary>
     public abstract IReadOnlyList<ISessionService> CreateServices();

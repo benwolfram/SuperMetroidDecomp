@@ -220,9 +220,9 @@ public partial class Crocomire : Enemy, ILatchable
     public int WallRumble => _dying == Dying.Rumbling ? _rumbleOffset : 0;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _poses = ColliderPoses.From(Values.Poses, this);
         _partsIn.Clear();
         _mouthIn.Clear();

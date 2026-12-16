@@ -36,9 +36,9 @@ public partial class Polyp : Enemy
     private Doing _doing;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _drifts.Clear();
         _drifts.AddRange(Values.RockDrifts);
         _cooldowns.Clear();

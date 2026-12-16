@@ -23,10 +23,14 @@ public sealed class InputPlayback : IInputSource
     /// <summary>The update whose input was last given, 0 before the first.</summary>
     private int _given;
 
-    private InputPlayback(string file, Dictionary<string, string> files, List<(GameAction[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
+    /// <summary>The mods that change play the session started with.</summary>
+    private readonly IReadOnlyList<Content.SavedMod> _mods;
+
+    private InputPlayback(string file, Dictionary<string, string> files, IReadOnlyList<Content.SavedMod> mods, List<(GameAction[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
     {
         File = file;
         _files = files;
+        _mods = mods;
         _updates = updates;
         _screens = screens;
     }
@@ -120,15 +124,18 @@ public sealed class InputPlayback : IInputSource
             }
         }
 
-        return new InputPlayback(file, files, updates, screens);
+        return new InputPlayback(file, files, start.Mods ?? [], updates, screens);
     }
 
     /// <summary>
     /// Puts the player's files the recording starts from in a new folder of their own under <paramref name="parent"/>,
-    /// and says which.
+    /// with the mods its session and its saved games, of which there are up to <paramref name="slots"/>, had, copied from
+    /// <paramref name="mods"/>, and says which.
     /// </summary>
-    public string Unpack(string parent)
+    /// <exception cref="Content.ModException">A mod it was made with is not among <paramref name="mods"/>, at that version with those files.</exception>
+    public string Unpack(string parent, Content.InstalledMods mods, int slots)
     {
+        ArgumentNullException.ThrowIfNull(mods);
         string folder = Path.Combine(parent, $"{Path.GetFileNameWithoutExtension(File)}-{DateTime.Now:yyyyMMdd-HHmmss}");
         Directory.CreateDirectory(Path.Combine(folder, InputRecording.SavesFolder));
         foreach ((string name, string text) in _files)
@@ -138,6 +145,8 @@ public sealed class InputPlayback : IInputSource
                 throw new InvalidDataException($"The recording {File} holds a file, \"{name}\", outside the player's folder.");
             System.IO.File.WriteAllText(path, text);
         }
+
+        mods.CopyTo(Path.Combine(folder, Content.InstalledMods.Folder), _mods, new Core.SaveFile(Path.Combine(folder, InputRecording.SavesFolder), slots).ModsNeeded);
 
         return folder;
     }

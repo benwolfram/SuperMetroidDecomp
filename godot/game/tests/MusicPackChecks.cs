@@ -92,7 +92,7 @@ public sealed class MusicPackChecks
 
         public InstalledMods Mods { get; }
 
-        public Store() => Mods = new InstalledMods(Path.Combine(Root, InstalledMods.Folder), _ => true);
+        public Store() => Mods = new InstalledMods(Path.Combine(Root, InstalledMods.Folder), _ => true, static () => []);
 
         public void Dispose() => Directory.Delete(Root, recursive: true);
     }

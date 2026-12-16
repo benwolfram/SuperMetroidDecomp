@@ -155,24 +155,23 @@ public sealed class ModChecks
     }
 
     /// <summary>
-    /// A mod updated in place, its folder where it was, is read again where the mods' files have changed: its data is the
-    /// new version's, not what was read of the old one when it was first laid.
+    /// A mod updated has a folder of the new version's own, so it is laid afresh: its data is the new version's, not what was
+    /// read of the old one when it was first laid. The same version made again with other files is another too.
     /// </summary>
     [Check]
-    public void AModUpdatedInItsFolderIsReadAgain()
+    public void AModUpdatedIsReadAgain()
     {
         using var assets = new TempAssets().With("data/thing.json", "{\"value\": 0}");
         using var store = new ModStore();
         store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack"), ("data/thing.json", "{\"value\": 1}"u8.ToArray())), folder));
-        int laid = store.Mods.Revision;
         assets.Library.LayOver(store.Mods.Layers(playHeld: false));
         store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
-        Expect.True(store.Mods.Revision != laid, "the update changes the mods' files");
-        Expect.False(assets.Library.LayOver(store.Mods.Layers(playHeld: false)), "the same folders are laid again");
-        assets.Library.LayOverChanged(store.Mods.Layers(playHeld: false));
+        Expect.True(assets.Library.LayOver(store.Mods.Layers(playHeld: false)), "another folder is laid");
         string read = "";
         assets.Library.ReadData("data/thing.json", text => read = text);
         Expect.True(read.Contains('2', StringComparison.Ordinal), $"the new version's data is read, not {read}");
+        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 3}"u8.ToArray())), folder));
+        Expect.True(assets.Library.LayOver(store.Mods.Layers(playHeld: false)), "made again, it is another");
     }
 
     [Check]
@@ -192,7 +191,7 @@ public sealed class ModChecks
         Expect.Equal(1, store.Mods.Layers(playHeld: false).Count);
 
         // The list is kept: another store over the same folder finds them as they were left.
-        var again = new InstalledMods(store.Folder, _ => true);
+        var again = new InstalledMods(store.Folder, _ => true, static () => []);
         Expect.Equal("second first", Ids(again));
         Expect.False(again.Find("second").On);
         Expect.Equal("someone/mods", again.Sources.Single());
@@ -200,6 +199,24 @@ public sealed class ModChecks
         store.Mods.Uninstall("first");
         Expect.Equal("second", Ids(store.Mods));
         Expect.False(Directory.Exists(first.Folder));
+    }
+
+    /// <summary>The mods installed before versions were kept side by side, each its files in its own folder, are found and put in a folder of their version's.</summary>
+    [Check]
+    public void AModInstalledBeforeVersionsWereKeptIsKept()
+    {
+        using var store = new ModStore();
+        string old = Path.Combine(store.Folder, "old");
+        Directory.CreateDirectory(Path.Combine(old, "data"));
+        (string name, byte[] manifest) = Manifest("old", "1.2 beta");
+        File.WriteAllBytes(Path.Combine(old, name), manifest);
+        File.WriteAllText(Path.Combine(old, "data", "a.txt"), "1");
+        File.WriteAllText(Path.Combine(store.Folder, "installed.json"), "{ \"mods\": [ { \"id\": \"old\", \"on\": true } ], \"sources\": [] }");
+        string folder = store.Mods.Find("old").Folder;
+        Expect.Equal(old, Path.GetDirectoryName(folder));
+        Expect.True(Path.GetFileName(folder).StartsWith("1.2-beta-", StringComparison.Ordinal), folder);
+        Expect.Equal("1", File.ReadAllText(Path.Combine(folder, "data", "a.txt")));
+        Expect.Equal(folder, new InstalledMods(store.Folder, static _ => true, static () => []).Find("old").Folder);
     }
 
     /// <summary>A mod installed again takes the place of the one of its id: its place in the order and its switch are kept.</summary>
@@ -293,7 +310,7 @@ public sealed class ModChecks
         store.Mods.SwitchOption("m", "a", on: false);
         Expect.Equal(string.Join("|", b, own), string.Join("|", store.Mods.Layers(playHeld: false)), "the options as switched");
         Expect.True(store.Mods.Find("m").ChangesPlay, "a mod with an option that changes play changes play");
-        Expect.Equal(string.Join("|", b, own), string.Join("|", new InstalledMods(store.Folder, _ => true).Layers(playHeld: false)), "the choices kept in the list");
+        Expect.Equal(string.Join("|", b, own), string.Join("|", new InstalledMods(store.Folder, _ => true, static () => []).Layers(playHeld: false)), "the choices kept in the list");
         store.Mods.Install(folder => InstalledMods.Unpack(Mod(), folder));
         Expect.Equal(string.Join("|", b, own), string.Join("|", store.Mods.Layers(playHeld: false)), "the choices kept through the mod installed again");
         store.Mods.Switch("m", on: false);
@@ -408,7 +425,7 @@ public sealed class ModChecks
 
         private InstalledMods? _mods;
 
-        public InstalledMods Mods => _mods ??= new InstalledMods(Folder, isLookOrSound ?? (_ => true));
+        public InstalledMods Mods => _mods ??= new InstalledMods(Folder, isLookOrSound ?? (_ => true), static () => []);
 
         public void Dispose()
         {

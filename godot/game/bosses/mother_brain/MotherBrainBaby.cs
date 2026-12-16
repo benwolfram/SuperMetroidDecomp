@@ -139,9 +139,9 @@ public partial class MotherBrainBaby : Enemy
     public bool IsSpent => _health == 0;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _arrived = Engine.Ui.ColourChange.From(Values.Colours.Arrived);
         _fade.Clear();
         _fade.AddRange(Values.Colours.Fade.Select(Engine.Ui.ColourChange.From));

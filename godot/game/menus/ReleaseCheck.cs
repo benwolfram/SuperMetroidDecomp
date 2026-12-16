@@ -24,9 +24,6 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>The project's releases, newest first, as GitHub lists them.</summary>
     private const string Releases = $"/repos/{GitHub.Project}/releases?per_page=100";
 
-    /// <summary>The project setting a release's build carries its version in, stamped by the release (tools/release.py).</summary>
-    public const string VersionSetting = "application/config/version";
-
     /// <summary>The variable RecompLauncher sets to 1 for every game it starts.</summary>
     private const string LauncherSays = "RECOMPLAUNCHER";
 
@@ -35,7 +32,7 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>A check for the version the running game was built as; for a build with none, or a game RecompLauncher started, one that asks nothing.</summary>
     public ReleaseCheck()
     {
-        string running = ProjectSettings.GetSetting(VersionSetting, "").AsString();
+        string running = ProjectSettings.GetSetting(Engine.Content.NuGetVersion.VersionSetting, "").AsString();
         if (running.Length == 0 || System.Environment.GetEnvironmentVariable(LauncherSays) == "1")
             return;
         if (!RunningVersion().IsMatch(running))

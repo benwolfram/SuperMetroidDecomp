@@ -66,9 +66,9 @@ public partial class Elevator : RoomObject
     public override bool ActsWithEnemies => true;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _timelines = TimelineSet.From(DataFile, Values.Timelines);
     }
 

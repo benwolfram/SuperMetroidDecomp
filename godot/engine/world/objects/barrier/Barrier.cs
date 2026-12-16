@@ -189,9 +189,9 @@ public partial class Barrier : RoomObject, IHittable, ITriggerTarget, Engine.Act
     private bool ConditionHoldsShut => !_plain && HeldShutBy is not null && !HeldShutBy.IsTrue(Room);
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _timelines = TimelineSet.From(DataFile, Values.Timelines);
         _plainOpenedBy.Clear();
         _plainOpenedBy.UnionWith((Values.PlainOpenedBy ?? []).Select(kind => new HitKind(kind)));

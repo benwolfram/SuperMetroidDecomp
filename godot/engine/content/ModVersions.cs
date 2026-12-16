@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Godot;
 
-namespace Game.Menus;
+namespace Engine.Content;
 
 /// <summary>
 /// A version as NuGet writes one (#4860): up to four numbers, the missing ones 0, and after a '-' a pre-release label of
@@ -11,6 +11,9 @@ namespace Game.Menus;
 /// </summary>
 public sealed partial record NuGetVersion : IComparable<NuGetVersion>
 {
+    /// <summary>The project setting a release's build carries its version in, stamped by the release (tools/release.py).</summary>
+    public const string VersionSetting = "application/config/version";
+
     private readonly int[] _numbers;
     private readonly string[] _label;
 
@@ -39,7 +42,7 @@ public sealed partial record NuGetVersion : IComparable<NuGetVersion>
     /// <exception cref="FormatException">The stamped version is not a version.</exception>
     public static NuGetVersion? Running()
     {
-        string running = ProjectSettings.GetSetting(ReleaseCheck.VersionSetting, "").AsString();
+        string running = ProjectSettings.GetSetting(VersionSetting, "").AsString();
         return running.Length == 0 ? null : Parse(running);
     }
 

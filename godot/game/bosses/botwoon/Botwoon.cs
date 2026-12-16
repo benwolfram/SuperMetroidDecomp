@@ -168,9 +168,9 @@ public partial class Botwoon : Enemy
     private void ShowHeadTangible() => GetNode<Collider>("Hurtbox").Enabled = HeadIsTangible;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _holes.Clear();
         _holes.AddRange(Values.Holes.Select(hole => (hole.X, hole.Y)));
         if (_holes.Count != 4)

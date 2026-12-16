@@ -49,9 +49,9 @@ public partial class Metroid : Enemy
     private TimelinePlayer? _shell;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _cries.Clear();
         _cries.AddRange(Values.Cries);
         if (_cries.Count != 8)

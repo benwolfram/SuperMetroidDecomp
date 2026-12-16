@@ -51,9 +51,9 @@ public partial class MotherBrainGlass : Enemy
     public void CountHeadShot() => _hits++;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _stages.Clear();
         foreach (GlassStageData stage in Values.Stages)
         {

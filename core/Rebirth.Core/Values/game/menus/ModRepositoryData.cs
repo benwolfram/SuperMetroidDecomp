@@ -33,6 +33,15 @@ public sealed partial class RepositoryModData
     /// <summary>Its options (<see cref="ModManifestData.Options"/>), which every version of it has; none for a mod that has none.</summary>
     public List<ModOptionData>? Options { get; set; }
 
+    /// <summary>The version of what the game offers mods' code each version of it is written for (<see cref="ModManifestData.Api"/>), by the version; none for a mod with no code.</summary>
+    public Dictionary<string, int>? Api { get; set; }
+
+    /// <summary>The mods it needs beside it (<see cref="ModManifestData.Requires"/>); none for a mod that needs none.</summary>
+    public Dictionary<string, string>? Requires { get; set; }
+
+    /// <summary>The mods it cannot be beside (<see cref="ModManifestData.Conflicts"/>); none for a mod that has none.</summary>
+    public List<string>? Conflicts { get; set; }
+
     /// <summary>Its tags (<see cref="ModManifestData.Tags"/>); none for a mod that gives none.</summary>
     public List<string>? Tags { get; set; }
 

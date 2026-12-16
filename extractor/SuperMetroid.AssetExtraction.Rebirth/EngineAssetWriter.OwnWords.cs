@@ -245,6 +245,14 @@ public sealed partial class EngineAssetWriter
         ["title_menu_quit"] = "QUIT",
 
         // The page of mods (#4860).
+        ["mod_failure_heading"] = "MOD ERROR",
+        ["mod_failure_title"] = "TITLE",
+        ["mod_failure_line"] = "{file}, LINE {line}",
+        ["mod_missing"] = "THIS GAME WAS BEGUN WITH {name} {version}, WHICH IS NOT INSTALLED. IT IS PLAYED ONLY WITH THE MODS IT WAS BEGUN WITH.",
+        ["mod_other_api"] = "ITS CODE IS WRITTEN FOR VERSION {api} OF WHAT THE GAME OFFERS MODS. THIS GAME HAS VERSION {offered}.",
+        ["mod_needs"] = "IT NEEDS {mod} {versions} SWITCHED ON.",
+        ["mod_conflicts"] = "IT CANNOT BE SWITCHED ON BESIDE {mod}.",
+        ["mods_set_aside"] = "LEFT OUT: IT IS WRONG",
         ["mods_heading"] = "MODS",
         ["mods_import"] = "IMPORT",
         ["mods_installed_list"] = "INSTALLED",

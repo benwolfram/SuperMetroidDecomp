@@ -59,7 +59,7 @@ internal sealed partial class EngineLayouts
 
         /// <summary>
         /// Each blue door's cap the level holds, by the block that answers a shot and the side it faces, which the
-        /// layout leaves as the open doorway (<see cref="BlueCapsFile"/>).
+        /// layout leaves as the open doorway.
         /// </summary>
         internal List<BlueCapData> BlueCaps { get; } = [];
 
@@ -91,20 +91,6 @@ internal sealed partial class EngineLayouts
             return copy;
         }
     }
-
-    /// <summary>
-    /// The data file the room generator reads every layout's blue door caps from, so that it places a cap at each: the
-    /// layout leaves every cap's blocks as the open doorway, and a cap the cartridge draws in a level's blocks is shut
-    /// whether or not anything comes in through its door. West Ocean's catwalk shows two such doors, whose ways lead
-    /// out of the room and never in, and they stood open (#4507).
-    /// </summary>
-    private const string BlueCapsFile = "rooms/blue_caps.json";
-
-    /// <summary>
-    /// Where every retail room's door blocks lead, which the room generator (tools/godot-rooms/generate_rooms.py) reads
-    /// to place each room's exits; the game reads none of it.
-    /// </summary>
-    private const string DoorBlocksFile = "rooms/door_blocks.json";
 
     /// <summary>
     /// The terrain a Wave shot's scan past the room's ceiling finds where it lands halfway through a block: the end of
@@ -306,39 +292,6 @@ internal sealed partial class EngineLayouts
             if (layout.Drips.Count > 0)
                 _tree.WriteData(DripsPath(path), new DripsData { Drips = layout.Drips, Blocks = layout.DripBlocks }.Serialize());
         }
-
-        var caps = new BlueCapsData();
-        foreach ((string path, Layout layout) in _layouts.OrderBy(built => built.Key, StringComparer.Ordinal))
-            caps.Layouts[path] = layout.BlueCaps;
-        _tree.WriteData(BlueCapsFile, caps.Serialize());
-        WriteDoorBlocks();
-    }
-
-    /// <summary>
-    /// Writes where every retail room's door blocks lead in each level its states use (<see cref="DoorBlocksFile"/>): by
-    /// the room's, the level's and each exit's name, the blocks leading through the exit in rows from the top, each row
-    /// from the left.
-    /// </summary>
-    private void WriteDoorBlocks()
-    {
-        var rooms = new DoorBlocksData();
-        foreach (IGrouping<RoomDefinition, RoomLevelUse> room in RoomDoorBlockExtractor.RetailUses
-                     .GroupBy(use => use.Room).OrderBy(uses => uses.Key.Name, StringComparer.Ordinal))
-        {
-            var levels = new Dictionary<string, Dictionary<string, List<Point>>>(StringComparer.Ordinal);
-            foreach (RoomLevelUse use in room.OrderBy(use => use.Level.Name, StringComparer.Ordinal))
-            {
-                var exits = new Dictionary<string, List<Point>>(StringComparer.Ordinal);
-                foreach (IGrouping<string, RoomDoorBlock> exit in _levels.DoorBlocks(use.Room, use.Level)
-                             .OrderBy(block => block.Block.Y).ThenBy(block => block.Block.X)
-                             .GroupBy(block => RoomDoorBlockExtractor.NameOf(block.Exit))
-                             .OrderBy(blocks => blocks.Key, StringComparer.Ordinal))
-                    exits[exit.Key] = [.. exit.Select(block => new Point { X = (int)block.Block.X, Y = (int)block.Block.Y })];
-                levels[use.Level.Name] = exits;
-            }
-            rooms.Rooms[room.Key.Name] = levels;
-        }
-        _tree.WriteData(DoorBlocksFile, rooms.Serialize());
     }
 
     /// <summary>The letter of a tile in a layout, given the first time the layout has that tile.</summary>

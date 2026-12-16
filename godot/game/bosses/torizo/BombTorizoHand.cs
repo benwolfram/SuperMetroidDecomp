@@ -52,9 +52,9 @@ public partial class BombTorizoHand : RoomObject
     private int _hold;
 
     /// <inheritdoc/>
-    protected override void ReadValues()
+    protected override void ReadValues(ContentLibrary content)
     {
-        base.ReadValues();
+        base.ReadValues(content);
         _crumble.Clear();
         _crumble.AddRange(Values.Crumble.Select(step => new CrumbleStep(step.Picture, step.Updates, step.Fragment)));
         if (_crumble.Count == 0)
