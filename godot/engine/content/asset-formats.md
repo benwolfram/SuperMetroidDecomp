@@ -102,11 +102,28 @@ the tree the game reads whole as it starts (`AssetTree`, #4883) does not hold it
 | `maps` | For a picture, its maps by which, which an edit of it keeps in step. |
 | `drawn_by` | Each place a data file names it: `data`, the file; `at`, the names and numbers within it that lead to the name (a timeline's `steps/2/picture` is its third step); and `offset`, `[x, y]`, the offset it is drawn at there, where one is given: where its anchor lies, which an edit keeps for it to line up. |
 
+## The project's own files
+
+Beneath the assets lie the files that are the project's and not the cartridge's, in `godot/game/world/`, at the paths the assets
+have (`OwnFiles`): what an asset's file gives is laid over them as a mod's is over it.
+
+- **A definition** (`enemies/`, `bosses/`, `objects/`, `items/`) names the `scene` of the kind the thing is made from; its values
+  are the asset's of the same path. Any data file may be `made_from` another: it has that one's values beneath its own, and what it
+  gives as null it is without.
+- **A room** (`rooms/<area>/<room>.room`, `RoomBuilder`): its own settings, and `things`, each by name: its `kind` (`PlacedKind`) or
+  its `definition`, its place, `at`, its `parts`, and any setting of its class (`PlacedSettings`). `EarlierRoomNames` reads the names
+  rooms had before, in saved games and recordings.
+- **Equipment** (`equipment.json`, `EquipmentListData`): the abilities each piece grants, by name.
+
+Files only mods give: `decisions.json` (`DecisionAnswers`), `rules.json` (`MomentRule`), `modes/` and `pages/`
+(`ScriptedScreenData`), and code (`.luau`). [Adding to the game](../../../docs/modding-new-things.md) shows each.
+
 ## Mods
 
 A mod (#4860) is a folder of files that lie at the paths the assets tree's do, with its manifest, `mod.json`, at its
-top: `{ "id", "name", "version", "author", "description", "game_versions", "source", "options", "tags", "previews" }`
-(`ModManifestData`), the last three optional: `options` are the parts of it switched on their own,
+top: `{ "id", "name", "version", "author", "description", "game_versions", "source", "options", "tags", "previews", "requires", "conflicts", "api" }`
+(`ModManifestData`), the last six optional: `requires` the mods it needs, `{ id: range }`; `conflicts` those it cannot be beside;
+`api` the version of what the game offers mods' code that its own is written for; `options` are the parts of it switched on their own,
 `{ "id", "name", "description", "on" }` each (`ModOptionData`), whose files lie in the mod's `options/<id>/`; `tags` the
 words it is found by; `previews` the paths in it of its preview pictures. The id is
 lower-case letters, figures, `-` and `_`, beginning with a letter or figure; a name and a version are given; the
@@ -116,8 +133,11 @@ folder, its manifest at the top of the zip or of its one folder. A GitHub reposi
 at its top: its version manifest, `Mods/mods.json`, is `{ "mods": { id: { "name", "author", "description", "versions":
 { version: range }, "options", "tags", "previews" } } }` (`ModRepositoryData`), and a version's files are in `Mods/<id>/<version>/`, with no manifest of
 their own: installing one writes its manifest from the version manifest, its source the repository. A mod installed lies
-in a folder named for its id in the player's `mods` folder, and `installed.json` beside them lists them in the player's
-order, with the repositories the player added: `{ "mods": [ { "id", "on", "options": { id: on } } ], "sources": [ "owner/repository" ] }`
-(`InstalledModsData`). The folders of the mods switched on are laid over the tree
+in a folder of its version's within one named for its id in the player's `mods` folder, beside those of its versions a saved game
+needs, and `installed.json` beside them lists the mods in the player's
+order, with the repositories the player added and the sets read through and found right: `{ "mods": [ { "id", "folder", "on",
+"options": { id: on } } ], "sources": [ "owner/repository" ], "checked": [ ... ] }`
+(`InstalledModsData`). A saved game and a recording name the mods they were begun with by id, version, options and a hash of the
+files that change play (`SavedMod`). The folders of the mods switched on are laid over the tree
 (`ContentLibrary.LayOver`): a file is read from the first that holds it, and a data file key by key through every object,
 the first to give a key giving its value, a key given as `null` null, and a key none gives the tree's (`JsonLayers`).

@@ -18,12 +18,14 @@ antes de su nombre.
   - **ENABLED** lo activa o lo desactiva.
   - Cada una de sus opciones, si tiene, con el nombre que le da el mod, activa o desactiva esa parte del mod por sí
     sola. Con el cursor sobre una opción, la página dice lo que hace.
+  - Una página propia del mod, si tiene, se abre por el nombre que le da.
   - **DETAILS** muestra sus detalles, una página cada vez: **MORE** pasa la página.
   - **PREVIEWS**, para un mod con vistas previas, las muestra sobre toda la pantalla. Confirma, toca, o pulsa o desliza
     a izquierda y derecha para la siguiente y la anterior; cancelar vuelve atrás.
   - **MOVE UP** y **MOVE DOWN** cambian su puesto en el orden. Un mod más arriba en la lista gana a los de debajo.
   - **UPDATE**, para un mod de un repositorio, instala la versión más reciente de allí hecha para tu juego, si es más
-    nueva que la instalada.
+    nueva que la instalada. Un mod de un archivo tiene en su lugar **READ AGAIN**, que toma sus archivos como están ahora, para
+    quien lo está haciendo.
   - **UNINSTALL** lo quita.
 - **BROWSE** lista todos los mods que los repositorios ofrecen a tu juego: el repositorio propio del juego, siempre, y
   los que añadas. Elige uno para ver sus **DETAILS** y sus **PREVIEWS**, e instálalo con **INSTALL**,
@@ -63,6 +65,26 @@ propios del juego.
 
 Las opciones activadas de un mod se colocan sobre los archivos propios del mod, una opción más arriba en la lista del mod
 sobre las de debajo.
+
+## Partidas guardadas
+
+Desde la versión 2.1.0 del juego, una partida guardada conserva los mods que cambian el juego con los que empezó, en las versiones y
+con las opciones que tenían. Activar, actualizar o desinstalar un mod llega a las partidas que empieces después, no a las ya
+empezadas: el juego conserva la versión antigua mientras una partida guardada la necesite. Los mods de aspecto y sonido están como
+los tengas ahora, en todas las partidas. Una partida guardada antes de la 2.1.0 conserva los mods activados cuando la juegas por
+primera vez.
+
+Una partida guardada a la que le falta un mod, como cuando llevas el archivo a otro ordenador sin sus mods, no empieza: el juego dice
+qué mod y qué versión necesita.
+
+## Cuando un mod está mal
+
+El juego lee un mod entero antes de que juegues con él. Si algo está mal, una pantalla dice qué mod, qué archivo y qué pasa, el mod
+queda fuera y sigues sin él. Si falla mientras juegas, el juego se detiene en la misma pantalla. **TITLE** lleva al título y **MODS**
+a la página del mod. A su autor le interesará saber lo que dice la pantalla.
+
+Un mod puede tener código. No llega a tus archivos, ni a la red, ni a otros mods. Si no acaba nunca, el juego lo dice, y Escape, el
+Start de un mando o un toque en la pantalla lo detiene.
 
 ## TAS SYNC
 

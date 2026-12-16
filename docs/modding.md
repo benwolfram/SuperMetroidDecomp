@@ -3,7 +3,8 @@
 **English** · [Español](modding.es.md)
 
 A mod is a folder of files that the game lays over its own assets. It can change the game's pictures, music, sounds,
-words and filters, and the values its play is made of. This guide is for making and publishing mods. For finding,
+words and filters, and the values its play is made of; and it can add enemies, items, rooms, rules and code, which
+[Adding to the game](modding-new-things.md) tells of. This guide is for making and publishing mods. For finding,
 installing and switching them, see [Mods](mods.md).
 
 ## Start from the game's assets
@@ -25,7 +26,7 @@ The formats of the data files are described in [the asset formats](../godot/engi
   `samus/samus.json` names its `mediums` and a weapon names its `variants`, they are an object, so a mod changes one
   by its name.
 - **`null`** is a value: a mod that gives `null` for a key gives `null`, and the mods below it and the game's own are
-  not asked for it.
+  not asked for it. In a room, it takes the thing of that name away.
 
 To change how high Samus jumps in water, for one, a mod's `samus/samus.json` gives just that value:
 
@@ -100,6 +101,9 @@ my-mod/
 | `tags` | | Words it is found by. |
 | `previews` | | Its preview pictures. |
 | `options` | | Its [options](#options). |
+| `requires` | | The mods it needs switched on, each by its id with the versions that serve: `{ "base-mod": "1.2.0" }`, a range as `game_versions` is. From game version 2.1.0. |
+| `conflicts` | | The mods it cannot be beside, by their ids: `["other-mod"]`. From 2.1.0. |
+| `api` | | For a mod with [code](modding-new-things.md#code): the version of what the game offers it that the code is written for, `1`. |
 
 ## Descriptions, tags and previews
 
@@ -139,7 +143,7 @@ are kept when the mod is updated, for the options it still has.
 
 With **TAS SYNC** on, play is held to the original game's, frame for frame, and whatever may change play is set aside.
 A mod's own files, and each of its options, are judged apart. A part is only look or sound, and stays on under TAS
-SYNC, when every file in it is one of these:
+SYNC, when every file in it is one of these (code, `.luau`, never is):
 
 - pictures (`.png`);
 - sounds and music (`.ogg`), and music tracks (`.pcm`, `.wav`);
@@ -149,7 +153,8 @@ SYNC, when every file in it is one of these:
 - Samus's colours (`samus/colours.json`);
 - the pictures' names (`pictures.json`).
 
-A mod with any other part shows CHANGES PLAY among its details. To let players keep a mod's looks under TAS SYNC, put
+A mod with any other part shows CHANGES PLAY among its details. A game already begun with a mod keeps it, TAS SYNC or not
+([Saved games](modding-new-things.md#saved-games)). To let players keep a mod's looks under TAS SYNC, put
 what changes play in an option.
 
 ## Game versions
@@ -173,7 +178,9 @@ has no version, and takes every mod.
 Zip the mod's folder, `mod.json` at the top of the zip or at the top of its one folder, and **IMPORT** it on the MODS
 page. Import it again after a change: a mod of the same id takes the place of the one installed, keeping its place in the
 order, whether it is on, and how its options are switched. If it cannot be installed, the page says why, and what was
-installed stays as it was.
+installed stays as it was. As the mods switched on change, the game reads them through, and says which file and line of yours is
+wrong if one is. To try small changes without importing again, see
+[When something is wrong](modding-new-things.md#when-something-is-wrong).
 
 ## Publishing it in a repository
 
@@ -215,7 +222,8 @@ versions it is made for. A version's files are in `Mods/<id>/<version>/`.
 }
 ```
 
-The keys are the manifest's, but for `versions`, which takes the place of `version` and `game_versions`. `previews`
+The keys are the manifest's, but for `versions`, which takes the place of `version` and `game_versions`, and `api`, which
+gives each version's: `{ "1.1.0": 1 }`. `previews`
 are paths in each version's folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
 repository.
 
@@ -238,9 +246,10 @@ find newer versions in your repository.
 - Languages: a file in `languages/`, named for the language, holding every name of the English file, among them
   `language`, the language's own name, and `language_flag`, its country's flag in Unicode (`"🇧🇷"`), which the
   LANGUAGE option shows beside it.
-- Physics: a mod's `samus/samus.json` gives the values of how Samus moves that it changes, and switches on, in its
-  `rules`, any of the rules the game has that the original does not: `landing_holds_still`, `respin`, `quick_morph`,
-  `backflip` and the rest of the game's list.
+- Physics: a mod's `samus/samus.json` gives the values of how Samus moves that it changes, and its `decisions.json` switches on
+  any of [the rules](modding-new-things.md#decisions-rules-of-play) the game has that the original does not. (Before game version
+  2.1.0 the rules were `rules` in `samus/samus.json`.)
+- New enemies, items, rooms, rules, bosses and ways to play: [Adding to the game](modding-new-things.md).
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
@@ -272,7 +281,9 @@ find newer versions in your repository.
 
 The game's own repository's [`Mods`](../Mods) folder holds three:
 
-- **Example** changes one word: the title's PLAY reads START.
+- **Example** does each thing a mod can do, to be read and copied from: in **New Things**, a room past the Landing Site with a new
+  enemy and a new item in it, all data; in **Rules**, decisions and a rule, all data; in **Code**, a boss in an arena, with its
+  shots, a lift that carries Samus, an ending, a way to play and a page of hints. Its version 1.0.0 changes one word.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Weapon Cooldown** and its **One-Shot Doors**, each a folder of data files that give only the values
   Redux changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one

@@ -3,7 +3,8 @@
 [English](modding.md) · **Español**
 
 Un mod es una carpeta de archivos que el juego coloca sobre sus propios recursos. Puede cambiar las imágenes, la música,
-los sonidos, los textos y los filtros del juego, y los valores de los que está hecha su jugabilidad. Esta guía es para
+los sonidos, los textos y los filtros del juego, y los valores de los que está hecha su jugabilidad; y puede añadir enemigos,
+objetos, salas, reglas y código, de lo que trata [Añadir cosas al juego](modding-new-things.es.md). Esta guía es para
 crear y publicar mods. Para buscarlos, instalarlos y activarlos, consulta [Mods](mods.es.md).
 
 ## Empieza por los recursos del juego
@@ -25,7 +26,7 @@ contiene. Los formatos de los archivos de datos se describen en [los formatos de
 - **Una lista** (`[...]`) se toma entera del primer mod que la da. Donde un archivo da nombre a sus cosas, como
   `samus/samus.json` a sus `mediums` y un arma a sus `variants`, son un objeto, así que un mod cambia una por su nombre.
 - **`null`** es un valor: un mod que da `null` para una clave da `null`, y no se pregunta por ella a los mods de debajo
-  ni al juego.
+  ni al juego. En una sala, quita la cosa de ese nombre.
 
 Para cambiar cuánto salta Samus en el agua, por ejemplo, el `samus/samus.json` de un mod da solo ese valor:
 
@@ -100,6 +101,9 @@ mi-mod/
 | `tags` | | Palabras por las que se encuentra. |
 | `previews` | | Sus imágenes de vista previa. |
 | `options` | | Sus [opciones](#opciones). |
+| `requires` | | Los mods que necesita activados, cada uno por su id con las versiones que sirven: `{ "base-mod": "1.2.0" }`, un rango como el de `game_versions`. Desde la versión 2.1.0 del juego. |
+| `conflicts` | | Los mods que no pueden estar a su lado, por sus ids: `["other-mod"]`. Desde la 2.1.0. |
+| `api` | | Para un mod con [código](modding-new-things.es.md#código): la versión de lo que el juego le ofrece para la que está escrito, `1`. |
 
 ## Descripciones, etiquetas y vistas previas
 
@@ -139,7 +143,7 @@ Lo que el jugador eligió se guarda cuando el mod se actualiza, para las opcione
 
 Con **TAS SYNC** activado, el juego se ciñe al original fotograma a fotograma, y todo lo que pueda cambiar el juego queda
 apartado. Los archivos propios de un mod, y cada una de sus opciones, se juzgan por separado. Una parte es solo de
-aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son de estos tipos:
+aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son de estos tipos (el código, `.luau`, nunca lo es):
 
 - imágenes (`.png`);
 - sonidos y música (`.ogg`), y pistas de música (`.pcm`, `.wav`);
@@ -150,7 +154,8 @@ aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son 
 - los nombres de las imágenes (`pictures.json`).
 
 Un mod con cualquier otra parte muestra CHANGES PLAY entre sus detalles. Para que los jugadores conserven el aspecto de
-un mod con TAS SYNC, pon lo que cambia el juego en una opción.
+un mod con TAS SYNC, pon lo que cambia el juego en una opción. Una partida ya empezada con un mod lo conserva, con TAS SYNC o sin
+él ([Partidas guardadas](modding-new-things.es.md#partidas-guardadas)).
 
 ## Versiones del juego
 
@@ -173,7 +178,9 @@ juego que hayas compilado tú no tiene versión, y acepta cualquier mod.
 Comprime la carpeta del mod en un zip, con `mod.json` en la raíz del zip o en la raíz de su única carpeta, e
 impórtalo con **IMPORT** en la página MODS. Vuelve a importarlo tras un cambio: un mod del mismo id ocupa el lugar del
 instalado, y conserva su lugar en el orden, si está activado y cómo están sus opciones. Si no se puede instalar, la
-página dice por qué, y lo instalado sigue como estaba.
+página dice por qué, y lo instalado sigue como estaba. Cuando cambian los mods activados, el juego los lee enteros y dice qué
+archivo y qué línea del tuyo está mal, si lo está. Para probar cambios pequeños sin importar otra vez, mira
+[Cuando algo está mal](modding-new-things.es.md#cuando-algo-está-mal).
 
 ## Publicarlo en un repositorio
 
@@ -215,7 +222,8 @@ versiones del juego para las que está hecha. Los archivos de una versión está
 }
 ```
 
-Las claves son las del manifiesto, salvo `versions`, que ocupa el lugar de `version` y `game_versions`. Las `previews`
+Las claves son las del manifiesto, salvo `versions`, que ocupa el lugar de `version` y `game_versions`, y `api`, que da la de
+cada versión: `{ "1.1.0": 1 }`. Las `previews`
 son rutas en la carpeta de cada versión. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
 con `source` el repositorio.
 
@@ -237,9 +245,10 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 - Idiomas: un archivo en `languages/`, con el nombre del idioma, que tenga todos los nombres del archivo en inglés,
   entre ellos `language`, el nombre propio del idioma, y `language_flag`, la bandera de su país en Unicode (`"🇧🇷"`),
   que la opción LANGUAGE muestra a su lado.
-- Física: el `samus/samus.json` de un mod da los valores del movimiento de Samus que cambia, y activa, en sus `rules`,
-  cualquiera de las reglas que el juego tiene y el original no: `landing_holds_still`, `respin`, `quick_morph`,
-  `backflip` y el resto de la lista del juego.
+- Física: el `samus/samus.json` de un mod da los valores del movimiento de Samus que cambia, y su `decisions.json` activa
+  cualquiera de [las reglas](modding-new-things.es.md#decisiones-reglas-del-juego) que el juego tiene y el original no. (Antes de la
+  versión 2.1.0 del juego, las reglas eran `rules` en `samus/samus.json`.)
+- Enemigos, objetos, salas, reglas, jefes y formas de jugar nuevos: [Añadir cosas al juego](modding-new-things.es.md).
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
@@ -272,7 +281,10 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 
 La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 
-- **Example** cambia un texto: el PLAY del título pasa a ser START.
+- **Example** hace cada cosa que un mod puede hacer, para leerlo y copiar de él: en **New Things**, una sala tras el Lugar de
+  Aterrizaje con un enemigo y un objeto nuevos, todo datos; en **Rules**, decisiones y una regla, todo datos; en **Code**, un jefe en
+  su arena, con sus disparos, un ascensor que lleva a Samus, un final, una forma de jugar y una página de consejos. Su versión 1.0.0
+  cambia un texto.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Weapon Cooldown** y su **One-Shot Doors**, cada una una carpeta de archivos de datos
   que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja

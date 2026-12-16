@@ -61,7 +61,9 @@ a person describing the game to someone would never mention it. Add it here when
   (`Rebirth.Randomizer`). The game links them in.
 - It has three layers: `engine/` (a game engine with nothing of Super Metroid in it), `game/` (Super Metroid in
   code, built on the engine, including its compatibility layer) and `assets/` (Super Metroid's art, audio and room
-  layouts as plain, neutral, editable files). `engine/` never references `game/`.
+  layouts as plain, neutral, editable files). `engine/` never references `game/`. What is the project's own and yet data,
+  the rooms and what the definitions and equipment say, is in `game/world/`, laid out as the assets are, beneath them
+  (`OwnFiles`).
 - [The type system](godot-types.md) gives the folder tree, every kind of type the game is made of, what each owns
   and manages, the rules for access and inheritance, and the questions that decide where a thing belongs. Work
   extends that system.
@@ -135,6 +137,11 @@ flowchart TD
   does.
 - Calls are ordinary synchronous calls with immediate effect. Something is deferred only when it really takes
   effect later, and then the place it is consumed is named. No event bus.
+- **Moments** are the one place something that happens is answered by what does not know of it (`Moment`, `MomentRule`,
+  #4978): a room entered, an enemy dead, an item taken, the player hurt, a cue reached. Each is a direct call where it
+  happens, and the rules of data that answer it act there and then, in their order, before anything else is played. There
+  is no queue, nothing subscribes while the game runs, and with no rule for it a moment costs one look. The game's own
+  things do not talk to each other by moments: they call each other's methods.
 - Only complete updates run. Gameplay never takes elapsed time, never interpolates its own positions and never
   skips a phase. When the host falls behind it runs whole updates to catch up, up to a cap.
 - Do not replace Godot's `MainLoop`, and do not move gameplay to a worker thread, unless a specific need is shown.
@@ -296,29 +303,36 @@ switching on what another thing is, an interface is missing.
 
 ## Rooms and scenes
 
-- A room is a scene: its `Terrain`, placed entity instances, exits and its own settings. The tile layout is an
-  asset the `Terrain` loads, shown in the editor but never stored in the scene (type system, "Assets").
+- A room is its file (`game/world/rooms/<area>/<room>.room`, #4976): JSON that gives its own settings and, by name, each
+  thing that stands in it, by its kind or its definition, its place and its settings. `RoomBuilder` builds the room from it,
+  for the game and for Godot's editor alike. The tile layout is an asset the `Terrain` loads, shown in the editor but never
+  stored in the room (type system, "Assets").
+- Godot is the editor of rooms. The plugin `addons/rooms` has it open a room's file as a scene and save the scene as its
+  file (`engine/editor/`: `RoomFormatLoader`, `RoomFormatSaver`, `RoomWriter`), a file saved unchanged coming out byte for
+  byte as it was, and what a room's file cannot hold refused by name. It edits a mod's rooms the same way, the mod laid over
+  the game's, and saves what differs from them into the mod. No scene of a room is kept.
 - Scene node order is for the editor's convenience and never decides gameplay order. Where order matters it is
   stated explicitly in the room's data.
-- A scene is authored content. Runtime changes (a destroyed block, an opened door) live in runtime state and never
-  edit the shared scene resource.
+- A room's file is authored content. Runtime changes (a destroyed block, an opened door) live in runtime state and never
+  edit it.
 - A room change is one explicit operation with defined teardown, setup and activation points, carrying across what
   must carry across. Swapping scenes is not that operation by itself, and loading must not let extra updates run
   while it waits.
 - The engine never assumes this game's content: no fixed number of rooms, areas, enemies or items, and no list of
   them, in engine code. A room, enemy or item someone adds or changes works without touching the engine.
-- A room that differs by what has happened is still one scene: placed things have a "present when" condition and
+- A room that differs by what has happened is still one room: placed things have a "present when" condition and
   the room's settings have versions (type system, section 5).
 - How the rooms join, what lies where and where each room lies on the maps is the game's `WorldLayout`, of which the
-  scenes are the template (type system, "The world's layout"). Play asks the layout where an exit leads, what an item
-  is and which map a room is drawn on, never the scene, so
-  that one game's world can be put together otherwise than another's while every room stays one scene. Whatever a
+  rooms are the template (type system, "The world's layout"). Play asks the layout where an exit leads, what an item
+  is and which map a room is drawn on, never the room's file, so
+  that one game's world can be put together otherwise than another's while every room stays one file. Whatever a
   passage needs of the exit it arrives at before that room is made is the exit's own, read from the world's index;
   an exit says nothing of the room on its far side.
 
-**Why, and extending it.** A room scene is where people will spend their time in the editor, so
-it should read as the room: open it and see what is there. Hence one scene per room, real nodes for placed things,
-and runtime state kept out of the scene. Anything new that belongs to a room is a node placed in it or a setting on
+**Why, and extending it.** A room in the editor is where people will spend their time, so
+it should read as the room: open it and see what is there. Hence one file per room, real nodes for placed things as it is
+opened, and runtime state kept out of it. The file and not the scene is what is kept because a mod is laid over it key by
+key, as over any data: it adds a thing, moves one or takes one away, and names nothing of Godot's. Anything new that belongs to a room is a node placed in it or a setting on
 it; anything that changes while playing lives in the room's runtime state and is lost when the room is left unless
 it is remembered.
 
@@ -559,7 +573,7 @@ placed from the `ShownView` and fills the display, not the standard screen.
   are laid (`Engine.Content.AssetTree`, #4883): the one file every path reads, and every data file's values laid key by
   key, are worked out then and held, and nothing is looked for on the disk to know what a path reads while the game
   runs; a library reads the tree as it was when made. The session lays them before anything is read (`GameSession.LayMods`), and again whenever the mods or TAS SYNC
-  change (`ShownSettings.Apply`); while play is held to the game's own, what changes play is not laid: a mod's
+  change; while play is held to the game's own, what changes play is not laid: a mod's
   own files, and each of its options, are judged apart, and a part with any file the game does not name as look or sound
   alone (`GameDefinition.IsLookOrSound`) is left out. A check, a recording played and a capture play
   with no mods (`InstalledMods.None`). Music packs (`music/<piece>.pcm`, `.wav`), RetroArch shader packs
@@ -569,6 +583,25 @@ placed from the `ShownView` and fills the display, not the standard screen.
   #4884, #4885), and an MSU-1 music pack, as a zip or a folder of numbered tracks, into one whose tracks lie under the
   pieces' names (`MusicPackImport`, #4873). A mod the
   game makes is named for what it was made of (`InstalledMods.MadeManifest`).
+- A set of mods is read through before anything is played with it (`ModCheck`, #4974): every data file as the game reads it
+  (by the thing made from it, by what it holds, or by the game's own list, `DataForms`), every file one names found, every
+  file of code run, and, where a mod gives a room, the whole world fitted together. A set found right is remembered and not
+  read through again by that version of the game. A mod that is wrong is left out, and the player told.
+- A failure of a mod, as the mods are laid or in play, is a `ModFailure`: the mod, the file, the line and what is wrong. It
+  is caught in one place, `GameSession.Step`, which hands play to the game's screen for it (`ModFailureMode`) and goes on
+  with nothing of the game it stopped. Every other exception still ends the program.
+- A saved game is played with the mods it was begun with (`SaveData.Mods`, `GameSession.TakeUpGameMods`): each that changes
+  play, by its id, version, options and a hash of what it holds. Versions of a mod are kept side by side in the player's
+  `mods/<id>/` for as long as a saved game needs them, and `InstalledMods.LayersFor` lays exactly a game's own, with the
+  player's own mods of look and sound. The title lays the mods as the player has them switched. A game begun with mods is
+  played with them whether TAS SYNC is on or not; TAS SYNC sets mods aside for every other.
+- A mod's code is Luau, run by `core/Rebirth.Scripting` and linked into the game ahead of time. Only numbers, true and
+  false, text and handles cross between the two, so that another language could stand behind the same boundary, and no
+  exception crosses either way. Each folder laid has its own instance (`ModCode`), with no files, network, clock or
+  chance but the game's. What the game offers code and asks of it is marked on the game's own classes (`ModKind`, `ForMods`,
+  `AsksMods`), and `core/Rebirth.Mods.Generator` writes the bindings, the stand-ins' forwarding and the documents from the
+  marks (`tools/mod-api.ps1`). Nothing stops code that goes on without end but the player, who is told of it
+  (`HungScript`).
 - What a player would take with the game is kept with it: the saves, the mods and the options (`saves`, `mods`,
   `options.json`) lie in the game's own folder, beside `assets` (`ContentLibrary.GameFolder`), each copy of the game with
   its own, so that the folder moved or copied takes them along (#4860, #4791). Where earlier versions kept them on the
@@ -687,10 +720,11 @@ asset extractor is changed to write it in the same change. That is the one place
 code: the extractor's output, and whatever small change lets the extractor read a value it needs.
 The extractor reads the old code's definitions, and of the old code only what it reaches is kept; the rest is in
 the repository's history. A value typed where it could have been read from the old code is
-not a defect, so long as it is right. The room generator (`tools/godot-rooms`) does not read the old code: what it
-took from the old room definitions is kept in `legacy-definitions.json` beside it, as they read when it was frozen
-(#4764), as `tools/movie-trace/cartridge-tables.json` keeps the cartridge's tables. Of the old code, the text checks
-beside it read the names of its sounds, music and messages, and its constants (`check_value_kinds.py`).
+not a defect, so long as it is right. The rooms were written once from the old room definitions, and their files are the
+source since (#4976); what the movie checks and the map maker still need of those definitions is kept in
+`tools/movie-trace/legacy-definitions.json`, as `cartridge-tables.json` beside it keeps the cartridge's tables. Of the old
+code, the text checks in `tools/godot-rooms` read the names of its sounds, music and messages, and its constants
+(`check_value_kinds.py`).
 
 **Why, and extending it.** The order is: prove the risky ideas, then build each engine system before the game
 things that use it, working outward from the player. That way every piece of Super Metroid lands on an engine part

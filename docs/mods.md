@@ -18,12 +18,14 @@ its name.
   - **ENABLED** switches it on or off.
   - Each of its options, if it has any, by the name the mod gives it, switches that part of the mod on or off on its
     own. With the cursor on an option, the page says what it does.
+  - A page of the mod's own, if it has any, opens by the name the mod gives it.
   - **DETAILS** shows its details, a page at a time: **MORE** turns the page.
   - **PREVIEWS**, for a mod with preview pictures, shows them over the whole screen. Confirm, tap, or press or swipe
     left and right for the next and the one before; cancel goes back.
   - **MOVE UP** and **MOVE DOWN** change its place in the order. A mod higher in the list wins over the mods below it.
   - **UPDATE**, for a mod from a repository, installs the newest version there made for your game, if it is newer than
-    the one installed.
+    the one installed. A mod from a file has **READ AGAIN** in its place, which takes its files as they are now, for whoever is
+    making it.
   - **UNINSTALL** takes it away.
 - **BROWSE** lists every mod the repositories offer your game: the game's own repository, always, and those you add.
   Choose one for its **DETAILS** and **PREVIEWS**, and **INSTALL** it, **UPDATE** it to a newer
@@ -62,6 +64,25 @@ the game's own assets.
 
 A mod's options that are on are laid over the mod's own files, an option higher in the mod's list over those below
 it.
+
+## Saved games
+
+From game version 2.1.0, a saved game keeps the mods that change play it was begun with, at the versions and with the options they
+had. Switching, updating or uninstalling a mod reaches the games you begin after, not those already begun: the game keeps the old
+version for as long as a saved game needs it. Mods of look and sound are as you have them now, in every game. A game saved before
+2.1.0 keeps the mods that are on when you first play it.
+
+A saved game whose mod is missing, as when you carry the file to another computer without its mods, does not start: the game says
+which mod and version it needs.
+
+## When a mod is wrong
+
+The game reads a mod through before you play with it. If something in it is wrong, a screen says which mod, which file and what, the
+mod is left out, and you go on without it. If it goes wrong while you play, play stops on the same screen. **TITLE** goes to the
+title and **MODS** to the mod's page. Its maker will want to know what the screen says.
+
+A mod may have code. It cannot reach your files, the network or other mods. If it goes on without end, the game says so, and
+Escape, a controller's Start or a touch on the screen stops it.
 
 ## TAS SYNC
 

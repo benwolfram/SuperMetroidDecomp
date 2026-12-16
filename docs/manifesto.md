@@ -84,9 +84,8 @@ The original is full of odd behaviour that players know and use.
 
 ## 6. Mods
 
-A mod today is files laid over the assets: pictures, music, words, filters, and any value the game reads
-([Making mods](modding.md)). It can change what is there. The design is being extended so that a mod can also add to the
-game, by these principles:
+A mod is files laid over the game's own ([Making mods](modding.md)). It changes what is there, its pictures, music, words,
+filters and values, and it adds to it ([Adding to the game](modding-new-things.md)), by these principles:
 
 - **The game is made of the parts a mod is made of.** What a mod can reach is what the game itself goes through, so there
   are no hooks built for mods alone. Those parts are the **definition** (the data file that says what a thing is), the
@@ -99,7 +98,7 @@ game, by these principles:
 - **A saved game keeps the mods it was begun with.**
 - With no mod on, none of this changes the game or slows it down.
 
-Rooms are to follow the same way: a room will be a data file, which Godot opens and saves as a scene.
+A room is a data file too, which Godot opens and saves as a scene, for the game's own rooms and a mod's alike.
 
 ## 7. Documents
 

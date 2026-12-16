@@ -8,6 +8,10 @@ Engine contributors, copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur, and w
 whose text is under Sound below. What Godot itself carries is listed, with its licences, in its
 [COPYRIGHT.txt](https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt).
 
+The code of mods is run by [Luau](https://luau.org), copyright (c) 2019-2026 Roblox Corporation, copyright (c) 1994-2019
+Lua.org, PUC-Rio, under the MIT licence as well. Its source, with both licences, is in the repository at
+`core/Rebirth.Scripting/native/luau/`.
+
 ## Fonts
 
 Super Metroid Rebirth writes its menus' words in these fonts. Each is shipped with every file of its archive, in
