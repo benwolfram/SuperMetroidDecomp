@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using Godot;
 using HttpClient = Godot.HttpClient;
@@ -46,7 +47,7 @@ public static class GitHub
     public static async Task<byte[]> Get(string url, SceneTree frames, Action<int> received)
     {
         using var body = new MemoryStream();
-        await Fetch(url, frames, received, body);
+        await Fetch(url, frames, received, body, CancellationToken.None);
         return body.ToArray();
     }
 
@@ -54,18 +55,19 @@ public static class GitHub
     /// Writes the body of the answer to a GET of <paramref name="url"/> to the file <paramref name="path"/> as it comes,
     /// as <see cref="Get(string, SceneTree)"/> asks, holding none of it whole: a release's game is too big to (#4586);
     /// the length of each part is told to <paramref name="received"/> as it comes.
-    /// What <paramref name="path"/> held is replaced; where the download fails, it is left part written.
+    /// What <paramref name="path"/> held is replaced; where the download fails or is cancelled, it is left part written.
     /// </summary>
     /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, its answer was cut off, or the file could not be written.</exception>
-    public static async Task Download(string url, string path, SceneTree frames, Action<int> received)
+    /// <exception cref="OperationCanceledException"><paramref name="cancel"/> was cancelled; it is heard at the next frame.</exception>
+    public static async Task Download(string url, string path, SceneTree frames, Action<int> received, CancellationToken cancel)
     {
         await using var file = new FileStream(path, FileMode.Create, System.IO.FileAccess.Write);
-        await Fetch(url, frames, received, file);
+        await Fetch(url, frames, received, file, cancel);
     }
 
     /// <summary>Writes the body of the answer to a GET of <paramref name="url"/> to <paramref name="body"/>, following the redirects it answers with.</summary>
     /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, or its answer was cut off.</exception>
-    private static async Task Fetch(string url, SceneTree frames, Action<int> received, Stream body)
+    private static async Task Fetch(string url, SceneTree frames, Action<int> received, Stream body, CancellationToken cancel)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
         ArgumentNullException.ThrowIfNull(frames);
@@ -75,7 +77,7 @@ public static class GitHub
         {
             if (!asked.Add(url))
                 throw new IOException($"GitHub redirected back to {url}.");
-            (int code, string? location) = await Ask(url, frames, received, body);
+            (int code, string? location) = await Ask(url, frames, received, body, cancel);
             if (code is (int)HttpClient.ResponseCode.MovedPermanently or (int)HttpClient.ResponseCode.Found
                 or (int)HttpClient.ResponseCode.TemporaryRedirect or (int)HttpClient.ResponseCode.PermanentRedirect)
             {
@@ -93,7 +95,7 @@ public static class GitHub
     /// One request: the answer's code and where a redirect points. The body of an OK answer is written to
     /// <paramref name="body"/>, each part's length told to <paramref name="received"/>; any other answer's is let go.
     /// </summary>
-    private static async Task<(int Code, string? Location)> Ask(string url, SceneTree frames, Action<int> received, Stream body)
+    private static async Task<(int Code, string? Location)> Ask(string url, SceneTree frames, Action<int> received, Stream body, CancellationToken cancel)
     {
         var address = new Uri(url);
         if (address.Scheme != Uri.UriSchemeHttps)
@@ -102,13 +104,13 @@ public static class GitHub
         var quiet = new Quiet(address.Host);
         Expect(client.ConnectToHost($"https://{address.Host}", address.Port, TlsOptions.Client()), $"connect to {address.Host}");
         while (client.GetStatus() is HttpClient.Status.Resolving or HttpClient.Status.Connecting)
-            await NextFrame(client, frames, quiet);
+            await NextFrame(client, frames, quiet, cancel);
         if (client.GetStatus() != HttpClient.Status.Connected)
             throw new IOException($"{address.Host} could not be reached: {client.GetStatus()}.");
         Expect(client.Request(HttpClient.Method.Get, address.PathAndQuery, Headers), $"ask {address.Host}");
         quiet.Heard();
         while (client.GetStatus() == HttpClient.Status.Requesting)
-            await NextFrame(client, frames, quiet);
+            await NextFrame(client, frames, quiet, cancel);
         if (!client.HasResponse())
             throw new IOException($"{address.Host} gave no answer: {client.GetStatus()}.");
         quiet.Heard();
@@ -127,7 +129,7 @@ public static class GitHub
             {
                 // A body that comes faster than it is read is still read a frame at a time, so play never stalls on it.
                 sinceFrame = 0;
-                await NextFrame(client, frames, quiet);
+                await NextFrame(client, frames, quiet, cancel);
             }
 
             if (part.Length == 0)
@@ -148,9 +150,11 @@ public static class GitHub
 
     /// <summary>Waits for the tree's next frame, then works <paramref name="client"/> on.</summary>
     /// <exception cref="IOException">The connection failed, or has heard nothing for <see cref="MostQuiet"/> seconds.</exception>
-    private static async Task NextFrame(HttpClient client, SceneTree frames, Quiet quiet)
+    /// <exception cref="OperationCanceledException"><paramref name="cancel"/> was cancelled.</exception>
+    private static async Task NextFrame(HttpClient client, SceneTree frames, Quiet quiet, CancellationToken cancel)
     {
         await client.ToSignal(frames, SceneTree.SignalName.ProcessFrame);
+        cancel.ThrowIfCancellationRequested();
         quiet.Waited();
         Expect(client.Poll(), "hear from GitHub");
     }

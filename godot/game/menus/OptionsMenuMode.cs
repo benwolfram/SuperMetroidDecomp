@@ -176,6 +176,18 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>The game's words named <paramref name="name"/>, in the language set.</summary>
     private string Words(string name) => Session.Text.Get(name);
 
+    /// <summary>What CHECK FOR UPDATES shows: what GitHub last said of the releases, as short as the column's room.</summary>
+    private string CheckShows() => Words(Session.Service<ReleaseCheck>().State switch
+    {
+        ReleaseCheck.CheckState.Checking => "update_state_checking",
+        ReleaseCheck.CheckState.Failed => "update_state_failed",
+        ReleaseCheck.CheckState.Found => "update_state_found",
+        _ => "update_state_none",
+    });
+
+    /// <summary>What CHECK FOR UPDATES last showed, so that its value is shown again as GitHub's answer comes.</summary>
+    private string? _checkShown;
+
     /// <summary>What a Mapping row shows while it waits for its button.</summary>
     private string Waiting => Words("menu_waiting");
 
@@ -380,7 +392,11 @@ public partial class OptionsMenuMode : GameMode
                 PlayFlag("menu_infinite_space_jump", PlayerSettings.InfiniteSpaceJump),
                 PlayFlag("menu_charge_saw", PlayerSettings.ChargeSaw),
                 // Only where the game asks for releases at all: a release's build, not one RecompLauncher installs.
-                .. (OptionsRow[])(Session.Service<ReleaseCheck>().Asks ? [Flag("menu_test_releases", PlayerSettings.TestReleases)] : []),
+                .. (OptionsRow[])(Session.Service<ReleaseCheck>().Asks
+                    ? [Flag("menu_test_releases", PlayerSettings.TestReleases),
+                        // Asks GitHub again; what it says shows as it answers (Step), and UPDATE on the title offers what it found.
+                        new OptionsRow(Words("menu_check_updates"), CheckShows, OnConfirm: () => Session.Service<ReleaseCheck>().Recheck())]
+                    : []),
             ], values: WideValueX),
             Page(AudioPage,
             [
@@ -752,6 +768,12 @@ public partial class OptionsMenuMode : GameMode
             Session.ReadWorldAhead(GameSession.ReadAheadEachUpdate);
         IOptionsLook look = _look ?? throw NotShown();
         look.Step(_row);
+        if (Session.Service<ReleaseCheck>().Asks && CheckShows() is var check && check != _checkShown)
+        {
+            _checkShown = check;
+            look.ShowValues();
+        }
+
         if (_fade is { } fade && !fade.IsDone)
         {
             fade.Step();

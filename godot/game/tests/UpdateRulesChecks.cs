@@ -80,6 +80,60 @@ public sealed class UpdateRulesChecks
         Expect.True(frames > 29 * 60 && frames < 31 * 60);
     }
 
+    /// <summary>Each system the game installs its own update on has its release file; any other opens the page.</summary>
+    [Check]
+    public void EachSystemTakesItsOwnFile()
+    {
+        Expect.Equal(UpdateRules.AndroidGame, UpdateRules.GameFile("Android"));
+        Expect.Equal("SuperMetroid-Rebirth-windows-x64.zip", UpdateRules.GameFile("Windows"));
+        Expect.Equal("SuperMetroid-Rebirth-linux-x86_64.tar.gz", UpdateRules.GameFile("Linux"));
+        Expect.Equal(null, UpdateRules.GameFile("macOS"));
+    }
+
+    /// <summary>An archive's file is unpacked only within its folder: never rooted, a drive, or reaching above it.</summary>
+    [Check]
+    public void AnArchivesNamesStayWithinItsFolder()
+    {
+        Expect.Equal(Path.Join("data", "Engine.dll"), UpdateRules.EntryPath("data/Engine.dll"));
+        Expect.Equal(Path.Join("data", "Engine.dll"), UpdateRules.EntryPath("data\\Engine.dll"));
+        Expect.Equal("SuperMetroidRebirth.exe", UpdateRules.EntryPath("SuperMetroidRebirth.exe"));
+        Expect.Equal("data", UpdateRules.EntryPath("data/"));
+        foreach (string name in new[] { "", "/etc/passwd", "\\x", "C:x", "../x", "a/../../x", "a\\..\\x", "a//b", "./a", "a/./b" })
+            Expect.Throws<InvalidDataException>(() => UpdateRules.EntryPath(name));
+    }
+
+    /// <summary>
+    /// The notes GitHub generates are made plain: headings and list marks, each change's author and address, the full
+    /// changelog, the workflow's downloads and its receipt left out, one empty line at most between paragraphs.
+    /// </summary>
+    [Check]
+    public void ReleaseNotesAreMadePlain()
+    {
+        const string body = "## What's Changed\r\n* The title is **remade** by @someone in https://github.com/o/r/pull/4961\r\n"
+            + "* See [the guide](https://example.com) for `UPDATE`\r\n\r\n\r\n**Full Changelog**: https://github.com/o/r/compare/v2.0.0...v2.0.1\n\n"
+            + "Downloads: Rebirth for Windows x64 (ZIP).\n<!-- discord-release: {\"status\":\"sent\"} -->";
+        Expect.Equal("WHAT'S CHANGED|- THE TITLE IS REMADE|- SEE THE GUIDE FOR UPDATE",
+            string.Join('|', UpdateRules.PlainNotes(body)).ToUpperInvariant());
+        Expect.Equal(0, UpdateRules.PlainNotes(null).Count);
+        Expect.Equal(0, UpdateRules.PlainNotes(" \n ").Count);
+    }
+
+    /// <summary>The update page's first row says what taking it does now; the line above it says how the download stands.</summary>
+    [Check]
+    public void TheUpdatePageSaysWhatItsRowDoes()
+    {
+        Expect.Equal("update_open_page", UpdateRules.UpdateRow(ReleaseCheck.UpdateKind.Page, downloading: false, ready: false));
+        Expect.Equal("update_download", UpdateRules.UpdateRow(ReleaseCheck.UpdateKind.Install, downloading: false, ready: false));
+        Expect.Equal("update_cancel", UpdateRules.UpdateRow(ReleaseCheck.UpdateKind.Restart, downloading: true, ready: true));
+        Expect.Equal("update_install", UpdateRules.UpdateRow(ReleaseCheck.UpdateKind.Install, downloading: false, ready: true));
+        Expect.Equal("update_restart", UpdateRules.UpdateRow(ReleaseCheck.UpdateKind.Restart, downloading: false, ready: true));
+        Expect.Equal("update_installing", UpdateRules.UpdateStatus(null, installing: true, failed: true));
+        Expect.Equal("update_checking", UpdateRules.UpdateStatus(1, installing: false, failed: false));
+        Expect.Equal("update_downloading", UpdateRules.UpdateStatus(0.42, installing: false, failed: true));
+        Expect.Equal("update_failed", UpdateRules.UpdateStatus(null, installing: false, failed: true));
+        Expect.Equal(null, UpdateRules.UpdateStatus(null, installing: false, failed: false));
+    }
+
     /// <summary>Text the release key signed with openssl, as the release workflow signs a manifest: <c>openssl dgst -sha256 -sign</c>.</summary>
     private const string SignedText = "SuperMetroid Rebirth update check";
 

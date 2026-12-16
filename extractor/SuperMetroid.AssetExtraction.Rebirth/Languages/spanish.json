@@ -610,5 +610,20 @@
   "xray_scope_title": "VISOR DE RAYOS X",
   "zebes_time_bomb_subtitle_0": "自爆装置作動！",
   "zebes_time_bomb_subtitle_1": "脱出せよ！",
-  "zebes_time_bomb_warning": "¡BOMBA ACTIVADA!\n¡HUYE DE INMEDIATO!"
+  "zebes_time_bomb_warning": "¡BOMBA ACTIVADA!\n¡HUYE DE INMEDIATO!",
+  "menu_check_updates": "BUSCAR ACTUALIZ.",
+  "update_state_checking": "...",
+  "update_state_found": "NUEVA",
+  "update_state_none": "NADA",
+  "update_state_failed": "FALLO",
+  "update_download": "DESCARGAR",
+  "update_cancel": "CANCELAR",
+  "update_install": "INSTALAR",
+  "update_restart": "REINICIAR Y ACTUALIZAR",
+  "update_open_page": "ABRIR PÁGINA",
+  "update_downloading": "DESCARGANDO {percent}%",
+  "update_checking": "COMPROBANDO LA DESCARGA...",
+  "update_installing": "INSTALANDO...",
+  "update_failed": "LA DESCARGA FALLÓ",
+  "update_no_notes": "SIN NOTAS."
 }

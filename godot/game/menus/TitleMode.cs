@@ -112,6 +112,9 @@ public partial class TitleMode : GameMode
         /// <summary>Going dark on the way to the settings.</summary>
         ToSettings,
 
+        /// <summary>Going dark on the way to the page of the update (<see cref="UpdateMode"/>).</summary>
+        ToUpdate,
+
         /// <summary>Going dark on the way out of the game.</summary>
         ToQuit,
 
@@ -304,7 +307,7 @@ public partial class TitleMode : GameMode
         if (_lit)
         {
             // Left for the settings, the theme plays on under them and is picked up where it is on coming back.
-            s_themeCarried = _doing == Doing.ToSettings && EntranceHasMusic && _themeAt >= 0 ? (Session, _themeAt, Time.GetTicksMsec()) : null;
+            s_themeCarried = _doing is (Doing.ToSettings or Doing.ToUpdate) && EntranceHasMusic && _themeAt >= 0 ? (Session, _themeAt, Time.GetTicksMsec()) : null;
             if (s_themeCarried is null)
                 Session.Sounds.StopMade(EntranceChannel);
             StopOpeningSounds();
@@ -625,6 +628,11 @@ public partial class TitleMode : GameMode
                     return this;
                 fade.Step();
                 return fade.IsDone ? OptionsMenuMode.AtHome() : this;
+            case Doing.ToUpdate:
+                if (PowersDown(opening))
+                    return this;
+                fade.Step();
+                return fade.IsDone ? new UpdateMode() : this;
             case Doing.ToQuit:
                 if (PowersDown(opening))
                     return this;
@@ -685,13 +693,13 @@ public partial class TitleMode : GameMode
     }
 
     /// <summary>
-    /// UPDATE's words at rest: UPDATE where a newer release is offered, and how far its download has come, as
-    /// <c>UPDATE 42%</c>, while it comes; null where none is offered.
+    /// UPDATE's words at rest: UPDATE and the newer release's version where one is offered, as <c>UPDATE 2.0.1</c>, or
+    /// how far its download has come, as <c>UPDATE 42%</c>, while it comes; null where none is offered.
     /// </summary>
     private string? UpdateWords(ReleaseCheck releases) =>
-        releases.NewerRelease is null ? null
+        releases.NewerVersion is not { } version ? null
         : releases.Progress is { } done ? $"{Session.Text.Get("title_menu_update")} {(int)(done * 100)}%"
-        : Session.Text.Get("title_menu_update");
+        : $"{Session.Text.Get("title_menu_update")} {version.ToUpperInvariant()}";
 
     /// <summary>
     /// Plays one update at rest, where play is not held to the cartridge's (<see cref="TitleRest"/>): the game's own X,
@@ -753,8 +761,7 @@ public partial class TitleMode : GameMode
             case TitleTake.Quit:
                 return Doing.ToQuit;
             case TitleTake.Update:
-                releases.Take();
-                return null;
+                return Doing.ToUpdate;
             default:
                 return null;
         }

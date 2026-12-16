@@ -112,6 +112,7 @@ public sealed partial class EngineAssetWriter
         ["menu_infinite_space_jump"] = "INFINITE SPACE JUMP",
         ["menu_charge_saw"] = "CHARGE SAW",
         ["menu_test_releases"] = "TEST UPDATES",
+        ["menu_check_updates"] = "CHECK FOR UPDATES",
 
         // Audio and text.
         ["menu_bgm"] = "BGM",
@@ -210,6 +211,22 @@ public sealed partial class EngineAssetWriter
         ["title_menu_tap"] = "TAP TO START",
         ["title_menu_options"] = "SETTINGS",
         ["title_menu_update"] = "UPDATE",
+
+        // The page of the update UPDATE opens, and what CHECK FOR UPDATES shows (no more than five characters).
+        ["update_state_checking"] = "...",
+        ["update_state_found"] = "NEW",
+        ["update_state_none"] = "NONE",
+        ["update_state_failed"] = "FAIL",
+        ["update_download"] = "DOWNLOAD",
+        ["update_cancel"] = "CANCEL",
+        ["update_install"] = "INSTALL",
+        ["update_restart"] = "RESTART TO UPDATE",
+        ["update_open_page"] = "OPEN RELEASE PAGE",
+        ["update_downloading"] = "DOWNLOADING {percent}%",
+        ["update_checking"] = "CHECKING THE DOWNLOAD...",
+        ["update_installing"] = "INSTALLING...",
+        ["update_failed"] = "THE DOWNLOAD FAILED",
+        ["update_no_notes"] = "NO RELEASE NOTES.",
         ["title_menu_quit"] = "QUIT",
         ["title_menu_quit_ask"] = "QUIT THE GAME?",
         ["title_menu_yes"] = "YES",

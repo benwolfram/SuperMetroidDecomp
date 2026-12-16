@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Engine.Content;
 using Engine.Core;
@@ -91,13 +92,25 @@ public sealed partial class ReleaseCheck : ISessionService
 
     private GitHubReleaseData? _newer;
 
+    /// <summary>Whether GitHub is being asked for the releases now; whether it was last asked and could not answer.</summary>
+    private bool _asking, _askFailed;
+
     /// <summary>How far the newer release's game has come down, from 0 to 1, while it is downloaded; null while it is not.</summary>
     private double? _progress;
+
+    /// <summary>Cancels the download under way (<see cref="Cancel"/>); null while none is.</summary>
+    private CancellationTokenSource? _cancel;
+
+    /// <summary>Whether the last download failed, for the page of the update to say so until it is taken again.</summary>
+    private bool _failed;
+
+    /// <summary>Whether RESTART TO UPDATE is putting the downloaded game in place.</summary>
+    private bool _installing;
 
     /// <summary>A release's game downloaded and checked this session, and where it is kept; null before one is.</summary>
     private (GitHubReleaseData Release, string Path)? _ready;
 
-    /// <summary>When the title last showed UPDATE (<see cref="Want"/>), in Godot's ticks; whatever the download opens, it opens only then.</summary>
+    /// <summary>When the title or the update's page last showed the update (<see cref="Want"/>), in Godot's ticks; whatever the download opens, it opens only then.</summary>
     private ulong _titleSeen;
 
     /// <summary>A check for the version the running game was built as; for a build with none, or a game RecompLauncher started, one that asks nothing.</summary>
@@ -109,55 +122,145 @@ public sealed partial class ReleaseCheck : ISessionService
         if (!RunningVersion().IsMatch(running))
             throw new InvalidOperationException($"The game was built as version \"{running}\", which is not X.Y.Z, with or without a test part.");
         _running = running;
-        _ = Ask(Frames());
+        if (Kind == UpdateKind.Restart)
+            DesktopUpdate.ForgetAside(GameFolder);
+        _ = Ask(Frames(), forget: true);
     }
 
-    /// <summary>The page of the newest full release newer than the running game, once GitHub has said there is one; otherwise null.</summary>
+    /// <summary>How the running game takes an update.</summary>
+    public enum UpdateKind
+    {
+        /// <summary>The release's page opens in the web browser: a system the game installs nothing of its own on.</summary>
+        Page,
+
+        /// <summary>Android: the game downloads the release's APK and opens the system's installer on it.</summary>
+        Install,
+
+        /// <summary>Windows and Linux: the game downloads the release's game, then puts it in place of its own and starts again (<see cref="DesktopUpdate"/>).</summary>
+        Restart,
+    }
+
+    /// <summary>What GitHub last said of the releases, for CHECK FOR UPDATES.</summary>
+    public enum CheckState
+    {
+        /// <summary>It is being asked now.</summary>
+        Checking,
+
+        /// <summary>It could not be asked or answered.</summary>
+        Failed,
+
+        /// <summary>It answered, and no newer release is offered.</summary>
+        UpToDate,
+
+        /// <summary>It answered, and a newer release is offered (<see cref="NewerVersion"/>).</summary>
+        Found,
+    }
+
+    /// <summary>How the running game takes an update, on this system.</summary>
+    public static UpdateKind Kind => OS.GetName() switch
+    {
+        "Android" => UpdateKind.Install,
+        "Windows" or "Linux" => UpdateKind.Restart,
+        _ => UpdateKind.Page,
+    };
+
+    /// <summary>The page of the newest release newer than the running game, once GitHub has said there is one; otherwise null.</summary>
     public string? NewerRelease => _newer?.HtmlUrl;
+
+    /// <summary>The version of the newer release offered, as <c>2.0.1</c>; null where none is.</summary>
+    public string? NewerVersion => _newer?.TagName[1..];
+
+    /// <summary>The newer release's notes, as plain lines (<see cref="UpdateRules.PlainNotes"/>); empty where it has none or none is offered.</summary>
+    public IReadOnlyList<string> NewerNotes => UpdateRules.PlainNotes(_newer?.Body);
 
     /// <summary>How far UPDATE's download of the newer release's game has come, from 0 to 1, while it comes; otherwise null.</summary>
     public double? Progress => _progress;
 
+    /// <summary>Whether the newer release's game is downloaded and checked, waiting for the player to install it.</summary>
+    public bool Ready => _ready is { } ready && _newer is { } newer && ready.Release.TagName == newer.TagName;
+
+    /// <summary>Whether the last download of the newer release's game failed or was found not to be it.</summary>
+    public bool Failed => _failed;
+
+    /// <summary>Whether RESTART TO UPDATE is putting the downloaded game in place, before the game starts again.</summary>
+    public bool Installing => _installing;
+
+    /// <summary>What GitHub last said of the releases.</summary>
+    public CheckState State => _asking ? CheckState.Checking
+        : _askFailed ? CheckState.Failed
+        : _newer is null ? CheckState.UpToDate
+        : CheckState.Found;
+
     /// <summary>
-    /// UPDATE, taken. Where the game installs its own updates (Android), the newer release's game is downloaded now, as
-    /// the player asked, never before (the owner's ruling, 2026-12-16), then checked against the release key, and the
-    /// system's installer opened on it; the player confirms there, and the system holds it to the same signing key.
-    /// Elsewhere, or where any of that fails, the release's page opens in the web browser, the failure logged. Taken again
-    /// while the download comes, it does nothing more; taken once it is done, the installer opens on it again at once.
-    /// Neither the installer nor the page opens over play: where the player left the title while the download came, a
-    /// failure is logged alone, and a game downloaded waits for UPDATE to be taken again.
+    /// The update's page's first row, taken. Where the game installs its own updates, the newer release's game is
+    /// downloaded now, as the player asked, never before (the owner's ruling, 2026-12-16), and checked against the
+    /// release keys. On Android the system's installer then opens on it, and the player confirms there, the system
+    /// holding it to the same signing key. On Windows and Linux it waits for the row to be taken again, RESTART TO
+    /// UPDATE, which puts it in place of the game's own files and starts the game again (<see cref="DesktopUpdate"/>).
+    /// Elsewhere, or where any of that fails, the release's page opens in the web browser, the failure logged. Taken
+    /// again while the download comes, it does nothing more. Neither the installer nor the page opens over play: where
+    /// the player left the title while the download came, a failure is logged alone, and a game downloaded waits.
     /// </summary>
     /// <exception cref="InvalidOperationException">No newer release is known.</exception>
     public void Take()
     {
         GitHubReleaseData newer = _newer ?? throw new InvalidOperationException("UPDATE is taken with no newer release.");
-        if (_progress is not null)
+        if (_progress is not null || _installing)
             return;
-        if (OS.GetName() != "Android")
+        if (Kind == UpdateKind.Page)
         {
             OS.ShellOpen(newer.HtmlUrl);
             return;
         }
 
-        if (_ready is { } ready && ready.Release == newer)
-            Open(ready.Release, ready.Path);
+        _failed = false;
+        if (_ready is { } ready && Ready)
+        {
+            if (Kind == UpdateKind.Install)
+                Open(ready.Release, ready.Path);
+            else
+                _ = Restart(ready.Release, ready.Path);
+        }
         else
-            _ = Install(newer, Frames());
+        {
+            _ = Download(newer, Frames());
+        }
     }
 
-    /// <summary>Downloads, checks and opens the installer on <paramref name="release"/>'s game, as <see cref="Take"/> says.</summary>
-    private async Task Install(GitHubReleaseData release, SceneTree frames)
+    /// <summary>Cancels the download under way, if one is; what came of it is deleted, and nothing opens.</summary>
+    public void Cancel() => _cancel?.Cancel();
+
+    /// <summary>
+    /// CHECK FOR UPDATES: asks GitHub for the releases again, as the game did as it started, unless it is being asked
+    /// now or a download is under way, whose release stays the one offered until it is done.
+    /// </summary>
+    public void Recheck()
+    {
+        if (_running is null || _asking || _progress is not null || _installing)
+            return;
+        _ = Ask(Frames(), forget: false);
+    }
+
+    /// <summary>Downloads and checks <paramref name="release"/>'s game, then, on Android, opens the installer on it, as <see cref="Take"/> says.</summary>
+    private async Task Download(GitHubReleaseData release, SceneTree frames)
     {
         _progress = 0;
+        using var cancel = _cancel = new CancellationTokenSource();
         try
         {
-            string path = await Fetch(release, UpdateRules.AndroidGame, frames, done => _progress = done);
+            string file = UpdateRules.GameFile(OS.GetName()) ?? throw new InvalidOperationException($"The game installs no update of its own on {OS.GetName()}.");
+            string path = await Fetch(release, file, frames, done => _progress = done, cancel.Token);
             _ready = (release, path);
-            if (TitleShows)
+            if (Kind == UpdateKind.Install && TitleShows)
                 Open(release, path);
+        }
+        catch (OperationCanceledException)
+        {
+            GD.Print($"The download of {release.TagName}'s game was cancelled.");
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
+            _failed = true;
             GD.PrintErr($"The newer release's game could not be downloaded and checked: {exception}");
             if (TitleShows)
                 OS.ShellOpen(release.HtmlUrl);
@@ -165,8 +268,44 @@ public sealed partial class ReleaseCheck : ISessionService
         finally
         {
             _progress = null;
+            _cancel = null;
         }
     }
+
+    /// <summary>
+    /// RESTART TO UPDATE: unpacks <paramref name="release"/>'s game, kept at <paramref name="archive"/>, beside the game's
+    /// own files, puts it in their place, and starts it, this game quitting. Where that fails, the game's files are as they
+    /// were, and the release's page opens.
+    /// </summary>
+    private async Task Restart(GitHubReleaseData release, string archive)
+    {
+        _installing = true;
+        try
+        {
+            string game = GameFolder, staging = Path.Join(game, DesktopUpdate.Staging);
+            // Unpacked away from the frames, so play and the page go on as it is.
+            await Task.Run(() => DesktopUpdate.Unpack(archive, staging, CancellationToken.None));
+            DesktopUpdate.Swap(staging, game);
+            int started = OS.CreateProcess(OS.GetExecutablePath(), OS.GetCmdlineArgs());
+            if (started < 0)
+                GD.PrintErr($"{release.TagName} is in place, but could not be started: {started}; it starts as the game is next started.");
+            GD.Print($"{release.TagName} is in place; the game starts again as it.");
+            Frames().Quit();
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            _failed = true;
+            GD.PrintErr($"{release.TagName}'s game could not be put in place; the game is as it was, and the release's page opens: {exception}");
+            OS.ShellOpen(release.HtmlUrl);
+        }
+        finally
+        {
+            _installing = false;
+        }
+    }
+
+    /// <summary>The folder the running game's program is in, which RESTART TO UPDATE puts the new game in.</summary>
+    private static string GameFolder => Path.GetDirectoryName(OS.GetExecutablePath()) ?? throw new InvalidOperationException("The running game's program is in no folder.");
 
     /// <summary>Opens the system's installer on <paramref name="release"/>'s game, kept at <paramref name="path"/>; where it cannot, the release's page.</summary>
     private static void Open(GitHubReleaseData release, string path)
@@ -178,7 +317,7 @@ public sealed partial class ReleaseCheck : ISessionService
         OS.ShellOpen(release.HtmlUrl);
     }
 
-    /// <summary>Whether the title showed UPDATE a moment ago, and so shows it still (<see cref="UpdateRules.TitleShows"/>).</summary>
+    /// <summary>Whether the title or the update's page showed the update a moment ago, and so shows it still (<see cref="UpdateRules.TitleShows"/>).</summary>
     private bool TitleShows => UpdateRules.TitleShows(_titleSeen, Time.GetTicksMsec());
 
     /// <summary>
@@ -232,7 +371,7 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>
     /// Where the releases are asked for: GitHub's list of the project's, unless the project setting
     /// <see cref="FeedSetting"/> names another list in the same form, as a test of the update does. What any list offers
-    /// is installed only under the release key's signature (<see cref="Fetch"/>), so the setting trusts nothing new.
+    /// is installed only under a release key's signature (<see cref="Fetch"/>), so the setting trusts nothing new.
     /// </summary>
     private static string Feed => ProjectSettings.GetSetting(FeedSetting, GitHub.Api + Releases).AsString();
 
@@ -252,20 +391,31 @@ public sealed partial class ReleaseCheck : ISessionService
             Choose(tests);
     }
 
-    /// <summary>Asks GitHub for the releases and chooses among them; a failure is logged and leaves none.</summary>
-    private async Task Ask(SceneTree frames)
+    /// <summary>
+    /// Asks GitHub for the releases and chooses among them; a failure is logged and leaves what was known before. As the
+    /// game starts (<paramref name="forget"/>), what earlier starts downloaded is deleted but for what may still be offered.
+    /// </summary>
+    private async Task Ask(SceneTree frames, bool forget)
     {
+        _asking = true;
         try
         {
             _releases = ReadReleases(System.Text.Encoding.UTF8.GetString(await GitHub.Get(Feed, frames)));
-            ForgetDownloadsBut(KeptDownloads(_running!, _releases));
+            _askFailed = false;
+            if (forget)
+                ForgetDownloadsBut(KeptDownloads(_running!, _releases));
             Choose(_wantsTests);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             // The owner's ruling (#4586): no newer release is offered, and the failure goes to the log alone. Nothing
             // waits on this check, so whatever went wrong is caught here or never heard of.
+            _askFailed = true;
             GD.PrintErr($"The check for a newer release could not ask GitHub: {exception}");
+        }
+        finally
+        {
+            _asking = false;
         }
     }
 
@@ -300,7 +450,7 @@ public sealed partial class ReleaseCheck : ISessionService
     /// </summary>
     /// <exception cref="InvalidDataException">The release lacks the file, its manifest or signature; the signature is not the key's; or the file is not the one the manifest lists.</exception>
     /// <exception cref="IOException">A download failed, or the file could not be kept.</exception>
-    private static async Task<string> Fetch(GitHubReleaseData release, string file, SceneTree frames, Action<double> progress)
+    private static async Task<string> Fetch(GitHubReleaseData release, string file, SceneTree frames, Action<double> progress, CancellationToken cancel)
     {
         byte[] manifest = await GitHub.Get(Asset(release, UpdateRules.ManifestName), frames);
         byte[] signature = await GitHub.Get(Asset(release, UpdateRules.SignatureName), frames);
@@ -337,7 +487,7 @@ public sealed partial class ReleaseCheck : ISessionService
                 received += length;
                 if (size > 0)
                     progress(Math.Min(1, (double)received / size));
-            });
+            }, cancel);
             progress(1);
             if (!UpdateRules.HashMatches(expected, await Sha256Of(part, frames)))
                 throw new InvalidDataException($"{release.TagName}'s {file} is not the file its signed manifest lists.");

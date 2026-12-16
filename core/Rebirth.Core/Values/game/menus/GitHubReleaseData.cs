@@ -1,6 +1,6 @@
 namespace Rebirth.Values;
 
-/// <summary>A release as GitHub lists it: its tag, its page and its files, of all it gives.</summary>
+/// <summary>A release as GitHub lists it: its tag, its page, its notes and its files, of all it gives.</summary>
 [Rebirth.Json.JsonSerializable]
 [Rebirth.Json.JsonTolerant]
 public sealed partial class GitHubReleaseData
@@ -10,6 +10,9 @@ public sealed partial class GitHubReleaseData
 
     /// <summary>Its page.</summary>
     public string HtmlUrl { get; set; } = "";
+
+    /// <summary>Its notes, in Markdown, as its page shows them; null where it has none.</summary>
+    public string? Body { get; set; }
 
     /// <summary>The files it carries.</summary>
     public List<GitHubReleaseAssetData> Assets { get; set; } = [];

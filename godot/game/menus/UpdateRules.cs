@@ -53,6 +53,112 @@ public static partial class UpdateRules
     /// <summary>Whether <paramref name="actual"/>, a file's SHA-256, is the <paramref name="expected"/> one, each lowercase hex.</summary>
     public static bool HashMatches(string expected, string actual) => string.Equals(expected, actual, StringComparison.Ordinal);
 
+    /// <summary>A release's game for Windows: a zip of its folder.</summary>
+    public const string WindowsGame = "SuperMetroid-Rebirth-windows-x64.zip";
+
+    /// <summary>A release's game for Linux: a tar.gz of its folder, which keeps each program's leave to run.</summary>
+    public const string LinuxGame = "SuperMetroid-Rebirth-linux-x86_64.tar.gz";
+
+    /// <summary>
+    /// The file of a release that is the game on the system Godot names <paramref name="system"/>; null where the game
+    /// installs none of its own, and UPDATE opens the release's page.
+    /// </summary>
+    public static string? GameFile(string system) => system switch
+    {
+        "Android" => AndroidGame,
+        "Windows" => WindowsGame,
+        "Linux" => LinuxGame,
+        _ => null,
+    };
+
+    /// <summary>
+    /// <paramref name="name"/>, an archive's name of a file in it, as a path within the folder it is unpacked into, in
+    /// the system's own separators: never rooted, never a drive, never reaching above that folder.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The name is empty, rooted, names a drive, or has a part that is empty, <c>.</c> or <c>..</c>.</exception>
+    public static string EntryPath(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        string[] parts = name.TrimEnd('/', '\\').Split('/', '\\');
+        if (name.Length == 0 || name[0] is '/' or '\\' || name.Contains(':')
+            || parts.Any(part => part.Length == 0 || part is "." or ".."))
+            throw new InvalidDataException($"The update's archive names \"{name}\", which is not a path within its folder.");
+        return Path.Join(parts);
+    }
+
+    /// <summary>
+    /// A release's notes, as GitHub's page writes them in Markdown, as plain lines for the game's lettering: headings,
+    /// list marks, links, emphasis and code marks made plain; the pull request's author and address GitHub adds to each
+    /// change, the full changelog's address, the downloads the release workflow describes, and comments, left out; and
+    /// no more than one empty line between paragraphs. Empty where there are none.
+    /// </summary>
+    public static IReadOnlyList<string> PlainNotes(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+            return [];
+        string text = Comment().Replace(body.ReplaceLineEndings("\n"), "");
+        var lines = new List<string>();
+        foreach (string raw in text.Split('\n'))
+        {
+            string line = raw.Trim();
+            if (line.StartsWith("**Full Changelog**", StringComparison.Ordinal) || line.StartsWith("Downloads:", StringComparison.Ordinal))
+                continue;
+            line = Heading().Replace(line, "");
+            line = Bullet().Replace(line, "- ");
+            line = PullRequest().Replace(line, "");
+            line = Link().Replace(line, "$1");
+            line = line.Replace("**", "").Replace("__", "").Replace("`", "");
+            if (line.Length == 0 && (lines.Count == 0 || lines[^1].Length == 0))
+                continue;
+            lines.Add(line);
+        }
+
+        while (lines.Count > 0 && lines[^1].Length == 0)
+            lines.RemoveAt(lines.Count - 1);
+        return lines;
+    }
+
+    [GeneratedRegex(@"<!--.*?-->", RegexOptions.Singleline)]
+    private static partial Regex Comment();
+
+    [GeneratedRegex(@"^#+\s*")]
+    private static partial Regex Heading();
+
+    [GeneratedRegex(@"^[*+-]\s+")]
+    private static partial Regex Bullet();
+
+    [GeneratedRegex(@"\s+by @\S+ in https?://\S+$")]
+    private static partial Regex PullRequest();
+
+    [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
+    private static partial Regex Link();
+
+    /// <summary>
+    /// The words of the update page's first row: on a system the game installs nothing of its own on, OPEN RELEASE PAGE;
+    /// while the download comes, CANCEL; once it is done, INSTALL on Android or RESTART TO UPDATE on Windows and Linux;
+    /// before, DOWNLOAD.
+    /// </summary>
+    public static string UpdateRow(ReleaseCheck.UpdateKind kind, bool downloading, bool ready) => kind switch
+    {
+        ReleaseCheck.UpdateKind.Page => "update_open_page",
+        _ when downloading => "update_cancel",
+        ReleaseCheck.UpdateKind.Install when ready => "update_install",
+        ReleaseCheck.UpdateKind.Restart when ready => "update_restart",
+        _ => "update_download",
+    };
+
+    /// <summary>
+    /// The words of the line above the update page's rows, with <c>{percent}</c> for how far the download has come:
+    /// INSTALLING while RESTART TO UPDATE puts the game in place; CHECKING while the download, all come, is checked;
+    /// DOWNLOADING while it comes; THE DOWNLOAD FAILED once the last failed; otherwise none.
+    /// </summary>
+    public static string? UpdateStatus(double? progress, bool installing, bool failed) =>
+        installing ? "update_installing"
+        : progress >= 1 ? "update_checking"
+        : progress is not null ? "update_downloading"
+        : failed ? "update_failed"
+        : null;
+
     /// <summary>What a file being downloaded is named, after the name it is kept under once checked.</summary>
     public const string PartSuffix = ".part";
 
