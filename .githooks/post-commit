@@ -3,4 +3,7 @@
 # warning above 20% and demanding the waste be found and fixed above 50%.
 # See "Agent turnaround time" in AGENTS.md and tools/agent-time-report.py.
 set -eu
-python "$(git rev-parse --show-toplevel)/tools/agent-time-report.py" --head
+# macOS and most Linux have python3 only; Windows installs name it python, and Windows's python3 may be the Store's
+# stub, which runs nothing: the name that runs is the one used.
+if python3 -c "" >/dev/null 2>&1; then python=python3; else python=python; fi
+"$python" "$(git rev-parse --show-toplevel)/tools/agent-time-report.py" --head
