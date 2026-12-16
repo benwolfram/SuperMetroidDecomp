@@ -29,6 +29,12 @@ public sealed class RomAssets : ExtractorAssets
         {
             throw new WrongSourceException(words.Get(Made.RefusalWords(notTheRom)));
         }
+        finally
+        {
+            // What the making held, gigabytes of it, goes back to the device before the game plays on in the same process:
+            // any other collection keeps the memory for the game's own use, and Android ends the game to have it (#4898).
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        }
     }
 
     /// <summary>Hands the extractor's reports to the bar.</summary>
