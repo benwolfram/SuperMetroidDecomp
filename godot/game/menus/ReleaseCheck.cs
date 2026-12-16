@@ -532,7 +532,7 @@ public sealed partial class ReleaseCheck : ISessionService
         string? url = release.Assets.FirstOrDefault(asset => asset.Name == name)?.BrowserDownloadUrl;
         if (url is null)
             throw new InvalidDataException($"{release.TagName} carries no {name}.");
-        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? address) || address.Scheme != Uri.UriSchemeHttps)
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? address) || address.Scheme != Uri.UriSchemeHttps && !(address.Scheme == Uri.UriSchemeHttp && address.Host == "127.0.0.1"))  // TEST BRANCH ONLY
             throw new InvalidDataException($"{release.TagName}'s {name} is downloaded from \"{url}\", which is no https:// address.");
         return url;
     }

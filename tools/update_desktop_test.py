@@ -160,7 +160,7 @@ def main():
     first = start(game, 600)
     print(f"2.0.0 ended with {first}", flush=True)
     # The new game is started by the old and ends by itself; it is waited for through its log.
-    deadline = time.time() + 300
+    deadline = time.time() + (300 if first == 0 else 0)
     while time.time() < deadline:
         lines = log_lines(game)
         if any("version=2.0.1" in line for line in lines) and lines[-1].split(" ", 1)[-1].startswith("end"):
@@ -168,7 +168,7 @@ def main():
         time.sleep(2)
     time.sleep(5)
     after_restart = sorted(p.name for p in game.iterdir())
-    second = start(game, 300)
+    second = start(game, 300) if first == 0 else None
     print(f"third start ended with {second}", flush=True)
     left = sorted(p.name for p in game.iterdir())
 
