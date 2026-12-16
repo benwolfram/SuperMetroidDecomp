@@ -18,8 +18,8 @@ namespace Game.Enemies;
 /// lava drains away.
 /// </summary>
 /// <remarks>
-/// As well as what both fights share it plays "death_roar_left" and "death_roar_right". Its data lists
-/// "arena_colours", the changes of colours of the room's own pictures: "hidden", shown from the moment it is set up,
+/// As well as what both fights share its data lists "arena_colours", the changes of colours of the room's own pictures:
+/// "hidden", shown from the moment it is set up,
 /// and the steps of the "reveal", the first shown on the first update of its roar's hold and each for
 /// "arena_reveal_step_updates"; the last stays. Its "liquid" says where the room's liquid heads as the room comes out
 /// of the dark ("rise") and as its death roar ends ("drain"): each a "height" in pixels down from the room's top, a
@@ -27,13 +27,8 @@ namespace Game.Enemies;
 /// "health_bands", lowest first, each for health "below" a number, with how hard it flies when it hovers
 /// ("hover_divisor") and lunges ("grab_divisor"), the "colours" of its pictures once it has shown itself, and its
 /// four "pogo" launches, each with its speed "across" and "up" and the speed it gains each update rising ("rise_gain") and falling
-/// ("fall_gain"); the last band, with no "below", is for when it is unhurt. It also lists "death_explosions", the
-/// places from its middle its death's blasts go off in turn, and "breakup", the pieces it breaks into: each an
-/// "effect", where it starts ("x", "y", for when it faces left) or the link of its "tail" it was, and how many
-/// "updates" it lasts; in an effect's name "{side}" stands for the way it faces and "{tip}" for which of its tail
-/// tip's pictures shows. A piece that has lasted its time goes off as "piece_end_effect" and may leave one of
-/// "piece_drops". "scattered_drops" is the table of what it scatters when it is gone, and "drop_scatter" where: a
-/// corner of the room ("x", "y") and, across and down, how many binary digits of a number drawn are added and from
+/// ("fall_gain"); the last band, with no "below", is for when it is unhurt. "scattered_drops" is
+/// the table of what it scatters when it is gone, and "drop_scatter" where: a corner of the room ("x", "y") and, across and down, how many binary digits of a number drawn are added and from
 /// which digit up.
 /// </remarks>
 public partial class Ridley
@@ -102,15 +97,10 @@ public partial class Ridley
 
     private sealed record Band(int Below, int HoverDivisor, int GrabDivisor, ColourChange Colours, IReadOnlyList<Pogo> Pogos);
 
-    private sealed record Piece(string Effect, int X, int Y, int TailLink, int Updates);
-
     private static readonly PixelPosition ArenaEntry = PixelPosition.FromWhole(64, 256);
     private static readonly PixelPosition DeathSpot = PixelPosition.FromWhole(128, 328);
 
     private readonly List<Band> _bands = [];
-    private readonly List<PixelOffset> _deathExplosions = [];
-    private readonly List<Piece> _breakup = [];
-    private readonly List<(Effect Sprite, PixelVelocity Speed, int Left, int Moved)> _pieces = [];
     private Phase _phase;
     private Mode _mode;
     private Band _band = null!;
@@ -126,10 +116,7 @@ public partial class Ridley
     private Pixels _pogoFallGain;
     private int _hurtLag;
     private int _deathLungesMade;
-    private int _explosionWait;
-    private int _nextExplosion;
     private DropTable _scatteredDrops = DropTable.Nothing;
-    private DropTable _pieceDrops = DropTable.Nothing;
     private Vector2I _dropCorner;
     private (int From, int Digits) _dropAcross, _dropDown;
 
@@ -155,14 +142,8 @@ public partial class Ridley
 
         if (_bands.Count == 0 || _bands[^1].Below != int.MaxValue)
             throw new InvalidDataException("Ridley must be given his health bands, the last of them for when he is unhurt.");
-        _deathExplosions.Clear();
-        _deathExplosions.AddRange((Values.DeathExplosions ?? throw new InvalidDataException("Ridley in Norfair must be given the places of his death's explosions.")).Select(at => PixelOffset.FromWhole(at.X, at.Y)));
-        _breakup.Clear();
-        _breakup.AddRange((Values.Breakup ?? throw new InvalidDataException("Ridley in Norfair must be given the pieces of his breakup.")).Select(piece => new Piece(
-            piece.Effect, piece.X ?? 0, piece.Y ?? 0, piece.Tail ?? -1, piece.Updates)));
         static (int From, int Digits) Field(DigitFieldData field) => (field.From, field.Digits);
         _scatteredDrops = DropTable.From(Values.ScatteredDrops ?? throw new InvalidDataException("Ridley in Norfair must be given what his death scatters."));
-        _pieceDrops = Values.PieceDrops is { } pieceDrops ? DropTable.From(pieceDrops) : DropTable.Nothing;
         ScatterData scatter = Values.DropScatter ?? throw new InvalidDataException("Ridley in Norfair must be given where what his death leaves is scattered.");
         _dropCorner = new Vector2I(scatter.X, scatter.Y);
         _dropAcross = Field(scatter.Across);
@@ -189,7 +170,7 @@ public partial class Ridley
         Standing = Standing.Behind;
 
         // The capsule is only in its claws aboard Ceres.
-        GetNodeOrNull<Engine.Actors.Components.ActorVisual>("Baby")?.SetShown(false);
+        GetNodeOrNull<Engine.Actors.Components.ActorVisual>(CapsuleVisual)?.SetShown(false);
         Position = PixelPosition.FromWhole(96, 394);
         Facing = Facing.Right;
         PlayFacing("standing");
@@ -532,8 +513,8 @@ public partial class Ridley
                     break;
                 Velocity = PixelVelocity.Zero;
                 Room.Liquid?.HeadFor(_liquidDrain.Height, _liquidDrain.Speed, _liquidDrain.Delay);
-                (_explosionWait, _nextExplosion) = (1, 0);
-                (_phase, _timer) = (Phase.DeathExplosions, 161);
+                BeginExploding();
+                (_phase, _timer) = (Phase.DeathExplosions, DeathExplosionsUpdates);
                 goto case Phase.DeathExplosions;
 
             case Phase.DeathExplosions:
@@ -895,22 +876,7 @@ public partial class Ridley
     private void BeginDeathRoar()
     {
         PlayFacing("death_roar");
-        (_phase, _timer) = (Phase.DeathRoar, 33);
-    }
-
-    /// <summary>Sets off the blasts of its death, one every few updates, at places that come round in turn.</summary>
-    private void Explode()
-    {
-        if (_explosionWait > 0 && --_explosionWait > 0)
-            return;
-        _explosionWait = 5;
-        if (_deathExplosions.Count == 0)
-            return;
-        PixelOffset at = _deathExplosions[_nextExplosion];
-        _nextExplosion = (_nextExplosion + 1) % _deathExplosions.Count;
-        if (Values.ExplosionEffect.Length > 0)
-            LeaveHoldingPlace(Values.ExplosionEffect, Position + at);
-        Sound(Values.ExplosionSound);
+        (_phase, _timer) = (Phase.DeathRoar, DeathRoarUpdates);
     }
 
     /// <summary>
@@ -920,58 +886,4 @@ public partial class Ridley
     /// </summary>
     private void LeaveHoldingPlace(string effect, PixelPosition at) =>
         Room.Spawn(Effect.Of(FrameTimeline.Read(Room.Content, effect), at, holdsPlace: true, staysWithin: Compatibility.EnemyView.Extent));
-
-    /// <summary>
-    /// Breaks it into its pieces, each flung a little to one side. Caught turning to face out of the screen, it breaks
-    /// up as though it faced right, as on the cartridge.
-    /// </summary>
-    private void BreakUp()
-    {
-        bool right = Facing == Facing.Right || IsTurning;
-        foreach (Piece piece in _breakup)
-        {
-            // From the number drawn: none up to three sixteenths of a pixel from its fifth and sixth places, a whole
-            // pixel or none from its ninth, and left or right from its highest.
-            RandomDraw draw = Random.Draw();
-            Pixels across = Pixels.FromNumber(draw.Part(4, 2) / 16.0 + draw.Part(8, 1));
-            PixelPosition at = piece.TailLink >= 0
-                ? Tail.Links[piece.TailLink].Position
-                : Position + PixelOffset.FromWhole(right ? -piece.X : piece.X, piece.Y);
-            // A piece starts on the whole pixel it is made at.
-            Effect sprite = LeaveEffect(
-                piece.Effect.Replace("{side}", right ? "right" : "left", StringComparison.Ordinal)
-                    .Replace("{tip}", TailTipPicture.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal),
-                PixelPosition.FromWhole(at.X.Whole, at.Y.Whole));
-            // It is not seen until its first move, on the next update.
-            sprite.Visible = false;
-            _pieces.Add((sprite, new PixelVelocity(draw.Part(15, 1) == 1 ? -across : across, Pixels.Zero), piece.Updates, 0));
-        }
-    }
-
-    /// <summary>
-    /// Moves its pieces: they slow across, fall, show on their first move and every other one after, and each goes
-    /// off as it makes its last.
-    /// </summary>
-    private void StepPieces()
-    {
-        Pixels drag = Pixels.FromNumber(0.015625);
-        for (int index = _pieces.Count - 1; index >= 0; index--)
-        {
-            (Effect sprite, PixelVelocity speed, int left, int moved) = _pieces[index];
-            sprite.Visible = moved % 2 == 0;
-            Pixels across = speed.X.Abs() <= drag ? Pixels.Zero : speed.X.IsNegative ? speed.X + drag : speed.X - drag;
-            speed = new PixelVelocity(across, speed.Y + drag);
-            sprite.Position += speed.OverOneUpdate;
-            if (--left > 0)
-            {
-                _pieces[index] = (sprite, speed, left, moved + 1);
-                continue;
-            }
-
-            // It goes off as a small enemy does, and may leave something.
-            Room.Spawn(Remains.Of(FrameTimeline.Read(Room.Content, Values.PieceEndEffect), sprite.Position, _pieceDrops));
-            Room.Remove(sprite);
-            _pieces.RemoveAt(index);
-        }
-    }
 }

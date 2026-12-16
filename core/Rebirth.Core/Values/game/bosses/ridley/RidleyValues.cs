@@ -4,7 +4,7 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public sealed partial class RidleyValues : EnemyValues
 {
-    /// <summary>How many hits drive it off.</summary>
+    /// <summary>How many hits drive it off, or kill it where play is not held to the cartridge's.</summary>
     public int HitsToDriveOff { get; set; } = 100;
 
     /// <summary>Below this energy of Samus's it stops fighting and goes.</summary>
@@ -117,10 +117,10 @@ public sealed partial class RidleyValues : EnemyValues
     /// <summary>In Norfair, the motions of his arena's liquid.</summary>
     public LiquidMotionsData? Liquid { get; set; }
 
-    /// <summary>In Norfair, where his death's explosions are shown, from his place.</summary>
+    /// <summary>Where his death's explosions are shown, from his place.</summary>
     public List<Point>? DeathExplosions { get; set; }
 
-    /// <summary>In Norfair, the pieces of his breakup.</summary>
+    /// <summary>The pieces of his breakup.</summary>
     public List<RidleyPieceData>? Breakup { get; set; }
 
     /// <summary>In Norfair, what his death scatters.</summary>
