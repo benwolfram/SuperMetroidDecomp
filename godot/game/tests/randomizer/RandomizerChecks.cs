@@ -97,8 +97,22 @@ public sealed class RandomizerChecks
         Expect.True(Solver.Rounds(new LogicWorld(logic, layout.LeadsTo), layout.Items, typeOf, settings) is not null, "the world is finishable");
     }
 
+    /// <summary>The doors AREAS shuffles are VARIA's sixteen pairs (#5051), each door of a pair leading to the other as authored.</summary>
+    [Check]
+    public void TheDoorsBetweenAreasAreVariasPairsAsTheyLeadAsAuthored()
+    {
+        (_, _, WorldIndex index, _) = Randomizer();
+        Expect.Equal(16, AreaShuffle.Crossings.Count);
+        Expect.Equal(32, AreaShuffle.Crossings.SelectMany(pair => new[] { pair.One, pair.Other }).Distinct().Count());
+        foreach ((ExitRef one, ExitRef other) in AreaShuffle.Crossings)
+        {
+            Expect.Equal<ExitRef?>(other, index.Exit(one).LeadsTo);
+            Expect.Equal<ExitRef?>(one, index.Exit(other).LeadsTo);
+        }
+    }
+
     /// <summary>
-    /// The doors between areas shuffled, with the items placed anew: each door between areas leads both ways to another
+    /// The doors between areas shuffled, with the items placed anew: only they lead elsewhere, each both ways to another
     /// of its kind facing the other way, none of an area kept as it is, and the world is finishable. (With the items as
     /// authored, the logic's techniques cannot finish the world, as above.)
     /// </summary>
@@ -110,6 +124,8 @@ public sealed class RandomizerChecks
         WorldLayout layout = made.Layout ?? throw new CheckFailedException("No world of shuffled areas was made.");
         List<AuthoredDoor> moved = [.. index.Exits.OfType<AuthoredDoor>().Where(door => layout.LeadsTo(door.Ref) != door.LeadsTo && door.LeadsTo is { } to && index.Exit(to).LeadsTo == door.Ref)];
         Expect.True(moved.Count > 0, "some door between areas leads elsewhere");
+        HashSet<ExitRef> crossings = [.. AreaShuffle.Crossings.SelectMany(pair => new[] { pair.One, pair.Other })];
+        Expect.Equal("", string.Join(", ", moved.Where(door => !crossings.Contains(door.Ref)).Select(door => door.Ref)));
         foreach (AuthoredDoor door in moved)
         {
             var to = (AuthoredDoor)index.Exit(layout.LeadsTo(door.Ref) ?? throw new CheckFailedException($"{door.Ref} leads nowhere."));
