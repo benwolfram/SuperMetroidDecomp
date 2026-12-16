@@ -319,12 +319,32 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // A randomizer game's objectives (#5068): their row of the page, the barriers in Mother Brain's room with one of the
-        // four done, and their rooms marked on the map.
-        ("randomizer_randomizer_mouse40x60y82", "rooms/crateria/landing_site.room", "", 1152, 1160, Facing.Right, false, 80),
-        ("randomized_bosses_kraid", "rooms/tourian/mother_brain.room", "ToRinkaShaft", -2, -1, Facing.Left, false, 40),
-        ("pausemap_mapworld3_revealall_randomizer_bosses", "rooms/brinstar/kraid.room", "ToKraidEyeDoor", -2, -1, Facing.Right, false, 120),
-        ("pauseobjectives_bosses_kraid", "rooms/crateria/landing_site.room", "", 1152, 1160, Facing.Right, false, 200),
+        // Italian (#5075): the screens whose words have the least room, the opening and the ending.
+        ("fileselect_t5075_hardsave_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("importsave_t5075_srm-smsrm_row1_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("difficulty_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("gameover_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
+        ("randomizer_t5075_randomizer_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("savemap_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
+        ("options_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("options_t5075_lang-italian_optpage-special", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("options_t5075_lang-italian_optpage-buttons", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("pausemap_t5075_mapped_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
+        ("pauseequip_t5075_equip_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 220),
+        ("pauseobjectives_t5075_bosses_kraid_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
+        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_graphics", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_gameplay", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_controls", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("title_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("titlemods_t5075_mods_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 300),
+        ("landing_t5075_lang-italian_msg-gravity_suit", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t5075_lang-italian_msg-reserve_tank", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t5075_lang-italian_msg-speed_booster", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t5075_lang-italian_msg-save_completed", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t5075_lang-italian_ask-save_confirmation", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("intro_t5075_lang-italian_at300.600.900.1200.1500.1800.2100.2400.2700.3000.3300.3600.3900.4200.4500.4800.5100.5400.5700.6000.6300", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 6400),
+        ("ending_t5075_atrest_every300_lang-italian", "-", "-", -1, -1, Facing.Right, false, 40000),
     ];
 
     private int _index = -1;
