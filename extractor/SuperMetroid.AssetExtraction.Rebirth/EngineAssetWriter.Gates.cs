@@ -236,6 +236,10 @@ public sealed partial class EngineAssetWriter
                     setOffBy[kind] = 1;
             }
 
+            // What takes a super missile the hyper beam of a randomizer game's escape sets off too.
+            if (colour == "green")
+                setOffBy[EngineLayouts.EscapeBeamKind] = 1;
+
             // The grapple's touch lands on the switch's block as the cartridge's shots do, as a beam.
             if (rules.SetOffBy.Accepts(BlockStrike.GrappleTouch.Instance.Family))
                 setOffBy["grapple"] = 1;

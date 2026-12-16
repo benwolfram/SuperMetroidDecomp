@@ -1998,6 +1998,8 @@ public partial class Samus : Player
             foreach (Engine.Actors.Projectile shot in Weapons.LiveOf(weapon).Except(liveBefore))
             {
                 Colours.ShowOnNew(shot);
+                if (weapon == Arsenal.Beam && Inventory.IsOn(Equipment.HyperBeam) && Randomizer.RandomizerEscape.IsUnderWay(Room.Session))
+                    shot.AlsoCarry(new HitKind(HitKinds.EscapeBeam));
                 shot.LeftOnEnding += left =>
                 {
                     if (left is Engine.Ui.IRecoloured hers)

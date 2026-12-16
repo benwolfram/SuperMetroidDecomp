@@ -1069,6 +1069,9 @@ internal sealed partial class EngineLayouts
     /// <summary>The hit kind of the Godot game by which an enemy cuts through the blocks an enemy breaks, as its Shaktool's saws do.</summary>
     private const string EnemyCutKind = "saw";
 
+    /// <summary>The kind of hit the hyper beam carries through a randomizer game's escape alone, which opens what else takes a super missile, a power bomb or a bomb.</summary>
+    internal const string EscapeBeamKind = "escape_beam";
+
     /// <summary>
     /// The hit kinds of the Godot game that are "any weapon" to a block: every shot and bomb, and the grapple's touch,
     /// which strikes a block the cartridge's shots meet as a beam does (ShootableTable, BlockStrike.GrappleTouch).
@@ -1093,8 +1096,8 @@ internal sealed partial class EngineLayouts
                 List<string>? brokenBy = reaction switch
                 {
                     _ when reaction.Contains("Break", StringComparison.Ordinal) => AnyWeapon(),
-                    _ when reaction.Contains("PowerBomb", StringComparison.Ordinal) => ["power_bomb"],
-                    _ when reaction.Contains("SuperMissile", StringComparison.Ordinal) => ["super_missile"],
+                    _ when reaction.Contains("PowerBomb", StringComparison.Ordinal) => ["power_bomb", EscapeBeamKind],
+                    _ when reaction.Contains("SuperMissile", StringComparison.Ordinal) => ["super_missile", EscapeBeamKind],
                     _ => null,
                 };
                 if (brokenBy is null)
@@ -1129,7 +1132,7 @@ internal sealed partial class EngineLayouts
                 var rules = new BlockTypeData
                 {
                     Solid = solid,
-                    BrokenBy = ["bomb", "power_bomb", "screw_attack", "speed_boost", "shinespark"],
+                    BrokenBy = ["bomb", "power_bomb", "screw_attack", "speed_boost", "shinespark", EscapeBeamKind],
                 };
                 // A bombable block stands by the PLM it spawns as it is met; with none to spawn it is as air (#4108).
                 if (solid)

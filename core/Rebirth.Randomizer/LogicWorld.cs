@@ -20,6 +20,12 @@ public sealed class LogicWorld(Logic logic, Func<ExitRef, ExitRef?> leadsTo, Dea
     /// <summary>The logic.</summary>
     public Logic Logic { get; } = logic ?? throw new ArgumentNullException(nameof(logic));
 
+    /// <summary>
+    /// The flags of the world raised as play begins: that the way through the Tourian statues' room is open, as Map Rando
+    /// has it (<c>get_initial_flag_vec</c> of its <c>randomize.rs</c>, #5067).
+    /// </summary>
+    public static IReadOnlySet<string> RaisedFromTheStart { get; } = new HashSet<string>(StringComparer.Ordinal) { "f_TourianOpen" };
+
     /// <summary>The exit <paramref name="exit"/> leads to; null when it leads nowhere.</summary>
     public ExitRef? LeadsTo(ExitRef exit) => _leadsTo(exit);
 
