@@ -34,6 +34,7 @@ public partial class SteamJet : Node2D
     private readonly CpuParticles2D _jet = new()
     {
         // Its puffs lie in the room, as the vent does: they go with it as the room is shown scrolled or turned.
+        UseFixedSeed = true,
         Name = "Jet", Amount = 80, Lifetime = 0.45, Emitting = false, LocalCoords = true, Spread = 10,
         InitialVelocityMin = SlowestOut, InitialVelocityMax = FastestOut, DampingMin = LeastSlowing, DampingMax = MostSlowing,
         Gravity = new Vector2(0, -20), ScaleAmountMin = 0.8f, ScaleAmountMax = 1.2f, Texture = Puff,
@@ -56,7 +57,11 @@ public partial class SteamJet : Node2D
     }
 
     /// <inheritdoc/>
-    public override void _Ready() => _of = GetNode<ActorVisual>(Visual);
+    public override void _Ready()
+    {
+        _of = GetNode<ActorVisual>(Visual);
+        _jet.Seed = EffectNoise.Chance.Randi();
+    }
 
     /// <inheritdoc/>
     public override void _Process(double delta)

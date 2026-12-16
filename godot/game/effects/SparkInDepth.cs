@@ -77,7 +77,7 @@ public sealed class SparkInDepth
     public SparkInDepth(Node scene, Node lights, Kind kind)
     {
         _kind = kind;
-        _random.Randomize();
+        _random.Seed = EffectNoise.Chance.Randi();
         _knot = new BoltInDepth(scene, BoltInDepth.Discharge);
         int arcs = kind == Kind.Crackle ? LargeArcs : 1;
         for (int arc = 0; arc < arcs; arc++)
@@ -186,6 +186,7 @@ public sealed class SparkInDepth
     /// </summary>
     private static CpuParticles3D Sparks(int amount, double lifetime, bool oneShot) => new()
     {
+        UseFixedSeed = true, Seed = EffectNoise.Chance.Randi(),
         Amount = amount, Lifetime = lifetime, OneShot = oneShot, Explosiveness = oneShot ? 0.92f : 0, Emitting = false,
         LocalCoords = false, Direction = Vector3.Up, Spread = 180, Gravity = new Vector3(0, -Gravity, 0),
         InitialVelocityMin = oneShot ? 30 : 12, InitialVelocityMax = oneShot ? 75 : 40, DampingMin = 30, DampingMax = 80,

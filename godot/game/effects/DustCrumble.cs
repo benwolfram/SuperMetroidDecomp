@@ -64,6 +64,7 @@ public partial class DustCrumble : Node2D
             var dust = new CpuParticles2D
             {
                 Name = "Dust", Emitting = false, OneShot = false, Amount = 24, Lifetime = 0.6, Explosiveness = 0,
+                UseFixedSeed = true, Seed = EffectNoise.Chance.Randi(),
                 EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle, EmissionRectExtents = new Vector2(size.X * 0.35f, 1),
                 Position = new Vector2(visual.ShownMirrored ? -middle : middle, visual.ShownOffset.Y + size.Y * 0.8f),
                 Direction = new Vector2(0, -1), Spread = 70, Gravity = new Vector2(0, 160), InitialVelocityMin = 8, InitialVelocityMax = 26,

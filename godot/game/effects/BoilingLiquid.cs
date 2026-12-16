@@ -301,6 +301,9 @@ public partial class BoilingLiquid : Node2D, IPlaced
 
     }
 
+    /// <summary>How long it has been shown, in seconds: what its lamps flicker by.</summary>
+    private double _seconds;
+
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
@@ -344,7 +347,8 @@ public partial class BoilingLiquid : Node2D, IPlaced
         }
 
         float reach = LightPictures.Round.GetWidth() / 2f * LampReach;
-        float time = (float)Time.GetTicksMsec() / 1000f;
+        _seconds += delta;
+        float time = (float)_seconds;
         int used = 0;
         for (int at = 0; lit && at < _lampsAt.Count; at++)
         {

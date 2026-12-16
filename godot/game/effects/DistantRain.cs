@@ -23,7 +23,10 @@ public partial class DistantRain : Node2D
     private static readonly Color Colour = new(0.7f, 0.76f, 0.92f, 0.65f);
 
     /// <summary>Its own generator, never the game's random number.</summary>
-    private readonly Random _chance = new();
+    private Random? _chance;
+
+    /// <summary>The chance it goes by, its own from the first time it is asked.</summary>
+    private Random Chance => _chance ??= EffectNoise.OwnChance();
 
     /// <summary>The drops' tips, on the display (0 to its size), and each one's speed.</summary>
     private readonly Vector2[] _at = new Vector2[Drops];
@@ -55,7 +58,7 @@ public partial class DistantRain : Node2D
         {
             // The first drops are spread down the whole display, as though it had been raining all along.
             for (int i = 0; i < Drops; i++)
-                (_at[i], _speed[i]) = (new Vector2(Across(shown), (float)_chance.NextDouble() * shown.Height), Fall());
+                (_at[i], _speed[i]) = (new Vector2(Across(shown), (float)Chance.NextDouble() * shown.Height), Fall());
         }
         else
         {
@@ -68,7 +71,7 @@ public partial class DistantRain : Node2D
                 at.X = Mathf.PosMod(at.X, shown.Width);
                 if (at.Y > shown.Height + Length || at.Y < -Length)
                 {
-                    at = new Vector2(Across(shown), at.Y > 0 ? -(float)_chance.NextDouble() * Length * 4 : shown.Height);
+                    at = new Vector2(Across(shown), at.Y > 0 ? -(float)Chance.NextDouble() * Length * 4 : shown.Height);
                     _speed[i] = Fall();
                 }
 
@@ -80,9 +83,9 @@ public partial class DistantRain : Node2D
         QueueRedraw();
     }
 
-    private float Across(PixelRect shown) => (float)_chance.NextDouble() * shown.Width;
+    private float Across(PixelRect shown) => (float)Chance.NextDouble() * shown.Width;
 
-    private float Fall() => Speed * (0.85f + (float)_chance.NextDouble() * 0.3f);
+    private float Fall() => Speed * (0.85f + (float)Chance.NextDouble() * 0.3f);
 
     /// <inheritdoc/>
     public override void _Draw()

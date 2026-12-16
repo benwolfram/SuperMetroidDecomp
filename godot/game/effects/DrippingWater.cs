@@ -57,7 +57,10 @@ public partial class DrippingWater : Node2D
 
     private static readonly Color Water = new(0.74f, 0.9f, 1f, 0.85f);
 
-    private readonly Random _chance = new();
+    private Random? _chance;
+
+    /// <summary>The chance it goes by, its own from the first time it is asked.</summary>
+    private Random Chance => _chance ??= EffectNoise.OwnChance();
     private readonly List<Drip> _drips = [];
     private readonly List<Droplet> _droplets = [];
     private readonly List<(Vector2 At, Texture2D Picture)> _blocks = [];
@@ -173,7 +176,7 @@ public partial class DrippingWater : Node2D
     /// <summary>A splash where a drop came down: a few droplets thrown up and out.</summary>
     private void Splash(Vector2 at)
     {
-        int count = 2 + _chance.Next(2);
+        int count = 2 + Chance.Next(2);
         for (int i = 0; i < count; i++)
         {
             _droplets.Add(new Droplet
@@ -185,7 +188,7 @@ public partial class DrippingWater : Node2D
         }
     }
 
-    private float Between(float least, float most) => least + (float)_chance.NextDouble() * (most - least);
+    private float Between(float least, float most) => least + (float)Chance.NextDouble() * (most - least);
 
     /// <inheritdoc/>
     public override void _Draw()

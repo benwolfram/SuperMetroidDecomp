@@ -157,7 +157,7 @@ public sealed class FlareInDepth
 
     /// <summary>The update the motes were last moved on; -1 while none have been.</summary>
     private long _movedOn = -1;
-    private readonly RandomNumberGenerator _random = new();
+    private readonly RandomNumberGenerator _random = new() { Seed = EffectNoise.Chance.Randi() };
 
     /// <summary>The share of its strength its light is given, as last shown (<see cref="Engine.World.WorldLight.Given"/>).</summary>
     private float _given = 1;
@@ -438,7 +438,7 @@ public sealed class FlareInDepth
     private static ShaderMaterial Rough(Shader look)
     {
         var made = new ShaderMaterial { Shader = look };
-        made.SetShaderParameter(SeedUniform, GD.Randf() * 100);
+        made.SetShaderParameter(SeedUniform, EffectNoise.Chance.Randf() * 100);
         return made;
     }
 

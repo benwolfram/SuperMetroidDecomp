@@ -231,6 +231,7 @@ public static class ShotModel
 
         return new CpuParticles3D
         {
+            UseFixedSeed = true, Seed = EffectNoise.Chance.Randi(),
             Mesh = Droplet, Amount = 960, Lifetime = 0.12, Preprocess = 0.12, LocalCoords = true,
             Transform = Pointing(jet.Back, new Vector3(jet.At.X, jet.At.Y, 0)),
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = jet.Radius * 0.6f,

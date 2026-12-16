@@ -175,7 +175,7 @@ public sealed class BlastInDepth
 
     /// <summary>A cluster's four fireballs, each of its own flame.</summary>
     private readonly (MeshInstance3D Body, ShaderMaterial Look)[] _parts = [];
-    private readonly float _seed = GD.Randf() * 50;
+    private readonly float _seed = EffectNoise.Chance.Randf() * 50;
 
     /// <summary>Which blast it is.</summary>
     public Kind Is { get; }
@@ -239,7 +239,7 @@ public sealed class BlastInDepth
             _parts = [.. Enumerable.Range(0, 4).Select(_ =>
             {
                 var look = new ShaderMaterial { Shader = Fire };
-                look.SetShaderParameter(SeedUniform, GD.Randf() * 50);
+                look.SetShaderParameter(SeedUniform, EffectNoise.Chance.Randf() * 50);
                 var body = new MeshInstance3D { Mesh = _body.Mesh, MaterialOverride = look };
                 _root.AddChild(body);
                 return (body, look);
@@ -502,6 +502,7 @@ public sealed class BlastInDepth
         // Spread flat (Flatness keeps them in the particles' own X/Z plane), stood up so that plane faces the camera.
         return new CpuParticles3D
         {
+            UseFixedSeed = true, Seed = EffectNoise.Chance.Randi(),
             Amount = amount, Lifetime = life, OneShot = true, Explosiveness = 1, Emitting = false, LocalCoords = true,
             Mesh = mesh, Direction = Vector3.Right, Spread = 180, Flatness = 1, Gravity = Vector3.Zero,
             InitialVelocityMin = speed * 0.5f, InitialVelocityMax = speed, DampingMin = speed * 0.9f, DampingMax = speed * 1.5f,
