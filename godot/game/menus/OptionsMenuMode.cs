@@ -208,7 +208,7 @@ public partial class OptionsMenuMode : GameMode
     {
         PlayerSettings.Language.Set(Session.Options.Settings, language);
         ShownSettings.Apply(Session);
-        ShowPage(PageNamed(TextPage), 0);
+        Back();
     }
 
     /// <summary>A row named by the words named <paramref name="name"/> that opens the page <paramref name="page"/>, that page's own words where none are given.</summary>

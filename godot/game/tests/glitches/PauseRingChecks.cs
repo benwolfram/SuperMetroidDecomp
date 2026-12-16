@@ -155,6 +155,33 @@ public sealed class PauseRingChecks
         Expect.True(Shows(play, options, "menu_advanced") && !Shows(play, options, "menu_continue"), "back came to GAMEPAD, which opened ADVANCED");
     }
 
+    /// <summary>
+    /// On the pause screen, choosing a language comes back to the CONFIG page, in that language; it stopped the game,
+    /// looking for the TEXT page, whose rows are on the CONFIG page there (#5047).
+    /// </summary>
+    [Check]
+    public void ChoosingALanguageComesBackToTheConfigPage()
+    {
+        GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
+        play.Step(GameAction.Pause);
+        StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
+        int fadeIn = ((PauseScreen)play.Session.Mode).PageFade.InUpdates;
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        play.Steps(fadeIn);
+        var options = (OptionsMenuMode)play.Session.Mode;
+
+        string before = play.Session.Text.Get("language");
+        play.PointAt(Shown(play, options, "menu_language"), press: true);
+        play.Step();
+        Expect.False(Shows(play, options, "menu_mapping"), "the list of languages is open");
+        play.Step(GameAction.MenuDown);
+        play.Step();
+        play.Step(GameAction.Confirm);
+        Expect.True(play.Session.Text.Get("language") != before, "another language is set");
+        Expect.True(Shows(play, options, "menu_mapping"), "the CONFIG page is back, in the language chosen");
+    }
+
     /// <summary>The label <paramref name="options"/> shows with the words named <paramref name="words"/>, a page's opener with its mark after them.</summary>
     private static Godot.Label Shown(GlitchPlay play, OptionsMenuMode options, string words) =>
         options.FindChildren("*", "Label", true, false).OfType<Godot.Label>().FirstOrDefault(label => IsOf(play, label, words))
