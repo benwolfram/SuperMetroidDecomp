@@ -9,7 +9,10 @@ namespace Engine.Content;
 /// whole, once, as the first library of the
 /// tree is made, and kept in memory: a name is turned into its file and its turn without a look at the disk. The mods laid
 /// over the tree lay their own lists over it as any data file's are laid (<see cref="LaidOver"/>, #4860): a name's id,
-/// turn and size each come from the first that gives them, and the tree's where none does.
+/// turn and size each come from the first that gives them, and the tree's where none does. A name may be given the
+/// pictures it is drawn from in place of a file (<c>"parts"</c>, each a picture stored in a file, where its corner lies
+/// and its turn, <see cref="PartsOf"/>), as a mod draws a picture the tree does not hold from the tree's own; the first
+/// list that gives a name an id or parts says which of them it has.
 /// </summary>
 public sealed class PictureNames
 {
@@ -25,6 +28,9 @@ public sealed class PictureNames
     /// <summary>Each name's size in the game's pixels.</summary>
     private readonly Dictionary<string, Godot.Vector2I> _sizes;
 
+    /// <summary>The parts of each name drawn from parts, in the order they are drawn, each over the last.</summary>
+    private readonly Dictionary<string, PicturePart[]> _parts;
+
     /// <summary>
     /// The names showing each file turned each way, made the first time the names sharing a picture are asked for
     /// (<see cref="Sharing"/>).
@@ -37,10 +43,18 @@ public sealed class PictureNames
     /// </summary>
     private static readonly Dictionary<string, (DateTime Written, PictureNames Names)> Read = new(StringComparer.Ordinal);
 
-    private PictureNames(Dictionary<string, (ulong Id, PictureTurn Turn)> ids, Dictionary<string, Godot.Vector2I> sizes)
+    private PictureNames(Dictionary<string, (ulong Id, PictureTurn Turn)> ids, Dictionary<string, Godot.Vector2I> sizes,
+        Dictionary<string, PicturePart[]> parts, string source)
     {
         _ids = ids;
         _sizes = sizes;
+        _parts = parts;
+        foreach ((string name, PicturePart[] drawn) in parts)
+        {
+            if (drawn.FirstOrDefault(part => !ids.ContainsKey(part.Picture)) is { } unstored)
+                throw new ContentException(source, $"draws {name} from {unstored.Picture}, stored in no file.");
+        }
+
         _named = new Lazy<Dictionary<(ulong Id, PictureTurn Turn), string[]>>(() => _ids.GroupBy(pair => pair.Value, pair => pair.Key)
             .ToDictionary(group => group.Key, group => group.Order(StringComparer.Ordinal).ToArray()));
     }
@@ -57,8 +71,8 @@ public sealed class PictureNames
         {
             if (Read.TryGetValue(root, out var known) && known.Written == written)
                 return known.Names;
-            (var ids, var sizes) = ReadIds(System.IO.File.ReadAllText(file), File);
-            var names = new PictureNames(ids, sizes);
+            (var ids, var sizes, var parts) = ReadIds(System.IO.File.ReadAllText(file), File);
+            var names = new PictureNames(ids, sizes, parts, File);
             Read[root] = (written, names);
             return names;
         }
@@ -77,11 +91,19 @@ public sealed class PictureNames
         if (layers.Count == 0)
             return this;
         var given = new HashSet<string>(StringComparer.Ordinal);
+        // Whether each name's picture is stored in a file or drawn from parts is the first list's to say that gives an
+        // id or parts for it: a higher list's id is not drawn from a lower one's parts, nor its parts from a lower id.
+        var stored = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (string layer in layers)
         {
             try
             {
-                given.UnionWith(NamesIn(layer));
+                foreach ((string name, bool? byId) in NamesIn(layer))
+                {
+                    given.Add(name);
+                    if (byId is { } id)
+                        stored.TryAdd(name, id);
+                }
             }
             catch (Rebirth.Json.JsonReadException exception)
             {
@@ -102,6 +124,17 @@ public sealed class PictureNames
                     Size = [_sizes[name].X, _sizes[name].Y],
                 };
             }
+            else if (_parts.TryGetValue(name, out PicturePart[]? parts))
+            {
+                tree.Pictures[name] = new PictureNameData
+                {
+                    Size = [_sizes[name].X, _sizes[name].Y],
+                    Parts = [.. parts.Select(part => new PicturePartData
+                    {
+                        Picture = part.Picture, X = part.At.X, Y = part.At.Y, Turn = (int)part.Turn,
+                    })],
+                };
+            }
         }
 
         string laid;
@@ -114,26 +147,38 @@ public sealed class PictureNames
             throw new ContentException(File, $"of a mod cannot be read: {exception.Message}", exception);
         }
 
-        (var ids, var sizes) = ReadIds(laid, $"{File} laid over by the mods");
+        string source = $"{File} laid over by the mods";
+        (var ids, var sizes, var drawn) = ReadIds(laid, source, stored);
         var allIds = new Dictionary<string, (ulong Id, PictureTurn Turn)>(_ids, StringComparer.Ordinal);
         var allSizes = new Dictionary<string, Godot.Vector2I>(_sizes, StringComparer.Ordinal);
+        var allParts = new Dictionary<string, PicturePart[]>(_parts, StringComparer.Ordinal);
         foreach ((string name, var shown) in ids)
         {
             allIds[name] = shown;
-            allSizes[name] = sizes[name];
+            allParts.Remove(name);
         }
 
-        return new PictureNames(allIds, allSizes);
+        // A name given parts is drawn from them, whatever file the tree holds it in.
+        foreach ((string name, PicturePart[] parts) in drawn)
+        {
+            allParts[name] = parts;
+            allIds.Remove(name);
+        }
+
+        foreach ((string name, Godot.Vector2I size) in sizes)
+            allSizes[name] = size;
+        return new PictureNames(allIds, allSizes, allParts, source);
     }
 
     /// <summary>
-    /// The names a list <paramref name="layer"/> gives, whatever of each it gives: a mod's list may give a name its id
-    /// alone, the rest of it the tree's.
+    /// The names a list <paramref name="layer"/> gives, whatever of each it gives, and whether it gives each an id
+    /// (true), the parts it is drawn from (false) or neither: a mod's list may give a name its id alone, the rest of it
+    /// the tree's.
     /// </summary>
     /// <exception cref="Rebirth.Json.JsonReadException">The list is not JSON.</exception>
-    private static List<string> NamesIn(string layer)
+    private static List<(string Name, bool? ById)> NamesIn(string layer)
     {
-        var names = new List<string>();
+        var names = new List<(string Name, bool? ById)>();
         var reader = new Rebirth.Json.JsonReader(layer);
         reader.BeginObject();
         while (reader.NextProperty(out string key))
@@ -147,8 +192,16 @@ public sealed class PictureNames
             reader.BeginObject();
             while (reader.NextProperty(out string name))
             {
-                names.Add(name);
-                reader.SkipValue();
+                bool? byId = null;
+                reader.BeginObject();
+                while (reader.NextProperty(out string value))
+                {
+                    if (value is "id" or "parts")
+                        byId ??= value == "id";
+                    reader.SkipValue();
+                }
+
+                names.Add((name, byId));
             }
         }
 
@@ -156,8 +209,13 @@ public sealed class PictureNames
         return names;
     }
 
-    /// <summary>Reads each name's id, turn and size from <paramref name="text"/>, the list named <paramref name="source"/>.</summary>
-    private static (Dictionary<string, (ulong Id, PictureTurn Turn)> Ids, Dictionary<string, Godot.Vector2I> Sizes) ReadIds(string text, string source)
+    /// <summary>
+    /// Reads each name's id and turn, or the parts it is drawn from, and its size from <paramref name="text"/>, the
+    /// list named <paramref name="source"/>.
+    /// </summary>
+    private static (Dictionary<string, (ulong Id, PictureTurn Turn)> Ids, Dictionary<string, Godot.Vector2I> Sizes,
+        Dictionary<string, PicturePart[]> Parts) ReadIds(string text, string source,
+        IReadOnlyDictionary<string, bool>? stored = null)
     {
         var data = new PictureNamesData();
         try
@@ -171,23 +229,65 @@ public sealed class PictureNames
 
         var ids = new Dictionary<string, (ulong Id, PictureTurn Turn)>(StringComparer.Ordinal);
         var sizes = new Dictionary<string, Godot.Vector2I>(StringComparer.Ordinal);
+        var drawn = new Dictionary<string, PicturePart[]>(StringComparer.Ordinal);
         foreach ((string name, PictureNameData picture) in data.Pictures)
         {
-            if (picture.Id.Length != IdDigits || !ulong.TryParse(picture.Id, System.Globalization.NumberStyles.AllowHexSpecifier, null, out ulong number))
-                throw new ContentException(source, $"gives the picture {name} the id \"{picture.Id}\", not {IdDigits} hexadecimal digits.");
-            if ((picture.Turn & ~(int)PictureTurns.Every) != 0)
-                throw new ContentException(source, $"gives the picture {name} the turn {picture.Turn}, which holds more than the turns' three flags.");
-            if (picture.Size is not [int width, int height] || width <= 0 || height <= 0)
-                throw new ContentException(source, $"gives the picture {name} a size that is not its width and height, each a whole number above none.");
-            ids[name] = (number, (PictureTurn)picture.Turn);
-            sizes[name] = new Godot.Vector2I(width, height);
+            if (picture.Size is not [int wide, int high] || wide <= 0 || high <= 0)
+            {
+                throw new ContentException(source,
+                    $"gives the picture {name} a size that is not its width and height, each a whole number above 0.");
+            }
+
+            sizes[name] = new Godot.Vector2I(wide, high);
+            if (picture.Parts is { Count: > 0 } parts && stored?.GetValueOrDefault(name, false) != true)
+            {
+                drawn[name] = [.. parts.Select(part => PartOf(name, part, source))];
+                continue;
+            }
+
+            if (picture.Id is not { Length: IdDigits } id
+                || !ulong.TryParse(id, System.Globalization.NumberStyles.AllowHexSpecifier, null, out ulong number))
+            {
+                throw new ContentException(source,
+                    $"gives the picture {name} the id \"{picture.Id}\", not {IdDigits} hexadecimal digits.");
+            }
+
+            if (picture.Turn is not { } turn || (turn & ~(int)PictureTurns.Every) != 0)
+            {
+                throw new ContentException(source,
+                    $"gives the picture {name} the turn {picture.Turn}, which is not the turns' three flags.");
+            }
+
+            ids[name] = (number, (PictureTurn)turn);
         }
 
-        return (ids, sizes);
+        return (ids, sizes, drawn);
+    }
+
+    /// <summary>A part of the picture <paramref name="name"/> as the list <paramref name="source"/> gives it.</summary>
+    private static PicturePart PartOf(string name, PicturePartData part, string source)
+    {
+        if (part.Picture.Length == 0)
+            throw new ContentException(source, $"draws the picture {name} from a part that names no picture.");
+        int turn = part.Turn ?? 0;
+        if ((turn & ~(int)PictureTurns.Every) != 0)
+        {
+            throw new ContentException(source,
+                $"turns a part of the picture {name} by {part.Turn}, which holds more than the turns' three flags.");
+        }
+
+        return new PicturePart(part.Picture, new Godot.Vector2I(part.X, part.Y), (PictureTurn)turn);
     }
 
     /// <summary>Whether a picture is named <paramref name="name"/>.</summary>
-    public bool Has(string name) => _ids.ContainsKey(name);
+    public bool Has(string name) => _ids.ContainsKey(name) || _parts.ContainsKey(name);
+
+    /// <summary>
+    /// The parts the picture named <paramref name="name"/> is drawn from, in the order they are drawn, each over those
+    /// before it; null for a picture stored in a file, or where no picture is named so.
+    /// </summary>
+    public IReadOnlyList<PicturePart>? PartsOf(string name) =>
+        _parts.TryGetValue(name, out PicturePart[]? parts) ? parts : null;
 
     /// <summary>
     /// The file, a path within the tree, of the picture named <paramref name="name"/>, which a mod laid over the tree may
@@ -218,3 +318,9 @@ public sealed class PictureNames
     /// </summary>
     public IReadOnlyList<string> Sharing(string name) => _ids.TryGetValue(name, out var shown) ? _named.Value[shown] : [name];
 }
+
+/// <summary>
+/// One part of a picture drawn from parts: the picture drawn, stored in a file, where its corner lies from the
+/// whole's in the game's pixels, and the turn it is drawn by on top of its own.
+/// </summary>
+public sealed record PicturePart(string Picture, Godot.Vector2I At, PictureTurn Turn);

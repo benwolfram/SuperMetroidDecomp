@@ -47,6 +47,11 @@ its size in the game's pixels. A mod changes pictures either way:
   values are, and the stored files it names, at `pictures/<xx>/<id>.png` in the mod. A name the mod gives a new `id`
   shows the mod's file, turned as its `turn` says. One drawing then serves every name that shows it, its mirror images
   and turns among them.
+- **From parts:** a name in a mod's `pictures.json` may give `parts` in place of an `id`: pictures stored in files, each
+  with where its corner lies (`x`, `y`) and an optional `turn`, drawn in order, each over those before, within the
+  name's `size`. A mod draws a picture the game does not hold so from the game's own, as the extractor writes each
+  beam's characters in each beam's colours (`samus/shots/characters/<characters' beam>/<colours' beam>/<0 to 7>.png`).
+  The highest mod that gives a name an `id` or `parts` says which it has.
 
 ## A mod's folder
 

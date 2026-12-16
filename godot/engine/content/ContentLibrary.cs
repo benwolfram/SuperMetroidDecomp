@@ -112,6 +112,12 @@ public sealed class ContentLibrary
         /// <summary>Each picture's front part by the picture's name; null for one with none (<see cref="FrontOf"/>).</summary>
         public Dictionary<string, string?> Fronts { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>
+        /// The parts pictures are drawn from, read as images at the game's size, by their names: many pictures share
+        /// a few parts, read once for as long as what is laid over the tree stays (<see cref="DrawnFromParts"/>).
+        /// </summary>
+        public Dictionary<string, Image> Parts { get; } = new(StringComparer.Ordinal);
+
         /// <summary>The folders laid over the tree, first first, as absolute paths; none while none are (<see cref="LayOver"/>).</summary>
         public IReadOnlyList<string> Layers { get; set; } = [];
 
@@ -235,6 +241,7 @@ public sealed class ContentLibrary
         _textures.RegionMaps.Clear();
         _textures.Maps.Clear();
         _textures.Fronts.Clear();
+        _textures.Parts.Clear();
         _textures.Layings++;
         return true;
     }
@@ -613,17 +620,55 @@ public sealed class ContentLibrary
 
     /// <summary>
     /// The picture named <paramref name="path"/>, read as an image: its file read and turned as the name shows it
-    /// (<see cref="PictureNames.TurnOf"/>).
+    /// (<see cref="PictureNames.TurnOf"/>), or one drawn from its parts (<see cref="DrawnFromParts"/>).
     /// </summary>
     private Image ReadImage(string path)
     {
+        if (PartsOf(path) is { } parts)
+            return DrawnFromParts(path, parts);
         Image image = Image.LoadFromFile(RequireFile(path)) ?? throw new ContentException(path, "is not a picture the game can read.");
         PictureTurns.Turn(image, TurnOf(path));
         return image;
     }
 
-    /// <summary>What tells the picture named <paramref name="path"/> from others: its file and the turn it is read by.</summary>
-    private string Stored(string path) => $"{RequireFile(path)}#{TurnOf(path)}";
+    /// <summary>The parts the picture named <paramref name="path"/> is drawn from; null for one in a file.</summary>
+    private IReadOnlyList<PicturePart>? PartsOf(string path) =>
+        Replacement(path) is null && IsPicture(path) ? Pictures.PartsOf(ForSet(path)) : null;
+
+    /// <summary>
+    /// The picture named <paramref name="path"/> drawn from its parts, at its size in the game's pixels: each part read
+    /// at its own size in the game's pixels, turned by its turn, and laid over those before it where it lies, clear
+    /// where none is.
+    /// </summary>
+    private Image DrawnFromParts(string path, IReadOnlyList<PicturePart> parts)
+    {
+        Vector2I size = Pictures.SizeOf(ForSet(path))
+            ?? throw new ContentException(path, "is drawn from parts but has no size.");
+        Image whole = Image.CreateEmpty(size.X, size.Y, false, Image.Format.Rgba8);
+        foreach (PicturePart part in parts)
+        {
+            string name = ForSet(part.Picture);
+            if (!_textures.Parts.TryGetValue(name, out Image? read))
+            {
+                read = AtGameSize(ReadImage(part.Picture), Pictures.SizeOf(name));
+                read.Convert(Image.Format.Rgba8);
+                _textures.Parts[name] = read;
+            }
+
+            Image drawn = part.Turn == PictureTurn.None ? read : (Image)read.Duplicate();
+            PictureTurns.Turn(drawn, part.Turn);
+            whole.BlendRect(drawn, new Rect2I(Vector2I.Zero, drawn.GetSize()), part.At);
+        }
+
+        return whole;
+    }
+
+    /// <summary>
+    /// What tells the picture named <paramref name="path"/> from others: its file and the turn it is read by, or its
+    /// name where it is drawn from parts.
+    /// </summary>
+    private string Stored(string path) =>
+        PartsOf(path) is null ? $"{RequireFile(path)}#{TurnOf(path)}" : $"parts:{ForSet(path)}";
 
     /// <summary>How steep a picture's surface is made from the change in its height from pixel to pixel.</summary>
     private const float SurfaceSteepness = 3f;

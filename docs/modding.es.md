@@ -47,6 +47,12 @@ ejes cambiados) y su tamaño en píxeles del juego. Un mod cambia imágenes de u
   valores de cualquier archivo de datos, y los archivos guardados que nombra, en `pictures/<xx>/<id>.png` dentro del mod.
   Un nombre al que el mod da un `id` nuevo muestra el archivo del mod, girado como dice su `turn`. Así un solo dibujo
   sirve para todos los nombres que lo muestran, entre ellos sus reflejos y giros.
+- **Por partes:** un nombre del `pictures.json` de un mod puede dar `parts` en lugar de un `id`: imágenes guardadas en
+  archivos, cada una con dónde cae su esquina (`x`, `y`) y un `turn` opcional, dibujadas en orden, cada una sobre las
+  anteriores, dentro del `size` del nombre. Así un mod dibuja una imagen que el juego no tiene a partir de las del
+  juego, como los caracteres de cada rayo en los colores de cada rayo que escribe el extractor
+  (`samus/shots/characters/<rayo de los caracteres>/<rayo de los colores>/<0 a 7>.png`). El mod más alto que da a un
+  nombre un `id` o `parts` dice cuál de los dos tiene.
 
 ## La carpeta de un mod
 
