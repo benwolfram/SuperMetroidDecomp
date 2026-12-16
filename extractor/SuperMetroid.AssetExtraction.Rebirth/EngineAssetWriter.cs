@@ -62,6 +62,7 @@ public sealed partial class EngineAssetWriter
         _tree = tree;
         foreach (Func<string, bool> pictures in PicturesReadBack)
             tree.KeepForReading(pictures);
+        tree.KeepRegionsForReading(IsPictureGlowingInRegions);
         tree.WhenGiven(IsOnePicture, GiveEnemyGlows);
         _sheets = new EngineSheets(families);
         _cartridge = cartridge;

@@ -27,6 +27,7 @@ internal sealed partial record ComposedSheetFamilies(
     /// </summary>
     internal static ComposedSheetFamilies Compose(DecodedCartridge cartridge)
     {
+        using IDisposable sharing = Artwork.InkedPicture.Sharing();
         RoomBlockSheetFamily.ComposedFamily roomBlocks = RoomBlockSheetFamily.Compose(cartridge);
         Artwork.NamedConvertedSheet[] sprites = SpriteSheetFamily.Compose(cartridge);
         BossBodySheetFamily.ComposedFamily bossBodies = BossBodySheetFamily.Compose(cartridge);

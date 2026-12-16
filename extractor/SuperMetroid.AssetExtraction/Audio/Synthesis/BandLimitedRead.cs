@@ -71,6 +71,13 @@ internal static partial class BandLimitedRead
         return LowPassed(source, position, framesPerOutput, centre);
     }
 
+    /// <summary>
+    /// How far a read reaches (<see cref="At"/>) for an output stepping <paramref name="framesPerOutput"/> frames per
+    /// frame: a read at a position in frame n takes the frames n - reach + 1 through n + reach.
+    /// </summary>
+    internal static int Reach(double framesPerOutput) =>
+        framesPerOutput <= 1 ? KernelHalfWidth : (int)Math.Ceiling(KernelHalfWidth / (1 / framesPerOutput));
+
     /// <summary>The read without a low-pass before <see cref="FractionReadFrom"/>, each frame's distance measured.</summary>
     private static double Measured<TSource>(TSource source, double position, int nearest) where TSource : IFrameSource
     {
@@ -93,7 +100,7 @@ internal static partial class BandLimitedRead
     {
         double sum = 0;
         double cutoff = 1 / framesPerOutput;
-        int reach = (int)Math.Ceiling(KernelHalfWidth / cutoff);
+        int reach = Reach(framesPerOutput);
         int first = centre - reach + 1, count = 2 * reach;
         Span<double> frames = Window(count);
         source.Read(first, frames);

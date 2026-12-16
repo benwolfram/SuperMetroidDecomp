@@ -141,7 +141,8 @@ public static partial class RebirthAssets
         {
             lock (_gate)
             {
-                _files = files;
+                // A picture's file written again tells the count as it was when it was given, which others may be past.
+                _files = Math.Max(_files, files);
                 Tell();
             }
         }
