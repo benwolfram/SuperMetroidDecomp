@@ -209,14 +209,9 @@ public partial class ShotsInDepth : Node2D
         _warming = BlastInDepth.WarmUp(_blastsLayer.Scene);
     }
 
-    /// <summary>How long shots have been shown, in seconds: what a hyper shot's colours turn by.</summary>
-    private double _seconds;
-
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
-        _seconds += delta;
-
         // The blasts made ready are drawn in the middle of the scene of blasts, which shows nothing of them, and freed
         // once they have been drawn twice.
         if (_warming is { } warming)
@@ -552,7 +547,7 @@ public partial class ShotsInDepth : Node2D
             // light that colour (the owner's, 2026-12-01).
             if (thing is Projectile { Settings.Timeline: { } timeline } && timeline.Contains("/hyper_", StringComparison.Ordinal))
             {
-                Color hue = Color.FromHsv((float)(_seconds * RainbowTurns % 1), 0.85f, 1f);
+                Color hue = Color.FromHsv(Time.GetTicksMsec() / 1000f * RainbowTurns % 1f, 0.85f, 1f);
                 solid.Rainbow ??= new StandardMaterial3D
                 {
                     ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, BlendMode = BaseMaterial3D.BlendModeEnum.Mul,

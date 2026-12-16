@@ -102,7 +102,7 @@ public sealed class BoltInDepth
         _sinceJump = shape.Jumps;
         for (int strand = 0; strand < shape.Strands; strand++)
             _paths.Add([]);
-        _random.Seed = EffectNoise.Chance.Randi();
+        _random.Randomize();
         _ribbon = new MeshInstance3D { Mesh = _mesh, MaterialOverride = _look, Name = "Bolt" };
         _knot = new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One }, MaterialOverride = _knotLook, Name = "Knot", Visible = false };
         scene.AddChild(_ribbon);

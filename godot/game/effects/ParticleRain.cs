@@ -66,10 +66,7 @@ public partial class ParticleRain : OverlayEffect
     private static readonly Color NearColour = new(0.8f, 0.86f, 1f, 0.75f);
     private static readonly Color FarColour = new(0.7f, 0.76f, 0.92f, 0.4f);
 
-    private Random? _chance;
-
-    /// <summary>The chance it goes by, its own from the first time it is asked.</summary>
-    private Random Chance => _chance ??= EffectNoise.OwnChance();
+    private readonly Random _chance = new();
     private readonly DistantRain _distant;
     private readonly Drop[] _drops = new Drop[NearDrops + FarDrops];
 
@@ -203,9 +200,9 @@ public partial class ParticleRain : OverlayEffect
             _untilGust -= seconds;
             if (_untilGust <= 0)
             {
-                float strength = GustMost * (0.45f + 0.55f * (float)Chance.NextDouble());
-                _gust = Chance.NextDouble() < 0.7 ? strength : -strength;
-                _gustLasts = GustLastsLeast + (GustLastsMost - GustLastsLeast) * (float)Chance.NextDouble();
+                float strength = GustMost * (0.45f + 0.55f * (float)_chance.NextDouble());
+                _gust = _chance.NextDouble() < 0.7 ? strength : -strength;
+                _gustLasts = GustLastsLeast + (GustLastsMost - GustLastsLeast) * (float)_chance.NextDouble();
                 _gustGone = 0;
             }
         }
@@ -215,7 +212,7 @@ public partial class ParticleRain : OverlayEffect
             if (_gustGone >= _gustLasts)
             {
                 _gust = 0;
-                _untilGust = GustsApartLeast + (GustsApartMost - GustsApartLeast) * (float)Chance.NextDouble();
+                _untilGust = GustsApartLeast + (GustsApartMost - GustsApartLeast) * (float)_chance.NextDouble();
             }
         }
 
@@ -264,13 +261,13 @@ public partial class ParticleRain : OverlayEffect
         float strength = near ? 1f : 0.6f;
         for (int i = 0; i < count; i++)
         {
-            float across = ((float)Chance.NextDouble() * 2 - 1) * 70 * strength;
-            float up = -(60 + (float)Chance.NextDouble() * 90) * strength;
+            float across = ((float)_chance.NextDouble() * 2 - 1) * 70 * strength;
+            float up = -(60 + (float)_chance.NextDouble() * 90) * strength;
             _droplets.Add(new Droplet
             {
                 At = at + new Vector2(0, -1),
                 Moving = new Vector2(across + _wind * 120, up),
-                Left = DropletLife * (0.5f + (float)Chance.NextDouble() * 0.5f),
+                Left = DropletLife * (0.5f + (float)_chance.NextDouble() * 0.5f),
             });
         }
     }
@@ -280,11 +277,11 @@ public partial class ParticleRain : OverlayEffect
     {
         // They start across the display and far enough past it either way that wind of any strength blows drops in.
         float reach = (shown.Height + Above) * (SteadyWind + GustMost);
-        float x = shown.Left - Aside - reach + (float)Chance.NextDouble() * (shown.Width + 2 * Aside + 2 * reach);
+        float x = shown.Left - Aside - reach + (float)_chance.NextDouble() * (shown.Width + 2 * Aside + 2 * reach);
         float y = anywhere
-            ? shown.Top - Above + (float)Chance.NextDouble() * (shown.Height + Above)
-            : shown.Top - Above - (float)Chance.NextDouble() * Above * 2;
-        float speed = (near ? NearSpeed : FarSpeed) * (0.9f + (float)Chance.NextDouble() * 0.2f);
+            ? shown.Top - Above + (float)_chance.NextDouble() * (shown.Height + Above)
+            : shown.Top - Above - (float)_chance.NextDouble() * Above * 2;
+        float speed = (near ? NearSpeed : FarSpeed) * (0.9f + (float)_chance.NextDouble() * 0.2f);
         return new Drop { At = new Vector2(x, y), Speed = speed, Near = near };
     }
 

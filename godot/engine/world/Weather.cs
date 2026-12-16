@@ -22,19 +22,11 @@ public sealed class Weather
 
     private bool _raining;
 
-    /// <summary>What the weather is held at; null while it is decided by chance (<see cref="Hold"/>).</summary>
-    private bool? _held;
-
-    /// <summary>Holds the weather at raining, or at not, from now on: for what shows the same play the same every time, as a recording does.</summary>
-    public void Hold(bool raining) => _held = raining;
-
     /// <summary>Whether it rains now.</summary>
     public bool Raining
     {
         get
         {
-            if (_held is { } held)
-                return held;
             long spell = _clock.Elapsed.Ticks / Lasts.Ticks + 1;
             while (_spells < spell)
             {

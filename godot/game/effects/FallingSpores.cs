@@ -35,10 +35,7 @@ public partial class FallingSpores : OverlayEffect
     /// <summary>How far a petal sways to each side at most, in pixels, and how quickly, in turns a second.</summary>
     private const float SwayMost = 5f, SwaySpeed = 0.35f;
 
-    private Random? _chance;
-
-    /// <summary>The chance it goes by, its own from the first time it is asked.</summary>
-    private Random Chance => _chance ??= EffectNoise.OwnChance();
+    private readonly Random _chance = new();
     private readonly List<Petal> _petals = [];
 
     /// <summary>Each petal's shapes in the order it tumbles through them, and how many updates each is shown.</summary>
@@ -204,7 +201,7 @@ public partial class FallingSpores : OverlayEffect
             // the screen, as though they had been falling all along: wherever the view goes they are already there.
             int count = (int)Math.Ceiling(Petals * area.Size.X * area.Size.Y / (view.Width * view.Height));
             for (int i = 0; i < count; i++)
-                _petals.Add(NewPetal(area.Position.X + (float)Chance.NextDouble() * area.Size.X, area.Position.Y + (float)Chance.NextDouble() * area.Size.Y));
+                _petals.Add(NewPetal(area.Position.X + (float)_chance.NextDouble() * area.Size.X, area.Position.Y + (float)_chance.NextDouble() * area.Size.Y));
         }
         else if (_petals.Count == 0)
         {
@@ -231,7 +228,7 @@ public partial class FallingSpores : OverlayEffect
                 // Lying in the room, a petal fallen out of its bottom falls again from its top, somewhere along it, and
                 // one drifted out of a side comes in at the other.
                 if (petal.At.Y > area.End.Y + 8)
-                    petal = NewPetal(area.Position.X + (float)Chance.NextDouble() * area.Size.X, area.Position.Y - 8);
+                    petal = NewPetal(area.Position.X + (float)_chance.NextDouble() * area.Size.X, area.Position.Y - 8);
                 else if (petal.At.X < area.Position.X - 16)
                     petal.At.X += area.Size.X + 32;
                 else if (petal.At.X > area.End.X + 16)
@@ -249,8 +246,8 @@ public partial class FallingSpores : OverlayEffect
 
     /// <summary>A new petal lying on the screen: just above the view, or anywhere in it at the start.</summary>
     private Petal NewPetal(PixelRect view, bool anywhere) => NewPetal(
-        view.Left - 16 + (float)Chance.NextDouble() * (view.Width + 32),
-        anywhere ? view.Top + (float)Chance.NextDouble() * view.Height : view.Top - 4 - (float)Chance.NextDouble() * 24);
+        view.Left - 16 + (float)_chance.NextDouble() * (view.Width + 32),
+        anywhere ? view.Top + (float)_chance.NextDouble() * view.Height : view.Top - 4 - (float)_chance.NextDouble() * 24);
 
     /// <summary>A new petal at a place, of a kind, speed, sway and turn of its tumbling of its own.</summary>
     private Petal NewPetal(float x, float y)
@@ -258,11 +255,11 @@ public partial class FallingSpores : OverlayEffect
         return new Petal
         {
             At = new Vector2(x, y),
-            Kind = Chance.Next(_kinds.Count),
-            Fall = _drift.Y * (0.6f + (float)Chance.NextDouble() * 0.8f),
-            Sway = SwayMost * (0.3f + 0.7f * (float)Chance.NextDouble()),
-            SwayPhase = (float)Chance.NextDouble() * Mathf.Tau,
-            Updates = (float)Chance.NextDouble() * _updatesEach * 3,
+            Kind = _chance.Next(_kinds.Count),
+            Fall = _drift.Y * (0.6f + (float)_chance.NextDouble() * 0.8f),
+            Sway = SwayMost * (0.3f + 0.7f * (float)_chance.NextDouble()),
+            SwayPhase = (float)_chance.NextDouble() * Mathf.Tau,
+            Updates = (float)_chance.NextDouble() * _updatesEach * 3,
         };
     }
 

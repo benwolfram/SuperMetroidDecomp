@@ -27,9 +27,8 @@
 #   -Darkness N at the darkness N (DARKNESS: 0 is none, 40 where it starts) in place of where it starts.
 #   -Hashes writes, in place of the video and its sound, the SHA-256 of every frame's pixels, one line a frame,
 #   "<frame> <hash>", to -Out (<movie>.hashes.txt, or attract.hashes.txt, unless given), drawn without the line over
-#   the picture: two recordings of the same play hash nearly every frame alike unless something drawn changed. The graphics card
-#   rounds a pixel of a frame here and there otherwise from run to run, by one level of 255: where a few frames' lines
-#   differ, record both -Lossless and compare the pixels of those frames. Its rooms are indexed beside it as with a video.
+#   the picture: two recordings of the same play hash every frame alike unless something drawn changed, and the first
+#   line that differs names the frame. Its rooms are indexed beside it as with a video.
 #   -Clean leaves out the line over the picture that gives each frame's number, the game's update, the movie's update
 #   and the room in play,
 #   and the timeline written beside the video (<out>.timeline.csv) of how long the frames took and the lights drawn.

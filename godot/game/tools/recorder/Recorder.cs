@@ -63,7 +63,6 @@ public partial class Recorder : Node
                 : arguments.Ending ? new EndingPlay(this, _recording.Sound, arguments.Look)
                 : arguments.Showcase ? new ShowcasePlay(this, _recording.Sound, arguments.Look)
                 : new AttractPlay(this, _recording.Sound, arguments.Demos, arguments.Look);
-            _play.Session.Weather.Hold(raining: true);
             if (arguments.Overlay)
                 _overlay = AddOverlay();
             if (arguments.Timeline is { } timeline)

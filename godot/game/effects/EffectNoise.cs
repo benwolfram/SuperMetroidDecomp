@@ -10,19 +10,6 @@ namespace Game.Effects;
 /// </summary>
 public static class EffectNoise
 {
-    /// <summary>
-    /// The chance of looks: what one blast's grain differs from another's by, which every look that has any draws from or is
-    /// seeded by. It begins the same each time the game starts, where Godot's own begins by the clock, so that the same
-    /// play is drawn the same every time and two recordings of it can be held against each other.
-    /// </summary>
-    public static RandomNumberGenerator Chance { get; } = new() { Seed = 1 };
-
-    /// <summary>
-    /// A chance of its own for a look of a room's, seeded by <see cref="Chance"/>. A look asks for it as it first needs it
-    /// and not as it is made, as rooms are made to be read too, and never shown.
-    /// </summary>
-    public static Random OwnChance() => new(unchecked((int)Chance.Randi()));
-
     /// <summary>A smooth 3D value noise, <c>noise(vec3)</c>, from 0 to 1, for a shader.</summary>
     public const string Code = """
         float hash(vec3 p) {

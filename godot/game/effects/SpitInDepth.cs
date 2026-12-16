@@ -146,7 +146,7 @@ public sealed class SpitInDepth
     public SpitInDepth(Node scene, Node lights, Kind kind)
     {
         _kind = kind;
-        _random.Seed = EffectNoise.Chance.Randi();
+        _random.Randomize();
         if (kind == Kind.EnergyBall)
         {
             // The eye door's spit is not smooth about its outside: its ring at half a shot's full roughness, its orb in
