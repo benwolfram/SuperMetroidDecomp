@@ -165,10 +165,11 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>
     /// Play goes by the input as the control style reads it (<see cref="Settings.ControlStyle"/>), with the way away from
-    /// a wall held in it for as long as the touch controls' wall jump holds it for her (<see cref="Samus.HeldAwayIn"/>).
+    /// a wall held in it for as long as the touch controls' wall jump holds it for her (<see cref="Samus.HeldAwayIn"/>), and the
+    /// directions taken out while the style's free aim turns her aim with them (<see cref="Samus.FreeAimIn"/>).
     /// </summary>
     public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) =>
-        ((Samus)session.Player).HeldAwayIn(Game.Settings.ControlStyle.Interprets(session, input));
+        ((Samus)session.Player).HeldAwayIn(((Samus)session.Player).FreeAimIn(Game.Settings.ControlStyle.Interprets(session, input)));
 
     /// <summary>The actions the mods switched on add, each with a row on the Mapping page (<see cref="Settings.ControlStyle.ModActions"/>).</summary>
     public override IReadOnlyList<Engine.Input.AddedAction> AddedActions(Engine.Content.ContentLibrary content) =>

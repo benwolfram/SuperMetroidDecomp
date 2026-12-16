@@ -34,6 +34,7 @@ public partial class Samus : Player
         {
             AddChild(new VisorLight { Name = "VisorLight", Of = this }, forceReadableName: false, InternalMode.Back);
             AddChild(new BodyGlow { Name = "BodyGlow", Of = this }, forceReadableName: false, InternalMode.Back);
+            AddChild(new AimSight { Name = "AimSight", Of = this }, forceReadableName: false, InternalMode.Back);
             _stepBubbles = new StepBubbles();
             AddChild(new Effects.ShotsInDepth { Name = "ShotsInDepth", Of = this }, forceReadableName: false, InternalMode.Back);
         }
@@ -1091,6 +1092,8 @@ public partial class Samus : Player
     /// </summary>
     public override void AimFromInput()
     {
+        if (AimFreely())
+            return;
         bool up = Input.IsHeld(GameAction.Up), down = Input.IsHeld(GameAction.Down);
         bool angleUp = Input.IsHeld(Actions.AngleUp), angleDown = Input.IsHeld(Actions.AngleDown);
         bool steering = Intent != 0;
@@ -2571,6 +2574,69 @@ public partial class Samus : Player
     /// pose runs the beam's input while it holds one.
     /// </summary>
     protected override bool AttacksNow => (base.AttacksNow || HandedWay is not null) && !HoldsOwnMovement;
+
+    /// <summary>The angle she aims along in the control style's free aim, in 256ths of a turn; none while it is not in force.</summary>
+    private int? _freeAngle;
+
+    /// <summary>The angle her shots leave along while the control style's free aim is in force (<see cref="AimFreely"/>).</summary>
+    public override int? FreeHeading => HandedWay is null ? _freeAngle : null;
+
+    /// <summary>The input of the update as the free aim read it, its directions still in it, while the free aim is in force; none while it is not.</summary>
+    private GameInput? _freeAimInput;
+
+    /// <summary>
+    /// The input of a played update as the control style's free aim (<see cref="Settings.FreeAim"/>) leaves it: where it
+    /// is in force, its actions held while she stands on the ground, the directions turn her aim and do not move her, so
+    /// they are taken out. Asked once each played update, before she reads her input.
+    /// </summary>
+    internal GameInput FreeAimIn(GameInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        Settings.FreeAim? free = Settings.ControlStyle.Of(Room.Session).Aim;
+        if (free is null || State is not StandingState || !IsOnGround || !free.IsHeld(input))
+        {
+            _freeAimInput = null;
+            return input;
+        }
+
+        _freeAimInput = input;
+        foreach (GameAction way in new[] { free.Up, free.Down, free.Left, free.Right, GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right })
+            input = input.Without(way);
+        return input;
+    }
+
+    /// <summary>
+    /// Aims her in the control style's free aim where it is in force (<see cref="FreeAimIn"/>). The angle begins at the way
+    /// she aimed and turns toward the way held; she faces the side it points to, and her arm takes the nearest of her
+    /// standing poses, never straight down, which standing has none of. Returns whether it is in force; out of it the
+    /// angle is forgotten.
+    /// </summary>
+    private bool AimFreely()
+    {
+        Settings.FreeAim? free = Settings.ControlStyle.Of(Room.Session).Aim;
+        if (free is null || _freeAimInput is not { } held || State is not StandingState)
+        {
+            _freeAngle = null;
+            return false;
+        }
+
+        (int across, int down) = AimDirection;
+        int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held);
+        _freeAngle = angle;
+        (int cosine, _) = Settings.FreeAim.Along(angle);
+        if (cosine != 0)
+            Facing = cosine > 0 ? Facing.Right : Facing.Left;
+
+        // The angle from straight ahead, upward below nothing, as she faces.
+        int ahead = Facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
+        int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
+        int sixteenth = Turns.PerTurn / 16;
+        Aim = fromAhead <= -3 * sixteenth ? Aim.Up
+            : fromAhead <= -sixteenth ? Aim.DiagonalUp
+            : fromAhead < sixteenth ? Aim.Forward
+            : Aim.DiagonalDown;
+        return true;
+    }
 
     /// <summary>A shot handed out of a moonwalk's turn leaves the way the moonwalk aimed, not the way she now faces.</summary>
     public override (int Across, int Down) AimDirection

@@ -1,3 +1,4 @@
+using Engine.Shared;
 using Engine.Input;
 
 namespace Game.Settings;
@@ -148,9 +149,10 @@ public sealed class InputPlay
 /// comes into her hand (<see cref="Choice"/>), the hands that put others there while actions are held
 /// (<see cref="Hands"/>), and the rules it lays over the input of play, in order (<see cref="Rules"/>).
 /// <see cref="Name"/> names the words that teach it, such as an item's message's <c>_controls_gba</c>, and
-/// <see cref="Words"/> the words that name it on the Controls page.
+/// <see cref="Words"/> the words that name it on the Controls page. Its free aim (<see cref="Aim"/>), where it has one,
+/// lets Samus aim at any angle while she stands still.
 /// </summary>
-public sealed record ControlScheme(string Name, string Words, ItemChoice Choice, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules)
+public sealed record ControlScheme(string Name, string Words, ItemChoice Choice, IReadOnlyList<ItemHand> Hands, IReadOnlyList<InputRule> Rules, FreeAim? Aim = null)
 {
     /// <summary>The input of play once each of the scheme's rules has been laid over it in turn, Samus and the latches as <paramref name="play"/> has them (standing, out of the ball, none on, where none is given).</summary>
     public GameInput Interprets(GameInput input, InputPlay? play = null)
@@ -168,4 +170,81 @@ public sealed record ControlScheme(string Name, string Words, ItemChoice Choice,
 
     /// <summary>Whether <paramref name="button"/> alone held puts an item in her hand, as each of the Modern style's item buttons does.</summary>
     public bool HandsOn(GameAction button) => Hands.Any(hand => hand.Held.Count == 1 && hand.Held[0] == button);
+}
+
+/// <summary>
+/// A control style's free aim (<see cref="Rebirth.Values.FreeAimData"/>): while every action of <see cref="Held"/> is
+/// held and Samus stands on the ground, out of the morph ball, her aim is an angle in 256ths of a turn (<see cref="Turns"/>),
+/// 0 to the right and a quarter turn straight down, which <see cref="Up"/>, <see cref="Down"/>, <see cref="Left"/> and
+/// <see cref="Right"/> turn toward their way by <see cref="TurnPerUpdate"/> each update.
+/// </summary>
+public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight)
+{
+    /// <summary>The free aim a style's data gives, its actions checked against <paramref name="known"/>.</summary>
+    /// <exception cref="InvalidDataException">It names an action the game does not know, holds none, or turns by other than 1 through 64.</exception>
+    public static FreeAim From(string style, Rebirth.Values.FreeAimData data, IReadOnlySet<string> known)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(known);
+        GameAction Known(string? name, string standard)
+        {
+            string action = name ?? standard;
+            return known.Contains(action) ? new GameAction(action)
+                : throw new InvalidDataException($"The control style \"{style}\"'s free aim names the action \"{action}\", which the game does not know.");
+        }
+
+        if (data.Held is not { Count: > 0 })
+            throw new InvalidDataException($"The control style \"{style}\"'s free aim needs an action held.");
+        int turn = data.TurnPerUpdate ?? 2;
+        if (turn is < 1 or > Turns.PerTurn / 4)
+            throw new InvalidDataException($"The control style \"{style}\"'s free aim turns by {turn}, not 1 through {Turns.PerTurn / 4}.");
+        return new([.. data.Held.Select(action => Known(action, action))], Known(data.Up, "up"), Known(data.Down, "down"),
+            Known(data.Left, "left"), Known(data.Right, "right"), turn, data.Sight ?? true);
+    }
+
+    /// <summary>Whether every action of <see cref="Held"/> is held in <paramref name="input"/>.</summary>
+    public bool IsHeld(GameInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return Held.All(input.IsHeld);
+    }
+
+    /// <summary>
+    /// The angle <paramref name="angle"/> turned one update toward the way <paramref name="input"/> holds, the nearest
+    /// way round, by <see cref="TurnPerUpdate"/> and no further than that way; as it is where nothing is held, or the
+    /// ways held cancel. A way straight behind turns it through up.
+    /// </summary>
+    public int Turned(int angle, GameInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        int across = (input.IsHeld(Right) ? 1 : 0) - (input.IsHeld(Left) ? 1 : 0);
+        int down = (input.IsHeld(Down) ? 1 : 0) - (input.IsHeld(Up) ? 1 : 0);
+        if (across == 0 && down == 0)
+            return angle;
+        int toward = AngleOf(across, down);
+        int apart = Turns.Wrap(toward - angle);
+        if (apart == 0)
+            return angle;
+        // The shorter way round, and through up where the two ways are equal.
+        int way = apart < Turns.PerTurn / 2 ? 1 : apart > Turns.PerTurn / 2 ? -1 : Turns.Wrap(angle) < Turns.PerTurn / 2 ? -1 : 1;
+        int left = way > 0 ? apart : Turns.PerTurn - apart;
+        return Turns.Wrap(angle + (way * Math.Min(left, TurnPerUpdate)));
+    }
+
+    /// <summary>The angle of the way one step <paramref name="across"/> and one <paramref name="down"/>, each -1, 0 or 1, not both 0.</summary>
+    public static int AngleOf(int across, int down) => (across, down) switch
+    {
+        (1, 0) => 0,
+        (1, 1) => Turns.PerTurn / 8,
+        (0, 1) => Turns.PerTurn / 4,
+        (-1, 1) => 3 * Turns.PerTurn / 8,
+        (-1, 0) => Turns.PerTurn / 2,
+        (-1, -1) => 5 * Turns.PerTurn / 8,
+        (0, -1) => 3 * Turns.PerTurn / 4,
+        (1, -1) => 7 * Turns.PerTurn / 8,
+        _ => throw new ArgumentOutOfRangeException(nameof(across), $"No way is {across} across and {down} down."),
+    };
+
+    /// <summary>The way along <paramref name="angle"/> as 256ths of a step across and down, from its cosine and its sine.</summary>
+    public static (int Across, int Down) Along(int angle) => (Turns.CoarseSine(angle + (Turns.PerTurn / 4)), Turns.CoarseSine(angle));
 }

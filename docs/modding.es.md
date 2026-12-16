@@ -281,9 +281,13 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   dando un archivo de nombre nuevo. El `order` de un estilo lo sitúa entre los demás, sus `words` nombran las palabras
   con que se muestra (`menu_control_style_<nombre>` si faltan), su `item_choice` dice cómo se elige el objeto (`toggle`,
   el botón de selección de objeto pasando por ellos, o `armed`, el objeto en la mano solo mientras se mantiene ARM), y
-  sus `hands` y `rules` se escriben como los controles de un mod. Una regla sin `held` ni `not_held` quita siempre sus
-  acciones, y la página de asignación no lista fila para una acción que el estilo quita. Un estilo desactivado con su
-  mod deja en vigor el primer estilo.
+  sus `hands` y `rules` se escriben como los controles de un mod. El `free_aim` de un estilo deja a Samus apuntar en
+  cualquier ángulo mientras todas las acciones de su `held` estén pulsadas y ella esté en el suelo: las direcciones (o
+  las acciones que nombran su `up`, `down`, `left` y `right`) giran su puntería hacia su lado `turn_per_update` 256avos
+  de vuelta por actualización (2 si falta) en vez de moverla, la puntería se queda donde se sueltan, sus disparos y
+  misiles salen por ella, su brazo toma la pose más cercana y mira hacia su lado, y una línea de mira la muestra salvo
+  que `sight` sea false. Una regla sin `held` ni `not_held` quita siempre sus acciones, y la página de asignación no
+  lista fila para una acción que el estilo quita. Un estilo desactivado con su mod deja en vigor el primer estilo.
 - Dificultades: cada dificultad con que puede empezar una partida nueva es un archivo de `difficulties/`, solo el
   `normal.json` propio del juego, así que un mod añade una dando un archivo de nombre nuevo; una partida nueva abre la
   página de dificultades solo si se ofrece más de una. El `order` de una dificultad la sitúa, sus `words` nombran su
@@ -333,10 +337,10 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva estos:
 - **Pad Controls** es un estilo de control, PAD (`controls/schemes/pad.json`), para un mando moderno con la cruceta
   primero, hecho de botones propios (`controls/controls.json`), manos y reglas: Y dispara, B salta, A corre, X lanza el
   rayo enganche al momento; el gatillo derecho pulsado arma los misiles, o las bombas de energía en la morfosfera, y el
-  gatillo izquierdo alterna entre misiles y supermisiles (una regla que se engancha); L1 pulsado planta sus pies en el
-  suelo para que la cruceta apunte (reglas que piden el suelo); R1 inclina su puntería, con abajo pulsado en diagonal
-  hacia abajo; L1 y R1 juntos miran por el visor de rayos X; el stick derecho apunta; cualquier stick pulsado la enrolla
-  en la morfosfera y la desenrolla (la acción `morph`).
+  gatillo izquierdo alterna entre misiles y supermisiles (una regla que se engancha); L1 pulsado planta sus pies y la
+  cruceta gira su puntería por todos los ángulos, con una línea de mira (`free_aim`); R1 inclina su puntería, con abajo
+  pulsado en diagonal hacia abajo; L1 y R1 juntos miran por el visor de rayos X; el stick derecho apunta; cualquier
+  stick pulsado la enrolla en la morfosfera y la desenrolla (la acción `morph`).
 - **VARIA Tweaks** son los parches de comodidad de VARIA, cada uno una opción hecha solo de datos: **Fast Doors**
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (cada
   `items/<objeto>.json` y `messages/box.json`), y **Respin**, **Speedkeep** e **Infinite Space Jump**

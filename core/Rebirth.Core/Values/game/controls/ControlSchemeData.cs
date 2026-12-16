@@ -33,4 +33,45 @@ public sealed partial class ControlSchemeData
 
     /// <summary>Its rules by their names, laid before the mods' in order of their <see cref="InputRuleData.Order"/>, then of their names; none if left out.</summary>
     public Dictionary<string, InputRuleData?>? Rules { get; set; }
+
+    /// <summary>Its free aim, in which Samus aims at any angle while she stands still; none where left out, the cartridge's eight ways alone.</summary>
+    public FreeAimData? FreeAim { get; set; }
+}
+
+/// <summary>
+/// A control style's free aim: while every action of <see cref="Held"/> is held and Samus stands on the ground, out of
+/// the morph ball, her aim is an angle of its own, in 256ths of a turn. Each of <see cref="Up"/>, <see cref="Down"/>,
+/// <see cref="Left"/> and <see cref="Right"/> held, one or two together, turns the angle toward that way, by
+/// <see cref="TurnPerUpdate"/> each update, and the angle stays where it is let go. Her shots leave along it, her arm
+/// at the nearest of her poses, and she faces the side it points to; a sight line shows it where <see cref="Sight"/> asks.
+/// </summary>
+/// <example>
+/// The left shoulder held plants her, and the D-pad turns her aim.
+/// <code>
+/// { "free_aim": { "held": ["plant"], "up": "plant_up", "down": "plant_down", "left": "plant_left", "right": "plant_right", "turn_per_update": 3 } }
+/// </code>
+/// </example>
+[Rebirth.Json.JsonSerializable]
+public sealed partial class FreeAimData
+{
+    /// <summary>The actions that must all be held for it to be in force.</summary>
+    public List<string>? Held { get; set; }
+
+    /// <summary>The action that turns her aim upward; <c>up</c> where left out.</summary>
+    public string? Up { get; set; }
+
+    /// <summary>The action that turns her aim downward; <c>down</c> where left out.</summary>
+    public string? Down { get; set; }
+
+    /// <summary>The action that turns her aim to the left; <c>left</c> where left out.</summary>
+    public string? Left { get; set; }
+
+    /// <summary>The action that turns her aim to the right; <c>right</c> where left out.</summary>
+    public string? Right { get; set; }
+
+    /// <summary>How far her aim turns each update, in 256ths of a turn, 1 through 64; 2 where left out.</summary>
+    public int? TurnPerUpdate { get; set; }
+
+    /// <summary>Whether a sight line shows where she aims; true where left out.</summary>
+    public bool? Sight { get; set; }
 }

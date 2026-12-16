@@ -147,7 +147,7 @@ public static class ControlStyle
             string other => throw new InvalidDataException($"The control style \"{name}\" chooses items by \"{other}\", which is neither \"toggle\" nor \"armed\"."),
         };
         return (data.Order ?? 0, new ControlScheme(name, data.Words ?? $"menu_control_style_{name}", choice,
-            HandsIn(data.Hands, known), RulesIn(data.Rules, known)));
+            HandsIn(data.Hands, known), RulesIn(data.Rules, known), data.FreeAim is { } aim ? FreeAim.From(name, aim, known) : null));
     }
 
     /// <summary>The hands <paramref name="given"/> by name, in order of their <c>order</c>, then of their names, one given as null left out.</summary>

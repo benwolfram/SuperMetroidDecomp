@@ -794,6 +794,12 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// <summary>The move values of the state named <paramref name="state"/>, in the medium the player is in.</summary>
     public MoveValues Moves(string state) => Medium.MovesFor(state);
 
+    /// <summary>
+    /// The angle a shot leaves along, in 256ths of a turn (0 to the right, a quarter turn straight down), where the player
+    /// aims freely; none where they aim one of the eight ways of <see cref="AimDirection"/>, as the cartridge has it.
+    /// </summary>
+    public virtual int? FreeHeading => null;
+
     /// <summary>Which way a shot leaves: one step across and one step down, each -1, 0 or 1.</summary>
     public virtual (int Across, int Down) AimDirection
     {

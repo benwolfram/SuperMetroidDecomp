@@ -231,7 +231,7 @@ public sealed class ControlsChecks
     }
 
     [Check]
-    public void ThePadControlsPlantHerFeetOnTheGroundAndTheDPadAims()
+    public void ThePadControlsPlantHerFeetAndTheDPadTurnsHerAimFreely()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
@@ -239,16 +239,34 @@ public sealed class ControlsChecks
         for (int update = 0; update < 20; update++)
             play.Step(plant, GameAction.Right);
         Expect.Equal(x, play.Samus.Position.X.Whole, "PLANT held, the D-pad does not move her");
-        for (int update = 0; update < 4; update++)
-            play.Step(plant, GameAction.Up, GameAction.Right);
-        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "up and across aim diagonally up");
-        for (int update = 0; update < 4; update++)
-            play.Step(plant, GameAction.Down, GameAction.Right);
-        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "down and across aim diagonally down");
-        Expect.False(play.Samus.State is CrouchingState, "standing, not crouched");
+        Expect.Equal(0, play.Samus.FreeHeading, "she aims straight ahead to the right");
+
+        for (int update = 0; update < 10; update++)
+            play.Step(plant, GameAction.Up);
+        Expect.Equal(Turns.PerTurn - 30, play.Samus.FreeHeading, "up held turns her aim upward 3 steps an update, and it stays where let go");
+        play.Step(plant);
+        Expect.Equal(Turns.PerTurn - 30, play.Samus.FreeHeading, "let go, the aim stays");
+        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "her arm takes the nearest pose");
+
+        play.Step(plant, new GameAction("pad_shot"));
+        play.Step(plant);
+        Projectile shot = play.Samus.Weapons.LiveOf(Arsenal.Beam)[0];
+        (int across, int down) = FreeAim.Along(Turns.PerTurn - 30);
+        Expect.True(shot.Velocity.X > Pixels.Zero && shot.Velocity.Y < Pixels.Zero, "the shot leaves up and to the right");
+        double flies = Math.Atan2(shot.Velocity.Y.ToNumber(), shot.Velocity.X.ToNumber()), aims = Math.Atan2(down, across);
+        Expect.True(Math.Abs(flies - aims) < 0.02, $"along her aim: it flies at {flies:F3}, she aims at {aims:F3}");
+
+        for (int update = 0; update < 80; update++)
+            play.Step(plant, GameAction.Left);
+        Expect.Equal(Turns.PerTurn / 2, play.Samus.FreeHeading, "left held turns her aim round through up to the left");
+        Expect.Equal(Facing.Left, play.Samus.Facing, "and she faces it");
+        Expect.Equal(x, play.Samus.Position.X.Whole, "without a step");
+
+        play.Step();
+        Expect.Equal(null, play.Samus.FreeHeading, "let go of PLANT, she aims the cartridge's eight ways");
         for (int update = 0; update < 20; update++)
-            play.Step(GameAction.Right);
-        Expect.True(play.Samus.Position.X.Whole > x, "let go, the D-pad moves her again");
+            play.Step(GameAction.Left);
+        Expect.True(play.Samus.Position.X.Whole < x, "and the D-pad moves her again");
     }
 
     [Check]
