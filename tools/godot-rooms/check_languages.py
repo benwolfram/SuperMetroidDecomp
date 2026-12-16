@@ -40,10 +40,10 @@ KINDS = [
 ]
 
 # The words of the Godot game's own screens, drawn in its menus' fonts.
-MENU_WORDS = re.compile(r'^(menu|mapping|setup|difficulty|randomizer|import|title_menu|touch|glitch|mods)_|^language(_flag)?$')
+MENU_WORDS = re.compile(r'^(menu|mapping|setup|difficulty|randomizer|import|title_menu|touch|glitch|mods|objectives?)_|^language(_flag)?$|^pause_objectives$')
 
-# Words no lettering draws: what a language says of itself, and the pause screen's CONFIG, in a font of the game's own.
-UNDRAWN = {'cartridge_language', 'locale', 'pause_config'}
+# Words no lettering draws: what a language says of itself, and the pause screen's CONFIG and OBJ, in a font of the game's own.
+UNDRAWN = {'cartridge_language', 'locale', 'pause_config', 'pause_objectives_button'}
 
 # The words of the setup that has the assets made, drawn in Godot's own font before there are any assets (#4834), and
 # those of a diagnostic run (#4907) and of the shaders drawn before play (#4951, #4970), drawn in it too.

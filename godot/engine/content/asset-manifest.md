@@ -783,6 +783,7 @@ Each is a terrain layout. Those with patches listed must hold patches of those n
 | `objects/save_station_electricity.json` | `game/objects/station/save_station.tscn` |
 | `objects/save_station_rest.json` | `game/objects/station/save_station.tscn` |
 | `objects/save_station_working.json` | `game/objects/station/save_station.tscn` |
+| `pause/objective_done.png` | `game/pause/PauseScreen.cs` |
 | `pause/pause.json` | `game/pause/PauseScreen.cs` |
 | `rooms/escape_shaft_wall_blast.json` | `game/rooms/crateria/climb.tscn` |
 | `rooms/scroll_layouts.json` | `game/compatibility/KeptScrollCells.cs` |

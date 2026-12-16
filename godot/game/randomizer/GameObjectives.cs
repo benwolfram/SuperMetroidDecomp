@@ -62,6 +62,41 @@ public static class GameObjectives
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Undefined objective."),
     };
 
+    /// <summary>The words that name <paramref name="objective"/> on the page that lists them.</summary>
+    public static string WordsOf(Objective objective) => objective switch
+    {
+        Objective.Kraid => "objective_kraid",
+        Objective.Phantoon => "objective_phantoon",
+        Objective.Draygon => "objective_draygon",
+        Objective.Ridley => "objective_ridley",
+        Objective.SporeSpawn => "objective_spore_spawn",
+        Objective.Crocomire => "objective_crocomire",
+        Objective.Botwoon => "objective_botwoon",
+        Objective.GoldenTorizo => "objective_golden_torizo",
+        Objective.BombTorizo => "objective_bomb_torizo",
+        Objective.BowlingStatue => "objective_bowling_statue",
+        Objective.AcidStatue => "objective_acid_statue",
+        Objective.PitRoom => "objective_pit_room",
+        Objective.MiniKraidRoom => "objective_mini_kraid_room",
+        Objective.PlasmaRoom => "objective_plasma_room",
+        Objective.MetalPiratesRoom => "objective_metal_pirates_room",
+        Objective.MetroidRoom1 => "objective_metroid_room_1",
+        Objective.MetroidRoom2 => "objective_metroid_room_2",
+        Objective.MetroidRoom3 => "objective_metroid_room_3",
+        Objective.MetroidRoom4 => "objective_metroid_room_4",
+        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Undefined objective."),
+    };
+
+    /// <summary>The words that name the kind of <paramref name="objective"/>, beneath which the page lists it.</summary>
+    public static string KindOf(Objective objective) => objective switch
+    {
+        <= Objective.Ridley => "objectives_bosses",
+        <= Objective.GoldenTorizo => "objectives_minibosses",
+        <= Objective.AcidStatue => "objectives_chozos",
+        <= Objective.MetalPiratesRoom => "objectives_pirates",
+        _ => "objectives_metroids",
+    };
+
     /// <summary>The room whose map an X marks for <paramref name="objective"/>, and the cells of it so marked (<c>get_objective_tiles</c> of Map Rando's <c>map_tiles.rs</c>).</summary>
     public static (string Room, IReadOnlyList<Vector2I> Cells) MarkedFor(Objective objective) => objective switch
     {
