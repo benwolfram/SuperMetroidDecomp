@@ -15,7 +15,7 @@ public sealed partial class GitHubReleaseData
     public List<GitHubReleaseAssetData> Assets { get; set; } = [];
 }
 
-/// <summary>A file a release carries: its name and where it is downloaded from.</summary>
+/// <summary>A file a release carries: its name, where it is downloaded from and its size.</summary>
 [Rebirth.Json.JsonSerializable]
 [Rebirth.Json.JsonTolerant]
 public sealed partial class GitHubReleaseAssetData
@@ -25,4 +25,7 @@ public sealed partial class GitHubReleaseAssetData
 
     /// <summary>Where it is downloaded from.</summary>
     public string BrowserDownloadUrl { get; set; } = "";
+
+    /// <summary>Its size in bytes, which a download of it is measured against.</summary>
+    public long Size { get; set; }
 }

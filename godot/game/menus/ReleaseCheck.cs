@@ -67,12 +67,10 @@ public sealed partial class ReleaseCheck : ISessionService
     private bool _wantsTests;
     private bool? _choseFor;
 
-    /// <summary>Counts the choices begun, so that a download a later choice overtook is let go.</summary>
-    private int _choice;
+    private GitHubReleaseData? _newer;
 
-    private string? _newer;
-
-    private string? _downloaded;
+    /// <summary>How far the newer release's game has come down, from 0 to 1, while it is downloaded; null while it is not.</summary>
+    private double? _progress;
 
     /// <summary>A check for the version the running game was built as; for a build with none, or a game RecompLauncher started, one that asks nothing.</summary>
     public ReleaseCheck()
@@ -87,13 +85,54 @@ public sealed partial class ReleaseCheck : ISessionService
     }
 
     /// <summary>The page of the newest full release newer than the running game, once GitHub has said there is one; otherwise null.</summary>
-    public string? NewerRelease => _newer;
+    public string? NewerRelease => _newer?.HtmlUrl;
+
+    /// <summary>How far UPDATE's download of the newer release's game has come, from 0 to 1, while it comes; otherwise null.</summary>
+    public double? Progress => _progress;
 
     /// <summary>
-    /// The newer release's game, downloaded and checked against the release key, where the game installs its own
-    /// updates (Android); otherwise null, and UPDATE opens <see cref="NewerRelease"/>'s page.
+    /// UPDATE, taken. Where the game installs its own updates (Android), the newer release's game is downloaded now, as
+    /// the player asked, never before (the owner's ruling, 2026-12-16), then checked against the release key, and the
+    /// system's installer opened on it; the player confirms there, and the system holds it to the same signing key.
+    /// Elsewhere, or where any of that fails, the release's page opens in the web browser, the failure logged. Taken again
+    /// while the download comes, it does nothing more.
     /// </summary>
-    public string? Downloaded => _downloaded;
+    /// <exception cref="InvalidOperationException">No newer release is known.</exception>
+    public void Take()
+    {
+        GitHubReleaseData newer = _newer ?? throw new InvalidOperationException("UPDATE is taken with no newer release.");
+        if (_progress is not null)
+            return;
+        if (OS.GetName() != "Android")
+        {
+            OS.ShellOpen(newer.HtmlUrl);
+            return;
+        }
+
+        _ = Install(newer, Frames());
+    }
+
+    /// <summary>Downloads, checks and opens the installer on <paramref name="release"/>'s game, as <see cref="Take"/> says.</summary>
+    private async Task Install(GitHubReleaseData release, SceneTree frames)
+    {
+        _progress = 0;
+        try
+        {
+            string path = await Fetch(release, UpdateRules.AndroidGame, frames, done => _progress = done);
+            Error opened = OS.ShellOpen(path);
+            if (opened != Error.Ok)
+                throw new IOException($"The system's installer could not open {path}: {opened}.");
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            GD.PrintErr($"The newer release's game could not be downloaded, checked and installed; its page opens instead: {exception}");
+            OS.ShellOpen(release.HtmlUrl);
+        }
+        finally
+        {
+            _progress = null;
+        }
+    }
 
     /// <summary>
     /// Of <paramref name="releases"/> (each a tag and its page), the page of the newest full release, one tagged
@@ -145,13 +184,14 @@ public sealed partial class ReleaseCheck : ISessionService
 
     /// <summary>
     /// Says whether test releases are wanted (TEST UPDATES), as the title does each frame it shows its menu; once the
-    /// releases are known, the newer release is chosen for it again where it changed, and its game downloaded anew.
+    /// releases are known, the newer release is chosen for it again where it changed.
     /// </summary>
     public void Want(bool tests)
     {
         _wantsTests = tests;
-        if (_releases is not null && _choseFor != tests)
-            _ = Choose(tests, Frames());
+        // Not while UPDATE's download comes: the release it downloads stays the one offered until it is done.
+        if (_releases is not null && _choseFor != tests && _progress is null)
+            Choose(tests);
     }
 
     /// <summary>Asks GitHub for the releases and chooses among them; a failure is logged and leaves none.</summary>
@@ -160,7 +200,7 @@ public sealed partial class ReleaseCheck : ISessionService
         try
         {
             _releases = ReadReleases(System.Text.Encoding.UTF8.GetString(await GitHub.Get(Feed, frames)));
-            await Choose(_wantsTests, frames);
+            Choose(_wantsTests);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -171,39 +211,22 @@ public sealed partial class ReleaseCheck : ISessionService
     }
 
     /// <summary>
-    /// Chooses the newer release, of the full releases or, where <paramref name="tests"/>, of the test releases too, and
-    /// where the game installs its own updates (Android) downloads and checks its game first: UPDATE is offered once it is
-    /// here and checked, or, where it cannot be, opens the release's page, as on every other system. What an earlier
-    /// choice still downloads is let go once this one is begun.
+    /// Chooses the newer release, of the full releases or, where <paramref name="tests"/>, of the test releases too; its
+    /// game is downloaded only once UPDATE is taken (<see cref="Take"/>). What earlier starts downloaded of any other
+    /// release is deleted.
     /// </summary>
-    private async Task Choose(bool tests, SceneTree frames)
+    private void Choose(bool tests)
     {
-        int choice = ++_choice;
         _choseFor = tests;
-        (_newer, _downloaded) = (null, null);
         try
         {
-            GitHubReleaseData? newer = NewestNewer(_running ?? throw new InvalidOperationException("A game that asks nothing chooses no release."),
+            _newer = NewestNewer(_running ?? throw new InvalidOperationException("A game that asks nothing chooses no release."),
                 _releases ?? throw new InvalidOperationException("The releases are chosen among before they are known."), static release => release.TagName, tests);
-            ForgetDownloadsBut(newer?.TagName);
-            string? downloaded = null;
-            if (newer is not null && OS.GetName() == "Android")
-            {
-                try
-                {
-                    downloaded = await Fetch(newer, UpdateRules.AndroidGame, frames);
-                }
-                catch (Exception exception) when (exception is not OutOfMemoryException)
-                {
-                    GD.PrintErr($"The newer release's game could not be downloaded and checked; UPDATE opens its page: {exception}");
-                }
-            }
-
-            if (choice == _choice)
-                (_newer, _downloaded) = (newer?.HtmlUrl, downloaded);
+            ForgetDownloadsBut(_newer?.TagName);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
+            _newer = null;
             GD.PrintErr($"The newer release could not be chosen: {exception}");
         }
     }
@@ -219,7 +242,7 @@ public sealed partial class ReleaseCheck : ISessionService
     /// </summary>
     /// <exception cref="InvalidDataException">The release lacks the file, its manifest or signature; the signature is not the key's; or the file is not the one the manifest lists.</exception>
     /// <exception cref="IOException">A download failed, or the file could not be kept.</exception>
-    private static async Task<string> Fetch(GitHubReleaseData release, string file, SceneTree frames)
+    private static async Task<string> Fetch(GitHubReleaseData release, string file, SceneTree frames, Action<double> progress)
     {
         byte[] manifest = await GitHub.Get(Asset(release, UpdateRules.ManifestName), frames);
         byte[] signature = await GitHub.Get(Asset(release, UpdateRules.SignatureName), frames);
@@ -235,7 +258,15 @@ public sealed partial class ReleaseCheck : ISessionService
             return path;
         }
 
-        await GitHub.Download(Asset(release, file), path, frames);
+        // How far it has come, of the size GitHub gives; where it gives none, it is told only as done.
+        long size = release.Assets.First(asset => asset.Name == file).Size, received = 0;
+        await GitHub.Download(Asset(release, file), path, frames, part =>
+        {
+            received += part;
+            if (size > 0)
+                progress(Math.Min(1, (double)received / size));
+        });
+        progress(1);
         if (!UpdateRules.HashMatches(expected, await Sha256Of(path, frames)))
         {
             File.Delete(path);

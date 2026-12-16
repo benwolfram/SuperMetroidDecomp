@@ -685,20 +685,13 @@ public partial class TitleMode : GameMode
     }
 
     /// <summary>
-    /// UPDATE, taken by Y at rest: where the game installs its own updates (Android), the system's installer opens on the
-    /// checked download; elsewhere, or where the installer cannot be opened, the release's page opens in the web browser.
-    /// Either way the title stays as it is.
+    /// UPDATE's words at rest: UPDATE where a newer release is offered, and how far its download has come, as
+    /// <c>UPDATE 42%</c>, while it comes; null where none is offered.
     /// </summary>
-    private static void Update(ReleaseCheck release)
-    {
-        string page = release.NewerRelease ?? throw new InvalidOperationException("UPDATE is taken with no newer release.");
-        Error opened = release.Downloaded is { } downloaded ? OS.ShellOpen(downloaded) : Error.Unavailable;
-        if (opened == Error.Ok)
-            return;
-        if (release.Downloaded is not null)
-            GD.PrintErr($"The system's installer could not open {release.Downloaded} ({opened}); the release's page opens instead.");
-        OS.ShellOpen(page);
-    }
+    private string? UpdateWords(ReleaseCheck releases) =>
+        releases.NewerRelease is null ? null
+        : releases.Progress is { } done ? $"{Session.Text.Get("title_menu_update")} {(int)(done * 100)}%"
+        : Session.Text.Get("title_menu_update");
 
     /// <summary>
     /// Plays one update at rest, where play is not held to the cartridge's (<see cref="TitleRest"/>): the game's own X,
@@ -712,7 +705,7 @@ public partial class TitleMode : GameMode
         ReleaseCheck releases = Session.Service<ReleaseCheck>();
         releases.Want(PlayerSettings.TestReleases.In(Session.Settings));
         bool updateOffered = releases.NewerRelease is not null;
-        look.Step(_rest, updateOffered);
+        look.Step(_rest, UpdateWords(releases));
         TitleSpot? over = look.SpotOf(input.Pointer);
         (int? marks, bool takes) = input.Pointer.Asks(over is { } spot ? (int)spot : null);
         TitleSpot? taken = takes ? over : null;
@@ -748,7 +741,7 @@ public partial class TitleMode : GameMode
         if (next != _rest)
         {
             _rest = next;
-            look.Show(_rest, updateOffered);
+            look.Show(_rest, UpdateWords(releases));
         }
 
         switch (take)
@@ -760,7 +753,7 @@ public partial class TitleMode : GameMode
             case TitleTake.Quit:
                 return Doing.ToQuit;
             case TitleTake.Update:
-                Update(releases);
+                releases.Take();
                 return null;
             default:
                 return null;
@@ -1258,7 +1251,7 @@ public partial class TitleMode : GameMode
             ShowFaded(copyright, _copyrightFade, data.Opening.Copyright);
 
         // What it offers shows as the title rests.
-        _look?.Show(_rest = default, Session.Service<ReleaseCheck>().NewerRelease is not null);
+        _look?.Show(_rest = default, UpdateWords(Session.Service<ReleaseCheck>()));
     }
 
     /// <summary>

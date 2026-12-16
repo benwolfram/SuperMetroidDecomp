@@ -46,14 +46,15 @@ public static class GitHub
 
     /// <summary>
     /// Writes the body of the answer to a GET of <paramref name="url"/> to the file <paramref name="path"/> as it comes,
-    /// as <see cref="Get(string, SceneTree)"/> asks, holding none of it whole: a release's game is too big to (#4586).
+    /// as <see cref="Get(string, SceneTree)"/> asks, holding none of it whole: a release's game is too big to (#4586);
+    /// the length of each part is told to <paramref name="received"/> as it comes.
     /// What <paramref name="path"/> held is replaced; where the download fails, it is left part written.
     /// </summary>
     /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, its answer was cut off, or the file could not be written.</exception>
-    public static async Task Download(string url, string path, SceneTree frames)
+    public static async Task Download(string url, string path, SceneTree frames, Action<int> received)
     {
         await using var file = new FileStream(path, FileMode.Create, System.IO.FileAccess.Write);
-        await Fetch(url, frames, static _ => { }, file);
+        await Fetch(url, frames, received, file);
     }
 
     /// <summary>Writes the body of the answer to a GET of <paramref name="url"/> to <paramref name="body"/>, following the redirects it answers with.</summary>
