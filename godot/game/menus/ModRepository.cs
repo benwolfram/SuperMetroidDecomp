@@ -21,6 +21,9 @@ public static class ModRepository
     /// <summary>The version manifest's name, in that folder.</summary>
     public const string Manifest = "mods.json";
 
+    /// <summary>The file of a version's folder that says what the version needs (<see cref="Rebirth.Values.ModNeedsData"/>).</summary>
+    public const string NeedsFile = "needs.json";
+
     /// <summary>Where GitHub serves a repository's files as they were at a commit.</summary>
     private const string Files = "https://raw.githubusercontent.com";
 
@@ -91,9 +94,6 @@ public static class ModRepository
             GameVersions = games,
             Source = repository,
             Options = mod.Options,
-            Api = mod.Api is { } written && written.TryGetValue(version, out int api) ? api : null,
-            Requires = mod.Requires,
-            Conflicts = mod.Conflicts,
             Tags = mod.Tags,
             Previews = mod.Previews,
         };
@@ -136,15 +136,42 @@ public static class ModRepository
             files.Add((file.Path, bytes));
         }
 
-        string manifest = mod.Manifest.Serialize();
-        InstalledMod installed = await Task.Run(() => mods.Install(staging =>
-        {
-            foreach ((string path, byte[] bytes) in files)
-                File.WriteAllBytes(InstalledMods.PlaceIn(staging, path), bytes);
-            File.WriteAllText(InstalledMods.PlaceIn(staging, InstalledMods.ManifestFile), manifest);
-        }));
+        InstalledMod installed = await Task.Run(() => mods.Install(staging => Fill(staging, mod.Manifest, files)));
         progress.Report(1);
         return installed;
+    }
+
+    /// <summary>
+    /// Puts a version's <paramref name="files"/> in the folder <paramref name="staging"/> as the mod is installed, with its
+    /// manifest: <paramref name="described"/>, as the repository's version manifest describes it, and what the version's own
+    /// <see cref="NeedsFile"/> says it needs.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A file lies outside the mod, or what it needs cannot be read.</exception>
+    public static void Fill(string staging, Rebirth.Values.ModManifestData described, IEnumerable<(string Path, byte[] Bytes)> files)
+    {
+        ArgumentNullException.ThrowIfNull(described);
+        ArgumentNullException.ThrowIfNull(files);
+        var needs = new Rebirth.Values.ModNeedsData();
+        foreach ((string path, byte[] bytes) in files)
+        {
+            if (path != NeedsFile)
+            {
+                File.WriteAllBytes(InstalledMods.PlaceIn(staging, path), bytes);
+                continue;
+            }
+
+            try
+            {
+                needs.Deserialize(System.Text.Encoding.UTF8.GetString(bytes));
+            }
+            catch (Rebirth.Json.JsonReadException wrong)
+            {
+                throw new InvalidDataException($"The mod's {NeedsFile} cannot be read: {wrong.Message}", wrong);
+            }
+        }
+
+        (described.Api, described.Requires, described.Conflicts) = (needs.Api, needs.Requires, needs.Conflicts);
+        File.WriteAllText(InstalledMods.PlaceIn(staging, InstalledMods.ManifestFile), InstalledMods.ManifestOf(described.Serialize()).Serialize());
     }
 
     /// <summary>

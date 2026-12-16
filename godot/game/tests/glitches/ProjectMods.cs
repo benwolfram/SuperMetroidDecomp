@@ -28,12 +28,8 @@ public static class ProjectMods
             (string version, string range) = mod.Versions.MaxBy(each => NuGetVersion.Parse(each.Key));
             Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, version, range, GitHub.Project);
             string files = Path.Combine(top, id, version);
-            mods.Install(staging =>
-            {
-                foreach (string file in Directory.EnumerateFiles(files, "*", SearchOption.AllDirectories))
-                    File.Copy(file, InstalledMods.PlaceIn(staging, Path.GetRelativePath(files, file).Replace('\\', '/')));
-                File.WriteAllText(InstalledMods.PlaceIn(staging, InstalledMods.ManifestFile), described.Serialize());
-            });
+            mods.Install(staging => ModRepository.Fill(staging, described, Directory.EnumerateFiles(files, "*", SearchOption.AllDirectories)
+                .Select(file => (Path.GetRelativePath(files, file).Replace('\\', '/'), File.ReadAllBytes(file)))));
             if (on.FirstOrDefault(option => (described.Options ?? []).All(each => each.Id != option)) is { } unknown)
                 throw new KeyNotFoundException($"The project's mod \"{id}\" has no option \"{unknown}\".");
             foreach (Rebirth.Values.ModOptionData option in described.Options ?? [])

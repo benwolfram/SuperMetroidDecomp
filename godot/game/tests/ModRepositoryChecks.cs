@@ -10,6 +10,26 @@ namespace Game.Tests;
 /// </summary>
 public sealed class ModRepositoryChecks
 {
+    /// <summary>
+    /// The project's version manifest names nothing that games released before 2.1.0 do not know: they read it from the
+    /// project's newest commit, and one name they refuse leaves every one of them with no mods to browse.
+    /// </summary>
+    [Check]
+    public void TheProjectsManifestHasOnlyWhatReleasedGamesRead()
+    {
+        string file = Path.Combine(Godot.ProjectSettings.GlobalizePath("res://"), "..", ModRepository.Folder, ModRepository.Manifest);
+        var manifest = (Rebirth.Json.JsonObject)Rebirth.Json.JsonValue.Parse(File.ReadAllText(file));
+        Expect.Equal("mods", string.Join(" ", manifest.Members.Select(member => member.Key)));
+        string[] mod = ["name", "author", "description", "versions", "options", "tags", "previews"], option = ["id", "name", "description", "on"];
+        foreach ((string id, Rebirth.Json.JsonValue described) in ((Rebirth.Json.JsonObject)manifest["mods"]!).Members)
+        {
+            var given = (Rebirth.Json.JsonObject)described;
+            Expect.Equal("", string.Join(" ", given.Members.Select(member => member.Key).Except(mod)), id);
+            foreach (Rebirth.Json.JsonValue part in (given["options"] as Rebirth.Json.JsonArray)?.Items ?? [])
+                Expect.Equal("", string.Join(" ", ((Rebirth.Json.JsonObject)part).Members.Select(member => member.Key).Except(option)), id);
+        }
+    }
+
     /// <summary>Versions are ordered as NuGet orders them, a missing number 0 and a pre-release before its release.</summary>
     [Check]
     public void VersionsAreOrderedAsNuGetOrdersThem()

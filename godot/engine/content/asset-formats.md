@@ -132,7 +132,8 @@ where given, is the GitHub repository, `owner/repository`, whose `Mods` folder h
 folder, its manifest at the top of the zip or of its one folder. A GitHub repository holds its mods in a folder `Mods`
 at its top: its version manifest, `Mods/mods.json`, is `{ "mods": { id: { "name", "author", "description", "versions":
 { version: range }, "options", "tags", "previews" } } }` (`ModRepositoryData`), and a version's files are in `Mods/<id>/<version>/`, with no manifest of
-their own: installing one writes its manifest from the version manifest, its source the repository. A mod installed lies
+their own but what the version needs, if it needs anything, in `needs.json` (`ModNeedsData`; released games refuse a name they do
+not know in the version manifest, so none is added there): installing one writes its manifest from the version manifest, its source the repository. A mod installed lies
 in a folder of its version's within one named for its id in the player's `mods` folder, beside those of its versions a saved game
 needs, and `installed.json` beside them lists the mods in the player's
 order, with the repositories the player added and the sets read through and found right: `{ "mods": [ { "id", "folder", "on",

@@ -222,8 +222,9 @@ versiones del juego para las que está hecha. Los archivos de una versión está
 }
 ```
 
-Las claves son las del manifiesto, salvo `versions`, que ocupa el lugar de `version` y `game_versions`, y `api`, que da la de
-cada versión: `{ "1.1.0": 1 }`. Las `previews`
+Las claves son las del manifiesto, salvo `versions`, que ocupa el lugar de `version` y `game_versions`. `requires`, `conflicts` y
+`api` no se dan aquí, donde un juego anterior a la versión 2.1.0 los rechazaría, sino en un archivo `needs.json` en la raíz de la
+carpeta de cada versión que los tenga: `{ "api": 1, "requires": { "base-mod": "1.2.0" } }`. Las `previews`
 son rutas en la carpeta de cada versión. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
 con `source` el repositorio.
 

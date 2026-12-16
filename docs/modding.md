@@ -222,8 +222,9 @@ versions it is made for. A version's files are in `Mods/<id>/<version>/`.
 }
 ```
 
-The keys are the manifest's, but for `versions`, which takes the place of `version` and `game_versions`, and `api`, which
-gives each version's: `{ "1.1.0": 1 }`. `previews`
+The keys are the manifest's, but for `versions`, which takes the place of `version` and `game_versions`. `requires`, `conflicts`
+and `api` are not given here, where a game older than 2.1.0 would refuse them, but in a file `needs.json` at the top of each
+version's folder that has any: `{ "api": 1, "requires": { "base-mod": "1.2.0" } }`. `previews`
 are paths in each version's folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
 repository.
 

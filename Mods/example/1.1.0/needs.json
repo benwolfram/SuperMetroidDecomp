@@ -1,0 +1,3 @@
+// What this version needs. The game's version is in mods.json; here is the version of what the game offers mods' code that this
+// mod's code is written for. "requires" and "conflicts" would name other mods.
+{ "api": 1 }
