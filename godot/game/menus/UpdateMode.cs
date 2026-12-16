@@ -261,7 +261,7 @@ public partial class UpdateMode : GameMode
     {
         foreach (Act act in (Act[])[Act.Back, Act.Update])
         {
-            if (_buttons[(int)act] is { } button && pointer.On(button.GetParent<CanvasItem>()) is { } at && ButtonArea(act).HasPoint(at))
+            if (_buttons[(int)act] is { } button && pointer.On(button) is { } at && ButtonArea(act).HasPoint(at + button.Position))
                 return (int)act;
         }
 
