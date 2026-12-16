@@ -85,6 +85,9 @@ public sealed class PauseMapChecks
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         var pause = (PauseScreen)play.Session.Mode;
         var here = (Node2D)pause.FindChild("Here", true, false);
+
+        // Like the map's markers it is seen only within the frame's opening (#5059).
+        Expect.True(here.GetParent().GetParent() is Control { ClipContents: true, Name: var opening } && opening == "MarkersOpening", "the sign of where Samus is lies within the map's opening");
         for (int update = 0; update < 120 && here.Visible; update++)
             play.Step(GameAction.Jump);
         for (int update = 0; update < 60; update++)

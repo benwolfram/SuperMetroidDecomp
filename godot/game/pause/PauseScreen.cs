@@ -549,7 +549,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         // The sign of where Samus is shows its first look from the start.
         _indicator = CinematicSprite.Of(Session.Content, ContentLibrary.Made(DataFile, () => FrameTimeline.From(map.Indicator)), PixelPosition.Origin);
         _indicator.Name = "Here";
-        _marks.AddChild(_indicator);
+        _map?.ShowSign(_indicator, overMarkers: true);
         _indicator.Step();
 
         bool onMap = hasMap && !_onEquipment;
@@ -581,6 +581,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             old.QueueFree();
             layer.AddChild(shown);
             layer.MoveChild(shown, place);
+            shown.ShowSign(_indicator ?? throw NotShown(), overMarkers: true);
         }
         else
         {
