@@ -7,6 +7,7 @@ using Engine.Tests;
 using Game.Data;
 using Game.Menus;
 using Game.Settings;
+using Godot;
 
 namespace Game.Tests.Glitches;
 
@@ -380,6 +381,33 @@ public sealed class ControlsChecks
         Expect.Equal(Facing.Right, play.Samus.Facing, "just left of it, she still does");
         Settle(play, LeftAt((-120, -256)), plant, GameAction.Up, GameAction.Left);
         Expect.Equal(Facing.Left, play.Samus.Facing, "further left, she turns");
+    }
+
+    [Check]
+    public void TurningOverTheTopHerArmStaysWhereItWasAndHerBodyEasesBackUnderIt()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        Settle(play, LeftAt((40, -256)), plant, GameAction.Up);
+        Expect.Equal(Facing.Right, play.Samus.Facing, "aimed just right of straight up, she faces right");
+        Vector2 tip = play.Samus.BarrelTip;
+        bool turned = false;
+        for (int update = 0; update < 40; update++)
+        {
+            play.Step(plant, GameAction.Left);
+            Vector2 now = play.Samus.BarrelTip;
+            Expect.True(now.DistanceTo(tip) < 3, $"her barrel's end moves no more than its turn takes it, at {play.Samus.FreeHeading}: {tip} to {now}");
+            if (play.Samus.Facing == Facing.Left && !turned)
+            {
+                turned = true;
+                Expect.True(play.Samus.TurnShift.X > 8, $"as she turns, her body is drawn shifted to keep her arm where it was: {play.Samus.TurnShift}");
+            }
+
+            tip = now;
+        }
+
+        Expect.True(turned, "turning left over the top, she faces left");
+        Expect.Equal(Vector2.Zero, play.Samus.TurnShift, "and her body has eased back to her place");
     }
 
     [Check]

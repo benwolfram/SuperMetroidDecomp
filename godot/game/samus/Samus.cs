@@ -995,10 +995,23 @@ public partial class Samus : Player
     /// pixels to each side of the line from a pixel behind its joint along her pose's aim turns about the joint; none while it does not.
     /// </summary>
     public PictureBend? ArmBend => ArmTurn == 0 ? null
-        : new(ArmJoint, PoseAlong, From: -1, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
+        : new(PoseJoint, PoseAlong, From: -1, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
-    public Vector2 BarrelTip => ArmTurned(PoseArm(Aim, Facing).Tip);
+    public Vector2 BarrelTip => ArmTurned(PoseArm(Aim, Facing).Tip + TurnShift);
+
+    /// <summary>
+    /// How far her body is drawn from her place, in whole pixels, as she turns to face the other side in the free aim:
+    /// on the update she turns, by as much as keeps her arm's joint where it was, so her arm and its sight do not jump
+    /// across her as she mirrors; then a pixel less each update, easing back to nothing.
+    /// </summary>
+    public Vector2 TurnShift => new(MathF.Round(_turnShift.X), MathF.Round(_turnShift.Y));
+
+    /// <summary>The shift of <see cref="TurnShift"/> before it is rounded to whole pixels.</summary>
+    private Vector2 _turnShift;
+
+    /// <summary>How far, in pixels, <see cref="TurnShift"/> eases back each update.</summary>
+    private const float TurnShiftEase = 1;
 
     /// <summary>The way, one pixel long, her pose holds her arm.</summary>
     private Vector2 PoseAlong
@@ -1011,8 +1024,8 @@ public partial class Samus : Player
         }
     }
 
-    /// <summary>The joint her arm turns about, from her place, in pixels.</summary>
-    private Vector2 ArmJoint
+    /// <summary>The joint her arm turns about, from her picture's place, in pixels.</summary>
+    private Vector2 PoseJoint
     {
         get
         {
@@ -1021,15 +1034,18 @@ public partial class Samus : Player
         }
     }
 
+    /// <summary>The joint her arm turns about, from her place, in pixels, her body shifted by <see cref="TurnShift"/>.</summary>
+    private Vector2 ArmJoint => PoseJoint + TurnShift;
+
     /// <summary>The place <paramref name="at"/>, from her place, turned with her arm (<see cref="ArmTurn"/>) about its joint.</summary>
     private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : ArmJoint + (at - ArmJoint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The place <paramref name="at"/> turned with her arm (<see cref="ArmTurn"/>), to the nearest whole pixel.</summary>
     private PixelPosition ArmTurned(PixelPosition at)
     {
-        if (ArmTurn == 0 || Form == Crawling)
+        if ((ArmTurn == 0 && TurnShift == Vector2.Zero) || Form == Crawling)
             return at;
-        Vector2 turned = ArmTurned(new Vector2(at.X.Whole - Position.X.Whole, at.Y.Whole - Position.Y.Whole));
+        Vector2 turned = ArmTurned(new Vector2(at.X.Whole - Position.X.Whole, at.Y.Whole - Position.Y.Whole) + TurnShift);
         return PixelPosition.FromWhole(Position.X.Whole + (int)MathF.Round(turned.X), Position.Y.Whole + (int)MathF.Round(turned.Y));
     }
 
@@ -2684,12 +2700,16 @@ public partial class Samus : Player
         {
             _freeAngle = null;
             ArmTurn = 0;
+            _turnShift = Vector2.Zero;
             return false;
         }
 
         (int across, int down) = AimDirection;
         bool wasFree = _freeAngle is not null;
         Aim = Aim.DiagonalUp;
+        Vector2 jointWas = PoseJoint;
+        Facing facedWas = Facing;
+        _turnShift = _turnShift.MoveToward(Vector2.Zero, TurnShiftEase);
         int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held);
         _freeAngle = angle;
         (int cosine, _) = Settings.FreeAim.Along(angle);
@@ -2703,6 +2723,10 @@ public partial class Samus : Player
         // The angle from straight ahead, upward below nothing, as she faces.
         int ahead = Facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
         int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
+        // Turning to face the other side, her body mirrors about her arm's joint, not her middle.
+        if (wasFree && Facing != facedWas)
+            _turnShift += jointWas - PoseJoint;
+
         // Her arm turns at the shoulder from her pose's diagonal to the angle, so her arm cannon points along it.
         int poseAhead = -2 * sixteenth;
         ArmTurn = Facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;
