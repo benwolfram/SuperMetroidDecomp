@@ -16,7 +16,7 @@ namespace Engine.Content;
 internal static partial class ModCheck
 {
     /// <summary>What a file of code a mod holds ends in.</summary>
-    private const string CodeEnding = ".luau";
+    public const string CodeEnding = ".luau";
 
     /// <summary>Reads through the files of the mods laid over <paramref name="content"/> for the game <paramref name="definition"/> is of.</summary>
     /// <exception cref="ContentException">A file is wrong, or names one there is not: the failure says where in which mod.</exception>

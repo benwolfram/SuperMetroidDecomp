@@ -152,6 +152,15 @@ public sealed class GameModsChecks
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
     }
 
+    /// <summary>A part of a mod that holds code changes play wherever the code lies, so TAS SYNC sets it aside.</summary>
+    [Check]
+    public void CodeChangesPlayWhereverItLies()
+    {
+        Expect.True(ProjectDefinition.Loaded.IsLookOrSound("languages/english.json"));
+        Expect.False(ProjectDefinition.Loaded.IsLookOrSound("languages/code.luau"));
+        Expect.False(ProjectDefinition.Loaded.IsLookOrSound("code/boss.luau"));
+    }
+
     /// <summary>A recording holds the mods its session was played with, and is played with them out of the player's, and with nothing else.</summary>
     [Check]
     public void ARecordingIsPlayedWithTheModsItWasMadeWith()

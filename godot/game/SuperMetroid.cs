@@ -125,6 +125,9 @@ public partial class SuperMetroid : GameDefinition
     public override bool IsLookOrSound(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        // Code may do anything code can, wherever it lies.
+        if (path.EndsWith(Engine.Content.ModCheck.CodeEnding, StringComparison.OrdinalIgnoreCase))
+            return false;
         string[] endings = [".png", ".ogg", Engine.Content.Msu1Track.Ending, Engine.Content.ContentLibrary.WavEnding, Engine.Content.ContentLibrary.SoundLayersEnding];
         return endings.Any(ending => path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
             || path.StartsWith(LanguagesFolder + "/", StringComparison.Ordinal)
