@@ -83,7 +83,7 @@
    "until": {
     "enemies_killed": "2"
    },
-   "records": ["zebes_awake"],
+   "records": ["zebes_awake", "metal_pirates_cleared"],
    "starts_when": {
     "all": []
    }

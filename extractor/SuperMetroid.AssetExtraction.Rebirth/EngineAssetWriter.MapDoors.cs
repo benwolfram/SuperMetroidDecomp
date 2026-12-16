@@ -99,6 +99,16 @@ public sealed partial class EngineAssetWriter
             }
         }
 
+        // The X that marks a randomizer game's objectives, as Map Rando draws it (its map_tiles.rs, #5068).
+        _tree.WritePicture("areas/objective.png", ObjectiveCross.Length, ObjectiveCross.Length,
+            [.. ObjectiveCross.SelectMany(row => row.Select(pixel => pixel == '#' ? new RgbaPixel(248, 248, 248, 255) : new RgbaPixel(0, 0, 0, 0)))],
+            PictureSource.Made("the X that marks an objective on the map"));
+
+        // The check beside one that is done on the pause screen's page of them, Map Rando's too (its patch.rs, green_check).
+        _tree.WritePicture("pause/objective_done.png", ObjectiveCheck.Length, ObjectiveCheck.Length,
+            [.. ObjectiveCheck.SelectMany(row => row.Select(pixel => pixel == '#' ? new RgbaPixel(0, 248, 0, 255) : new RgbaPixel(0, 0, 0, 0)))],
+            PictureSource.Made("the check beside an objective that is done"));
+
         // No red door of the cartridge lies in a floor; a randomizer's world may have one (#4956).
         _ = DoorHalfPicture("red", RedDoor, AreaCellEdge.Bottom);
 
@@ -158,6 +168,12 @@ public sealed partial class EngineAssetWriter
 
         return path;
     }
+
+    /// <summary>The X's pixels, row by row, a "#" for each drawn.</summary>
+    private static readonly string[] ObjectiveCross = ["........", ".##..##.", ".######.", "..####..", "..####..", ".######.", ".##..##.", "........"];
+
+    /// <summary>The check's pixels, as the X's are written.</summary>
+    private static readonly string[] ObjectiveCheck = [".......#", "......##", ".....##.", "#...##..", "##.##...", ".###....", "..#.....", "........"];
 
     /// <summary>The pictures of halves of doors written so far.</summary>
     private readonly HashSet<string> _doorHalvesWritten = new(StringComparer.Ordinal);

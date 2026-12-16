@@ -332,8 +332,8 @@ public partial class Samus
     {
         bool glows = Inventory.Can(Abilities.ScrewAttack) && State switch
         {
-            WallJumpingState or SpinJumpingState { IsOfWallJump: true } when _wallJumpUpdates >= 0 => _wallJumpUpdates >= Values.WallJumpLaunchUpdates,
-            SpinJumpingState spin => _spinUpdates >= Values.SpinStartUpdates && !spin.IsReadyForWall,
+            WallJumpingState => _wallJumpSpin != WallJumpSpin.None,
+            SpinJumpingState { CountedPicture: > 0 } => true,
             _ => false,
         };
         if (glows)

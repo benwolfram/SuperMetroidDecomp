@@ -6,8 +6,8 @@ using Godot;
 namespace Game;
 
 /// <summary>
-/// What play needs to know of how far a spin's or a wall jump's pictures have got: the cartridge times her spin's
-/// sound and her screw attack's glow by them. She counts it herself, once an update as her update ends. A spin jump's
+/// What play needs to know of how far a wall jump's pictures have got: the cartridge has it strike, and times her screw
+/// attack's glow, by them. She counts it herself, once an update as her update ends. A spin jump's
 /// own pictures are counted by its state (<see cref="SpinJumpingState.CountedPicture"/>), which her visual shows.
 /// </summary>
 public partial class Samus
@@ -28,14 +28,11 @@ public partial class Samus
         Screw,
     }
 
-    /// <summary>The spin or wall jump state last counted, to tell a new one from the one going on.</summary>
-    private PlayerState? _spinSeen;
+    /// <summary>The wall jump last counted, to tell a new one from the one going on; null with none under way.</summary>
+    private WallJumpingState? _wallJumpSeen;
 
-    /// <summary>How many updates she has been in that state: none on the update it began.</summary>
-    private int _spinUpdates;
-
-    /// <summary>How many updates since her wall jump began, through the spin it goes into; below nothing with none under way.</summary>
-    private int _wallJumpUpdates = -1;
+    /// <summary>The pictures left of its launch, each held the longer in a liquid as any of hers is (#5060).</summary>
+    private PictureCount _wallJumpLaunch;
 
     private WallJumpSpin _wallJumpSpin;
 
@@ -43,7 +40,7 @@ public partial class Samus
     /// The look of the wall jump she is in, the spin it has gone into once its launch has been shown; null with no
     /// wall jump under way.
     /// </summary>
-    public string? WallJumpLook => _wallJumpUpdates < 0 ? null : _wallJumpSpin switch
+    public string? WallJumpLook => _wallJumpSeen is null ? null : _wallJumpSpin switch
     {
         WallJumpSpin.Screw => "wall_jump_screw",
         WallJumpSpin.Space => "wall_jump_space",
@@ -58,7 +55,7 @@ public partial class Samus
     /// </summary>
     public string? SpinSound => State switch
     {
-        WallJumpingState or SpinJumpingState { IsOfWallJump: true } when _wallJumpUpdates >= 0 => _wallJumpSpin switch
+        WallJumpingState when _wallJumpSeen is not null => _wallJumpSpin switch
         {
             WallJumpSpin.Screw => Sounds.ScrewAttack,
             WallJumpSpin.Space => Sounds.SpaceJump,
@@ -95,37 +92,26 @@ public partial class Samus
     }
 
     /// <summary>
-    /// Counts her spin on by one update, as her update ends. A wall jump's count runs on through the spin it lets go
-    /// into. As its launch runs out the spin it goes into is chosen, once: the plain one with her head under a liquid
-    /// and no gravity suit, else the screw attack's, else the space jump's, by what is switched on.
+    /// Counts her wall jump on by one update, as her update ends. As its launch runs out the spin it goes into is chosen,
+    /// once: the plain one with her head under a liquid and no gravity suit, else the screw attack's, else the space
+    /// jump's, by what is switched on.
     /// </summary>
-    private void CountSpin()
+    private void CountWallJump()
     {
-        if (State is not (SpinJumpingState or WallJumpingState))
+        if (State is not WallJumpingState jump)
         {
-            (_spinSeen, _spinUpdates, _wallJumpUpdates, _wallJumpSpin) = (null, 0, -1, WallJumpSpin.None);
+            (_wallJumpSeen, _wallJumpLaunch, _wallJumpSpin) = (null, PictureCount.Over, WallJumpSpin.None);
             return;
         }
 
-        if (ReferenceEquals(State, _spinSeen))
+        if (!ReferenceEquals(jump, _wallJumpSeen))
         {
-            _spinUpdates++;
-            if (_wallJumpUpdates >= 0)
-                _wallJumpUpdates++;
-        }
-        else
-        {
-            bool goesOn = State is SpinJumpingState { IsOfWallJump: true } && _wallJumpUpdates >= 0;
-            (_spinSeen, _spinUpdates) = (State, 0);
-            if (State is WallJumpingState)
-                (_wallJumpUpdates, _wallJumpSpin) = (0, WallJumpSpin.None);
-            else if (goesOn)
-                _wallJumpUpdates++;
-            else
-                (_wallJumpUpdates, _wallJumpSpin) = (-1, WallJumpSpin.None);
+            (_wallJumpSeen, _wallJumpLaunch, _wallJumpSpin) = (jump, PictureCount.Begin(this, Values.WallJumpLaunchPictures), WallJumpSpin.None);
+            return;
         }
 
-        if (_wallJumpUpdates >= Values.WallJumpLaunchUpdates && _wallJumpSpin == WallJumpSpin.None)
+        _wallJumpLaunch = _wallJumpLaunch.Stepped(this);
+        if (_wallJumpLaunch.IsOver && _wallJumpSpin == WallJumpSpin.None)
         {
             _wallJumpSpin = !Inventory.Can(Abilities.FreeInLiquid) && IsWhollyInLiquid ? WallJumpSpin.Plain
                 : Inventory.Can(Abilities.ScrewAttack) ? WallJumpSpin.Screw

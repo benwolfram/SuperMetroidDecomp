@@ -102,7 +102,7 @@
    "until": {
     "enemies_killed": "6"
    },
-   "records": ["zebes_awake"],
+   "records": ["zebes_awake", "plasma_cleared"],
    "starts_when": {
     "all": []
    }

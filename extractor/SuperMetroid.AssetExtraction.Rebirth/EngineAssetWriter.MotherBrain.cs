@@ -380,6 +380,8 @@ public sealed partial class EngineAssetWriter
 
         string escapeDoor = Change("escape_door", new(MotherBrainDeathDefinitions.EscapeDoorBlock, MotherBrainRoomMutation.EscapeDoor));
 
+        WriteObjectiveBarriers(states);
+
         // The pipes of her tank, which fall in turn: those that stand about it are the old game's falling pieces, and
         // those that hang above it the old game's thrown things.
         EngineSheetPictures tubes = _sheets.Cut(_tree, family, $"{folder}/tubes",

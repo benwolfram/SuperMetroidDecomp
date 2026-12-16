@@ -4,7 +4,8 @@ namespace Engine.Actors.Components;
 
 /// <summary>
 /// Steps a <see cref="FrameTimeline"/> once per update, when its owner says. It reports the step it is on and the cues
-/// reached; the owner acts on them. This is how gameplay-timed animation works.
+/// reached; the owner acts on them. This is how gameplay-timed animation works. An owner whose pictures are held the
+/// longer for a while, as the player's are in a liquid, says by how much as it steps: each step that begins is held so.
 /// </summary>
 public sealed class TimelinePlayer
 {
@@ -20,8 +21,12 @@ public sealed class TimelinePlayer
     /// <summary>Whether another timeline begins where the step it is on ends (<see cref="FollowWith"/>).</summary>
     public bool IsFollowed => _followedBy is not null;
 
-    /// <summary>A player at the start of <paramref name="timeline"/>.</summary>
-    public TimelinePlayer(FrameTimeline timeline) => Play(timeline);
+    /// <summary>A player at the start of <paramref name="timeline"/>, its first step held <paramref name="longer"/> updates more than its own.</summary>
+    public TimelinePlayer(FrameTimeline timeline, int longer = 0)
+    {
+        Play(timeline);
+        _updatesLeft += longer;
+    }
 
     /// <summary>
     /// A player picking <paramref name="timeline"/> up at the start of one of its steps, with the first
@@ -112,9 +117,9 @@ public sealed class TimelinePlayer
 
     /// <summary>
     /// Plays one update and returns the cues reached in it: those of the step the update falls in, the first time an
-    /// update falls in it.
+    /// update falls in it. A step that begins as it ends is held <paramref name="longer"/> updates more than its own.
     /// </summary>
-    public IReadOnlyList<string> Step()
+    public IReadOnlyList<string> Step(int longer = 0)
     {
         if (IsOver)
             return [];
@@ -124,7 +129,12 @@ public sealed class TimelinePlayer
         IsAtStepStart = false;
         _updatesLeft--;
         if (_updatesLeft == 0)
+        {
             MoveOn();
+            if (!IsOver)
+                _updatesLeft += longer;
+        }
+
         return cues;
     }
 

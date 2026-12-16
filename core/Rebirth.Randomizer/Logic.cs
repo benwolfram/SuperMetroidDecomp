@@ -259,7 +259,7 @@ public sealed class LogicRoom
         Requirement? requires = null;
         Drop[]? drops = null;
         long clears = 0, resets = 0;
-        IReadOnlyList<string> takes = [];
+        IReadOnlyList<string> takes = [], raises = [];
         (bool chargedAtStart, bool chargedAtEnd) = (false, false);
         reader.BeginObject();
         while (reader.NextProperty(out string name))
@@ -282,7 +282,8 @@ public sealed class LogicRoom
                     resets = Bits();
                     break;
                 case "sets":
-                    foreach (string flag in Flags(ReadList(reader)))
+                    raises = Flags(ReadList(reader));
+                    foreach (string flag in raises)
                         clears |= 1L << BitOf(flag)!.Value;
                     break;
                 case "takes":
@@ -303,7 +304,7 @@ public sealed class LogicRoom
         }
 
         int start = NodeOf(from ?? throw reader.Missing("from"));
-        Requirement asked = requires ?? throw reader.Missing("requires");
+        Requirement asked = ObjectivesDone.Over(requires ?? throw reader.Missing("requires"), raises);
         _from[start].Add(new LogicLink(NodeOf(to ?? throw reader.Missing("to")), drops is null ? asked : new Farms(asked, drops), clears, resets, takes, chargedAtStart, chargedAtEnd));
 
         long Bits()

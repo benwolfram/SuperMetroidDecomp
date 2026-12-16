@@ -182,7 +182,18 @@
    "small_explosion_sound": "enemy_small_explosion",
    "smoke_sound": "enemy_big_explosion",
    "starts_when": {
-    "all": []
+    "any": [
+     {
+      "none": [
+       {
+        "fact_recorded": "all_items_spawn"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "escape_started"
+     }
+    ]
    }
   }
  }

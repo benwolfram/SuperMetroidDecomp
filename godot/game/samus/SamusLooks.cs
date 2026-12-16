@@ -17,8 +17,8 @@ public static class SamusLooks
     /// <summary>The look of <paramref name="state"/>: a change of posture has the look of what it leads to, and the picture between plays as that look is taken up.</summary>
     public static string Of(Samus samus, PlayerState state) => state switch
     {
-        // A wall jump shows its launch and then the spin it goes into, through the spin state it lets go into too.
-        SpinJumpingState { IsOfWallJump: true } or WallJumpingState when samus.WallJumpLook is { } wallJump => wallJump,
+        // A wall jump shows its launch and then the spin it goes into; let go of, she is in a spin like any other.
+        WallJumpingState when samus.WallJumpLook is { } wallJump => wallJump,
         ISamusLook own => own.Look,
         Engine.Mods.ScriptedState scripted => scripted.Look,
         ChangingPostureState changing => Of(samus, changing.Then),

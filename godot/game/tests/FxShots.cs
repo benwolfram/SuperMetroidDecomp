@@ -319,10 +319,12 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // Ridley killed aboard Ceres (#5052): his death, the capsule on the floor and the self-destruct; and the station's
-        // end after it, through the credits to the last screen.
-        ("ceresridley_killed_every25", "rooms/ceres/ceres_ridley.room", "", 60, 171, Facing.Right, false, 1800),
-        ("ceresridley_killed_departat1800_atrest_every150", "rooms/ceres/ceres_ridley.room", "", 60, 171, Facing.Right, false, 14000),
+        // A randomizer game's objectives (#5068): their row of the page, the barriers in Mother Brain's room with one of the
+        // four done, and their rooms marked on the map.
+        ("randomizer_randomizer_mouse40x60y82", "rooms/crateria/landing_site.room", "", 1152, 1160, Facing.Right, false, 80),
+        ("randomized_bosses_kraid", "rooms/tourian/mother_brain.room", "ToRinkaShaft", -2, -1, Facing.Left, false, 40),
+        ("pausemap_mapworld3_revealall_randomizer_bosses", "rooms/brinstar/kraid.room", "ToKraidEyeDoor", -2, -1, Facing.Right, false, 120),
+        ("pauseobjectives_bosses_kraid", "rooms/crateria/landing_site.room", "", 1152, 1160, Facing.Right, false, 200),
     ];
 
     private int _index = -1;
@@ -469,6 +471,23 @@ public partial class FxShots : Node
                     return new Game.Cinematics.Ending { ClearHours = 1, ClearMinutes = 0, ItemsFound = 100, AnimalsEscaped = true, ShownTime = new TimeSpan(1, 23, 45) };
                 if (room.Name.StartsWith("ending", StringComparison.Ordinal))
                     return new Game.Cinematics.Ending { ClearHours = 1, ClearMinutes = 0, ItemsFound = 100, AnimalsEscaped = true };
+                // A row "_bosses" has the four bosses for its objectives, and with "_kraid" him beaten (#5068).
+                if (room.Name.Contains("_bosses", StringComparison.Ordinal))
+                {
+                    Func<GameMode> begun = play;
+                    foreach (string fact in (IEnumerable<string>)[.. Game.Randomizer.GameObjectives.FactsOf(Game.Randomizer.Objectives.Of(Game.Randomizer.ObjectiveChoice.Bosses, new System.Random(1))),
+                        .. room.Name.Contains("_kraid", StringComparison.Ordinal) ? [Game.Randomizer.GameObjectives.FactOf(Game.Randomizer.Objective.Kraid)] : (string[])[]])
+                    {
+                        Func<GameMode> then = begun;
+                        begun = () => new FactThen(fact, then);
+                    }
+
+                    play = begun;
+                }
+
+                // A row "randomized" plays as a randomizer game does, in the world as authored.
+                if (room.Name.StartsWith("randomized", StringComparison.Ordinal))
+                    return new FactThen(Game.Data.StoryEvents.AllItemsSpawn, play);
                 // A row "_mapworld<N>" plays in the world of the Randomizer mod's map N (#4886), its items as authored, shown as
                 // one map (#4928), or with "_apart" each area on a map of its own; with "_revealall", every area's map revealed.
                 if (System.Text.RegularExpressions.Regex.Match(room.Name, "_mapworld([0-9]+)") is { Success: true } mapWorld)

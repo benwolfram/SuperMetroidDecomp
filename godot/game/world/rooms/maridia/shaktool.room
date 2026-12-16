@@ -101,6 +101,8 @@
   "ShaktoolPath": {
    "kind": "shaktool_path",
    "cleared_past": 840,
+   "far_entry": "ToSpringball",
+   "cleared_back_to": 256,
    "starts_when": {
     "all": []
    },
@@ -109,6 +111,63 @@
     "none": [
      {
       "fact_recorded": "shaktool_cleared_path"
+     }
+    ]
+   }
+  },
+  "ShaktoolScreen1": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "told_at_setup": "open_fully",
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "fact_recorded": "shaktool_cleared_path"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   }
+  },
+  "ShaktoolScreen2": {
+   "kind": "camera_zone",
+   "at": [512, 0],
+   "told_at_setup": "open_fully",
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "fact_recorded": "shaktool_cleared_path"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   }
+  },
+  "ShaktoolScreen3": {
+   "kind": "camera_zone",
+   "at": [768, 0],
+   "told_at_setup": "open_fully",
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "fact_recorded": "shaktool_cleared_path"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "all_items_spawn"
      }
     ]
    }

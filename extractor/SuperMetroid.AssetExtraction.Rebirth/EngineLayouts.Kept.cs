@@ -27,6 +27,11 @@ internal sealed partial class EngineLayouts
             : new PatchCell(across, down, collision, null, BlockMirroring.None);
     }
 
+    /// <summary>One block of a patch that is the block the level has there, which something placed in the room stands over.</summary>
+    /// <inheritdoc cref="Kept"/>
+    internal PatchCell AsLevel(RoomStateSettings state, Position16<RoomBlocks> origin, int across, int down) =>
+        Kept(state, origin, across, down, BlockAt(state, origin.X + across, origin.Y + down).Terrain.Collision);
+
     /// <summary>
     /// Gives the layout of one state of a room a named patch that is one reacting block, a tile wide and so many
     /// tall, following rules given: what the old game makes where it gives blocks a reaction the level does not have.

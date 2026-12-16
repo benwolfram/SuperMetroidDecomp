@@ -115,7 +115,8 @@ public partial class GameLoad : GameMode
     /// no Ceres: a randomizer game's (#4925). It is a game saved in the gunship: she comes up out of it, the game is saved
     /// there and remembers being saved there (so the save stations' map names Crateria), and the live map is loaded from
     /// the Landing Site's area's, as at the landing on Zebes. Every item lies in every state of its room
-    /// (<see cref="Data.StoryEvents.AllItemsSpawn"/>, #4931), as the randomizer's logic counts on.
+    /// (<see cref="Data.StoryEvents.AllItemsSpawn"/>, #4931), as the randomizer's logic counts on, and the way through the
+    /// Tourian statues' room is open from the start, as Map Rando has it (#5067).
     /// </summary>
     public static GameLoad OfNewGameAtGunship(IReadOnlyList<string> facts, Engine.World.WorldLayout layout)
     {
@@ -126,6 +127,7 @@ public partial class GameLoad : GameMode
             KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(Data.Gunship.Room).Area);
             session.Progress.Record(SaveData.SavedAtFact(Data.Gunship.EntryPoint));
             session.Progress.Record(Data.StoryEvents.AllItemsSpawn);
+            session.Progress.Record(Data.StoryEvents.TourianUnlocked);
             return (new PlayingMode(Data.Gunship.Room, Data.Gunship.EntryPoint), Data.Gunship.Room, Data.Gunship.EntryPoint);
         });
     }

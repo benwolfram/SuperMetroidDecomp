@@ -173,6 +173,14 @@
    "at": [1120, 976],
    "closes_behind_entry": "ToFishTankRight"
   },
+  "WidenedWayOut": {
+   "kind": "widened_doorway",
+   "exit": "ToMainStreetLower",
+   "cleared": [16, 38, 3, 3],
+   "starts_when": {
+    "fact_recorded": "all_items_spawn"
+   }
+  },
   "Screen0x2": {
    "kind": "camera_zone",
    "at": [0, 512]

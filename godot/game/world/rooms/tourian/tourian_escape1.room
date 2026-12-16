@@ -109,6 +109,13 @@
    "at": [96, 192],
    "closes_behind_entry": "ToTourianEscape2"
   },
+  "OpenedWayBack": {
+   "kind": "opened_doorway",
+   "patch": "escape_gate_gone",
+   "starts_when": {
+    "fact_recorded": "all_items_spawn"
+   }
+  },
   "TourianBackgroundRedFlashing": {
    "kind": "colour_effect",
    "steps_file": "colours/{graphics}/tourian_background_red_flashing.json",
@@ -147,7 +154,18 @@
    "small_explosion_sound": "enemy_small_explosion",
    "smoke_sound": "enemy_big_explosion",
    "starts_when": {
-    "all": []
+    "any": [
+     {
+      "none": [
+       {
+        "fact_recorded": "all_items_spawn"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "escape_started"
+     }
+    ]
    }
   }
  }

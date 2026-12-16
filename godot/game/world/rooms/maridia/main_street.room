@@ -171,6 +171,14 @@
    "at": [352, 2000],
    "closes_behind_entry": "ToGlassTunnel"
   },
+  "WidenedWayOut": {
+   "kind": "widened_doorway",
+   "exit": "ToMtEverestLower",
+   "cleared": [45, 38, 3, 3],
+   "starts_when": {
+    "fact_recorded": "all_items_spawn"
+   }
+  },
   "Screen2x0": {
    "kind": "camera_zone",
    "at": [512, 0]

@@ -4,6 +4,7 @@ using Engine.Shared;
 using Engine.Tests;
 using Game.Data;
 using Game.Menus;
+using Game.Randomizer;
 
 namespace Game.Tests.Glitches;
 
@@ -60,6 +61,37 @@ public sealed class PauseRingChecks
         play.Step();
         play.Step(Actions.ItemSelect);
         StepUntil(play, () => play.Session.Mode is PauseScreen, [], "item select on the debug page hands back to the pause screen");
+    }
+
+    /// <summary>
+    /// In a game with objectives the page that lists them lies between the options and the map (#5068): L from the map turns to
+    /// it and on to the options, R from the options turns back to it and on to the map. It has a check beside the one done alone.
+    /// </summary>
+    [Check]
+    public void AGameWithObjectivesHasTheirPageBetweenTheOptionsAndTheMap()
+    {
+        GlitchRoom room = GlitchRoom.Open("pause_objectives", 16, 16, (_, row) => row == 12);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
+        Objective[] objectives = [Objective.Kraid, Objective.Ridley];
+        foreach (string fact in GameObjectives.FactsOf(objectives).Append(GameObjectives.FactOf(Objective.Ridley)))
+            play.Session.Progress.Record(fact);
+        play.Step(GameAction.Pause);
+        StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
+        var pause = (PauseScreen)play.Session.Mode;
+        int turn = pause.PageFade.InUpdates + pause.PageFade.OutUpdates;
+        bool Listed() => pause.FindChild("Dash", owned: false) is not null;
+        Expect.False(Listed(), "the pause opens on the map");
+
+        StepUntil(play, Listed, [Actions.AngleDown], "L held on the map turns to the objectives");
+        Expect.Equal(1, pause.FindChildren("Dash*", owned: false).Count, "the objectives not done have a dash");
+        play.Steps(turn);
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the objectives turns to the options");
+        play.Steps(turn);
+        play.Step(Actions.AngleUp);
+        StepUntil(play, () => play.Session.Mode is PauseScreen, [], "R pressed in the options turns back to the pause screen");
+        Expect.True(Listed(), "which shows the objectives");
+        play.Steps(turn);
+        StepUntil(play, () => !Listed(), [Actions.AngleUp], "R held on the objectives turns to the map");
     }
 
     /// <summary>Cancel does not leave the pause screen's CONFIG page: while paused it leaves no menu (#4752).</summary>

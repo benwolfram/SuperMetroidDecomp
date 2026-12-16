@@ -20,9 +20,11 @@ public static class RoomKinds
         Of<Effects.RealWater>(),
         Of<Rooms.EscapeRoom>(),
         Of<Rooms.LavaBubbling>(),
+        Of<Rooms.OpenedDoorway>(),
         Of<Rooms.RisingLiquidQuake>(),
         Of<Rooms.RoomWatch>(),
         Of<Rooms.TypedWarning>(),
+        Of<Rooms.WidenedDoorway>(),
         Of<Rooms.Brinstar.DachoraShaftCamera>(),
         Of<Rooms.Brinstar.KraidRoomColours>(),
         Of<Rooms.Brinstar.SamusEaters>(),
@@ -41,5 +43,6 @@ public static class RoomKinds
         Of<Rooms.Maridia.TubeRide>(),
         Of<Rooms.Norfair.CrocomireRoomShaking>(),
         Of<Rooms.Norfair.SpeedBoosterLavaquake>(),
+        Of<Rooms.ObjectiveBarriers>(),
     ];
 }

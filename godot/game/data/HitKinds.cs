@@ -54,9 +54,12 @@ public static class HitKinds
     /// <summary>A digging machine's saw, which cuts what only it can cut.</summary>
     public const string Saw = "saw";
 
+    /// <summary>The hyper beam through a randomizer game's escape, which opens what else takes a super missile, a power bomb or a bomb (<see cref="Randomizer.RandomizerEscape"/>).</summary>
+    public const string EscapeBeam = "escape_beam";
+
     /// <summary>The kinds a blow of Samus's own body carries, whichever of her powers it is.</summary>
     public static IReadOnlyList<Engine.Shared.HitKind> OfHerBody { get; } = [new(ScrewAttack), new(SpeedBoost), new(Shinespark), new(ChargedSpin)];
 
     /// <summary>Every one of them.</summary>
-    public static IReadOnlyList<string> All { get; } = [Beam, Charged, Ice, Wave, Spazer, Plasma, Missile, SuperMissile, Bomb, PowerBomb, ScrewAttack, SpeedBoost, Shinespark, ChargedSpin, Grapple, Xray, Saw];
+    public static IReadOnlyList<string> All { get; } = [Beam, Charged, Ice, Wave, Spazer, Plasma, Missile, SuperMissile, Bomb, PowerBomb, ScrewAttack, SpeedBoost, Shinespark, ChargedSpin, Grapple, Xray, Saw, EscapeBeam];
 }

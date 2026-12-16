@@ -63,6 +63,7 @@
    "wakes_when": {
     "fact_recorded": "phantoon_defeated"
    },
+   "records_use": "bowling_statue_used",
    "opened_as_it_takes_her": ["Screen1x1", "Screen2x1"],
    "opened_to_top_as_it_takes_her": ["Screen1x2", "Screen2x2"],
    "shut_as_it_frees_her": ["Screen0x1", "Screen1x1", "Screen2x1", "Screen3x1", "Screen4x1", "Screen2x2"],

@@ -130,7 +130,16 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         OnMapPage,
         OnEquipmentPage,
         OnOptionsPage,
+        OnObjectivesPage,
         Leaving,
+    }
+
+    /// <summary>This screen's own pages: those of the ring but the options, which are the options menu's.</summary>
+    private enum Page
+    {
+        Map,
+        Equipment,
+        Objectives,
     }
 
     /// <summary>A page of the ring, as a side of the bar names it: the page its button turns to.</summary>
@@ -139,6 +148,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         Map,
         Equipment,
         Options,
+        Objectives,
     }
 
     /// <summary>
@@ -148,7 +158,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// </summary>
     private static readonly Texture2D OptionsButton = GD.Load<Texture2D>("res://game/pause/options_button_plate.png");
 
-    /// <summary>The letters CONFIG is written in on its plate.</summary>
+    /// <summary>The letters CONFIG is written in on its plate, and OBJ on the objectives page's, the same plate (#5068).</summary>
     private static readonly LabelSettings OptionsButtonLetters = new() { Font = GD.Load<FontFile>("res://game/pause/config_letters.fnt"), FontSize = 8 };
 
     /// <summary>Where CONFIG's word begins on its plate.</summary>
@@ -202,7 +212,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>The held buttons that repeat on this update, which the game keeps from one pause to the next.</summary>
     private IReadOnlySet<GameAction> _repeating => Session.Service<PauseHeldButtons>().Repeating;
 
-    private bool _showsMap = true;
+    private Page _pageShown = Page.Map;
     private string _chosen = "";
     private int? _pourLeft;
     private readonly Dictionary<string, List<(string Equipment, bool Had)>> _columns = new(StringComparer.Ordinal);
@@ -383,7 +393,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     protected internal override void Resume()
     {
         _map?.Reveal(Assists.TesterAssists.Of(Session).Now(Session).MapReveal);
-        if (Doing == Phase.InUse && !_showsMap)
+        if (Doing == Phase.InUse && _pageShown == Page.Equipment)
         {
             ChooseFirst();
             ShowEquipment();
@@ -549,14 +559,14 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         // The sign of where Samus is shows its first look from the start.
         _indicator = CinematicSprite.Of(Session.Content, ContentLibrary.Made(DataFile, () => FrameTimeline.From(map.Indicator)), PixelPosition.Origin);
         _indicator.Name = "Here";
-        _marks.AddChild(_indicator);
+        _map?.ShowSign(_indicator, overMarkers: true);
         _indicator.Step();
 
         bool onMap = hasMap && !_onEquipment;
         _lit = onMap ? Lit.OnMapPage : Lit.OnEquipmentPage;
         ShowFrame();
         ChooseFirst();
-        ShowPage(onMap);
+        ShowPage(onMap ? Page.Map : Page.Equipment);
     }
 
     /// <summary>
@@ -581,6 +591,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             old.QueueFree();
             layer.AddChild(shown);
             layer.MoveChild(shown, place);
+            shown.ShowSign(_indicator ?? throw NotShown(), overMarkers: true);
         }
         else
         {
@@ -645,13 +656,14 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// map; the equipment page plays its selector and switches first, then looks for the turn to the map and to the
     /// options, and for leaving. The pages turn in a ring, map, equipment, options (#4438): forward with R and back
     /// with L, the turns the cartridge makes kept as it makes them, so that only presses it does nothing with turn to
-    /// the options; where the area has no map the ring is the equipment and the options alone.
+    /// the options; where the area has no map the ring is the equipment and the options alone. A randomizer game with
+    /// objectives has the page that lists them between the options and the map (#5068), on L from the map as Map Rando has it.
     /// </summary>
     private InUse StepInUse(GameInput input)
     {
         StepAnimations(inUse: true);
         StepHeldRepeat(input);
-        if (_showsMap && _turn == PageTurn.None)
+        if (_pageShown == Page.Map && _turn == PageTurn.None)
         {
             foreach ((string way, _, _) in ScrollingMap.Ways)
                 _arrows[way].Visible = Map().CanScroll(way);
@@ -664,12 +676,12 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             return InUse.OpensDebug;
         bool forward = _repeating.Contains(OnButton(Controls.R)) || PressedOn(input, _sides?.Right);
         bool back = _repeating.Contains(OnButton(Controls.L)) || PressedOn(input, _sides?.Left);
-        if (_showsMap)
+        if (_pageShown == Page.Map)
         {
             if (forward)
                 BeginPageTurn(Lit.OnEquipmentPage);
             else if (back)
-                BeginPageTurn(Lit.OnOptionsPage);
+                BeginPageTurn(BeforeMap);
             bool leaving = Leaves(input);
 
             // VARIA's switch to the map of another area explored (#3032), on the cartridge's A, which the map page has
@@ -689,13 +701,31 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             return leaving ? InUse.Leaves : InUse.Stays;
         }
 
+        if (_pageShown == Page.Objectives)
+        {
+            if (forward)
+                BeginPageTurn(FirstPage);
+            else if (back)
+                BeginPageTurn(Lit.OnOptionsPage);
+            return Leaves(input) ? InUse.Leaves : InUse.Stays;
+        }
+
         StepEquipment(input);
-        if (back && _map is not null)
-            BeginPageTurn(Lit.OnMapPage);
-        else if (forward || back)
+        if (back)
+            BeginPageTurn(_map is not null ? Lit.OnMapPage : BeforeMap);
+        else if (forward)
             BeginPageTurn(Lit.OnOptionsPage);
         return Leaves(input) ? InUse.Leaves : InUse.Stays;
     }
+
+    /// <summary>Whether the game has objectives, and the ring the page that lists them.</summary>
+    private bool HasObjectives => Randomizer.GameObjectives.Of(Session).Count > 0;
+
+    /// <summary>The page the ring comes to before the map, or before the equipment where the area has no map: the objectives where the game has any, else the options.</summary>
+    private Lit BeforeMap => HasObjectives ? Lit.OnObjectivesPage : Lit.OnOptionsPage;
+
+    /// <summary>The page the ring begins with: the map, or the equipment where the area has none.</summary>
+    private Lit FirstPage => _map is not null ? Lit.OnMapPage : Lit.OnEquipmentPage;
 
     /// <inheritdoc/>
     /// <remarks>The pointer pressed on the middle of the options page's bar, its EXIT and START (#4848).</remarks>
@@ -714,13 +744,18 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
     /// <summary>
     /// The turn from the options, which have darkened as a page does, goes on as a turn of this screen's pages: the page
-    /// turned to is put in place over a black update and brightens. Forward is the map, back the equipment, either the
-    /// equipment where the area has no map; with neither, the page the options were turned to from.
+    /// turned to is put in place over a black update and brightens. Forward is the objectives where the game has any, else the
+    /// map, or the equipment where the area has no map; back is the equipment; with neither, the page the options were turned to from.
     /// </summary>
     public GameMode TurnedFromOptions(bool? forward)
     {
-        bool toMap = forward is { } way ? way && _map is not null : _showsMap;
-        _lit = toMap ? Lit.OnMapPage : Lit.OnEquipmentPage;
+        _lit = (forward, _pageShown) switch
+        {
+            (true, _) => HasObjectives ? Lit.OnObjectivesPage : FirstPage,
+            (false, _) or (null, Page.Equipment) => Lit.OnEquipmentPage,
+            (null, Page.Objectives) => Lit.OnObjectivesPage,
+            _ => Lit.OnMapPage,
+        };
         ShowFrame();
         (_turn, _pageDark) = (PageTurn.Loading, _levels);
         ShowDarkness();
@@ -840,7 +875,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                     ChooseFirst();
                 }
 
-                ShowPage(map: _lit == Lit.OnMapPage);
+                ShowPage(_lit switch { Lit.OnMapPage => Page.Map, Lit.OnObjectivesPage => Page.Objectives, _ => Page.Equipment });
                 _turn = PageTurn.FadingIn;
                 _fadeWaitLeft = fade.Wait;
                 return InUse.Stays;
@@ -883,9 +918,10 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             arrow.Visible = false;
         if (inUse)
             StepHighlight();
-        if (_showsMap)
+        if (_pageShown != Page.Equipment)
         {
-            _indicator?.Step();
+            if (_pageShown == Page.Map)
+                _indicator?.Step();
             return;
         }
 
@@ -1310,13 +1346,14 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// The pages L and R turn to from the page <paramref name="lit"/> names: from the map, L back to the options and R
     /// on to the equipment; from the equipment, L back to the map (or the options where there is no map) and R on to
     /// the options; from the options, L back to the equipment and R on to the map, or to the equipment where there is
-    /// none (#4438).
+    /// none (#4438). In a game with objectives their page lies between the options and the map, or the equipment (#5068).
     /// </summary>
     private (Named Left, Named Right) Sides(Lit lit) => lit switch
     {
-        Lit.OnMapPage => (Named.Options, Named.Equipment),
-        Lit.OnEquipmentPage => (_map is not null ? Named.Map : Named.Options, Named.Options),
-        Lit.OnOptionsPage => (Named.Equipment, _map is not null ? Named.Map : Named.Equipment),
+        Lit.OnMapPage => (HasObjectives ? Named.Objectives : Named.Options, Named.Equipment),
+        Lit.OnEquipmentPage => (_map is not null ? Named.Map : HasObjectives ? Named.Objectives : Named.Options, Named.Options),
+        Lit.OnOptionsPage => (Named.Equipment, HasObjectives ? Named.Objectives : _map is not null ? Named.Map : Named.Equipment),
+        Lit.OnObjectivesPage => (Named.Options, _map is not null ? Named.Map : Named.Equipment),
         _ => throw new InvalidOperationException($"The pause screen's bar names no pages to turn to as {lit}."),
     };
 
@@ -1371,16 +1408,19 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
     /// <summary>
     /// Shows at <paramref name="at"/>, a side of the bar, the lit button of the page <paramref name="named"/>: the map's,
-    /// the equipment's, or the options page's CONFIG (<see cref="OptionsButton"/>).
+    /// the equipment's, or the options page's CONFIG or the objectives' OBJ on their plate (<see cref="OptionsButton"/>).
     /// </summary>
     private void ShowSide(Node2D parent, Vector2 at, Named named)
     {
-        if (named == Named.Options)
+        if (named is Named.Options or Named.Objectives)
         {
             Place(parent, OptionsButton, at);
+            string words = Session.Text.Get(named == Named.Options ? "pause_config" : "pause_objectives_button");
+            float spare = OptionsButton.GetWidth() - 2 * OptionsButtonWords.X - OptionsButtonLetters.Font.GetStringSize(words, fontSize: OptionsButtonLetters.FontSize).X;
             parent.AddChild(new Label
             {
-                Name = "Config", Text = Session.Text.Get("pause_config"), LabelSettings = OptionsButtonLetters, Position = at + OptionsButtonWords,
+                Name = named.ToString(), Text = words, LabelSettings = OptionsButtonLetters,
+                Position = at + OptionsButtonWords + (named == Named.Options ? Vector2.Zero : new Vector2(Mathf.Floor(spare / 2), 0)),
                 TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
             });
         }
@@ -1418,12 +1458,61 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         Texture = texture, Centered = false, Position = at, TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
     });
 
-    /// <summary>Shows one of the two pages.</summary>
-    private void ShowPage(bool map)
+    /// <summary>Where the gap of the frame's name lies, which the objectives' page writes its own over the area's in, and how far apart its lines are.</summary>
+    private static readonly Rect2 NameGap = new(81, 39, 94, 9);
+
+    private const int ObjectivesX = 72, ObjectivesStep = 12;
+
+    /// <summary>The picture beside an objective that is done.</summary>
+    private const string ObjectiveDone = "pause/objective_done.png";
+
+    /// <summary>
+    /// Shows the page that lists the game's objectives (#5068), each kind's beneath its name, with a check beside each that is done
+    /// and a dash beside each that is not, as Map Rando's lists them (its <c>pause_menu_objectives.asm</c>).
+    /// </summary>
+    private void ShowObjectives()
     {
+        Node2D page = _page ?? throw NotShown();
+        OpeningData opening = Data().Map.Opening;
+        var within = new Rect2(opening.X, opening.Y, opening.Width, opening.Height);
+        foreach (Rect2 cleared in new[] { within, NameGap })
+            page.AddChild(new ColorRect { Name = "Cleared", Color = Backdrop, Position = cleared.Position, Size = cleared.Size, MouseFilter = Control.MouseFilterEnum.Ignore });
+        string heading = Session.Text.Get("pause_objectives");
+        page.AddChild(Menus.OptionsMenuLook.Words("Heading", heading, Menus.OptionsMenuLook.Lettering.Small,
+            (Menus.OptionsMenuLook.ScreenWidth - heading.Length * Menus.OptionsMenuLook.CellWidth) / 2, (int)NameGap.Position.Y));
+
+        var kinds = Randomizer.GameObjectives.Of(Session).GroupBy(Randomizer.GameObjectives.KindOf).ToList();
+        int lines = kinds.Sum(kind => kind.Count() + 1) + kinds.Count - 1;
+        int y = (int)within.Position.Y + ((int)within.Size.Y - lines * ObjectivesStep) / 2;
+        foreach (var kind in kinds)
+        {
+            Line(Session.Text.Get(kind.Key), 0);
+            foreach (Randomizer.Objective objective in kind)
+            {
+                if (Randomizer.GameObjectives.IsDone(Session, objective))
+                    Place(page, ObjectiveDone, new Vector2(ObjectivesX, y));
+                else
+                    page.AddChild(Menus.OptionsMenuLook.Words("Dash", "-", Menus.OptionsMenuLook.Lettering.Small, ObjectivesX, y));
+                Line(Session.Text.Get(Randomizer.GameObjectives.WordsOf(objective)), 2);
+            }
+
+            y += ObjectivesStep;
+        }
+
+        void Line(string words, int indent)
+        {
+            page.AddChild(Menus.OptionsMenuLook.Words("Line", words, Menus.OptionsMenuLook.Lettering.Small, ObjectivesX + indent * Menus.OptionsMenuLook.CellWidth, y));
+            y += ObjectivesStep;
+        }
+    }
+
+    /// <summary>Shows one of this screen's pages.</summary>
+    private void ShowPage(Page shown)
+    {
+        bool map = shown == Page.Map;
         PauseData data = Data();
         Node2D page = _page ?? throw NotShown();
-        _showsMap = map;
+        _pageShown = shown;
         foreach (Node child in page.GetChildren())
         {
             page.RemoveChild(child);
@@ -1437,6 +1526,12 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         if (map)
         {
             PlaceIndicator();
+            return;
+        }
+
+        if (shown == Page.Objectives)
+        {
+            ShowObjectives();
             return;
         }
 

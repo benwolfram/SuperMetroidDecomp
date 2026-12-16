@@ -475,6 +475,7 @@ public partial class MotherBrain : ITriggerTarget
                 if (samus.State is DrainedState)
                     samus.Release();
                 Room.Session.Progress.Record(StoryEvents.EscapeStarted);
+                Randomizer.RandomizerEscape.Begin(Room.Session);
                 Room.MarkGone(Name);
                 Room.Session.Service<Escape>().Begin(Escape.ZebesTimeOf(Room.Session));
                 _death = Death.BlowUpEscapeDoor;

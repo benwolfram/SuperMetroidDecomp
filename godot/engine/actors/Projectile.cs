@@ -468,6 +468,9 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
             _hurtbox.Rect = new PixelRect(-width / 2, -height / 2, width, height);
     }
 
+    /// <summary>Has the projectile's hit carry <paramref name="kind"/> too, beside the kinds it carries.</summary>
+    public void AlsoCarry(HitKind kind) => _hit = Hit with { Kinds = Hit.Kinds.Add(kind) };
+
     /// <summary>
     /// Makes the projectile a shot of another type from now on, where it is and going as it goes: its hit's damage
     /// and kinds, its size and its timeline or picture become that type's. Its side, whoever launched it and how it

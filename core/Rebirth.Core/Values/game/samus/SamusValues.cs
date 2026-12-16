@@ -254,8 +254,8 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>The whole pixels an update a plain fall must reach for its fast-fall pictures to be shown.</summary>
     public int FastFallLookSpeed { get; set; } = 5;
 
-    /// <summary>How many updates a wall jump's launch shows before its spin begins.</summary>
-    public int WallJumpLaunchUpdates { get; set; } = 10;
+    /// <summary>How many updates each picture of a wall jump's launch is held, in order, before its spin begins.</summary>
+    public int[] WallJumpLaunchPictures { get; set; } = [];
 
     /// <summary>How many updates a spin jump shows its first picture for, before it turns.</summary>
     public int SpinStartUpdates { get; set; } = 4;

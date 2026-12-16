@@ -575,7 +575,7 @@
    "until": {
     "enemies_killed": "5"
    },
-   "records": ["zebes_awake"],
+   "records": ["zebes_awake", "pit_cleared"],
    "starts_when": {
     "all": []
    },
@@ -633,7 +633,7 @@
    "until": {
     "enemies_killed": "5"
    },
-   "records": ["zebes_awake"],
+   "records": ["zebes_awake", "pit_cleared"],
    "starts_when": {
     "all": []
    },

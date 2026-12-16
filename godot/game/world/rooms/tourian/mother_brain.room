@@ -11,7 +11,7 @@
    "music": "elevator",
    "screens": [2, 2, 2, 2],
    "scroll_layout": "MotherBrain",
-   "patches": ["glass_cleared"]
+   "patches": ["glass_cleared", "ceiling_clear", "sealed_wall_1", "sealed_wall_2", "tube_gone_1", "tube_gone_2", "tube_gone_3", "tube_gone_4", "tube_gone_5", "tube_gone_6", "tube_gone_7", "tube_gone_8", "tube_gone_9", "escape_door"]
   },
   "mother_brain_glass_destroyed": {
    "when": {
@@ -303,12 +303,45 @@
    "at": [992, 96],
    "closes_behind_entry": "ToRinkaShaft"
   },
+  "OpenedWayOut": {
+   "kind": "opened_doorway",
+   "patch": "escape_door",
+   "starts_when": {
+    "all": [
+     {
+      "entered_at": "ToTourianEscape1"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   }
+  },
   "BlueCap2": {
    "definition": "objects/door_cap_blue_right.json",
    "at": [16, 96],
    "closes_behind_entry": "ToTourianEscape1",
    "present_when": {
-    "entered_at": "ToTourianEscape1"
+    "all": [
+     {
+      "entered_at": "ToTourianEscape1"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "all_items_spawn"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Barriers": {
+   "kind": "objective_barriers",
+   "frame": "barrier_frame",
+   "columns": ["barrier_1", "barrier_2", "barrier_3", "barrier_4"],
+   "starts_when": {
+    "fact_recorded": "all_items_spawn"
    }
   },
   "Liquid": {

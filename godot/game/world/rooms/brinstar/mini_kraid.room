@@ -102,7 +102,7 @@
    "until": {
     "enemies_killed": "4"
    },
-   "records": ["zebes_awake"],
+   "records": ["zebes_awake", "mini_kraid_cleared"],
    "starts_when": {
     "all": []
    }
@@ -140,7 +140,7 @@
    "until": {
     "enemies_killed": "4"
    },
-   "records": ["zebes_awake"],
+   "records": ["zebes_awake", "mini_kraid_cleared"],
    "starts_when": {
     "all": []
    }

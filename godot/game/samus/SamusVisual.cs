@@ -175,11 +175,11 @@ public partial class SamusVisual : Node2D
         if (name != _playing || _player is null)
         {
             _playing = name;
-            _player = new TimelinePlayer(samus.Timelines.Get(name));
+            _player = new TimelinePlayer(samus.Timelines.Get(name), HeldLonger(samus, asChangeBegins: true));
         }
         else if (!ShowsStride(samus) && !ShowsRoll() && !ShowsSpin(samus))
         {
-            _player.Step();
+            _player.Step(HeldLonger(samus, asChangeBegins: false));
             if (_passing && _player.IsOver)
             {
                 // The passing pictures are done within this update: the look's own begin at once.
@@ -193,7 +193,7 @@ public partial class SamusVisual : Node2D
                     return;
                 }
 
-                _player = new TimelinePlayer(samus.Timelines.Get(_playing));
+                _player = new TimelinePlayer(samus.Timelines.Get(_playing), HeldLonger(samus, asChangeBegins: false));
             }
         }
 
@@ -403,6 +403,13 @@ public partial class SamusVisual : Node2D
         samus.Colours.ShowOn(cover);
         cover.SetShown(shown);
     }
+
+    /// <summary>
+    /// How many updates longer than its own a picture of hers is held that begins now: as play holds her timed changes'
+    /// (<see cref="Player.PictureHold"/>), whatever she is doing, as the cartridge adds her liquid's delay to every picture
+    /// of every pose ($90:82DC, #5060), but none while she faces out of the screen, where it takes the delay away ($90:818B).
+    /// </summary>
+    private static int HeldLonger(Samus samus, bool asChangeBegins) => SamusLooks.FacesOut(samus) ? 0 : samus.PictureHold(asChangeBegins);
 
     /// <summary>Whether her running look is shown by the picture of her stride play is at, rather than played by itself: while she runs, once any pictures passed through on the way into the run are done.</summary>
     private bool ShowsStride(Samus samus) => !_passing && samus.State is RunningState;
