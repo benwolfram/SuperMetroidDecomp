@@ -344,7 +344,7 @@ public sealed class BodyPowerChecks
                 for (int update = 0; update < key.Charge - (counts ? 1 : 0); update++)
                     play.Step(GameAction.Attack);
                 int charged = samus.Weapons.ChargedFor;
-                int launch = key.Doing is Doing.WallJumpSpin or Doing.WallJumpScrewSpin ? samus.Values.WallJumpLaunchUpdates + 1 : 0;
+                int launch = key.Doing is Doing.WallJumpSpin or Doing.WallJumpScrewSpin ? samus.Values.WallJumpLaunchPictures.Sum() + 1 : 0;
 
                 if (key.Doing is Doing.WallJumpLaunch or Doing.WallJumpSpin or Doing.WallJumpScrewSpin)
                 {

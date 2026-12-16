@@ -306,7 +306,7 @@ public sealed partial class EngineAssetWriter
             .With(v => v.Rules = new SamusRulesData())
             .With(v => v.StoredShineUpdates = ShinesparkDefinitions.StoredShineFrames)
             .With(v => v.StoredShineSoundUpdates = ShinesparkDefinitions.StoredShineSoundDelayFrames)
-            .With(v => v.WallJumpLaunchUpdates = SamusPoseTraits.Of(P.WallJumpRightPose).Animation.Segment(Seg.Launch).Delays.Sum())
+            .With(v => v.WallJumpLaunchPictures = SamusPictureUpdates(P.WallJumpRightPose, Seg.Launch))
             .With(v => v.SpinStartUpdates = SamusPoseTraits.Of(P.ScrewAttackRightPose).Animation.Segment(Seg.SpinStart).Delays.Sum())
 
             // A spin's pictures turn round after its first, each spin's at its own pace, and under a liquid without the

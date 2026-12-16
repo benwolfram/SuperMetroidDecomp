@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 import legacy
-from enemies import LEFT, RIGHT, Placed, quoted, snake, truth
+from enemies import LEFT, RANDOMIZER_GAME_FACT, RIGHT, Placed, quoted, snake, truth
 from sequences import STATUE_HALL
 
 BLOCK = 16
@@ -41,9 +41,6 @@ OPEN_WAY_BACK = {'BigBoy', 'DustTorizo'}
 # The rooms whose grey door, shut behind Samus for good on the cartridge, is a plain door in a randomizer game, as Map
 # Rando's patches leave it and the randomizer's logic counts on: the Pit Room's while Zebes is asleep (#4954).
 PLAIN_IN_A_RANDOMIZER_GAME = {'Pit'}
-
-# The fact no game but a randomizer's records, as it begins (StoryEvents.AllItemsSpawn).
-RANDOMIZER_GAME_FACT = 'all_items_spawn'
 
 # The rooms whose grey doors stand open in a randomizer game until the fight in them begins, the boss first hurt or an
 # item of the room taken, as Map Rando's do (its gray_doors.asm and patch.rs's keep_gray_door_room_names, #5007): Samus

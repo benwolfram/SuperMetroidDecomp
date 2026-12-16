@@ -626,10 +626,13 @@ public partial class Kraid : Enemy
         StepPart("Foot");
     }
 
-    /// <summary>Its rising out of the floor: Samus is kept to the first screen while rocks fly and it comes up.</summary>
+    /// <summary>
+    /// Its rising out of the floor: Samus is kept to the first screen while rocks fly and it comes up, but not in a
+    /// randomizer game, where she may come in by the door of the second and is let go back out by it, as Map Rando has it (#5066).
+    /// </summary>
     private void StepRise(Player samus)
     {
-        if (samus.Position.X.Whole >= 256)
+        if (samus.Position.X.Whole >= 256 && !Room.Session.Progress.Has(StoryEvents.AllItemsSpawn))
         {
             // Only her whole pixels across are set, and the view takes her to have stood there, so that her next move
             // away from the screen's edge is followed as her own.

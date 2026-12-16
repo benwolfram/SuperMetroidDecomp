@@ -187,9 +187,14 @@ public partial class MotherBrain
         ReadLateFightValues();
     }
 
-    /// <summary>Begins her seeming death: the way back is walled off.</summary>
+    /// <summary>
+    /// Begins her seeming death: the way back is walled off, and so is her way out again where a randomizer's world has it
+    /// stand open before her death opens it (#5058, Map Rando's <c>fix_mb_escape_door</c>).
+    /// </summary>
     private void BeginDescent()
     {
+        foreach (string opened in Values.EscapeDoorChange.Steps.Select(step => step.Patch).OfType<string>().Where(Room.Terrain.IsPatchApplied))
+            Room.Play(PatchSequence.Reverting(opened));
         foreach (PixelPosition dust in _sealedWallDust)
             Leave(Values.DustEffect, dust);
         foreach (string patch in _sealedWallPatches)

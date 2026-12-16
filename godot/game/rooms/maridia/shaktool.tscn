@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://engine/world/Condition.cs" id="1"]
 [ext_resource type="Script" path="res://engine/world/RoomVersion.cs" id="2"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://engine/world/BackdropWaveEffect.cs" id="12"]
 [ext_resource type="Script" path="res://engine/world/Backdrop.cs" id="13"]
 [ext_resource type="Script" path="res://game/rooms/maridia/ShaktoolPath.cs" id="14"]
+[ext_resource type="Script" path="res://engine/world/CameraZone.cs" id="15"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("1")
@@ -42,8 +43,18 @@ Parts = Array[ExtResource("1")]([])
 
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("1")
+Kind = 0
+About = "all_items_spawn"
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("1")
 Kind = 6
 Parts = Array[ExtResource("1")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("1")
+Kind = 4
+Parts = Array[ExtResource("1")]([SubResource("r6"), SubResource("r5")])
 
 [node name="Shaktool" type="Node2D"]
 script = ExtResource("3")
@@ -134,14 +145,34 @@ script = ExtResource("13")
 position = Vector2(0, 0)
 Picture = "backdrops/{graphics}/level_shaktool_default.png"
 ScrollShare = Vector2(0.75, 1)
-PresentWhen = SubResource("r5")
+PresentWhen = SubResource("r6")
 
 [node name="ShaktoolPath" type="Node" parent="."]
 script = ExtResource("14")
 StartsWhen = SubResource("r4")
 ClearedPast = 840
 RememberedAs = "shaktool_cleared_path"
-PresentWhen = SubResource("r5")
+FarEntry = "ToSpringball"
+ClearedBackTo = 256
+PresentWhen = SubResource("r6")
+
+[node name="ShaktoolScreen1" type="Node2D" parent="."]
+script = ExtResource("15")
+position = Vector2(256, 0)
+ToldAtSetup = "open_fully"
+PresentWhen = SubResource("r7")
+
+[node name="ShaktoolScreen2" type="Node2D" parent="."]
+script = ExtResource("15")
+position = Vector2(512, 0)
+ToldAtSetup = "open_fully"
+PresentWhen = SubResource("r7")
+
+[node name="ShaktoolScreen3" type="Node2D" parent="."]
+script = ExtResource("15")
+position = Vector2(768, 0)
+ToldAtSetup = "open_fully"
+PresentWhen = SubResource("r7")
 
 [node name="Backdrop2" type="Node2D" parent="."]
 script = ExtResource("13")

@@ -78,6 +78,14 @@ public sealed partial class EngineAssetWriter
                     OldTourianEscapeShaftWallObjectDefinitions.OpenedWall)));
         }
 
+        // The doorway the first escape room's gate shuts, as its level has it: a randomizer's world leads through it (#5058).
+        foreach ((RoomDefinition room, RoomStateSettings state) in EngineLayouts.States().Where(placed => placed.Room == RoomDefinitions.TourianEscape1))
+        {
+            RoomObjectPlacement gate = state.ObjectPopulation.Placements.ToArray().Single(placement => placement.Setup is MotherBrainEscapeRoomGateSetup);
+            Layouts.Patch(room, state, "escape_gate_gone", gate.Block,
+                MotherBrainEscapeGateDraws.Family.Shape(MotherBrainEscapeGateDraw.Closed).Cells.Select(part => Layouts.AsLevel(state, gate.Block, part.Cell.X, part.Cell.Y)));
+        }
+
         // The entrance's treadmill: the door come in by starts its belt one way, and with the ship's power it carries.
         foreach ((RoomDefinition room, RoomStateSettings state) in EngineLayouts.States().Where(placed => placed.Room == RoomDefinitions.WreckedShipEntrance))
         {

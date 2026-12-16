@@ -46,6 +46,13 @@ public sealed class PatchSequence
         return new PatchSequence([(patch, "", 0, "")], 0);
     }
 
+    /// <summary>A change of one step that takes <paramref name="patch"/> back at the terrain's own turn of the update it is played on, as <see cref="Applying"/> applies one.</summary>
+    public static PatchSequence Reverting(string patch)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(patch);
+        return new PatchSequence([("", patch, 0, "")], 0);
+    }
+
     /// <summary>Whether every patch has been applied.</summary>
     public bool IsOver => _next >= _steps.Count;
 

@@ -665,7 +665,7 @@ public partial class Samus : Player
         // asks neither.
         if (State is SpinJumpingState or WallJumpingState && !IsShownByScene)
         {
-            bool screw = State is SpinJumpingState { IsOfWallJump: false, ShownSound: Sounds.ScrewAttack };
+            bool screw = State is SpinJumpingState { ShownSound: Sounds.ScrewAttack };
             Room.Session.Sounds.Request(screw ? Sounds.ScrewAttackStop : Sounds.SpinJumpStop, channel: "samus");
         }
 
@@ -1998,6 +1998,8 @@ public partial class Samus : Player
             foreach (Engine.Actors.Projectile shot in Weapons.LiveOf(weapon).Except(liveBefore))
             {
                 Colours.ShowOnNew(shot);
+                if (weapon == Arsenal.Beam && Inventory.IsOn(Equipment.HyperBeam) && Randomizer.RandomizerEscape.IsUnderWay(Room.Session))
+                    shot.AlsoCarry(new HitKind(HitKinds.EscapeBeam));
                 shot.LeftOnEnding += left =>
                 {
                     if (left is Engine.Ui.IRecoloured hers)
@@ -2757,14 +2759,14 @@ public partial class Samus : Player
         }
 
         // A wall jump begun on this update kicks up its dust, once its body has been taken.
-        if (State is WallJumpingState && !ReferenceEquals(State, _spinSeen))
+        if (State is WallJumpingState && !ReferenceEquals(State, _wallJumpSeen))
             KickUpWallJumpDust();
 
         // Redux's damage boost lifts her once she has moved.
         LiftInDamageBoost();
 
-        // Her spin, her stored shine and a hurt are counted on, and then what colours her is chosen, just before she is shown.
-        CountSpin();
+        // Her wall jump, her stored shine and a hurt are counted on, and then what colours her is chosen, just before she is shown.
+        CountWallJump();
         CountStoredShine();
         int hurt = CountHurt();
         StepColours(hurt);

@@ -418,7 +418,7 @@ public partial class Station : RoomObject
     /// Whether the station has anything to do for the player: a refill station does nothing for one who is full, and
     /// a map station nothing once its area's map is revealed.
     /// </summary>
-    private bool CanBeUsed(Player player) => Kind switch
+    protected virtual bool CanBeUsed(Player player) => Kind switch
     {
         Does.Refills => Refills.Any(amount => !player.Inventory.IsFull(amount)),
         Does.RevealsMap => !MapIsRevealed,

@@ -1,17 +1,19 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://engine/world/RoomVersion.cs" id="1"]
 [ext_resource type="Script" path="res://engine/world/Room.cs" id="2"]
 [ext_resource type="Script" path="res://engine/world/Terrain.cs" id="3"]
 [ext_resource type="Script" path="res://game/rooms/doors/Door.cs" id="4"]
-[ext_resource type="PackedScene" path="res://game/enemies/powamp/powamp.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://game/enemies/crawler/crawler.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://game/objects/door_cap/door_cap.tscn" id="7"]
-[ext_resource type="Script" path="res://engine/world/CameraZone.cs" id="8"]
-[ext_resource type="Script" path="res://engine/world/Liquid.cs" id="9"]
-[ext_resource type="Script" path="res://game/effects/RealWater.cs" id="10"]
-[ext_resource type="Script" path="res://engine/world/BackdropWaveEffect.cs" id="11"]
-[ext_resource type="Script" path="res://engine/world/Backdrop.cs" id="12"]
+[ext_resource type="Script" path="res://engine/world/Condition.cs" id="5"]
+[ext_resource type="PackedScene" path="res://game/enemies/powamp/powamp.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://game/enemies/crawler/crawler.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://game/objects/door_cap/door_cap.tscn" id="8"]
+[ext_resource type="Script" path="res://game/rooms/WidenedDoorway.cs" id="9"]
+[ext_resource type="Script" path="res://engine/world/CameraZone.cs" id="10"]
+[ext_resource type="Script" path="res://engine/world/Liquid.cs" id="11"]
+[ext_resource type="Script" path="res://game/effects/RealWater.cs" id="12"]
+[ext_resource type="Script" path="res://engine/world/BackdropWaveEffect.cs" id="13"]
+[ext_resource type="Script" path="res://engine/world/Backdrop.cs" id="14"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("1")
@@ -19,6 +21,11 @@ LayoutFile = "rooms/maridia/mt_everest_in_sandless_maridia.json"
 Screens = PackedInt32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0)
 ScrollLayout = "MtEverest"
 KeepsMusic = true
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+Kind = 0
+About = "all_items_spawn"
 
 [node name="MtEverest" type="Node2D"]
 script = ExtResource("2")
@@ -104,25 +111,25 @@ ArrivalOffset = Vector2i(32, 40)
 Travel = 3
 SamusStep = 1.5
 
-[node name="Powamp" parent="." instance=ExtResource("5")]
+[node name="Powamp" parent="." instance=ExtResource("6")]
 position = Vector2(512, 384)
 GrappleTravelDistance = 112
 Untouchable = false
 AlwaysActive = true
 
-[node name="Powamp2" parent="." instance=ExtResource("5")]
+[node name="Powamp2" parent="." instance=ExtResource("6")]
 position = Vector2(776, 512)
 GrappleTravelDistance = 288
 Untouchable = false
 AlwaysActive = true
 
-[node name="Powamp3" parent="." instance=ExtResource("5")]
+[node name="Powamp3" parent="." instance=ExtResource("6")]
 position = Vector2(1024, 560)
 GrappleTravelDistance = 48
 Untouchable = false
 AlwaysActive = true
 
-[node name="Sciser" parent="." instance=ExtResource("6")]
+[node name="Sciser" parent="." instance=ExtResource("7")]
 position = Vector2(752, 903)
 DataFile = "enemies/sciser.json"
 StartsOn = 2
@@ -131,7 +138,7 @@ PressesUp = false
 CrawlSpeed = 0.5
 Look = "main_street"
 
-[node name="Sciser2" parent="." instance=ExtResource("6")]
+[node name="Sciser2" parent="." instance=ExtResource("7")]
 position = Vector2(552, 15200)
 DataFile = "enemies/sciser.json"
 StartsOn = 2
@@ -140,7 +147,7 @@ PressesUp = false
 CrawlSpeed = 1.25
 Look = "main_street"
 
-[node name="Sciser3" parent="." instance=ExtResource("6")]
+[node name="Sciser3" parent="." instance=ExtResource("7")]
 position = Vector2(360, 576)
 DataFile = "enemies/sciser.json"
 StartsOn = 3
@@ -149,7 +156,7 @@ PressesUp = false
 CrawlSpeed = 0.75
 Look = "main_street"
 
-[node name="Sciser4" parent="." instance=ExtResource("6")]
+[node name="Sciser4" parent="." instance=ExtResource("7")]
 position = Vector2(960, 952)
 DataFile = "enemies/sciser.json"
 StartsOn = 0
@@ -158,7 +165,7 @@ PressesUp = false
 CrawlSpeed = 0.75
 Look = "main_street"
 
-[node name="Sciser5" parent="." instance=ExtResource("6")]
+[node name="Sciser5" parent="." instance=ExtResource("7")]
 position = Vector2(616, 672)
 DataFile = "enemies/sciser.json"
 StartsOn = 3
@@ -167,7 +174,7 @@ PressesUp = false
 CrawlSpeed = 1.25
 Look = "main_street"
 
-[node name="Sciser6" parent="." instance=ExtResource("6")]
+[node name="Sciser6" parent="." instance=ExtResource("7")]
 position = Vector2(1177, 856)
 DataFile = "enemies/sciser.json"
 StartsOn = 1
@@ -176,53 +183,59 @@ PressesUp = false
 CrawlSpeed = 0.75
 Look = "main_street"
 
-[node name="BlueCap" parent="." instance=ExtResource("7")]
+[node name="BlueCap" parent="." instance=ExtResource("8")]
 position = Vector2(608, 32)
 DataFile = "objects/door_cap_blue_down.json"
 ClosesBehindEntry = "ToRedFish"
 
-[node name="BlueCap2" parent="." instance=ExtResource("7")]
+[node name="BlueCap2" parent="." instance=ExtResource("8")]
 position = Vector2(16, 96)
 DataFile = "objects/door_cap_blue_right.json"
 ClosesBehindEntry = "ToMainStreetUpper"
 
-[node name="BlueCap3" parent="." instance=ExtResource("7")]
+[node name="BlueCap3" parent="." instance=ExtResource("8")]
 position = Vector2(1504, 96)
 DataFile = "objects/door_cap_blue_left.json"
 ClosesBehindEntry = "ToCrabShaft"
 
-[node name="BlueCap4" parent="." instance=ExtResource("7")]
+[node name="BlueCap4" parent="." instance=ExtResource("8")]
 position = Vector2(352, 976)
 DataFile = "objects/door_cap_blue_up.json"
 ClosesBehindEntry = "ToFishTankLeft"
 
-[node name="BlueCap5" parent="." instance=ExtResource("7")]
+[node name="BlueCap5" parent="." instance=ExtResource("8")]
 position = Vector2(1120, 976)
 DataFile = "objects/door_cap_blue_up.json"
 ClosesBehindEntry = "ToFishTankRight"
 
+[node name="WidenedWayOut" type="Node" parent="."]
+script = ExtResource("9")
+Exit = NodePath("../ToMainStreetLower")
+Cleared = Rect2i(16, 38, 3, 3)
+StartsWhen = SubResource("r2")
+
 [node name="Screen0x2" type="Node2D" parent="."]
-script = ExtResource("8")
+script = ExtResource("10")
 position = Vector2(0, 512)
 OpensTo = 1
 
 [node name="Screen5x2" type="Node2D" parent="."]
-script = ExtResource("8")
+script = ExtResource("10")
 position = Vector2(1280, 512)
 OpensTo = 1
 
 [node name="Screen0x3" type="Node2D" parent="."]
-script = ExtResource("8")
+script = ExtResource("10")
 position = Vector2(0, 768)
 OpensTo = 1
 
 [node name="Screen5x3" type="Node2D" parent="."]
-script = ExtResource("8")
+script = ExtResource("10")
 position = Vector2(1280, 768)
 OpensTo = 1
 
 [node name="Liquid" type="Node2D" parent="."]
-script = ExtResource("9")
+script = ExtResource("11")
 position = Vector2(0, 0)
 TypeFile = "liquids/water_teal.json"
 Drifts = true
@@ -233,17 +246,17 @@ TideTurnAbove = 0.75
 TideTurnBelow = 1.125
 
 [node name="WaterLook" type="Node2D" parent="."]
-script = ExtResource("10")
+script = ExtResource("12")
 position = Vector2(0, 0)
 
 [node name="BackdropWave" type="Node2D" parent="."]
-script = ExtResource("11")
+script = ExtResource("13")
 position = Vector2(0, 0)
 EffectName = "backdrop_wave"
 WaveFile = "effects/backdrop_wave_water.json"
 
 [node name="Backdrop" type="Node2D" parent="."]
-script = ExtResource("12")
+script = ExtResource("14")
 position = Vector2(0, 0)
 Picture = "backdrops/{graphics}/level_mt_everest.png"
 ScrollShare = Vector2(0.75, 0.75)

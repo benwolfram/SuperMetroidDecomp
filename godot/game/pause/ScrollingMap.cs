@@ -43,8 +43,11 @@ public partial class ScrollingMap : Node2D
     private MapView? _labels;
     private MapView? _markers;
 
-    /// <summary>The opening the markers show through: the frame's opening over again, so that the markers can be laid apart from the rest of the map.</summary>
+    /// <summary>The opening the markers and the shower's own signs show through: the frame's opening over again.</summary>
     private Control? _markersOpening;
+
+    /// <summary>What whoever shows the map shows on it, under its markers and over them, laid in the screen's own pixels (<see cref="ShowSign"/>).</summary>
+    private Node2D? _signsUnder, _signsOver;
     private Vector2I _plane;
     private int _cell;
     private Rect2I _bounds;
@@ -92,8 +95,8 @@ public partial class ScrollingMap : Node2D
         map._cells.Present(area, progress, content, text);
 
         // The signs lie within the opening too: nothing of the map is drawn over its frame. The labels lie over the
-        // cells, and the markers over the labels, through an opening of their own, so that whoever shows the map can
-        // lay something of theirs between the two.
+        // cells, and the markers over the labels, through an opening of their own, with what whoever shows the map shows
+        // on it under them and over them.
         map._labels = new MapView { Name = "Labels", Window = cells, DrawsCells = false, DrawsMarkers = false };
         window.AddChild(map._labels);
         map._labels.Present(area, progress, content, text);
@@ -102,8 +105,12 @@ public partial class ScrollingMap : Node2D
             Name = "MarkersOpening", ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore, Position = window.Position, Size = window.Size,
         };
         map.AddChild(map._markersOpening);
+        map._signsUnder = new Node2D { Name = "SignsUnder", Position = -window.Position };
+        map._markersOpening.AddChild(map._signsUnder);
         map._markers = new MapView { Name = "Markers", Window = cells, DrawsCells = false, DrawsLabels = false };
         map._markersOpening.AddChild(map._markers);
+        map._signsOver = new Node2D { Name = "SignsOver", Position = -window.Position };
+        map._markersOpening.AddChild(map._signsOver);
         map._markers.Present(area, progress, content, text);
 
         map._bounds = BoundsOf(data, area, progress);
@@ -170,7 +177,7 @@ public partial class ScrollingMap : Node2D
         set => Cells().Visible = value;
     }
 
-    /// <summary>Whether the map's markers and labels show.</summary>
+    /// <summary>Whether the map's markers and labels show, and the shower's own signs with them.</summary>
     public bool ShowsSigns
     {
         get => Labels().Visible;
@@ -178,17 +185,16 @@ public partial class ScrollingMap : Node2D
     }
 
     /// <summary>
-    /// Lays the map's markers over <paramref name="under"/>, which lies over the map: for one who shows something of
-    /// their own over the map's cells and labels and under its markers, as the saved game's map shows where the game
-    /// was saved. The markers stay within the frame's opening, and go when the map goes.
+    /// Shows <paramref name="sign"/>, something of the shower's own laid in the screen's pixels, on the map: over its cells
+    /// and labels, and over its markers or under them, as the saved game's map shows where the game was saved under the
+    /// stations. Like them it is seen only within the frame's opening (#5059). One shown on another map is taken from it; it
+    /// goes when the map goes.
     /// </summary>
-    public void LiftMarkersOver(Node under)
+    public void ShowSign(Node2D sign, bool overMarkers)
     {
-        ArgumentNullException.ThrowIfNull(under);
-        Control opening = MarkersOpening();
-        opening.GetParent().RemoveChild(opening);
-        under.AddSibling(opening);
-        TreeExiting += opening.QueueFree;
+        ArgumentNullException.ThrowIfNull(sign);
+        sign.GetParent()?.RemoveChild(sign);
+        ((overMarkers ? _signsOver : _signsUnder) ?? throw NotMade()).AddChild(sign);
     }
 
     /// <summary>Where a place of the map, in its pixels, lies on the screen as the map now lies.</summary>

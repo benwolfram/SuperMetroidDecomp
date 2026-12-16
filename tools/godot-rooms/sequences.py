@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import re
 
+import camera
 import legacy
-from enemies import Placed, quoted, snake
+from enemies import RANDOMIZER_GAME_FACT, Placed, quoted, snake
 
 R = 'res://game/rooms/'
 VISUAL = 'res://engine/actors/components/ActorVisual.cs'
@@ -83,6 +84,10 @@ ESCAPE_WALL_SETUP = 'AutoDestroyWallDuringEscape'
 # passed for the path to count as cleared (ShaktoolRoomDefinitions.ClearedPathXBoundary).
 SHAKTOOL_SETUP = 'SpawnShaktoolController'
 SHAKTOOL_PATH_END = 840
+
+# Where the path counts as cleared by one who comes in at its far end in a randomizer game, and that way in (Map Rando's
+# shaktool.asm, #5064).
+SHAKTOOL_PATH_START, SHAKTOOL_FAR_ENTRY = 256, 'ToSpringball'
 ESCAPE_WALL = {'Patch': 'escape_wall_destroyed', 'BlastAt': (272, 2184), 'BlastShot': 'rooms/escape_shaft_wall_blast.json'}
 ESCAPE_WALL_POINT = (240, 2080)
 
@@ -193,8 +198,12 @@ class Sequences:
             self.placed.append(sequence('brinstar/KraidRoomColours.cs', 'KraidColours', {
                 'StartsWhen': ctx.always(), 'DataFile': quoted('bosses/kraid.json')}))
         if state.main in ESCAPES:
+            # Tourian's way out is come to only in the escape on the cartridge. A randomizer's world may lead through it
+            # before, and it shakes and blows up only once the escape has begun, as Map Rando has it (#5063).
+            escaping = ctx.always() if chosen_on or room.area != 'Tourian' else ctx.any_of([
+                ctx.none_of([ctx.fact(RANDOMIZER_GAME_FACT)]), ctx.fact('escape_started')])
             self.placed.append(sequence('EscapeRoom.cs', 'Escape', {
-                'StartsWhen': ctx.always(), **ESCAPES[state.main], 'ShakeStrength': str(ESCAPE_SHAKES[state.setup]),
+                'StartsWhen': escaping, **ESCAPES[state.main], 'ShakeStrength': str(ESCAPE_SHAKES[state.setup]),
                 'Reach': SHAKE_TILES if state.setup in ESCAPE_TILES_ALONE else SHAKE_EVERYTHING,
                 **({'StartsShakeAfresh': 'true'} if state.setup in ESCAPE_STARTS_AFRESH else {}),
                 **{name: quoted(value) for name, value in ESCAPE_BLASTS.items()}}))
@@ -203,7 +212,13 @@ class Sequences:
         if state.setup == SHAKTOOL_SETUP:
             # The watch on Shaktool's room, which records the path cleared once Samus is past its far end.
             self.placed.append(sequence('maridia/ShaktoolPath.cs', 'ShaktoolPath', {
-                'StartsWhen': ctx.always(), 'ClearedPast': str(SHAKTOOL_PATH_END), 'RememberedAs': quoted('shaktool_cleared_path')}))
+                'StartsWhen': ctx.always(), 'ClearedPast': str(SHAKTOOL_PATH_END), 'RememberedAs': quoted('shaktool_cleared_path'),
+                'FarEntry': quoted(SHAKTOOL_FAR_ENTRY), 'ClearedBackTo': str(SHAKTOOL_PATH_START)}))
+            # The room's screens but the first are shut to the view until a power bomb opens them. In a randomizer game Samus
+            # may come in at the far end, and they stand open, as Map Rando leaves them.
+            for column in range(1, room.screens[0]):
+                self.placed.append(Placed(camera.ZONE, f'ShaktoolScreen{column}', {'ToldAtSetup': quoted(camera.WORDS['Open'])},
+                                          at=(column * SCREEN, 0), enemy=False, only_when=ctx.fact(RANDOMIZER_GAME_FACT)))
         if state.setup == ESCAPE_WALL_SETUP:
             # The wall stands until Samus passes its point, and then gives way with a blast.
             wall = sequence('crateria/EscapeShaftWall.cs', 'EscapeWall', {

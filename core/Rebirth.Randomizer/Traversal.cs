@@ -47,7 +47,7 @@ public static class Traversal
         WorldGraph laid = world.GraphFor(settings.Skill);
         LogicGraph graph = laid.Graph;
         Limits most = holdings.Limits(settings.Skill);
-        IReadOnlySet<string> flags = from?.Flags ?? new HashSet<string>(), opened = from?.Opened ?? new HashSet<string>();
+        IReadOnlySet<string> flags = from?.Flags ?? LogicWorld.RaisedFromTheStart, opened = from?.Opened ?? new HashSet<string>();
         var here = new Situation(holdings, most, flags, opened, settings.Skill, null, world, Backwards: false);
         Ways[] onward = Walk(laid, here, from?.Onward), back = Walk(laid, here with { Backwards = true }, from?.Back);
 

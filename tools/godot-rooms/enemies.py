@@ -707,11 +707,17 @@ BOSSES = {
     'MotherBrainBody': ('mother_brain/mother_brain.tscn', 'mother_brain', {'FightMusic': '"mother_brain_battle"'}),
 }
 
+# The fact no game but a randomizer's records, as it begins (StoryEvents.AllItemsSpawn).
+RANDOMIZER_GAME_FACT = 'all_items_spawn'
+
 # The terrain patches a boss's room keeps once the boss is beaten: what its death did to the room. Kraid's
 # ceiling_fill_clear takes away the pieces the asset extractor fills into its ceiling's gap with the rest (#4390).
+# Mother Brain's is come back to only in a randomizer's world, where Map Rando leaves it as her fight and her death did
+# (its mb_left_entrance.asm, #5058).
 BEATEN_PATCHES = {
     'crocomire': ['bridge_collapsed', 'spike_wall_open'], 'spore_spawn': ['ceiling_open'], 'botwoon': ['wall_down'],
-    'kraid': ['ceiling_clear', 'ceiling_fill_clear', 'spikes_clear'], 'mother_brain': ['glass_cleared'],
+    'kraid': ['ceiling_clear', 'ceiling_fill_clear', 'spikes_clear'], 'mother_brain': [
+        'glass_cleared', 'ceiling_clear', 'sealed_wall_1', 'sealed_wall_2', *(f'tube_gone_{tube}' for tube in range(1, 10)), 'escape_door'],
 }
 
 for part_name in ('Top', 'Middle', 'Bottom'):

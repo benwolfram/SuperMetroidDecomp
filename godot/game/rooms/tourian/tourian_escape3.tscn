@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://engine/world/RoomVersion.cs" id="1"]
 [ext_resource type="Script" path="res://engine/world/Room.cs" id="2"]
@@ -26,8 +26,23 @@ Parts = Array[ExtResource("5")]([])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
-Kind = 4
-Parts = Array[ExtResource("5")]([])
+Kind = 0
+About = "all_items_spawn"
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+Kind = 6
+Parts = Array[ExtResource("5")]([SubResource("r3")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("5")
+Kind = 0
+About = "escape_started"
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("5")
+Kind = 5
+Parts = Array[ExtResource("5")]([SubResource("r4"), SubResource("r5")])
 
 [node name="TourianEscape3" type="Node2D"]
 script = ExtResource("2")
@@ -164,7 +179,7 @@ GlowsRedAsShown = true
 
 [node name="Escape" type="Node" parent="."]
 script = ExtResource("11")
-StartsWhen = SubResource("r3")
+StartsWhen = SubResource("r6")
 TurnsHarder = false
 ShakeStrength = 2
 Reach = 2

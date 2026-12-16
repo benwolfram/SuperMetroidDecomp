@@ -536,6 +536,14 @@ ALL_ITEMS_SPAWN = {
 SIGHT_HIDING_ENEMIES = {'Kraid', 'Crocomire', 'CrocomireTongue', 'PhantoonBody', 'DraygonBody', 'MotherBrainHead'}
 
 
+# The ways out one block high that are as high as a doorway in a randomizer game, whose maps lead Samus in by them on foot,
+# by the room's name: the way out, and the blocks cleared above it, as Map Rando's rooms have them (#5065).
+WIDENED_WAYS_OUT = {
+    'MainStreet': ('ToMtEverestLower', (45, 38, 3, 3)),
+    'MtEverest': ('ToMainStreetLower', (16, 38, 3, 3)),
+}
+
+
 # Parts of a room played as rooms of their own, by the room's name: the name the extractor gives the part's layout,
 # the room's ways in that lie in it, and the part, in the room's own pixels. A door leads from the rest of the room
 # into the part, which the cartridge never shows past the door: the extractor writes the room's layout without it and
@@ -913,7 +921,23 @@ class Generator:
                         elsewhere = (door.object_block[0] * BLOCK // SCREEN, door.object_block[1] * BLOCK // SCREEN) != door.to_screen
                         if door.object_block not in placed_objects.level_caps and (made_later or elsewhere):
                             thing.only_when = ctx.entered_at(entered)
+                            if made_later:
+                                # A randomizer's world leads in by that way, which stands open behind her with no cap
+                                # until Mother Brain's first form is beaten, as Map Rando has it (#5058).
+                                randomized = ctx.fact(objects.RANDOMIZER_GAME_FACT)
+                                thing.only_when = ctx.all_of([ctx.entered_at(entered), ctx.none_of([randomized])])
+                                things.append(sequences.sequence('OpenedDoorway.cs', 'OpenedWayOut', {
+                                    'Patch': quoted('escape_door'), 'StartsWhen': ctx.all_of([ctx.entered_at(entered), randomized])}))
             things.extend(placed_objects.placed)
+            if room.name in WIDENED_WAYS_OUT:
+                way_out, (x, y, across, down) = WIDENED_WAYS_OUT[room.name]
+                things.append(sequences.sequence('WidenedDoorway.cs', 'WidenedWayOut', {
+                    'Exit': f'NodePath("../{way_out}")', 'Cleared': f'Rect2i({x}, {y}, {across}, {down})',
+                    'StartsWhen': ctx.fact(objects.RANDOMIZER_GAME_FACT)}))
+            if any('MotherBrainEscapeRoomGateSetup' in line for line in self.object_lists[state.objects]):
+                # The gate that shuts the first escape room's way back is not there in a randomizer game (#5062).
+                things.append(sequences.sequence('OpenedDoorway.cs', 'OpenedWayBack', {
+                    'Patch': quoted('escape_gate_gone'), 'StartsWhen': ctx.fact(objects.RANDOMIZER_GAME_FACT)}))
             for boss in [thing for thing in things if thing.boss == 'phantoon']:
                 # The door of Phantoon's room is drawn shut over its cap while the fight lasts, so the cap is put out
                 # of sight: it still stands there, sealed, and takes the shots that meet the door.

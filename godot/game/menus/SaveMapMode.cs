@@ -297,8 +297,7 @@ public partial class SaveMapMode : GameMode
         SaveMapMarkerData marker = room.Marker;
         PlacedPictureData backing = marker.Backing;
         _backing = Picture("Backing", backing.Picture, backing.X, backing.Y);
-        _marks.AddChild(_backing);
-        LiftMarkers();
+        ShowSaveMarker();
         _marks.AddChild(_arrowMarks);
         foreach ((string way, _, _) in ScrollingMap.Ways)
         {
@@ -332,15 +331,20 @@ public partial class SaveMapMode : GameMode
         scene.AddChild(_map);
         if (_marks?.GetParent() == scene)
             scene.MoveChild(_map, _marks.GetIndex());
-        if (_backing?.GetParent() is not null)
-            LiftMarkers();
+        if (_backing is not null)
+            ShowSaveMarker();
     }
 
     /// <summary>
-    /// Lays the map's markers over the save's marker and its backing, and under the arrows: the cartridge draws the
-    /// ship and the stations over where the game was saved, and the map's labels under it.
+    /// Shows the save's marker over its backing on the map, under its markers: the cartridge draws the ship and the
+    /// stations over where the game was saved, and the map's labels under it.
     /// </summary>
-    private void LiftMarkers() => Map().LiftMarkersOver(_backing ?? throw NotShown());
+    private void ShowSaveMarker()
+    {
+        Map().ShowSign(_backing ?? throw NotShown(), overMarkers: false);
+        if (_pulse is { } pulse)
+            Map().ShowSign(pulse, overMarkers: false);
+    }
 
     /// <summary>Sets the area's map as it is each time it is come to: laid about the place saved at, its marker's pulse and its highlight begun again.</summary>
     private void BeginRoomMap()
@@ -352,18 +356,12 @@ public partial class SaveMapMode : GameMode
             LayMap(scene, new Vector2I(frame.X, frame.Y));
         }
 
-        Node2D marks = _marks ?? throw NotShown();
-        if (_pulse is { } before)
-        {
-            marks.RemoveChild(before);
-            before.QueueFree();
-        }
+        _pulse?.QueueFree();
 
         // The marker shows its first look from the start, and its backing with it.
         _pulse = CinematicSprite.Of(Session.Content, ContentLibrary.Made(DataFile, () => FrameTimeline.From(room.Marker.Pulse)), PixelPosition.Origin);
         _pulse.Name = "Pulse";
-        marks.AddChild(_pulse);
-        marks.MoveChild(_pulse, (_backing ?? throw NotShown()).GetIndex() + 1);
+        ShowSaveMarker();
         _pulse.Step();
         _showsBacking = true;
         (_look, _lookLeft) = (0, room.Highlight.FirstUpdates);
