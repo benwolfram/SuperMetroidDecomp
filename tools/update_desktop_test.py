@@ -27,7 +27,7 @@ GODOT_DIR = ROOT / "godot"
 PROJECT = GODOT_DIR / "project.godot"
 SOURCE = GODOT_DIR / "game/menus/ReleaseCheck.cs"
 PORT = 8765
-BASE = f"https://localhost:{PORT}"
+BASE = f"http://127.0.0.1:{PORT}"
 SCENE = "res://game/menus/update_now_test.tscn"
 
 SYSTEM = sys.argv[1]
@@ -84,7 +84,6 @@ def stamp(original, version, cert):
     text = text.replace("[rebirth]\n", f'[rebirth]\n\nupdate/releases="{BASE}/releases.json"\n', 1)
     text = text.replace('run/main_scene=', f'run/main_scene="{SCENE}"\nrun/old_main_scene=', 1)
     text += f'\n[autoload]\n\nUpdateNowTest="*res://game/menus/UpdateNowTest.cs"\n'
-    text += f'\n[network]\n\ntls/certificate_bundle_override="{cert.as_posix()}"\n'
     PROJECT.write_text(text, encoding="utf-8")
 
 
@@ -122,9 +121,6 @@ def serve(feed, cert, key):
             log.flush()
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), partial(Handler, directory=str(feed)))
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    context.load_cert_chain(cert, key)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
 

@@ -108,11 +108,13 @@ public static class GitHub
     private static async Task<(int Code, string? Location)> Ask(string url, SceneTree frames, Action<int> received, Stream body, CancellationToken cancel)
     {
         var address = new Uri(url);
-        if (address.Scheme != Uri.UriSchemeHttps)
+        // TEST BRANCH ONLY (t3/update-desktop-test): plain http to 127.0.0.1, for the runner's own feed.
+        bool local = address.Scheme == Uri.UriSchemeHttp && address.Host == "127.0.0.1";
+        if (address.Scheme != Uri.UriSchemeHttps && !local)
             throw new IOException($"{url} is not an https:// address.");
         using var client = new HttpClient();
         var quiet = new Quiet(address.Host);
-        Expect(client.ConnectToHost($"https://{address.Host}", address.Port, TlsOptions.Client()), $"connect to {address.Host}");
+        Expect(local ? client.ConnectToHost(address.Host, address.Port) : client.ConnectToHost($"https://{address.Host}", address.Port, TlsOptions.Client()), $"connect to {address.Host}");
         while (client.GetStatus() is HttpClient.Status.Resolving or HttpClient.Status.Connecting)
             await NextFrame(client, frames, quiet, cancel);
         if (client.GetStatus() != HttpClient.Status.Connected)
