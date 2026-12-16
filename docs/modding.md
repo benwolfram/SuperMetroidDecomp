@@ -388,7 +388,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   them of the rest as she becomes full. It gives her `refill_holds_invincibility` as true too: every update of a refill
   by the reserves themselves, its last too, adds one to what is left of her safety from a hurt before it is counted
   down, as Redux's refill does every frame ($82:DC34), so she comes out of it as safe as she went in; the cartridge's
-  safety runs down beneath the refill, and a hit just after it lands. Older versions of the mod carry its other files
-  empty.
+  safety runs down beneath the refill, and a hit just after it lands. And it gives the equipment page's reserve
+  `pour_can_stop` as true (`pause/pause.json`): pouring them by hand stops as the selector leaves the pouring line, as
+  Redux's page zeroes its count whenever the selector is off that line ($82:AC52, $82:DC60), and at a press while it
+  pours, the selector going back to the line above ($82:AF57); the cartridge's goes on by itself as the selector comes
+  back and takes no notice of a press. Older versions of the mod carry its other files empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

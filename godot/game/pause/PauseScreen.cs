@@ -72,7 +72,8 @@ namespace Game;
 /// and that a tank fewer than "flicker_below_steps" steps full shows its next step on and off, "flicker_updates"
 /// each way), the mode ("auto", "manual"), three "digits"
 /// (each a place and ten pictures), the places of the selector on its two lines ("mode_selector",
-/// "transfer_selector") and how much pours an update ("pour_per_update").
+/// "transfer_selector"), how much pours an update ("pour_per_update"), and whether the pouring can be stopped
+/// ("pour_can_stop", by the selector leaving its line or a press while it pours; false as on the cartridge).
 /// Every picture is given with where its corner goes.
 /// </remarks>
 public partial class PauseScreen : GameMode, Menus.IPageRing
@@ -963,6 +964,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         // A tap flashes what it takes, and takes it once the flash has played (#4838).
         taken = _tapTake.Taken(taken, input.Pointer.Tapped, () => TapFlash.Over(
             _selector?.GetParent() ?? throw NotShown(), LineArea(_controls[pointed ?? throw new InvalidOperationException("A tap took no line.")])));
+        // Pouring that can stop stops as the selector is anywhere but on its line, not to go on by itself there again.
+        if (_chosen != ReserveTransfer && Data().Equipment.Reserve.PourCanStop)
+            _pourLeft = null;
         Line chosen = Chosen();
         bool confirm = input.WasPressed(GameAction.Confirm) || taken;
         bool changed = false;
@@ -1000,7 +1004,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// how they refill, confirm changes it. On the pouring line, confirm starts the pouring, which then goes on every
     /// update the selector is there: a part of her reserves goes into her energy, with a sound every so often, until
     /// she is full or they have run out; either way they are then empty and the selector goes back to the line above.
-    /// Where her values say her reserves keep the rest
+    /// Where the page says the pouring can stop (<see cref="ReserveData.PourCanStop"/>), a press while it pours stops
+    /// it, as the selector leaving the line does. Where her values say her reserves keep the rest
     /// (<see cref="Rebirth.Values.SamusValues.ReservesKeepTheRest"/>), they keep what she did not need, and the pouring
     /// ends on the update after its last, the first that gives her nothing, unless its count of updates, which starts
     /// at what they held rounded up to a whole sound's worth, ran out on that last: then it is over with the selector
@@ -1024,6 +1029,13 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             if (!confirm)
                 return false;
             left = (inventory.Amount(Amounts.ReserveEnergy) + every - 1) / every * every;
+        }
+        else if (confirm && Data().Equipment.Reserve.PourCanStop)
+        {
+            // A press while it pours stops it, with nothing poured on that update, and the selector goes back up.
+            _pourLeft = null;
+            _chosen = ReserveMode;
+            return true;
         }
 
         if (left % every == 0)

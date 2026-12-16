@@ -163,7 +163,7 @@
         {
           "id": "reserve_tanks",
           "name": "Reserve Tanks",
-          "description": "A reserve tank comes full, a refill leaves in the reserves what she did not need, and she stays safe from a hurt through it, as in Redux.",
+          "description": "A reserve tank comes full, a refill leaves in the reserves what she did not need and keeps her safe from a hurt, and pouring them by hand stops when asked, as in Redux.",
           "on": true
         }
       ],

@@ -11,8 +11,9 @@ namespace Game.Tests.Glitches;
 /// <summary>
 /// The Super Metroid Redux mod's Reserve Tanks, Nodever2's and Benox50's reserve tank fixes: a reserve tank comes full
 /// ($84:8986), and her reserves keep what is left once she is full, refilled by themselves or poured on the pause
-/// screen ($82:DC31, $82:AF4F), and a refill by themselves holds her safety from the hurt that started it ($82:DC34);
-/// nothing of it but the reserve tank's data and her own.
+/// screen ($82:DC31, $82:AF4F), a refill by themselves holds her safety from the hurt that started it ($82:DC34), and
+/// pouring on the pause screen stops as the selector leaves its line or at a press ($82:DC60, $82:AF57); nothing of it
+/// but the reserve tank's data, her own and the pause screen's.
 /// </summary>
 public sealed class ReduxReserveTanksChecks
 {
@@ -24,6 +25,15 @@ public sealed class ReduxReserveTanksChecks
 
     /// <summary>A press down on the equipment page.</summary>
     private static readonly GameAction[] Down = [GameAction.MenuDown];
+
+    /// <summary>A press up on the equipment page.</summary>
+    private static readonly GameAction[] Up = [GameAction.MenuUp];
+
+    /// <summary>A press right on the equipment page.</summary>
+    private static readonly GameAction[] Right = [GameAction.MenuRight];
+
+    /// <summary>A press left on the equipment page.</summary>
+    private static readonly GameAction[] Left = [GameAction.MenuLeft];
 
     /// <summary>A press of confirm on the equipment page, as the cartridge's A.</summary>
     private static readonly GameAction[] Confirm = [GameAction.Jump, GameAction.Confirm];
@@ -64,8 +74,8 @@ public sealed class ReduxReserveTanksChecks
     [Check]
     public void TheReservesKeepWhatIsLeftAfterPouring()
     {
-        Expect.Equal("99 51", Poured(On, [Down, Confirm]), "with the option on");
-        Expect.Equal("99 0", Poured(Off, [Down, Confirm]), "with the option off");
+        Expect.Equal("99 51", Poured(On, (0, Down), (1, Confirm)), "with the option on");
+        Expect.Equal("99 0", Poured(Off, (0, Down), (1, Confirm)), "with the option off");
     }
 
     /// <summary>
@@ -150,6 +160,51 @@ public sealed class ReduxReserveTanksChecks
     }
 
     /// <summary>
+    /// With 50 energy of 99 and her reserves holding 100, poured by hand: down to the pouring line, confirm, and up off
+    /// it 20 updates later, then down onto it again 10 updates after that. With the option on the pouring stopped as
+    /// the selector left the line and does not go on by itself, as Redux's equipment page zeroes its pouring count
+    /// whenever the selector is off that line ($82:AC52, $82:DC60): she has 21 poured, the update of the press up
+    /// pouring before the selector moves as the cartridge's does, 71, and they keep 79. Off, the cartridge's goes on as
+    /// the selector comes back, and she is full, the reserves empty.
+    /// </summary>
+    [Check]
+    public void LeavingThePouringLineStopsThePouring()
+    {
+        Expect.Equal("71 79", Poured(On, (0, Down), (1, Confirm), (21, Up), (31, Down)), "with the option on");
+        Expect.Equal("99 0", Poured(Off, (0, Down), (1, Confirm), (21, Up), (31, Down)), "with the option off");
+    }
+
+    /// <summary>
+    /// With 50 energy of 99, her reserves holding 100 and the Hi-Jump Boots had, poured by hand: down to the pouring
+    /// line, confirm, right off it into the boots 20 updates later, left from them 10 updates after that, which goes to
+    /// the line of how they refill, and down onto the pouring line again 10 updates later. With the option on the
+    /// pouring stopped as the selector went to another column, as Redux's page zeroes its count whenever the selector
+    /// is anywhere but on that line ($82:AC52, $82:DC60): 71, the press right's update pouring, and they keep 79. Off,
+    /// the cartridge's goes on as the selector comes back, and she is full, the reserves empty.
+    /// </summary>
+    [Check]
+    public void GoingToAnotherColumnStopsThePouring()
+    {
+        (int, GameAction[])[] presses = [(0, Down), (1, Confirm), (21, Right), (31, Left), (41, Down)];
+        string[] had = [Equipment.HiJumpBoots];
+        Expect.Equal("71 79", PouredHaving(On, had, presses), "with the option on");
+        Expect.Equal("99 0", PouredHaving(Off, had, presses), "with the option off");
+    }
+
+    /// <summary>
+    /// With 50 energy of 99 and her reserves holding 100, poured by hand: down to the pouring line, confirm, and
+    /// confirm again 20 updates later. With the option on the second press stops it, with nothing poured on its
+    /// update, as Redux's pouring does at a new press of A ($82:AF57): she has the 20 poured, 70, and they keep 80.
+    /// Off, the cartridge's pouring takes no notice, and she is full, the reserves empty.
+    /// </summary>
+    [Check]
+    public void APressStopsThePouring()
+    {
+        Expect.Equal("70 80", Poured(On, (0, Down), (1, Confirm), (21, Confirm)), "with the option on");
+        Expect.Equal("99 0", Poured(Off, (0, Down), (1, Confirm), (21, Confirm)), "with the option off");
+    }
+
+    /// <summary>
     /// Stands her in a room of floor with no energy left and her reserves holding 100, refilling by themselves, and
     /// plays until the refill is over: her energy and reserves then, and the updates she was refilled on.
     /// </summary>
@@ -176,19 +231,24 @@ public sealed class ReduxReserveTanksChecks
 
     /// <summary>
     /// Pauses with 50 energy and her reserves holding 100, poured by hand, turns to the equipment page, whose selector
-    /// rests on how they refill, presses each of <paramref name="presses"/> on an update of its own, then plays two
-    /// hundred updates more: her energy and reserves then.
+    /// rests on how they refill, and plays 250 updates, pressing each of <paramref name="presses"/> on its update:
+    /// her energy and reserves then.
     /// </summary>
-    private static string Poured(ProjectMod mod, GameAction[][] presses)
+    private static string Poured(ProjectMod mod, params (int Update, GameAction[] Press)[] presses) =>
+        PouredHaving(mod, [], presses);
+
+    /// <summary>
+    /// As <see cref="Poured"/>, with <paramref name="had"/> had as well, for the selector to move onto.
+    /// </summary>
+    private static string PouredHaving(ProjectMod mod, string[] had, (int Update, GameAction[] Press)[] presses)
     {
-        using GlitchPlay play = ReduxEquipmentPageChecks.Paused([mod], found: 0, setup: samus =>
+        using GlitchPlay play = ReduxEquipmentPageChecks.Paused([mod], found: 0, had: had, setup: samus =>
         {
             GiveReserves(samus, auto: false);
             samus.Inventory.Restore(Amounts.Energy, 50);
         });
-        foreach (GameAction[] press in presses)
-            play.Step(press);
-        play.Steps(200);
+        for (int update = 0; update < 250; update++)
+            play.Step(presses.FirstOrDefault(press => press.Update == update).Press ?? []);
         Inventory inventory = play.Samus.Inventory;
         Expect.True(play.Session.Mode is PauseScreen, "still paused");
         return $"{inventory.Amount(Amounts.Energy)} {inventory.Amount(Amounts.ReserveEnergy)}";

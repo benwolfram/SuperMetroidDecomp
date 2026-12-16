@@ -404,8 +404,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   queda al llenarse ella. Da también como true su `refill_holds_invincibility`: cada actualización de un rellenado por
   las propias reservas, también la última, suma uno a lo que le queda de su protección tras un daño antes de que se
   descuente, como el rellenado de Redux hace cada fotograma ($82:DC34), así que sale de él tan protegida como entró; la
-  protección del cartucho se agota bajo el rellenado, y un golpe justo después la alcanza. Las versiones anteriores del
-  mod llevan vacíos sus otros archivos.
+  protección del cartucho se agota bajo el rellenado, y un golpe justo después la alcanza. Y da como true el
+  `pour_can_stop` de la reserva de la página del equipo (`pause/pause.json`): verterlas a mano se detiene cuando el
+  selector sale de la línea de vertido, como la página de Redux pone a cero su cuenta siempre que el selector está fuera
+  de esa línea ($82:AC52, $82:DC60), y con una pulsación mientras vierte, volviendo el selector a la línea de arriba
+  ($82:AF57); la del cartucho sigue sola cuando el selector vuelve y no hace caso de una pulsación. Las versiones
+  anteriores del mod llevan vacíos sus otros archivos.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.
