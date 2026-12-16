@@ -651,5 +651,19 @@
   "xray_scope_title": "VISOR DE RAIO-X",
   "zebes_time_bomb_subtitle_0": "自爆装置作動！",
   "zebes_time_bomb_subtitle_1": "脱出せよ！",
-  "zebes_time_bomb_warning": "BOMBA ATIVADA!\nFUJA IMEDIATAMENTE!"
+  "zebes_time_bomb_warning": "BOMBA ATIVADA!\nFUJA IMEDIATAMENTE!",
+  "randomizer_objectives": "OBJETIVOS",
+  "randomizer_bosses": "CHEFES",
+  "randomizer_minibosses": "MINICHEF",
+  "randomizer_metroids": "METROIDS",
+  "randomizer_chozos": "CHOZOS",
+  "randomizer_pirates": "PIRATAS",
+  "randomizer_random": "SORTEIO",
+  "randomizer_objectives_none_description": "O CAMINHO A MOTHER BRAIN\nESTÁ ABERTO DESDE O INÍCIO",
+  "randomizer_bosses_description": "VENÇA KRAID, PHANTOON,\nDRAYGON E RIDLEY PARA\nCHEGAR A MOTHER BRAIN",
+  "randomizer_minibosses_description": "SPORE SPAWN, CROCOMIRE,\nBOTWOON E GOLDEN TORIZO\nANTES DE MOTHER BRAIN",
+  "randomizer_metroids_description": "MATE OS METROIDS DAS\nSUAS QUATRO SALAS ANTES\nDE MOTHER BRAIN",
+  "randomizer_chozos_description": "VENÇA OS DOIS TORIZOS E\nUSE AS DUAS ESTÁTUAS\nANTES DE MOTHER BRAIN",
+  "randomizer_pirates_description": "LIMPE PIT, MINI-KRAID,\nPLASMA E METAL PIRATES\nANTES DE MOTHER BRAIN",
+  "randomizer_random_description": "QUATRO OBJETIVOS SORTEADOS,\nMARCADOS X NO MAPA,\nANTES DE MOTHER BRAIN"
 }

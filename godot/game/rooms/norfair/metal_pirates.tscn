@@ -119,7 +119,7 @@ ClosesBehindEntry = "ToPlowerhouse"
 script = ExtResource("8")
 StartsWhen = SubResource("r3")
 Until = SubResource("r2")
-Records = PackedStringArray("zebes_awake")
+Records = PackedStringArray("zebes_awake", "metal_pirates_cleared")
 
 [node name="BlueCap" parent="." instance=ExtResource("7")]
 position = Vector2(736, 96)

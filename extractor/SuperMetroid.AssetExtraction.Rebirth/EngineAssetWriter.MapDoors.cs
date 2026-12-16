@@ -99,6 +99,11 @@ public sealed partial class EngineAssetWriter
             }
         }
 
+        // The X that marks a randomizer game's objectives, as Map Rando draws it (its map_tiles.rs, #5068).
+        _tree.WritePicture("areas/objective.png", ObjectiveCross.Length, ObjectiveCross.Length,
+            [.. ObjectiveCross.SelectMany(row => row.Select(pixel => pixel == '#' ? new RgbaPixel(248, 248, 248, 255) : new RgbaPixel(0, 0, 0, 0)))],
+            PictureSource.Made("the X that marks an objective on the map"));
+
         // No red door of the cartridge lies in a floor; a randomizer's world may have one (#4956).
         _ = DoorHalfPicture("red", RedDoor, AreaCellEdge.Bottom);
 
@@ -158,6 +163,9 @@ public sealed partial class EngineAssetWriter
 
         return path;
     }
+
+    /// <summary>The X's pixels, row by row, a "#" for each drawn.</summary>
+    private static readonly string[] ObjectiveCross = ["........", ".##..##.", ".######.", "..####..", "..####..", ".######.", ".##..##.", "........"];
 
     /// <summary>The pictures of halves of doors written so far.</summary>
     private readonly HashSet<string> _doorHalvesWritten = new(StringComparer.Ordinal);

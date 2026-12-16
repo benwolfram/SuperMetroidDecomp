@@ -438,6 +438,10 @@ public partial class MotherBrain : Enemy, IClosingStep, Engine.Actors.Components
             BrainShake = 1;
         if (samus.Position.X.Whole >= 236 || HeadHealth != 0)
             return;
+
+        // In a randomizer game she does not fall before its objectives are done, however Samus came to her (#5068).
+        if (!Randomizer.GameObjectives.AllDone(Room.Session))
+            return;
         SeemToDie();
     }
 

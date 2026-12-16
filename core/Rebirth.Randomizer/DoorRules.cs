@@ -188,7 +188,11 @@ public sealed class DoorRules
     /// other and may both be dealt one, and every other door blue. A pair drawn one of whose doors stands in a cell of its
     /// room another colour was dealt in stays blue, as Map Rando leaves it, so that the map shows one colour a cell.
     /// </summary>
-    public DealtDoors Deal(Func<ExitRef, ExitRef?> leadsTo, IReadOnlyDictionary<DoorColour, int> counts, Random random)
+    /// <param name="leadsTo">Where each exit leads; null for nowhere.</param>
+    /// <param name="counts">How many pairs are dealt each colour.</param>
+    /// <param name="random">What draws them.</param>
+    /// <param name="objectives">The game's objectives: no door of a room one is marked in on the map is dealt a colour (<see cref="Objectives.UndealtRoomOf"/>); null for none.</param>
+    public DealtDoors Deal(Func<ExitRef, ExitRef?> leadsTo, IReadOnlyDictionary<DoorColour, int> counts, Random random, IReadOnlyList<Objective>? objectives = null)
     {
         ArgumentNullException.ThrowIfNull(leadsTo);
         ArgumentNullException.ThrowIfNull(counts);
@@ -197,10 +201,12 @@ public sealed class DoorRules
         foreach (ExitRef door in _plain.Concat(_dealt.Keys).Where(door => leadsTo(door) is not null))
             caps.Add(door, DealtCap.Blue);
 
+        HashSet<string> undealt = [.. (objectives ?? []).Select(Objectives.UndealtRoomOf).OfType<string>().Select(PoolMap.SceneOf)];
         var pairs = new List<(ExitRef One, ExitRef Other)>();
         foreach (ExitRef one in _dealt.Keys.OrderBy(door => door.Written, StringComparer.Ordinal))
         {
-            if (leadsTo(one) is { } other && _dealt.ContainsKey(other) && leadsTo(other) == one && string.CompareOrdinal(one.Written, other.Written) < 0)
+            if (leadsTo(one) is { } other && _dealt.ContainsKey(other) && leadsTo(other) == one && string.CompareOrdinal(one.Written, other.Written) < 0
+                && !undealt.Contains(one.Room) && !undealt.Contains(other.Room))
                 pairs.Add((one, other));
         }
 

@@ -270,6 +270,25 @@ public sealed record FlagReached(string Flag) : Requirement
         known.Room.BitOf(Flag) is { } bit && ((known.Cleared >> bit) & 1) != 0 ? Free.Instance : this;
 }
 
+/// <summary>
+/// Every objective of the world is done, and then <paramref name="Then"/>: what getting past the barriers in Mother Brain's
+/// room, and beating her first form, ask besides (<c>is_mother_brain_barrier_clear</c>, #5068).
+/// </summary>
+public sealed record ObjectivesDone(Requirement Then) : Requirement
+{
+    /// <summary>The flags raised only past the barriers or by her first form's fall: sm-json-data's ways that ask for <c>h_AllMotherBrainBarriersCleared</c>.</summary>
+    private static readonly string[] Barred = ["f_KilledZebetites1", "f_DefeatedMotherBrain"];
+
+    /// <summary><paramref name="asked"/> of a way that raises <paramref name="flags"/>, with the objectives asked too where one of them is barred by them.</summary>
+    internal static Requirement Over(Requirement asked, IEnumerable<string> flags) => flags.Any(Barred.Contains) ? new ObjectivesDone(asked) : asked;
+
+    internal override bool Pay(ref Supplies supplies, in Situation here) => here.World.ObjectivesDone(here.Flags) && Then.Pay(ref supplies, here);
+
+    internal override Ways Through(in Ways ways, in Situation here) => here.World.ObjectivesDone(here.Flags) ? Then.Through(ways, here) : new Ways();
+
+    internal override Requirement Knowing(in Known known) => Then.Knowing(known) is var then && then is Never ? then : new ObjectivesDone(then);
+}
+
 /// <summary>An obstacle of the room has been cleared, or has not.</summary>
 public sealed record ObstacleCleared(int Bit, bool Cleared) : Requirement
 {

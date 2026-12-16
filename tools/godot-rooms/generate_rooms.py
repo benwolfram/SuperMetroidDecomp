@@ -893,7 +893,7 @@ class Generator:
                 if placed.boss:
                     things.extend(self.boss_extras(ctx, room, placed, links))
                 if placed.chozo == 'WreckedShip':
-                    placed.properties['WakesWhen'] = ctx.fact('phantoon_defeated')
+                    placed.properties.update({'WakesWhen': ctx.fact('phantoon_defeated'), 'RecordsUse': quoted('bowling_statue_used')})
                 elif placed.chozo == 'LowerNorfair':
                     placed.properties.update({'WakesWhen': ctx.owns('space_jump'), 'RecordsFact': quoted(CHOZO_ACID_LOWERED)})
             caps = self.blue_caps[layout_of(room, state)]
@@ -929,6 +929,11 @@ class Generator:
                                 things.append(sequences.sequence('OpenedDoorway.cs', 'OpenedWayOut', {
                                     'Patch': quoted('escape_door'), 'StartsWhen': ctx.all_of([ctx.entered_at(entered), randomized])}))
             things.extend(placed_objects.placed)
+            if room.name == 'MotherBrain':
+                # What bars the way to her until a randomizer game's objectives are done (#5068).
+                things.append(sequences.sequence('tourian/ObjectiveBarriers.cs', 'Barriers', {
+                    'Frame': quoted('barrier_frame'), 'Columns': 'PackedStringArray(' + ', '.join(quoted(f'barrier_{column}') for column in range(1, 5)) + ')',
+                    'StartsWhen': ctx.fact(objects.RANDOMIZER_GAME_FACT)}))
             if room.name in WIDENED_WAYS_OUT:
                 way_out, (x, y, across, down) = WIDENED_WAYS_OUT[room.name]
                 things.append(sequences.sequence('WidenedDoorway.cs', 'WidenedWayOut', {

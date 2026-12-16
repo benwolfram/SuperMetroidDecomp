@@ -37,6 +37,7 @@ public static class WorldRandomizer
         var budget = new Budget(settings.Seconds);
         Holdings everything = Holdings.Starting(settings).With(index.ItemTypes.Values.Select(typeOf));
         IReadOnlySet<string> reachedAuthored = Traversal.Of(new LogicWorld(logic, Lookup(index.Authored.Leads)), everything, settings).Places;
+        IReadOnlyList<Objective> objectives = Objectives.Of(chosen.Objectives, random);
         bool laidAnew = chosen.Rooms != RoomRandomizing.None;
         DoorRules? rules = chosen.Rooms == RoomRandomizing.Map ? DoorHeads.Rules(index) : null;
         int attempts = laidAnew ? settings.Attempts : 1;
@@ -52,8 +53,8 @@ public static class WorldRandomizer
                 : world;
             Func<ExitRef, ExitRef?> leadsTo = Lookup(leads);
             // A world of MAP is dealt its doors' colours anew with each attempt, as Map Rando deals them (#4956).
-            DealtDoors? doors = rules?.Deal(leadsTo, settings.DoorCounts(), random);
-            var judged = new LogicWorld(logic, leadsTo, doors);
+            DealtDoors? doors = rules?.Deal(leadsTo, settings.DoorCounts(), random, objectives);
+            var judged = new LogicWorld(logic, leadsTo, doors, objectives);
 
             // With the doors between areas shuffled on the authored map, every place a player holding everything reaches in
             // the authored world must be reached in the one laid anew too, which must be finishable then. A world of MAP is held to
@@ -92,7 +93,7 @@ public static class WorldRandomizer
             IReadOnlyDictionary<string, Godot.Vector2I> joinedAt = chosen.Rooms == RoomRandomizing.Map
                 ? JoinedMap.Offsets(index, leads, places, shapes)
                 : new Dictionary<string, Godot.Vector2I>();
-            return new Generation(index.Laid(leads, laid, places, joinedAt, shapes, doors is null ? null : DoorHeads.Of(index, doors)), rounds, escapeTime);
+            return new Generation(index.Laid(leads, laid, places, joinedAt, shapes, doors is null ? null : DoorHeads.Of(index, doors)), rounds, escapeTime, objectives);
         }
 
         return Generation.Failed;
@@ -105,7 +106,8 @@ public static class WorldRandomizer
 /// <summary>The features of a randomized world, as the page of them chooses: none is no randomizing.</summary>
 /// <param name="Items">Whether the items are placed anew.</param>
 /// <param name="Rooms">How the rooms are laid out: as authored, on a map drawn from the pool, or with the doors between areas shuffled.</param>
-public sealed record Features(bool Items, RoomRandomizing Rooms)
+/// <param name="Objectives">What must be done before the way to Mother Brain opens (#5068): Map Rando's default unless chosen otherwise.</param>
+public sealed record Features(bool Items, RoomRandomizing Rooms, ObjectiveChoice Objectives = ObjectiveChoice.Bosses)
 {
     /// <summary>Whether any is chosen.</summary>
     public bool Any => Items || Rooms != RoomRandomizing.None;
@@ -115,8 +117,9 @@ public sealed record Features(bool Items, RoomRandomizing Rooms)
 /// <param name="Layout">The world; null when none could be made.</param>
 /// <param name="Rounds">The places of the items taken, round by round, in proving it finishable.</param>
 /// <param name="EscapeTime">How long the escape of a world of MAP lasts, in hundredths of a second (<see cref="EscapeTimes"/>); null for any other.</param>
-public sealed record Generation(WorldLayout? Layout, IReadOnlyList<IReadOnlyList<string>> Rounds, int? EscapeTime)
+/// <param name="Objectives">What must be done before the way to Mother Brain opens, in order; none where nothing must.</param>
+public sealed record Generation(WorldLayout? Layout, IReadOnlyList<IReadOnlyList<string>> Rounds, int? EscapeTime, IReadOnlyList<Objective> Objectives)
 {
     /// <summary>No world could be made.</summary>
-    public static Generation Failed { get; } = new(null, [], null);
+    public static Generation Failed { get; } = new(null, [], null, []);
 }

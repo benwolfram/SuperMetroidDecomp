@@ -48,6 +48,10 @@ public partial class ChozoStatue : Enemy, IClosingStep
     [Export]
     public string RecordsFact { get; set; } = "";
 
+    /// <summary>The fact of its having been used, recorded when it wakes, which changes nothing of it: it wakes again on another visit. Empty for none.</summary>
+    [Export]
+    public string RecordsUse { get; set; } = "";
+
     /// <summary>The screens of its room it opens to the view as its hand takes her, so that the view may follow where it carries her.</summary>
     [Export]
     public Godot.Collections.Array<NodePath> OpenedAsItTakesHer { get; set; } = [];
@@ -249,6 +253,8 @@ public partial class ChozoStatue : Enemy, IClosingStep
         samus.HoldAsTheyAre(shownStill: true);
         if (RecordsFact.Length > 0)
             Room.Session.Progress.Record(RecordsFact);
+        if (RecordsUse.Length > 0)
+            Room.Session.Progress.Record(RecordsUse);
         if (Values.HandPatch.Length > 0)
         {
             // The plug its hand pulls breaks up where it was.

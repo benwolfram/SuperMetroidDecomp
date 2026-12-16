@@ -39,6 +39,9 @@ public static class StoryEvents
     /// <summary>The Chozo statue in Lower Norfair has lowered the acid.</summary>
     public const string LowerNorfairAcidLowered = "lower_norfair_acid_lowered";
 
+    /// <summary>The Chozo statue of the Bowling Alley has been used.</summary>
+    public const string BowlingStatueUsed = "bowling_statue_used";
+
     /// <summary>Shaktool has dug its path through.</summary>
     public const string ShaktoolClearedPath = "shaktool_cleared_path";
 
@@ -87,5 +90,5 @@ public static class StoryEvents
     public const string AllItemsSpawn = "all_items_spawn";
 
     /// <summary>Every one of them.</summary>
-    public static IReadOnlyList<string> All { get; } = [AllItemsSpawn, ZebesAwake, BabyMetroidAteSidehopper, MotherBrainGlassDestroyed, PhantoonStatueGrey, RidleyStatueGrey, DraygonStatueGrey, KraidStatueGrey, TourianUnlocked, MaridiaTubeBroken, LowerNorfairAcidLowered, ShaktoolClearedPath, EscapeStarted, AnimalsEscaped, FirstMetroidHallCleared, FirstMetroidShaftCleared, SecondMetroidHallCleared, SecondMetroidShaftCleared, BabyMetroidMusicSkipped, OutranLavaQuake, CeresRidleyEscaped, CeresRidleyKilled, CeresSelfDestructStarted, CeresElevatorDoorDestroyed];
+    public static IReadOnlyList<string> All { get; } = [AllItemsSpawn, ZebesAwake, BabyMetroidAteSidehopper, MotherBrainGlassDestroyed, PhantoonStatueGrey, RidleyStatueGrey, DraygonStatueGrey, KraidStatueGrey, TourianUnlocked, MaridiaTubeBroken, LowerNorfairAcidLowered, BowlingStatueUsed, ShaktoolClearedPath, EscapeStarted, AnimalsEscaped, FirstMetroidHallCleared, FirstMetroidShaftCleared, SecondMetroidHallCleared, SecondMetroidShaftCleared, BabyMetroidMusicSkipped, OutranLavaQuake, CeresRidleyEscaped, CeresRidleyKilled, CeresSelfDestructStarted, CeresElevatorDoorDestroyed];
 }

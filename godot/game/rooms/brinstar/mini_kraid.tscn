@@ -137,7 +137,7 @@ ClosesBehindEntry = "ToKraidEyeDoor"
 script = ExtResource("9")
 StartsWhen = SubResource("r5")
 Until = SubResource("r4")
-Records = PackedStringArray("zebes_awake")
+Records = PackedStringArray("zebes_awake", "mini_kraid_cleared")
 
 [node name="GreyCap2" parent="." instance=ExtResource("8")]
 position = Vector2(16, 96)
@@ -153,7 +153,7 @@ ClosesBehindEntry = "ToWarehouseKihunter"
 script = ExtResource("9")
 StartsWhen = SubResource("r5")
 Until = SubResource("r4")
-Records = PackedStringArray("zebes_awake")
+Records = PackedStringArray("zebes_awake", "mini_kraid_cleared")
 
 [node name="Backdrop" type="Node2D" parent="."]
 script = ExtResource("10")

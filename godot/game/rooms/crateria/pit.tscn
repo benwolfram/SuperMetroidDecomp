@@ -405,7 +405,7 @@ PresentWhen = SubResource("r3")
 script = ExtResource("15")
 StartsWhen = SubResource("r10")
 Until = SubResource("r9")
-Records = PackedStringArray("zebes_awake")
+Records = PackedStringArray("zebes_awake", "pit_cleared")
 PresentWhen = SubResource("r3")
 
 [node name="GreyCap3" parent="." instance=ExtResource("8")]
@@ -423,7 +423,7 @@ PresentWhen = SubResource("r3")
 script = ExtResource("15")
 StartsWhen = SubResource("r10")
 Until = SubResource("r9")
-Records = PackedStringArray("zebes_awake")
+Records = PackedStringArray("zebes_awake", "pit_cleared")
 PresentWhen = SubResource("r3")
 
 [node name="MissileTank" parent="." instance=ExtResource("16")]

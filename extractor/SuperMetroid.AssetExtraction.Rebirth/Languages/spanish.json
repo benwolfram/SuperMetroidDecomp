@@ -651,5 +651,19 @@
   "xray_scope_title": "VISOR DE RAYOS X",
   "zebes_time_bomb_subtitle_0": "自爆装置作動！",
   "zebes_time_bomb_subtitle_1": "脱出せよ！",
-  "zebes_time_bomb_warning": "¡BOMBA ACTIVADA!\n¡HUYE DE INMEDIATO!"
+  "zebes_time_bomb_warning": "¡BOMBA ACTIVADA!\n¡HUYE DE INMEDIATO!",
+  "randomizer_objectives": "OBJETIVOS",
+  "randomizer_bosses": "JEFES",
+  "randomizer_minibosses": "MINIJEFE",
+  "randomizer_metroids": "METROIDS",
+  "randomizer_chozos": "CHOZOS",
+  "randomizer_pirates": "PIRATAS",
+  "randomizer_random": "AZAR",
+  "randomizer_objectives_none_description": "EL CAMINO A MOTHER BRAIN\nESTÁ ABIERTO DESDE EL INICIO",
+  "randomizer_bosses_description": "VENCE A KRAID, PHANTOON,\nDRAYGON Y RIDLEY PARA\nLLEGAR A MOTHER BRAIN",
+  "randomizer_minibosses_description": "SPORE SPAWN, CROCOMIRE,\nBOTWOON Y GOLDEN TORIZO\nANTES DE MOTHER BRAIN",
+  "randomizer_metroids_description": "MATA A LOS METROIDS DE\nSUS CUATRO SALAS ANTES\nDE MOTHER BRAIN",
+  "randomizer_chozos_description": "VENCE A LOS DOS TORIZOS Y\nUSA LAS DOS ESTATUAS\nANTES DE MOTHER BRAIN",
+  "randomizer_pirates_description": "LIMPIA PIT, MINI-KRAID,\nPLASMA Y METAL PIRATES\nANTES DE MOTHER BRAIN",
+  "randomizer_random_description": "CUATRO OBJETIVOS AL AZAR,\nMARCADOS X EN EL MAPA,\nANTES DE MOTHER BRAIN"
 }

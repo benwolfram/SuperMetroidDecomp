@@ -515,6 +515,7 @@ Each is a terrain layout. Those with patches listed must hold patches of those n
 
 | File | Named in |
 | --- | --- |
+| `areas/objective.png` | `game/maps/AreaMaps.cs` |
 | `audio/music_loops.json` | `game/compatibility/CartridgeSounds.cs` |
 | `audio/music_sets.json` | `game/compatibility/CartridgeSounds.cs` |
 | `audio/music_sound_effects.json` | `game/compatibility/CartridgeSounds.cs` |

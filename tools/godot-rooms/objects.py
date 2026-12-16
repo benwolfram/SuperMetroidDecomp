@@ -48,6 +48,9 @@ PLAIN_IN_A_RANDOMIZER_GAME = {'Pit'}
 OPEN_UNTIL_THE_FIGHT = {'BombTorizo', 'Kraid', 'Phantoon', 'Draygon', 'Ridley', 'GoldenTorizo', 'Botwoon', 'SporeSpawn',
                         'Crocomire', 'MiniKraid', 'Plasma', 'MetalPirates', 'Pit'}
 
+# The rooms held shut by enemies whose clearing is an objective a randomizer game may have (GameObjectives.FactOf).
+OBJECTIVE_ROOMS = {'Pit', 'MiniKraid', 'Plasma', 'MetalPirates'}
+
 # The rooms with a door that is grey in a randomizer game where the cartridge's is not, as Map Rando's patches make it,
 # with the way its cap faces and what opens it (#5007): Spore Spawn's lower one, green on the cartridge, and the Metal
 # Pirates' to the Wasteland, blue on it. Either of the Metal Pirates' two opened, both are plain from then on.
@@ -198,9 +201,10 @@ class Objects:
             opens = self.opened_by(condition)
         elif condition == 'EnemyDeathQuota':
             opens = self.opened_by(condition)
-            # Killing a room's guard also wakes Zebes.
+            # Killing a room's guard also wakes Zebes, and is an objective a randomizer game may have (#5068).
+            records = ['zebes_awake', *([snake(self.ctx.room.name) + '_cleared'] if self.ctx.room.name in OBJECTIVE_ROOMS else [])]
             extra.append(Placed('res://game/rooms/RoomWatch.cs', 'ZebesWakes', {
-                'StartsWhen': ctx.always(), 'Until': opens, 'Records': 'PackedStringArray("zebes_awake")'},
+                'StartsWhen': ctx.always(), 'Until': opens, 'Records': f'PackedStringArray({", ".join(quoted(fact) for fact in records)})'},
                 at=None, enemy=False, kind='Node'))
         elif condition == 'Never':
             if self.ctx.room.name in OPEN_WAY_BACK:

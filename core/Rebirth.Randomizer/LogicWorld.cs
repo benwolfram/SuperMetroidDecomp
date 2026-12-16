@@ -8,7 +8,8 @@ namespace Game.Randomizer;
 /// <param name="logic">The logic.</param>
 /// <param name="leadsTo">Where each exit leads; null for nowhere.</param>
 /// <param name="doors">The caps dealt to its doors; null where each room's are its own.</param>
-public sealed class LogicWorld(Logic logic, Func<ExitRef, ExitRef?> leadsTo, DealtDoors? doors = null)
+/// <param name="objectives">What must be done before the way to Mother Brain opens; null or none for nothing.</param>
+public sealed class LogicWorld(Logic logic, Func<ExitRef, ExitRef?> leadsTo, DealtDoors? doors = null, IReadOnlyList<Objective>? objectives = null)
 {
     /// <summary>The room that carries Samus through it, in by one of its doors and out by the other.</summary>
     internal const string Toilet = "res://game/rooms/maridia/toilet.tscn";
@@ -16,6 +17,11 @@ public sealed class LogicWorld(Logic logic, Func<ExitRef, ExitRef?> leadsTo, Dea
     private readonly Func<ExitRef, ExitRef?> _leadsTo = leadsTo ?? throw new ArgumentNullException(nameof(leadsTo));
 
     private (RandomizerSkill Skill, WorldGraph Graph)? _laid;
+
+    private readonly string[] _objectives = [.. (objectives ?? []).Select(Objectives.FlagOf)];
+
+    /// <summary>Whether a player who has raised <paramref name="flags"/> has done every objective of the world.</summary>
+    internal bool ObjectivesDone(IReadOnlySet<string> flags) => _objectives.All(flags.Contains);
 
     /// <summary>The logic.</summary>
     public Logic Logic { get; } = logic ?? throw new ArgumentNullException(nameof(logic));

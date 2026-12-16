@@ -146,7 +146,7 @@ ClosesBehindEntry = "ToPlasmaTutorial"
 script = ExtResource("9")
 StartsWhen = SubResource("r3")
 Until = SubResource("r2")
-Records = PackedStringArray("zebes_awake")
+Records = PackedStringArray("zebes_awake", "plasma_cleared")
 
 [node name="PlasmaBeam" parent="." instance=ExtResource("10")]
 position = Vector2(408, 616)

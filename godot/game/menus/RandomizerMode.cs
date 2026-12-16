@@ -13,7 +13,8 @@ namespace Game.Menus;
 /// <summary>
 /// The page a new game opens on after its difficulty while the Randomizer mod gives the randomizer
 /// (<see cref="RandomizerSettings.AreIn"/>): RANDOMIZER, ITEMS, a toggle, ROOM RANDOMIZE, a choice of NONE, MAP and
-/// AREAS (#4930), and DIFFICULTY, a choice of EASY, MEDIUM and HARD (#5011), each beginning as the settings have it, then
+/// AREAS (#4930), OBJECTIVES, Map Rando's choice of what must be done before the way to Mother Brain opens, BOSSES at first as
+/// its is (#5068), and DIFFICULTY, a choice of EASY, MEDIUM and HARD (#5011), the others beginning as the settings have them, then
 /// START and BACK, in the look of the page of difficulties.
 /// Confirm flips the toggle and steps a choice on, left and right step a choice back and on; START with nothing
 /// randomized begins the game in the world as its scenes give it, with its opening, and with anything makes a
@@ -21,14 +22,14 @@ namespace Game.Menus;
 /// making it, and begins the game in it at Samus's gunship, with no opening and no Ceres (#4925). A world that cannot be
 /// made is said so, and the page stays for the toggles to be changed or
 /// BACK, which goes to the difficulties. Beneath the rows, a few lines in the small lettering say what the feature the
-/// cursor is on does: on ROOM RANDOMIZE and DIFFICULTY, what the choice made does.
+/// cursor is on does: on a row of choices, what the choice made does.
 /// </summary>
 public partial class RandomizerMode : GameMode
 {
     /// <summary>The rows, top to bottom, each by the name of its words; a feature's description is named for it with "_description".</summary>
-    private static readonly string[] Choices = ["randomizer_items", "randomizer_rooms", "randomizer_difficulty", "randomizer_start", "menu_back"];
+    private static readonly string[] Choices = ["randomizer_items", "randomizer_rooms", "randomizer_objectives", "randomizer_difficulty", "randomizer_start", "menu_back"];
 
-    private const int ItemsRow = 0, RoomsRow = 1, DifficultyRow = 2, StartRow = 3, BackRow = 4;
+    private const int ItemsRow = 0, RoomsRow = 1, ObjectivesRow = 2, DifficultyRow = 3, StartRow = 4, BackRow = 5;
 
     /// <summary>ROOM RANDOMIZE's choices in the order it steps through them, each by the words that name it and those that say what it does.</summary>
     private static readonly (RoomRandomizing Rooms, string Words, string Description)[] RoomChoices =
@@ -36,6 +37,18 @@ public partial class RandomizerMode : GameMode
         (RoomRandomizing.None, "menu_none", "randomizer_rooms_none_description"),
         (RoomRandomizing.Map, "randomizer_map", "randomizer_map_description"),
         (RoomRandomizing.Areas, "randomizer_areas", "randomizer_areas_description"),
+    ];
+
+    /// <summary>OBJECTIVES' choices (#5068), as <see cref="RoomChoices"/> are ROOM RANDOMIZE's.</summary>
+    private static readonly (ObjectiveChoice Objectives, string Words, string Description)[] ObjectiveChoices =
+    [
+        (ObjectiveChoice.None, "menu_none", "randomizer_objectives_none_description"),
+        (ObjectiveChoice.Bosses, "randomizer_bosses", "randomizer_bosses_description"),
+        (ObjectiveChoice.Minibosses, "randomizer_minibosses", "randomizer_minibosses_description"),
+        (ObjectiveChoice.Metroids, "randomizer_metroids", "randomizer_metroids_description"),
+        (ObjectiveChoice.Chozos, "randomizer_chozos", "randomizer_chozos_description"),
+        (ObjectiveChoice.Pirates, "randomizer_pirates", "randomizer_pirates_description"),
+        (ObjectiveChoice.Random, "randomizer_random", "randomizer_random_description"),
     ];
 
     /// <summary>DIFFICULTY's choices, as <see cref="RoomChoices"/> are ROOM RANDOMIZE's.</summary>
@@ -47,7 +60,7 @@ public partial class RandomizerMode : GameMode
     ];
 
     /// <summary>Where the description's first line stands, and how far apart its lines are.</summary>
-    private const int DescriptionY = 124, DescriptionStep = 12;
+    private const int DescriptionY = 144, DescriptionStep = 12;
 
     /// <summary>Where what the rows are set to stands: the longest, of seven letters in some languages, a letter short of the screen's edge.</summary>
     private const int ValueX = OptionsMenuLook.ScreenWidth - 8 * OptionsMenuLook.CellWidth;
@@ -65,6 +78,7 @@ public partial class RandomizerMode : GameMode
     private bool _items;
     private RoomRandomizing _rooms;
     private RandomizerDifficulty _difficulty;
+    private ObjectiveChoice _objectives = ObjectiveChoice.Bosses;
     private Task<Generation>? _making;
     private string? _said;
 
@@ -120,6 +134,7 @@ public partial class RandomizerMode : GameMode
                 // A world of MAP records the time of its own escape, which goes with the game.
                 if (made.EscapeTime is { } escapeTime)
                     _newGameFacts.Add(Escape.ZebesTimeFact(escapeTime));
+                _newGameFacts.AddRange(GameObjectives.FactsOf(made.Objectives));
                 if (layout.Heads.Count > 0)
                     _newGameFacts.AddRange(DoorHeads.EyesBeaten);
                 FadeOutTo(() => GameLoad.OfNewGameAtGunship(_newGameFacts, layout));
@@ -149,9 +164,9 @@ public partial class RandomizerMode : GameMode
             return this;
         }
 
-        // Left and right step ROOM RANDOMIZE's and DIFFICULTY's choices back and on.
+        // Left and right step a row's choices back and on.
         int step = input.WasAsked(GameAction.MenuRight) ? 1 : input.WasAsked(GameAction.MenuLeft) ? -1 : 0;
-        if (step != 0 && !taken && _row is (RoomsRow or DifficultyRow))
+        if (step != 0 && !taken && _row is (RoomsRow or ObjectivesRow or DifficultyRow))
         {
             Sound(menu => menu.SelectSound);
             StepChoice(step);
@@ -168,6 +183,7 @@ public partial class RandomizerMode : GameMode
                 ShowToggles();
                 return this;
             case RoomsRow:
+            case ObjectivesRow:
             case DifficultyRow:
                 StepChoice(1);
                 return this;
@@ -182,7 +198,7 @@ public partial class RandomizerMode : GameMode
     /// <summary>Begins the game: as authored, with its opening, with every feature off; or once a world of those on is made, at the gunship.</summary>
     private void Begin()
     {
-        var chosen = new Features(_items, _rooms);
+        var chosen = new Features(_items, _rooms, _objectives);
         if (!chosen.Any)
         {
             FadeOutTo(() => new Intro(_newGameFacts));
@@ -222,6 +238,7 @@ public partial class RandomizerMode : GameMode
         MenuRows rows = _rows ?? throw NotShown();
         rows.Show(ItemsRow, Session.Text.Get(_items ? "menu_on" : "menu_off"));
         rows.Show(RoomsRow, Session.Text.Get(RoomChoice().Words));
+        rows.Show(ObjectivesRow, Session.Text.Get(ObjectiveChosen().Words));
         rows.Show(DifficultyRow, Session.Text.Get(DifficultyChoice().Words));
     }
 
@@ -230,6 +247,8 @@ public partial class RandomizerMode : GameMode
     {
         if (_row == RoomsRow)
             _rooms = Stepped(RoomChoices, RoomChoice(), by).Rooms;
+        else if (_row == ObjectivesRow)
+            _objectives = Stepped(ObjectiveChoices, ObjectiveChosen(), by).Objectives;
         else
             _difficulty = Stepped(DifficultyChoices, DifficultyChoice(), by).Difficulty;
         _said = null;
@@ -241,6 +260,9 @@ public partial class RandomizerMode : GameMode
 
     /// <summary>ROOM RANDOMIZE's choice as it stands.</summary>
     private (RoomRandomizing Rooms, string Words, string Description) RoomChoice() => RoomChoices.Single(choice => choice.Rooms == _rooms);
+
+    /// <summary>OBJECTIVES' choice as it stands.</summary>
+    private (ObjectiveChoice Objectives, string Words, string Description) ObjectiveChosen() => ObjectiveChoices.Single(choice => choice.Objectives == _objectives);
 
     /// <summary>DIFFICULTY's choice as it stands.</summary>
     private (RandomizerDifficulty Difficulty, string Words, string Description) DifficultyChoice() => DifficultyChoices.Single(choice => choice.Difficulty == _difficulty);
@@ -279,6 +301,7 @@ public partial class RandomizerMode : GameMode
         {
             ItemsRow => "randomizer_items_description",
             RoomsRow => RoomChoice().Description,
+            ObjectivesRow => ObjectiveChosen().Description,
             DifficultyRow => DifficultyChoice().Description,
             _ => null,
         };

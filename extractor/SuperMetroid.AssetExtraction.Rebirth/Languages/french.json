@@ -651,5 +651,19 @@
   "xray_scope_title": "VISEUR À RAYONS X",
   "zebes_time_bomb_subtitle_0": "自爆装置作動！",
   "zebes_time_bomb_subtitle_1": "脱出せよ！",
-  "zebes_time_bomb_warning": "BOMBE ACTIVÉE !\nFUYEZ SANS DÉLAI !"
+  "zebes_time_bomb_warning": "BOMBE ACTIVÉE !\nFUYEZ SANS DÉLAI !",
+  "randomizer_objectives": "OBJECTIFS",
+  "randomizer_bosses": "BOSS",
+  "randomizer_minibosses": "MINIBOSS",
+  "randomizer_metroids": "MÉTROÏDES",
+  "randomizer_chozos": "CHOZOS",
+  "randomizer_pirates": "PIRATES",
+  "randomizer_random": "HASARD",
+  "randomizer_objectives_none_description": "LA VOIE VERS MOTHER BRAIN\nEST OUVERTE DÈS LE DÉBUT",
+  "randomizer_bosses_description": "BATTEZ KRAID, PHANTOON,\nDRAYGON ET RIDLEY POUR\nATTEINDRE MOTHER BRAIN",
+  "randomizer_minibosses_description": "SPORE SPAWN, CROCOMIRE,\nBOTWOON ET GOLDEN TORIZO\nAVANT MOTHER BRAIN",
+  "randomizer_metroids_description": "TUEZ LES MÉTROÏDES DE\nLEURS QUATRE SALLES\nAVANT MOTHER BRAIN",
+  "randomizer_chozos_description": "BATTEZ LES DEUX TORIZOS,\nUTILISEZ LES DEUX STATUES\nAVANT MOTHER BRAIN",
+  "randomizer_pirates_description": "VIDEZ PIT, MINI-KRAID,\nPLASMA ET METAL PIRATES\nAVANT MOTHER BRAIN",
+  "randomizer_random_description": "QUATRE OBJECTIFS AU HASARD,\nMARQUÉS X SUR LA CARTE,\nAVANT MOTHER BRAIN"
 }
