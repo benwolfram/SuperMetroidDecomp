@@ -1,5 +1,30 @@
 {
+ "versions": {
+  "baby_metroid_music_skipped": {
+   "music": "tourian",
+   "music_set": "tourian",
+   "keeps_music": false
+  }
+ },
  "things": {
+  "BabyMetroid": {
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "baby_metroid_music_skipped"
+     }
+    ]
+   }
+  },
+  "Sidehopper": {
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "baby_metroid_music_skipped"
+     }
+    ]
+   }
+  },
   "BlueCap": {
    "definition": "objects/door_cap_grey_left.json",
    "held_shut_by": {
