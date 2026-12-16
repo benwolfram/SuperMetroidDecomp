@@ -54,7 +54,7 @@ def run(*args, **kwargs):
 def make_key():
     key = WORK / "release.pem"
     release.openssl("genrsa", "-out", str(key), "2048")
-    public = release.openssl("pkey", "-in", str(key), "-pubout").decode().strip()
+    public = release.openssl("pkey", "-in", str(key), "-pubout").decode().replace("\r", "").strip()
     text = SOURCE.read_text(encoding="utf-8")
     first = release.PUBLIC_KEY.search(text)
     text = text[:first.start()] + public.replace("\n", "\n        ") + text[first.end():]
@@ -128,7 +128,9 @@ def serve(feed, cert, key):
 
 def start(game, wait):
     # The stamped main scene is empty, so nothing of the game, which wants assets, starts.
-    process = subprocess.Popen([str(game / EXE), "--headless", "--", "--update-now"], cwd=game)
+    # Godot does not pass --headless on to the game it restarts, so neither start is headless: Linux runs on a
+    # virtual display (xvfb-run, in the workflow), and Windows runners have a desktop.
+    process = subprocess.Popen([str(game / EXE), "--", "--update-now"], cwd=game)
     return process.wait(timeout=wait)
 
 
@@ -175,7 +177,8 @@ def main():
     lines = log_lines(game)
     keep = Path(os.environ.get("GITHUB_WORKSPACE", WORK)) / "update-logs"
     keep.mkdir(exist_ok=True)
-    for path in [WORK / "server.log", game / "update-now.log", feed / release.UPDATE_MANIFEST]:
+    logs = Path(os.environ.get("APPDATA", Path.home() / ".local/share")) / ("Godot" if SYSTEM == "windows" else "godot") / "app_userdata/Engine/logs"
+    for path in [WORK / "server.log", game / "update-now.log", feed / release.UPDATE_MANIFEST, *logs.glob("*.log")]:
         if path.exists():
             shutil.copy(path, keep)
     print("\n".join(["--- update-now.log", *lines, "--- after the restart", *after_restart, "--- after a further start", *left,

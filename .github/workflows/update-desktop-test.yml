@@ -121,7 +121,9 @@ jobs:
           [ -x "$godot" ]
           echo "GODOT=$godot" >> "$GITHUB_ENV"
       - name: Update 2.0.0 to 2.0.1
-        run: python tools/update_desktop_test.py linux
+        run: |
+          sudo apt-get install -y -qq xvfb > /dev/null
+          xvfb-run -a -s '-screen 0 1280x720x24' python tools/update_desktop_test.py linux
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
