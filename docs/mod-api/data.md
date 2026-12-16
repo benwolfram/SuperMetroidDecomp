@@ -45,7 +45,6 @@ Every data file the game reads, by its path, a `*` standing for any part of one,
 | `backdrops/*.json` | [MovingBackdropData](world.md#movingbackdropdata) | The pictures a backdrop moves through, in turn. |
 | `rooms/scroll_layouts.json` | [ScrollLayoutsData](world.md#scrolllayoutsdata) | The scroll states the game keeps past some rooms' own screens. |
 | `rooms/tourian_statue_hall.json` | [StatueHallData](world.md#statuehalldata) | The hall of the guardians' statue in front of Tourian: its statues, its base, its dust and its crumbling floor. |
-| `rooms/door_locks.json` | [DoorLocksData](world.md#doorlocksdata) | The doors held shut until something has happened, in place of what their rooms put at them. The game's own holds none: every door's cap is its room's. |
 | `rooms/door_passage.json` | [DoorPassageData](world.md#doorpassagedata) | The pace of the passage through every door: how far its scroll moves the view an update, and how many parts its fades out and in change the colours in. What it plays as is the cartridge's, at whatever pace this gives. |
 | `rooms/*.drips.json` | [DripsData](world.md#dripsdata) | Where a room's water drips hang, and the blocks drawn over them. |
 | `samus/samus.json` | [SamusValues](samus.md#samusvalues) | What the data file of a samus gives it. |
@@ -54,7 +53,7 @@ Every data file the game reads, by its path, a `*` standing for any part of one,
 | `samus/power_bomb.json` | [PowerBombValues](samus.md#powerbombvalues) | What the data file of a power bomb gives it. |
 | `hud/hud.json` | [HudValues](screens.md#hudvalues) | What the data file of a hud gives it. |
 | `pause/pause.json` | [PauseData](screens.md#pausedata) | The pause screen: its backdrops, its bar, its pages, its fades and its sounds. |
-| `menus/new_game.json` | [NewGameData](screens.md#newgamedata) | Where a new game begins once the options' START GAME has begun it. |
+| `menus/new_game.json` | [NewGameData](screens.md#newgamedata) | Where a new game begins, once its difficulty is chosen. |
 | `menus/title.json` | [TitleData](screens.md#titledata) | The title: its floor, its opening, its haze and screens, and its demos. |
 | `menus/options.json` | [OptionsMenuData](screens.md#optionsmenudata) | The options menus: their backdrop, pages, headings, places and sounds. |
 | `menus/file_select.json` | [FileSelectData](screens.md#fileselectdata) | The choice of saved game: its pages, headings, fields, places, timelines and sounds. |

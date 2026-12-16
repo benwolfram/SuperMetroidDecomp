@@ -1649,7 +1649,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         _invincible = Countdown.Of(Values.InvincibleUpdates);
         OnHurt(hit, SideOf(hit));
         if (Room.AnswersMoments)
-            Room.Happens(Moment.PlayerHurt, hit.Source is Godot.Node source ? source.Name : "");
+            Room.Happens(RoomMoments.PlayerHurt, hit.Source is Godot.Node source ? source.Name : "");
         return HitResult.Hurt;
     }
 

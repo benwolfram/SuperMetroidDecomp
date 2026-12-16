@@ -12,7 +12,7 @@ public partial class TwoRoomDefinition : StandInDefinition
     public override IReadOnlyList<string> RoomsIn(ContentLibrary content) => ["a", "b"];
 
     /// <summary>Makes the first mode.</summary>
-    public Func<GameMode> First { get; init; } = () => new PlayingMode();
+    public Func<GameMode> First { get; init; } = () => new PlayingMode("a", "Start");
 
     /// <summary>Whether the pause screen is one that Cancel quits from, to a stand-in mode.</summary>
     public bool QuitFromPause { get; set; }

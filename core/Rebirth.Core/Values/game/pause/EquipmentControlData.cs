@@ -4,9 +4,6 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public sealed partial class EquipmentControlData : PlaceData
 {
-    /// <summary>The equipment.</summary>
-    public string Equipment { get; set; } = "";
-
     /// <summary>The side of the page it lies on.</summary>
     public string Side { get; set; } = "";
 

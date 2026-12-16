@@ -8,7 +8,7 @@ namespace Engine.Tests.Core;
 public sealed class ModeChecks
 {
     [Check]
-    public void PlayStartsInTheFirstRoomAtItsEntryPoint()
+    public void PlayStartsInItsRoomAtItsEntryPoint()
     {
         using var game = new StandInGame();
         var playing = (PlayingMode)game.Mode;

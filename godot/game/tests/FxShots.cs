@@ -319,32 +319,12 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // Italian (#5075): the screens whose words have the least room, the opening and the ending.
-        ("fileselect_t5075_hardsave_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("importsave_t5075_srm-smsrm_row1_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("difficulty_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("gameover_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
-        ("randomizer_t5075_randomizer_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("savemap_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
-        ("options_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("options_t5075_lang-italian_optpage-special", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("options_t5075_lang-italian_optpage-buttons", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("pausemap_t5075_mapped_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
-        ("pauseequip_t5075_equip_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 220),
-        ("pauseobjectives_t5075_bosses_kraid_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
-        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_graphics", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_gameplay", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_controls", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("title_t5075_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("titlemods_t5075_mods_lang-italian", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 300),
-        ("landing_t5075_lang-italian_msg-gravity_suit", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t5075_lang-italian_msg-reserve_tank", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t5075_lang-italian_msg-speed_booster", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t5075_lang-italian_msg-save_completed", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t5075_lang-italian_ask-save_confirmation", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("intro_t5075_lang-italian_at300.600.900.1200.1500.1800.2100.2400.2700.3000.3300.3600.3900.4200.4500.4800.5100.5400.5700.6000.6300", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 6400),
-        ("ending_t5075_atrest_every300_lang-italian", "-", "-", -1, -1, Facing.Right, false, 40000),
+        // The equipment page as the cartridge has it, and with Redux's panels laid on it, in the languages whose words have the least room.
+        ("pauseequip_5083_equip", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
+        ("pauseequip_5083_equip_redux-equipment_page", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
+        ("pauseequip_5083_equip_lang-italian_redux-equipment_page", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
+        ("pauseequip_5083_equip_lang-french_redux-equipment_page", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
+        ("pauseequip_5083_equip_redux-equipment_page+coloured_samus+spazer_plasma+reserve_tanks", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
     ];
 
     private int _index = -1;
@@ -488,9 +468,9 @@ public partial class FxShots : Node
                 // A row "ending" plays the ending from its start, the game cleared in an hour with every item.
                 // "endingaccurate" shows ACCURATE TIME's clear time in place of the hour, 1:23:45.
                 if (room.Name.StartsWith("endingaccurate", StringComparison.Ordinal))
-                    return new Game.Cinematics.Ending { ClearHours = 1, ClearMinutes = 0, ItemsFound = 100, AnimalsEscaped = true, ShownTime = new TimeSpan(1, 23, 45) };
+                    return new Game.Cinematics.Ending { ClearTime = TimeSpan.FromHours(1), ItemsFound = 100, AnimalsEscaped = true, ShownTime = new TimeSpan(1, 23, 45) };
                 if (room.Name.StartsWith("ending", StringComparison.Ordinal))
-                    return new Game.Cinematics.Ending { ClearHours = 1, ClearMinutes = 0, ItemsFound = 100, AnimalsEscaped = true };
+                    return new Game.Cinematics.Ending { ClearTime = TimeSpan.FromHours(1), ItemsFound = 100, AnimalsEscaped = true };
                 // A row "_bosses" has the four bosses for its objectives, and with "_kraid" him beaten (#5068).
                 if (room.Name.Contains("_bosses", StringComparison.Ordinal))
                 {
@@ -555,7 +535,7 @@ public partial class FxShots : Node
         }
 
         // A row "_lang-<language>" has its words in that language from its first update.
-        if (System.Text.RegularExpressions.Regex.Match(room.Name, "_lang-([a-z_]+?)(?=_at|_every|_msg-|_ask-|_set-|_optpage-|_filepage-|_startseq-|_pagenamed-|$)") is { Success: true } words)
+        if (System.Text.RegularExpressions.Regex.Match(room.Name, "_lang-([a-z_]+?)(?=_at|_every|_msg-|_ask-|_set-|_optpage-|_filepage-|_startseq-|_pagenamed-|_redux-|$)") is { Success: true } words)
             probe.Words = words.Groups[1].Value;
 
         string temp = Path.Combine(Path.GetTempPath(), "fx-shots", Guid.NewGuid().ToString("N"));
@@ -2081,7 +2061,7 @@ public partial class FxShots : Node
     /// and one that changes play; for a row "_oldexample", the project's example mod at an older version, from the project's
     /// repository; for a row "_modwords", the example mod, whose English words give the title's PLAY as
     /// START and nothing else; for a row "_redux", the project's Super Metroid Redux, its options as it is installed
-    /// (#4859); for a row "_previews", a mod with tags, a long description and two preview pictures made here, one half the
+    /// (#4859), or ending "_redux-&lt;option&gt;+&lt;option&gt;", with those options alone; for a row "_previews", a mod with tags, a long description and two preview pictures made here, one half the
     /// screen and one the whole (#4859); for a row "_randomizer", the project's Randomizer (#4882); for every other, none.
     /// </summary>
     private static InstalledMods ShotMods(string row, string temp)
@@ -2116,6 +2096,8 @@ public partial class FxShots : Node
             return imported;
         }
 
+        if (System.Text.RegularExpressions.Regex.Match(row, "_redux-([a-z_+]+)$") is { Success: true } redux)
+            return Glitches.ProjectMods.InstallInto(Path.Combine(temp, InstalledMods.Folder), [new Glitches.ProjectMod("redux", redux.Groups[1].Value.Split('+'))]);
         if (row.Contains("_redux", StringComparison.Ordinal))
             return Glitches.ProjectMods.InstallInto(Path.Combine(temp, InstalledMods.Folder), [new Glitches.ProjectMod("redux", "physics", "weapon_cooldown")]);
         if (row.Contains("_previews", StringComparison.Ordinal))

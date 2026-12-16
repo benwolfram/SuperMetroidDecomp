@@ -10,7 +10,7 @@ namespace Engine.Content;
 /// tree is made, and kept in memory: a name is turned into its file and its turn without a look at the disk. The mods laid
 /// over the tree lay their own lists over it as any data file's are laid (<see cref="LaidOver"/>, #4860): a name's id,
 /// turn and size each come from the first that gives them, and the tree's where none does. A name may be given the
-/// pictures it is drawn from in place of a file (<c>"parts"</c>, each a picture stored in a file, where its corner lies
+/// pictures it is drawn from in place of a file (<c>"parts"</c>, each a picture stored in a file or a piece of one, where its corner lies
 /// and its turn, <see cref="PartsOf"/>), as a mod draws a picture the tree does not hold from the tree's own; the first
 /// list that gives a name an id or parts says which of them it has.
 /// </summary>
@@ -54,6 +54,8 @@ public sealed class PictureNames
         {
             if (drawn.FirstOrDefault(part => !ids.ContainsKey(part.Picture)) is { } unstored)
                 throw new ContentException(source, $"draws {name} from {unstored.Picture}, stored in no file.");
+            if (drawn.FirstOrDefault(part => part.From is { } from && !new Godot.Rect2I(Godot.Vector2I.Zero, sizes[part.Picture]).Encloses(from)) is { } beyond)
+                throw new ContentException(source, $"draws {name} from a piece of {beyond.Picture} that is not within it.");
         }
 
         _named = new Lazy<Dictionary<(ulong Id, PictureTurn Turn), string[]>>(() => _ids.GroupBy(pair => pair.Value, pair => pair.Key)
@@ -133,6 +135,7 @@ public sealed class PictureNames
                     Parts = [.. parts.Select(part => new PicturePartData
                     {
                         Picture = part.Picture, X = part.At.X, Y = part.At.Y, Turn = (int)part.Turn,
+                        From = part.From is { } from ? [from.Position.X, from.Position.Y, from.Size.X, from.Size.Y] : null,
                     })],
                 };
             }
@@ -277,7 +280,14 @@ public sealed class PictureNames
                 $"turns a part of the picture {name} by {part.Turn}, which holds more than the turns' three flags.");
         }
 
-        return new PicturePart(part.Picture, new Godot.Vector2I(part.X, part.Y), (PictureTurn)turn);
+        Godot.Rect2I? from = part.From switch
+        {
+            null => null,
+            [int left, int top, int wide and > 0, int high and > 0] => new Godot.Rect2I(left, top, wide, high),
+            _ => throw new ContentException(source,
+                $"draws the picture {name} from a piece of {part.Picture} that is not given as its left, top, width and height."),
+        };
+        return new PicturePart(part.Picture, new Godot.Vector2I(part.X, part.Y), (PictureTurn)turn, from);
     }
 
     /// <summary>Whether a picture is named <paramref name="name"/>.</summary>
@@ -325,6 +335,7 @@ public sealed class PictureNames
 
 /// <summary>
 /// One part of a picture drawn from parts: the picture drawn, stored in a file, where its corner lies from the
-/// whole's in the game's pixels, and the turn it is drawn by on top of its own.
+/// whole's in the game's pixels, the turn it is drawn by on top of its own, and the piece of the picture it is, all of it
+/// when null.
 /// </summary>
-public sealed record PicturePart(string Picture, Godot.Vector2I At, PictureTurn Turn);
+public sealed record PicturePart(string Picture, Godot.Vector2I At, PictureTurn Turn, Godot.Rect2I? From);

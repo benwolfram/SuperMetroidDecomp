@@ -195,20 +195,6 @@ public sealed partial class SamusValues : PlayerValues
     /// <summary>How much energy the reserve tanks give back each update while refilling her.</summary>
     public int ReserveRefillPerUpdate { get; set; } = 1;
 
-    /// <summary>
-    /// Whether her reserves keep what is left once she is full: a refill, by itself or poured on the pause screen,
-    /// takes from them only what she needed and ends on the update after the last it gave, the first to give her
-    /// nothing. The cartridge's empties them of the rest as she becomes full ($82:DC31, $82:AF4F).
-    /// </summary>
-    public bool ReservesKeepTheRest { get; set; }
-
-    /// <summary>
-    /// Whether a refill from her reserves holds what is left of her safety from a hurt: every update of it, its last
-    /// too, adds one to the count of it before the count is taken down, so she comes out of it as safe as she went in.
-    /// The cartridge's lets the count run down beneath the refill ($82:DC31, $A0:9169).
-    /// </summary>
-    public bool RefillHoldsInvincibility { get; set; }
-
     /// <summary>The energy below which a crystal flash can start.</summary>
     public int CrystalFlashEnergyBelow { get; set; } = 51;
 
@@ -279,14 +265,6 @@ public sealed partial class SamusValues : PlayerValues
 
     /// <summary>How far the X-ray scope sees, in pixels.</summary>
     public int XrayReach { get; set; } = 256;
-
-    /// <summary>
-    /// Whether the X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the
-    /// rock a room draws behind itself, in any room whose blocks it sees; and, as it then loses nothing of a room its
-    /// Firefleas darken, sees the blocks of one as of any other, lifting their dark while it looks. The cartridge's
-    /// shows none, and sees no blocks in a Fireflea room.
-    /// </summary>
-    public bool XrayShowsBackdropsScrollingWithRoom { get; set; }
 
     /// <summary>The whole pixels an update a plain fall must reach for its fast-fall pictures to be shown.</summary>
     public int FastFallLookSpeed { get; set; } = 5;

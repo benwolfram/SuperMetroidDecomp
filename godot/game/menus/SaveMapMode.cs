@@ -215,9 +215,11 @@ public partial class SaveMapMode : GameMode
     public static bool Shows(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return session.Saves.Has(session.Slot)
-            && Read(session.Content).Stations.ContainsKey(session.Saves.Read(session.Slot).EntryPoint);
+        return session.Saves.Has(session.Slot) && Marks(session.Content, session.Saves.Read(session.Slot).EntryPoint);
     }
+
+    /// <summary>Whether the map marks <paramref name="entryPoint"/> as a place games are saved at.</summary>
+    public static bool Marks(ContentLibrary content, string entryPoint) => Read(content).Stations.ContainsKey(entryPoint);
 
     private Vector2I Screen => new(_data.Room.Map.ScreenWidth, _data.Room.Map.ScreenHeight);
 

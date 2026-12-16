@@ -93,11 +93,13 @@ public sealed partial class EngineAssetWriter
         (int _, int _, int figureOriginX, int figureOriginY) = _sheets.SpriteSize(EndingSpriteSheets.Explosion, figureFrames[0]);
         if (figureFrames.Any(frame => _sheets.SpriteSize(EndingSpriteSheets.Explosion, frame) is var (_, _, x, y) && (x, y) != (figureOriginX, figureOriginY)))
             throw new InvalidDataException("The clear time's figures are not all placed alike from their points.");
-        var clearTimeFigures = new PlacedFontData
+        var clearTimeFigures = new ClearTimeFiguresData
         {
             Font = CellLettering(EndingSpriteSheets.Explosion, figureFrames, "0123456789:", $"{folder}/clear_time_figures", null, figures.Key),
             X = EndingActorDefinitions.ClearTimeColon.Position.X - 2 * Cell - figureOriginX,
             Y = EndingActorDefinitions.ClearTimeColon.Position.Y - figureOriginY,
+            Words = Words("ending_time_to_the_minute", "{play_hours}:{play_minutes}"),
+            AccurateWords = Words("ending_time_to_the_second", "{play_hours}:{play_minutes}:{play_seconds}"),
         };
 
         // Samus as the clear time has earned her being seen: waiting, making her gesture, and leaping.

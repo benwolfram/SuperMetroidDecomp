@@ -71,6 +71,19 @@ The destruction of Ceres: the station's floors, its blast, the flight to Zebes a
 | `title_words` | a list, each a [PlacedWordsData](shared.md#placedwordsdata) | The words written over Zebes's name, placed from the name's point. |
 | `second_title_words` | a list, each a [PlacedWordsData](shared.md#placedwordsdata) | The words written over Zebes's name in Japanese, placed from its point. |
 
+## ClearTimeFiguresData
+
+The figures of the ending's clear time: their lettering, where the first of them lies, what they say and how they are put up.
+
+It has all a [PlaceData](shared.md#placedata) has, and:
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `font` | text | Their lettering, a cell a figure. |
+| `words` | text | The words they say, by name, which write [the figures](names.md#figures) of the time the game was cleared in. |
+| `accurate_words` | text | The words they say in their place where the player has the time shown to the second (ACCURATE TIME). |
+| `put_up` | a list, each a whole number | How many are put up together at each step, in order, each number one or more; past these, and where there are none, one is put up after another, as the cartridge's are. |
+
 ## DemoRecordingData
 
 A recorded demo: the room it is played in, and what is held through it.
@@ -122,8 +135,7 @@ The ending: the escape, the blast, the credits and Samus's reward.
 | `blast_finale` | a [ColourStepsData](shared.md#colourstepsdata) | The finale's flash. |
 | `explosion_afterglow_colours` | an object, each name with an object, each name with text | The colours the afterglow is loaded with. |
 | `explosion_afterglow_pulse` | a [ColourStepsData](shared.md#colourstepsdata) | The afterglow's pulse. |
-| `clear_time_figures` | a [PlacedFontData](#placedfontdata) | The clear time's figures: their lettering, a cell a figure, and the corner of the first. |
-| `clear_time_seconds` | true or false | Whether the clear time shows the seconds of play after the minutes, each two figures put up together: hours, a colon, minutes, a colon, seconds, in the five steps the cartridge's hours and minutes are put up in. The cartridge shows none. |
+| `clear_time_figures` | a [ClearTimeFiguresData](#cleartimefiguresdata) | The clear time's figures. |
 | `credits_words` | a list, each a [PlacedWordsData](shared.md#placedwordsdata) | The credits' words, each placed on the roll from its top. |
 | `credits_scroll` | a whole number | How far the credits scroll. |
 | `waiting_backdrop` | text | The backdrop Samus waits on. |
@@ -157,7 +169,6 @@ It has all a [PlaceData](shared.md#placedata) has, and:
 
 | Value | Written as | What it is |
 | --- | --- | --- |
-| `equipment` | text | The equipment. |
 | `side` | text | The side of the page it lies on. |
 | `beam` | true or false | Whether it is a beam, which the hyper beam closes. |
 | `group` | text | The column it is in. |
@@ -404,18 +415,6 @@ A line of Samus's last words: its font and how far down it lies.
 | `font` | text | Its font. |
 | `y` | a whole number | How far down it lies. |
 
-## LoweredPartData
-
-A part of the equipment page moved down, to make room above it: its place and size on the screen, and how far down it goes. Its base is drawn that far lower and taken from where it lay, so the band it leaves shows what lies under the page, and the words, controls and selector places whose corners lie in it go down with it.
-
-It has all a [PlaceData](shared.md#placedata) has, and:
-
-| Value | Written as | What it is |
-| --- | --- | --- |
-| `width` | a whole number | How wide it is. |
-| `height` | a whole number | How high it is. |
-| `down` | a whole number | How many pixels down it goes. |
-
 ## MapHighlightData
 
 How a map's highlight moves through its looks.
@@ -471,11 +470,14 @@ One update of the pause around a message box.
 
 ## NewGameData
 
-Where a new game begins once the options' START GAME has begun it.
+Where a new game begins, once its difficulty is chosen.
 
 | Value | Written as | What it is |
 | --- | --- | --- |
-| `begins_at_gunship` | true or false | Whether it begins in Samus's gunship at the Landing Site, with no opening and no Ceres: the game is saved there at once, its map is shown, and it is taken up from the gunship as a game saved there is. False, as the cartridge writes it: the opening plays and she comes down Ceres's elevator, as the options' START GAME (`$82:EEB4`) gives a slot with no game saved the opening's game state. |
+| `opening` | true or false | Whether the opening is played first, as on the cartridge. |
+| `room` | text | The room it begins in, by its file's path, as `rooms/ceres/ceres_elevator.room`. |
+| `entry_point` | text | The way into that room she begins at, by its name there. |
+| `saved_first` | true or false | Whether it is saved there before anything of it is played and the map of where it was saved is shown, from which it is taken up as any game saved there is. The entry point is then one the save map marks. The cartridge's is not: it is saved as she arrives. |
 
 ## NoticeData
 
@@ -622,14 +624,12 @@ The pause screen's equipment page.
 | `hyper` | a [PlacedPictureData](#placedpicturedata) | The hyper beam, in the place of the beams. |
 | `hyper_side` | text | The side of the page the beams the hyper beam closes lie on. |
 | `beams_right_enters` | text | The equipment the selector enters on moving right from the beams. |
-| `suits_search_reaches_last` | true or false | Whether looking down the suits' column for something she has can find its last place. The cartridge's search gives up before it ($82:B4C4 CPX #$000A, two bytes a place, for the six places' $000C), so a search that passes a spring ball she has not got never finds the screw attack: moving right from the beams or her reserves, or down the column from above the spring ball. Only down from the spring ball itself, or up from the boots, reaches it. |
 | `apart` | a list, each a list, each text | The groups of equipment that are not on together: one of a group switched on from the column its control lies in switches the others of the group off. The cartridge keeps the spazer and the plasma beam apart. |
-| `controls` | a list, each a [EquipmentControlData](#equipmentcontroldata) | Its controls. |
+| `controls` | an object, each name with a [EquipmentControlData](#equipmentcontroldata) | Its controls, each by the equipment it switches, in the order the selector moves along those of a column. |
 | `selector` | a [EquipmentSelectorData](#equipmentselectordata) | Its selector. |
 | `wireframes` | an object, each name with a [PlacedPictureData](#placedpicturedata) | Samus's wireframe for each set of what she wears, by its name. |
 | `reserve` | a [ReserveData](#reservedata) | How it shows her reserves. |
-| `items_found` | a [PauseFiguresData](#pausefiguresdata) | The share of the places items lie in the world whose items she has found, as a percentage of three figures and a tenth, `045.0%`; not shown on the cartridge's page. |
-| `play_time` | a [PauseFiguresData](#pausefiguresdata) | The time she has played, as hours, minutes and seconds of two figures each, `01:02:03`; not shown on the cartridge's page. |
+| `panels` | an object, each name with a [PlacedPictureData](#placedpicturedata) | What is laid on the page beside what the cartridge's shows, each by a name of its own, so that mods add theirs beside one another: a picture, if it has one, and words, which may write [the figures](names.md#figures) of the game so far. The cartridge's page has none. |
 
 ## PauseFadeData
 
@@ -640,19 +640,6 @@ How the pause screen fades.
 | `levels` | a whole number | How many levels of darkness it fades through. |
 | `wait` | a whole number | How many updates each level lasts. |
 | `page_out_wait` | a whole number | How many updates each level lasts as a page fades out. |
-
-## PauseFiguresData
-
-Figures the equipment page may write of the game so far, which no stock page shows: their place, the lettering they are written in, and the box they are written in, as the extractor draws one from the page's own boxes.
-
-It has all a [PlaceData](shared.md#placedata) has, and:
-
-| Value | Written as | What it is |
-| --- | --- | --- |
-| `shown` | true or false | Whether the page shows them: not on the cartridge's page, so a mod switches them on. |
-| `lettering` | text | The lettering they are written in, a font's data file. |
-| `frame` | a [PlacedPictureData](#placedpicturedata) | The box they are written in, with its heading. |
-| `lowers` | a list, each a [LoweredPartData](#loweredpartdata) | The parts of the page moved down to make room for them while they are shown; none for most. |
 
 ## PauseMapData
 
@@ -762,7 +749,6 @@ How the equipment page shows Samus's reserves.
 | `arrow_lit` | a [PlacedPictureData](#placedpicturedata) | Their arrow lit. |
 | `arrow_pulse` | a [ReserveArrowPulseData](#reservearrowpulsedata) | Their arrow pulsing. |
 | `pour_per_update` | a whole number | The energy poured each update. |
-| `pour_can_stop` | true or false | Whether the pouring can be stopped: it stops as the selector leaves its line, not to go on by itself when the selector comes back, and at a press of confirm while it pours, the selector going back to the line above. The cartridge's goes on where it left off as the selector comes back to the line, and a press does nothing to it ($82:AF4F). |
 | `bar` | a [ReserveBarData](#reservebardata) | The bar of their tanks. |
 | `auto` | a [PlacedPictureData](#placedpicturedata) | Their mode when they refill by themselves. |
 | `manual` | a [PlacedPictureData](#placedpicturedata) | Their mode when they are poured. |

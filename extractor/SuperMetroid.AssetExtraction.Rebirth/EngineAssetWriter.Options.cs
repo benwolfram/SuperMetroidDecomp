@@ -181,5 +181,11 @@ public sealed partial class EngineAssetWriter
     /// cartridge (<c>$82:EEB4</c>, which sets the opening's game state when no game is saved).
     /// </summary>
     private void WriteNewGame() =>
-        _tree.WriteData("menus/new_game.json", new NewGameData { BeginsAtGunship = false }.Serialize());
+        _tree.WriteData("menus/new_game.json", new NewGameData
+        {
+            Opening = true,
+            Room = "rooms/ceres/ceres_elevator.room",
+            EntryPoint = "AtCeresElevator",
+            SavedFirst = false,
+        }.Serialize());
 }

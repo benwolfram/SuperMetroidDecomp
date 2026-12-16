@@ -18,9 +18,9 @@ namespace Engine.World;
 [GlobalClass]
 public partial class MomentRule : Resource
 {
-    /// <summary>The moment it answers.</summary>
+    /// <summary>What it answers: [the moment](names.md#moments), by its name.</summary>
     [Export]
-    public Moment On { get; set; }
+    public string On { get; set; } = "";
 
     /// <summary>Who or what the moment is to be by (<see cref="Moment"/> says what each is by); empty for anyone.</summary>
     [Export]
@@ -104,7 +104,7 @@ public partial class MomentRule : Resource
         if (Runs.Length == 0)
             return;
         if (_code is not { } code || code.Content != room.Content || code.Laying != room.Content.Layings)
-            _code = code = (room.Content, room.Content.Layings, ModFunctionOf.Named(room.Content, Runs, "on_" + PlacedKind.SnakeCase(On.ToString())));
+            _code = code = (room.Content, room.Content.Layings, ModFunctionOf.Named(room.Content, Runs, "on_" + On));
         ModValue[] given = [code.Function.Things.HandleOf(room), .. by.ToArray().Select(ModValue.Of)];
         code.Function.Call(given);
     }

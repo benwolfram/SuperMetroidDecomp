@@ -118,7 +118,7 @@ public sealed class ContentLibrary
         public Dictionary<string, string?> Fronts { get; } = new(StringComparer.Ordinal);
 
         /// <summary>
-        /// The parts pictures are drawn from, read as images at the game's size, by their names: many pictures share
+        /// The pictures others are drawn from, read as images as large as their files are, by their names: many pictures share
         /// a few parts, read once for as long as what is laid over the tree stays (<see cref="DrawnFromParts"/>).
         /// </summary>
         public Dictionary<string, Image> Parts { get; } = new(StringComparer.Ordinal);
@@ -758,31 +758,42 @@ public sealed class ContentLibrary
         Replacement(path) is null && IsPicture(path) ? Pictures.PartsOf(ForSet(path)) : null;
 
     /// <summary>
-    /// The picture named <paramref name="path"/> drawn from its parts, at its size in the game's pixels: each part read
-    /// at its own size in the game's pixels, turned by its turn, and laid over those before it where it lies, clear
-    /// where none is.
+    /// The picture named <paramref name="path"/> drawn from its parts: each, or the piece of it that is the part, turned by
+    /// its turn and laid over those before it where it lies, clear where none is. It is drawn as many pixels to a game
+    /// pixel as the largest of their files has, so that one a player has redrawn larger (#4812) is shown as large as it is.
     /// </summary>
     private Image DrawnFromParts(string path, IReadOnlyList<PicturePart> parts)
     {
-        Vector2I size = Pictures.SizeOf(ForSet(path))
-            ?? throw new ContentException(path, "is drawn from parts but has no size.");
+        Vector2I SizeOf(string name) => Pictures.SizeOf(ForSet(name)) ?? throw new ContentException(name, "is drawn from parts, or one of them, but has no size.");
+        (PicturePart Part, Image Read, Vector2I Size)[] drawn = [.. parts.Select(part => (part, PartRead(part.Picture), SizeOf(part.Picture)))];
+        int scale = drawn.Max(each => Mathf.CeilToInt(Math.Max(each.Read.GetWidth() / (float)each.Size.X, each.Read.GetHeight() / (float)each.Size.Y)));
+        Vector2I size = SizeOf(path) * scale;
         Image whole = Image.CreateEmpty(size.X, size.Y, false, Image.Format.Rgba8);
-        foreach (PicturePart part in parts)
+        foreach ((PicturePart part, Image read, Vector2I own) in drawn)
         {
-            string name = ForSet(part.Picture);
-            if (!_textures.Parts.TryGetValue(name, out Image? read))
-            {
-                read = AtGameSize(ReadImage(part.Picture), Pictures.SizeOf(name));
-                read.Convert(Image.Format.Rgba8);
-                _textures.Parts[name] = read;
-            }
-
-            Image drawn = part.Turn == PictureTurn.None ? read : (Image)read.Duplicate();
-            PictureTurns.Turn(drawn, part.Turn);
-            whole.BlendRect(drawn, new Rect2I(Vector2I.Zero, drawn.GetSize()), part.At);
+            var scaled = (Image)read.Duplicate();
+            if (scaled.GetSize() != own * scale)
+                scaled.Resize(own.X * scale, own.Y * scale, Image.Interpolation.Nearest);
+            Image piece = part.From is { } from ? scaled.GetRegion(new Rect2I(from.Position * scale, from.Size * scale)) : scaled;
+            PictureTurns.Turn(piece, part.Turn);
+            whole.BlendRect(piece, new Rect2I(Vector2I.Zero, piece.GetSize()), part.At * scale);
         }
 
         return whole;
+    }
+
+    /// <summary>The picture named <paramref name="path"/>, which others are drawn from, read once.</summary>
+    private Image PartRead(string path)
+    {
+        string name = ForSet(path);
+        if (!_textures.Parts.TryGetValue(name, out Image? read))
+        {
+            read = ReadImage(path);
+            read.Convert(Image.Format.Rgba8);
+            _textures.Parts[name] = read;
+        }
+
+        return read;
     }
 
     /// <summary>

@@ -35,7 +35,8 @@ Two things hold throughout:
 
 - The engine knows nothing of the game. The test for what belongs in it: **would a different metroidvania built on it want
   this, unchanged?** If not, it is the game's.
-- The engine holds nothing that nothing uses. A base, a setting or a default that no game code reaches is removed.
+- The engine holds nothing that nothing uses. A base, a setting or a default that neither the game nor a mod reaches is
+  removed.
 - The asset maker (`extractor/`) is a separate program that reads the ROM. The Android game alone carries it inside, since a
   handheld has no computer beside it to make the assets on.
 - Behaviour and structure are code. Anything that can be data is data: art, sound, layouts, numbers and words.
@@ -87,10 +88,11 @@ The original is full of odd behaviour that players know and use.
 A mod is files laid over the game's own ([Making mods](modding.md)). It changes what is there, its pictures, music, words,
 filters and values, and it adds to it ([Adding to the game](modding-new-things.md)), by these principles:
 
-- **The game is made of the parts a mod is made of.** What a mod can reach is what the game itself goes through, so there
-  are no hooks built for mods alone. Those parts are the **definition** (the data file that says what a thing is), the
+- **The game is made of the parts a mod is made of.** Those parts are the **definition** (the data file that says what a thing is), the
   **placement** (what stands where in a room), the **ability** (what a piece of equipment grants), the **decision** (a named
   question with a default answer) and the **moment** (a named point in the update where something has happened).
+- **Mods are for building in what the game has not.** Something may be added for mods that the game itself does not use. It
+  is looked at far harder than what the game uses, since playing the game does not show whether it works.
 - **Data first.** What data can do is done in data. Code is for what it cannot.
 - **A mod's code is kept apart** from the player's files, the network, the system and other mods, and reaches the game only
   through what the game offers it.

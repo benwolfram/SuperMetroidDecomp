@@ -7,12 +7,11 @@ namespace Game;
 
 /// <summary>
 /// Being refilled from the reserve tanks after her energy ran out: energy comes back a little each update until she
-/// is full, which empties the tanks of what is left, or the tanks are empty. Where her values say her reserves keep the
-/// rest (<see cref="Rebirth.Values.SamusValues.ReservesKeepTheRest"/>), being full leaves in them what she did not
-/// need, and the refill ends on the update after its last, the first that gives her nothing. She neither moves nor can
-/// be hit meanwhile, and everything else in the room waits. Her safety from a hurt runs down beneath it, unless her
-/// values say the refill holds it (<see cref="Rebirth.Values.SamusValues.RefillHoldsInvincibility"/>): then every
-/// update of it, its last too, keeps what is left of it.
+/// is full, which empties the tanks of what is left, or the tanks are empty. Where her reserves keep the rest
+/// (<see cref="Decisions.ReservesKeepTheRest"/>), being full leaves in them what she did not need, and the refill ends on
+/// the update after its last, the first that gives her nothing. She neither moves nor can be hit meanwhile, and everything
+/// else in the room waits. Her safety from a hurt runs down beneath it, unless the refill holds it
+/// (<see cref="Decisions.RefillHoldsSafety"/>): then every update of it, its last too, keeps what is left of it.
 /// What she was doing is kept beneath it, neither left nor played, and she goes on in it once the refill is over.
 /// The energy is given as each update begins: on the update that leaves the tanks empty she is her own again before
 /// anything of it is decided, and that whole update is played, she and the enemies moving, as the cartridge's refill
@@ -61,8 +60,8 @@ public sealed class RefillingFromReservesState : PlayerState, IUntouchable, ISam
     {
         var samus = (Samus)owner;
         Inventory inventory = owner.Inventory;
-        bool keepsTheRest = samus.Values.ReservesKeepTheRest;
-        if (samus.Values.RefillHoldsInvincibility)
+        bool keepsTheRest = owner.Decides(Decisions.ReservesKeepTheRest);
+        if (owner.Decides(Decisions.RefillHoldsSafety))
             owner.HoldInvincibleAnUpdate();
         int wanted = Math.Min(samus.Values.ReserveRefillPerUpdate, inventory.Capacity(Amounts.Energy) - inventory.Amount(Amounts.Energy));
         int given = Math.Min(wanted, inventory.Amount(Amounts.ReserveEnergy));

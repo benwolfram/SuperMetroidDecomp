@@ -993,7 +993,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
 
         OnDied();
         if (Room.AnswersMoments)
-            Room.Happens(Moment.EnemyDied, Name, DataFile);
+            Room.Happens(RoomMoments.EnemyDied, Name, DataFile);
         Room.Remove(this);
     }
 
@@ -1293,7 +1293,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
                 {
                     OnCue(cue);
                     if (Room.AnswersMoments)
-                        Room.Happens(Moment.CueReached, cue, Name);
+                        Room.Happens(RoomMoments.CueReached, cue, Name);
                 }
                 _cueBeingActedOn = -1;
                 if (IsDead)

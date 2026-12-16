@@ -1143,7 +1143,7 @@ What follows a moment (moment), held as data: on the moment, by whom it names if
 
 | Setting | Written as | What it is |
 | --- | --- | --- |
-| `on` | one of [Moments](names.md#moments) | The moment it answers. |
+| `on` | text | What it answers: [the moment](names.md#moments), by its name. |
 | `by` | text | Who or what the moment is to be by (moment says what each is by); empty for anyone. |
 | `when` | a [condition](names.md#conditions) | The condition under which it acts; null for always. |
 | `records` | a list, each text | The facts it records. |

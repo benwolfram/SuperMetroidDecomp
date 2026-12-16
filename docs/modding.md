@@ -49,7 +49,8 @@ its size in the game's pixels. A mod changes pictures either way:
   shows the mod's file, turned as its `turn` says. One drawing then serves every name that shows it, its mirror images
   and turns among them.
 - **From parts:** a name in a mod's `pictures.json` may give `parts` in place of an `id`: pictures stored in files, each
-  with where its corner lies (`x`, `y`) and an optional `turn`, drawn in order, each over those before, within the
+  with where its corner lies (`x`, `y`), an optional `turn`, and, for a piece of the picture and not all of it, `from`, the
+  piece's left, top, width and height in it. They are drawn in order, each over those before, within the
   name's `size`. A mod draws a picture the game does not hold so from the game's own, as the extractor writes each
   beam's characters in each beam's colours (`samus/shots/characters/<characters' beam>/<colours' beam>/<0 to 7>.png`).
   The highest mod that gives a name an `id` or `parts` says which it has.
@@ -326,18 +327,19 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   the option's door caps, their red caps closing with the door's own sound, and no passage. Message Boxes, from game
   version 2.1.0, gives every item's `message_hold_updates` (`items/<item>.json`), how many updates its
   message holds before a press closes it, as 32 for the cartridge's 360 ($85:8491); a station's messages keep their own.
-  Older versions of the mod carry the option empty. Equipment Page, from game version 2.1.0, switches on the
-  equipment page's `items_found` and `play_time` (`pause/pause.json`), figures the extractor places and draws in the
-  cartridge's own tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in
-  a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME above the
-  suit box. `play_time`'s `lowers` moves the page's right side, its base, words, controls and selector places, a row
-  down to make room for its box. It also gives the page's `suits_search_reaches_last` true, so a search down the suits
+  Older versions of the mod carry the option empty. Equipment Page, from game version 2.1.0, lays two
+  `panels` on the equipment page (`pause/pause.json`): the share of the world's item places whose items she has found, as
+  `045.0%`, in a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME
+  above the suit box. Their words write the game's figures (`languages/`, `{items_found_percent}%`), and their boxes are
+  pieces of the page's own (`pictures.json` `parts`). To make room, the page's `base` is drawn from pieces of the
+  cartridge's with the right side a row lower, and that side's `controls` and their `selector` places are a row lower with
+  it. It also answers the decision `suit_search_reaches_last` yes (`decisions.json`), so a search down the suits
   for something she has, moving right from the beams or her reserves or down the column, goes on past a Spring Ball she
   has not got to the Screw Attack, where the cartridge's gives up one place short and goes to the boots or stays put
   ($82:B4C4, `CPX #$000A` for Redux's `#$000C`). Older versions of the mod carry the option empty. Clear Time, from game
   version 2.1.0, has the ending's clear time show the seconds of play after the minutes
-  (`cinematics/ending.json`): its `clear_time_seconds` true, so the time reads hours, minutes and seconds, each number's
-  two figures put up together in the cartridge's five steps, and the words and the figures set farther left to make
+  (`cinematics/ending.json`): its `clear_time_figures` say the `words` `ending_time_to_the_second`, hours, minutes and
+  seconds, and `put_up` each number's two figures together in the cartridge's five steps (2, 1, 2, 1, 2), and the words and the figures set farther left to make
   room, `result_texts`' `ending_clear_time` at `x` 48 for the cartridge's 64 and `clear_time_figures` at `x` 144 for
   152. Older versions of the mod carry the option empty. Item Sounds, from game version 2.1.0, gives each
   expansion tank (`items/<item>.json`: the Energy Tank, the Reserve Tank and the Missile, Super Missile and Power Bomb
@@ -346,10 +348,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   its `fanfare` `item_fanfare` back, as Redux leaves those three alone; and message boxes (`messages/box.json`) a
   `silences_sounds` of false, so a box leaves the sounds playing, and a `fanfare_silences_sounds` of true, so the sounds
   still stop for a fanfare. Older versions of the mod carry the option empty. Fireflea X-ray gives, from game version
-  2.1.0, her `xray_shows_backdrops_scrolling_with_room` as true (`samus/samus.json`): in any room whose
+  2.1.0, two decisions a yes (`decisions.json`). By `scope_shows_rock_behind`, in any room whose
   blocks it sees, the X-ray scope shows inside its cone, under the room's tiles, the backdrops that scroll with the
-  room, the rock the room draws behind itself; and so it sees the hidden blocks of a room its Firefleas darken too,
-  lifts their dark while it looks and washes the room outside its cone, as in any other room. The cartridge's shows no
+  room, the rock the room draws behind itself. By `scope_sees_through_darkened_rooms` it sees the hidden blocks of a room
+  its Firefleas darken too, lifts their dark while it looks and washes the room outside its cone, as in any other room. The cartridge's shows no
   backdrop in its cone and sees no blocks in a Fireflea room. Older versions of the mod carry the option empty. Power
   Bomb Reveal gives `hidden_until` as `bomb` and `power_bomb` to the Super Missile blocks
   (`blocks/shot_block_respawning_super_missile_block.json` and `blocks/shot_block_permanent_super_missile_block.json`),
@@ -367,16 +369,17 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   `fills_before_asking` (`objects/save_station.json`): before it asks to save it holds her and fills her `energy` and
   `reserve_energy` by 5 an update and her `missiles`, `super_missiles` and `power_bombs` by 2, no further than full, and
   asks once all are full, so the game saved keeps them full. The cartridge's station fills nothing. Older versions of
-  the mod carry the option empty. Skip Ceres, off unless chosen, gives, from game version 2.1.0, a new
-  game's `begins_at_gunship` as true (`menus/new_game.json`): once its difficulty is chosen, a new game has no opening
-  and no Ceres, but is saved at once in Samus's gunship at the Landing Site, shows that place on its map, and is taken
+  the mod carry the option empty. Skip Ceres, off unless chosen, gives, from game version 2.1.0, where a new
+  game begins (`menus/new_game.json`): its `opening` false, its `room` and `entry_point` Samus's gunship at the Landing
+  Site, and `saved_first` true. Once its difficulty is chosen, a new game has no opening
+  and no Ceres, but is saved at once in the gunship, shows that place on its map, and is taken
   up from there as a game saved in the gunship is, as Redux's START GAME sends a new game to Crateria's first load
-  station by the cartridge's debug path ($82:EEB7). The cartridge's is false: the opening plays and she starts on Ceres.
+  station by the cartridge's debug path ($82:EEB7). On the cartridge the opening plays and she starts on Ceres.
   Older versions of the mod carry the option empty. Tourian Doors, Redux's Fixed Tourian Unlocked Doors, gives, from
-  game version 2.1.0, the baby Metroid's `records_as_it_lets_go` (`enemies/baby_metroid.json`) as
-  `baby_metroid_let_samus_go`, recorded as it has drained Samus below 2 energy and lets her go, where Redux sets
-  Tourian's Torizo bit ($A9:F29A); and locks (`rooms/door_locks.json`) the right doors of Dust Torizo's room and Big
-  Boy's room, the way back from the baby Metroid, each with a grey door's cap held shut until that fact is recorded and
+  game version 2.1.0, a rule (`rules.json`) that on the moment `baby_metroid_let_go`, as it has drained Samus below 2
+  energy and lets her go, records `baby_metroid_let_samus_go`, where Redux sets Tourian's Torizo bit ($A9:F29A); and the
+  right doors of Dust Torizo's room and Big Boy's room (`rooms/tourian/`), the way back from the baby Metroid, each a grey
+  door's cap `held_shut_by` that fact not being recorded: shut until that fact is recorded and
   remembered once opened, as Redux's grey doors there wait on that bit and keep their door bits ($8F:C823, $8F:C836).
   The game's own leaves those doors blue, so that a game saved before Mother Brain is never shut in (#4420); the
   cartridge's are grey doors that never open. Older versions of the mod carry the option empty. Enemy Drops gives, in
@@ -405,17 +408,17 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   of the mod carry the option empty. Reserve Tanks, Nodever2's and Benox50's reserve tank fixes, gives, in every version
   of the mod, the reserve tank's `fills` as true (`items/reserve_tank.json`), so one collected fills her reserves to
   their new capacity, as Redux's grant stores that capacity as what they hold ($84:8986); the cartridge's gives none of
-  it. From game version 2.1.0 it gives her `reserves_keep_the_rest` as true (`samus/samus.json`): a refill,
+  it. From game version 2.1.0 it answers three decisions yes (`decisions.json`). By `reserves_keep_the_rest` a refill,
   by the reserves themselves or poured on the pause screen, takes from them only what she needed and ends on the update
   after its last, as Redux's ends once it finds her full or them empty ($82:DC46, $82:AF4F); the cartridge's empties
-  them of the rest as she becomes full. It gives her `refill_holds_invincibility` as true too: every update of a refill
+  them of the rest as she becomes full. By `refill_holds_safety` every update of a refill
   by the reserves themselves, its last too, adds one to what is left of her safety from a hurt before it is counted
   down, as Redux's refill does every frame ($82:DC34), so she comes out of it as safe as she went in; the cartridge's
-  safety runs down beneath the refill, and a hit just after it lands. And it gives the equipment page's reserve
-  `pour_can_stop` as true (`pause/pause.json`): pouring them by hand stops as the selector leaves the pouring line, as
+  safety runs down beneath the refill, and a hit just after it lands. And by
+  `pouring_can_stop` pouring them by hand stops as the selector leaves the pouring line, as
   Redux's page zeroes its count whenever the selector is off that line ($82:AC52, $82:DC60), and at a press while it
   pours, the selector going back to the line above ($82:AF57); the cartridge's goes on by itself as the selector comes
-  back and takes no notice of a press. Older versions of the mod carry its other files empty.
+  back and takes no notice of a press.
   Coloured Samus holds no pictures. The extractor draws Samus in colour for each of the equipment page's four
   wireframes (`pause/pause_equipment_samus_<suit>_<boots>.png`), from the ending's Samus waiting in her suit with the
   wireframe's pointing lines over her. The option's `pictures.json` gives the wireframes' names

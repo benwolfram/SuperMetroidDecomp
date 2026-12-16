@@ -14,6 +14,9 @@ public partial class StandInDefinition : GameDefinition
     public override IReadOnlyList<Engine.World.Decision> Decisions => [];
 
     /// <inheritdoc/>
+    public override IReadOnlyList<Engine.World.Moment> Moments => [];
+
+    /// <inheritdoc/>
     public override IReadOnlyList<Engine.Content.DataForm> DataForms => [];
 
     /// <summary>The stand-in game keeps nothing it read.</summary>
@@ -144,7 +147,7 @@ public partial class StandInDefinition : GameDefinition
     public override bool PauseMayBeAsked(GameSession session, Engine.World.Room room) => true;
 
     /// <inheritdoc/>
-    public override GameMode CreateModeForNewGame(GameSession session) => new PlayingMode();
+    public override GameMode CreateModeForNewGame(GameSession session) => new PlayingMode("a", "Start");
 
     /// <inheritdoc/>
     public override GameMode CreateDeathMode(PlayingMode playing) => new StandInLoading();

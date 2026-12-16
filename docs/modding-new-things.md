@@ -151,6 +151,35 @@ follows. [Everything a rule may give](mod-api/rooms.md#momentrule) is in the ref
 
 A rule does each thing it gives, in this order, at once.
 
+## Where a new game begins
+
+`menus/new_game.json` says where a new game begins: the `room` and its `entry_point`; whether the `opening` is played first;
+and whether it is `saved_first`, the map of where it was saved shown before anything is played, for an entry point the save
+map marks. A mod with a world of its own begins in it:
+
+```json
+{ "opening": false, "room": "rooms/crateria/my_hall.room", "entry_point": "InMyHall" }
+```
+
+## Figures, and panels of your own on the equipment page
+
+The words of the pause screen may write [the figures](mod-api/names.md#figures) of the game so far, each by its name in
+braces: `"my_time": "{play_hours}:{play_minutes}"`, in `languages/`. So may the ending's clear time, whose words
+`cinematics/ending.json` names.
+
+A panel is a picture, if you want one, and words, laid on the equipment page by a name of your own. Other mods' panels stand
+beside it:
+
+```json
+// pause/pause.json
+{ "equipment": { "panels": { "my_time": {
+  "x": 160, "y": 47, "picture": "pause/my_box.png",
+  "words": [{ "x": 16, "y": 8, "words": "my_time", "lettering": "pause/equipment_figures.json", "centred": false }]
+} } } }
+```
+
+The page's `controls` are each by the equipment they switch, so a mod moves one by its name.
+
 ## Code
 
 What data cannot say, code can. Code is [Luau](https://luau.org/getstarted), in files ending `.luau`. A mod that has any says

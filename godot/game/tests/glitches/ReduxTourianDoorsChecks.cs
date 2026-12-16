@@ -13,7 +13,8 @@ namespace Game.Tests.Glitches;
 /// DOORS: the doors back from the baby Metroid's room, Big Boy's and Dust Torizo's right doors, are grey doors held
 /// shut until the baby Metroid has drained Samus and lets her go, and open for good once shot. Redux records Tourian's
 /// Torizo bit then ($A9:F29A, $80:81A6) and its rooms' grey doors ($8F:C823, $8F:C836) wait on that bit and keep their
-/// door bits. Nothing of it but the option's data: the baby Metroid's fact and the doors' locks.
+/// door bits. Nothing of it but the option's data: a rule of the moment the baby
+/// Metroid lets her go, and the caps of the two rooms.
 /// </summary>
 public sealed class ReduxTourianDoorsChecks
 {

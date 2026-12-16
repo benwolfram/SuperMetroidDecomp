@@ -22,11 +22,11 @@ namespace Game;
 /// backdrops and does not wash it, as the cartridge's sees none where the room's effect is the Firefleas' ($91:D143):
 /// such a room draws its rock behind itself, which the scope hid. Their dark is lifted inside its cone and kept outside
 /// it (<see cref="DarkOutsideCone"/>), as the cartridge's blending there ($88:81DB) makes the beam's window the colour
-/// window (WOBJSEL $80) and does its colour math, the Firefleas' dark, only outside it (CGWSEL $20). Where her data
-/// says it shows the backdrops that scroll with the room (<c>XrayShowsBackdropsScrollingWithRoom</c>), it shows them in
-/// its cone under the room's tiles in any room whose blocks it sees (<see cref="ShowsRockAt"/>), the rock a room draws
-/// behind itself; and as it then loses nothing of a Fireflea room, it sees through one as any other, the Firefleas'
-/// dark lifted from the whole room while it looks and the room washed.
+/// window (WOBJSEL $80) and does its colour math, the Firefleas' dark, only outside it (CGWSEL $20). Two decisions have
+/// it otherwise. By <see cref="Decisions.ScopeShowsRockBehind"/> it shows in its cone, under the room's tiles, the backdrops
+/// that scroll with any room whose blocks it sees, the rock a room draws behind itself (<see cref="ShowsRockAt"/>). By
+/// <see cref="Decisions.ScopeSeesThroughDarkenedRooms"/> it sees through a Fireflea room as any other, the Firefleas' dark
+/// lifted from the whole room while it looks and the room washed.
 /// It is a child of Samus. While it is open it suspends some of the
 /// room (<see cref="Suspends"/>), and its beam runs its own course (<see cref="StepBeam"/>) whoever has hold of her:
 /// it warms up, is looked along while the run action is held, closes once that is let go, and then finishes, which
@@ -74,7 +74,7 @@ public partial class SamusXray : Node2D
 
     /// <summary>
     /// Its window again, at the depth of what lies behind the room, and inside it the rock a room it sees through draws
-    /// behind itself, where it lies, where her data says the scope shows it.
+    /// behind itself, where it lies, where the scope shows it.
     /// </summary>
     private readonly Node2D _windowBehind = new() { Name = "WindowBehind", LightMask = 0, ClipChildren = ClipChildrenMode.Only, ZAsRelative = false, ZIndex = RoomDepth.Backdrop },
         _seenBehind = new() { Name = "SeenBehind", LightMask = Backdrop.FarLightMask };
@@ -231,8 +231,8 @@ public partial class SamusXray : Node2D
         Room room = samus.Room;
         _firefleaDark = room.GetChildren().OfType<FirefleaDarkness>().FirstOrDefault();
         _light = room.Session.Light;
-        _showsRock = samus.Values.XrayShowsBackdropsScrollingWithRoom;
-        bool seesFireflea = _firefleaDark is null || _showsRock;
+        _showsRock = samus.Decides(Decisions.ScopeShowsRockBehind);
+        bool seesFireflea = _firefleaDark is null || samus.Decides(Decisions.ScopeSeesThroughDarkenedRooms);
         _seesThrough = room.ShowsBlocksToSight && seesFireflea;
         _washes = seesFireflea;
         Redraw();
@@ -413,7 +413,7 @@ public partial class SamusXray : Node2D
 
     /// <summary>
     /// The parts of the backdrops that scroll with the room it sees through that it shows in its cone, where they lie in
-    /// the room, within its reach: none where her data does not say it shows them, or while it sees no blocks.
+    /// the room, within its reach: none where it does not show them, or while it sees no blocks.
     /// </summary>
     private IEnumerable<(Texture2D Picture, Rect2 To, Rect2 From)> RockParts()
     {

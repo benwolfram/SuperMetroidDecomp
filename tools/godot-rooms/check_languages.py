@@ -33,6 +33,7 @@ KINDS = [
     (re.compile(r'^ceres_self_destruct_warning$'), ['text/typed/ceres_self_destruct_warning_font.json']),
     (re.compile(r'^zebes_time_bomb_warning$'), ['text/typed/zebes_time_bomb_warning_font.json']),
     (re.compile(r'^ending_clear_time$'), ['cinematics/ending/clear_time_font.json']),
+    (re.compile(r'^ending_time_to_the_(minute|second)$'), ['cinematics/ending/clear_time_figures.json']),
     (re.compile(r'^ending_(completed_successfully|operation_was)$'), ['cinematics/ending/completion_font.json']),
     (re.compile(r'^ending_final_message$'), ['cinematics/ending/final_large_font.json']),
     (re.compile(r'^ending_item_percentage$'), ['cinematics/ending/percentage_small_font.json']),

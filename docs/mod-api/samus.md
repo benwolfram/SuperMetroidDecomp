@@ -427,8 +427,6 @@ It has all a [PlayerValues](#playervalues) has, and:
 | `hard_landing_speed` | a whole number | The least falling speed, in whole pixels, at which her landing is a hard one, with its own sound. |
 | `shinespark_crash_updates` | a whole number | How many updates she is held where a shinespark ended. |
 | `reserve_refill_per_update` | a whole number | How much energy the reserve tanks give back each update while refilling her. |
-| `reserves_keep_the_rest` | true or false | Whether her reserves keep what is left once she is full: a refill, by itself or poured on the pause screen, takes from them only what she needed and ends on the update after the last it gave, the first to give her nothing. The cartridge's empties them of the rest as she becomes full ($82:DC31, $82:AF4F). |
-| `refill_holds_invincibility` | true or false | Whether a refill from her reserves holds what is left of her safety from a hurt: every update of it, its last too, adds one to the count of it before the count is taken down, so she comes out of it as safe as she went in. The cartridge's lets the count run down beneath the refill ($82:DC31, $A0:9169). |
 | `crystal_flash_energy_below` | a whole number | The energy below which a crystal flash can start. |
 | `crystal_flash_ammunition` | a whole number | How much of each kind of ammunition a crystal flash uses up. |
 | `crystal_flash_energy_each` | a whole number | How much energy each piece of ammunition becomes in a crystal flash. |
@@ -448,7 +446,6 @@ It has all a [PlayerValues](#playervalues) has, and:
 | `xray_widest_half_width` | a whole number | The widest the X-ray scope's cone opens to each side of its middle, in 256ths of a turn. |
 | `xray_swing_step` | a whole number | How far the X-ray scope's cone swings each update up or down is held, in 256ths of a turn. |
 | `xray_reach` | a whole number | How far the X-ray scope sees, in pixels. |
-| `xray_shows_backdrops_scrolling_with_room` | true or false | Whether the X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the rock a room draws behind itself, in any room whose blocks it sees; and, as it then loses nothing of a room its Firefleas darken, sees the blocks of one as of any other, lifting their dark while it looks. The cartridge's shows none, and sees no blocks in a Fireflea room. |
 | `fast_fall_look_speed` | a whole number | The whole pixels an update a plain fall must reach for its fast-fall pictures to be shown. |
 | `wall_jump_launch_pictures` | a list, each a whole number | How many updates each picture of a wall jump's launch is held, in order, before its spin begins. |
 | `spin_start_updates` | a whole number | How many updates a spin jump shows its first picture for, before it turns. |

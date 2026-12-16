@@ -38,6 +38,30 @@ public sealed class ExampleModChecks
         Expect.True(session.Progress.Has("example_hall_boots"), "its place remembers it was taken");
     }
 
+    /// <summary>
+    /// A game a way to play begins at a place the save map marks remembers being saved there, as one saved there in play does;
+    /// and one begun in a room of a mod's own, saved nowhere else, is taken up from there, not as the game saved by itself as
+    /// Ceres was left.
+    /// </summary>
+    [Check]
+    public void AGameBegunByAWayToPlayIsTakenUpWhereItBegan()
+    {
+        using (var gunship = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/landing_site.room", "AtGunship", [], static _ => { }), "code"))
+        {
+            gunship.Until(static session => session.RoomInPlay is not null);
+            Expect.True(gunship.Session.Saves.Read(gunship.Session.Slot).Facts.Contains(SaveData.SavedAtFact("AtGunship")), "it remembers being saved in the gunship");
+        }
+
+        using var arena = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/example_arena.room", "InExampleArena", [], static _ => { }), "code");
+        arena.Until(static session => session.RoomInPlay is not null);
+        SaveData saved = arena.Session.Saves.Read(arena.Session.Slot);
+        Expect.Equal("rooms/crateria/example_arena.room InExampleArena", $"{saved.Room} {saved.EntryPoint}");
+        Expect.False(GameLoad.SavedLeavingCeres(arena.Session), "it is no game saved as Ceres was left");
+        saved.EntryPoint = Data.Gunship.LandingEntryPoint;
+        arena.Session.Saves.Write(arena.Session.Slot, saved);
+        Expect.True(GameLoad.SavedLeavingCeres(arena.Session), "one saved where she lands from Ceres is");
+    }
+
     /// <summary>Data answers a decision outright and under a condition, and a rule of data follows an enemy's death, with no code.</summary>
     [Check]
     public void DecisionsAndWhatFollowsAMomentAreDataAlone()

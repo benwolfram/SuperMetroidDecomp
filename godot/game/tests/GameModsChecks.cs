@@ -52,6 +52,9 @@ public sealed class GameModsChecks
             ("objects/mine.json", "{\n\"scene\": \"res://game/objects/none.tscn\" }", 2, "none.tscn"),
             ("enemies/nothing.json", "{ \"value\": 1 }", 0, "no data file"),
             ("decisions.json", "{\n\n  \"fly\": true }", 3, "decision"),
+            ("rules.json", "{ \"rule\": { \"on\": \"enemy_flew\" } }", 0, "enemy_flew"),
+            ("rooms/crateria/mine.room", "{ \"area\": \"crateria\", \"map_cell\": [1, 1], \"rules\": { \"rule\": { \"on\": \"enemy_flew\" } }, \"things\": {} }", 0, "enemy_flew"),
+            ("menus/new_game.json", "{ \"room\": \"rooms/crateria/none.room\" }", 1, "none.room"),
             ("rooms/crateria/mine.room", "{ \"area\": \"crateria\", \"map_cell\": [1, 1],\n \"things\": { \"Waver\": { \"definition\": \"enemies/waver.json\",\n \"att\": [1, 2] } } }", 3, "att"),
         })
         {
@@ -105,7 +108,8 @@ public sealed class GameModsChecks
         GameSession session = play.Session;
         session.TakeUpGameMods();
         Expect.Equal("physics 1", Playing(session));
-        session.Saves.Write(1, SaveData.Capture(session, session.Definition.FirstRoom, session.Definition.FirstEntryPoint));
+        NewGameData begins = GameLoad.NewGame(session.Content);
+        session.Saves.Write(1, SaveData.Capture(session, begins.Room, begins.EntryPoint));
         session.LeaveGameMods();
 
         // Updated: the title has the new version, the game the old.

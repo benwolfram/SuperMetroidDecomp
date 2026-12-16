@@ -29,15 +29,12 @@ public sealed class ReduxEquipmentPageChecks
         using (GlitchPlay on = Paused([new ProjectMod("redux", "equipment_page")], found: 45))
         {
             Expect.Equal(100, on.Session.Layout.Items.Count, "the places items lie");
-            PixelText figures = Figures(on, "ItemsFound") ?? throw new CheckFailedException("The page shows no share of the items found.");
-            Expect.Equal("045.0%", figures.Text, "the share of the items found");
-            Expect.Equal(new Vector2(4 * 8, 7 * 8 - 1), figures.Position, "where the figures are written");
-            Expect.True(Shows(on, "pause/pause_equipment_items_box.png", new Vector2(2 * 8, 6 * 8 - 1)), "the items' box is shown above the supply box");
+            Expect.Equal(("045.0%", new Vector2(4 * 8, 7 * 8 - 1)), Written(on, ItemsFound), "the share of the items found, and where it is written");
+            Expect.True(Shows(on, "pause/redux_equipment_items_box.png", new Vector2(2 * 8, 6 * 8 - 1)), "the items' box is shown above the supply box");
         }
 
         using GlitchPlay off = Paused([new ProjectMod("redux")], found: 45);
-        Expect.True(Figures(off, "ItemsFound") is null, "without the option the page shows no share of the items found");
-        Expect.False(Shows(off, "pause/pause_equipment_items_box.png", new Vector2(2 * 8, 6 * 8 - 1)), "without the option no items' box is shown");
+        Expect.True(Written(off, ItemsFound) is null, "without the option the page shows no share of the items found");
     }
 
     /// <summary>
@@ -53,16 +50,14 @@ public sealed class ReduxEquipmentPageChecks
         const long played = ((1 * 60 + 2) * 60 + 3) * 60;
         using (GlitchPlay on = Paused([new ProjectMod("redux", "equipment_page")], found: 0, played, [Game.Data.Equipment.VariaSuit]))
         {
-            PixelText time = Figures(on, "PlayTime") ?? throw new CheckFailedException("The page shows no time played.");
-            Expect.Equal("01:02:03", time.Text, "the time played");
-            Expect.Equal(new Vector2(22 * 8, 7 * 8 - 1), time.Position, "where the time is written");
-            Expect.True(Shows(on, "pause/pause_equipment_time_box.png", new Vector2(20 * 8, 6 * 8 - 1)), "the time's box is shown above the suit box");
+            Expect.Equal(("01:02:03", new Vector2(22 * 8, 7 * 8 - 1)), Written(on, PlayTime), "the time played, and where it is written");
+            Expect.True(Shows(on, "pause/redux_equipment_time_box.png", new Vector2(20 * 8, 6 * 8 - 1)), "the time's box is shown above the suit box");
             Expect.True(ShowsAt(on, new Vector2(168, 79)) && !ShowsAt(on, new Vector2(168, 71)), "the Varia Suit's control lies a row lower");
             Expect.Equal(Selector(on) + new Vector2(0, -8), SelectorWithout(), "the selector on the Varia Suit lies a row lower");
         }
 
         using GlitchPlay off = Paused([new ProjectMod("redux")], found: 0, played, [Game.Data.Equipment.VariaSuit]);
-        Expect.True(Figures(off, "PlayTime") is null, "without the option the page shows no time played");
+        Expect.True(Written(off, PlayTime) is null, "without the option the page shows no time played");
         Expect.True(ShowsAt(off, new Vector2(168, 71)) && !ShowsAt(off, new Vector2(168, 79)), "without the option the Varia Suit's control lies where the cartridge's does");
     }
 
@@ -90,24 +85,14 @@ public sealed class ReduxEquipmentPageChecks
         }
     }
 
-    /// <summary>The time is written in two figures each of hours, minutes and seconds, the hours held at 99.</summary>
-    [Check]
-    public void TheTimePlayedIsWrittenInHoursMinutesAndSeconds()
-    {
-        Expect.Equal("00:00:00", PauseScreen.PlayTimeFigures(0));
-        Expect.Equal("00:00:59", PauseScreen.PlayTimeFigures(60 * 60 - 1));
-        Expect.Equal("01:02:03", PauseScreen.PlayTimeFigures(((1 * 60 + 2) * 60 + 3) * 60));
-        Expect.Equal("99:59:59", PauseScreen.PlayTimeFigures(1000L * 60 * 60 * 60));
-    }
-
     /// <summary>The share is written with its hundreds though there are none, and its tenths as the places found give them.</summary>
     [Check]
     public void TheShareOfItemsFoundIsWrittenInThreeFiguresAndATenth()
     {
-        Expect.Equal("000.0%", PauseScreen.ItemsFoundFigures(0, 100));
-        Expect.Equal("007.0%", PauseScreen.ItemsFoundFigures(7, 100));
-        Expect.Equal("100.0%", PauseScreen.ItemsFoundFigures(100, 100));
-        Expect.Equal("033.3%", PauseScreen.ItemsFoundFigures(1, 3));
+        Expect.Equal("000.0", Game.Data.Figures.Share(0, 100));
+        Expect.Equal("007.0", Game.Data.Figures.Share(7, 100));
+        Expect.Equal("100.0", Game.Data.Figures.Share(100, 100));
+        Expect.Equal("033.3", Game.Data.Figures.Share(1, 3));
     }
 
     /// <summary>
@@ -159,12 +144,16 @@ public sealed class ReduxEquipmentPageChecks
             .FindChildren("*", nameof(Sprite2D), recursive: true, owned: false).OfType<Sprite2D>()
             .Any(sprite => sprite.Position == at && !sprite.RegionEnabled && sprite.Name != "Selector");
 
-    /// <summary>The figures named <paramref name="name"/> the equipment page writes; null where it writes none.</summary>
-    internal static PixelText? Figures(GlitchPlay play, string name) =>
-        ((PauseScreen)play.Session.Mode).FindChild(name, recursive: true, owned: false) as PixelText;
+    /// <summary>The words the option's panels write the share of the items found and the time played in.</summary>
+    private const string ItemsFound = "redux_items_found", PlayTime = "redux_play_time";
+
+    /// <summary>What the equipment page writes as its words <paramref name="words"/>, and where on the page; null where it writes none.</summary>
+    private static (string Text, Vector2 At)? Written(GlitchPlay play, string words) =>
+        ((PauseScreen)play.Session.Mode).FindChild(words, recursive: true, owned: false) is PixelText written
+            ? (written.Text, written.GetParent<Node2D>().Position + written.Position) : null;
 
     /// <summary>Whether the equipment page shows the picture <paramref name="picture"/> with its corner at <paramref name="at"/>.</summary>
-    internal static bool Shows(GlitchPlay play, string picture, Vector2 at)
+    private static bool Shows(GlitchPlay play, string picture, Vector2 at)
     {
         Node equipment = ((PauseScreen)play.Session.Mode).FindChild("Equipment", recursive: true, owned: false)
             ?? throw new CheckFailedException("The pause screen shows no equipment page.");

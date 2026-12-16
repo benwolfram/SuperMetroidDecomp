@@ -138,15 +138,14 @@ public sealed partial class EngineAssetWriter
         }
 
         // The things she can switch: the beams on the left of the page, under her reserves; her suits and boots on the right.
-        var controls = new List<EquipmentControlData>();
+        var controls = new Dictionary<string, EquipmentControlData>(StringComparer.Ordinal);
         foreach (PauseUpgradeControl control in PauseEquipmentControls.Upgrades)
         {
             PlacedPictureData on = Worded(PauseEquipmentPictures.LabelFrame(control.Label, PauseEquipmentLabelState.Enabled), LabelWord(control.Label, 0));
             PlacedPictureData off = Worded(PauseEquipmentPictures.LabelFrame(control.Label, PauseEquipmentLabelState.Disabled), LabelWord(control.Label, 0));
             bool beam = control.Category == PauseEquipmentCategory.Beams;
-            controls.Add(new EquipmentControlData
+            controls.Add(UpgradeName(control), new EquipmentControlData
             {
-                Equipment = UpgradeName(control),
                 Side = beam ? "left" : "right",
                 Beam = beam,
                 // The column of the page it is in, which the selector moves along and between.
@@ -242,10 +241,7 @@ public sealed partial class EngineAssetWriter
             PauseEquipmentPictures.LabelFrame(firstControl.Label, PauseEquipmentLabelState.Disabled),
             PauseEquipmentPictures.ReserveModeFrame(ReserveTankMode.Auto), selectorLooks[Named(PauseEquipmentCategory.Suits)][0].Picture);
         PlacedPictureData equipmentBase = Worded(PauseEquipmentPictures.BaseFrame, [.. BaseHeadings]);
-        // Figures the page may write, which no stock page shows, for a mod to switch on (#4806).
-        string figuresLettering = WriteFiguresLettering();
-        PauseFiguresData itemsFound = ItemsFoundFigures(equipmentBase, figuresLettering);
-        PauseFiguresData playTime = PlayTimeFigures(equipmentBase, figuresLettering);
+        WriteFiguresLettering();
         PlacedPictureData autoMode = Worded(PauseEquipmentPictures.ReserveModeFrame(ReserveTankMode.Auto), ModeWord("MODE [ AUTO ]"));
         // The options page's button, the game's own (game/pause), writes this on its plate (#4746, #4829).
         Words("pause_config", "CONFIG");
@@ -316,8 +312,6 @@ public sealed partial class EngineAssetWriter
                     ModeSelector = Selector(PauseEquipmentControls.ReserveMode),
                     TransferSelector = Selector(PauseEquipmentControls.ReserveTransfer),
                 },
-                ItemsFound = itemsFound,
-                PlayTime = playTime,
             },
         }.Serialize());
     }

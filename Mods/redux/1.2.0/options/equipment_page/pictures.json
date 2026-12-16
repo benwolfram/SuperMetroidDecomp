@@ -1,0 +1,58 @@
+{
+  "pictures": {
+    "pause/redux_equipment_base.png": {
+      "size": [256, 256],
+      "parts": [
+        { "picture": "pause/pause_equipment_base.png", "from": [0, 0, 160, 256], "x": 0, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [160, 0, 96, 64], "x": 160, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [161, 64, 95, 120], "x": 161, "y": 72 },
+        { "picture": "pause/pause_equipment_base.png", "from": [161, 78, 2, 1], "x": 161, "y": 92 },
+        { "picture": "pause/pause_equipment_base.png", "from": [161, 78, 2, 1], "x": 161, "y": 124 },
+        { "picture": "pause/pause_equipment_base.png", "from": [161, 78, 2, 1], "x": 161, "y": 179 },
+        { "picture": "pause/pause_equipment_base.png", "from": [160, 83, 3, 3], "x": 160, "y": 83 },
+        { "picture": "pause/pause_equipment_base.png", "from": [160, 115, 3, 3], "x": 160, "y": 115 },
+        { "picture": "pause/pause_equipment_base.png", "from": [160, 170, 3, 3], "x": 160, "y": 170 },
+        { "picture": "pause/pause_equipment_base.png", "from": [160, 192, 96, 64], "x": 160, "y": 192 }
+     ]
+    },
+    "pause/redux_equipment_items_box.png": {
+      "size": [80, 24],
+      "parts": [
+        { "picture": "pause/pause_equipment_base.png", "from": [16, 72, 80, 8], "x": 0, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [16, 80, 8, 8], "x": 0, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 8, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 16, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 24, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 32, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 40, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 48, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 56, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 64, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [88, 80, 8, 8], "x": 72, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [16, 104, 80, 8], "x": 0, "y": 16 }
+     ]
+    },
+    "pause/redux_equipment_time_box.png": {
+      "size": [88, 24],
+      "parts": [
+        { "picture": "pause/pause_equipment_base.png", "from": [16, 72, 16, 8], "x": 0, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 72, 40, 8], "x": 16, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [72, 72, 16, 8], "x": 56, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [80, 72, 16, 8], "x": 72, "y": 0 },
+        { "picture": "pause/pause_equipment_base.png", "from": [16, 80, 8, 8], "x": 0, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 8, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 16, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 24, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 32, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 40, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 48, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 56, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 64, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 80, 8, 8], "x": 72, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [88, 80, 8, 8], "x": 80, "y": 8 },
+        { "picture": "pause/pause_equipment_base.png", "from": [16, 104, 16, 8], "x": 0, "y": 16 },
+        { "picture": "pause/pause_equipment_base.png", "from": [24, 104, 72, 8], "x": 16, "y": 16 }
+     ]
+    }
+  }
+}

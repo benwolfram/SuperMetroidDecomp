@@ -26,14 +26,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
     /// </summary>
     private (string Scene, Room Room)? _prepared;
 
-    /// <summary>Play starting in the game definition's first room.</summary>
-    public PlayingMode()
-    {
-        _firstRoom = "";
-        _firstEntryPoint = "";
-    }
-
-    /// <summary>Play starting in <paramref name="room"/> at <paramref name="entryPoint"/>, as after loading a save.</summary>
+    /// <summary>Play starting in <paramref name="room"/> at <paramref name="entryPoint"/>, as a new game begins or after loading a save.</summary>
     public PlayingMode(string room, string entryPoint)
     {
         _firstRoom = room;
@@ -66,10 +59,6 @@ public partial class PlayingMode : GameMode, IRoomPlay
     /// <inheritdoc/>
     protected override void Enter()
     {
-        string room = _firstRoom.Length > 0 ? _firstRoom : Session.Definition.FirstRoom;
-        string entryPoint = _firstRoom.Length > 0 ? _firstEntryPoint : Session.Definition.FirstEntryPoint;
-        if (room.Length == 0)
-            throw new InvalidOperationException("The game definition names no first room.");
         _hud = Session.Definition.CreateHud();
         if (_hud is not null)
         {
@@ -78,7 +67,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
             _hud.Present(Session);
         }
 
-        ChangeRoom(room, _firstEntry ?? new RoomEntry(entryPoint, PixelVelocity.Zero, Facing.Right));
+        ChangeRoom(_firstRoom, _firstEntry ?? new RoomEntry(_firstEntryPoint, PixelVelocity.Zero, Facing.Right));
     }
 
     /// <summary>

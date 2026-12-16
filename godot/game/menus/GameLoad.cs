@@ -1,3 +1,4 @@
+using Engine.Content;
 using Engine.Core;
 using Engine.Input;
 using Game.Compatibility;
@@ -75,12 +76,12 @@ public partial class GameLoad : GameMode
 
     /// <summary>
     /// Whether the game in <paramref name="session"/>'s save slot is the one the cartridge saved by itself as Ceres
-    /// was left: it is saved for the place she lands, which is no place the map marks and not where a game begins.
+    /// was left: it is saved for the place she lands.
     /// </summary>
     public static bool SavedLeavingCeres(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return session.Saves.Has(session.Slot) && session.Saves.Read(session.Slot).Room != session.Definition.FirstRoom && !SaveMapMode.Shows(session);
+        return session.Saves.Has(session.Slot) && session.Saves.Read(session.Slot).EntryPoint == Data.Gunship.LandingEntryPoint;
     }
 
     /// <summary>
@@ -96,18 +97,63 @@ public partial class GameLoad : GameMode
         return save.LayoutIn(session.WorldIndex).PlaceOf(save.Room).Area;
     }
 
+    /// <summary>The data file of where a new game begins.</summary>
+    public const string NewGameFile = "menus/new_game.json";
+
+    /// <summary>Where a new game begins, as <paramref name="content"/> has it.</summary>
+    /// <exception cref="ContentException">It begins in what is no room's file, or by no way in.</exception>
+    public static NewGameData NewGame(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var begins = new NewGameData();
+        content.ReadData(NewGameFile, begins.Deserialize);
+        if (!content.Has(begins.Room))
+            throw new ContentException(NewGameFile, $"begins a new game in \"{begins.Room}\", which is no room's file.");
+        if (begins.EntryPoint.Length == 0)
+            throw new ContentException(NewGameFile, "names no entry point a new game begins at.");
+        return begins;
+    }
+
     /// <summary>
-    /// A new game, in the game's first room. Whatever came before did with Samus is forgotten: she is as she starts.
-    /// It begins with <paramref name="facts"/> recorded: its difficulty, chosen for it before its opening (#3038), and a
-    /// randomizer world's escape time. Its world is laid out as <paramref name="layout"/> says. The game is saved to the
-    /// session's slot as it is made, so that it is taken up again at its arrival there, with its facts and its world.
+    /// How a new game with <paramref name="facts"/> recorded, in the world as its rooms give it, begins once its difficulty
+    /// is chosen: with the opening, which leads to <see cref="OfNewGame"/>, or with that at once where its data has no
+    /// opening (<see cref="NewGameData.Opening"/>).
     /// </summary>
-    public static GameLoad OfNewGame(IReadOnlyList<string> facts, Engine.World.WorldLayout layout)
+    public static GameMode OfNewGameBegun(GameSession session, IReadOnlyList<string> facts)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return NewGame(session.Content).Opening ? new Cinematics.Intro(facts) : OfNewGame(facts);
+    }
+
+    /// <summary>
+    /// A new game, where its data has it begin (<see cref="NewGame"/>), in the world as its rooms give it. Whatever came
+    /// before did with Samus is forgotten: she is as she starts. It begins with <paramref name="facts"/> recorded: its
+    /// difficulty, chosen for it before its opening (#3038). It is saved to the session's slot as she arrives, so that it
+    /// is taken up again there with its facts; or, where its data says so (<see cref="NewGameData.SavedFirst"/>), before
+    /// anything of it is played, and the map of where it was saved is shown, which takes it up from the slot as any game
+    /// saved there is, as START GAME saves the game it sends to the Landing Site's load station (the cartridge's own path
+    /// for its debug mode, <c>$82:EEF6</c>).
+    /// </summary>
+    public static GameLoad OfNewGame(IReadOnlyList<string> facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        ArgumentNullException.ThrowIfNull(layout);
-        return OfNewGameWith([.. facts], layout,
-            static session => (new PlayingMode(), session.Definition.FirstRoom, session.Definition.FirstEntryPoint));
+        string[] recorded = [.. facts];
+        return new(session =>
+        {
+            NewGameData begins = NewGame(session.Content);
+            BeginNewGame(session, recorded, session.WorldIndex.Authored);
+            // After the opening the live map is as it was left, as on the cartridge; without it, it is loaded from its
+            // area's, as at the landing on Zebes.
+            if (!begins.Opening)
+                KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(begins.Room).Area);
+            if (!begins.SavedFirst)
+                return ArrivalAt(session, begins.Room, begins.EntryPoint);
+            if (!SaveMapMode.Marks(session.Content, begins.EntryPoint))
+                throw new ContentException(NewGameFile, $"saves a new game first at \"{begins.EntryPoint}\", which the save map does not mark.");
+            session.Progress.Record(SaveData.SavedAtFact(begins.EntryPoint));
+            session.Saves.Write(session.Slot, SaveData.Capture(session, begins.Room, begins.EntryPoint));
+            return SaveMapMode.Of(session) ?? throw new InvalidOperationException("The game just saved has no map of where it was saved.");
+        });
     }
 
     /// <summary>
@@ -122,13 +168,12 @@ public partial class GameLoad : GameMode
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(layout);
-        return OfNewGameWith([.. facts], layout, static session =>
+        string[] recorded = [.. facts, Data.StoryEvents.AllItemsSpawn, Data.StoryEvents.TourianUnlocked];
+        return new(session =>
         {
+            BeginNewGame(session, recorded, layout);
             KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(Data.Gunship.Room).Area);
-            session.Progress.Record(SaveData.SavedAtFact(Data.Gunship.EntryPoint));
-            session.Progress.Record(Data.StoryEvents.AllItemsSpawn);
-            session.Progress.Record(Data.StoryEvents.TourianUnlocked);
-            return (new PlayingMode(Data.Gunship.Room, Data.Gunship.EntryPoint), Data.Gunship.Room, Data.Gunship.EntryPoint);
+            return ArrivalAt(session, Data.Gunship.Room, Data.Gunship.EntryPoint);
         });
     }
 
@@ -141,22 +186,26 @@ public partial class GameLoad : GameMode
         ArgumentException.ThrowIfNullOrEmpty(room);
         ArgumentException.ThrowIfNullOrEmpty(entryPoint);
         ArgumentNullException.ThrowIfNull(gives);
-        return new(session => OfNewGameWith([.. facts], session.WorldIndex.Authored, begun =>
+        string[] recorded = [.. facts];
+        return new(session =>
         {
-            KeptExploredMaps.Of(begun).LoadLive(begun.Layout.PlaceOf(room).Area);
-            gives(begun.Player.Inventory);
-            return (new PlayingMode(room, entryPoint), room, entryPoint);
-        })._makes(session));
+            BeginNewGame(session, recorded, session.WorldIndex.Authored);
+            KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(room).Area);
+            gives(session.Player.Inventory);
+            return ArrivalAt(session, room, entryPoint);
+        });
     }
 
-    /// <summary>A new game whose play <paramref name="begins"/> gives, with the room and entry point its arrival is saved at.</summary>
-    private static GameLoad OfNewGameWith(string[] facts, Engine.World.WorldLayout layout,
-        Func<GameSession, (PlayingMode Playing, string Room, string EntryPoint)> begins) => new(session =>
+    /// <summary>
+    /// The arrival of a game just begun in <paramref name="room"/> at <paramref name="entryPoint"/>, saved there as she
+    /// arrives. Where the save map marks the place, the game remembers being saved at it, as one saved there in play does.
+    /// </summary>
+    private static Arrival ArrivalAt(GameSession session, string room, string entryPoint)
     {
-        BeginNewGame(session, facts, layout);
-        (PlayingMode playing, string room, string entryPoint) = begins(session);
-        return new Arrival(playing, Arrival.OrdinaryWaits, savesAt: (room, entryPoint));
-    });
+        if (SaveMapMode.Marks(session.Content, entryPoint))
+            session.Progress.Record(SaveData.SavedAtFact(entryPoint));
+        return new Arrival(new PlayingMode(room, entryPoint), Arrival.OrdinaryWaits, savesAt: (room, entryPoint));
+    }
 
     /// <summary>Forgets whatever came before and begins a new game with <paramref name="facts"/>, its world laid out
     /// as <paramref name="layout"/> says.</summary>
@@ -167,47 +216,6 @@ public partial class GameLoad : GameMode
         foreach (string fact in facts)
             session.Progress.Record(fact);
         Assists.TesterAssists.Of(session).AfterNewGame(session);
-    }
-
-    /// <summary>The data file of where a new game begins.</summary>
-    public const string NewGameFile = "menus/new_game.json";
-
-    /// <summary>
-    /// How a new game begun with <paramref name="facts"/> in the world as its scenes give it begins, once its
-    /// difficulty is chosen: with the opening, which leads to Ceres; or, where the new game's data says so (<see
-    /// cref="Rebirth.Values.NewGameData.BeginsAtGunship"/>), saved in the gunship at once (<see
-    /// cref="OfNewGameSavedAtGunship"/>).
-    /// </summary>
-    public static GameMode OfNewGameBegun(GameSession session, IReadOnlyList<string> facts)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(facts);
-        var data = new Rebirth.Values.NewGameData();
-        session.Content.ReadData(NewGameFile, data.Deserialize);
-        return data.BeginsAtGunship ? OfNewGameSavedAtGunship(facts) : new Cinematics.Intro(facts);
-    }
-
-    /// <summary>
-    /// A new game with no opening and no Ceres, saved in Samus's gunship (<see cref="Data.Gunship"/>) before anything
-    /// of it is played, as START GAME saves the game it sends to the Landing Site's load station (the cartridge's own
-    /// path for its debug mode, <c>$82:EEF6</c>): the live map is loaded from the Landing Site's area's, as at the
-    /// landing on Zebes, the game is saved there and remembers being saved there, and the map of where it was saved is
-    /// shown, which takes it up from the slot as any game saved in the gunship is: she appears on the ship. Its world
-    /// is the one the scenes give, and its items lie as they do in a game begun with the opening.
-    /// </summary>
-    public static GameLoad OfNewGameSavedAtGunship(IReadOnlyList<string> facts)
-    {
-        ArgumentNullException.ThrowIfNull(facts);
-        string[] recorded = [.. facts];
-        return new(session =>
-        {
-            BeginNewGame(session, recorded, session.WorldIndex.Authored);
-            KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(Data.Gunship.Room).Area);
-            session.Progress.Record(SaveData.SavedAtFact(Data.Gunship.EntryPoint));
-            session.Saves.Write(session.Slot, SaveData.Capture(session, Data.Gunship.Room, Data.Gunship.EntryPoint));
-            return SaveMapMode.Of(session)
-                ?? throw new InvalidOperationException("The save map marks no gunship to take a new game up from.");
-        });
     }
 
     /// <summary>
@@ -247,7 +255,8 @@ public partial class GameLoad : GameMode
         // debug page. Everything else stays as it was.
         foreach (string equipment in PauseScreen.SwitchedEquipment(session.Content).Where(inventory.Owns))
             inventory.Switch(equipment, false);
-        return new Arrival(new PlayingMode(), Arrival.OrdinaryWaits);
+        NewGameData begins = NewGame(session.Content);
+        return new Arrival(new PlayingMode(begins.Room, begins.EntryPoint), Arrival.OrdinaryWaits);
     });
 
     /// <summary>

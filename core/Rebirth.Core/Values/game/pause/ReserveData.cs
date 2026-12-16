@@ -25,14 +25,6 @@ public sealed partial class ReserveData
     /// <summary>The energy poured each update.</summary>
     public int PourPerUpdate { get; set; }
 
-    /// <summary>
-    /// Whether the pouring can be stopped: it stops as the selector leaves its line, not to go on by itself when the
-    /// selector comes back, and at a press of confirm while it pours, the selector going back to the line above. The
-    /// cartridge's goes on where it left off as the selector comes back to the line, and a press does nothing to it
-    /// ($82:AF4F).
-    /// </summary>
-    public bool PourCanStop { get; set; }
-
     /// <summary>The bar of their tanks.</summary>
     public ReserveBarData Bar { get; set; } = new();
 

@@ -1,1 +1,10 @@
-{"clear_time_seconds":true,"result_texts":{"ending_clear_time":{"x":48}},"clear_time_figures":{"x":144}}
+{
+  "result_texts": {
+    "ending_clear_time": { "x": 48 }
+  },
+  "clear_time_figures": {
+    "x": 144,
+    "words": "ending_time_to_the_second",
+    "put_up": [ 2, 1, 2, 1, 2 ]
+  }
+}

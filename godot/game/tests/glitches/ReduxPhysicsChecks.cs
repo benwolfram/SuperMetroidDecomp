@@ -23,13 +23,19 @@ public sealed class ReduxPhysicsChecks
     private const int Most = 200;
 
     /// <summary>
-    /// The game's own data switches no rule on; the Redux profile switches every one on; and TAS SYNC, on as play begins or
+    /// The game's own data switches no rule on; the Redux profile switches on every one of how she moves and
+    /// fights, those of her reserves, the pause screen and the scope being other options'; and TAS SYNC, on as play begins or
     /// switched on during it, sets the profile aside, her values read again as it does.
     /// </summary>
     [Check]
     public void TheProfileSwitchesItsRulesOnAndTasSyncSetsItAside()
     {
         Engine.World.Decision[] decisions = [.. PlayerDecisions.All, .. Decisions.All];
+        Engine.World.Decision[] others =
+        [
+            Decisions.ReservesKeepTheRest, Decisions.RefillHoldsSafety, Decisions.PouringCanStop, Decisions.SuitSearchReachesLast,
+            Decisions.ScopeShowsRockBehind, Decisions.ScopeSeesThroughDarkenedRooms,
+        ];
         using (var play = Play("redux_none"))
         {
             Expect.Equal("", string.Join(" ", decisions.Where(play.Samus.Decides).Select(decision => decision.Name)), "the game answers every decision no");
@@ -37,7 +43,8 @@ public sealed class ReduxPhysicsChecks
 
         using (var play = Play("redux_on", Profile))
         {
-            Expect.Equal("", string.Join(" ", decisions.Where(decision => !play.Samus.Decides(decision)).Select(decision => decision.Name)), "Redux's profile answers every one yes");
+            Expect.Equal("", string.Join(" ", decisions.Except(others).Where(decision => !play.Samus.Decides(decision)).Select(decision => decision.Name)), "Redux's profile answers every one of its own yes");
+            Expect.Equal("", string.Join(" ", others.Where(play.Samus.Decides).Select(decision => decision.Name)), "and none of the other options'");
             PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
             ShownSettings.Apply(play.Session);
             play.Step();

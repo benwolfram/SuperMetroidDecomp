@@ -28,12 +28,6 @@ public sealed partial class BabyMetroidValues : EnemyValues
     /// <summary>How many updates each beat of its membrane lasts while it feeds.</summary>
     public int FeedingPulseUpdates { get; set; } = 2;
 
-    /// <summary>
-    /// The fact recorded as it has drained Samus almost to nothing and lets her go, as her energy falls below 2 and the
-    /// music after it is asked for ($A9:F29A); empty for none, as on the cartridge, which records nothing then.
-    /// </summary>
-    public string RecordsAsItLetsGo { get; set; } = "";
-
     /// <summary>How many beats its membrane goes round.</summary>
     public int PulseBeats { get; set; } = 8;
 

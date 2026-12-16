@@ -21,15 +21,13 @@ public partial class GlitchGame : SuperMetroid
 
     /// <summary>
     /// The definition <paramref name="game"/>, everything it was given kept, with play begun in <paramref name="room"/>
-    /// as <paramref name="entry"/> says: the room is the game's first, so that a game saved there is taken up again
-    /// there as an ordinary one is, and not as the one the cartridge saves as Ceres is left.
+    /// as <paramref name="entry"/> says.
     /// </summary>
     public static GlitchGame Of(GameDefinition game, string room, RoomEntry entry,
         (GlitchRoom Room, string Layout)? synthetic = null, Func<GameMode>? first = null)
     {
         GlitchGame glitch = Hosting<GlitchGame>(game);
         (glitch._room, glitch._entry, glitch._synthetic, glitch._first) = (room, entry, synthetic, first);
-        glitch.FirstRoom = room;
         return glitch;
     }
 

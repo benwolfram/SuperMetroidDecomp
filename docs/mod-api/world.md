@@ -121,24 +121,6 @@ The colours a set of graphics keeps lit through a door's transition.
 | `lit` | a list, each text | Those kept lit, each six hexadecimal digits and, after a stroke, a region. |
 | `lit_between_common_rooms` | a list, each text | Those kept lit between rooms that show their tiles through it. |
 
-## DoorLockData
-
-What stands at a locked door: the cap that closes behind whoever comes in by it, and what lets it go.
-
-| Value | Written as | What it is |
-| --- | --- | --- |
-| `cap` | text | The data file of the cap, in place of the scene's: a grey door's, which looks held shut while it is. |
-| `held_shut_until` | text | The fact that, once recorded, no longer holds it shut: it opens to a hit as its data says. |
-| `remembered_as` | text | What its opening is remembered by: once opened, it is set up afterwards as a plain door any hit opens. Empty for one shut again, and held by its fact, on each visit. |
-
-## DoorLocksData
-
-The doors held shut until something has happened, in place of what their rooms put at them. The game's own holds none: every door's cap is its room's.
-
-| Value | Written as | What it is |
-| --- | --- | --- |
-| `locks` | an object, each name with an object, each name with a [DoorLockData](#doorlockdata) | The locked doors, by the file of their room, as rooms/tourian/big_boy.room, and then by the name of the exit in that room. |
-
 ## DoorPassageData
 
 The pace of the passage through every door: how far its scroll moves the view an update, and how many parts its fades out and in change the colours in. What it plays as is the cartridge's, at whatever pace this gives.
@@ -365,13 +347,14 @@ The pictures of an assets tree by their names.
 
 ## PicturePartData
 
-A part of a picture drawn from parts: another picture, by name, where it lies and its turn.
+A part of a picture drawn from parts: another picture, by name, or a piece of one, where it lies and its turn.
 
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `picture` | text | The name of the picture drawn, one stored in a file of its own. |
 | `x` | a whole number | How far its left edge lies from the left edge of the whole, in the game's pixels. |
 | `y` | a whole number | How far its top edge lies from the top edge of the whole, in the game's pixels. |
+| `from` | a list, each a whole number; may be left out | The piece of the picture it is, as where its corner lies in it across and down and its width and height, in the game's pixels; the whole of it when not given. |
 | `turn` | a whole number; may be left out | The turn it is drawn by, as the number of its flags, over its own name's; none, unturned. |
 
 ## RepositoryModData
