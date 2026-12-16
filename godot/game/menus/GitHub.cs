@@ -22,6 +22,12 @@ public static class GitHub
     /// <summary>The most of a body read in one frame, so that a fast download never holds a frame up.</summary>
     private const long PerFrame = 4 * 1024 * 1024;
 
+    /// <summary>The longest a request may hear nothing, in seconds of play, before it is given up as cut off.</summary>
+    public const double MostQuiet = 30;
+
+    /// <summary>The most of one frame's wait counted as quiet: a longer one is the game paused (on Android, sent to the background), not GitHub silent.</summary>
+    public const double MostOfAFrame = 0.25;
+
     /// <summary>What the game says of itself and of the answer it wants.</summary>
     private static readonly string[] Headers = ["User-Agent: SuperMetroidRebirth", "Accept: application/vnd.github+json"];
 
@@ -93,14 +99,16 @@ public static class GitHub
         if (address.Scheme != Uri.UriSchemeHttps)
             throw new IOException($"{url} is not an https:// address.");
         using var client = new HttpClient();
+        var quiet = new Quiet(address.Host);
         Expect(client.ConnectToHost($"https://{address.Host}", address.Port, TlsOptions.Client()), $"connect to {address.Host}");
         while (client.GetStatus() is HttpClient.Status.Resolving or HttpClient.Status.Connecting)
-            await NextFrame(client, frames);
+            await NextFrame(client, frames, quiet);
         if (client.GetStatus() != HttpClient.Status.Connected)
             throw new IOException($"{address.Host} could not be reached: {client.GetStatus()}.");
         Expect(client.Request(HttpClient.Method.Get, address.PathAndQuery, Headers), $"ask {address.Host}");
+        quiet.Heard();
         while (client.GetStatus() == HttpClient.Status.Requesting)
-            await NextFrame(client, frames);
+            await NextFrame(client, frames, quiet);
         if (!client.HasResponse())
             throw new IOException($"{address.Host} gave no answer: {client.GetStatus()}.");
         int code = client.GetResponseCode();
@@ -118,11 +126,12 @@ public static class GitHub
             {
                 // A body that comes faster than it is read is still read a frame at a time, so play never stalls on it.
                 sinceFrame = 0;
-                await NextFrame(client, frames);
+                await NextFrame(client, frames, quiet);
             }
 
             if (part.Length == 0)
                 continue;
+            quiet.Heard();
             sinceFrame += part.Length;
             if (kept)
             {
@@ -137,11 +146,43 @@ public static class GitHub
     }
 
     /// <summary>Waits for the tree's next frame, then works <paramref name="client"/> on.</summary>
-    /// <exception cref="IOException">The connection failed.</exception>
-    private static async Task NextFrame(HttpClient client, SceneTree frames)
+    /// <exception cref="IOException">The connection failed, or has heard nothing for <see cref="MostQuiet"/> seconds.</exception>
+    private static async Task NextFrame(HttpClient client, SceneTree frames, Quiet quiet)
     {
         await client.ToSignal(frames, SceneTree.SignalName.ProcessFrame);
+        quiet.Waited();
         Expect(client.Poll(), "hear from GitHub");
+    }
+
+    /// <summary>
+    /// How long, in seconds of play, a request has gone quiet, once another frame's wait of <paramref name="waited"/>
+    /// seconds has heard nothing: the quiet before it and that wait, of which no more than <see cref="MostOfAFrame"/>
+    /// counts, so that the game paused in the background never gives up a request that comes on as it comes back.
+    /// </summary>
+    public static double QuietAfter(double quiet, double waited) => quiet + Math.Clamp(waited, 0, MostOfAFrame);
+
+    /// <summary>
+    /// A request's quiet (<see cref="QuietAfter"/>): Godot's HTTP waits for ever on a connection that hears nothing more,
+    /// as one does whose network went away without a word, so the request is given up after <see cref="MostQuiet"/>.
+    /// </summary>
+    private sealed class Quiet(string host)
+    {
+        private ulong _last = Time.GetTicksMsec();
+        private double _seconds;
+
+        /// <summary>Something was heard: the quiet begins again.</summary>
+        public void Heard() => _seconds = 0;
+
+        /// <summary>A frame was waited, nothing heard.</summary>
+        /// <exception cref="IOException">The quiet has gone on longer than <see cref="MostQuiet"/>.</exception>
+        public void Waited()
+        {
+            ulong now = Time.GetTicksMsec();
+            _seconds = QuietAfter(_seconds, (now - _last) / 1000.0);
+            _last = now;
+            if (_seconds > MostQuiet)
+                throw new IOException($"{host} has said nothing for {MostQuiet} seconds.");
+        }
     }
 
     /// <summary>Throws where Godot says <paramref name="doing"/> failed.</summary>

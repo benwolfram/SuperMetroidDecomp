@@ -53,6 +53,19 @@ public static partial class UpdateRules
     /// <summary>Whether <paramref name="actual"/>, a file's SHA-256, is the <paramref name="expected"/> one, each lowercase hex.</summary>
     public static bool HashMatches(string expected, string actual) => string.Equals(expected, actual, StringComparison.Ordinal);
 
+    /// <summary>What a file being downloaded is named, after the name it is kept under once checked.</summary>
+    public const string PartSuffix = ".part";
+
+    /// <summary>How long after the title last showed UPDATE it is taken to show it still, in milliseconds.</summary>
+    public const ulong TitleShowsFor = 500;
+
+    /// <summary>
+    /// Whether the title still shows UPDATE at <paramref name="now"/>, having last shown it at <paramref name="seen"/>,
+    /// each in milliseconds: only then does a finished download open the installer or the release's page, so that
+    /// neither opens over play, nor over the game come back from the background.
+    /// </summary>
+    public static bool TitleShows(ulong seen, ulong now) => now >= seen && now - seen <= TitleShowsFor;
+
     /// <summary>A manifest line, as sha256sum writes it: 64 lowercase hex digits, two spaces, the file's name.</summary>
     [GeneratedRegex(@"^([0-9a-f]{64})  (\S+)$")]
     private static partial Regex Entry();

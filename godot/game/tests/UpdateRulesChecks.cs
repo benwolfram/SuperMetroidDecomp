@@ -45,6 +45,40 @@ public sealed class UpdateRulesChecks
         Expect.False(UpdateRules.HashMatches(ApkHash, ZipHash));
     }
 
+    /// <summary>
+    /// A finished download opens the installer only while the title showed UPDATE a moment ago: not once play has left
+    /// the title, nor where the clock reads before it was last seen.
+    /// </summary>
+    [Check]
+    public void TheInstallerOpensOnlyWhileTheTitleShows()
+    {
+        Expect.True(UpdateRules.TitleShows(10_000, 10_000));
+        Expect.True(UpdateRules.TitleShows(10_000, 10_000 + UpdateRules.TitleShowsFor));
+        Expect.False(UpdateRules.TitleShows(10_000, 10_001 + UpdateRules.TitleShowsFor));
+        Expect.False(UpdateRules.TitleShows(10_000, 9_999));
+    }
+
+    /// <summary>
+    /// A request's quiet grows by each frame's wait, but by no more than a frame's worth of one, so a game paused in the
+    /// background a minute is not taken for GitHub silent; frames that hear nothing for long enough give it up.
+    /// </summary>
+    [Check]
+    public void ARequestIsGivenUpOnlyAfterItsQuietInPlay()
+    {
+        Expect.Equal(GitHub.MostOfAFrame, GitHub.QuietAfter(0, 60));
+        Expect.Equal(1.0 / 60, GitHub.QuietAfter(0, 1.0 / 60));
+        Expect.Equal(0.0, GitHub.QuietAfter(0, -1));
+        double quiet = 0;
+        int frames = 0;
+        while (quiet <= GitHub.MostQuiet)
+        {
+            quiet = GitHub.QuietAfter(quiet, 1.0 / 60);
+            frames++;
+        }
+
+        Expect.True(frames > 29 * 60 && frames < 31 * 60);
+    }
+
     /// <summary>Text the release key signed with openssl, as the release workflow signs a manifest: <c>openssl dgst -sha256 -sign</c>.</summary>
     private const string SignedText = "SuperMetroid Rebirth update check";
 

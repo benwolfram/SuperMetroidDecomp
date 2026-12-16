@@ -72,6 +72,12 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>How far the newer release's game has come down, from 0 to 1, while it is downloaded; null while it is not.</summary>
     private double? _progress;
 
+    /// <summary>A release's game downloaded and checked this session, and where it is kept; null before one is.</summary>
+    private (GitHubReleaseData Release, string Path)? _ready;
+
+    /// <summary>When the title last showed UPDATE (<see cref="Want"/>), in Godot's ticks; whatever the download opens, it opens only then.</summary>
+    private ulong _titleSeen;
+
     /// <summary>A check for the version the running game was built as; for a build with none, or a game RecompLauncher started, one that asks nothing.</summary>
     public ReleaseCheck()
     {
@@ -95,7 +101,9 @@ public sealed partial class ReleaseCheck : ISessionService
     /// the player asked, never before (the owner's ruling, 2026-12-16), then checked against the release key, and the
     /// system's installer opened on it; the player confirms there, and the system holds it to the same signing key.
     /// Elsewhere, or where any of that fails, the release's page opens in the web browser, the failure logged. Taken again
-    /// while the download comes, it does nothing more.
+    /// while the download comes, it does nothing more; taken once it is done, the installer opens on it again at once.
+    /// Neither the installer nor the page opens over play: where the player left the title while the download came, a
+    /// failure is logged alone, and a game downloaded waits for UPDATE to be taken again.
     /// </summary>
     /// <exception cref="InvalidOperationException">No newer release is known.</exception>
     public void Take()
@@ -109,7 +117,10 @@ public sealed partial class ReleaseCheck : ISessionService
             return;
         }
 
-        _ = Install(newer, Frames());
+        if (_ready is { } ready && ready.Release == newer)
+            Open(ready.Release, ready.Path);
+        else
+            _ = Install(newer, Frames());
     }
 
     /// <summary>Downloads, checks and opens the installer on <paramref name="release"/>'s game, as <see cref="Take"/> says.</summary>
@@ -119,20 +130,34 @@ public sealed partial class ReleaseCheck : ISessionService
         try
         {
             string path = await Fetch(release, UpdateRules.AndroidGame, frames, done => _progress = done);
-            Error opened = OS.ShellOpen(path);
-            if (opened != Error.Ok)
-                throw new IOException($"The system's installer could not open {path}: {opened}.");
+            _ready = (release, path);
+            if (TitleShows)
+                Open(release, path);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            GD.PrintErr($"The newer release's game could not be downloaded, checked and installed; its page opens instead: {exception}");
-            OS.ShellOpen(release.HtmlUrl);
+            GD.PrintErr($"The newer release's game could not be downloaded and checked: {exception}");
+            if (TitleShows)
+                OS.ShellOpen(release.HtmlUrl);
         }
         finally
         {
             _progress = null;
         }
     }
+
+    /// <summary>Opens the system's installer on <paramref name="release"/>'s game, kept at <paramref name="path"/>; where it cannot, the release's page.</summary>
+    private static void Open(GitHubReleaseData release, string path)
+    {
+        Error opened = OS.ShellOpen(path);
+        if (opened == Error.Ok)
+            return;
+        GD.PrintErr($"The system's installer could not open {path}: {opened}; the release's page opens instead.");
+        OS.ShellOpen(release.HtmlUrl);
+    }
+
+    /// <summary>Whether the title showed UPDATE a moment ago, and so shows it still (<see cref="UpdateRules.TitleShows"/>).</summary>
+    private bool TitleShows => UpdateRules.TitleShows(_titleSeen, Time.GetTicksMsec());
 
     /// <summary>
     /// Of <paramref name="releases"/> (each a tag and its page), the page of the newest full release, one tagged
@@ -188,6 +213,7 @@ public sealed partial class ReleaseCheck : ISessionService
     /// </summary>
     public void Want(bool tests)
     {
+        _titleSeen = Time.GetTicksMsec();
         _wantsTests = tests;
         // Not while UPDATE's download comes: the release it downloads stays the one offered until it is done.
         if (_releases is not null && _choseFor != tests && _progress is null)
@@ -252,25 +278,42 @@ public sealed partial class ReleaseCheck : ISessionService
         string folder = ProjectSettings.GlobalizePath($"{Downloads}/{release.TagName}");
         Directory.CreateDirectory(folder);
         string path = Path.Join(folder, file);
-        if (File.Exists(path) && UpdateRules.HashMatches(expected, await Sha256Of(path, frames)))
+        if (File.Exists(path))
         {
-            GD.Print($"{release.TagName}'s {file} was downloaded and checked before: {path}");
-            return path;
+            // Downloaded at an earlier start: it is all here, and is checked again before it is trusted.
+            progress(1);
+            if (UpdateRules.HashMatches(expected, await Sha256Of(path, frames)))
+            {
+                GD.Print($"{release.TagName}'s {file} was downloaded and checked before: {path}");
+                return path;
+            }
+
+            File.Delete(path);
+            progress(0);
         }
 
-        // How far it has come, of the size GitHub gives; where it gives none, it is told only as done.
+        // It comes down beside where it is kept, and is put there only once checked, so that what is kept is only ever
+        // the very file: a download cut off, the game closed while it came, or a file not the manifest's leaves none
+        // there, and nothing part written is left for long (ForgetDownloadsBut).
+        string url = Asset(release, file), part = path + UpdateRules.PartSuffix;
         long size = release.Assets.First(asset => asset.Name == file).Size, received = 0;
-        await GitHub.Download(Asset(release, file), path, frames, part =>
+        try
         {
-            received += part;
-            if (size > 0)
-                progress(Math.Min(1, (double)received / size));
-        });
-        progress(1);
-        if (!UpdateRules.HashMatches(expected, await Sha256Of(path, frames)))
+            // How far it has come, of the size GitHub gives; where it gives none, it is told only as done.
+            await GitHub.Download(url, part, frames, length =>
+            {
+                received += length;
+                if (size > 0)
+                    progress(Math.Min(1, (double)received / size));
+            });
+            progress(1);
+            if (!UpdateRules.HashMatches(expected, await Sha256Of(part, frames)))
+                throw new InvalidDataException($"{release.TagName}'s {file} is not the file its signed manifest lists.");
+            File.Move(part, path, overwrite: true);
+        }
+        finally
         {
-            File.Delete(path);
-            throw new InvalidDataException($"{release.TagName}'s {file} is not the file its signed manifest lists.");
+            File.Delete(part);
         }
 
         GD.Print($"{release.TagName}'s {file} is downloaded and checked against the release key: {path}");
@@ -335,8 +378,8 @@ public sealed partial class ReleaseCheck : ISessionService
         KeptDownloads(running, releases, static release => release.TagName);
 
     /// <summary>
-    /// Deletes what earlier starts downloaded, but for the releases tagged <paramref name="kept"/>, as the game starts
-    /// and before any download of its own. A failure is logged and changes nothing else.
+    /// Deletes what earlier starts downloaded, but for the releases tagged <paramref name="kept"/>, and every download
+    /// left part written, as the game starts and before any download of its own. A failure is logged and changes nothing else.
     /// </summary>
     private static void ForgetDownloadsBut(IReadOnlySet<string> kept)
     {
@@ -349,6 +392,9 @@ public sealed partial class ReleaseCheck : ISessionService
                 Directory.Delete(release, recursive: true);
             foreach (string stray in Directory.GetFiles(folder))
                 File.Delete(stray);
+            // A download the game was closed during, of a release kept, is begun again from nothing.
+            foreach (string part in Directory.GetFiles(folder, "*" + UpdateRules.PartSuffix, SearchOption.AllDirectories))
+                File.Delete(part);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
