@@ -319,26 +319,29 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   ha encontrado, como `045.0%`, en un recuadro titulado ITEMS sobre el recuadro de reservas, y el tiempo que lleva
   jugado, como `01:23:45`, en un recuadro titulado TIME sobre el recuadro del traje. Los `lowers` de `play_time` bajan
   una fila el lado derecho de la página, su base, textos, controles y lugares del selector, para dejar sitio a su
-  recuadro. Las versiones anteriores del mod llevan la opción vacía. Clear Time, desde la versión 2.0.0-unstable.11 del
-  juego, hace que el tiempo de la partida del final muestre los segundos de juego tras los minutos
-  (`cinematics/ending.json`): su `clear_time_seconds` true, así que el tiempo se lee en horas, minutos y segundos, las
-  dos cifras de cada número puestas juntas en los cinco pasos del cartucho, y las palabras y las cifras más a la
-  izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en la `x` 48 en lugar de la 64 del cartucho y
-  `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod llevan la opción vacía. Item
-  Sounds, desde la versión 2.0.0-unstable.11 del juego, da a cada tanque de expansión (`items/<objeto>.json`: el tanque
-  de energía, el de reserva y los de misiles, supermisiles y superbombas) el `sound` `samus_charged_plasma` y un
-  `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en el `in_shell` de los tanques de misiles,
-  supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound` vacío del cartucho y su `fanfare`
-  `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje (`messages/box.json`) un
-  `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un `fanfare_silences_sounds` verdadero, así que
-  los sonidos se siguen parando con una fanfarria. Las versiones anteriores del mod llevan la opción vacía. Fireflea
-  X-ray da, desde la versión 2.0.0-unstable.11 del juego, como true su `xray_shows_backdrops_scrolling_with_room`
-  (`samus/samus.json`): en cualquier sala cuyos bloques ve, el visor de rayos X muestra dentro de su cono, bajo los
-  tiles de la sala, los fondos que se desplazan con la sala, la roca que la sala dibuja detrás de sí; y así ve también
-  los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su oscuridad mientras mira y oscurece la sala
-  fuera de su cono, como en cualquier otra sala. El del cartucho no muestra ningún fondo en su cono y no ve ningún
-  bloque en una sala de Firefleas. Las versiones anteriores del mod llevan la opción vacía. Power Bomb Reveal da como
-  `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
+  recuadro. También da a la página `suits_search_reaches_last` true, así que una búsqueda hacia abajo por los trajes de
+  algo que tiene, al moverse a la derecha desde los rayos o sus reservas o hacia abajo por la columna, sigue más allá de
+  un Spring Ball que no tiene hasta el Screw Attack, donde la del cartucho se queda a un lugar y va a las botas o no se
+  mueve ($82:B4C4, `CPX #$000A` en lugar del `#$000C` de Redux). Las versiones anteriores del mod llevan la opción
+  vacía. Clear Time, desde la versión 2.0.0-unstable.11 del juego, hace que el tiempo de la partida del final muestre
+  los segundos de juego tras los minutos (`cinematics/ending.json`): su `clear_time_seconds` true, así que el tiempo se
+  lee en horas, minutos y segundos, las dos cifras de cada número puestas juntas en los cinco pasos del cartucho, y las
+  palabras y las cifras más a la izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en la `x` 48 en
+  lugar de la 64 del cartucho y `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod
+  llevan la opción vacía. Item Sounds, desde la versión 2.0.0-unstable.11 del juego, da a cada tanque de expansión
+  (`items/<objeto>.json`: el tanque de energía, el de reserva y los de misiles, supermisiles y superbombas) el `sound`
+  `samus_charged_plasma` y un `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en el
+  `in_shell` de los tanques de misiles, supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound` vacío
+  del cartucho y su `fanfare` `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje
+  (`messages/box.json`) un `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un
+  `fanfare_silences_sounds` verdadero, así que los sonidos se siguen parando con una fanfarria. Las versiones anteriores
+  del mod llevan la opción vacía. Fireflea X-ray da, desde la versión 2.0.0-unstable.11 del juego, como true su
+  `xray_shows_backdrops_scrolling_with_room` (`samus/samus.json`): en cualquier sala cuyos bloques ve, el visor de rayos
+  X muestra dentro de su cono, bajo los tiles de la sala, los fondos que se desplazan con la sala, la roca que la sala
+  dibuja detrás de sí; y así ve también los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su
+  oscuridad mientras mira y oscurece la sala fuera de su cono, como en cualquier otra sala. El del cartucho no muestra
+  ningún fondo en su cono y no ve ningún bloque en una sala de Firefleas. Las versiones anteriores del mod llevan la
+  opción vacía. Power Bomb Reveal da como `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
   (`blocks/shot_block_respawning_super_missile_block.json` y `blocks/shot_block_permanent_super_missile_block.json`), de
   los bloques que se desmoronan (`blocks/special_respawning_crumble1x1.json` y los otros siete
   `blocks/special_*_crumble*.json`) y de los bloques de Speed Booster (`blocks/special_respawning_speed_block.json`,

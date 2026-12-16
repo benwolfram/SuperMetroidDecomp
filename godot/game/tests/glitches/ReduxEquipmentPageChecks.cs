@@ -66,6 +66,30 @@ public sealed class ReduxEquipmentPageChecks
         Expect.True(ShowsAt(off, new Vector2(168, 71)) && !ShowsAt(off, new Vector2(168, 79)), "without the option the Varia Suit's control lies where the cartridge's does");
     }
 
+    /// <summary>
+    /// With the Charge Beam and the Screw Attack alone had, both on, the selector rests on the Charge Beam: right, then
+    /// confirm (each name below is what is still on). With the option on right's search down the suits goes on past
+    /// the Spring Ball she has not got to the Screw Attack, as Redux's does ($82:B4C4 CPX #$000C), and confirm
+    /// switches it off; off, the cartridge's search gives up before it (CPX #$000A), the selector stays on the Charge
+    /// Beam, with no boots to go to, and confirm switches that off.
+    /// </summary>
+    [Check]
+    public void ASearchDownTheSuitsFindsTheScrewAttackPastASpringBallSheHasNot()
+    {
+        Expect.Equal("charge_beam off", Switched(new ProjectMod("redux", "equipment_page")), "with the option on");
+        Expect.Equal("off screw_attack", Switched(new ProjectMod("redux")), "with the option off");
+
+        static string Switched(ProjectMod mod)
+        {
+            string[] had = [Game.Data.Equipment.ChargeBeam, Game.Data.Equipment.ScrewAttack];
+            using GlitchPlay play = Paused([mod], found: 0, had: had);
+            play.Step(GameAction.MenuRight);
+            play.Step(GameAction.Jump, GameAction.Confirm);
+            play.Steps(10);
+            return string.Join(" ", had.Select(name => play.Samus.Inventory.IsOn(name) ? name : "off"));
+        }
+    }
+
     /// <summary>The time is written in two figures each of hours, minutes and seconds, the hours held at 99.</summary>
     [Check]
     public void TheTimePlayedIsWrittenInHoursMinutesAndSeconds()

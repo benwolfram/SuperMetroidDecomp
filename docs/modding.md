@@ -311,16 +311,19 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   cartridge's own tiles but leaves off: the share of the world's item places whose items she has found, as `045.0%`, in
   a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME above the
   suit box. `play_time`'s `lowers` moves the page's right side, its base, words, controls and selector places, a row
-  down to make room for its box. Older versions of the mod carry the option empty. Clear Time, from game version
-  2.0.0-unstable.11, has the ending's clear time show the seconds of play after the minutes (`cinematics/ending.json`):
-  its `clear_time_seconds` true, so the time reads hours, minutes and seconds, each number's two figures put up together
-  in the cartridge's five steps, and the words and the figures set farther left to make room, `result_texts`'
-  `ending_clear_time` at `x` 48 for the cartridge's 64 and `clear_time_figures` at `x` 144 for 152. Older versions of
-  the mod carry the option empty. Item Sounds, from game version 2.0.0-unstable.11, gives each expansion tank
-  (`items/<item>.json`: the Energy Tank, the Reserve Tank and the Missile, Super Missile and Power Bomb tanks) the
-  `sound` `samus_charged_plasma` and an empty `fanfare`, so the room's music plays on, but gives the Missile, Super
-  Missile and Power Bomb tanks' `in_shell`, how one in a Chozo ball is heard, the cartridge's empty `sound` and its
-  `fanfare` `item_fanfare` back, as Redux leaves those three alone; and message boxes (`messages/box.json`) a
+  down to make room for its box. It also gives the page's `suits_search_reaches_last` true, so a search down the suits
+  for something she has, moving right from the beams or her reserves or down the column, goes on past a Spring Ball she
+  has not got to the Screw Attack, where the cartridge's gives up one place short and goes to the boots or stays put
+  ($82:B4C4, `CPX #$000A` for Redux's `#$000C`). Older versions of the mod carry the option empty. Clear Time, from game
+  version 2.0.0-unstable.11, has the ending's clear time show the seconds of play after the minutes
+  (`cinematics/ending.json`): its `clear_time_seconds` true, so the time reads hours, minutes and seconds, each number's
+  two figures put up together in the cartridge's five steps, and the words and the figures set farther left to make
+  room, `result_texts`' `ending_clear_time` at `x` 48 for the cartridge's 64 and `clear_time_figures` at `x` 144 for
+  152. Older versions of the mod carry the option empty. Item Sounds, from game version 2.0.0-unstable.11, gives each
+  expansion tank (`items/<item>.json`: the Energy Tank, the Reserve Tank and the Missile, Super Missile and Power Bomb
+  tanks) the `sound` `samus_charged_plasma` and an empty `fanfare`, so the room's music plays on, but gives the Missile,
+  Super Missile and Power Bomb tanks' `in_shell`, how one in a Chozo ball is heard, the cartridge's empty `sound` and
+  its `fanfare` `item_fanfare` back, as Redux leaves those three alone; and message boxes (`messages/box.json`) a
   `silences_sounds` of false, so a box leaves the sounds playing, and a `fanfare_silences_sounds` of true, so the sounds
   still stop for a fanfare. Older versions of the mod carry the option empty. Fireflea X-ray gives, from game version
   2.0.0-unstable.11, her `xray_shows_backdrops_scrolling_with_room` as true (`samus/samus.json`): in any room whose

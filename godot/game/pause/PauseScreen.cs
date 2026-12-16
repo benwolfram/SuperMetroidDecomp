@@ -61,9 +61,10 @@ namespace Game;
 /// place of its "selector"), the "selector" (the "updates" each of its looks lasts, the first of them
 /// "first_updates" each time the page is come to, and its "looks" for "reserves", "beams", "suits" and "boots":
 /// for each look a picture and where its corner lies from the selector's place), the suit the selector goes to
-/// from the beams when it is sent right
-/// ("beams_right_enters"), the "wireframes" of her suit by whether she wears the Varia suit and the high
-/// jump boots ("plain", "hi_jump", "varia", "varia_hi_jump"), and her "reserve": the pictures shown with none
+/// from the beams when it is sent right ("beams_right_enters"), whether looking down the suits for something she has
+/// finds their last ("suits_search_reaches_last", false as on the cartridge, whose search gives up before it), the
+/// "wireframes" of her suit by whether she wears the Varia suit and the high jump boots ("plain", "hi_jump", "varia",
+/// "varia_hi_jump"), and her "reserve": the pictures shown with none
 /// ("absent", "arrow_none"), and with some the "tank", the "arrow" (dim; "arrow_lit" while the selector is on the
 /// pouring line; and "arrow_pulse" while it is on the line of how they refill and they refill by themselves: its
 /// place and "pictures", each shown "updates_each" updates of the game's clock in turn), the "bar" (a little tank for each she has:
@@ -1267,7 +1268,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>
     /// Puts the selector on the first thing she has in a column, looking from a place in it up or down, and says
     /// whether there was one. The beams are closed while she has the hyper beam. Looking down the suits past one she
-    /// has not got never finds the last of them, as the old game's search does not.
+    /// has not got never finds the last of them, as the old game's search does not, unless the page says its search
+    /// reaches the last (<see cref="PauseEquipmentData.SuitsSearchReachesLast"/>).
     /// </summary>
     private bool SelectFrom(string group, int start, int step)
     {
@@ -1278,7 +1280,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         {
             if (!column[place].Had)
             {
-                if (group == "suits" && step > 0 && place + step >= column.Count - 1)
+                if (group == "suits" && step > 0 && place + step >= column.Count - 1
+                    && !Data().Equipment.SuitsSearchReachesLast)
                     return false;
                 continue;
             }

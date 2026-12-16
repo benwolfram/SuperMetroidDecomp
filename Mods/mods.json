@@ -97,7 +97,7 @@
         {
           "id": "equipment_page",
           "name": "Equipment Page",
-          "description": "The equipment page shows her item percentage and game time, as in Redux.",
+          "description": "The equipment page shows her item percentage and game time, and a search down the suits finds the Screw Attack past a Spring Ball she has not got, as in Redux.",
           "on": true
         },
         {
