@@ -226,7 +226,9 @@ public partial class UpdateMode : GameMode
         ShowButton(Act.Update, Session.Text.Get(UpdateRules.UpdateRow(ReleaseCheck.Kind, releases.Progress is not null, releases.Ready)));
         (_buttons[(int)Act.Update] ?? throw NotShown()).Modulate = releases.Installing ? new Color(0.5f, 0.5f, 0.5f) : Colors.White;
         OptionsMenuLook.Rewrite(_status ?? throw NotShown(), UpdateRules.UpdateStatus(releases.Progress, releases.Installing, releases.Failed, releases.InstallFailed) is { } status
-            ? Session.Text.Get(status, ("percent", ((int)((releases.Progress ?? 0) * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            ? status == "update_downloading"
+                ? Session.Text.Get(status, ("percent", ((int)((releases.Progress ?? 0) * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                : Session.Text.Get(status)
             : "");
     }
 

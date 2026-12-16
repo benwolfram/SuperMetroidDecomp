@@ -172,7 +172,7 @@ public static partial class UpdateRules
     };
 
     /// <summary>
-    /// The words of the line above the update page's rows, with <c>{percent}</c> for how far the download has come:
+    /// The words of the line above the update page's buttons, DOWNLOADING's alone with <c>{percent}</c> for how far the download has come:
     /// INSTALLING while RESTART TO UPDATE puts the game in place; CHECKING while the download, all come, is checked;
     /// DOWNLOADING while it comes; COULD NOT INSTALL THE UPDATE once RESTART TO UPDATE last could not put it in
     /// place; THE DOWNLOAD FAILED once the last download failed; otherwise none.
