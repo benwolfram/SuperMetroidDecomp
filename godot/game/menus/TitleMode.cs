@@ -702,10 +702,7 @@ public partial class TitleMode : GameMode
         return this;
     }
 
-    /// <summary>
-    /// UPDATE's words at rest: UPDATE and the newer release's version where one is offered, as <c>UPDATE 2.0.1</c>, or
-    /// how far its download has come, as <c>UPDATE 42%</c>, while it comes; null where none is offered.
-    /// </summary>
+    /// <summary>UPDATE's words at rest, where a newer release is offered; null where none is.</summary>
     private string? UpdateWords(ReleaseCheck releases) =>
         releases.NewerVersion is null ? null : Session.Text.Get("title_menu_update");
 

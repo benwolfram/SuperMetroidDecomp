@@ -289,9 +289,13 @@ public sealed partial class ReleaseCheck : ISessionService
         string program = OS.GetExecutablePath(), game = GameFolder, staging = Path.Join(game, DesktopUpdate.Staging);
         try
         {
-            // Unpacked away from the frames, so play and the page go on as it is.
-            await Task.Run(() => DesktopUpdate.Unpack(archive, staging, CancellationToken.None));
-            DesktopUpdate.Swap(staging, game);
+            // Unpacked and put in place away from the frames, so the page goes on as it is, however long a file held open
+            // keeps the swap waiting.
+            await Task.Run(() =>
+            {
+                DesktopUpdate.Unpack(archive, staging, CancellationToken.None);
+                DesktopUpdate.Swap(staging, game);
+            });
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
