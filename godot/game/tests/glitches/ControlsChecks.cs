@@ -7,6 +7,7 @@ using Engine.Tests;
 using Game.Data;
 using Game.Menus;
 using Game.Settings;
+using Godot;
 
 namespace Game.Tests.Glitches;
 
@@ -338,6 +339,18 @@ public sealed class ControlsChecks
         Expect.Equal(3 * Turns.PerTurn / 16 - 3, play.Samus.FreeHeading, "and left from there turns it back up, over the top, not through straight down");
     }
 
+    /// <summary>
+    /// Her picture's whole arm turns, from the shoulder: the shape that turns holds her barrel's end, and its joint lies
+    /// farther back from it than her arm cannon alone reaches.
+    /// </summary>
+    private static void ExpectWholeArmTurns(Samus samus, string facing)
+    {
+        Expect.True(samus.ArmBend is { } bend
+            && Geometry2D.IsPointInPolygon((samus.BarrelTip - bend.Joint).Rotated(-bend.Angle), bend.Limb)
+            && bend.Joint.DistanceTo(samus.BarrelTip) > 19,
+            $"{facing}, her whole arm turns from her shoulder: {samus.ArmBend?.Joint} to {samus.BarrelTip}");
+    }
+
     [Check]
     public void HerArmTurnsFromHerPoseToTheAngleSoHerArmCannonPointsAlongIt()
     {
@@ -350,13 +363,14 @@ public sealed class ControlsChecks
         Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
         Expect.Equal(Turns.PerTurn / 8, play.Samus.ArmTurn, "aimed straight ahead, her arm turns down an eighth of a turn");
         Expect.True(play.Samus.MuzzlePoint.Y.Whole > diagonal.Y.Whole, $"her muzzle lowers with her arm: {diagonal} to {play.Samus.MuzzlePoint}");
-        Expect.True(play.Samus.ArmBend is { Along.X: > 0 }, "her picture's arm, along her pose, turns");
+        ExpectWholeArmTurns(play.Samus, "facing right");
 
         Settle(play, LeftAt((-181, -181)), plant, GameAction.Left, GameAction.Up);
         for (int update = 0; update < 3; update++)
             play.Step(plant, GameAction.Up);
         Expect.Equal(Facing.Left, play.Samus.Facing, "facing left");
         Expect.Equal(9, play.Samus.ArmTurn, "up from diagonally up to the left is clockwise on the screen, the turn's way");
+        ExpectWholeArmTurns(play.Samus, "facing left");
         play.StepSticks(Sticks.None, plant);
         play.Step();
         Expect.Equal(0, play.Samus.ArmTurn, "let go of the plant, her arm is her pose's");

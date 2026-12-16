@@ -977,30 +977,31 @@ public partial class Samus : Player
     public int ArmTurn { get; private set; }
 
     /// <summary>
-    /// Her arm in each standing pose, from her place, in pixels, measured from her pictures: where her arm cannon's barrel
-    /// ends, and how far back along her pose's aim the joint it turns about lies, at the shoulder or the elbow.
+    /// Her arm in the free aim's pose, arm raised diagonally, as she faces, from her place, in pixels, measured from her
+    /// pictures: where her arm cannon's barrel ends; the joint at her shoulder it turns about, where turning it takes the
+    /// pose onto her diagonally down one; and the whole arm, from the shoulder out, as a shape about that joint. Facing
+    /// right her arm is beyond her shoulder pad; facing left it crosses her chest, its shoulder under her pad, clear of her visor.
     /// </summary>
-    private static (Vector2 Tip, float Reach) PoseArm(Aim aim, Facing facing) => (aim, facing) switch
-    {
-        (Aim.Up, Facing.Right) => (new(2f, -32.4f), 13),
-        (Aim.Up, _) => (new(-2.6f, -32.6f), 13),
-        (Aim.DiagonalUp, Facing.Right) => (new(19.6f, -25.6f), 17),
-        (Aim.DiagonalUp, _) => (new(-19.6f, -26.6f), 17),
-        (Aim.DiagonalDown, Facing.Right) => (new(18.6f, 2.6f), 14),
-        (Aim.DiagonalDown, _) => (new(-18.6f, 2.6f), 14),
-        (_, Facing.Right) => (new(13.4f, -5), 12),
-        _ => (new(-13.4f, -5), 12),
-    };
+    private static readonly (Vector2 Tip, Vector2 Joint, Vector2[] Limb) RightArm =
+        (new(19.6f, -25.6f), new(5, -13), [new(1, -10.2f), new(1, 1), new(4.6f, 4.6f), new(32.9f, -23.7f), new(23.7f, -32.9f)]);
+
+    /// <inheritdoc cref="RightArm"/>
+    private static readonly (Vector2 Tip, Vector2 Joint, Vector2[] Limb) LeftArm =
+        (new(-19.6f, -26.6f), new(-4, -12),
+            [new(-12, -26), new(-28, -16), new(-24, -4), new(-10, 4.5f), new(3.5f, 4.5f), new(3.5f, 1.5f), new(0, -2.5f), new(-2.5f, -2.5f), new(-2.5f, -10)]);
+
+    /// <summary>Her arm (<see cref="RightArm"/>) as she faces.</summary>
+    private (Vector2 Tip, Vector2 Joint, Vector2[] Limb) Arm => Facing == Facing.Right ? RightArm : LeftArm;
 
     /// <summary>
-    /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: the strip of her picture 4 and a half
-    /// pixels to each side of the line from a pixel behind its joint along her pose's aim turns about the joint; none while it does not.
+    /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: her whole arm (<see cref="RightArm"/>)
+    /// turns about her shoulder; none while it does not, or while she turns over the top.
     /// </summary>
     public PictureBend? ArmBend => ArmTurn == 0 || TurnsOverTop ? null
-        : new(ArmJoint, PoseAlong, From: -1, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
+        : new(Arm.Joint, Arm.Limb, ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
-    public Vector2 BarrelTip => TurnsOverTop ? TurnTip : ArmTurned(PoseArm(Aim, Facing).Tip);
+    public Vector2 BarrelTip => TurnsOverTop ? TurnTip : ArmTurned(Arm.Tip);
 
     /// <summary>
     /// Whether, in the free aim, she is turning over the top to face the other side: her pose's turning pictures with
@@ -1029,29 +1030,8 @@ public partial class Samus : Player
         }
     }
 
-    /// <summary>The way, one pixel long, her pose holds her arm.</summary>
-    private Vector2 PoseAlong
-    {
-        get
-        {
-            int heading = Aim switch { Aim.Up => 3 * Turns.PerTurn / 4, Aim.DiagonalUp => 7 * Turns.PerTurn / 8, Aim.DiagonalDown => Turns.PerTurn / 8, _ => 0 };
-            (int cosine, int sine) = Settings.FreeAim.Along(heading);
-            return new Vector2(Facing == Facing.Right ? cosine : -cosine, sine).Normalized();
-        }
-    }
-
-    /// <summary>The joint her arm turns about, from her place, in pixels.</summary>
-    private Vector2 ArmJoint
-    {
-        get
-        {
-            (Vector2 tip, float reach) = PoseArm(Aim, Facing);
-            return tip - (PoseAlong * reach);
-        }
-    }
-
     /// <summary>The place <paramref name="at"/>, from her place, turned with her arm (<see cref="ArmTurn"/>) about its joint.</summary>
-    private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : ArmJoint + (at - ArmJoint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
+    private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : Arm.Joint + (at - Arm.Joint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The place <paramref name="at"/> turned with her arm (<see cref="ArmTurn"/>), to the nearest whole pixel.</summary>
     private PixelPosition ArmTurned(PixelPosition at)
