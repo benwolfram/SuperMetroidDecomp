@@ -47,6 +47,12 @@
           "on": true
         },
         {
+          "id": "spazer_plasma",
+          "name": "Spazer + Plasma",
+          "description": "The Spazer and the Plasma Beam can be on together, firing three Plasma beams, as in Redux; off there, for its glitches.",
+          "on": false
+        },
+        {
           "id": "weapon_tuning",
           "name": "Weapon Tuning",
           "description": "Redux's quicker charge, beam speeds and bomb spread.",

@@ -277,12 +277,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
-  Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops** y su **Quicksand**, cada
-  una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health`
-  de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las
-  mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el
-  `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada
-  variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
+  Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops**, su **Quicksand** y su
+  **Spazer + Plasma**, cada una una carpeta de archivos de datos que dan solo los valores que Redux cambia. One-Shot
+  Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la
+  abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego,
+  como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de
+  cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo,
   `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
   da como 26 su `xray_widest_half_width`, así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada
   lado, y como 27 su `xray_widening_step`, así que está del todo abierto la primera actualización en que se ensancha; y,
@@ -381,7 +381,20 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   toda velocidad (`blocks/air_quicksand_surface.json`). Quieta se hunde como en el cartucho ($84:B48F). El
   `contact_speed` de una caída de arena rápida es 0 por los 1.75 del cartucho ($84:B4B6,
   `blocks/air_fast_sandfall.json`), así que ya no tira de ella hacia abajo. Las versiones anteriores del mod llevan la
-  opción vacía, ya que su Physics tiene el mismo cambio.
+  opción vacía, ya que su Physics tiene el mismo cambio. Spazer + Plasma deja que el Spazer y el Plasma Beam estén
+  activados juntos: el `apart` de la página del equipo está vacío (`pause/pause.json`, $82:AFD6) y recoger uno ya no
+  desactiva el otro (`items/spazer_beam.json`, `items/plasma_beam.json`, `switches_off` vacío, $84:88C5). Da las
+  variantes del rayo de los dos juntos, con el Wave Beam, el Ice Beam o ambos (`samus/weapons/beam.json`): los golpes de
+  Redux, 350, 450, 400 y 500, cargados 1050, 1350, 1200 y 1500 ($93:83A1, $93:83C1), los tipos, sonidos y paredes del
+  Plasma Beam, así que los enemigos los reciben como reciben el Plasma Beam, y como 2000 el `damage` del hyper beam
+  ($93:83BF). Todos los rayos vuelan a la `speed` y la `diagonal_speed` del cartucho, como son las velocidades de Redux
+  con la opción activada ($90:B1B3, $90:FEC0); la opción está por encima de Weapon Tuning, así que gana a sus
+  velocidades. Sus líneas de tiempo muestran tres rayos de plasma en los colores del Spazer, del Wave Beam o del Ice
+  Beam, dibujados con los caracteres del Plasma Beam (`parts` de `pictures.json`). Sus rayos muestran los colores del
+  Spazer, o del Spazer con el Wave Beam, el Ice Beam o ambos (`beams` de `samus/colours.json`, $90:FF20), su destello de
+  carga es el del Plasma Beam (`samus/samus.json`, $90:FF40), y el quinto color del Power Beam es $10A0 por $10AD, como
+  lo deja la palabra de Redux en $90:C3E8 (`shades`). Cambia el juego, así que está desactivada con TAS SYNC. Las
+  versiones anteriores del mod llevan la opción vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

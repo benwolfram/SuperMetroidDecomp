@@ -276,11 +276,11 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
   **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
   Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its **Skip
-  Ceres**, its **Tourian Doors**, its **Enemy Drops** and its **Quicksand**, each a folder of data files that give only
-  the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`),
-  so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws, and, from game version
-  2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam variant's own `speed`
-  and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
+  Ceres**, its **Tourian Doors**, its **Enemy Drops**, its **Quicksand** and its **Spazer + Plasma**, each a folder of
+  data files that give only the values Redux changes. One-Shot Doors gives each red door cap's `health` as 1
+  (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's fuses and throws,
+  and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her `charge_pulse_updates` as 44, each beam
+  variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's circle,
   `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope
   gives her `xray_widest_half_width` as 26, so the cone opens to 26 256ths of a turn each side, and her
   `xray_widening_step` as 27, so it is fully open the first update it widens; and, from game version 2.0.0-unstable.11,
@@ -367,6 +367,18 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   so a jump leaves it at its full speed (`blocks/air_quicksand_surface.json`). Standing still she sinks as on the
   cartridge ($84:B48F). A fast sand fall's `contact_speed` is 0 for the cartridge's 1.75 ($84:B4B6,
   `blocks/air_fast_sandfall.json`), so it pulls her down no more. Older versions of the mod carry the option empty, as
-  their Physics has the same change.
+  their Physics has the same change. Spazer + Plasma lets the Spazer and the Plasma Beam be on together: the equipment
+  page's `apart` is empty (`pause/pause.json`, $82:AFD6) and picking up either no longer switches the other off
+  (`items/spazer_beam.json`, `items/plasma_beam.json`, `switches_off` empty, $84:88C5). It gives the beam's variants of
+  the two together, with the Wave Beam, the Ice Beam or both (`samus/weapons/beam.json`): Redux's hits, 350, 450, 400
+  and 500, charged 1050, 1350, 1200 and 1500 ($93:83A1, $93:83C1), the Plasma Beam's kinds, sounds and walls, so enemies
+  take them as they take the Plasma Beam, and the hyper beam's `damage` as 2000 ($93:83BF). Every beam flies at the
+  cartridge's `speed` and `diagonal_speed`, as Redux's speeds with the option on are ($90:B1B3, $90:FEC0); the option is
+  above Weapon Tuning, so this wins over its speeds. Their timelines show three Plasma beams in the Spazer's, Wave
+  Beam's or Ice Beam's colours, drawn from the Plasma Beam's characters (`pictures.json` `parts`). Her beams show the
+  Spazer's colours, or the Spazer with the Wave Beam's, Ice Beam's or both (`samus/colours.json` `beams`, $90:FF20), her
+  charge flare is the Plasma Beam's (`samus/samus.json`, $90:FF40), and the Power Beam's fifth colour is $10A0 for
+  $10AD, as Redux's word at $90:C3E8 leaves it (`shades`). It changes play, so it is off with TAS SYNC. Older versions
+  of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

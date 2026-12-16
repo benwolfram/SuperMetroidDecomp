@@ -1,0 +1,279 @@
+{
+  "speed": 4.0625,
+  "diagonal_speed": 2.73046875,
+  "variants": {
+    "wave": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "ice": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "wave_ice": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "spazer": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "wave_spazer": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "ice_spazer": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "wave_ice_spazer": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "spazer_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875,
+      "damage": 350,
+      "kinds": [
+        "beam",
+        "plasma"
+      ],
+      "charges": true,
+      "charged_damage": 1050,
+      "sound": "samus_uncharged_plasma:essential",
+      "charged_sound": "samus_charged_plasma:essential",
+      "shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "ends_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "terrain_sound": "enemy_beam_impact",
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma/plain_{direction}.json",
+            "ending_effect": "samus/shots/spazer/burst.json",
+            "ending_effect_standing": "topmost"
+          }
+        }
+      ],
+      "charged_shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "ends_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "terrain_sound": "enemy_beam_impact",
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma/charged_{direction}.json",
+            "ending_effect": "samus/shots/spazer/burst.json",
+            "ending_effect_standing": "topmost"
+          }
+        }
+      ]
+    },
+    "wave_spazer_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875,
+      "damage": 450,
+      "kinds": [
+        "beam",
+        "wave",
+        "plasma"
+      ],
+      "charges": true,
+      "charged_damage": 1350,
+      "sound": "samus_uncharged_plasma:essential",
+      "charged_sound": "samus_charged_plasma:essential",
+      "shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "passes_through_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma_wave/plain_{direction}.json"
+          },
+          "scene": "res://game/samus/wave_shot.tscn"
+        }
+      ],
+      "charged_shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "passes_through_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma_wave/charged_{direction}.json"
+          },
+          "scene": "res://game/samus/wave_shot.tscn"
+        }
+      ]
+    },
+    "ice_spazer_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875,
+      "damage": 400,
+      "kinds": [
+        "beam",
+        "ice",
+        "plasma"
+      ],
+      "charges": true,
+      "charged_damage": 1200,
+      "sound": "samus_uncharged_spazer_ice:essential",
+      "charged_sound": "samus_charged_ice_beam:essential",
+      "shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "ends_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "terrain_sound": "enemy_beam_impact",
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma_ice/plain_{direction}.json",
+            "ending_effect": "samus/shots/ice/burst.json",
+            "ending_effect_standing": "topmost"
+          }
+        }
+      ],
+      "charged_shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "ends_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "terrain_sound": "enemy_beam_impact",
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma_ice/charged_{direction}.json",
+            "ending_effect": "samus/shots/ice/burst.json",
+            "ending_effect_standing": "topmost"
+          }
+        }
+      ]
+    },
+    "wave_ice_spazer_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875,
+      "damage": 500,
+      "kinds": [
+        "beam",
+        "wave",
+        "ice",
+        "plasma"
+      ],
+      "charges": true,
+      "charged_damage": 1500,
+      "sound": "samus_uncharged_spazer_ice:essential",
+      "charged_sound": "samus_charged_ice_beam:essential",
+      "shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "passes_through_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma_ice_wave/plain_{direction}.json"
+          },
+          "scene": "res://game/samus/wave_shot.tscn"
+        }
+      ],
+      "charged_shots": [
+        {
+          "side": 0,
+          "projectile": {
+            "width": 8,
+            "height": 4,
+            "meeting_terrain": "passes_through_and_hits",
+            "terrain_by": "front_edge",
+            "ends_at_front": true,
+            "standing": "just_behind",
+            "meeting_target": "passes_through_and_rehits",
+            "motion": "accelerating",
+            "acceleration": 0.0625,
+            "view_margin": 64,
+            "view_margin_below": 96,
+            "timeline": "samus/shots/spazer_plasma_ice_wave/charged_{direction}.json"
+          },
+          "scene": "res://game/samus/wave_shot.tscn"
+        }
+      ]
+    },
+    "hyper": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875,
+      "damage": 2000
+    },
+    "plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "wave_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "ice_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    },
+    "wave_ice_plasma": {
+      "speed": 4.0625,
+      "diagonal_speed": 2.73046875
+    }
+  }
+}
