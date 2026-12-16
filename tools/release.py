@@ -305,11 +305,28 @@ def prepare_android_template(template, folder):
     swap_android_engine(template, folder)
 
 
-def stamp_android(presets, version_name, code):
-    # The Android package's version is the release's: Android takes an update only with a higher code. Only the game's
-    # own preset, "Android", is stamped: the movie's ("Android Movie", #4815) is never released.
-    if not TAG.fullmatch("v" + version_name) or not re.fullmatch(r"[1-9]\d*", code):
-        raise ValueError("The Android version must be the release's version and a positive whole code.")
+def android_code(version_name):
+    # Android installs an update only over a lower code, so the code is the version's own, in the order the game offers
+    # versions in (NuGet's): MMmmpp then 999 for a full release, or the prerelease's last number (998 at most), so a
+    # test of X.Y.Z comes before X.Y.Z and after X.Y.(Z-1). Two prereleases of one X.Y.Z with the same last number
+    # (2.1.0-test.1, 2.1.0-unstable.1) share a code; Android takes only the first. Every code is above the workflow run
+    # numbers that were the codes before (208 on 2026-12-16), and below Android's 2100000000.
+    match = TAG.fullmatch("v" + version_name)
+    if not match:
+        raise ValueError("The Android version must be the release's version.")
+    major, minor, patch = (int(part) for part in match.group(1, 2, 3))
+    prerelease = match.group(4)
+    numbers = [int(part) for part in re.split(r"[.-]", prerelease or "") if part.isdigit()]
+    last = 999 if prerelease is None else (numbers[-1] if numbers else 0)
+    if major > 209 or minor > 99 or patch > 99 or last > (999 if prerelease is None else 998):
+        raise ValueError(f"Version {version_name} has no Android code: major 209, minor and patch 99, a prerelease's last number 998 at most.")
+    return major * 10_000_000 + minor * 100_000 + patch * 1_000 + last
+
+
+def stamp_android(presets, version_name):
+    # The Android package's version is the release's, its code the version's own (android_code). Only the game's own
+    # preset, "Android", is stamped: the movie's ("Android Movie", #4815) is never released.
+    code = str(android_code(version_name))
     path = Path(presets)
     text = path.read_text(encoding="utf-8")
     named = re.search(r'(?m)^\[preset\.(\d+)\]\n(?:(?!\[)[^\n]*\n)*?name="Android"\n', text)
@@ -568,7 +585,7 @@ def main():
     elif command == "stamp-version":
         stamp_version(*sys.argv[2:])
     elif command == "stamp-android":
-        stamp_android(*sys.argv[2:])
+        stamp_android(*sys.argv[2:])  # presets, version
     elif command == "stamp-windows":
         stamp_windows(*sys.argv[2:])
     elif command == "prepare-android-template":

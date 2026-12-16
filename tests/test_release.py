@@ -95,19 +95,46 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             presets = Path(root) / "export_presets.cfg"
             presets.write_text(game + movie)
-            release.stamp_android(presets, "1.2.3-rc.1", "45")
+            release.stamp_android(presets, "1.2.3-rc.1")
             # Only the game's own preset is stamped: the movie's (#4815) is never released.
-            self.assertEqual(presets.read_text(), game.replace("version/code=1", "version/code=45")
+            self.assertEqual(presets.read_text(), game.replace("version/code=1", "version/code=10203001")
                              .replace('version/name="0.0.0"', 'version/name="1.2.3-rc.1"') + movie)
-            for version, code in [("1.2", "45"), ("1.2.3", "0"), ("1.2.3", "4;x"), ('1.2.3"\nx', "4")]:
+            for version in ["1.2", '1.2.3"\nx', "1.2.300", "1.2.3-test.999"]:
                 with self.assertRaises(ValueError):
-                    release.stamp_android(presets, version, code)
+                    release.stamp_android(presets, version)
             presets.write_text(game.replace("version/code=1\n", "version/code=1\nversion/code=2\n"))
             with self.assertRaisesRegex(ValueError, "2 times"):
-                release.stamp_android(presets, "1.2.3", "45")
+                release.stamp_android(presets, "1.2.3")
             presets.write_text(movie)
             with self.assertRaisesRegex(ValueError, "no preset named"):
-                release.stamp_android(presets, "1.2.3", "45")
+                release.stamp_android(presets, "1.2.3")
+
+    def test_android_codes_rise_as_the_game_orders_versions(self):
+        # The order the game offers versions in (ReleaseCheck, NuGet's): each test of X.Y.Z before X.Y.Z.
+        ordered = ["0.9.0", "1.6.0-test", "1.6.0-test.2", "1.6.0", "2.0.0-unstable.17", "2.0.0", "2.0.1", "2.1.0-unstable.1", "2.1.0", "209.99.99"]
+        codes = [release.android_code(version) for version in ordered]
+        self.assertEqual(codes, sorted(codes))
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertEqual(release.android_code("2.0.1"), 20_001_999)
+        # Above every code a workflow run number gave before, and within Android's limit.
+        self.assertGreater(codes[0], 208)
+        self.assertLessEqual(codes[-1], 2_100_000_000)
+        for version in ["210.0.0", "1.100.0", "1.0.100", "1.0.0-test.999"]:
+            with self.assertRaises(ValueError):
+                release.android_code(version)
+
+    def test_a_release_never_trusts_the_test_update_key(self):
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "ReleaseCheck.cs"
+            source.write_text(f"// {release.PROTOTYPE_KEY_MARK}: made to test the update\n", encoding="utf-8")
+            with patch.dict(os.environ, {"REBIRTH_TEST_UPDATE_KEY": ""}):
+                with self.assertRaisesRegex(ValueError, "test the update"):
+                    release.check_release_key(source)
+            with patch.dict(os.environ, {"REBIRTH_TEST_UPDATE_KEY": "1"}):
+                release.check_release_key(source)
+            source.write_text("// the release key\n", encoding="utf-8")
+            with patch.dict(os.environ, {"REBIRTH_TEST_UPDATE_KEY": ""}):
+                release.check_release_key(source)
 
     def test_android_symbols_are_kept_beside_an_apk_that_carries_none(self):
         with tempfile.TemporaryDirectory() as root:

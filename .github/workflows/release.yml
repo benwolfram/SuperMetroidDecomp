@@ -210,7 +210,6 @@ jobs:
       GODOT_RELEASE: 4.7.2-stable
       GODOT_TEMPLATES: 4.7.2.stable.mono
       RELEASE_VERSION: ${{ needs.version.outputs.version }}
-      RELEASE_CODE: ${{ needs.version.outputs.code }}
       # Fetches our fork's releases: the Android engine and the Gradle dependencies.
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -278,7 +277,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python tools/release.py stamp-android godot/export_presets.cfg "$RELEASE_VERSION" "$RELEASE_CODE"
+          python tools/release.py stamp-android godot/export_presets.cfg "$RELEASE_VERSION"
           # The Android game runs on our own build of Godot's engine, without what it does not use (#4818): fetched from
           # our fork's release, checked, and swapped into the Android build template. See docs/releases.md.
           python tools/release.py prepare-android-template \
