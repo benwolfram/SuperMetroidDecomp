@@ -171,7 +171,9 @@ public partial class VisorBand : Control
     /// <summary>TRIAL: where the answer <paramref name="yes"/> is written in the band, for a pointer to take it; none where it asks nothing.</summary>
     public Rect2? AnswerArea(bool yes) =>
         _answers is { } answers && (yes ? answers.Yes : answers.No) is var words
-            ? new Rect2(words.GlobalPosition - GlobalPosition, words.GetMinimumSize())
+            // The words are in the band's own viewport, whose canvas is laid as the band is, so where they stand in it is
+            // where they stand in the band.
+            ? new Rect2(words.GlobalPosition, words.GetCombinedMinimumSize())
             : null;
 
     private static readonly int NoticeLook = int.TryParse(System.Environment.GetEnvironmentVariable("REBIRTH_NOTICE_LOOK"), out int chosen) ? chosen : 1;
@@ -219,7 +221,7 @@ public partial class VisorBand : Control
 
         var pieces = placed.Select(piece => new Rect2(piece.At, piece.Node.GetCombinedMinimumSize())).ToList();
         inked.AddRange(pieces);
-        float inkLeft = inked.Min(rect => rect.Position.X), inkRight = inked.Max(rect => rect.End.X);
+        float inkLeft = inked.Count == 0 ? 0 : inked.Min(rect => rect.Position.X), inkRight = inked.Count == 0 ? 0 : inked.Max(rect => rect.End.X);
         band._height = Pad + bottom + Pad - (look == 3 ? 4 : 0);
         band._top = look == 3
             ? screen.Y - Inset - band._height - 6

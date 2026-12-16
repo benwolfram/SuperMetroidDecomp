@@ -245,7 +245,7 @@ public partial class Station : RoomObject
             _working = _working.Stepped();
             // Each update of work tells the readout how far along it is, the last at 1; work that stops early tells it nothing.
             if (WorkLabel is { } working)
-                Room.Session.StationWork = (working.Station, working.Label, 1f - _working.Remaining / (float)WorkUpdates, working.Finished);
+                Room.Session.StationWork = (working.Station, working.Label, WorkUpdates > 0 ? 1f - _working.Remaining / (float)WorkUpdates : 1f, working.Finished);
             if (_working.IsRunning)
                 return;
             _busy = false;

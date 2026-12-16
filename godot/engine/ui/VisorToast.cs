@@ -6,17 +6,17 @@ using System.Linq;
 using Engine.Core;
 using Godot;
 
-// TRIAL (REBIRTH_STATION_TOAST=1, REBIRTH_TOAST_FRAME=band|rules|bare): a station's work as a readout on the visor under
-// the HUD, where the area's name shows, that comes and goes by itself as play goes on: what it does decoding at the
+// TRIAL (REBIRTH_STATION_TOAST=1, REBIRTH_TOAST_FRAME=band|rules|bare): a station's work as a readout on the visor at
+// the top centre, in place of what the HUD shows there, that comes and goes by itself as play goes on: what it does decoding at the
 // left, its percentage at the right, a segmented bar filling under them a whole cell at a time. It moves in steps, as
-// the HUD's readouts do: done, the bar flashes white, the readout blinks out, and the result stands at 100% at once;
-// it holds, then powers off as a tube TV does. Its frame: a full-width band of glass with lit edges, as the item
+// the HUD's readouts do: done, the bar flashes white and the result stands at 100% at once; it holds, then powers off
+// as a tube TV does. Its frame: a full-width band of glass with lit edges, as the item
 // band's; rules over and under it; or bare, on glass that fades out at its ends.
 public partial class VisorToast : Node2D
 {
     private static readonly Color Amber = Color.Color8(255, 181, 0), Pale = Color.Color8(255, 226, 160);
     private const int Cells = 25, CellW = 5, Across = Cells * (CellW + 1) - 1, Half = Across / 2 + 4;
-    private const int Flash = 4, Blink = 0, Hold = 150, Off = 16;
+    private const int Flash = 4, Hold = 150, Off = 16;
     private const int WordsY = 0, BarY = 11, BottomY = 17;
 
     private readonly string _frame = System.Environment.GetEnvironmentVariable("REBIRTH_TOAST_FRAME") ?? "band";
@@ -30,6 +30,7 @@ public partial class VisorToast : Node2D
     private float _done;
     private Vector2 _open;
     private int _updates, _doneSince = -1, _offSince = -1;
+    private Node? _room;
 
     private VisorToast(PixelFont font, PixelFont figures, Vector2 at)
     {
@@ -50,7 +51,8 @@ public partial class VisorToast : Node2D
     /// <summary>
     /// Plays one update of the readout over <paramref name="play"/>, on play's updates only, so it holds still while
     /// play is paused or covered: it takes the station's work this update, lays a readout as work begins (a new one in
-    /// place of one finished or cut off), and powers it off early where the work stops before it is done.
+    /// place of one finished or cut off), and powers it off early where play leaves the room before the work is done.
+    /// An update the station doesn't report, as one where the room's objects are stopped, holds it as it is.
     /// </summary>
     public static void Follow(PlayingMode play, GameSession session)
     {
@@ -64,13 +66,14 @@ public partial class VisorToast : Node2D
             toast = null;
         }
 
-        if (toast is null && work is { Done: < 1 } begun)
+        // Work that begins and ends in one update is laid all the same, and shows itself done.
+        if (toast is null && work is { } begun)
             toast = Lay(play, session, begun);
         if (toast is not null)
         {
             // It stands at the top centre, as high as the HUD leaves room, in place of what the HUD shows there.
             toast.Position = toast.Position with { Y = play.Hud?.TopReadoutY ?? 12 };
-            toast.Step(work);
+            toast.Step(work, left: toast._room != play.Room);
         }
 
         if (play.Hud is { } hud)
@@ -83,38 +86,37 @@ public partial class VisorToast : Node2D
             figures = PixelFont.Read(session.Content, "messages/lettering/text_font.json");
         if (play.GetNodeOrNull<CanvasLayer>("ToastLayer") is not { } layer)
         {
-            layer = new ScreenLayer { Name = "ToastLayer", Layer = 50 };
+            // Just over the HUD (6), and under the pause screen (10) and what covers play, as the HUD is.
+            layer = new ScreenLayer { Name = "ToastLayer", Layer = 7 };
             play.AddChild(layer);
         }
 
-        var toast = new VisorToast(font, figures, new Vector2(128, (play.Hud?.StripHeight ?? 0) + 12)) { _label = work.Label, _finished = work.Finished };
+        var toast = new VisorToast(font, figures, new Vector2(128, (play.Hud?.StripHeight ?? 0) + 12)) { _label = work.Label, _finished = work.Finished, _room = play.Room };
         layer.AddChild(toast);
         return toast;
     }
 
-    private bool Blinking => _doneSince >= Flash && _doneSince < Flash + Blink;
-
     /// <summary>Updates the readout takes to power on, as the HUD's parts do: a dot, a line, then open.</summary>
     private const int PowerOn = 12;
 
-    private void Step((string Station, string Label, float Done, string Finished)? work)
+    private void Step((string Station, string Label, float Done, string Finished)? work, bool left)
     {
         _updates++;
         if (_offSince >= 0)
             _offSince++;
         else if (_doneSince >= 0)
-            _offSince = ++_doneSince >= Flash + Blink + Hold ? 0 : -1;
+            _offSince = ++_doneSince >= Flash + Hold ? 0 : -1;
         else if (work is { Done: >= 1 })
             (_done, _doneSince) = (1, 0);
         else if (work is { } going)
             _done = going.Done;
-        else
+        else if (left)
             _offSince = 0;
 
-        bool finished = _doneSince >= Flash + Blink;
-        string words = Blinking ? "" : finished ? _finished : Decoding(_label, _updates - 6, 3);
+        bool finished = _doneSince >= Flash;
+        string words = finished ? _finished : Decoding(_label, _updates - 6, 3);
         _words.Set(words, new Vector2(-Half + 4, WordsY));
-        string percent = _updates < PowerOn + 2 || Blinking ? "" : finished ? "100" : $"{(int)(_done * Cells) * 100 / Cells}";
+        string percent = _updates < PowerOn + 2 ? "" : finished ? "100" : $"{(int)(_done * Cells) * 100 / Cells}";
         _percent.Set(percent, new Vector2(Half - 9 - _figures.WidthOf(percent), WordsY));
 
         // Powering on and off as the HUD's parts do, the off the on backwards: a dot, a bright line, then open.
@@ -193,7 +195,7 @@ public partial class VisorToast : Node2D
     {
         // A clear rect the size of the glass, so the group, and the line it powers on and off with, always covers it.
         _ink.DrawRect(new Rect2(-Half - 2, -5, Across + 12, BottomY + 9), new Color(0, 0, 0, 0.004f));
-        if (_updates < PowerOn || Blinking)
+        if (_updates < PowerOn)
             return;
 
         // The bar: cells appearing left to right, those done lit whole, the newest brightest, ticks under every fifth;
