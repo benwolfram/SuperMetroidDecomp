@@ -9,24 +9,22 @@ namespace Game.Tests.Glitches;
 /// </summary>
 public sealed class VisorMotionChecks
 {
-    private const int Energy = 99;
-
     [Check]
     public void StandingStillLeavesTheHudAtRest()
     {
         var motion = new VisorMotion();
         for (int update = 0; update < 120; update++)
-            Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(100, 100), true, Energy));
+            Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(100, 100), true, false));
     }
 
     [Check]
     public void SettingOffNudgesTheHudBackAndItSettlesWhileSheRunsOn()
     {
         var motion = new VisorMotion();
-        motion.Step(new Vector2(100, 100), true, Energy);
+        motion.Step(new Vector2(100, 100), true, false);
         var offsets = new List<Vector2I>();
         for (int update = 1; update <= 90; update++)
-            offsets.Add(motion.Step(new Vector2(100 + update * 3, 100), true, Energy));
+            offsets.Add(motion.Step(new Vector2(100 + update * 3, 100), true, false));
         Expect.True(offsets.Take(20).Any(offset => offset.X < 0));
         Expect.True(offsets.All(offset => Math.Abs(offset.X) <= 2 && Math.Abs(offset.Y) <= 2));
         Expect.Equal(Vector2I.Zero, offsets[^1]);
@@ -36,16 +34,16 @@ public sealed class VisorMotionChecks
     public void LandingSinksTheHudAndItSettles()
     {
         var motion = new VisorMotion();
-        motion.Step(new Vector2(100, 100), true, Energy);
+        motion.Step(new Vector2(100, 100), true, false);
         for (int update = 1; update <= 60; update++)
-            motion.Step(new Vector2(100, 100), true, Energy);
+            motion.Step(new Vector2(100, 100), true, false);
         // She falls for a while, fast, and lands.
         float y = 100;
         for (int update = 0; update < 30; update++)
-            motion.Step(new Vector2(100, y += 5), false, Energy);
+            motion.Step(new Vector2(100, y += 5), false, false);
         var after = new List<Vector2I>();
         for (int update = 0; update < 60; update++)
-            after.Add(motion.Step(new Vector2(100, y), true, Energy));
+            after.Add(motion.Step(new Vector2(100, y), true, false));
         Expect.True(after.Take(10).Any(offset => offset.Y > 0));
         Expect.Equal(Vector2I.Zero, after[^1]);
     }
@@ -55,10 +53,10 @@ public sealed class VisorMotionChecks
     {
         var motion = new VisorMotion();
         for (int update = 0; update < 30; update++)
-            motion.Step(new Vector2(100, 100), true, Energy);
+            motion.Step(new Vector2(100, 100), true, false);
         var after = new List<Vector2I>();
         for (int update = 0; update < 40; update++)
-            after.Add(motion.Step(new Vector2(100, 100), true, Energy - 10));
+            after.Add(motion.Step(new Vector2(100, 100), true, update == 0));
         Expect.True(after.Take(12).Any(offset => offset.X > 0) && after.Take(12).Any(offset => offset.X < 0));
         Expect.Equal(Vector2I.Zero, after[^1]);
     }
@@ -68,9 +66,9 @@ public sealed class VisorMotionChecks
     {
         var motion = new VisorMotion();
         for (int update = 0; update < 30; update++)
-            motion.Step(new Vector2(100, 100), true, Energy);
-        Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(900, 400), true, Energy));
+            motion.Step(new Vector2(100, 100), true, false);
+        Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(900, 400), true, false));
         for (int update = 0; update < 30; update++)
-            Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(900, 400), true, Energy));
+            Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(900, 400), true, false));
     }
 }

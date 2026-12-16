@@ -153,6 +153,8 @@ public partial class Hud : GameHud
     {
         HudValues data = Values;
         _template = data.Template;
+        // The strip's parts and the energy label are cut from its picture again, which may now be another.
+        (_templateParts, _energyLabel) = (null, null);
         Fill(_digits, data.Digits, "digits");
         Fill(_ammoDigits, data.AmmoDigits, "ammo_digits");
         _tankFull = data.TankFull;
@@ -180,7 +182,7 @@ public partial class Hud : GameHud
         (_timerLabel, _timerLabelWords, _timerFigures, _timerLabelAt) = (timer.Label, timer.LabelWords, timer.Figures, Place(timer.LabelAt));
         if (_timer is not null)
         {
-            RemoveChild(_timer);
+            _timer.GetParent()?.RemoveChild(_timer);
             _timer.QueueFree();
             _timer = null;
         }
@@ -445,6 +447,7 @@ public partial class Hud : GameHud
     private CanvasLayer? _glass;
     private string _style = PlayerSettings.ClassicHud;
     private int _styleUpdates;
+    private int _lastEnergy = -1;
     private VisorMotion _motion = new();
 
     private void MakeVisor()
@@ -519,8 +522,13 @@ public partial class Hud : GameHud
         // FLOATING is the HUD's pictures over the room with only a dark edge round them; VISOR is them as the visor's
         // light, moving with Samus; VISOR STATIC is that light, still.
         bool lit = style != PlayerSettings.FloatingHud;
+        // A hit shakes the visor; the room's heat or a liquid burning her does not.
+        int energy = samus.Inventory.Amount(Inventory.Energy);
+        bool burned = samus is Samus suit && session.Clock.Updates - suit.BurnedAt <= 1;
+        bool hit = _lastEnergy >= 0 && energy < _lastEnergy && !burned;
+        _lastEnergy = energy;
         Vector2I moved = style == PlayerSettings.VisorHud
-            ? _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, samus.Inventory.Amount(Inventory.Energy))
+            ? _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit)
             : Vector2I.Zero;
         var material = (ShaderMaterial)_visor!.Material;
         material.SetShaderParameter("parts", rects);
