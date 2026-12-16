@@ -328,11 +328,14 @@ public partial class Room : Node2D
         (_loadedFor, _terrainLoaded) = (version, true);
     }
 
-    /// <summary>Loads the pictures of the room's backdrops, drawn with its terrain's graphics.</summary>
+    /// <summary>
+    /// Loads the pictures of those of the room's backdrops that are there as things stand, drawn with its terrain's
+    /// graphics: one of another version of the room need have none in these (#5050).
+    /// </summary>
     private void PrepareBackdrops()
     {
         ContentLibrary drawnWith = Session.Content.DrawnWith(Terrain.Graphics);
-        foreach (Backdrop backdrop in GetChildren().OfType<Backdrop>())
+        foreach (Backdrop backdrop in GetChildren().OfType<Backdrop>().Where(backdrop => backdrop.PresentWhen is null || backdrop.PresentWhen.IsTrue(this)))
             backdrop.LoadPictures(drawnWith);
     }
 

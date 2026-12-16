@@ -17,11 +17,39 @@ public static partial class LastExit
     /// </summary>
     private const int TellsFrom = 30, ReportsFrom = 33;
 
+    /// <summary>Why Android gives for a run that a crash in native code ended (<c>REASON_CRASH_NATIVE</c>): the only end whose report is a tombstone.</summary>
+    private const int CrashedInNativeCode = 5;
+
     /// <summary>
-    /// What the system says of how the last run ended, why on its first line and any report of a crash after it; null where
-    /// it says nothing.
+    /// What the system says of how the last run ended, why on its first line, then all of it and any report of a crash; null
+    /// where it says nothing. Where it cannot be asked, that failure is what is said in its place, and logged: it never keeps
+    /// the game from the player.
     /// </summary>
-    public static string? Told()
+    public static string? ToldOrWhyNot()
+    {
+        try
+        {
+            return Told();
+        }
+        catch (Exception failure)
+        {
+            GD.PrintErr(failure.ToString());
+            return $"{failure.GetType().Name}: {failure.Message}";
+        }
+    }
+
+    /// <summary>
+    /// Logs what the system says of how the last run ended, as the game starts (#4898): a run the driver crashed, or that
+    /// Android ended to have its memory back, says nothing of it in its own log.
+    /// </summary>
+    public static void Log()
+    {
+        if (ToldOrWhyNot() is { } told)
+            GD.Print($"The last run ended: {told}");
+    }
+
+    /// <summary>What the system says of how the last run ended (<see cref="ToldOrWhyNot"/>), or null where it says nothing.</summary>
+    private static string? Told()
     {
         if (OS.GetName() != "Android" || !int.TryParse(OS.GetVersion().Split('.')[0], out int version) || version < TellsFrom)
             return null;
@@ -34,7 +62,7 @@ public static partial class LastExit
         GodotObject last = Asked(Asked(exits, "iterator"), "next");
         string whole = last.Call("toString").AsString();
         string told = $"{Why(whole)}\n{whole}";
-        if (version < ReportsFrom || last.Call("getTraceInputStream").AsGodotObject() is not { } report)
+        if (version < ReportsFrom || last.Call("getReason").AsInt32() != CrashedInNativeCode || last.Call("getTraceInputStream").AsGodotObject() is not { } report)
             return told;
         return $"{told}\n{Summary(report.Call("readAllBytes").AsByteArray())}";
     }

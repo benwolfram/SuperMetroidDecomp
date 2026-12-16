@@ -97,8 +97,22 @@ public sealed class RandomizerChecks
         Expect.True(Solver.Rounds(new LogicWorld(logic, layout.LeadsTo), layout.Items, typeOf, settings) is not null, "the world is finishable");
     }
 
+    /// <summary>The doors AREAS shuffles are VARIA's sixteen pairs (#5051), each door of a pair leading to the other as authored.</summary>
+    [Check]
+    public void TheDoorsBetweenAreasAreVariasPairsAsTheyLeadAsAuthored()
+    {
+        (_, _, WorldIndex index, _) = Randomizer();
+        Expect.Equal(16, AreaShuffle.Crossings.Count);
+        Expect.Equal(32, AreaShuffle.Crossings.SelectMany(pair => new[] { pair.One, pair.Other }).Distinct().Count());
+        foreach ((ExitRef one, ExitRef other) in AreaShuffle.Crossings)
+        {
+            Expect.Equal<ExitRef?>(other, index.Exit(one).LeadsTo);
+            Expect.Equal<ExitRef?>(one, index.Exit(other).LeadsTo);
+        }
+    }
+
     /// <summary>
-    /// The doors between areas shuffled, with the items placed anew: each door between areas leads both ways to another
+    /// The doors between areas shuffled, with the items placed anew: only they lead elsewhere, each both ways to another
     /// of its kind facing the other way, none of an area kept as it is, and the world is finishable. (With the items as
     /// authored, the logic's techniques cannot finish the world, as above.)
     /// </summary>
@@ -110,6 +124,8 @@ public sealed class RandomizerChecks
         WorldLayout layout = made.Layout ?? throw new CheckFailedException("No world of shuffled areas was made.");
         List<AuthoredDoor> moved = [.. index.Exits.OfType<AuthoredDoor>().Where(door => layout.LeadsTo(door.Ref) != door.LeadsTo && door.LeadsTo is { } to && index.Exit(to).LeadsTo == door.Ref)];
         Expect.True(moved.Count > 0, "some door between areas leads elsewhere");
+        HashSet<ExitRef> crossings = [.. AreaShuffle.Crossings.SelectMany(pair => new[] { pair.One, pair.Other })];
+        Expect.Equal("", string.Join(", ", moved.Where(door => !crossings.Contains(door.Ref)).Select(door => door.Ref)));
         foreach (AuthoredDoor door in moved)
         {
             var to = (AuthoredDoor)index.Exit(layout.LeadsTo(door.Ref) ?? throw new CheckFailedException($"{door.Ref} leads nowhere."));
@@ -334,6 +350,39 @@ public sealed class RandomizerChecks
         Expect.Equal(RandomizerFiles.Escape(RandomizerContent()).Hundredths(layout.LeadsTo, settings.Skill), made.EscapeTime);
         // Its doors between areas not shuffled, it lies on one map, every area of Zebes joined in it (#4928).
         Expect.Equal(string.Join(",", ZebesAreas()), string.Join(",", layout.JoinedAt.Keys.Order(StringComparer.Ordinal)));
+    }
+
+    /// <summary>
+    /// Every door a world of MAP may deal a colour shows its cap in each colour, in every set of graphics its room is drawn
+    /// with: where the cartridge has no door of the colour in a set, the cap was there and not to be seen (#5049).
+    /// </summary>
+    [Check]
+    public void ADoorsCapIsSeenInEveryColourItMayBeDealt()
+    {
+        ContentLibrary content = RandomizerContent();
+        var unseen = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (AuthoredDoor door in WorldIndex.Of(ProjectDefinition.Loaded, content).Exits.OfType<AuthoredDoor>())
+        {
+            if (door.Caps.FirstOrDefault(file => file.StartsWith("objects/door_cap_", StringComparison.Ordinal)) is not { } cap)
+                continue;
+            string way = cap[(cap.LastIndexOf('_') + 1)..^".json".Length];
+            Room room = ProjectDefinition.Loaded.CreateRoom(door.Ref.Room, content);
+            string[] layouts = [.. room.Versions.Select(version => version.LayoutFile).Append(room.GetChildren().OfType<Terrain>().Single().LayoutFile).Where(file => file.Length > 0).Distinct()];
+            room.Free();
+            foreach (string layout in layouts)
+            {
+                string graphics = "";
+                content.ReadData(layout, text => graphics = System.Text.Json.JsonDocument.Parse(text).RootElement.GetProperty("graphics").GetString()!);
+                foreach (string look in new[] { $"{way}_closed", $"red_{way}_closed", $"green_{way}_closed", $"yellow_{way}_closed" })
+                {
+                    using Image picture = content.DrawnWith(graphics).LoadTexture($"objects/door_cap/{ContentLibrary.GraphicsPlaceholder}/{look}.png").GetImage();
+                    if (!picture.GetUsedRect().HasArea())
+                        unseen.Add($"{graphics} {look}");
+                }
+            }
+        }
+
+        Expect.Equal("", string.Join("; ", unseen));
     }
 
     /// <summary>

@@ -434,7 +434,7 @@ it is remembered.
   scenes, which changes its version and has every player's game draw them again. A graphics driver that crashes
   drawing one takes the program with it, so before each is drawn what is known of it is kept on disk (`ShaderCrash`,
   #4970), and the next start shows it, for the player to send, and writes it to the log with what the system says of the
-  end (`ShaderCrashScreen`, `LastExit`); CONTINUE takes it away and draws the shaders again, never skips them, so that a
+  end (`ShaderCrashScreen`, `LastExit`, which every start on Android logs: #4898); CONTINUE takes it away and draws the shaders again, never skips them, so that a
   report left behind can never keep a player out.
 - **One graphics card's fault.** A driver can fail at a shader that breaks no rule and draws everywhere else, and no one
   shader suits every driver there is. So a known fault is one card's, not everyone's: `CardFault` names what fails and the

@@ -180,7 +180,7 @@ public partial class FactThen(string fact, Func<GameMode> next) : GameMode
 /// For a probe: lays the world out as the Randomizer mod's map <paramref name="map"/> does (the authored world for a
 /// negative one), with every area's map revealed where asked, then hands over to the mode it is given.
 /// </summary>
-public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next, bool apart = false, string? everyItem = null) : GameMode
+public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next, bool apart = false, string? everyItem = null, string? everyDoor = null) : GameMode
 {
     public MapWorldThen() : this(-1, false, () => throw new InvalidOperationException("No next mode.")) { }
 
@@ -205,6 +205,15 @@ public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next, 
                 new Dictionary<string, Vector2I>()));
             // Every item in every state of its room, as a randomizer game begins (GameLoad.OfNewGameAtGunship, #4931).
             Session.Progress.Record(Game.Data.StoryEvents.AllItemsSpawn);
+        }
+
+        if (everyDoor is not null)
+        {
+            // Every door with a cap dealt the one colour, as a world of MAP may deal any of them it (#5049).
+            Dictionary<ExitRef, ExitHead> heads = index.Exits.OfType<AuthoredDoor>()
+                .Where(door => door.Caps.Any(file => file.StartsWith("objects/door_cap_", StringComparison.Ordinal)))
+                .ToDictionary(door => door.Ref, door => new ExitHead($"objects/door_cap_{everyDoor}{door.Caps[0][door.Caps[0].LastIndexOf('_')..]}", $"dealt_{door.Ref}", ""));
+            Session.UseLayout(index.Laid(index.Authored.Leads, index.Authored.Items, index.Authored.Places, new Dictionary<string, Vector2I>(), heads: heads));
         }
 
         if (revealAll)
@@ -310,90 +319,10 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The smoke a missile and a Super Missile leave behind them (#4992), with the 3D effects and with the pictures.
-        ("blast_missile_t4992_equip_shootfrom40to53_f56", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 56),
-        ("blast_super_t4992_equip_shootfrom40to53_f56", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 56),
-        ("trail_t4992_equip_beams-ice_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-ice-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-spazer-ice_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-spazer-ice-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-plasma-ice_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-plasma-ice-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-none_chargefrom40to130", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
-        ("trail_t4992_equip_beams-wave_chargefrom40to130", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
-        ("trail_t4992_equip_beams-ice-wave_chargefrom40to130", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
-        ("trail_t4992_equip_beams-ice_lights-ice_f90", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 90),
-        ("trail_t4992_equip_beams-wave_lights-wave_f80", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 80),
-        ("trail_t4992_equip_beams-spazer_lights-spazer_f60", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 60),
-        ("trail_t4992_equip_beams-spazer_lights-spazer_f92", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 92),
-        ("trail_t4992_equip_beams-spazer_lights-spazer_f150", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 150),
-        // The pause map's map stations, as the cartridge's pause map marks them (#4801).
-        ("pausemap_t4801_mapped", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
-        ("pausemap_t4801_allexplored_brinstar", "rooms/brinstar/big_pink.room", "-", -1, -1, Facing.Right, false, 150),
-        // Samus's visor light at its default, at its least and at none, which puts her beam out (#4738).
-        ("visor_t4738_set-visor_light=70", "rooms/brinstar/dachora.room", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
-        ("visor_t4738_set-visor_light=5", "rooms/brinstar/dachora.room", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
-        ("visor_t4738_set-visor_light=0", "rooms/brinstar/dachora.room", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
-        // What a start after one that ended drawing a shader shows (#4970), in English and French.
-        ("shadercrash_t4970", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("shadercrash_t4970_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        // French (#4965): the screens whose words have the least room.
-        ("fileselect_t4965_hardsave_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("importsave_t4965_srm-smsrm_row1_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("difficulty_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("gameover_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
-        ("randomizer_t4965_randomizer_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        // DIFFICULTY on the randomizer's page (#5011), in English and where its words are longest.
-        ("randomizer_t5011_randomizer_difficulty0", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty1", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty2", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty2_lang-brazilian_portuguese", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty2_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("savemap_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
-        ("options_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("options_t4965_lang-french_optpage-special", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("options_t4965_lang-french_optpage-buttons", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("pausemap_t4965_mapped_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
-        ("pauseequip_t4965_equip_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 220),
-        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_graphics", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_gameplay", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("title_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
-        ("titlemods_t4965_mods_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 300),
-        ("landing_t4965_lang-french_msg-gravity_suit", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_msg-reserve_tank", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_msg-save_completed", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_msg-screw_attack", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_ask-save_confirmation", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("intro_t4965_lang-french_at300.600.900.1200.1500.1800.2100.2400.2700.3000.3300.3600.3900.4200.4500.4800.5100.5400.5700.6000.6300", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 6400),
-        ("ending_t4945_atrest_lang-spanish", "-", "-", -1, -1, Facing.Right, false, 40000),
-        // Frog Speedway's ceiling over Samus, its top-row tiles from column 64 read halfway through by a beam on update 30, as a
-        // Wave shot's scan past the ceiling reads them: each shows the respawning shot block's breaking (#4388).
-        ("bubble_t4953_300x960", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 300, 960, Facing.Right, false, 90),
-        ("bubble_t4953_400x960", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 400, 960, Facing.Right, false, 90),
-        ("bubble_t4953_470x960", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 470, 960, Facing.Right, false, 90),
-        ("bubble_t4953_470x840", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 470, 840, Facing.Right, false, 90),
-        ("frog_t4388_halfway", "rooms/norfair/frog_speedway.room", "ToFrogSave", 1080, 160, Facing.Right, false, 34),
-        // The choice of saved game with IMPORT on EXIT's row; IMPORT's page as it opens, with the fixture's cartridge memory
-        // read (its saved game A on FROM, then TO), and with a file of no saved game (#4944).
-        ("fileselect_t4944", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("fileselect_t4944_lang-spanish", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("importsave_t4944_open", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("importsave_t4944_srm-smsrm_row1", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("importsave_t4944_srm-smsrm_row2", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("importsave_t4944_srm-notasave", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        // The choice of saved game in Spanish and Brazilian Portuguese: TIEMPO's and TEMPO's P and O in the tiny lettering's
-        // own look, white with its blue shadow below, as T, I, M and E are (#4902).
-        ("fileselect_t4902_lang-spanish", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        ("fileselect_t4902_lang-brazilian_portuguese", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
-        // The Gameplay page from the home screen, TAS SYNC among its rows; and the page TAS SYNC asks on before it is
-        // switched on, saying what it does and why (#4828).
-        ("optionsmenuhome_t4828_gameplay_pagenamed-menu_gameplay", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_lang-spanish_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_lang-brazilian_portuguese_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_lang-brazilian_portuguese_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        // The caps of the colours the cartridge has no door of in Tourian, dealt to the second escape room's doors (#5049).
+        ("escape2_t5049_everydoor-green", "rooms/tourian/tourian_escape2.room", "ToTourianEscape3", 170, 443, Facing.Right, false, 60),
+        ("escape2_t5049_everydoor-yellow", "rooms/tourian/tourian_escape2.room", "ToTourianEscape3", 170, 443, Facing.Right, false, 60),
+        ("escape2_t5049_everydoor-red", "rooms/tourian/tourian_escape2.room", "ToTourianEscape3", 170, 443, Facing.Right, false, 60),
     ];
 
     private int _index = -1;
@@ -545,6 +474,9 @@ public partial class FxShots : Node
                 // randomizer game may lay any item at any place (#4935).
                 if (System.Text.RegularExpressions.Regex.Match(room.Name, "_everyitem-([a-z_]+)") is { Success: true } everyItem)
                     return new MapWorldThen(-1, false, play, everyItem: $"items/{everyItem.Groups[1].Value}.json");
+                // A row "_everydoor-<colour>" plays in the authored world with every door's cap of the one colour.
+                if (System.Text.RegularExpressions.Regex.Match(room.Name, "_everydoor-([a-z]+)") is { Success: true } everyDoor)
+                    return new MapWorldThen(-1, false, play, everyDoor: everyDoor.Groups[1].Value);
                 if (room.Name.Contains("_revealall", StringComparison.Ordinal))
                     return new MapWorldThen(-1, true, play);
                 // A row "_powered" plays with the Wrecked Ship's power back: Phantoon beaten.

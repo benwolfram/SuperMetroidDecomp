@@ -149,13 +149,18 @@ internal static partial class RoomBlockWriters
             throw new InvalidDataException($"Grey door frame {draw} is not a grey door cap's frame.");
         ColoredDoorOrientation facing = cap.Orientation;
         Func<InventoriedRoomState, bool> grey = state => state.Places(setup => setup is GreyDoorSetup { Door.Orientation: var placed } && placed == facing);
-        if (!cap.IsCleared)
-            return grey;
-        Func<InventoriedRoomState, bool> coloured = state =>
-            state.Places(setup => setup is ColoredDoorSetup { Door.Orientation: var placed } && placed == facing);
-        return state => grey(state) || coloured(state) || state.HoldsBlueDoorCap(facing) ||
-            state.Entrances.Any(door => DoorClosingObjects.GetDefinition(door.Orientation) is DoorClosingObjectDefinition.BlueCap { Facing: var closing } && closing == facing);
+        return cap.IsCleared ? AnyCapStands(facing) : grey;
     }
+
+    /// <summary>
+    /// Whether a door cap of any colour facing <paramref name="facing"/> stands in a room state: one its population places,
+    /// one its terrain holds, or one a door into the room closes behind Samus.
+    /// </summary>
+    private static Func<InventoriedRoomState, bool> AnyCapStands(ColoredDoorOrientation facing) => state =>
+        state.Places(setup => setup is GreyDoorSetup { Door.Orientation: var grey } && grey == facing ||
+            setup is ColoredDoorSetup { Door.Orientation: var coloured } && coloured == facing) ||
+        state.HoldsBlueDoorCap(facing) ||
+        state.Entrances.Any(door => DoorClosingObjects.GetDefinition(door.Orientation) is DoorClosingObjectDefinition.BlueCap { Facing: var closing } && closing == facing);
 
     /// <summary>Whether a station's frame <paramref name="draw"/> is written in a room state: where a station of the kind that draws it is placed.</summary>
     /// <exception cref="InvalidDataException">The draw is not a station's frame.</exception>
@@ -166,14 +171,18 @@ internal static partial class RoomBlockWriters
         return Placing(Ensure.Listed(StationFrameDefinitions.Frames, station).DrawnBy);
     }
 
-    /// <summary>Whether a coloured door cap's frame <paramref name="draw"/> is written in a room state: where a door of its colour is placed.</summary>
+    /// <summary>
+    /// Whether a coloured door cap's frame <paramref name="draw"/> is written in a room state: where a door of its colour is
+    /// placed, and where a cap of any colour faces its way, as a randomizer's world may deal that door any colour (#5049).
+    /// </summary>
     /// <exception cref="InvalidDataException">The draw is not a coloured door cap's frame.</exception>
     private static Func<InventoriedRoomState, bool> ColoredDoorFrameWrittenIn(RoomObjectDraw draw)
     {
         if (!RoomObjectDrawIdentity.TryFrame<ColoredDoorCaps.Draw>(draw, out ColoredDoorCaps.Draw cap))
             throw new InvalidDataException($"Coloured door frame {draw} is not a coloured door cap's frame.");
         ColoredDoorColor color = cap.Color;
-        return state => state.Places(setup => setup is ColoredDoorSetup { Door.Color: var placed } && placed == color);
+        Func<InventoriedRoomState, bool> anyStands = AnyCapStands(cap.Orientation);
+        return state => anyStands(state) || state.Places(setup => setup is ColoredDoorSetup { Door.Color: var placed } && placed == color);
     }
 
     /// <summary>
