@@ -337,6 +337,39 @@ public sealed class RandomizerChecks
     }
 
     /// <summary>
+    /// Every door a world of MAP may deal a colour shows its cap in each colour, in every set of graphics its room is drawn
+    /// with: where the cartridge has no door of the colour in a set, the cap was there and not to be seen (#5049).
+    /// </summary>
+    [Check]
+    public void ADoorsCapIsSeenInEveryColourItMayBeDealt()
+    {
+        ContentLibrary content = RandomizerContent();
+        var unseen = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (AuthoredDoor door in WorldIndex.Of(ProjectDefinition.Loaded, content).Exits.OfType<AuthoredDoor>())
+        {
+            if (door.Caps.FirstOrDefault(file => file.StartsWith("objects/door_cap_", StringComparison.Ordinal)) is not { } cap)
+                continue;
+            string way = cap[(cap.LastIndexOf('_') + 1)..^".json".Length];
+            Room room = ResourceLoader.Load<PackedScene>(door.Ref.Room).Instantiate<Room>();
+            string[] layouts = [.. room.Versions.Select(version => version.LayoutFile).Append(room.GetChildren().OfType<Terrain>().Single().LayoutFile).Where(file => file.Length > 0).Distinct()];
+            room.Free();
+            foreach (string layout in layouts)
+            {
+                string graphics = "";
+                content.ReadData(layout, text => graphics = System.Text.Json.JsonDocument.Parse(text).RootElement.GetProperty("graphics").GetString()!);
+                foreach (string look in new[] { $"{way}_closed", $"red_{way}_closed", $"green_{way}_closed", $"yellow_{way}_closed" })
+                {
+                    using Image picture = content.DrawnWith(graphics).LoadTexture($"objects/door_cap/{ContentLibrary.GraphicsPlaceholder}/{look}.png").GetImage();
+                    if (!picture.GetUsedRect().HasArea())
+                        unseen.Add($"{graphics} {look}");
+                }
+            }
+        }
+
+        Expect.Equal("", string.Join("; ", unseen));
+    }
+
+    /// <summary>
     /// Every map of the pool joins into one map of the world (#4928): its doors joined across areas agree where each area
     /// of Zebes lies on it, every area of Zebes is joined, and on the pause screen's and the HUD's maps no two areas' cells
     /// or markers fall at one place (<see cref="Area.Joined"/> refuses that).
