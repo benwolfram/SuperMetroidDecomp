@@ -66,7 +66,12 @@ public partial class VisorToast : Node2D
 
         if (toast is null && work is { Done: < 1 } begun)
             toast = Lay(play, session, begun);
-        toast?.Step(work);
+        if (toast is not null)
+        {
+            // It stands at the top centre where the HUD leaves room: under its strip, or under a countdown there.
+            toast.Position = toast.Position with { Y = play.Hud?.TopReadoutY(Half + 2) + 5 ?? 17 };
+            toast.Step(work);
+        }
     }
 
     private static VisorToast Lay(PlayingMode play, GameSession session, (string Station, string Label, float Done, string Finished) work)
