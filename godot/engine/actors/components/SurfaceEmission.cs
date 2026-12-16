@@ -1,5 +1,6 @@
 using Engine.Collision;
 using Engine.Content;
+using Engine.Core;
 using Engine.Shared;
 using Godot;
 
@@ -297,7 +298,7 @@ public partial class SurfaceEmission : Node2D
         """;
 
     /// <summary>The glow's shader, compiled once.</summary>
-    private static readonly Shader GlowShader = new() { Code = GlowCode };
+    private static readonly Shader GlowShader = KeptShaders.Of(GlowCode);
 
     /// <summary>
     /// Hands its shader the colours of <paramref name="map"/> as <paramref name="visual"/> shows them now, read by the

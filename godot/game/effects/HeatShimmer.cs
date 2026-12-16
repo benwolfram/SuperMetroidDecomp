@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.Shared;
 using Engine.World;
 using Godot;
@@ -112,7 +113,7 @@ public partial class HeatShimmer : BackdropWaveEffect
         {
             _of = of;
             Name = name;
-            Material = new ShaderMaterial { Shader = new Shader { Code = code } };
+            Material = new ShaderMaterial { Shader = KeptShaders.Of(code) };
             ZIndex = depth;
             ZAsRelative = false;
             of.AddChild(this);

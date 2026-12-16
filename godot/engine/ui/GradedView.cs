@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.Ui;
@@ -65,7 +66,7 @@ public partial class GradedView : SubViewportContainer
         }
         """;
 
-    private readonly ShaderMaterial _grading = new() { Shader = new Shader { Code = Code } };
+    private readonly ShaderMaterial _grading = new() { Shader = KeptShaders.Of(Code) };
 
     /// <summary>A view with nothing on its stage and no grading.</summary>
     public GradedView()

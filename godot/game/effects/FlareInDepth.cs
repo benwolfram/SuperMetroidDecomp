@@ -87,22 +87,19 @@ public sealed class FlareInDepth
         }
         """;
 
-    private static readonly Shader SolidLook = new() { Code = CardFault.LightingIn3D.IsHere ? SolidUnlitCode : SolidCode };
+    private static readonly Shader SolidLook = KeptShaders.Of(CardFault.LightingIn3D.IsHere ? SolidUnlitCode : SolidCode);
 
     /// <summary>A see-through shell, added on; rough about its outside.</summary>
-    private static readonly Shader ShellLook = new()
-    {
-        Code = """
-            shader_type spatial;
-            render_mode unshaded, blend_add, depth_draw_never;
-            uniform vec4 colour : source_color;
-            """ + RoughCode + """
-            void fragment() {
-                ALBEDO = colour.rgb;
-                ALPHA = colour.a;
-            }
-            """,
-    };
+    private static readonly Shader ShellLook = KeptShaders.Of("""
+        shader_type spatial;
+        render_mode unshaded, blend_add, depth_draw_never;
+        uniform vec4 colour : source_color;
+        """ + RoughCode + """
+        void fragment() {
+            ALBEDO = colour.rgb;
+            ALPHA = colour.a;
+        }
+        """);
 
     private readonly Node3D _root = new() { Name = "Flare" };
     private readonly MeshInstance3D _core = Solid();

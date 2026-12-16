@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.World;
@@ -86,7 +87,7 @@ public partial class AirLight : Node2D
         }
         """;
 
-    private static readonly Shader Surface = new() { Code = Code };
+    private static readonly Shader Surface = KeptShaders.Of(Code);
 
     private readonly ShaderMaterial _look = new() { Shader = Surface };
     private readonly LightFields.Reader _light;

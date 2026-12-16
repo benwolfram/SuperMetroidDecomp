@@ -1,4 +1,5 @@
 using Engine.Content;
+using Engine.Core;
 using Engine.Shared;
 using Godot;
 
@@ -100,7 +101,7 @@ public sealed class LitColours
             regions[index] = _lit[index].Region;
         }
 
-        _material = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        _material = new ShaderMaterial { Shader = KeptShaders.Of(Code) };
         _material.SetShaderParameter(LitCountUniform, _lit.Length);
         _material.SetShaderParameter(LitColourUniform, colours);
         _material.SetShaderParameter(LitRegionUniform, regions);

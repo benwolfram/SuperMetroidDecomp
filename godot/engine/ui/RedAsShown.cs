@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.Shared;
 using Godot;
 
@@ -66,11 +67,8 @@ public static class RedAsShown
         return new Color(given, given, given);
     }
 
-    /// <summary>The one shader, made the first time it is wanted.</summary>
-    private static Shader? _shader;
-
     /// <summary>A material that draws in the look, showing no colour changed until it is shown some.</summary>
-    public static ShaderMaterial Made() => new() { Shader = _shader ??= new Shader { Code = Code } };
+    public static ShaderMaterial Made() => new() { Shader = KeptShaders.Of(Code) };
 
     /// <summary>Shows on <paramref name="look"/> the colours an effect shows now, in place of those it showed.</summary>
     /// <exception cref="InvalidOperationException">More colours are changed than the look can show at once.</exception>

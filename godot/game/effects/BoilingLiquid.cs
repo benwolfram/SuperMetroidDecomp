@@ -1,5 +1,6 @@
 using Engine.Content;
 using Engine.Actors.Components;
+using Engine.Core;
 using Engine.Shared;
 using Engine.World;
 using Godot;
@@ -229,7 +230,7 @@ public partial class BoilingLiquid : Node2D, IPlaced
         """;
 
     /// <summary>The look, compiled once for every hot liquid.</summary>
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     /// <summary>How far apart the lamps along its surface stand, in the room's pixels: about half how far each reaches, so their light meets, and few enough that a long lake of lava does not cast a dozen lamps' shadows every frame.</summary>
     private const int LampsApart = 128;

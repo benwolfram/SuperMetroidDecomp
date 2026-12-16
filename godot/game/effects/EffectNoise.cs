@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Game.Effects;
@@ -112,8 +113,8 @@ public static class EffectNoise
         """;
 
     /// <summary>The rough glow's shader, compiled once.</summary>
-    public static readonly Shader RoughGlow = new() { Code = RoughGlowCode };
+    public static readonly Shader RoughGlow = KeptShaders.Of(RoughGlowCode);
 
     /// <summary>The flame's shader, compiled once.</summary>
-    public static readonly Shader Flame = new() { Code = FlameCode };
+    public static readonly Shader Flame = KeptShaders.Of(FlameCode);
 }

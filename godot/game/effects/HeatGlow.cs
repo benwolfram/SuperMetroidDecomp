@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.Shared;
 using Engine.Ui;
 using Engine.World;
@@ -519,10 +520,10 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             }
             """;
 
-        private static readonly Shader Softening = new() { Code = Code };
+        private static readonly Shader Softening = KeptShaders.Of(Code);
 
         /// <summary>The softening added over what the first pass has drawn: its second part's, made once.</summary>
-        private static readonly Shader AddedSoftening = new() { Code = AddedCode };
+        private static readonly Shader AddedSoftening = KeptShaders.Of(AddedCode);
 
         private readonly SubViewport _across, _down;
         private int _toDraw;
