@@ -982,8 +982,8 @@ public partial class Samus : Player
     {
         (Aim.Up, Facing.Right) => (new(2f, -32.4f), 13),
         (Aim.Up, _) => (new(-2.6f, -32.6f), 13),
-        (Aim.DiagonalUp, Facing.Right) => (new(19.6f, -25.6f), 14),
-        (Aim.DiagonalUp, _) => (new(-19.6f, -26.6f), 14),
+        (Aim.DiagonalUp, Facing.Right) => (new(19.6f, -25.6f), 17),
+        (Aim.DiagonalUp, _) => (new(-19.6f, -26.6f), 17),
         (Aim.DiagonalDown, Facing.Right) => (new(18.6f, 2.6f), 14),
         (Aim.DiagonalDown, _) => (new(-18.6f, 2.6f), 14),
         (_, Facing.Right) => (new(13.4f, -5), 12),
@@ -992,10 +992,10 @@ public partial class Samus : Player
 
     /// <summary>
     /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: the strip of her picture 4 and a half
-    /// pixels to each side of the line from its joint along her pose's aim turns about the joint; none while it does not.
+    /// pixels to each side of the line from a pixel behind its joint along her pose's aim turns about the joint; none while it does not.
     /// </summary>
     public PictureBend? ArmBend => ArmTurn == 0 ? null
-        : new(ArmJoint, PoseAlong, From: 0, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
+        : new(ArmJoint, PoseAlong, From: -1, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
     public Vector2 BarrelTip => ArmTurned(PoseArm(Aim, Facing).Tip);
@@ -2673,9 +2673,9 @@ public partial class Samus : Player
 
     /// <summary>
     /// Aims her in the control style's free aim where it is in force (<see cref="FreeAimIn"/>). The angle begins at the way
-    /// she aimed and turns toward the way held; she faces the side it points to, and her arm takes the nearest of her
-    /// standing poses, never straight down, which standing has none of. Returns whether it is in force; out of it the
-    /// angle is forgotten.
+    /// she aimed and turns toward the way held; she faces the side it points to. Her body keeps one pose throughout,
+    /// diagonally up, the arm raised from the shoulder, and only her arm turns from it to the angle, so nothing of her
+    /// body changes as she aims round. Returns whether it is in force; out of it the angle is forgotten.
     /// </summary>
     private bool AimFreely()
     {
@@ -2689,13 +2689,13 @@ public partial class Samus : Player
 
         (int across, int down) = AimDirection;
         bool wasFree = _freeAngle is not null;
+        Aim = Aim.DiagonalUp;
         int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held);
         _freeAngle = angle;
         (int cosine, _) = Settings.FreeAim.Along(angle);
         // Turning over the top she keeps the side she faces until the angle is past straight up by an eighth of a
         // quarter turn, so an aim held about straight up does not flip her back and forth.
         int sixteenth = Turns.PerTurn / 16;
-        Facing was = Facing;
         bool nearUp = Math.Abs(angle - (3 * Turns.PerTurn / 4)) <= sixteenth / 2;
         if (cosine != 0 && !(wasFree && nearUp))
             Facing = cosine > 0 ? Facing.Right : Facing.Left;
@@ -2703,17 +2703,9 @@ public partial class Samus : Player
         // The angle from straight ahead, upward below nothing, as she faces.
         int ahead = Facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
         int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
-        static int PoseAhead(Aim aim) => aim switch { Aim.Up => -4, Aim.DiagonalUp => -2, Aim.Forward => 0, _ => 2 } * (Turns.PerTurn / 16);
-        Aim nearest = fromAhead <= -3 * sixteenth ? Aim.Up
-            : fromAhead <= -sixteenth ? Aim.DiagonalUp
-            : fromAhead < sixteenth ? Aim.Forward
-            : Aim.DiagonalDown;
-        // Her pose holds a little past halfway to the next, so an aim held about between two does not flicker.
-        bool holds = wasFree && Facing == was && Aim != Aim.Down && Math.Abs(fromAhead - PoseAhead(Aim)) <= sixteenth + 3;
-        if (!holds)
-            Aim = nearest;
-        // Her arm turns the rest of the way at the shoulder, so her arm cannon points along the angle itself.
-        ArmTurn = Facing == Facing.Right ? fromAhead - PoseAhead(Aim) : PoseAhead(Aim) - fromAhead;
+        // Her arm turns at the shoulder from her pose's diagonal to the angle, so her arm cannon points along it.
+        int poseAhead = -2 * sixteenth;
+        ArmTurn = Facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;
         return true;
     }
 

@@ -282,7 +282,7 @@ find newer versions in your repository.
   aim toward their way by `turn_per_update` 256ths of a turn each update (2 where left out) instead of moving her, the
   aim stays where they are let go, her shots, missiles and grapple leave along it and fly straight, her arm takes the
   nearest pose and she faces its side, and a sight line to the first wall or enemy shows it unless `sight` is false;
-  each stick its `sticks` names (`left`, `right`), pushed, swings her aim half the way to where it points each update, settling exactly there; her arm turns at the shoulder from her nearest pose to the angle, so her arm cannon points along it, her pose and side holding a little past halfway so an aim between does not flicker, and her aim reaches from halfway between diagonally down and straight down on one side, over the top, to the same on the other. A rule of no `held` or `not_held` drops its actions
+  each stick its `sticks` names (`left`, `right`), pushed, swings her aim half the way to where it points each update, settling exactly there; her body keeps one pose, arm raised diagonally, and only her arm turns at the shoulder to the angle, so her arm cannon points along it and nothing of her body jumps as she aims round, her side holding a little past straight up, and her aim reaches from halfway between diagonally down and straight down on one side, over the top, to the same on the other. A rule of no `held` or `not_held` drops its actions
   always, and the Mapping page lists no row for an action the style drops. A style switched off with its mod leaves the
   first style in force.
 - Difficulties: each difficulty a new game may begin on is a file of `difficulties/`, the game's own `normal.json`

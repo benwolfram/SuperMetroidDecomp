@@ -328,7 +328,7 @@ public sealed class ControlsChecks
         Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the stick straight down aims her as low as she reaches on the side she faces");
         Settle(play, LeftAt((-40, 250)), plant, GameAction.Down);
         Expect.Equal(5 * Turns.PerTurn / 16, play.Samus.FreeHeading, "a little to the left of straight down, as low as she reaches to the left");
-        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "her arm in its diagonal down pose");
+        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "her body in its one pose, the arm turned down from it");
 
         Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
         for (int update = 0; update < 30; update++)
@@ -343,42 +343,36 @@ public sealed class ControlsChecks
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
-        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
-        Expect.Equal(0, play.Samus.ArmTurn, "aimed straight ahead, her forward pose points along it");
+        Settle(play, LeftAt((181, -181)), plant, GameAction.Right, GameAction.Up);
+        Expect.Equal(0, play.Samus.ArmTurn, "aimed diagonally up, her pose points along it");
         Expect.Equal(null, play.Samus.ArmBend, "and her picture is drawn whole");
-        PixelPosition ahead = play.Samus.MuzzlePoint;
-        for (int update = 0; update < 3; update++)
-            play.Step(plant, GameAction.Down);
-        Expect.Equal(Aim.Forward, play.Samus.Aim, "a little down, still her forward pose");
-        Expect.Equal(9, play.Samus.ArmTurn, "her arm turns down to the angle");
-        Expect.True(play.Samus.MuzzlePoint.Y.Whole > ahead.Y.Whole, $"her muzzle lowers with her arm: {ahead} to {play.Samus.MuzzlePoint}");
-        Expect.True(play.Samus.ArmBend is { Along.X: > 0 }, "her picture's arm, along her forward pose, turns");
+        PixelPosition diagonal = play.Samus.MuzzlePoint;
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        Expect.Equal(Turns.PerTurn / 8, play.Samus.ArmTurn, "aimed straight ahead, her arm turns down an eighth of a turn");
+        Expect.True(play.Samus.MuzzlePoint.Y.Whole > diagonal.Y.Whole, $"her muzzle lowers with her arm: {diagonal} to {play.Samus.MuzzlePoint}");
+        Expect.True(play.Samus.ArmBend is { Along.X: > 0 }, "her picture's arm, along her pose, turns");
 
-        Settle(play, LeftAt((-256, 0)), plant, GameAction.Left);
+        Settle(play, LeftAt((-181, -181)), plant, GameAction.Left, GameAction.Up);
         for (int update = 0; update < 3; update++)
             play.Step(plant, GameAction.Up);
         Expect.Equal(Facing.Left, play.Samus.Facing, "facing left");
-        Expect.Equal(9, play.Samus.ArmTurn, "up from straight ahead to the left is clockwise on the screen, the turn's way");
+        Expect.Equal(9, play.Samus.ArmTurn, "up from diagonally up to the left is clockwise on the screen, the turn's way");
         play.StepSticks(Sticks.None, plant);
         play.Step();
         Expect.Equal(0, play.Samus.ArmTurn, "let go of the plant, her arm is her pose's");
     }
 
     [Check]
-    public void HerPoseAndSideHoldAPastHalfwaySoAnAimBetweenThemDoesNotFlicker()
+    public void HerBodyKeepsOnePoseAllRoundAndHerSideHoldsNearStraightUp()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
         Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
-        for (int update = 0; update < 6; update++)
-            play.Step(plant, GameAction.Down);
-        Expect.Equal(Turns.PerTurn / 16 + 2, play.Samus.FreeHeading, "turned down past halfway to diagonally down");
-        Expect.Equal(Aim.Forward, play.Samus.Aim, "her forward pose holds a little past halfway");
-        play.Step(plant, GameAction.Down);
-        play.Step(plant, GameAction.Down);
-        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "and gives way further on");
-        play.Step(plant, GameAction.Up);
-        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "back up a little, the diagonal holds in its turn");
+        for (int update = 0; update < 120; update++)
+        {
+            play.Step(plant, update < 60 ? GameAction.Up : GameAction.Down);
+            Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, $"her body keeps its pose as her aim turns, at {play.Samus.FreeHeading}");
+        }
 
         Settle(play, LeftAt((10, -256)), plant, GameAction.Up);
         Expect.Equal(Facing.Right, play.Samus.Facing, "just right of straight up, she faces right");
