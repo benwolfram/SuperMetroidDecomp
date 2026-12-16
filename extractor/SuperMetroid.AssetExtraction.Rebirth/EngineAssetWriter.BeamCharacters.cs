@@ -6,39 +6,33 @@ namespace SuperMetroid.AssetExtraction.Engine;
 
 public sealed partial class EngineAssetWriter
 {
-    /// <summary>The beams whose characters and colours are written one by one.</summary>
-    private static readonly SamusBeamCombination[] CharacterBeams =
-    [
-        SamusBeamCombination.Power, SamusBeamCombination.Wave, SamusBeamCombination.Ice, SamusBeamCombination.Spazer,
-        SamusBeamCombination.Plasma,
-    ];
+    /// <summary>The colours the plasma beam's characters are written in: those of beams the cartridge never draws it in.</summary>
+    private static readonly SamusBeamCombination[] PlasmaCharacterColours = [SamusBeamCombination.Spazer, SamusBeamCombination.Wave];
+
+    /// <summary>How many of the plasma beam's characters, its first, are its own: the others are the spazer's too.</summary>
+    private const int PlasmaOwnCharacters = 4;
 
     /// <summary>How many pixels a side of a character is.</summary>
     private const int CharacterSide = 8;
 
     /// <summary>
-    /// Writes each beam's eight characters, as the cartridge uploads them for its shots ($90:AC8D, from the pointers
-    /// at $90:C3B1), in each beam's colours ($90:C3C9), every one a picture of its own, clear where its colour is the
-    /// first:
-    /// <c>samus/shots/characters/{characters' beam}/{colours' beam}/{0 to 7}.png</c>. The shots' sheets draw a beam's
-    /// characters in its own colours alone; these let a picture a mod draws from parts draw a
-    /// shot in the characters and colours of different beams.
+    /// Writes the plasma beam's own characters, as the cartridge uploads them for its shots ($90:AC8D, from the pointers at
+    /// $90:C3B1), in the spazer's and the wave beam's colours ($90:C3C9), each a picture of its own, clear where its colour
+    /// is the first: <c>samus/shots/characters/plasma/{colours' beam}/{0 to 3}.png</c>. No shot of the cartridge's shows them
+    /// so; a mod that fires the spazer and the plasma beam together draws its shots from them, and from pieces of the shots
+    /// there are.
     /// </summary>
     private void WriteBeamCharacters()
     {
-        foreach (SamusBeamCombination tiles in CharacterBeams)
+        ReadOnlySpan<byte> characters = _cartridge.Projectiles.BeamTiles.Resolve(SamusBeamCombination.Plasma).Span;
+        foreach (SamusBeamCombination colours in PlasmaCharacterColours)
         {
-            ReadOnlySpan<byte> characters = _cartridge.Projectiles.BeamTiles.Resolve(tiles).Span;
-            foreach (SamusBeamCombination colours in CharacterBeams)
+            RgbColor[] palette = _cartridge.Projectiles.BeamPalettes.Colours(colours);
+            for (int character = 0; character < PlasmaOwnCharacters; character++)
             {
-                RgbColor[] palette = _cartridge.Projectiles.BeamPalettes.Colours(colours);
-                for (int character = 0; character < BeamTileAtlasDefinitions.ByteCount / 32; character++)
-                {
-                    RgbaPixel[] pixels = CharacterPixels(characters.Slice(character * 32, 32), palette);
-                    string path = $"samus/shots/characters/{BeamsName(tiles)}/{BeamsName(colours)}/{character}.png";
-                    _tree.WritePicture(path, CharacterSide, CharacterSide, pixels,
-                        PictureSource.Made("one of a beam's characters, in a beam's colours"));
-                }
+                _tree.WritePicture(
+                    $"samus/shots/characters/{BeamsName(SamusBeamCombination.Plasma)}/{BeamsName(colours)}/{character}.png", CharacterSide, CharacterSide,
+                    CharacterPixels(characters.Slice(character * 32, 32), palette), PictureSource.Made("one of the plasma beam's characters, in another beam's colours"));
             }
         }
     }

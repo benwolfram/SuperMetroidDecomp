@@ -51,8 +51,7 @@ its size in the game's pixels. A mod changes pictures either way:
 - **From parts:** a name in a mod's `pictures.json` may give `parts` in place of an `id`: pictures stored in files, each
   with where its corner lies (`x`, `y`), an optional `turn`, and, for a piece of the picture and not all of it, `from`, the
   piece's left, top, width and height in it. They are drawn in order, each over those before, within the
-  name's `size`. A mod draws a picture the game does not hold so from the game's own, as the extractor writes each
-  beam's characters in each beam's colours (`samus/shots/characters/<characters' beam>/<colours' beam>/<0 to 7>.png`).
+  name's `size`. A mod draws a picture the game does not hold so from the game's own.
   The highest mod that gives a name an `id` or `parts` says which it has.
 
 ## A mod's folder
@@ -401,7 +400,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   take them as they take the Plasma Beam, and the hyper beam's `damage` as 2000 ($93:83BF). Every beam flies at the
   cartridge's `speed` and `diagonal_speed`, as Redux's speeds with the option on are ($90:B1B3, $90:FEC0); the option is
   above Weapon Tuning, so this wins over its speeds. Their timelines show three Plasma beams in the Spazer's, Wave
-  Beam's or Ice Beam's colours, drawn from the Plasma Beam's characters (`pictures.json` `parts`). Her beams show the
+  Beam's or Ice Beam's colours, drawn from pieces of the game's own shots (`pictures.json` `parts`). Her beams show the
   Spazer's colours, or the Spazer with the Wave Beam's, Ice Beam's or both (`samus/colours.json` `beams`, $90:FF20), her
   charge flare is the Plasma Beam's (`samus/samus.json`, $90:FF40), and the Power Beam's fifth colour is $10A0 for
   $10AD, as Redux's word at $90:C3E8 leaves it (`shades`). It changes play, so it is off with TAS SYNC. Older versions

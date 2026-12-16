@@ -52,8 +52,7 @@ ejes cambiados) y su tamaño en píxeles del juego. Un mod cambia imágenes de u
   archivos, cada una con dónde cae su esquina (`x`, `y`), un `turn` opcional y, para un trozo de la imagen y no toda ella,
   `from`, dónde empieza el trozo en ella, a lo ancho y a lo alto, y su ancho y su alto. Se dibujan en orden, cada una sobre las
   anteriores, dentro del `size` del nombre. Así un mod dibuja una imagen que el juego no tiene a partir de las del
-  juego, como los caracteres de cada rayo en los colores de cada rayo que escribe el extractor
-  (`samus/shots/characters/<rayo de los caracteres>/<rayo de los colores>/<0 a 7>.png`). El mod más alto que da a un
+  juego. El mod más alto que da a un
   nombre un `id` o `parts` dice cuál de los dos tiene.
 
 ## La carpeta de un mod
@@ -418,7 +417,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   ($93:83BF). Todos los rayos vuelan a la `speed` y la `diagonal_speed` del cartucho, como son las velocidades de Redux
   con la opción activada ($90:B1B3, $90:FEC0); la opción está por encima de Weapon Tuning, así que gana a sus
   velocidades. Sus líneas de tiempo muestran tres rayos de plasma en los colores del Spazer, del Wave Beam o del Ice
-  Beam, dibujados con los caracteres del Plasma Beam (`parts` de `pictures.json`). Sus rayos muestran los colores del
+  Beam, dibujados con trozos de los disparos del juego (`parts` de `pictures.json`). Sus rayos muestran los colores del
   Spazer, o del Spazer con el Wave Beam, el Ice Beam o ambos (`beams` de `samus/colours.json`, $90:FF20), su destello de
   carga es el del Plasma Beam (`samus/samus.json`, $90:FF40), y el quinto color del Power Beam es $10A0 por $10AD, como
   lo deja la palabra de Redux en $90:C3E8 (`shades`). Cambia el juego, así que está desactivada con TAS SYNC. Las
