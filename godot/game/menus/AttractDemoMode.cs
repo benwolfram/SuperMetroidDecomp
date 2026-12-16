@@ -84,13 +84,14 @@ public partial class AttractDemoMode : PlayingMode
         foreach (string fact in _data.Facts ?? [])
             Session.Progress.Record(fact);
 
+        // While a demonstration plays every sound and all music asked for is turned away, its room's own as it is set up
+        // among them: the title's music plays on through it (#5061).
+        CartridgeSounds.Of(Session).DemoPlaying = true;
+
         base.Enter();
 
         // A demo's load clears the Zebes areas' copies of the explored map the cartridge keeps, and leaves the live map.
         KeptExploredMaps.Of(Session).ClearZebesCopies();
-
-        // While a demonstration plays every sound asked for is turned away.
-        CartridgeSounds.Of(Session).DemoPlaying = true;
 
         // The screen is black until its first update of play.
         Session.Darkness.Show(Session.Darkness.Levels);
