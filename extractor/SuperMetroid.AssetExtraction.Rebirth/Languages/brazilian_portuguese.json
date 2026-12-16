@@ -626,6 +626,5 @@
   "update_installing": "INSTALANDO...",
   "update_failed": "O DOWNLOAD FALHOU",
   "update_no_notes": "SEM NOTAS.",
-  "update_running": "VERSÃO {running}",
   "update_install_failed": "NÃO FOI POSSÍVEL INSTALAR"
 }

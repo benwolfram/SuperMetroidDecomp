@@ -16,7 +16,7 @@ namespace Game.Menus;
 /// the release (<see cref="ReleaseCheck.Kind"/>): DOWNLOAD, then on Android INSTALL, which opens the system's installer
 /// (and opens of itself as the download is done), or on Windows and Linux RESTART TO UPDATE; elsewhere, OPEN RELEASE
 /// PAGE. While the download comes, a line above the buttons says how far it has come and the right button is CANCEL.
-/// The running game's version stands in the bottom left corner. Cancel, or BACK, goes back to the title; while the
+/// Cancel, or BACK, goes back to the title; while the
 /// download comes, cancel cancels it instead; while RESTART TO UPDATE puts the update in place, nothing is taken. The
 /// page and the title each fade quickly into the other (<see cref="UpdateRules.QuickFadeUpdates"/>), not as play begins.
 /// The pointer marks the button it moves onto and chooses the one it presses (#4627), and a tap flashes what it takes (#4838).
@@ -34,8 +34,8 @@ public partial class UpdateMode : GameMode
     private const int NotesX = 8, NotesY = MenuRows.PageFirstRowY, LineStep = 10,
         NotesLetters = (OptionsMenuLook.ScreenWidth - 2 * NotesX) / OptionsMenuLook.CellWidth;
 
-    /// <summary>Where the status line, the buttons and the running version stand; how many lines of notes show at once.</summary>
-    private const int StatusY = 176, ButtonsY = 190, ButtonHeight = 16, VersionY = 212,
+    /// <summary>Where the status line, and the buttons stand; how many lines of notes show at once.</summary>
+    private const int StatusY = 176, ButtonsY = 190, ButtonHeight = 16,
         NotesLines = (StatusY - 4 - NotesY) / LineStep;
 
     /// <summary>The middles of the two buttons, each in its half of the screen.</summary>
@@ -82,8 +82,6 @@ public partial class UpdateMode : GameMode
             : [.. notes.SelectMany(line => UpdateRules.NoteLines(line.ToUpperInvariant(), NotesLetters))];
         _status = OptionsMenuLook.Words("Status", "", OptionsMenuLook.Lettering.Small, NotesX, StatusY);
         layer.AddChild(_status);
-        layer.AddChild(OptionsMenuLook.Words("Running", Session.Text.Get("update_running", ("running", Releases.Running ?? "")).ToUpperInvariant(),
-            OptionsMenuLook.Lettering.Small, NotesX, VersionY));
         ShowNotes();
         Refresh();
         _fade = new ScreenFade { Name = "Fade", Layer = 20, Levels = data.FadeLevels };

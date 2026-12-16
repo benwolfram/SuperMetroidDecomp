@@ -170,9 +170,6 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>The version of the newer release offered, as <c>2.0.1</c>; null where none is.</summary>
     public string? NewerVersion => _newer?.TagName[1..];
 
-    /// <summary>The running game's version, as <c>2.0.0</c>; null for a build that asks nothing.</summary>
-    public string? Running => _running;
-
     /// <summary>The newer release's notes, as plain lines (<see cref="UpdateRules.PlainNotes"/>); empty where it has none or none is offered.</summary>
     public IReadOnlyList<string> NewerNotes => UpdateRules.PlainNotes(_newer?.Body);
 
