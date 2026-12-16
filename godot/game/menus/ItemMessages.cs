@@ -120,9 +120,14 @@ public static class ItemMessages
             else
             {
                 string button = ButtonMapping.NameOf(session.Options, session.Text, named, onController: Controllers.Played is not null);
-                pieces.Add(WrittenPiece.Of(
-                    OptionsMenuLook.Words("Button", button, OptionsMenuLook.Lettering.Small, 0, 0),
-                    new Godot.Vector2I(button.Length * OptionsMenuLook.CellWidth, OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small))));
+
+                // A face button bound before #4896 is named nothing, and nothing is drawn for it (#5046).
+                if (button.Length > 0)
+                {
+                    pieces.Add(WrittenPiece.Of(
+                        OptionsMenuLook.Words("Button", button, OptionsMenuLook.Lettering.Small, 0, 0),
+                        new Godot.Vector2I(button.Length * OptionsMenuLook.CellWidth, OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small))));
+                }
             }
             at = close + 1;
         }
