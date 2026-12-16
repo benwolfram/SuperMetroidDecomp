@@ -517,7 +517,6 @@ def publish(directory):
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in assets)
     checksums.write_text(sums, encoding="utf-8")
     assets.append(checksums)
-    assets.extend(sign_update_manifest(tag, sums, root, os.environ["REBIRTH_RELEASE_KEY"]))
     release = release_info(tag)
     if release and not release["isDraft"]:
         # Published versions are immutable. A rerun can retry the announcement without replacing binaries.
@@ -526,6 +525,8 @@ def publish(directory):
             raise ValueError("Published release is missing required assets; inspect it before retrying.")
         print(f"Release already published: {release['url']}")
         return
+    # Signed only for a release being published: a rerun of one published before signing began needs no key.
+    assets.extend(sign_update_manifest(tag, sums, root, os.environ["REBIRTH_RELEASE_KEY"]))
     if not release:
         gh("release", "create", tag, "--verify-tag", "--draft", "--title", tag, "--generate-notes")
         release = release_info(tag)

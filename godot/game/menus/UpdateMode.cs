@@ -210,7 +210,7 @@ public partial class UpdateMode : GameMode
         }
 
         _rows!.Grey(0, releases.Installing);
-        OptionsMenuLook.Rewrite(_status ?? throw NotShown(), UpdateRules.UpdateStatus(releases.Progress, releases.Installing, releases.Failed) is { } status
+        OptionsMenuLook.Rewrite(_status ?? throw NotShown(), UpdateRules.UpdateStatus(releases.Progress, releases.Installing, releases.Failed, releases.InstallFailed) is { } status
             ? Session.Text.Get(status, ("percent", ((int)((releases.Progress ?? 0) * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture)))
             : "");
     }

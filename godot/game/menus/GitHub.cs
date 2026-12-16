@@ -39,6 +39,16 @@ public static class GitHub
     /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, or its answer was cut off.</exception>
     public static Task<byte[]> Get(string url, SceneTree frames) => Get(url, frames, static _ => { });
 
+    /// <summary>The body of the answer to a GET of <paramref name="url"/>, as <see cref="Get(string, SceneTree)"/>, given up where <paramref name="cancel"/> is cancelled.</summary>
+    /// <exception cref="IOException">It could not be reached, answered other than OK, redirected in a circle, or its answer was cut off.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancel"/> was cancelled; it is heard at the next frame.</exception>
+    public static async Task<byte[]> Get(string url, SceneTree frames, CancellationToken cancel)
+    {
+        using var body = new MemoryStream();
+        await Fetch(url, frames, static _ => { }, body, cancel);
+        return body.ToArray();
+    }
+
     /// <summary>
     /// The body of the answer to a GET of <paramref name="url"/>, as <see cref="Get(string, SceneTree)"/>, telling
     /// <paramref name="received"/> the length of each part of the body as it comes (#4926).

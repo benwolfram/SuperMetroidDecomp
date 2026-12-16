@@ -142,6 +142,7 @@ public sealed class UpdateRulesChecks
         Expect.Equal("update_checking", UpdateRules.UpdateStatus(1, installing: false, failed: false));
         Expect.Equal("update_downloading", UpdateRules.UpdateStatus(0.42, installing: false, failed: true));
         Expect.Equal("update_failed", UpdateRules.UpdateStatus(null, installing: false, failed: true));
+        Expect.Equal("update_install_failed", UpdateRules.UpdateStatus(null, installing: false, failed: true, installFailed: true));
         Expect.Equal(null, UpdateRules.UpdateStatus(null, installing: false, failed: false));
     }
 

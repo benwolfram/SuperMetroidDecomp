@@ -104,8 +104,8 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>Whether the last download failed, for the page of the update to say so until it is taken again.</summary>
     private bool _failed;
 
-    /// <summary>Whether RESTART TO UPDATE is putting the downloaded game in place.</summary>
-    private bool _installing;
+    /// <summary>Whether RESTART TO UPDATE is putting the downloaded game in place; whether it last could not.</summary>
+    private bool _installing, _installFailed;
 
     /// <summary>A release's game downloaded and checked this session, and where it is kept; null before one is.</summary>
     private (GitHubReleaseData Release, string Path)? _ready;
@@ -185,6 +185,9 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>Whether RESTART TO UPDATE is putting the downloaded game in place, before the game starts again.</summary>
     public bool Installing => _installing;
 
+    /// <summary>Whether RESTART TO UPDATE last could not put the downloaded game in place, and left the game as it was.</summary>
+    public bool InstallFailed => _installFailed;
+
     /// <summary>What GitHub last said of the releases.</summary>
     public CheckState State => _asking ? CheckState.Checking
         : _askFailed ? CheckState.Failed
@@ -213,7 +216,7 @@ public sealed partial class ReleaseCheck : ISessionService
             return;
         }
 
-        _failed = false;
+        _failed = _installFailed = false;
         if (_ready is { } ready && Ready)
         {
             if (Kind == UpdateKind.Install)
@@ -282,7 +285,8 @@ public sealed partial class ReleaseCheck : ISessionService
     private async Task Restart(GitHubReleaseData release, string archive)
     {
         _installing = true;
-        string game = GameFolder, staging = Path.Join(game, DesktopUpdate.Staging);
+        // Read before the swap: on Linux the running program's path follows it as it is renamed aside.
+        string program = OS.GetExecutablePath(), game = GameFolder, staging = Path.Join(game, DesktopUpdate.Staging);
         try
         {
             // Unpacked away from the frames, so play and the page go on as it is.
@@ -291,7 +295,7 @@ public sealed partial class ReleaseCheck : ISessionService
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            _failed = true;
+            _installFailed = true;
             GD.PrintErr($"{release.TagName}'s game could not be put in place; the game is as it was, and the release's page opens: {exception}");
             try
             {
@@ -310,7 +314,7 @@ public sealed partial class ReleaseCheck : ISessionService
 
         // In place: the game starts again as the new one, with what it was started with, and this one quits. Where it
         // cannot be started, this one quits all the same: the next start is the new game.
-        int started = OS.CreateProcess(OS.GetExecutablePath(), UpdateRules.RestartArguments(OS.GetCmdlineArgs(), OS.GetCmdlineUserArgs()));
+        int started = OS.CreateProcess(program, UpdateRules.RestartArguments(OS.GetCmdlineArgs(), OS.GetCmdlineUserArgs()));
         if (started < 0)
             GD.PrintErr($"{release.TagName} is in place, but could not be started; it starts as the game is next started.");
         else
@@ -401,7 +405,7 @@ public sealed partial class ReleaseCheck : ISessionService
         _titleSeen = Time.GetTicksMsec();
         _wantsTests = tests;
         // Not while UPDATE's download comes: the release it downloads stays the one offered until it is done.
-        if (_releases is not null && _choseFor != tests && _progress is null)
+        if (_releases is not null && _choseFor != tests && _progress is null && !_installing)
             Choose(tests);
     }
 
@@ -418,7 +422,12 @@ public sealed partial class ReleaseCheck : ISessionService
             _askFailed = false;
             if (forget)
                 ForgetDownloadsBut(KeptDownloads(_running!, _releases));
-            Choose(_wantsTests);
+            // Not while a download or RESTART TO UPDATE is under way: its release stays the one offered until it is done,
+            // and the title chooses again from what came once it is (Want).
+            if (_progress is null && !_installing)
+                Choose(_wantsTests);
+            else
+                _choseFor = null;
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
@@ -466,8 +475,8 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <exception cref="IOException">A download failed, or the file could not be kept.</exception>
     private static async Task<string> Fetch(GitHubReleaseData release, string file, SceneTree frames, Action<double> progress, CancellationToken cancel)
     {
-        byte[] manifest = await GitHub.Get(Asset(release, UpdateRules.ManifestName), frames);
-        byte[] signature = await GitHub.Get(Asset(release, UpdateRules.SignatureName), frames);
+        byte[] manifest = await GitHub.Get(Asset(release, UpdateRules.ManifestName), frames, cancel);
+        byte[] signature = await GitHub.Get(Asset(release, UpdateRules.SignatureName), frames, cancel);
         if (!Signed(manifest, signature))
             throw new InvalidDataException($"{release.TagName}'s update manifest is not signed by the release key.");
         string expected = UpdateRules.ExpectedHash(System.Text.Encoding.UTF8.GetString(manifest), release.TagName, file);

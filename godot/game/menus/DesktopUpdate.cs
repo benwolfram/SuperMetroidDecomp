@@ -100,11 +100,11 @@ public static class DesktopUpdate
                 if (File.Exists(target))
                 {
                     aside = target + AsideSuffix;
-                    File.Move(target, aside, overwrite: true);
+                    Move(target, aside);
                 }
 
                 placed.Add((target, aside));
-                File.Move(file, target);
+                Move(file, target);
                 inPlace++;
             }
 
@@ -130,6 +130,31 @@ public static class DesktopUpdate
     }
 
     /// <summary>
+    /// Moves <paramref name="from"/> to <paramref name="to"/>, replacing it, tried again a few times a moment apart where
+    /// Windows says another holds the file open: as a virus scanner does a moment after a file is written, or Godot does
+    /// the running program while it reads a resource of the pack it carries.
+    /// </summary>
+    /// <exception cref="IOException">It still could not be moved.</exception>
+    private static void Move(string from, string to)
+    {
+        for (int tries = 1; ; tries++)
+        {
+            try
+            {
+                File.Move(from, to, overwrite: true);
+                return;
+            }
+            catch (IOException exception) when (tries < MoveTries && exception is not (FileNotFoundException or DirectoryNotFoundException))
+            {
+                Thread.Sleep(MoveWait);
+            }
+        }
+    }
+
+    /// <summary>How many times a file is tried to be moved, and how long apart, in milliseconds.</summary>
+    private const int MoveTries = 10, MoveWait = 100;
+
+    /// <summary>
     /// Takes back out the first <paramref name="inPlace"/> files of <paramref name="placed"/> that were put in place,
     /// and puts back every file put aside, last first; each step tried whatever came of the one before, so that one
     /// file that cannot be put back leaves the rest as they were.
@@ -145,7 +170,7 @@ public static class DesktopUpdate
                 if (at < inPlace)
                     File.Delete(target);
                 if (aside is not null)
-                    File.Move(aside, target);
+                    Move(aside, target);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
