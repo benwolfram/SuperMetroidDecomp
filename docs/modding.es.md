@@ -289,7 +289,17 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   el desplazamiento tarda la mitad de las actualizaciones y lleva a Samus el doble de lejos en cada una, y su
   `fade_parts` de 6 en lugar de 12, así que cada fundido tarda nueve actualizaciones en lugar de quince. Las puertas
   rápidas de VARIA solo doblan el desplazamiento propio del cartucho, así que con las dos el desplazamiento es el de
-  Door Speed. Las versiones anteriores del mod llevan la opción vacía.
+  Door Speed. También da a las imágenes de cada tapa de puerta el ritmo de Redux
+  (`objects/door_cap_<color>_<lado>.json`, InstructionLists.asm de Redux): una tapa se abre en tres actualizaciones, una
+  por cada una de sus imágenes entreabierta, medio abierta y casi abierta, donde el cartucho muestra cada una durante
+  cuatro (la gris, y la amarilla que mira a la izquierda) o seis. Al cerrarse tras ella, una tapa gris, verde o amarilla
+  muestra su hueco despejado durante ocho actualizaciones en lugar de dos y cada imagen siguiente durante una en lugar
+  de dos, aunque la amarilla que mira a la derecha muestra su hueco despejado solo una, así que se cierra sin oírse, con
+  su sonido pedido mientras la sala aún aparece; una tapa azul, una que vuelve como azul una vez abierta y una roja que
+  mira a la izquierda, a la derecha o abajo muestran su hueco despejado durante ocho y se cierran al ritmo del cartucho,
+  una roja que mira a la izquierda o a la derecha con el sonido de la escotilla de la nave (`sound:` en su paso); la
+  tapa roja que mira arriba se cierra como la del cartucho. Las versiones anteriores del mod llevan las tapas de la
+  opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y ningún paso.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

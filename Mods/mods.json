@@ -73,7 +73,7 @@
         {
           "id": "door_speed",
           "name": "Door Speed",
-          "description": "Doors scroll and fade twice as fast, as in Redux.",
+          "description": "Doors scroll and fade twice as fast, and their caps open and close at Redux's pace.",
           "on": true
         }
       ],

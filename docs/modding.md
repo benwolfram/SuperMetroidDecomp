@@ -285,6 +285,15 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   game version 2.0.0-unstable.11, gives the pace of every door's passage (`rooms/door_passage.json`): its `scroll_step` 8
   pixels an update for the cartridge's 4, so the scroll takes half the updates and carries Samus twice as far each, and
   its `fade_parts` 6 for the cartridge's 12, so each fade takes nine updates for fifteen. VARIA's fast doors double only
-  the cartridge's own scroll, so with both the scroll is Door Speed's. Older versions of the mod carry the option empty.
+  the cartridge's own scroll, so with both the scroll is Door Speed's. It also gives each door cap's looks Redux's pace
+  (`objects/door_cap_<colour>_<side>.json`, Redux's InstructionLists.asm): a cap opens in three updates, one for each of
+  its ajar, half-open and nearly open pictures, where the cartridge's shows each for four (grey, and yellow facing left)
+  or six. Closing behind her, a grey, green or yellow cap shows its cleared doorway for eight updates in place of two
+  and each picture after it for one in place of two, but the yellow cap facing right its cleared doorway for one, so it
+  closes unheard, its sound asked for while the room still fades in; a blue cap, one back as blue once opened, and a red
+  cap facing left, right or down show their cleared doorway for eight and close at the cartridge's pace, a red one
+  facing left or right to the gunship hatch's sound (`sound:` on its step); the red cap facing up closes as the
+  cartridge's. Older versions of the mod carry the option's door caps, their red caps closing with the door's own sound,
+  and no passage.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.
