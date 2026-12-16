@@ -403,6 +403,36 @@ def swap_android_engine(template, engine):
     print(f"Android engine swapped into {template.name}: {', '.join(ANDROID_ENGINE_LIBRARIES)}")
 
 
+ANDROID_MANIFEST = "src/main/AndroidManifest.xml"
+GODOT_LAUNCH_MODE = 'android:launchMode="singleInstancePerTask"'
+GAME_LAUNCH_MODE = 'android:launchMode="singleTask"'
+
+
+def launch_one_game(template):
+    # The game's activity is made singleTask in the build template's manifest, in place of Godot's
+    # singleInstancePerTask. A launcher that starts it with FLAG_ACTIVITY_MULTIPLE_TASK (the AYN Thor's does) gets a
+    # second copy of a singleInstancePerTask activity; Godot runs one engine a process, so the new copy tears down the
+    # running game's and force quits the app. A singleTask activity runs one at a time: the launcher brings it back.
+    template = Path(template)
+    found = []
+
+    def in_template(name, data):
+        if name != ANDROID_MANIFEST:
+            return data
+        text = data.decode("utf-8")
+        found.append(text.count(GODOT_LAUNCH_MODE))
+        return text.replace(GODOT_LAUNCH_MODE, GAME_LAUNCH_MODE).encode("utf-8")
+
+    rebuilt = rewrite_zip(template.read_bytes(), in_template)
+    if not found:
+        raise ValueError(f"The Android build template has no {ANDROID_MANIFEST}.")
+    if found != [1]:
+        raise ValueError(f"The Android build template's {ANDROID_MANIFEST} should set {GODOT_LAUNCH_MODE} once; "
+                         f"it sets it {found[0]} times.")
+    template.write_bytes(rebuilt)
+    print(f"Android build template's activity made singleTask in {template.name}")
+
+
 def prepare_android_template(source, folder, out):
     # Godot's Android build template `source` with our engine in it, written to `out`, the game's
     # godot/.rebirth-engine/android_source.zip, which the Android presets name as their source template
@@ -411,7 +441,13 @@ def prepare_android_template(source, folder, out):
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, out)
-    swap_android_engine(out, folder)
+    try:
+        swap_android_engine(out, folder)
+        launch_one_game(out)
+    except Exception:
+        # A half-made template is not left for an export to build from.
+        out.unlink(missing_ok=True)
+        raise
 
 
 def stamp_android(presets, version_name, code):
