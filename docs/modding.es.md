@@ -271,11 +271,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
-  Station**, su **Save Refill**, su **Skip Ceres** y su **Tourian Doors**, cada una una carpeta de archivos de datos que
-  dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
-  (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su
-  bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el
-  `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
+  Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors** y su **Enemy Drops**, cada una una carpeta de
+  archivos de datos que dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de
+  puerta roja (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los
+  lanzamientos de su bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y
+  el `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
   (`samus/weapons/beam.json`) y el círculo del ataque especial de hielo, `ice_special_attack_circle_radius` 96 e
   `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray Scope da como 26 su `xray_widest_half_width`,
   así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a cada lado, y como 27 su `xray_widening_step`,
@@ -363,7 +363,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   abierta, como las puertas grises de Redux allí esperan ese bit y guardan sus bits de puerta ($8F:C823, $8F:C836). Las
   del juego dejan esas puertas azules, para que una partida guardada antes de Mother Brain nunca quede encerrada
   (#4420); las del cartucho son puertas grises que nunca se abren. Las versiones anteriores del mod llevan la opción
-  vacía.
+  vacía. Enemy Drops da, en todas las versiones del mod, los `drops` de cada enemigo cuyas probabilidades de botín Redux
+  reescribe en el banco $B4 ($B4:F1F4 a $B4:F4B7) (`enemies/<enemigo>.json`, `nothing`, `minor` y `major`), y los
+  botines de la lava de un Magdollite y de las esporas de Spore Spawn (`shots`, como los `drops` de su `projectile`): la
+  mayoría ya no deja nada y ofrece un Super Missile y una Power Bomb con 60 de 255 cada uno, donde los del cartucho
+  ofrecen 5 o 10.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

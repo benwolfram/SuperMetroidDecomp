@@ -141,6 +141,12 @@
           "name": "Tourian Doors",
           "description": "The doors back from the baby Metroid's room stay locked until it lets Samus go, then open for good.",
           "on": true
+        },
+        {
+          "id": "enemy_drops",
+          "name": "Enemy Drops",
+          "description": "Redux's chances of what each enemy leaves: more Super Missiles and Power Bombs, and seldom nothing.",
+          "on": true
         }
       ],
       "tags": [
