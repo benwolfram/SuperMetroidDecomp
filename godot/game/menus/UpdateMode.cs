@@ -61,12 +61,19 @@ public partial class UpdateMode : GameMode
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         _cursor = cursor;
         _layer = layer;
-        string heading = $"{Session.Text.Get("title_menu_update")} {Releases.NewerVersion}".ToUpperInvariant();
+        string heading = Session.Text.Get("title_menu_update").ToUpperInvariant();
         layer.AddChild(OptionsMenuLook.Heading(Session, data, heading, 0, OptionsMenuLook.ScreenWidth));
+        // The versions lead the notes: the title's UPDATE names none, its lettering having no digits.
+        string versions = Session.Text.Get("update_versions", ("newer", Releases.NewerVersion ?? ""), ("running", Releases.Running ?? ""));
         IReadOnlyList<string> notes = Releases.NewerNotes;
-        _lines = notes.Count == 0
-            ? [Session.Text.Get("update_no_notes")]
-            : [.. notes.SelectMany(line => line.Length == 0 ? [""] : OptionsMenuLook.Wrapped(line.ToUpperInvariant(), NotesLetters))];
+        _lines =
+        [
+            .. OptionsMenuLook.Wrapped(versions.ToUpperInvariant(), NotesLetters),
+            "",
+            .. notes.Count == 0
+                ? [Session.Text.Get("update_no_notes")]
+                : notes.SelectMany(line => line.Length == 0 ? [""] : OptionsMenuLook.Wrapped(line.ToUpperInvariant(), NotesLetters)),
+        ];
         _status = OptionsMenuLook.Words("Status", "", OptionsMenuLook.Lettering.Small, NotesX, StatusY);
         layer.AddChild(_status);
         ShowNotes();

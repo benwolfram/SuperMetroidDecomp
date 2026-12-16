@@ -697,9 +697,7 @@ public partial class TitleMode : GameMode
     /// how far its download has come, as <c>UPDATE 42%</c>, while it comes; null where none is offered.
     /// </summary>
     private string? UpdateWords(ReleaseCheck releases) =>
-        releases.NewerVersion is not { } version ? null
-        : releases.Progress is { } done ? $"{Session.Text.Get("title_menu_update")} {(int)(done * 100)}%"
-        : $"{Session.Text.Get("title_menu_update")} {version.ToUpperInvariant()}";
+        releases.NewerVersion is null ? null : Session.Text.Get("title_menu_update");
 
     /// <summary>
     /// Plays one update at rest, where play is not held to the cartridge's (<see cref="TitleRest"/>): the game's own X,
