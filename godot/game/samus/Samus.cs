@@ -859,7 +859,9 @@ public partial class Samus : Player
             // What she lays as a ball is laid at the whole pixel she is at, as the cartridge's bomb and Power Bomb
             // take her place's whole words.
             // A shot handed out of a moonwalk's turn leaves from the muzzle of the way it is handed.
-            PixelPosition at = ArmTurned(Origin(_muzzles, way: HandedWay));
+            PixelPosition at = TurnsOverTop
+                ? PixelPosition.FromWhole(Position.X.Whole + (int)MathF.Round(TurnTip.X), Position.Y.Whole + (int)MathF.Round(TurnTip.Y))
+                : ArmTurned(Origin(_muzzles, way: HandedWay));
             return PixelPosition.FromWhole(at.X.Whole, at.Y.Whole);
         }
     }
@@ -994,24 +996,38 @@ public partial class Samus : Player
     /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: the strip of her picture 4 and a half
     /// pixels to each side of the line from a pixel behind its joint along her pose's aim turns about the joint; none while it does not.
     /// </summary>
-    public PictureBend? ArmBend => ArmTurn == 0 ? null
-        : new(PoseJoint, PoseAlong, From: -1, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
+    public PictureBend? ArmBend => ArmTurn == 0 || TurnsOverTop ? null
+        : new(ArmJoint, PoseAlong, From: -1, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
-    public Vector2 BarrelTip => ArmTurned(PoseArm(Aim, Facing).Tip + TurnShift);
+    public Vector2 BarrelTip => TurnsOverTop ? TurnTip : ArmTurned(PoseArm(Aim, Facing).Tip);
 
     /// <summary>
-    /// How far her body is drawn from her place, in whole pixels, as she turns to face the other side in the free aim:
-    /// on the update she turns, by as much as keeps her arm's joint where it was, so her arm and its sight do not jump
-    /// across her as she mirrors; then a pixel less each update, easing back to nothing.
+    /// Whether, in the free aim, she is turning over the top to face the other side: her pose's turning pictures with
+    /// her arm cannon held up, as the cartridge turns her, show for as many updates as they last.
     /// </summary>
-    public Vector2 TurnShift => new(MathF.Round(_turnShift.X), MathF.Round(_turnShift.Y));
+    public bool TurnsOverTop => _turnUpdates > 0;
 
-    /// <summary>The shift of <see cref="TurnShift"/> before it is rounded to whole pixels.</summary>
-    private Vector2 _turnShift;
+    /// <summary>The updates left of her turn over the top (<see cref="TurnsOverTop"/>).</summary>
+    private int _turnUpdates;
 
-    /// <summary>How far, in pixels, <see cref="TurnShift"/> eases back each update.</summary>
-    private const float TurnShiftEase = 1;
+    /// <summary>
+    /// Where her arm cannon's barrel ends in her turning pictures, from her place, in pixels, measured from them: a
+    /// turn to the left goes from her middle to her left, a turn to the right back from there to her middle.
+    /// </summary>
+    private Vector2 TurnTip
+    {
+        get
+        {
+            int[] steps = Values.TurnPictures;
+            int shown = steps.Sum() - _turnUpdates;
+            int step = 0;
+            for (int passed = steps[0]; step < steps.Length - 1 && shown >= passed; passed += steps[step])
+                step++;
+            bool middle = Facing == Facing.Left ? step == 0 : step == steps.Length - 1;
+            return new Vector2(middle ? -0.4f : -6.4f, -25);
+        }
+    }
 
     /// <summary>The way, one pixel long, her pose holds her arm.</summary>
     private Vector2 PoseAlong
@@ -1024,8 +1040,8 @@ public partial class Samus : Player
         }
     }
 
-    /// <summary>The joint her arm turns about, from her picture's place, in pixels.</summary>
-    private Vector2 PoseJoint
+    /// <summary>The joint her arm turns about, from her place, in pixels.</summary>
+    private Vector2 ArmJoint
     {
         get
         {
@@ -1034,18 +1050,15 @@ public partial class Samus : Player
         }
     }
 
-    /// <summary>The joint her arm turns about, from her place, in pixels, her body shifted by <see cref="TurnShift"/>.</summary>
-    private Vector2 ArmJoint => PoseJoint + TurnShift;
-
     /// <summary>The place <paramref name="at"/>, from her place, turned with her arm (<see cref="ArmTurn"/>) about its joint.</summary>
     private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : ArmJoint + (at - ArmJoint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The place <paramref name="at"/> turned with her arm (<see cref="ArmTurn"/>), to the nearest whole pixel.</summary>
     private PixelPosition ArmTurned(PixelPosition at)
     {
-        if ((ArmTurn == 0 && TurnShift == Vector2.Zero) || Form == Crawling)
+        if (ArmTurn == 0 || Form == Crawling)
             return at;
-        Vector2 turned = ArmTurned(new Vector2(at.X.Whole - Position.X.Whole, at.Y.Whole - Position.Y.Whole) + TurnShift);
+        Vector2 turned = ArmTurned(new Vector2(at.X.Whole - Position.X.Whole, at.Y.Whole - Position.Y.Whole));
         return PixelPosition.FromWhole(Position.X.Whole + (int)MathF.Round(turned.X), Position.Y.Whole + (int)MathF.Round(turned.Y));
     }
 
@@ -2700,16 +2713,15 @@ public partial class Samus : Player
         {
             _freeAngle = null;
             ArmTurn = 0;
-            _turnShift = Vector2.Zero;
+            _turnUpdates = 0;
             return false;
         }
 
         (int across, int down) = AimDirection;
         bool wasFree = _freeAngle is not null;
         Aim = Aim.DiagonalUp;
-        Vector2 jointWas = PoseJoint;
         Facing facedWas = Facing;
-        _turnShift = _turnShift.MoveToward(Vector2.Zero, TurnShiftEase);
+        _turnUpdates = Math.Max(0, _turnUpdates - 1);
         int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held);
         _freeAngle = angle;
         (int cosine, _) = Settings.FreeAim.Along(angle);
@@ -2720,13 +2732,13 @@ public partial class Samus : Player
         if (cosine != 0 && !(wasFree && nearUp))
             Facing = cosine > 0 ? Facing.Right : Facing.Left;
 
+        // Turning over the top she turns as the cartridge does, her arm cannon held up through her turning pictures.
+        if (wasFree && Facing != facedWas)
+            _turnUpdates = Values.TurnPictures.Sum();
+
         // The angle from straight ahead, upward below nothing, as she faces.
         int ahead = Facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
         int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
-        // Turning to face the other side, her body mirrors about her arm's joint, not her middle.
-        if (wasFree && Facing != facedWas)
-            _turnShift += jointWas - PoseJoint;
-
         // Her arm turns at the shoulder from her pose's diagonal to the angle, so her arm cannon points along it.
         int poseAhead = -2 * sixteenth;
         ArmTurn = Facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;

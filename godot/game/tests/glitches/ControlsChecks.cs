@@ -7,7 +7,6 @@ using Engine.Tests;
 using Game.Data;
 using Game.Menus;
 using Game.Settings;
-using Godot;
 
 namespace Game.Tests.Glitches;
 
@@ -384,30 +383,28 @@ public sealed class ControlsChecks
     }
 
     [Check]
-    public void TurningOverTheTopHerArmStaysWhereItWasAndHerBodyEasesBackUnderIt()
+    public void TurningOverTheTopSheTurnsAsTheCartridgeDoesHerArmCannonHeldUpWhereSheStands()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
         Settle(play, LeftAt((40, -256)), plant, GameAction.Up);
         Expect.Equal(Facing.Right, play.Samus.Facing, "aimed just right of straight up, she faces right");
-        Vector2 tip = play.Samus.BarrelTip;
-        bool turned = false;
+        var place = play.Samus.Position;
+        int turning = 0;
         for (int update = 0; update < 40; update++)
         {
             play.Step(plant, GameAction.Left);
-            Vector2 now = play.Samus.BarrelTip;
-            Expect.True(now.DistanceTo(tip) < 3, $"her barrel's end moves no more than its turn takes it, at {play.Samus.FreeHeading}: {tip} to {now}");
-            if (play.Samus.Facing == Facing.Left && !turned)
-            {
-                turned = true;
-                Expect.True(play.Samus.TurnShift.X > 8, $"as she turns, her body is drawn shifted to keep her arm where it was: {play.Samus.TurnShift}");
-            }
-
-            tip = now;
+            Expect.Equal(place, play.Samus.Position, "planted, she stays where she stands as she turns");
+            if (!play.Samus.TurnsOverTop)
+                continue;
+            turning++;
+            Expect.Equal(Facing.Left, play.Samus.Facing, "she turns to face left");
+            Expect.True(play.Samus.ArmBend is null, "her turning pictures hold her arm cannon up as they are");
+            Expect.True(play.Samus.BarrelTip.Y < -20 && Math.Abs(play.Samus.BarrelTip.X) < 8, $"the sight starts at her arm cannon held up over her: {play.Samus.BarrelTip}");
         }
 
-        Expect.True(turned, "turning left over the top, she faces left");
-        Expect.Equal(Vector2.Zero, play.Samus.TurnShift, "and her body has eased back to her place");
+        Expect.Equal(6, turning, "her turn lasts as long as her turning pictures");
+        Expect.True(play.Samus.ArmBend is not null, "and then her arm turns to the angle again");
     }
 
     [Check]

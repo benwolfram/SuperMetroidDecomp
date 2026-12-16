@@ -136,12 +136,13 @@ public partial class SamusVisual : Node2D
             return;
         StepCover(samus);
         // In the free aim her arm turns from the pose's way to the angle she aims along.
-        // Turning to face the other side, her body is drawn shifted so her arm stays where it was.
         picture.Bend = samus.ArmBend;
-        picture.Position = samus.TurnShift;
 
         string look = SamusLooks.Of(samus);
         string name = TimelineFor(samus, look);
+        // Turning over the top in the free aim, she shows her turning pictures with her arm cannon held up.
+        if (samus.TurnsOverTop && look == _look)
+            name = $"turning_{(samus.Facing == Facing.Right ? "right" : "left")}_up";
         if (look != _look)
         {
             // A change of look may pass through a picture or two of its own before the new look's are shown.
@@ -407,8 +408,8 @@ public partial class SamusVisual : Node2D
         if (cover.GetIndex() > picture.GetIndex() != place.InFront)
             MoveChild(cover, picture.GetIndex());
         cover.PictureOffset = _coverOffset;
-        cover.Position = place.At + samus.TurnShift;
-        // The cover turns with her arm, about the joint as it lies from the cover's own place.
+        cover.Position = place.At;
+        // Her arm's bend is from her place, the cover's from its own.
         cover.Bend = samus.ArmBend is { } bend ? bend with { Joint = bend.Joint - place.At } : null;
         cover.Show(_coverPictures[place.Aim][_coverPicture]);
         samus.Colours.ShowOn(cover);
