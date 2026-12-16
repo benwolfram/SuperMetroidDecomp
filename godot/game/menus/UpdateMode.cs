@@ -15,7 +15,8 @@ namespace Game.Menus;
 /// (<see cref="ReleaseCheck.Kind"/>): DOWNLOAD, then on Android INSTALL, which opens the system's installer (and opens of
 /// itself as the download is done), or on Windows and Linux RESTART TO UPDATE; elsewhere, OPEN RELEASE PAGE. While the
 /// download comes, a line above the rows says how far it has come and the row is CANCEL. Cancel, or BACK, goes back to
-/// the title; while the download comes, cancel cancels it instead. The pointer marks the row it moves onto and chooses
+/// the title; while the download comes, cancel cancels it instead; while RESTART TO UPDATE puts the update in place,
+/// nothing is taken. The pointer marks the row it moves onto and chooses
 /// the one it presses (#4627), and a tap flashes what it takes (#4838).
 /// </summary>
 public partial class UpdateMode : GameMode
@@ -95,6 +96,10 @@ public partial class UpdateMode : GameMode
         if (releases.NewerRelease is null)
             return GoBack();
         Refresh();
+
+        // While the update is put in place, the page stays: the game starts again from it.
+        if (releases.Installing)
+            return this;
 
         if (input.AsksBack)
         {

@@ -184,6 +184,82 @@ public sealed class DesktopUpdateChecks
         }
     }
 
+    /// <summary>Where the list of what was put aside cannot be written, the update is undone, and the game is as it was.</summary>
+    [Check]
+    public void AnUpdateWhoseListCannotBeWrittenIsUndone()
+    {
+        string root = Folder();
+        try
+        {
+            string game = Path.Join(root, "game"), staging = Path.Join(root, "staging");
+            Directory.CreateDirectory(staging);
+            // A folder where the list goes: it cannot be written.
+            Directory.CreateDirectory(Path.Join(game, DesktopUpdate.AsideList));
+            File.WriteAllText(Path.Join(game, "a.exe"), "old game");
+            File.WriteAllText(Path.Join(staging, "a.exe"), "new game");
+
+            Expect.Throws<UnauthorizedAccessException>(() => DesktopUpdate.Swap(staging, game));
+            Expect.Equal("old game", File.ReadAllText(Path.Join(game, "a.exe")));
+            Expect.False(File.Exists(Path.Join(game, "a.exe" + DesktopUpdate.AsideSuffix)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Two updates before a start that deletes what the first put aside: the second puts the first's new game aside in
+    /// the old one's place, and the start after deletes it once.
+    /// </summary>
+    [Check]
+    public void TwoUpdatesBeforeAStartEachPutTheirOwnAside()
+    {
+        string root = Folder();
+        try
+        {
+            string game = Path.Join(root, "game");
+            Directory.CreateDirectory(game);
+            File.WriteAllText(Path.Join(game, "a.exe"), "1");
+            foreach (string version in new[] { "2", "3" })
+            {
+                string staging = Path.Join(game, DesktopUpdate.Staging);
+                Directory.CreateDirectory(staging);
+                File.WriteAllText(Path.Join(staging, "a.exe"), version);
+                DesktopUpdate.Swap(staging, game);
+            }
+
+            Expect.Equal("3", File.ReadAllText(Path.Join(game, "a.exe")));
+            Expect.Equal("2", File.ReadAllText(Path.Join(game, "a.exe" + DesktopUpdate.AsideSuffix)));
+            DesktopUpdate.ForgetAside(game);
+            Expect.False(File.Exists(Path.Join(game, "a.exe" + DesktopUpdate.AsideSuffix)));
+            Expect.False(File.Exists(Path.Join(game, DesktopUpdate.AsideList)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>A start whose list of what was put aside cannot be read starts all the same, and an unpacking left part done goes.</summary>
+    [Check]
+    public void AStartNeverFailsOnWhatAnUpdateLeft()
+    {
+        string root = Folder();
+        try
+        {
+            string game = Path.Join(root, "game");
+            Directory.CreateDirectory(Path.Join(game, DesktopUpdate.AsideList));
+            Directory.CreateDirectory(Path.Join(game, DesktopUpdate.Staging, "data"));
+            DesktopUpdate.ForgetAside(game);
+            Expect.False(Directory.Exists(Path.Join(game, DesktopUpdate.Staging)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static void WriteTar(string path, Action<TarWriter> entries)
     {
         using FileStream file = File.Create(path);

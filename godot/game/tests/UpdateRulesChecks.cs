@@ -114,8 +114,19 @@ public sealed class UpdateRulesChecks
             + "Downloads: Rebirth for Windows x64 (ZIP).\n<!-- discord-release: {\"status\":\"sent\"} -->";
         Expect.Equal("WHAT'S CHANGED|- THE TITLE IS REMADE|- SEE THE GUIDE FOR UPDATE",
             string.Join('|', UpdateRules.PlainNotes(body)).ToUpperInvariant());
+        Expect.Equal("- IT'S FASTER - MUCH \"FASTER\" ... CAFÉ",
+            string.Join('|', UpdateRules.PlainNotes("* It\u2019s faster \u2014 much \u201Cfaster\u201D \U0001F389 \u2026 Caf\u00E9")).ToUpperInvariant().Replace("  ", " "));
         Expect.Equal(0, UpdateRules.PlainNotes(null).Count);
         Expect.Equal(0, UpdateRules.PlainNotes(" \n ").Count);
+    }
+
+    /// <summary>A game started again after its update gets the engine's arguments it had, and its own after <c>--</c>.</summary>
+    [Check]
+    public void TheGameStartsAgainWithWhatItWasStartedWith()
+    {
+        Expect.Equal("", string.Join(' ', UpdateRules.RestartArguments([], [])));
+        Expect.Equal("--fullscreen", string.Join(' ', UpdateRules.RestartArguments(["--fullscreen"], [])));
+        Expect.Equal("--fullscreen -- --rom x.sfc", string.Join(' ', UpdateRules.RestartArguments(["--fullscreen"], ["--rom", "x.sfc"])));
     }
 
     /// <summary>The update page's first row says what taking it does now; the line above it says how the download stands.</summary>

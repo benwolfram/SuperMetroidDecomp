@@ -108,6 +108,7 @@ public static partial class UpdateRules
             line = PullRequest().Replace(line, "");
             line = Link().Replace(line, "$1");
             line = line.Replace("**", "").Replace("__", "").Replace("`", "");
+            line = Lettered(line);
             if (line.Length == 0 && (lines.Count == 0 || lines[^1].Length == 0))
                 continue;
             lines.Add(line);
@@ -116,6 +117,29 @@ public static partial class UpdateRules
         while (lines.Count > 0 && lines[^1].Length == 0)
             lines.RemoveAt(lines.Count - 1);
         return lines;
+    }
+
+    /// <summary>
+    /// <paramref name="line"/> in what the game's lettering draws: typographic quotes and dashes as their plain forms, and
+    /// anything past Latin-1 (an emoji, say) left out, as is any control character.
+    /// </summary>
+    private static string Lettered(string line)
+    {
+        var plain = new System.Text.StringBuilder(line.Length);
+        foreach (char letter in line.Replace("\u2026", "...", StringComparison.Ordinal))
+        {
+            char shown = letter switch
+            {
+                '\u2018' or '\u2019' => '\'',
+                '\u201C' or '\u201D' => '"',
+                '\u2013' or '\u2014' => '-',
+                _ => letter,
+            };
+            if (shown <= '\u00FF' && !char.IsControl(shown))
+                plain.Append(shown);
+        }
+
+        return plain.ToString().Trim();
     }
 
     [GeneratedRegex(@"<!--.*?-->", RegexOptions.Singleline)]
@@ -158,6 +182,13 @@ public static partial class UpdateRules
         : progress is not null ? "update_downloading"
         : failed ? "update_failed"
         : null;
+
+    /// <summary>
+    /// What a game started again after its update is started with: the engine's arguments it was started with, then,
+    /// after <c>--</c>, its own, which Godot gives apart from the engine's.
+    /// </summary>
+    public static string[] RestartArguments(IReadOnlyList<string> engine, IReadOnlyList<string> user) =>
+        user.Count == 0 ? [.. engine] : [.. engine, "--", .. user];
 
     /// <summary>What a file being downloaded is named, after the name it is kept under once checked.</summary>
     public const string PartSuffix = ".part";

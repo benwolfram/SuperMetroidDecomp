@@ -250,7 +250,9 @@ public sealed partial class ReleaseCheck : ISessionService
         {
             string file = UpdateRules.GameFile(OS.GetName()) ?? throw new InvalidOperationException($"The game installs no update of its own on {OS.GetName()}.");
             string path = await Fetch(release, file, frames, done => _progress = done, cancel.Token);
+            // Cancelled as the last of it was checked, it is kept, but the installer does not open on it.
             _ready = (release, path);
+            cancel.Token.ThrowIfCancellationRequested();
             if (Kind == UpdateKind.Install && TitleShows)
                 Open(release, path);
         }
@@ -280,28 +282,40 @@ public sealed partial class ReleaseCheck : ISessionService
     private async Task Restart(GitHubReleaseData release, string archive)
     {
         _installing = true;
+        string game = GameFolder, staging = Path.Join(game, DesktopUpdate.Staging);
         try
         {
-            string game = GameFolder, staging = Path.Join(game, DesktopUpdate.Staging);
             // Unpacked away from the frames, so play and the page go on as it is.
             await Task.Run(() => DesktopUpdate.Unpack(archive, staging, CancellationToken.None));
             DesktopUpdate.Swap(staging, game);
-            int started = OS.CreateProcess(OS.GetExecutablePath(), OS.GetCmdlineArgs());
-            if (started < 0)
-                GD.PrintErr($"{release.TagName} is in place, but could not be started: {started}; it starts as the game is next started.");
-            GD.Print($"{release.TagName} is in place; the game starts again as it.");
-            Frames().Quit();
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             _failed = true;
             GD.PrintErr($"{release.TagName}'s game could not be put in place; the game is as it was, and the release's page opens: {exception}");
+            try
+            {
+                if (Directory.Exists(staging))
+                    Directory.Delete(staging, recursive: true);
+            }
+            catch (Exception left) when (left is IOException or UnauthorizedAccessException)
+            {
+                GD.PrintErr($"The update's unpacking is left until the next start: {left.Message}");
+            }
+
             OS.ShellOpen(release.HtmlUrl);
-        }
-        finally
-        {
             _installing = false;
+            return;
         }
+
+        // In place: the game starts again as the new one, with what it was started with, and this one quits. Where it
+        // cannot be started, this one quits all the same: the next start is the new game.
+        int started = OS.CreateProcess(OS.GetExecutablePath(), UpdateRules.RestartArguments(OS.GetCmdlineArgs(), OS.GetCmdlineUserArgs()));
+        if (started < 0)
+            GD.PrintErr($"{release.TagName} is in place, but could not be started; it starts as the game is next started.");
+        else
+            GD.Print($"{release.TagName} is in place; the game starts again as it.");
+        Frames().Quit();
     }
 
     /// <summary>The folder the running game's program is in, which RESTART TO UPDATE puts the new game in.</summary>
@@ -464,7 +478,7 @@ public sealed partial class ReleaseCheck : ISessionService
         {
             // Downloaded at an earlier start: it is all here, and is checked again before it is trusted.
             progress(1);
-            if (UpdateRules.HashMatches(expected, await Sha256Of(path, frames)))
+            if (UpdateRules.HashMatches(expected, await Sha256Of(path, frames, cancel)))
             {
                 GD.Print($"{release.TagName}'s {file} was downloaded and checked before: {path}");
                 return path;
@@ -489,7 +503,7 @@ public sealed partial class ReleaseCheck : ISessionService
                     progress(Math.Min(1, (double)received / size));
             }, cancel);
             progress(1);
-            if (!UpdateRules.HashMatches(expected, await Sha256Of(part, frames)))
+            if (!UpdateRules.HashMatches(expected, await Sha256Of(part, frames, cancel)))
                 throw new InvalidDataException($"{release.TagName}'s {file} is not the file its signed manifest lists.");
             File.Move(part, path, overwrite: true);
         }
@@ -535,7 +549,7 @@ public sealed partial class ReleaseCheck : ISessionService
     /// The SHA-256 of the file <paramref name="path"/>, lowercase hex, by Godot's hashing for the reason
     /// <see cref="Signed"/> gives; read a part at a time, a frame between parts, so neither memory nor play is held up.
     /// </summary>
-    private static async Task<string> Sha256Of(string path, SceneTree frames)
+    private static async Task<string> Sha256Of(string path, SceneTree frames, CancellationToken cancel)
     {
         using var sha256 = new HashingContext();
         sha256.Start(HashingContext.HashType.Sha256);
@@ -546,6 +560,7 @@ public sealed partial class ReleaseCheck : ISessionService
         {
             sha256.Update(read == part.Length ? part : part[..read]);
             await frames.ToSignal(frames, SceneTree.SignalName.ProcessFrame);
+            cancel.ThrowIfCancellationRequested();
         }
 
         return Convert.ToHexStringLower(sha256.Finish());

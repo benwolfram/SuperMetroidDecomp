@@ -79,10 +79,11 @@ public static class DesktopUpdate
 
     /// <summary>
     /// Puts every file of <paramref name="staging"/> in its place in <paramref name="game"/>, the file there before put
-    /// aside and listed in <see cref="AsideList"/>; then deletes <paramref name="staging"/>. Where a file cannot be put
-    /// in place, every file already put is taken back out and every file put aside put back, and the failure thrown.
+    /// aside and listed in <see cref="AsideList"/>; then deletes <paramref name="staging"/>, as far as it can. Where a
+    /// file cannot be put in place, or the list written, every file already put is taken back out and every file put
+    /// aside put back, and the failure thrown.
     /// </summary>
-    /// <exception cref="IOException">A file could not be put aside or in place; the game's folder is as it was.</exception>
+    /// <exception cref="IOException">A file could not be put aside or in place, or the list written; the game's folder is as it was.</exception>
     /// <exception cref="UnauthorizedAccessException">The game's folder may not be written; it is as it was.</exception>
     public static void Swap(string staging, string game)
     {
@@ -106,36 +107,63 @@ public static class DesktopUpdate
                 File.Move(file, target);
                 inPlace++;
             }
+
+            // Listed before the update counts as done: an aside never listed would never be deleted.
+            File.AppendAllLines(Path.Join(game, AsideList),
+                placed.Where(file => file.Aside is not null).Select(file => Path.GetRelativePath(game, file.Aside!)));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            for (int at = placed.Count - 1; at >= 0; at--)
+            Undo(placed, inPlace);
+            throw;
+        }
+
+        try
+        {
+            Directory.Delete(staging, recursive: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The update is in place; what is left of the staging goes as the next game starts (ForgetAside).
+            Godot.GD.PrintErr($"An update's unpacking could not be deleted: {exception.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Takes back out the first <paramref name="inPlace"/> files of <paramref name="placed"/> that were put in place,
+    /// and puts back every file put aside, last first; each step tried whatever came of the one before, so that one
+    /// file that cannot be put back leaves the rest as they were.
+    /// </summary>
+    private static void Undo(List<(string Target, string? Aside)> placed, int inPlace)
+    {
+        for (int at = placed.Count - 1; at >= 0; at--)
+        {
+            (string target, string? aside) = placed[at];
+            try
             {
                 // A new file put in place is the staging's copy, not running: it may go.
-                (string target, string? aside) = placed[at];
                 if (at < inPlace)
                     File.Delete(target);
                 if (aside is not null)
                     File.Move(aside, target);
             }
-
-            throw;
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Godot.GD.PrintErr($"{target} could not be put back as it was: {exception.Message}");
+            }
         }
-
-        File.AppendAllLines(Path.Join(game, AsideList),
-            placed.Where(file => file.Aside is not null).Select(file => Path.GetRelativePath(game, file.Aside!)));
-        Directory.Delete(staging, recursive: true);
     }
 
     /// <summary>
     /// As the game starts: deletes the files an update put aside (<see cref="Swap"/>), and an unpacking left part done.
-    /// What cannot be deleted yet, as the game before may still be closing, stays listed for the next start.
+    /// What cannot be deleted yet, as the game before may still be closing, stays listed for the next start. Nothing here
+    /// ever stops the game starting: a failure is logged and leaves things for the next start.
     /// </summary>
     public static void ForgetAside(string game)
     {
-        string staging = Path.Join(game, Staging);
         try
         {
+            string staging = Path.Join(game, Staging);
             if (Directory.Exists(staging))
                 Directory.Delete(staging, recursive: true);
         }
@@ -144,32 +172,45 @@ public static class DesktopUpdate
             Godot.GD.PrintErr($"An update's unpacking left part done could not be deleted: {exception.Message}");
         }
 
-        string list = Path.Join(game, AsideList);
-        if (!File.Exists(list))
-            return;
-        var left = new List<string>();
-        foreach (string name in File.ReadAllLines(list).Where(line => line.Length > 0).Distinct(StringComparer.Ordinal))
+        try
         {
-            try
+            string list = Path.Join(game, AsideList);
+            if (!File.Exists(list))
+                return;
+            var left = new List<string>();
+            foreach (string name in File.ReadAllLines(list).Where(line => line.Length > 0).Distinct(StringComparer.Ordinal))
             {
-                // Only files put aside: what the list names is never trusted to reach past the game's folder.
-                string relative = UpdateRules.EntryPath(name);
+                string relative;
+                try
+                {
+                    // Only files put aside: what the list names is never trusted to reach past the game's folder.
+                    relative = UpdateRules.EntryPath(name);
+                }
+                catch (InvalidDataException)
+                {
+                    continue;
+                }
+
                 if (!relative.EndsWith(AsideSuffix, StringComparison.Ordinal))
                     continue;
-                File.Delete(Path.Join(game, relative));
+                try
+                {
+                    File.Delete(Path.Join(game, relative));
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    left.Add(name);
+                }
             }
-            catch (InvalidDataException)
-            {
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                left.Add(name);
-            }
-        }
 
-        if (left.Count == 0)
-            File.Delete(list);
-        else
-            File.WriteAllLines(list, left);
+            if (left.Count == 0)
+                File.Delete(list);
+            else
+                File.WriteAllLines(list, left);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Godot.GD.PrintErr($"What an update put aside could not be deleted: {exception.Message}");
+        }
     }
 }
