@@ -76,9 +76,7 @@ jobs:
         with:
           name: windows-update-logs
           path: |
-            ${{ runner.temp }}/update-test/*.log
-            ${{ runner.temp }}/update-test/game/update-now.log
-            ${{ runner.temp }}/update-test/feed/update-manifest.txt
+            update-logs/
             ~/AppData/Roaming/Godot/app_userdata/Engine/logs/*
           if-no-files-found: warn
 
@@ -129,8 +127,6 @@ jobs:
         with:
           name: linux-update-logs
           path: |
-            ${{ runner.temp }}/update-test/*.log
-            ${{ runner.temp }}/update-test/game/update-now.log
-            ${{ runner.temp }}/update-test/feed/update-manifest.txt
+            update-logs/
             ~/.local/share/godot/app_userdata/Engine/logs/*
           if-no-files-found: warn

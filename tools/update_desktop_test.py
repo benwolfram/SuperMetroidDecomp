@@ -82,6 +82,7 @@ def stamp(original, version, cert):
     release.stamp_version(PROJECT, version)
     text = PROJECT.read_text(encoding="utf-8")
     text = text.replace("[rebirth]\n", f'[rebirth]\n\nupdate/releases="{BASE}/releases.json"\n', 1)
+    text = text.replace('run/main_scene=', f'run/main_scene="{SCENE}"\nrun/old_main_scene=', 1)
     text += f'\n[autoload]\n\nUpdateNowTest="*res://game/menus/UpdateNowTest.cs"\n'
     text += f'\n[network]\n\ntls/certificate_bundle_override="{cert.as_posix()}"\n'
     PROJECT.write_text(text, encoding="utf-8")
@@ -128,8 +129,8 @@ def serve(feed, cert, key):
 
 
 def start(game, wait):
-    # The scene argument keeps the game's own main scene, which wants assets, from starting.
-    process = subprocess.Popen([str(game / EXE), "--headless", SCENE, "--", "--update-now"], cwd=game)
+    # The stamped main scene is empty, so nothing of the game, which wants assets, starts.
+    process = subprocess.Popen([str(game / EXE), "--headless", "--", "--update-now"], cwd=game)
     return process.wait(timeout=wait)
 
 
@@ -174,6 +175,11 @@ def main():
     left = sorted(p.name for p in game.iterdir())
 
     lines = log_lines(game)
+    keep = Path(os.environ.get("GITHUB_WORKSPACE", WORK)) / "update-logs"
+    keep.mkdir(exist_ok=True)
+    for path in [WORK / "server.log", game / "update-now.log", feed / release.UPDATE_MANIFEST]:
+        if path.exists():
+            shutil.copy(path, keep)
     print("\n".join(["--- update-now.log", *lines, "--- after the restart", *after_restart, "--- after a further start", *left,
                      "--- server", (WORK / "server.log").read_text(encoding="utf-8")]), flush=True)
     problems = []
