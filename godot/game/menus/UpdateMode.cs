@@ -1,6 +1,7 @@
 using Engine.Actors.Components;
 using Engine.Core;
 using Engine.Input;
+using Engine.Shared;
 using Engine.Ui;
 using Game.Cinematics;
 using Game.Settings;
@@ -9,45 +10,57 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The page of the update (#4586), UPDATE on the title: the newer release's version as its heading, then its notes, a
-/// page of them at a time (MORE, or left and right), in the look of the Godot game's own menus
-/// (<see cref="OptionsMenuLook"/>). Its first row does what the running game can do with the release
-/// (<see cref="ReleaseCheck.Kind"/>): DOWNLOAD, then on Android INSTALL, which opens the system's installer (and opens of
-/// itself as the download is done), or on Windows and Linux RESTART TO UPDATE; elsewhere, OPEN RELEASE PAGE. While the
-/// download comes, a line above the rows says how far it has come and the row is CANCEL. Cancel, or BACK, goes back to
-/// the title; while the download comes, cancel cancels it instead; while RESTART TO UPDATE puts the update in place,
-/// nothing is taken. The pointer marks the row it moves onto and chooses
-/// the one it presses (#4627), and a tap flashes what it takes (#4838).
+/// The page of the update (#4586), UPDATE on the title: headed with the newer release's version, its notes beneath as
+/// points, scrolled a line at a time with up and down (held, they go on), and at its foot two buttons side by side, left
+/// and right choosing between them: BACK, and on the right, chosen as the page opens, what the running game can do with
+/// the release (<see cref="ReleaseCheck.Kind"/>): DOWNLOAD, then on Android INSTALL, which opens the system's installer
+/// (and opens of itself as the download is done), or on Windows and Linux RESTART TO UPDATE; elsewhere, OPEN RELEASE
+/// PAGE. While the download comes, a line above the buttons says how far it has come and the right button is CANCEL.
+/// The running game's version stands in the bottom left corner. Cancel, or BACK, goes back to the title; while the
+/// download comes, cancel cancels it instead; while RESTART TO UPDATE puts the update in place, nothing is taken. The
+/// page and the title each fade quickly into the other (<see cref="UpdateRules.QuickFadeUpdates"/>), not as play begins.
+/// The pointer marks the button it moves onto and chooses the one it presses (#4627), and a tap flashes what it takes (#4838).
 /// </summary>
 public partial class UpdateMode : GameMode
 {
-    /// <summary>What a row does.</summary>
+    /// <summary>The buttons, left to right.</summary>
     private enum Act
     {
-        Update,
-        More,
         Back,
+        Update,
     }
 
-    /// <summary>Where the notes stand, how far apart their lines are, how many a page holds, and how many characters a line.</summary>
-    private const int NotesX = 8, NotesY = MenuRows.PageFirstRowY, LineStep = 10, StatusY = 140,
-        NotesLines = (StatusY - 6 - NotesY) / LineStep,
+    /// <summary>Where the notes stand, how far apart their lines are, and how many characters a line holds.</summary>
+    private const int NotesX = 8, NotesY = MenuRows.PageFirstRowY, LineStep = 10,
         NotesLetters = (OptionsMenuLook.ScreenWidth - 2 * NotesX) / OptionsMenuLook.CellWidth;
 
+    /// <summary>Where the status line, the buttons and the running version stand; how many lines of notes show at once.</summary>
+    private const int StatusY = 176, ButtonsY = 190, ButtonHeight = 16, VersionY = 212,
+        NotesLines = (StatusY - 4 - NotesY) / LineStep;
+
+    /// <summary>The middles of the two buttons, each in its half of the screen.</summary>
+    private static readonly int[] ButtonMiddles = [OptionsMenuLook.ScreenWidth / 4, OptionsMenuLook.ScreenWidth * 3 / 4];
+
+    /// <summary>How far left of a button the cursor stands.</summary>
+    private const int CursorLeft = 8;
+
+    /// <summary>How long up or down is held before it scrolls on, and how often it then scrolls, in updates.</summary>
+    private const int HoldBefore = 16, HoldEvery = 3;
+
     private readonly List<Label> _notes = [];
+    private readonly Label?[] _buttons = new Label?[2];
+    private readonly string[] _names = ["", ""];
     private ScreenLayer? _layer;
     private OptionsMenuData? _data;
     private CinematicSprite? _cursor;
-    private MenuRows? _rows;
-    private Act[] _acts = [];
-    private string[] _names = [];
     private Label? _status;
     private ScreenFade? _fade;
     private Func<GameMode>? _afterFade;
-    private int _row;
+    private Act _chosen = Act.Update;
+    private int _held;
     private readonly TapTake _tapTake = new();
 
-    /// <summary>The notes, wrapped to the page's width, and the first of them the page shows.</summary>
+    /// <summary>The notes, wrapped to the page's width, and the first of them shown.</summary>
     private IReadOnlyList<string> _lines = [];
     private int _notesAt;
 
@@ -61,26 +74,21 @@ public partial class UpdateMode : GameMode
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         _cursor = cursor;
         _layer = layer;
-        string heading = Session.Text.Get("title_menu_update").ToUpperInvariant();
+        string heading = $"{Session.Text.Get("title_menu_update")}: {Releases.NewerVersion}".ToUpperInvariant();
         layer.AddChild(OptionsMenuLook.Heading(Session, data, heading, 0, OptionsMenuLook.ScreenWidth));
-        // The versions lead the notes: the title's UPDATE names none, its lettering having no digits.
-        string versions = Session.Text.Get("update_versions", ("newer", Releases.NewerVersion ?? ""), ("running", Releases.Running ?? ""));
         IReadOnlyList<string> notes = Releases.NewerNotes;
-        _lines =
-        [
-            .. OptionsMenuLook.Wrapped(versions.ToUpperInvariant(), NotesLetters),
-            "",
-            .. notes.Count == 0
-                ? [Session.Text.Get("update_no_notes")]
-                : notes.SelectMany(line => line.Length == 0 ? [""] : OptionsMenuLook.Wrapped(line.ToUpperInvariant(), NotesLetters)),
-        ];
+        _lines = notes.Count == 0
+            ? [Session.Text.Get("update_no_notes")]
+            : [.. notes.SelectMany(line => UpdateRules.NoteLines(line.ToUpperInvariant(), NotesLetters))];
         _status = OptionsMenuLook.Words("Status", "", OptionsMenuLook.Lettering.Small, NotesX, StatusY);
         layer.AddChild(_status);
+        layer.AddChild(OptionsMenuLook.Words("Running", Session.Text.Get("update_running", ("running", Releases.Running ?? "")).ToUpperInvariant(),
+            OptionsMenuLook.Lettering.Small, NotesX, VersionY));
         ShowNotes();
         Refresh();
         _fade = new ScreenFade { Name = "Fade", Layer = 20, Levels = data.FadeLevels };
         AddChild(_fade);
-        _fade.FadeIn(_fade.Levels);
+        _fade.FadeIn(UpdateRules.QuickFadeUpdates);
     }
 
     /// <inheritdoc/>
@@ -117,66 +125,84 @@ public partial class UpdateMode : GameMode
             return this;
         }
 
-        int pages = Pages;
-        int turn = input.WasAsked(GameAction.MenuRight) ? 1 : input.WasAsked(GameAction.MenuLeft) ? pages - 1 : 0;
-        if (turn != 0 && pages > 1)
+        // Up and down scroll the notes a line, and on while held.
+        int scroll = Scrolled(input);
+        if (scroll != 0)
         {
-            Turn(turn);
+            ScrollBy(scroll);
             return this;
         }
 
-        // The pointer marks the row it is on as it moves onto it, and a press there chooses it too.
-        (int? pointed, bool taken) = input.Pointer.Asks((_rows ?? throw NotShown()).RowAt(input.Pointer));
-        if (pointed is { } row && row != _row)
+        // The pointer marks the button it is on as it moves onto it, and a press there chooses it too.
+        (int? pointed, bool taken) = input.Pointer.Asks(ButtonAt(input.Pointer));
+        if (pointed is { } over && (Act)over != _chosen)
         {
-            MoveTo(row);
+            Choose((Act)over);
             if (!taken)
                 return this;
         }
 
         // A tap flashes what it takes, and takes it once the flash has played (#4838).
-        taken = _tapTake.Taken(taken, input.Pointer.Tapped, () => (_rows ?? throw NotShown()).Flash(_row));
+        taken = _tapTake.Taken(taken, input.Pointer.Tapped, () => TapFlash.Over(_layer ?? throw NotShown(), ButtonArea(_chosen)));
 
-        // Up wins when both are pressed, as in the options.
-        int move = input.WasAsked(GameAction.MenuUp) ? _acts.Length - 1 : input.WasAsked(GameAction.MenuDown) ? 1 : 0;
-        if (move != 0 && !taken)
+        if (!taken && input.WasAsked(GameAction.MenuLeft) && _chosen != Act.Back)
         {
-            MoveTo((_row + move) % _acts.Length);
+            Choose(Act.Back);
+            return this;
+        }
+
+        if (!taken && input.WasAsked(GameAction.MenuRight) && _chosen != Act.Update)
+        {
+            Choose(Act.Update);
             return this;
         }
 
         if (!taken && !input.WasPressed(GameAction.Confirm) && !input.WasPressed(GameAction.Pause))
             return this;
-        switch (_acts[_row])
-        {
-            case Act.Back:
-                return GoBack();
-            case Act.More:
-                Turn(1);
-                return this;
-            default:
-                Sound(menu => menu.SelectSound);
-                if (releases.Progress is null)
-                    releases.Take();
-                else
-                    releases.Cancel();
-                Refresh();
-                return this;
-        }
+        if (_chosen == Act.Back)
+            return GoBack();
+        Sound(menu => menu.SelectSound);
+        if (releases.Progress is null)
+            releases.Take();
+        else
+            releases.Cancel();
+        Refresh();
+        return this;
     }
 
-    /// <summary>How many pages the notes take.</summary>
-    private int Pages => Math.Max(1, (_lines.Count + NotesLines - 1) / NotesLines);
-
-    /// <summary>Turns the notes <paramref name="by"/> pages on, round to the first after the last.</summary>
-    private void Turn(int by)
+    /// <summary>How many lines up or down to scroll this update: one as up or down is pressed, then one every few updates while held.</summary>
+    private int Scrolled(GameInput input)
     {
-        _notesAt = (_notesAt / NotesLines + by) % Pages * NotesLines;
+        int way = input.WasAsked(GameAction.MenuUp) ? -1 : input.WasAsked(GameAction.MenuDown) ? 1 : 0;
+        if (way != 0)
+        {
+            _held = 0;
+            return way;
+        }
+
+        int held = input.IsHeld(GameAction.MenuUp) ? -1 : input.IsHeld(GameAction.MenuDown) ? 1 : 0;
+        if (held == 0)
+        {
+            _held = 0;
+            return 0;
+        }
+
+        _held++;
+        return _held >= HoldBefore && (_held - HoldBefore) % HoldEvery == 0 ? held : 0;
+    }
+
+    /// <summary>Scrolls the notes <paramref name="by"/> lines, no further than their first or last line shown.</summary>
+    private void ScrollBy(int by)
+    {
+        int at = Math.Clamp(_notesAt + by, 0, Math.Max(0, _lines.Count - NotesLines));
+        if (at == _notesAt)
+            return;
+        _notesAt = at;
         Sound(menu => menu.MoveSound);
         ShowNotes();
     }
 
-    /// <summary>Shows the page of the notes from <see cref="_notesAt"/>.</summary>
+    /// <summary>Shows the notes from <see cref="_notesAt"/>.</summary>
     private void ShowNotes()
     {
         ScreenLayer layer = _layer ?? throw NotShown();
@@ -192,58 +218,80 @@ public partial class UpdateMode : GameMode
     }
 
     /// <summary>
-    /// Shows the rows and the line above them as the update now stands: the first row's words, MORE where the notes take
-    /// more than a page, and how far the download has come, or what came of it.
+    /// Shows the buttons and the line above them as the update now stands: the right button's words, and how far the
+    /// download has come, or what came of it.
     /// </summary>
     private void Refresh()
     {
         ReleaseCheck releases = Releases;
-        string first = Session.Text.Get(UpdateRules.UpdateRow(ReleaseCheck.Kind, releases.Progress is not null, releases.Ready));
-        Act[] acts = Pages > 1 ? [Act.Update, Act.More, Act.Back] : [Act.Update, Act.Back];
-        string[] names = [.. acts.Select(act => act switch
-        {
-            Act.Update => first,
-            Act.More => Session.Text.Get("mods_more"),
-            _ => Session.Text.Get("menu_back"),
-        })];
-        if (!names.SequenceEqual(_names))
-        {
-            _rows?.QueueFree();
-            (_acts, _names) = (acts, names);
-            _rows = new MenuRows([.. names.Select(name => new MenuRows.Row(name, AtFoot: true))], OptionsMenuLook.NameX, values: null);
-            (_layer ?? throw NotShown()).AddChild(_rows);
-            _row = Math.Min(_row, _acts.Length - 1);
-            PlaceCursor();
-        }
-
-        _rows!.Grey(0, releases.Installing);
+        ShowButton(Act.Back, Session.Text.Get("menu_back"));
+        ShowButton(Act.Update, Session.Text.Get(UpdateRules.UpdateRow(ReleaseCheck.Kind, releases.Progress is not null, releases.Ready)));
+        (_buttons[(int)Act.Update] ?? throw NotShown()).Modulate = releases.Installing ? new Color(0.5f, 0.5f, 0.5f) : Colors.White;
         OptionsMenuLook.Rewrite(_status ?? throw NotShown(), UpdateRules.UpdateStatus(releases.Progress, releases.Installing, releases.Failed, releases.InstallFailed) is { } status
             ? Session.Text.Get(status, ("percent", ((int)((releases.Progress ?? 0) * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture)))
             : "");
     }
 
-    /// <summary>Goes back to the title, at its rest.</summary>
+    /// <summary>Shows <paramref name="act"/>'s button as <paramref name="words"/>, in the middle of its half of the screen; the cursor follows where it moved.</summary>
+    private void ShowButton(Act act, string words)
+    {
+        int index = (int)act;
+        if (_buttons[index] is not null && _names[index] == words)
+            return;
+        _buttons[index]?.QueueFree();
+        _names[index] = words;
+        int width = words.Length * OptionsMenuLook.CellWidth;
+        Label button = OptionsMenuLook.Words($"Button{index}", words, OptionsMenuLook.Lettering.Large, ButtonMiddles[index] - width / 2 + CursorLeft / 2, ButtonsY);
+        _buttons[index] = button;
+        (_layer ?? throw NotShown()).AddChild(button);
+        PlaceCursor();
+    }
+
+    /// <summary>Where <paramref name="act"/>'s button takes a press: its words and the cursor's place before them.</summary>
+    private Rect2 ButtonArea(Act act)
+    {
+        Label button = _buttons[(int)act] ?? throw NotShown();
+        float left = button.Position.X - CursorLeft - OptionsMenuLook.CellWidth;
+        float right = button.Position.X + button.GetMinimumSize().X + OptionsMenuLook.CellWidth / 2f;
+        return new Rect2(left, ButtonsY - 2, right - left, ButtonHeight + 4);
+    }
+
+    /// <summary>The button the pointer is over, if any.</summary>
+    private int? ButtonAt(Pointer pointer)
+    {
+        foreach (Act act in (Act[])[Act.Back, Act.Update])
+        {
+            if (_buttons[(int)act] is { } button && pointer.On(button.GetParent<CanvasItem>()) is { } at && ButtonArea(act).HasPoint(at))
+                return (int)act;
+        }
+
+        return null;
+    }
+
+    /// <summary>Goes back to the title, at its rest, quickly.</summary>
     private UpdateMode GoBack()
     {
         Sound(menu => menu.SelectSound);
         ScreenFade fade = _fade ?? throw NotShown();
-        fade.FadeOut(fade.Levels);
-        _afterFade = static () => new TitleMode(TitleMode.Beginning.AtRest);
+        fade.FadeOut(UpdateRules.QuickFadeUpdates);
+        _afterFade = static () => new TitleMode(TitleMode.Beginning.AtRest) { QuickReturn = true };
         return this;
     }
 
-    /// <summary>Moves the cursor onto <paramref name="row"/>, with the sound of it moving.</summary>
-    private void MoveTo(int row)
+    /// <summary>Moves the cursor onto <paramref name="act"/>'s button, with the sound of it moving.</summary>
+    private void Choose(Act act)
     {
-        _row = row;
+        _chosen = act;
         Sound(menu => menu.MoveSound);
         PlaceCursor();
     }
 
     private void PlaceCursor()
     {
+        if (_buttons[(int)_chosen] is not { } button)
+            return;
         CinematicSprite cursor = _cursor ?? throw NotShown();
-        cursor.Place = (_rows ?? throw NotShown()).Choose(_row);
+        cursor.Place = PixelPosition.FromWhole((int)button.Position.X - CursorLeft, ButtonsY + ButtonHeight / 2);
         cursor.ShowPlace();
     }
 

@@ -120,6 +120,16 @@ public sealed class UpdateRulesChecks
         Expect.Equal(0, UpdateRules.PlainNotes(" \n ").Count);
     }
 
+    /// <summary>A point of the notes wraps under its own words, not under its dash; other lines wrap as they are.</summary>
+    [Check]
+    public void NotePointsWrapUnderTheirWords()
+    {
+        Expect.Equal("- ONE TWO|  THREE", string.Join('|', UpdateRules.NoteLines("- ONE TWO THREE", 10)));
+        Expect.Equal("ONE TWO|THREE FOUR", string.Join('|', UpdateRules.NoteLines("ONE TWO THREE FOUR", 10)));
+        Expect.Equal("", string.Join('|', UpdateRules.NoteLines("", 10)));
+        Expect.Equal(1, UpdateRules.NoteLines("", 10).Count());
+    }
+
     /// <summary>A game started again after its update gets the engine's arguments it had, and its own after <c>--</c>.</summary>
     [Check]
     public void TheGameStartsAgainWithWhatItWasStartedWith()

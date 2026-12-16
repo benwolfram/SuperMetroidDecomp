@@ -275,6 +275,9 @@ public partial class TitleMode : GameMode
 
     private AudioStream? _theme;
 
+    /// <summary>Whether the title, begun at its rest, fades in quickly, as it does come back from the update's page.</summary>
+    public bool QuickReturn { get; init; }
+
     /// <summary>Whether it is at rest, offering to begin, come in from its opening or from wherever it was left for.</summary>
     public bool IsAtRest => _doing == Doing.Resting && _fade is { IsDone: true };
     private Doing _doing;
@@ -450,7 +453,7 @@ public partial class TitleMode : GameMode
 
             s_themeCarried = null;
 
-            _fade.FadeIn(opening.SkipFadeUpdates);
+            _fade.FadeIn(QuickReturn ? UpdateRules.QuickFadeUpdates : opening.SkipFadeUpdates);
             return;
         }
 
@@ -599,6 +602,13 @@ public partial class TitleMode : GameMode
                     if (StepRest(input) is not { } doing)
                         return this;
                     _doing = doing;
+                    // The update's page is near at hand: the title fades quickly into it, the lab left lit.
+                    if (_doing == Doing.ToUpdate)
+                    {
+                        fade.Levels = opening.LeaveFadeLevels;
+                        fade.FadeOut(UpdateRules.QuickFadeUpdates);
+                        return this;
+                    }
                 }
                 else if (pressed)
                     _doing = Doing.ToSavedGames;

@@ -192,6 +192,23 @@ public static partial class UpdateRules
     public static string[] RestartArguments(IReadOnlyList<string> engine, IReadOnlyList<string> user) =>
         user.Count == 0 ? [.. engine] : [.. engine, "--", .. user];
 
+    /// <summary>How many updates the update's page and the title take to fade into each other: quicker than the title's leaving for play.</summary>
+    public const int QuickFadeUpdates = 8;
+
+    /// <summary>
+    /// A line of the release notes (<see cref="PlainNotes"/>) wrapped to <paramref name="most"/> characters: a point
+    /// (<c>- </c>) goes on under its own words, not under its dash; a blank line stays one.
+    /// </summary>
+    public static IEnumerable<string> NoteLines(string line, int most)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        if (line.Length == 0)
+            return [""];
+        if (!line.StartsWith("- ", StringComparison.Ordinal))
+            return OptionsMenuLook.Wrapped(line, most);
+        return OptionsMenuLook.Wrapped(line[2..], most - 2).Select((words, at) => (at == 0 ? "- " : "  ") + words);
+    }
+
     /// <summary>What a file being downloaded is named, after the name it is kept under once checked.</summary>
     public const string PartSuffix = ".part";
 

@@ -228,7 +228,7 @@ public sealed partial class EngineAssetWriter
         ["update_failed"] = "THE DOWNLOAD FAILED",
         ["update_install_failed"] = "COULD NOT INSTALL THE UPDATE",
         ["update_no_notes"] = "NO RELEASE NOTES.",
-        ["update_versions"] = "VERSION {newer}. YOU HAVE {running}.",
+        ["update_running"] = "VERSION {running}",
         ["title_menu_quit"] = "QUIT",
         ["title_menu_quit_ask"] = "QUIT THE GAME?",
         ["title_menu_yes"] = "YES",
