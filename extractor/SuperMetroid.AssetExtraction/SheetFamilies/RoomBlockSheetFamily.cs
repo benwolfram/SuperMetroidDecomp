@@ -12,21 +12,17 @@ using SuperMetroid.AssetExtraction.Hud;
 namespace SuperMetroid.AssetExtraction.SheetFamilies;
 
 /// <summary>
-/// Installs the pre-coloured room artwork (#1392, #1466): each tileset's block sheet, the appearance inputs each tileset's
-/// blocks depend on, and each library background's image, each as a sheet manifest whose pictures the assets' picture
-/// store holds (#1635), each background's size with the inputs its changing cells depend on (#1708), the written
-/// picture sheets with the inputs each picture depends on, each tileset's sheet of the HUD's pictures (#1731), the turning
-/// floor of each tileset whose rooms show one (#1467, #1649); the tilesets and those manifests name the sheets (#1693). A
-/// player edits a sheet's or image's extracted file in place.
+/// The pre-coloured room artwork (#1392, #1466): each tileset's blocks, each library background's image with the cells of it
+/// that change, the pictures written over the rooms, each tileset's message boxes, and the turning floor of each tileset whose
+/// rooms show one (#1467, #1649).
 /// </summary>
 public static partial class RoomBlockSheetFamily
 {
     /// <summary>
-    /// Every tileset's block sheet and background image composed, what the Godot game's pictures are cut
-    /// from.
+    /// Every tileset's block sheet and background image composed, what the Godot game's pictures are written from.
     /// </summary>
-    /// <param name="Backgrounds">The blocks of each background that change, with what they change with. The sheets as they were composed, three times the size of those the assets hold, are let go of (#4898).</param>
-    /// <param name="Sheets">The sheets as the assets hold them.</param>
+    /// <param name="Backgrounds">The blocks of each background that change, with what they change with.</param>
+    /// <param name="Sheets">The sheets.</param>
     internal sealed partial record ComposedFamily(IReadOnlyDictionary<string, IReadOnlyList<RoomBackgroundCell>> Backgrounds, IReadOnlyList<NamedConvertedSheet> Sheets);
 
     /// <summary>Composes every tileset's block sheet and background image from the cartridge's decoded parts.</summary>
@@ -37,7 +33,6 @@ public static partial class RoomBlockSheetFamily
             .. composition.BlockSheets.Select(entry => new NamedComposedSheet(RoomBlockSheet.NameOf(entry.Key), entry.Value)),
             .. composition.Backgrounds.Select(entry => new NamedComposedSheet(entry.Key, entry.Value.Sheet)),
             .. WrittenSheets(composition).Select(written => new NamedComposedSheet(WrittenPictureSheet.NameOf(written.Layer, written.Tileset), written.Sheet)),
-            .. composition.Hud.Select(entry => new NamedComposedSheet(HudPictureSheet.NameOf(entry.Key), entry.Value)),
             .. composition.MessageBoxes.Select(entry => new NamedComposedSheet(MessageBoxSheet.NameOf(entry.Key), entry.Value)),
             .. composition.Floors.Select(entry => new NamedComposedSheet(RoomFloorSheet.NameOf(entry.Key), entry.Value)),
         ]));

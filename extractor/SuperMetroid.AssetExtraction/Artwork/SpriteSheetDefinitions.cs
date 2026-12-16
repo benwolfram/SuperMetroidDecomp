@@ -30,7 +30,6 @@ public static partial class SpriteSheetDefinitions
         SpriteSheetId.EndingSuitedRewardSprites,
         SpriteSheetId.EndingSuitlessRewardSprites,
         SpriteSheetId.EndingShootingSprites,
-        SpriteSheetId.IntroProjectiles,
         SpriteSheetId.ProjectilesPower,
         SpriteSheetId.ProjectilesWave,
         SpriteSheetId.ProjectilesIce,
@@ -80,7 +79,7 @@ public static partial class SpriteSheetDefinitions
     /// <summary>Every extracted sprite sheet.</summary>
     public static IReadOnlyList<SpriteSheetId> Sheets { get; } = SheetOrder;
 
-    /// <summary>The written name of each sheet's image and manifest, without extension.</summary>
+    /// <summary>The name of each sheet.</summary>
     public static IReadOnlyDictionary<SpriteSheetId, string> FileNames { get; } = new Dictionary<SpriteSheetId, string>
     {
         [SpriteSheetId.EscapeTimer] = "escape-timer",
@@ -104,7 +103,6 @@ public static partial class SpriteSheetDefinitions
         [SpriteSheetId.EndingSuitedRewardSprites] = "ending-suited-reward-sprites",
         [SpriteSheetId.EndingSuitlessRewardSprites] = "ending-suitless-reward-sprites",
         [SpriteSheetId.EndingShootingSprites] = "ending-shooting-sprites",
-        [SpriteSheetId.IntroProjectiles] = "intro-projectiles",
         [SpriteSheetId.ProjectilesPower] = "projectiles-power",
         [SpriteSheetId.ProjectilesWave] = "projectiles-wave",
         [SpriteSheetId.ProjectilesIce] = "projectiles-ice",

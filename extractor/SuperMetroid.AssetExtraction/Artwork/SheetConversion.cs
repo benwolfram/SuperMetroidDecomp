@@ -5,10 +5,10 @@ using SuperMetroid.Core.Spatial;
 namespace SuperMetroid.AssetExtraction.Artwork;
 
 /// <summary>
-/// Turns a sheet the extractor composed against the cartridge's colours into what the assets hold (#1633): pixels that
-/// are only their colours, shades that recolour by colour key, and the purpose-named maps the sheet needs. What a composed
-/// palette index makes of a pixel (clear, opaque or blending) is decided here, once, and extracted as the pixel's alpha, the
-/// frame's or sheet's blending and the keys its shades name; nothing written names a palette index.
+/// Turns a sheet the extractor composed against the cartridge's colours into what the Godot game's pictures are written from
+/// (#1633): pictures that are only their colours, and shades that recolour by colour key. What a composed palette index makes
+/// of a pixel (clear, opaque or blending) is decided here, once, for all the sheet's pictures (<see cref="ConvertedColours"/>);
+/// nothing written names a palette index.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,15 +20,14 @@ namespace SuperMetroid.AssetExtraction.Artwork;
 /// Colour keys cover the visible pixels and the backdrop only: the composed indices the sheet's opaque pixels and its
 /// backdrop use are grouped by the colour each shows. Within one colour, indices every shade writes alike (each shade
 /// leaving them all unwritten or writing them all with one colour) share a recolour region. A colour's regions are
-/// numbered in the order their first opaque pixel lies in reading order, a region no pixel shows (the backdrop's) last. A
-/// clear pixel is never keyed and lies in region zero of the map. A sheet whose every colour has one region has no
-/// recolour-region map.
+/// numbered in the order their first opaque pixel is read in, the sheet's pictures read as they would be set side by side in
+/// rows (<see cref="RowWidth"/>); a region no pixel shows (the backdrop's) comes last. The numbers are written: pictures' maps
+/// of regions and the changes of colours that name them say them, a mod's as well as the cartridge's, so they stay as they
+/// are. A clear pixel is never keyed and lies in region zero. A sheet whose every colour has one region tells none apart.
 /// </para>
 /// <para>
-/// Blending: a sheet composed in the sprite colours is drawn as sprites (gameplay's actors and every screen's sprite
-/// entries, <see cref="ImageSpriteDraw"/>), and only a sprite draw blends by its pictures; every other sheet is drawn on a
-/// layer, which decides its blending. Of a sprite-drawn sheet, a frame every opaque pixel of which blends is extracted as a
-/// blending frame, and a sheet with a frame that blends in some opaque pixels and not others gets a blend map.
+/// Blending: only a sheet composed in the sprite colours is drawn as sprites, and only a sprite blends by its picture; every
+/// other sheet is drawn on a layer, which decides its blending.
 /// </para>
 /// </remarks>
 internal static partial class SheetConversion
@@ -36,64 +35,46 @@ internal static partial class SheetConversion
     /// <summary>Colours in one of the four-colour groups a HUD or room effect sheet is composed in.</summary>
     private const int TwoBppGroupColours = 4;
 
-    /// <summary>What the assets hold of a sheet composed as <paramref name="composed"/>.</summary>
-    /// <param name="composed">The composed manifest: the colours the indices name, the shades by index, the backdrop and the frames.</param>
-    /// <param name="size">The sheet's width and height.</param>
-    /// <param name="pixels">The composed pixels, row by row from the top.</param>
-    /// <param name="inks">Each pixel's composed ink.</param>
-    /// <exception cref="ArgumentException">The planes are not one entry per pixel of <paramref name="size"/>.</exception>
+    /// <summary>
+    /// How many pixels wide the rows are that a sheet's pictures are read in to number its colours' regions: 1024 for sprites
+    /// and 512, thirty-two blocks of a room, for every other sheet.
+    /// </summary>
+    private static int RowWidth(SpriteImageColours palette) => palette == SpriteImageColours.Sprite ? 1024 : 512;
+
+    /// <summary><paramref name="sheet"/>, converted.</summary>
     /// <exception cref="InvalidDataException">
-    /// The composed manifest names the wrong number of colours, a pixel, the backdrop or a shade names an index past them, a
-    /// shade names an index twice, a pixel's colour or alpha disagrees with its index, or a frame leaves the sheet.
+    /// The composed manifest names the wrong number of colours, or a pixel, the backdrop or a shade names an index past them.
     /// </exception>
-    internal static ConvertedSheet Convert(SpriteSheetDocument composed, Extent16<ImagePixels> size, ReadOnlySpan<RgbaPixel> pixels,
-        ReadOnlySpan<ComposedInk> inks)
+    internal static ConvertedSheetDocument Convert(ComposedSpriteSheet sheet)
     {
-        Ensure.NotNull(composed);
-        int area = size.X * size.Y;
-        Ensure.LengthEqual(pixels, area);
-        Ensure.LengthEqual(inks, area);
+        SpriteSheetDocument composed = Ensure.NotNull(sheet).Manifest;
         int tableColours = ImageColourGroup.ColourCountOf(composed.Palette);
         if (composed.Colours is null || composed.Colours.Length != tableColours)
             throw new InvalidDataException($"A {composed.Palette} sheet names {composed.Colours?.Length ?? 0} colours, not {tableColours}.");
         RgbColor[] table = [.. composed.Colours];
-        // Each colour as the opaque pixel showing it, which every composed pixel of its index is checked against.
-        RgbaPixel[] tablePixels = [.. table.Select(colour => colour.ToRgbaPixel())];
-        // Each pixel's group, its colour's place in the table. A clear pixel takes part in no colour key: it lies in no group.
-        const short noGroup = -1;
-        var groupOf = new short[area];
-        var shown = new RgbaPixel[area];
-        var blending = new bool[area];
-        var used = new bool[tableColours];
-        var firstPixel = new int?[tableColours];
-        for (int pixel = 0; pixel < area; pixel++)
+        // Where an opaque pixel of each index is first read, row by row, and which indices each picture is painted in.
+        var firstRead = new long?[tableColours];
+        var placesOf = new Dictionary<InkedPicture, int[]>();
+        int left = 0, top = 0, rowHeight = 0, rowWidth = RowWidth(composed.Palette);
+        foreach (InkedPicture picture in sheet.Pictures)
         {
-            int index = inks[pixel].PlaceIn(composed.Palette);
-            if (index >= tableColours)
-                throw new InvalidDataException($"A {composed.Palette} sheet's pixel {pixel} names palette index {index}, past its {tableColours} colours.");
-            RgbaPixel composedPixel = pixels[pixel];
-            ComposedPixelKind kind = KindOf(composed.Palette, index);
-            if (kind is ComposedPixelKind.Transparent or ComposedPixelKind.Clear)
+            Extent16<ImagePixels> size = picture.Size;
+            if (size.X == 0 || size.Y == 0)
             {
-                if (composedPixel.A != 0)
-                    throw new InvalidDataException($"A {composed.Palette} sheet's pixel {pixel} of palette index {index} is clear but composed with alpha {composedPixel.A}.");
-                if (kind == ComposedPixelKind.Clear)
-                    shown[pixel] = table[index].ToRgbaPixel() with { A = 0 };
-                groupOf[pixel] = noGroup;
+                placesOf.TryAdd(picture, []);
                 continue;
             }
-            RgbaPixel tablePixel = tablePixels[index];
-            if (composedPixel.A == 0 || composedPixel.R != tablePixel.R || composedPixel.G != tablePixel.G || composedPixel.B != tablePixel.B)
-                throw new InvalidDataException($"A {composed.Palette} sheet's pixel {pixel} of palette index {index} is composed as {composedPixel}, not opaque {table[index]}.");
-            shown[pixel] = composedPixel;
-            blending[pixel] = kind == ComposedPixelKind.Blending;
-            groupOf[pixel] = checked((short)index);
-            if (!used[index])
+            if (left > 0 && left + size.X > rowWidth)
             {
-                used[index] = true;
-                firstPixel[index] = pixel;
+                top += rowHeight;
+                left = 0;
+                rowHeight = 0;
             }
+            placesOf[picture] = Read(picture, composed.Palette, firstRead, left, top);
+            left += size.X;
+            rowHeight = Math.Max(rowHeight, size.Y);
         }
+        bool[] used = [.. firstRead.Select(first => first is not null)];
         if (composed.Backdrop is { } backdrop)
         {
             if (backdrop < 0 || backdrop >= tableColours)
@@ -105,7 +86,7 @@ internal static partial class SheetConversion
         // Each group in the order its first opaque pixel shows it, the backdrop's last where no pixel does, joins the region
         // of its colour that every shade writes alike, or starts the colour's next region.
         int[] order = [.. Enumerable.Range(0, tableColours).Where(group => used[group])
-            .OrderBy(group => firstPixel[group] is null).ThenBy(group => firstPixel[group]).ThenBy(group => group)];
+            .OrderBy(group => firstRead[group] is null).ThenBy(group => firstRead[group]).ThenBy(group => group)];
         var regionsOf = new Dictionary<RgbColor, List<int>>();
         var regionOf = new int[tableColours];
         var keys = new List<ColourKey>();
@@ -126,38 +107,57 @@ internal static partial class SheetConversion
             regionOf[group] = region;
         }
         bool mapped = regionsOf.Values.Any(regions => regions.Count > 1);
-        int[]? recolourRegions = mapped ? Array.ConvertAll(groupOf, group => group == noGroup ? 0 : regionOf[group]) : null;
+        var colours = new ConvertedColours(composed.Palette, [.. table.Select((colour, place) => KindOf(composed.Palette, place) switch
+        {
+            ComposedPixelKind.Transparent => default,
+            ComposedPixelKind.Clear => colour.ToRgbaPixel() with { A = 0 },
+            _ => colour.ToRgbaPixel(),
+        })], mapped ? [.. regionOf.Select((region, place) => IsOpaque(composed.Palette, place) ? region : 0)] : null, [.. Enumerable.Range(0, tableColours).Select(place => KindOf(composed.Palette, place) == ComposedPixelKind.Blending)]);
         Dictionary<string, ConvertedSheetShadeDocument>? installedShades = shades.Length == 0 ? null
             : Enumerable.Range(0, shades.Length).ToDictionary(place => shades[place].Key,
                 place => ConvertedShade(shades[place].Value, written[place], keys, keyGroups), StringComparer.Ordinal);
-        bool drawnAsSprites = composed.Palette == SpriteImageColours.Sprite;
-        bool mixed = false;
-        var frames = new Dictionary<string, ConvertedSheetFrameDocument>(StringComparer.Ordinal);
-        foreach ((string name, SpriteSheetFrameDocument frame) in composed.Frames)
+        Dictionary<InkedPicture, ConvertedPicture> converted = placesOf.ToDictionary(picture => picture.Key,
+            picture => new ConvertedPicture(picture.Key, colours, picture.Value));
+        return new ConvertedSheetDocument
         {
-            bool blends = false;
-            if (drawnAsSprites)
-            {
-                FrameBlending frameBlending = BlendingOf(frame, name, size, shown, blending);
-                blends = frameBlending.Wholly;
-                mixed |= frameBlending.InPart;
-            }
-            frames.Add(name, new ConvertedSheetFrameDocument
-            {
-                Corner = frame.Corner, Size = frame.Size, Origin = frame.Origin, Depth = frame.Depth, Blends = blends,
-            });
-        }
-        FrameSharing.Share(frames, size, shown, recolourRegions, blending);
-        var manifest = new ConvertedSheetDocument
-        {
-            Version = SpriteSheetManifest.Version,
-            Size = size,
             Backdrop = composed.Backdrop is { } scene ? ColourKeyDocument.Of(new ColourKey(table[scene], regionOf[scene])) : null,
             Shades = installedShades,
-            Frames = frames,
+            Frames = composed.Frames.ToDictionary(frame => frame.Key, frame => new ConvertedSheetFrameDocument
+            {
+                Picture = converted[frame.Value.Picture],
+                Origin = frame.Value.Origin,
+                Depth = frame.Value.Depth,
+            }, StringComparer.Ordinal),
             Blank = composed.Blank,
         };
-        return new ConvertedSheet(manifest, new SpriteImagePixels(shown, recolourRegions, mixed ? blending : null));
+    }
+
+    /// <summary>
+    /// Reads <paramref name="picture"/>, set with its top-left pixel at (<paramref name="left"/>, <paramref name="top"/>):
+    /// notes in <paramref name="firstRead"/> where each index its opaque pixels are painted in is read before anywhere noted
+    /// yet, and gives the indices all its pixels are painted in, each once.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A pixel names an index past the sheet's colours.</exception>
+    private static int[] Read(InkedPicture picture, SpriteImageColours palette, long?[] firstRead, int left, int top)
+    {
+        var here = new long?[firstRead.Length];
+        ReadOnlySpan<ComposedInk> inks = picture.Inks;
+        int width = picture.Size.X;
+        for (int pixel = 0; pixel < inks.Length; pixel++)
+        {
+            int place = inks[pixel].PlaceIn(palette);
+            if (place >= here.Length)
+                throw new InvalidDataException($"A {palette} sheet's pixel {pixel} names palette index {place}, past its {here.Length} colours.");
+            // A picture's own pixels are met in the order they are read in, so the first met is the first read.
+            here[place] ??= ((long)(top + pixel / width) << 32) + left + pixel % width;
+        }
+        int[] places = [.. Enumerable.Range(0, here.Length).Where(place => here[place] is not null)];
+        foreach (int place in places)
+        {
+            if (IsOpaque(palette, place) && (firstRead[place] is not { } first || here[place] < first))
+                firstRead[place] = here[place];
+        }
+        return places;
     }
 
     /// <summary>
@@ -173,6 +173,10 @@ internal static partial class SheetConversion
             : palette == SpriteImageColours.Sprite && index / ImageColourGroup.Colours >= SpriteColourMathDefinitions.FirstSetTakingColourMath
                 ? ComposedPixelKind.Blending
                 : ComposedPixelKind.Opaque;
+
+    /// <summary>Whether a pixel of a <paramref name="palette"/> sheet composed as <paramref name="index"/> is opaque (<see cref="KindOf"/>).</summary>
+    private static bool IsOpaque(SpriteImageColours palette, int index) =>
+        KindOf(palette, index) is ComposedPixelKind.Opaque or ComposedPixelKind.Blending;
 
     /// <summary>
     /// The colour word shade <paramref name="key"/> writes over each of the sheet's <paramref name="groups"/> composed
@@ -212,40 +216,5 @@ internal static partial class SheetConversion
                 substitutions.Add(ColourSubstitutionDocument.Of(new KeyedSubstitution(keys[key], colour)));
         }
         return new ConvertedSheetShadeDocument { Substitutions = [.. substitutions], Blends = shade.ColourMath };
-    }
-
-    /// <summary>How many of <paramref name="frame"/>'s pixels are opaque and how many of those blend.</summary>
-    /// <exception cref="InvalidDataException">The frame leaves the sheet.</exception>
-    private static FrameBlending BlendingOf(SpriteSheetFrameDocument frame, string name, Extent16<ImagePixels> size,
-        RgbaPixel[] shown, bool[] blending)
-    {
-        if (frame.Corner.X + frame.Size.X > size.X || frame.Corner.Y + frame.Size.Y > size.Y)
-            throw new InvalidDataException($"Frame {name} at ({frame.Corner.X}, {frame.Corner.Y}) leaves its {size.X}x{size.Y} sheet.");
-        int opaque = 0, blends = 0;
-        for (int y = 0; y < frame.Size.Y; y++)
-        {
-            int row = (frame.Corner.Y + y) * size.X + frame.Corner.X;
-            for (int x = 0; x < frame.Size.X; x++)
-            {
-                if (shown[row + x].A == 0)
-                    continue;
-                opaque++;
-                if (blending[row + x])
-                    blends++;
-            }
-        }
-        return new FrameBlending(opaque, blends);
-    }
-
-    /// <summary>How many of a frame's pixels are opaque and how many of those blend when it is drawn as a sprite.</summary>
-    /// <param name="Opaque">The frame's opaque pixels.</param>
-    /// <param name="Blending">Its opaque pixels that blend.</param>
-    private sealed partial record FrameBlending(int Opaque, int Blending)
-    {
-        /// <summary>Whether the frame has opaque pixels and every one blends.</summary>
-        public bool Wholly => Opaque > 0 && Blending == Opaque;
-
-        /// <summary>Whether some of the frame's opaque pixels blend and others do not.</summary>
-        public bool InPart => Blending > 0 && Blending < Opaque;
     }
 }

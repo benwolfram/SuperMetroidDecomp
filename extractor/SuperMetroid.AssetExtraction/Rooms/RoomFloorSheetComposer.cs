@@ -21,8 +21,7 @@ namespace SuperMetroid.AssetExtraction.Rooms;
 internal static partial class RoomFloorSheetComposer
 {
     /// <summary>
-    /// Composes <paramref name="tileset"/>'s floor sheet over the room as it has loaded, shown whole where a room of the
-    /// tileset repeats the floor beyond its edges (<see cref="RepeatingFloors"/>, #1646).
+    /// Composes <paramref name="tileset"/>'s floor sheet over the room as it has loaded.
     /// </summary>
     /// <exception cref="InvalidDataException">The extracted palettes are invalid, no cell of the floor shows anything, or the floor's pictures overlap.</exception>
     internal static ComposedSpriteSheet Compose(RoomBlockSheetInputs inputs, TilesetDefinition tileset)
@@ -38,7 +37,7 @@ internal static partial class RoomFloorSheetComposer
         var colours = new RgbColor[ImageColourGroup.ColourCountOf(SpriteImageColours.FullPalette)];
         background.CopyTo(colours, 0);
         RoomLoadPalettes.SpriteColours(inputs.Objects.Palettes).CopyTo(colours, background.Length);
-        return ComposeFloor(words, colours) with { ShownWhole = RepeatingFloors.Repeats(tileset) };
+        return ComposeFloor(words, colours);
     }
 
     /// <summary>
@@ -64,7 +63,7 @@ internal static partial class RoomFloorSheetComposer
         IReadOnlyDictionary<CeresFloorActor, CeresFloorActorPicture> resting = CeresFloorDrawings.Resting(map);
         FloorSheetComposer.FloorPicture whole = FloorSheetComposer.Whole(RoomFloorSheet.FloorFrameName, map, pixels)
             with { Cleared = resting.Values.SelectMany(CeresFloorDrawings.Covered).ToHashSet() };
-        return FloorSheetComposer.ComposeRoom([whole, .. CeresFloorDrawings.Pictures(map, pixels),
+        return FloorSheetComposer.Compose([whole, .. CeresFloorDrawings.Pictures(map, pixels),
             .. CeresFloorActors.DrawingOrder.Where(resting.ContainsKey)
                 .Select(actor => CeresFloorDrawings.Picture(resting[actor], map, pixels) with { Name = RoomFloorSheet.RestingNameOf(resting[actor]) })],
             colours);

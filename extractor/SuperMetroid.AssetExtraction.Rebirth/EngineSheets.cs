@@ -4,15 +4,15 @@ using SuperMetroid.AssetExtraction.Artwork;
 using SuperMetroid.AssetExtraction.Enemies;
 using SuperMetroid.AssetExtraction.SheetFamilies;
 using SuperMetroid.Core.Assets;
+using SuperMetroid.Core.Spatial;
 
 namespace SuperMetroid.AssetExtraction.Engine;
 
 /// <summary>
-/// The extracted sheets, as the source of the Godot game's pictures. The assets keep each thing's frames on a
-/// sheet, each frame a rectangle with the point of it that is the thing's place. The Godot game shows one picture
-/// file for each frame and puts every picture of a thing at one fixed offset from the thing's place, so a sheet is
-/// cut into one picture a frame, all on one canvas big enough for every frame with the thing's place at the same
-/// point of each.
+/// The sheets, as the source of the Godot game's pictures. A sheet is the frames of one thing, each a picture with the
+/// point of it that is the thing's place. The Godot game shows one picture file for each frame and puts every picture of
+/// a thing at one fixed offset from the thing's place, so a sheet's frames are written as one picture each, all on one
+/// canvas big enough for every frame with the thing's place at the same point of each.
 /// </summary>
 internal sealed partial class EngineSheets
 {
@@ -58,11 +58,10 @@ internal sealed partial class EngineSheets
     /// <summary>The name of the sheets' family that holds the enemies and what they spawn.</summary>
     private const string EnemyFamily = AssetFamilyNames.EnemySheetDirectoryName;
 
-    /// <summary>The one of <paramref name="counted"/> met most often; of those met equally often, the first by name.</summary>
+    /// <summary>The one of <paramref name="counted"/> met most often; of those met equally often, the first met.</summary>
     private static string? MostCommon(IEnumerable<string> counted) => counted
         .GroupBy(name => name, StringComparer.Ordinal)
         .OrderByDescending(group => group.Count())
-        .ThenBy(group => group.Key, StringComparer.Ordinal)
         .Select(group => group.Key)
         .FirstOrDefault();
 
@@ -74,8 +73,8 @@ internal sealed partial class EngineSheets
 
     /// <summary>
     /// The looks the old game draws an enemy in, room by room, each with its sheet and the rooms' enemy populations
-    /// that draw it so: the one the most rooms draw first, and of those drawn by as many, the first by the
-    /// extraction's name for it. A look is named by a word, the name of the first population that draws it, which
+    /// that draw it so: the one the most rooms draw first, and of those drawn by as many, the one the first of the
+    /// populations draws. A look is named by a word, the name of the first population that draws it, which
     /// no other look of the enemy can share. An enemy no room's population lists has one look, the sheet of its name.
     /// </summary>
     internal IReadOnlyList<EngineEnemyLook> EnemyLooks(string enemy)
@@ -94,7 +93,6 @@ internal sealed partial class EngineSheets
             return [new EngineEnemyLook(FileName(enemy), SheetNamed(EnemyFamily, enemy), [])];
         return [.. drawnBy
             .OrderByDescending(look => look.Value.Count)
-            .ThenBy(look => look.Key, StringComparer.Ordinal)
             .Select(look => new EngineEnemyLook(FileName(look.Value[0]), EnemyListing.Variants[look.Key].Sheet, look.Value))];
     }
 
@@ -180,7 +178,6 @@ internal sealed partial class EngineSheets
             .OfType<string>()
             .GroupBy(look => look, StringComparer.Ordinal)
             .OrderByDescending(group => group.Count())
-            .ThenBy(group => group.Key, StringComparer.Ordinal)
             .Select(group => group.Key);
         foreach (string look in sharedLooks)
         {
@@ -256,60 +253,55 @@ internal sealed partial class EngineSheets
         var canvas = new RgbaPixel[width * height];
         foreach ((string Name, string Sheet) frame in frames)
         {
-            if (frame.Sheet.Length == 0 || FrameOf(frame) is not { } placed || !_composed.Shows(family, frame.Sheet, placed))
+            if (frame.Sheet.Length == 0 || FrameOf(frame) is not { Picture.ShowsAnything: true } placed)
             {
                 paths[frame.Name] = "";
                 continue;
             }
 
-            ConvertedSheetDocument document = _composed[(family, frame.Sheet)];
-            SpriteImagePixels image = ImageOf(family, frame.Sheet);
             Array.Clear(canvas);
             int across = -placed.Origin.X - left, down = -placed.Origin.Y - top;
-            Dictionary<(int Colour, int Region), RgbaPixel>? shown = shades is null ? null : ShadesOf(frame.Sheet, document, shades);
-            for (int y = 0; y < placed.Size.Y; y++)
-            {
-                int from = (placed.Corner.Y + y) * document.Size.X + placed.Corner.X, to = (down + y) * width + across;
-                image.Pixels.AsSpan(from, placed.Size.X).CopyTo(canvas.AsSpan(to, placed.Size.X));
-                if (shown is null)
-                    continue;
-                // A shade shows some of the picture's colours as others, some of them only in one region of it.
-                for (int x = 0; x < placed.Size.X; x++)
-                {
-                    RgbaPixel pixel = canvas[to + x];
-                    int region = image.RecolourRegions is { } regions ? regions[from + x] : 0;
-                    if (pixel.A != 0 && shown.TryGetValue(((pixel.R << 16) | (pixel.G << 8) | pixel.B, region), out RgbaPixel recoloured))
-                        canvas[to + x] = recoloured with { A = pixel.A };
-                }
-            }
+            // A shade shows some of the picture's colours as others, some of them only in one region of it.
+            RgbaPixel[] pixels = shades is null
+                ? placed.Picture.Pixels()
+                : placed.Picture.Pixels(ShadesOf(frame.Sheet, _composed[(family, frame.Sheet)], shades));
+            LayOn<RgbaPixel>(pixels, placed.Size, canvas, width, across, down);
 
             string path = $"{folder}/{(fileName is null ? FileName(frame.Name) : fileName(frame.Name))}.png";
             beforeWriting?.Invoke(frame.Name, canvas, width, height);
             tree.WritePicture(path, width, height, canvas, PictureSource.Cut(family, frame.Sheet, frame.Name, shades));
             paths[frame.Name] = path;
-            if (regionMaps && image.RecolourRegions is { } placedRegions)
-            {
-                // The picture's map of regions lies beside it, where any pixel it shows is in a region but the first.
-                var canvasRegions = new int[width * height];
-                bool told = false;
-                for (int y = 0; y < placed.Size.Y; y++)
-                {
-                    int from = (placed.Corner.Y + y) * document.Size.X + placed.Corner.X, to = (down + y) * width + across;
-                    for (int x = 0; x < placed.Size.X; x++)
-                    {
-                        if (image.Pixels[from + x].A == 0)
-                            continue;
-                        canvasRegions[to + x] = placedRegions[from + x];
-                        told |= placedRegions[from + x] != 0;
-                    }
-                }
-
-                if (told)
-                    tree.WriteRegionMap(path, width, height, canvasRegions, PictureSource.Cut(family, frame.Sheet, frame.Name, shades));
-            }
+            if (regionMaps && CanvasRegions(placed.Picture, width, height, across, down) is { } regions)
+                tree.WriteRegionMap(path, width, height, regions, PictureSource.Cut(family, frame.Sheet, frame.Name, shades));
         }
 
         return new EngineSheetPictures(left, top, width, height, paths);
+    }
+
+    /// <summary>
+    /// Copies <paramref name="picture"/>, which holds a value for each pixel of a picture of <paramref name="size"/>, onto
+    /// <paramref name="canvas"/>, which is <paramref name="width"/> across, with its top-left corner at
+    /// (<paramref name="across"/>, <paramref name="down"/>).
+    /// </summary>
+    private static void LayOn<T>(ReadOnlySpan<T> picture, Extent16<ImagePixels> size, Span<T> canvas, int width, int across, int down)
+    {
+        for (int y = 0; y < size.Y; y++)
+            picture.Slice(y * size.X, size.X).CopyTo(canvas.Slice((down + y) * width + across, size.X));
+    }
+
+    /// <summary>
+    /// The map of regions that lies beside a picture: the region of each pixel of a canvas of <paramref name="width"/> by
+    /// <paramref name="height"/> with <paramref name="picture"/> on it, its corner at (<paramref name="across"/>,
+    /// <paramref name="down"/>). Null where no pixel the picture shows is in a region but the first: a change of colours that
+    /// holds in one region of the sheet finds it by this.
+    /// </summary>
+    private static int[]? CanvasRegions(ConvertedPicture picture, int width, int height, int across, int down)
+    {
+        if (picture.Regions() is not { } regions || !regions.AsSpan().ContainsAnyExcept(0))
+            return null;
+        var canvas = new int[width * height];
+        LayOn<int>(regions, picture.Size, canvas, width, across, down);
+        return canvas;
     }
 
     /// <summary>
@@ -411,13 +403,11 @@ internal sealed partial class EngineSheets
         var canvas = new RgbaPixel[width * height];
         foreach ((string sheet, ConvertedSheetDocument document) in documents)
         {
-            // The sheet's pixels are needed only to write its pictures.
-            SpriteImagePixels? image = tree is null ? null : _composed.Image(family, sheet);
             foreach ((string name, ConvertedSheetFrameDocument frame) in document.Frames)
             {
                 if (paths.ContainsKey(name))
                     continue;
-                if (!_composed.Shows(family, sheet, frame))
+                if (!frame.Picture.ShowsAnything)
                 {
                     // A frame that shows nothing has no picture, and a step that shows it shows nothing.
                     paths[name] = "";
@@ -426,39 +416,15 @@ internal sealed partial class EngineSheets
 
                 string path = $"{folder}/{FileName(name)}.png";
                 paths[name] = path;
-                if (tree is null || image is null)
+                if (tree is null)
                     continue;
 
                 Array.Clear(canvas);
                 int across = -frame.Origin.X - left, down = -frame.Origin.Y - top;
-                for (int y = 0; y < frame.Size.Y; y++)
-                {
-                    image.Pixels.AsSpan((frame.Corner.Y + y) * document.Size.X + frame.Corner.X, frame.Size.X)
-                        .CopyTo(canvas.AsSpan((down + y) * width + across, frame.Size.X));
-                }
-
+                LayOn<RgbaPixel>(frame.Picture.Pixels(), frame.Size, canvas, width, across, down);
                 tree.WritePicture(path, width, height, canvas, PictureSource.Cut(family, sheet, name));
-                if (image.RecolourRegions is { } regions)
-                {
-                    // The picture's map of regions lies beside it, where any pixel it shows is in a region but the
-                    // first: a change of colours that holds in one region of the sheet finds it by this.
-                    var canvasRegions = new int[width * height];
-                    bool told = false;
-                    for (int y = 0; y < frame.Size.Y; y++)
-                    {
-                        int from = (frame.Corner.Y + y) * document.Size.X + frame.Corner.X, to = (down + y) * width + across;
-                        for (int x = 0; x < frame.Size.X; x++)
-                        {
-                            if (image.Pixels[from + x].A == 0)
-                                continue;
-                            canvasRegions[to + x] = regions[from + x];
-                            told |= regions[from + x] != 0;
-                        }
-                    }
-
-                    if (told)
-                        tree.WriteRegionMap(path, width, height, canvasRegions, PictureSource.Cut(family, sheet, name));
-                }
+                if (CanvasRegions(frame.Picture, width, height, across, down) is { } regions)
+                    tree.WriteRegionMap(path, width, height, regions, PictureSource.Cut(family, sheet, name));
             }
 
             foreach (string blank in document.Blank ?? [])
@@ -480,15 +446,11 @@ internal sealed partial class EngineSheets
         ConvertedSheetDocument document = _composed.TryGetValue((family, sheet), out ConvertedSheetDocument? found)
             ? found
             : throw new InvalidDataException($"The installation has no sheet {sheet} in {family}.");
-        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !_composed.Shows(family, sheet, placed))
+        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !placed.Picture.ShowsAnything)
             return null;
         if (placed.Size.X != width || placed.Size.Y != height)
             throw new InvalidDataException($"The frame {frame} of the sheet {sheet} is {placed.Size.X} by {placed.Size.Y}, not {width} by {height}.");
-        SpriteImagePixels image = ImageOf(family, sheet);
-        var pixels = new RgbaPixel[width * height];
-        for (int y = 0; y < height; y++)
-            image.Pixels.AsSpan((placed.Corner.Y + y) * document.Size.X + placed.Corner.X, width).CopyTo(pixels.AsSpan(y * width, width));
-        return pixels;
+        return placed.Picture.Pixels();
     }
 
     /// <summary>A frame's name as a file name: lower-case words joined by underscores.</summary>

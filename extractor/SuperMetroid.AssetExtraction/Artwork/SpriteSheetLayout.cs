@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using SuperMetroid.Core;
 using SuperMetroid.Core.Assets;
@@ -7,13 +6,12 @@ using SuperMetroid.Core.Spatial;
 namespace SuperMetroid.AssetExtraction.Artwork;
 
 /// <summary>
-/// A sprite sheet laid out before any pixel is painted (#1392): its distinct pictures in order, each one complete
-/// pre-assembled picture of a frame that is drawn as it is. Frames whose parts read the same characters at the same
-/// places are composed once; each composed frame is cropped to its parts, and frames whose crops ink the same picture,
-/// whatever origin each is drawn from, share one rectangle, so each picture is held and painted once however many frames
-/// show it (#1513). The pictures are packed as <see cref="SheetPacking"/> packs a sheet's pictures. A frame with no parts is an empty frame. Its <see cref="Identity"/> covers everything painting reads,
-/// so two layouts with one identity paint the same sheet and the second need not be painted (#1490); the pictures are
-/// composed and packed only when the sheet's size or paint is first asked for.
+/// A sprite sheet's frames sorted out before any pixel is composed (#1392): its distinct frame compositions in order, each to
+/// be one complete picture that is drawn as it is. Frames whose parts read the same characters at the same places are
+/// composed once; each composed frame is cropped to its parts, and frames whose crops ink the same picture, whatever origin
+/// each is drawn from, share it, so each picture is held once however many frames show it (#1513). A frame with no parts is
+/// an empty frame. Its <see cref="Identity"/> covers everything composing reads, so two layouts with one identity compose the
+/// same sheet and the second need not be composed (#1490).
 /// </summary>
 internal sealed partial class SpriteSheetLayout
 {
@@ -34,9 +32,6 @@ internal sealed partial class SpriteSheetLayout
 
     /// <summary>Each frame of the sources, in order, with the laid frame composition it shows.</summary>
     private readonly NamedFrameImage[] frameImages;
-
-    /// <summary>The laid compositions' pictures and where each is held, composed when first asked for.</summary>
-    private readonly Lazy<LaidPictures> pictures;
 
     /// <summary>
     /// Each row shade with the colour each ink its painted pixels hold shows under it, and whether the shade's draw takes
@@ -88,71 +83,44 @@ internal sealed partial class SpriteSheetLayout
             frameImages[index] = new NamedFrameImage(frame.Name, laidFrame);
         }
         laid = [.. uniqueFrames];
-        pictures = new Lazy<LaidPictures>(LayOutPictures);
         Identity = IdentityOf();
     }
 
-    /// <summary>The sheet's width and height.</summary>
-    internal Extent16<ImagePixels> Size => pictures.Value.Size;
-
     /// <summary>
-    /// Composes each laid frame's picture, keeps each distinct picture once, and packs the distinct pictures onto the
-    /// sheet. Composing records which row each inked colour shows under each row shade.
-    /// </summary>
-    /// <exception cref="InvalidDataException">The pictures do not fit in an artwork image.</exception>
-    private LaidPictures LayOutPictures()
-    {
-        var composed = new Dictionary<SheetFrameSource, FramePicture>(ReferenceEqualityComparer.Instance);
-        // A picture is told apart by its size and the ink of each of its pixels: frames alike there show alike under
-        // every colouring and shade, whatever origin each is drawn from.
-        var distinct = new Dictionary<string, FramePicture>(StringComparer.Ordinal);
-        foreach (SheetFrameSource frame in laid)
-        {
-            FramePicture picture = Compose(frame);
-            composed.Add(frame, picture);
-            distinct.TryAdd(picture.Key, picture);
-        }
-        PackedSheet<FramePicture> packed = SheetPacking.Pack([.. distinct.Values], shown => shown.Bounds.Size,
-            $"Sheet {sources.Frames[0].Name}'s {sources.Frames.Count} frames");
-        Dictionary<string, PackedPicture<FramePicture>> placedByKey = packed.Pictures.ToDictionary(placed => placed.Picture.Key, StringComparer.Ordinal);
-        var byFrame = new Dictionary<SheetFrameSource, LaidComposition>(ReferenceEqualityComparer.Instance);
-        foreach ((SheetFrameSource frame, FramePicture picture) in composed)
-            byFrame.Add(frame, new LaidComposition(picture, placedByKey[picture.Key]));
-        return new LaidPictures(packed.Size, byFrame, packed.Pictures);
-    }
-
-    /// <summary>
-    /// A hash of everything painting reads: the colours, the palette bits and row rule, the default row and priority, each
+    /// A hash of everything composing reads: the colours, the palette bits and row rule, the default row and priority, each
     /// laid image's name, row and parts, each part by its place, size, flip, row, priority and the characters it reads, and
-    /// the image each frame shows. Layouts with one identity paint the same sheet.
+    /// the image each frame shows. Layouts with one identity compose the same sheet.
     /// </summary>
     internal string Identity { get; }
 
     /// <summary>
-    /// Paints the laid-out frame images onto <paramref name="planes"/>, which are <see cref="Size"/> and clear, and gives
-    /// the sheet's manifest.
+    /// Composes the sheet: each laid frame's picture, each distinct picture once, and the manifest that names them. Composing
+    /// records which row each inked colour shows under each row shade.
     /// </summary>
-    internal SpriteSheetDocument Paint(SpriteSheetPlanes planes)
+    internal ComposedSpriteSheet Compose()
     {
-        LaidPictures laidPictures = pictures.Value;
-        foreach (PackedPicture<FramePicture> placed in laidPictures.Distinct)
-            PaintPicture(planes, placed.Picture, placed.Corner);
+        // Frames whose pictures are the same, pixel for pixel, share one, each drawn from its own origin: they show alike
+        // under every colouring and shade.
+        var held = new Dictionary<InkedPicture, InkedPicture>();
+        var pictures = new List<InkedPicture>();
         var frameDocuments = new Dictionary<SheetFrameSource, SpriteSheetFrameDocument>(ReferenceEqualityComparer.Instance);
-        foreach ((SheetFrameSource frame, LaidComposition laidComposition) in laidPictures.ByFrame)
+        foreach (SheetFrameSource frame in laid)
         {
-            FramePicture composed = laidComposition.Composed;
-            FrameBounds bound = composed.Bounds;
-            frameDocuments[frame] = new SpriteSheetFrameDocument
+            FramePicture composed = Compose(frame);
+            if (!held.TryGetValue(composed.Picture, out InkedPicture? picture))
             {
-                Corner = laidComposition.Placed.Corner,
-                Size = bound.Size,
-                Origin = new(checked((short)-bound.TopLeft.X), checked((short)-bound.TopLeft.Y)),
+                picture = composed.Picture;
+                held.Add(picture, picture);
+                pictures.Add(picture);
+            }
+            frameDocuments.Add(frame, new SpriteSheetFrameDocument
+            {
+                Picture = picture,
+                Origin = new(checked((short)-composed.TopLeft.X), checked((short)-composed.TopLeft.Y)),
                 ColourGroups = composed.Groups,
                 Depth = composed.Depth,
-            };
+            });
         }
-        // Every frame names the rectangle holding its picture; frames showing the same picture name the same one, each
-        // drawn from its own origin.
         var manifest = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
         foreach (NamedFrameImage frame in frameImages)
             manifest.Add(frame.Name, frameDocuments[frame.Image]);
@@ -160,13 +128,13 @@ internal sealed partial class SpriteSheetLayout
         RgbColor[] colours = new RgbColor[spriteColours.Length];
         for (int ink = 0; ink < colours.Length; ink++)
             colours[ink] = spriteColours[DrawnColourOf(ink)];
-        return new SpriteSheetDocument
+        return new ComposedSpriteSheet(pictures, new SpriteSheetDocument
         {
             Palette = SpriteImageColours.Sprite, Colours = colours, PaletteBits = sources.PaletteBits,
             Frames = manifest,
             Shades = SheetShade.Documents([.. (sources.Shades ?? []).Select(InkShade), .. RowShades()]),
             Blank = sources.Blank is { Count: > 0 } blank ? [.. blank] : null,
-        };
+        });
     }
 
     /// <summary>
@@ -235,7 +203,7 @@ internal sealed partial class SpriteSheetLayout
     }
 
     /// <summary>
-    /// Composes the <paramref name="index"/>th laid frame's picture over its parts' cover: the ink each pixel shows, its own
+    /// Composes the laid frame <paramref name="source"/>'s picture over its parts' cover: the ink each pixel shows, its own
     /// row and colour, the colour groups it is coloured from, and the depth its gameplay draws sit at (#1514): the frame is
     /// drawn whole at one depth, the one the game draws most of its shown pixels at (the front one of a tie), so a frame
     /// whose parts the game drew at different depths shows wholly at its main part's. A frame showing no pixel has none.
@@ -277,57 +245,18 @@ internal sealed partial class SpriteSheetLayout
                 }
             }
         }
-        return new FramePicture(bound, inks, groups, DepthOf(shownDepths));
+        return new FramePicture(bound.TopLeft, new InkedPicture(bound.Size, inks), groups, DepthOf(shownDepths));
     }
 
     /// <summary>
-    /// Paints <paramref name="picture"/> with its top-left corner at <paramref name="corner"/>: each inked pixel in the
-    /// colour its ink shows as the family draws it, and its ink.
+    /// A laid frame's composed picture: where its parts' cover begins from its origin, the picture that fills the cover, the
+    /// colour groups it is coloured from and the depth its draws sit at.
     /// </summary>
-    private void PaintPicture(SpriteSheetPlanes planes, FramePicture picture, Position16<ImagePixels> corner)
-    {
-        RgbColor[] spriteColours = sources.SpriteColours;
-        int width = planes.Size.X;
-        Extent16<ImagePixels> size = picture.Bounds.Size;
-        for (int row = 0; row < size.Y; row++)
-        {
-            for (int column = 0; column < size.X; column++)
-            {
-                ComposedInk ink = picture.Inks[row * size.X + column];
-                if (ink == ComposedInk.None)
-                    continue;
-                int at = (corner.Y + row) * width + corner.X + column;
-                planes.Pixels[at] = spriteColours[DrawnColourOf(ink.PlaceIn(SpriteImageColours.Sprite))].ToRgbaPixel();
-                planes.Inks[at] = ink;
-            }
-        }
-    }
-
-    /// <summary>
-    /// A laid frame's composed picture: its parts' cover from its origin, the ink each of the cover's pixels shows (zero
-    /// where none), the colour groups it is coloured from and the depth its draws sit at.
-    /// </summary>
-    /// <param name="Bounds">Its parts' cover relative to its origin.</param>
-    /// <param name="Inks">Each pixel's ink, row by row from the top, <see cref="ComposedInk.None"/> where no part shows one.</param>
+    /// <param name="TopLeft">The top-left corner of its parts' cover, from its origin.</param>
+    /// <param name="Picture">The picture its parts paint over their cover.</param>
     /// <param name="Groups">The colour groups it is coloured from.</param>
     /// <param name="Depth">The depth its gameplay draws sit at; none for a frame showing no pixel.</param>
-    private sealed partial record FramePicture(FrameBounds Bounds, ComposedInk[] Inks, ImageColourGroups Groups, ActorDepth? Depth)
-    {
-        /// <summary>The picture spelled for telling pictures apart: its size and every pixel's ink; spelled once, as the picture is made.</summary>
-        internal string Key { get; } = $"{Bounds.Size.X.ToString(CultureInfo.InvariantCulture)}x{Bounds.Size.Y.ToString(CultureInfo.InvariantCulture)} {string.Join(' ', Inks.Select(ink => $"{ink.Group.ToString(CultureInfo.InvariantCulture)}.{ink.Colour.ToString(CultureInfo.InvariantCulture)}"))}";
-    }
-
-    /// <summary>The laid compositions' pictures and where each distinct one is held on the sheet.</summary>
-    /// <param name="Size">The sheet's width and height.</param>
-    /// <param name="ByFrame">Each laid composition's picture and the distinct picture's place it shows, by its frame.</param>
-    /// <param name="Distinct">The distinct pictures in order, each where it is held on the sheet.</param>
-    private sealed partial record LaidPictures(Extent16<ImagePixels> Size, Dictionary<SheetFrameSource, LaidComposition> ByFrame,
-        IReadOnlyList<PackedPicture<FramePicture>> Distinct);
-
-    /// <summary>One laid composition's picture and the distinct picture on the sheet it shows.</summary>
-    /// <param name="Composed">The composition's picture.</param>
-    /// <param name="Placed">The distinct picture that shows it, with its corner on the sheet.</param>
-    private sealed partial record LaidComposition(FramePicture Composed, PackedPicture<FramePicture> Placed);
+    private sealed partial record FramePicture(Offset16<ImagePixels> TopLeft, InkedPicture Picture, ImageColourGroups Groups, ActorDepth? Depth);
 
     /// <summary>One row shade with what each recorded ink shows under it.</summary>
     /// <param name="Shade">The row shade.</param>
@@ -377,7 +306,7 @@ internal sealed partial class SpriteSheetLayout
     }
 
     /// <summary>
-    /// Hashes everything <see cref="Paint"/> reads into <see cref="Identity"/>. A part is hashed by the characters it
+    /// Hashes everything <see cref="Compose()"/> reads into <see cref="Identity"/>. A part is hashed by the characters it
     /// reads rather than by where they are, so a frame painted from the same characters at another index shares the
     /// identity.
     /// </summary>

@@ -20,19 +20,6 @@ internal static partial class ExtractionWork
         });
 
     /// <summary>
-    /// Runs <paramref name="body"/> for each index of a range at once, each thread with what <paramref name="local"/>
-    /// makes for it, each index a piece of work handed out one at a time in order (<see cref="OneAtATime"/>), on the
-    /// scheduler of the work that runs the loop (<see cref="WhereCalled"/>).
-    /// </summary>
-    internal static void For<TLocal>(int from, int to, Func<TLocal> local, Func<int, ParallelLoopState, TLocal, TLocal> body, Action<TLocal> finished) =>
-        Parallel.ForEach(OneAtATime(from, to), WhereCalled, local, (index, state, own) =>
-        {
-            own = body(index, state, own);
-            ExtractionMemory.Keep();
-            return own;
-        }, finished);
-
-    /// <summary>
     /// Has a loop run on the scheduler of the work that runs it: the thread pool for an extraction's, and the
     /// processors left idle for the Godot game's sounds and music, written alongside everything else
     /// (<c>Engine.IdleProcessorScheduler</c>). A loop given no options runs on the thread pool, whatever its caller runs on.

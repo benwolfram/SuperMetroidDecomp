@@ -27,15 +27,14 @@ namespace SuperMetroid.AssetExtraction.Frontend;
 internal static partial class FrontendFloorSheetComposer
 {
     /// <summary>
-    /// Composes floor sheet <paramref name="sheet"/> from the stock artwork <paramref name="sources"/> read, shown whole where
-    /// its scene repeats the floor beyond its edges (<see cref="RepeatingFloors"/>, #1646).
+    /// Composes floor sheet <paramref name="sheet"/> from the stock artwork <paramref name="sources"/> read.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The sheet holds no frontend floor.</exception>
     internal static ComposedSpriteSheet Compose(SpriteSheetId sheet, ScreenTileSources sources)
     {
         Ensure.NotNull(sources);
         return Composers.TryGetValue(sheet, out Func<ScreenTileSources, ComposedSpriteSheet>? compose)
-            ? compose(sources) with { ShownWhole = RepeatingFloors.Repeats(sheet) }
+            ? compose(sources)
             : throw new ArgumentOutOfRangeException(nameof(sheet), sheet, "The sheet holds no frontend floor.");
     }
 

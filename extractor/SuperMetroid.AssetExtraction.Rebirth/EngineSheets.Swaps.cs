@@ -72,7 +72,7 @@ internal sealed partial class EngineSheets
         var shown = new SortedDictionary<int, int>();
         foreach ((string frame, ConvertedSheetFrameDocument placed) in Document(family, shownAs).Frames)
         {
-            if (!_composed.Shows(family, shownAs, placed))
+            if (!placed.Picture.ShowsAnything)
                 continue;
             RgbaPixel[] theirs = FramePixels(family, shownAs, frame, placed.Size.X, placed.Size.Y)
                 ?? throw new InvalidDataException($"The frame {frame} of the sheet {shownAs} shows nothing.");
@@ -247,18 +247,11 @@ internal sealed partial class EngineSheets
     internal int[]? FrameRegions(string family, string sheet, string frame, int width, int height)
     {
         ConvertedSheetDocument document = Document(family, sheet);
-        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !_composed.Shows(family, sheet, placed))
+        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !placed.Picture.ShowsAnything)
             return null;
         if (placed.Size.X != width || placed.Size.Y != height)
             throw new InvalidDataException($"The frame {frame} of the sheet {sheet} is {placed.Size.X} by {placed.Size.Y}, not {width} by {height}.");
-        var regions = new int[width * height];
-        if (ImageOf(family, sheet).RecolourRegions is { } held)
-        {
-            for (int y = 0; y < height; y++)
-                held.AsSpan((placed.Corner.Y + y) * document.Size.X + placed.Corner.X, width).CopyTo(regions.AsSpan(y * width, width));
-        }
-
-        return regions;
+        return placed.Picture.Regions() ?? new int[width * height];
     }
 
     /// <summary>The region of each pixel of one frame of a sheet, row by row, whatever its size.</summary>
@@ -266,34 +259,26 @@ internal sealed partial class EngineSheets
     internal int[] FrameRegions(string family, string sheet, string frame)
     {
         ConvertedSheetDocument document = Document(family, sheet);
-        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !_composed.Shows(family, sheet, placed))
+        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !placed.Picture.ShowsAnything)
             throw new InvalidDataException($"The sheet {sheet} has no picture for the frame {frame}.");
         return FrameRegions(family, sheet, frame, placed.Size.X, placed.Size.Y)!;
     }
 
-    /// <summary>The regions each colour of a sheet is drawn in, over all of the sheet's pixels.</summary>
+    /// <summary>The regions each colour of a sheet is drawn in, over all of the sheet's pictures.</summary>
     private Dictionary<int, SortedSet<int>> RegionsDrawn(string family, string sheet, ConvertedSheetDocument document) =>
-        _regionsDrawn.GetOrAdd((family, sheet), _ => new Lazy<Dictionary<int, SortedSet<int>>>(() => FindRegionsDrawn(family, sheet, document))).Value;
+        _regionsDrawn.GetOrAdd((family, sheet), _ => new Lazy<Dictionary<int, SortedSet<int>>>(() => FindRegionsDrawn(document))).Value;
 
     /// <summary>The regions each colour of a sheet is drawn in (<see cref="RegionsDrawn"/>), found.</summary>
-    private Dictionary<int, SortedSet<int>> FindRegionsDrawn(string family, string sheet, ConvertedSheetDocument document)
+    private static Dictionary<int, SortedSet<int>> FindRegionsDrawn(ConvertedSheetDocument document)
     {
-        SpriteImagePixels image = ImageOf(family, sheet);
         var drawn = new Dictionary<int, SortedSet<int>>();
-        for (int pixel = 0; pixel < image.Pixels.Length; pixel++)
+        foreach ((int colour, int region) in document.Frames.Values.Select(frame => frame.Picture).Distinct().SelectMany(picture => picture.ColoursShown()))
         {
-            RgbaPixel shown = image.Pixels[pixel];
-            if (shown.A == 0)
-                continue;
-            int colour = (shown.R << 16) | (shown.G << 8) | shown.B;
             if (!drawn.TryGetValue(colour, out SortedSet<int>? regions))
                 drawn[colour] = regions = [];
-            regions.Add(image.RecolourRegions is { } placed ? placed[pixel] : 0);
+            regions.Add(region);
         }
 
         return drawn;
     }
-
-    /// <summary>A sheet's whole image.</summary>
-    private SpriteImagePixels ImageOf(string family, string sheet) => _composed.Image(family, sheet);
 }

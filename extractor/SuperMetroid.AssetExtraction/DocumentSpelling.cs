@@ -12,20 +12,18 @@ namespace SuperMetroid.AssetExtraction;
 /// names of sheets and variants are digests of their spellings (#2556). A spelling is one line of JSON, each value
 /// under its name, in the order the document lists them; a value a document leaves out where it is empty, absent or
 /// nothing is left out. Text is written with every character outside plain ASCII, the quote, the backslash and
-/// <c>&amp;'+&lt;&gt;`</c> escaped, as the names were first digested, so that a sheet keeps its name.
+/// <c>&amp;'+&lt;&gt;`</c> escaped.
 /// </summary>
 internal sealed class DocumentSpelling
 {
     private readonly StringBuilder _text = new();
     private bool _follows;
 
-    /// <summary>The spelling of a sheet's manifest, its values named in camel case.</summary>
+    /// <summary>The spelling of a sheet, its values named in camel case, each frame's picture by its digest (<see cref="ConvertedPicture.Digest"/>).</summary>
     internal static string Of(ConvertedSheetDocument sheet)
     {
         var spelling = new DocumentSpelling();
         spelling.Begin();
-        spelling.Name("version").Number(sheet.Version);
-        spelling.Name("size").Extent(sheet.Size);
         if (sheet.Backdrop is { } backdrop)
         {
             spelling.Name("backdrop").Begin();
@@ -61,34 +59,16 @@ internal sealed class DocumentSpelling
         }
 
         spelling.Name("frames").Begin();
+        var digests = new Dictionary<ConvertedPicture, string>(ReferenceEqualityComparer.Instance);
         foreach ((string name, ConvertedSheetFrameDocument frame) in sheet.Frames)
         {
+            if (!digests.TryGetValue(frame.Picture, out string? digest))
+                digests.Add(frame.Picture, digest = frame.Picture.Digest());
             spelling.Name(name).Begin();
-            spelling.Name("corner").Place(frame.Corner.X, frame.Corner.Y);
-            spelling.Name("size").Extent(frame.Size);
+            spelling.Name("picture").Text(digest);
             spelling.Name("origin").Place(frame.Origin.X, frame.Origin.Y);
             if (frame.Depth is { } depth)
                 spelling.Name("depth").Text(ActorDepthKeys.Written.Of(depth));
-            if (frame.Blends)
-                spelling.Name("blends").Truth(true);
-            if (frame.Picture is { } picture)
-            {
-                spelling.Name("picture").Begin();
-                spelling.Name("tag").Text(picture.Tag);
-                spelling.Name("page").Number(picture.Page);
-                spelling.Name("corner").Place(picture.Corner.X, picture.Corner.Y);
-                spelling.Name("size").Extent(picture.Size);
-                if (picture.Offset != Offset16<ImagePixels>.Zero)
-                    spelling.Name("offset").Place(picture.Offset.X, picture.Offset.Y);
-                if (picture.RecolourRegionMap is { } regions)
-                    spelling.Name("recolourRegionMap").Text(regions);
-                if (picture.BlendMap is { } blending)
-                    spelling.Name("blendMap").Text(blending);
-                if (picture.Repeats)
-                    spelling.Name("repeats").Truth(true);
-                spelling.End();
-            }
-
             spelling.End();
         }
 
@@ -161,8 +141,6 @@ internal sealed class DocumentSpelling
             End();
         }
     }
-
-    private void Extent(Extent16<ImagePixels> size) => Place(size.X, size.Y);
 
     private void Place(int x, int y)
     {

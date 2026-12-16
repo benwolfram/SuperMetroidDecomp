@@ -24,29 +24,20 @@ internal static partial class MessageBoxSheetComposer
         colours[MessageBoxColourDefinitions.LightInk] = MessageBoxColourDefinitions.Light;
         colours[MessageBoxColourDefinitions.DarkInk] = MessageBoxColourDefinitions.Dark;
         int width = SuperMetroid.AssetExtraction.Hud.GameplayMessageTilemapDefinitions.TilemapWidth;
-        MessageForm[] forms = [.. GameplayMessageArtwork.Forms().Select(form => new MessageForm(form, messages.Tiles(form)))];
-        int rows = forms.Sum(form => form.Tiles.Length / width);
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(checked((ushort)(width * RoomTileCanvas.CharacterPixels)), checked((ushort)(rows * RoomTileCanvas.CharacterPixels))));
         ReadOnlySpan<byte> characters = inputs.Hud.Bytes.Span;
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        int top = 0;
-        foreach ((ShownMessage form, BackgroundTile[] tiles) in forms)
+        var pictures = new PaintedPictures(SpriteImageColours.TwoBppBackground);
+        foreach (ShownMessage form in GameplayMessageArtwork.Forms())
         {
+            BackgroundTile[] tiles = messages.Tiles(form);
+            var canvas = RoomTileCanvas.OfCharacters(width, tiles.Length / width);
             for (int index = 0; index < tiles.Length; index++)
             {
                 BackgroundTile tile = tiles[index];
-                canvas.PaintTwoBppTile(index % width * RoomTileCanvas.CharacterPixels, (top + index / width) * RoomTileCanvas.CharacterPixels, tile,
-                    characters.Slice(tile.Tile * RoomTileCanvas.TwoBppCharacterBytes, RoomTileCanvas.TwoBppCharacterBytes), colours);
+                canvas.PaintTwoBppTile(index % width * RoomTileCanvas.CharacterPixels, index / width * RoomTileCanvas.CharacterPixels, tile,
+                    characters.Slice(tile.Tile * RoomTileCanvas.TwoBppCharacterBytes, RoomTileCanvas.TwoBppCharacterBytes));
             }
-            int messageRows = tiles.Length / width;
-            frames.Add(form.FrameName, WrittenPictureSheetComposer.Frame(canvas, top, messageRows, SpriteImageColours.TwoBppBackground));
-            top += messageRows;
+            pictures.Add(form.FrameName, canvas);
         }
-        return canvas.ToRoomSheet(colours, frames, SpriteImageColours.TwoBppBackground);
+        return pictures.ToSheet(colours);
     }
-
-    /// <summary>One form of a message the sheet pictures, with the tiles it lays out.</summary>
-    /// <param name="Form">The form.</param>
-    /// <param name="Tiles">Its tiles, row by row across the message box.</param>
-    private sealed partial record MessageForm(ShownMessage Form, BackgroundTile[] Tiles);
 }

@@ -50,7 +50,7 @@ internal sealed partial class SheetPictureColouring
     internal static SheetPictureColouring Of(SpriteSheetDocument document, ImageColourGroups groups)
     {
         Ensure.NotNull(document);
-        if (document.Palette != SpriteImageColours.Sprite || document.BackgroundSets is not null)
+        if (document.Palette != SpriteImageColours.Sprite)
             throw new InvalidDataException($"A {document.Palette} sheet's colouring is not a sprite sheet's.");
         if (document.Colours.Length != ImageColourGroup.HalfColours)
             throw new InvalidDataException($"A sprite sheet names {document.Colours.Length} standard colours, not {ImageColourGroup.HalfColours}.");

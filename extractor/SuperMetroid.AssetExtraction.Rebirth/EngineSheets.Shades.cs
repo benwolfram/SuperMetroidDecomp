@@ -1,5 +1,6 @@
 using SuperMetroid.AssetExtraction.Artwork;
 using SuperMetroid.Core.Assets;
+using SuperMetroid.Core.Spatial;
 using SuperMetroid.AssetExtraction.SheetFamilies;
 
 namespace SuperMetroid.AssetExtraction.Engine;
@@ -130,10 +131,8 @@ internal sealed partial class EngineSheets
         var paths = new Dictionary<string, string>(StringComparer.Ordinal);
         var canvas = new RgbaPixel[width * height];
         var regions = new int[width * height];
-        SpriteImagePixels bodyImage = _composed.Image(bodyFamily, bodySheet);
         foreach ((string sheet, ConvertedSheetDocument document) in documents)
         {
-            SpriteImagePixels image = _composed.Image(EnemyFamily, sheet);
             Dictionary<(int Colour, int Region), RgbaPixel>? shaded = spriteShade is null ? null : ShadeOf(sheet, document, spriteShade);
             foreach ((string name, ConvertedSheetFrameDocument frame) in document.Frames)
             {
@@ -146,8 +145,7 @@ internal sealed partial class EngineSheets
                 ConvertedSheetFrameDocument? under = behind is not null && document.Frames.TryGetValue(behind + name, out ConvertedSheetFrameDocument? kept)
                     ? kept
                     : null;
-                if (!_composed.Shows(EnemyFamily, sheet, frame) && !(under is not null && _composed.Shows(EnemyFamily, sheet, under))
-                    && !(over is { } covering && _composed.Shows(bodyFamily, bodySheet, covering.Frame)))
+                if (!frame.Picture.ShowsAnything && under is not { Picture.ShowsAnything: true } && over is not { Frame.Picture.ShowsAnything: true })
                 {
                     paths[name] = "";
                     continue;
@@ -155,46 +153,30 @@ internal sealed partial class EngineSheets
 
                 Array.Clear(canvas);
                 Array.Clear(regions);
-                // Lays one of the sheet's frames on the canvas: only where it shows something does it cover what is there.
-                void Lay(ConvertedSheetFrameDocument laid)
+                // Lays pixels, with the region of each, on the canvas with their corner at a place of it: only where they show
+                // something do they cover what is there.
+                void LayOver(string family, string from, Extent16<ImagePixels> size, RgbaPixel[] pixels, int[]? drawnIn, int across, int down)
                 {
-                    if (!_composed.Shows(EnemyFamily, sheet, laid))
-                        return;
-                    int across = -laid.Origin.X - left, down = -laid.Origin.Y - top;
-                    for (int y = 0; y < laid.Size.Y; y++)
+                    for (int pixel = 0; pixel < pixels.Length; pixel++)
                     {
-                        int from = (laid.Corner.Y + y) * document.Size.X + laid.Corner.X, to = (down + y) * width + across;
-                        for (int x = 0; x < laid.Size.X; x++)
-                        {
-                            RgbaPixel pixel = image.Pixels[from + x];
-                            if (pixel.A == 0)
-                                continue;
-                            // A shade shows some of the sprites' colours as others, some of them only in one region of them.
-                            int region = image.RecolourRegions is { } drawnIn ? drawnIn[from + x] : 0;
-                            canvas[to + x] = shaded is not null && shaded.TryGetValue(((pixel.R << 16) | (pixel.G << 8) | pixel.B, region), out RgbaPixel recoloured)
-                                ? recoloured with { A = pixel.A }
-                                : pixel;
-                            regions[to + x] = LaidTogetherRegion(EnemyFamily, sheet, region);
-                        }
+                        if (pixels[pixel].A == 0)
+                            continue;
+                        int to = (down + pixel / size.X) * width + across + pixel % size.X;
+                        canvas[to] = pixels[pixel];
+                        regions[to] = LaidTogetherRegion(family, from, drawnIn is null ? 0 : drawnIn[pixel]);
                     }
                 }
 
-                // Lays the body: only where it shows something does it cover what is there.
+                // Lays one of the sheet's frames. A shade shows some of the sprites' colours as others, some of them only in one
+                // region of them.
+                void Lay(ConvertedSheetFrameDocument laid) => LayOver(EnemyFamily, sheet, laid.Size,
+                    shaded is null ? laid.Picture.Pixels() : laid.Picture.Pixels(shaded), laid.Picture.Regions(), -laid.Origin.X - left, -laid.Origin.Y - top);
+
+                // Lays the body.
                 void LayBody()
                 {
-                    if (over is not { } body || !_composed.Shows(bodyFamily, bodySheet, body.Frame))
-                        return;
-                    for (int y = 0; y < body.Frame.Size.Y; y++)
-                    {
-                        int from = (body.Frame.Corner.Y + y) * bodyDocument.Size.X + body.Frame.Corner.X, to = (body.Y - top + y) * width + body.X - left;
-                        for (int x = 0; x < body.Frame.Size.X; x++)
-                        {
-                            if (bodyImage.Pixels[from + x].A == 0)
-                                continue;
-                            canvas[to + x] = bodyImage.Pixels[from + x];
-                            regions[to + x] = LaidTogetherRegion(bodyFamily, bodySheet, bodyImage.RecolourRegions is { } drawnIn ? drawnIn[from + x] : 0);
-                        }
-                    }
+                    if (over is { } body)
+                        LayOver(bodyFamily, bodySheet, body.Frame.Size, body.Frame.Picture.Pixels(), body.Frame.Picture.Regions(), body.X - left, body.Y - top);
                 }
 
                 if (under is not null)

@@ -7,7 +7,7 @@ namespace SuperMetroid.AssetExtraction;
 /// <summary>
 /// What the cartridge holds, decoded: each part when first asked for, once, on whichever thread asks first, and kept. The
 /// Rebirth game's assets are made from these parts, and what composes their sheets reads the parts themselves: nothing decoded is written out to be read back.
-/// The sheets are not parts: they are composed all at once from the parts, before anything is cut from them
+/// The sheets are not parts: they are composed all at once from the parts, before anything is written from them
 /// (<see cref="SheetFamilies.ComposedSheetFamilies"/>).
 /// </summary>
 internal sealed partial class DecodedCartridge

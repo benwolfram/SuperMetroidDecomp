@@ -1,17 +1,16 @@
-using SuperMetroid.Core.Spatial;
-using SuperMetroid.AssetExtraction.Artwork;
 using SuperMetroid.Core;
 using SuperMetroid.Core.Assets;
+using SuperMetroid.Core.Spatial;
+using SuperMetroid.AssetExtraction.Artwork;
 
 namespace SuperMetroid.AssetExtraction.Rooms;
 
 /// <summary>
-/// The pixel planes of a pre-coloured room sheet, painted one four-bpp tile at a time over a tileset's background colours
-/// (#1392): each pixel's colour and ink, the colour group and colour it was painted in (<see cref="ComposedInk"/>), and whether
-/// it was painted from a front tile, which decides
-/// the part of its picture a split sheet installs it in (#1634) and is not extracted itself.
+/// One picture as it is painted from a background's tiles, one at a time (#1392): the ink of each pixel, the colour group and
+/// colour it is painted in (<see cref="ComposedInk"/>), and whether it is painted from a front tile, which decides the part of
+/// the picture it is extracted in (#1634, <see cref="PaintedPictures"/>).
 /// </summary>
-/// <param name="size">The sheet's size.</param>
+/// <param name="size">The picture's size.</param>
 internal sealed partial class RoomTileCanvas(Extent16<ImagePixels> size)
 {
     /// <summary>Colours in one palette row.</summary>
@@ -23,39 +22,39 @@ internal sealed partial class RoomTileCanvas(Extent16<ImagePixels> size)
     /// <summary>Bytes in one four-bpp character.</summary>
     internal const int CharacterBytes = 32;
 
-    /// <summary>The sheet's size.</summary>
+    /// <summary>Colours in one two-bit palette row.</summary>
+    internal const int TwoBppRowColours = 4;
+
+    /// <summary>Bytes in one two-bit character.</summary>
+    internal const int TwoBppCharacterBytes = 16;
+
+    /// <summary>A canvas <paramref name="columns"/> characters across and <paramref name="rows"/> down.</summary>
+    internal static RoomTileCanvas OfCharacters(int columns, int rows) =>
+        new(new Extent16<ImagePixels>(checked((ushort)(columns * CharacterPixels)), checked((ushort)(rows * CharacterPixels))));
+
+    /// <summary>The picture's size.</summary>
     internal Extent16<ImagePixels> Size { get; } = size;
 
-    /// <summary>The sheet's width: the pixels from one row to the next.</summary>
-    internal int Width => Size.X;
-
-    /// <summary>Each pixel's colour.</summary>
-    internal RgbaPixel[] Pixels { get; } = new RgbaPixel[size.X * size.Y];
-
-    /// <summary>Each pixel's ink: the colour group and colour it was painted in, <see cref="ComposedInk.None"/> where transparent.</summary>
+    /// <summary>Each pixel's ink: the colour group and colour it is painted in, <see cref="ComposedInk.None"/> where transparent.</summary>
     internal ComposedInk[] Inks { get; } = new ComposedInk[size.X * size.Y];
 
-    /// <summary>
-    /// Whether the pixel was painted from one of its layer's front tiles: the part of its picture
-    /// <see cref="ToSplitRoomSheet"/> installs it in (#1634). No sheet installs it, and a sheet extracted whole ignores it.
-    /// </summary>
+    /// <summary>Whether each pixel is painted from one of its layer's front tiles.</summary>
     internal bool[] FrontTiles { get; } = new bool[size.X * size.Y];
 
     /// <summary>
     /// Paints <paramref name="tile"/> over <paramref name="character"/>'s 32 bytes with its top-left pixel at
-    /// (<paramref name="left"/>, <paramref name="top"/>), and returns the colour groups it was coloured from.
+    /// (<paramref name="left"/>, <paramref name="top"/>).
     /// </summary>
-    internal ImageColourGroups PaintTile(int left, int top, BackgroundTile tile, ReadOnlySpan<byte> character, RgbColor[] colours) =>
-        PaintTile(left, top, new SnesBgTilemapWord(BackgroundTileWords.ToWord(tile)), character, colours);
+    internal void PaintTile(int left, int top, BackgroundTile tile, ReadOnlySpan<byte> character) =>
+        PaintTile(left, top, new SnesBgTilemapWord(BackgroundTileWords.ToWord(tile)), character);
 
     /// <summary>
     /// Paints tile word <paramref name="word"/> over <paramref name="character"/>'s 32 bytes with its top-left pixel at
-    /// (<paramref name="left"/>, <paramref name="top"/>), and returns the colour groups it was coloured from.
+    /// (<paramref name="left"/>, <paramref name="top"/>).
     /// </summary>
-    internal ImageColourGroups PaintTile(int left, int top, SnesBgTilemapWord word, ReadOnlySpan<byte> character, RgbColor[] colours)
+    internal void PaintTile(int left, int top, SnesBgTilemapWord word, ReadOnlySpan<byte> character)
     {
         Ensure.LengthEqual(character, CharacterBytes);
-        ImageColourGroups groups = ImageColourGroups.None;
         for (int y = 0; y < CharacterPixels; y++)
         {
             int row = word.FlipVertically ? CharacterPixels - 1 - y : y;
@@ -66,35 +65,29 @@ internal sealed partial class RoomTileCanvas(Extent16<ImagePixels> size)
                     | (character[16 + row * 2] >> bit & 1) << 2 | (character[17 + row * 2] >> bit & 1) << 3;
                 if (colour == 0)
                     continue;
-                int pixel = (top + y) * Width + left + x;
-                var ink = new ComposedInk(word.PaletteIndex, colour);
-                Inks[pixel] = ink;
-                Pixels[pixel] = colours[ink.PlaceIn(SpriteImageColours.Background)].ToRgbaPixel();
+                int pixel = (top + y) * Size.X + left + x;
+                Inks[pixel] = new ComposedInk(word.PaletteIndex, colour);
                 FrontTiles[pixel] = word.HasPriority;
-                ImageColourGroup group = ImageColourGroup.Numbered(word.PaletteIndex);
-                groups = groups.With(group);
             }
         }
-        return groups;
     }
 
     /// <summary>
     /// Paints two-bit <paramref name="tile"/> over <paramref name="character"/>'s 16 bytes with its top-left pixel at
-    /// (<paramref name="left"/>, <paramref name="top"/>), as <see cref="PaintTwoBppTile(int, int, SnesBgTilemapWord, ReadOnlySpan{byte}, RgbColor[])"/>
+    /// (<paramref name="left"/>, <paramref name="top"/>), as <see cref="PaintTwoBppTile(int, int, SnesBgTilemapWord, ReadOnlySpan{byte})"/>
     /// paints its word.
     /// </summary>
-    internal ImageColourGroups PaintTwoBppTile(int left, int top, BackgroundTile tile, ReadOnlySpan<byte> character, RgbColor[] colours) =>
-        PaintTwoBppTile(left, top, new SnesBgTilemapWord(BackgroundTileWords.ToWord(tile)), character, colours);
+    internal void PaintTwoBppTile(int left, int top, BackgroundTile tile, ReadOnlySpan<byte> character) =>
+        PaintTwoBppTile(left, top, new SnesBgTilemapWord(BackgroundTileWords.ToWord(tile)), character);
 
     /// <summary>
     /// Paints two-bit tile word <paramref name="word"/> over <paramref name="character"/>'s 16 bytes with its top-left pixel
     /// at (<paramref name="left"/>, <paramref name="top"/>), keeping each pixel's four-colour group and colour, colour
-    /// zero included, as BG3's sheets do; returns the colour groups it was coloured from.
+    /// zero included, as BG3's pictures do.
     /// </summary>
-    internal ImageColourGroups PaintTwoBppTile(int left, int top, SnesBgTilemapWord word, ReadOnlySpan<byte> character, RgbColor[] colours)
+    internal void PaintTwoBppTile(int left, int top, SnesBgTilemapWord word, ReadOnlySpan<byte> character)
     {
         Ensure.LengthEqual(character, TwoBppCharacterBytes);
-        ImageColourGroups groups = ImageColourGroups.None;
         for (int y = 0; y < CharacterPixels; y++)
         {
             int row = word.FlipVertically ? CharacterPixels - 1 - y : y;
@@ -102,285 +95,26 @@ internal sealed partial class RoomTileCanvas(Extent16<ImagePixels> size)
             {
                 int bit = 7 - (word.FlipHorizontally ? CharacterPixels - 1 - x : x);
                 int colour = (character[row * 2] >> bit & 1) | (character[row * 2 + 1] >> bit & 1) << 1;
-                int pixel = (top + y) * Width + left + x;
-                var ink = new ComposedInk(word.PaletteIndex, colour);
-                int index = ink.PlaceIn(SpriteImageColours.TwoBppBackground);
-                Inks[pixel] = ink;
+                int pixel = (top + y) * Size.X + left + x;
+                Inks[pixel] = new ComposedInk(word.PaletteIndex, colour);
                 FrontTiles[pixel] = word.HasPriority;
-                if (colour == 0)
-                {
-                    Pixels[pixel] = default;
-                    continue;
-                }
-                Pixels[pixel] = colours[index].ToRgbaPixel();
-                ImageColourGroup group = ImageColourGroup.OfInk(index);
-                groups = groups.With(group);
             }
         }
-        return groups;
     }
 
     /// <summary>
     /// Paints one pixel of colour <paramref name="index"/> at <paramref name="at"/>, as a Mode 7 tile
     /// names its colours directly from all 256; colour zero is transparent.
     /// </summary>
-    internal void PaintIndex(Position16<ImagePixels> at, int index, RgbColor[] colours)
+    internal void PaintIndex(Position16<ImagePixels> at, int index) =>
+        Inks[at.Y * Size.X + at.X] = ComposedInk.AtPlace(index, SpriteImageColours.FullPalette);
+
+    /// <summary>What is painted here from pixel row <paramref name="row"/> down, as a picture of its own.</summary>
+    internal RoomTileCanvas Below(int row)
     {
-        int pixel = at.Y * Width + at.X;
-        Inks[pixel] = ComposedInk.AtPlace(index, SpriteImageColours.FullPalette);
-        if (index != 0)
-            Pixels[pixel] = colours[index].ToRgbaPixel();
+        var below = new RoomTileCanvas(new Extent16<ImagePixels>(Size.X, checked((ushort)(Size.Y - row))));
+        Inks.AsSpan(row * Size.X).CopyTo(below.Inks);
+        FrontTiles.AsSpan(row * Size.X).CopyTo(below.FrontTiles);
+        return below;
     }
-
-    /// <summary>Colours in one two-bit palette row.</summary>
-    internal const int TwoBppRowColours = 4;
-
-    /// <summary>Bytes in one two-bit character.</summary>
-    internal const int TwoBppCharacterBytes = 16;
-
-    /// <summary>
-    /// The painted planes as a frontend screen's background sheet coloured as <paramref name="kind"/> with
-    /// <paramref name="frames"/> cut from it; its colour groups show the screen's sets of the same identity.
-    /// </summary>
-    internal ComposedSpriteSheet ToSheet(RgbColor[] colours, Dictionary<string, SpriteSheetFrameDocument> frames,
-        SpriteImageColours kind = SpriteImageColours.Background) => Sheet(colours, frames, kind, null);
-
-    /// <summary>
-    /// The painted planes as a gameplay background sheet coloured as <paramref name="kind"/> with <paramref name="frames"/>
-    /// cut from it, painted from the cartridge's background colours, so each colour group draws in the gameplay
-    /// background set of its order (#1464).
-    /// </summary>
-    internal ComposedSpriteSheet ToRoomSheet(RgbColor[] colours, Dictionary<string, SpriteSheetFrameDocument> frames,
-        SpriteImageColours kind = SpriteImageColours.Background) =>
-        Sheet(colours, frames, kind, [.. PictureColours.CartridgeOrderSets]);
-
-    /// <summary>
-    /// The painted planes as a gameplay background sheet, as <see cref="ToRoomSheet"/> gives it, with each of
-    /// <paramref name="frames"/> that <paramref name="split"/> names extracted as its two parts
-    /// (#1634, <see cref="PictureParts"/>): the pixels painted from back tiles under the frame's own name and those painted
-    /// from front tiles under <see cref="PictureParts.InFront"/>'s. A part that inks no pixel is not extracted at all (#1636),
-    /// neither as a frame nor by name; a frame neither part of which inks a pixel is named once, by its own name, as one that
-    /// shows nothing. A frame whose pixels all lie in one part keeps its rectangle; the in-front part of a frame with pixels
-    /// in both is laid in a rectangle of its own below the painted planes. Every other frame is extracted whole.
-    /// </summary>
-    /// <param name="colours">The colours the planes were painted from.</param>
-    /// <param name="frames">The frames cut from the planes.</param>
-    /// <param name="kind">How the sheet is coloured.</param>
-    /// <param name="split">The frames extracted as two parts; <see cref="EveryFrame"/> names them all.</param>
-    /// <param name="keepsEmpty">
-    /// Whether a frame that inks no opaque pixel is extracted whole rather than named as one that shows nothing, as a picture
-    /// written over a room's layer is, which covers the layer wherever it lies.
-    /// </param>
-    /// <exception cref="InvalidDataException">A frame leaves the painted planes, or the in-front parts need more rows than a sheet holds.</exception>
-    internal ComposedSpriteSheet ToSplitRoomSheet(RgbColor[] colours, Dictionary<string, SpriteSheetFrameDocument> frames,
-        IReadOnlySet<string> split, SpriteImageColours kind = SpriteImageColours.Background, bool keepsEmpty = false) =>
-        SplitSheet(colours, frames, kind, [.. PictureColours.CartridgeOrderSets], split, keepsEmpty);
-
-    /// <summary>Every one of <paramref name="frames"/>, to install each as its two parts.</summary>
-    internal static IReadOnlySet<string> EveryFrame(Dictionary<string, SpriteSheetFrameDocument> frames) =>
-        new HashSet<string>(Ensure.NotNull(frames).Keys, StringComparer.Ordinal);
-
-    /// <summary>The painted planes as a sheet whose colour groups draw in <paramref name="backgroundSets"/>, or in none named.</summary>
-    private ComposedSpriteSheet Sheet(RgbColor[] colours, Dictionary<string, SpriteSheetFrameDocument> frames,
-        SpriteImageColours kind, BackgroundSet[]? backgroundSets) =>
-        new(Size, Pixels, Inks, Manifest(colours, frames, null, kind, backgroundSets));
-
-    /// <summary>The composed manifest of a sheet coloured as <paramref name="kind"/> from <paramref name="colours"/>.</summary>
-    private static SpriteSheetDocument Manifest(RgbColor[] colours, Dictionary<string, SpriteSheetFrameDocument> frames, string[]? blank,
-        SpriteImageColours kind, BackgroundSet[]? backgroundSets) => new()
-        {
-            Palette = kind,
-            Colours = [.. colours],
-            BackgroundSets = backgroundSets,
-            Frames = frames,
-            Blank = blank,
-        };
-
-    /// <summary>
-    /// The painted planes with each of <paramref name="frames"/> that <paramref name="split"/> names extracted
-    /// as its two parts, as <see cref="ToSplitRoomSheet"/> describes, on a sheet coloured as <paramref name="kind"/> whose
-    /// colour groups draw in <paramref name="backgroundSets"/>; a frame that inks no opaque pixel is extracted whole when
-    /// <paramref name="keepsEmpty"/> says so.
-    /// </summary>
-    /// <remarks>
-    /// A part shows nothing at the pixels of the other part's tiles. On a four-bit or full-palette sheet such a pixel is
-    /// transparent. A two-bit sheet keeps a colour at every pixel, its clear pixels showing their group's first colour where
-    /// their layer is drawn opaque, so there each part keeps every clear pixel of the picture and shows the other part's
-    /// opaque pixels as clear pixels of their own group: the parts differ only where one of them is opaque. A two-bit frame
-    /// that inks no opaque pixel is extracted whole, as its clear pixels still show where its layer is drawn opaque.
-    /// </remarks>
-    /// <exception cref="InvalidDataException">A frame leaves the painted planes, or the in-front parts need more rows than a sheet holds.</exception>
-    private ComposedSpriteSheet SplitSheet(RgbColor[] colours, Dictionary<string, SpriteSheetFrameDocument> frames,
-        SpriteImageColours kind, BackgroundSet[]? backgroundSets, IReadOnlySet<string> split, bool keepsEmpty)
-    {
-        Ensure.NotNull(frames);
-        bool twoBit = Ensure.Listed(SpriteImageColourDefinitions.Colourings, kind).TwoBitCharacters;
-        var parts = new List<FramePart>(frames.Count);
-        // The in-front parts of frames with pixels in both parts are laid in rows below the painted planes, each row as tall
-        // as its tallest part.
-        int shelfLeft = 0, shelfTop = Size.Y, shelfHeight = 0;
-        foreach ((string name, SpriteSheetFrameDocument frame) in frames)
-        {
-            if (frame.Corner.X + frame.Size.X > Size.X || frame.Corner.Y + frame.Size.Y > Size.Y)
-                throw new InvalidDataException($"Frame {name} at ({frame.Corner.X}, {frame.Corner.Y}) leaves its {Size.X}x{Size.Y} sheet.");
-            if (!split.Contains(name))
-            {
-                parts.Add(new FramePart(name, frame, WholeFrame.Instance));
-                continue;
-            }
-            InkedParts inked = InkedPartsOf(frame);
-            // A frame kept whole though it inks nothing opaque is its part behind, and has no part in front.
-            if ((twoBit || keepsEmpty) && inked == InkedParts.None)
-                inked = InkedParts.Behind;
-            FrameDrawing drawing = new InkedFrame(inked);
-            if (inked == InkedParts.Both)
-            {
-                if (shelfLeft + frame.Size.X > Size.X)
-                {
-                    shelfTop += shelfHeight;
-                    shelfLeft = 0;
-                    shelfHeight = 0;
-                }
-                drawing = new SplitFrame(new Position16<ImagePixels>(checked((ushort)shelfLeft), checked((ushort)shelfTop)));
-                shelfLeft += frame.Size.X;
-                shelfHeight = Math.Max(shelfHeight, frame.Size.Y);
-            }
-            parts.Add(new FramePart(name, frame, drawing));
-        }
-        if (shelfTop + shelfHeight > RgbaPng.MaximumDimension)
-            throw new InvalidDataException($"A {Size.X}x{Size.Y} sheet's in-front parts need {shelfTop + shelfHeight} rows, past the {RgbaPng.MaximumDimension} a sheet holds.");
-        var size = new Extent16<ImagePixels>(Size.X, checked((ushort)(shelfTop + shelfHeight)));
-        var pixels = new RgbaPixel[size.X * size.Y];
-        var inks = new ComposedInk[size.X * size.Y];
-        Pixels.CopyTo(pixels, 0);
-        Inks.CopyTo(inks, 0);
-        var installed = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        var blank = new List<string>();
-        foreach (FramePart part in parts)
-        {
-            string inFront = PictureParts.InFront(part.Name);
-            switch (part.Drawing)
-            {
-                case WholeFrame:
-                    installed.Add(part.Name, part.Frame);
-                    break;
-                // A part that shows nothing is not extracted (#1636): a picture that shows nothing at all is named as one that
-                // shows nothing, so the draw that chooses it draws nothing, and a picture with one part installs that part alone.
-                case InkedFrame { Parts: InkedParts.None }:
-                    blank.Add(part.Name);
-                    break;
-                case InkedFrame { Parts: InkedParts.Behind }:
-                    installed.Add(part.Name, part.Frame);
-                    break;
-                case InkedFrame { Parts: InkedParts.InFront }:
-                    installed.Add(inFront, part.Frame);
-                    break;
-                case SplitFrame { Corner: var corner }:
-                    SeparateParts(part.Frame, corner, size.X, twoBit, pixels, inks);
-                    installed.Add(part.Name, part.Frame);
-                    installed.Add(inFront, part.Frame with { Corner = corner });
-                    break;
-                default:
-                    throw new InvalidOperationException($"Undefined drawing of frame {part.Name}: {part.Drawing}.");
-            }
-        }
-        return new ComposedSpriteSheet(size, pixels, inks,
-            Manifest(colours, installed, blank.Count == 0 ? null : [.. blank], kind, backgroundSets));
-    }
-
-    /// <summary>
-    /// Which parts of <paramref name="frame"/>'s rectangle ink an opaque pixel: those painted from back tiles, from front
-    /// tiles, both or neither.
-    /// </summary>
-    private InkedParts InkedPartsOf(SpriteSheetFrameDocument frame)
-    {
-        bool behind = false, inFront = false;
-        for (int y = 0; y < frame.Size.Y; y++)
-        {
-            int row = (frame.Corner.Y + y) * Width + frame.Corner.X;
-            for (int x = 0; x < frame.Size.X; x++)
-            {
-                int pixel = row + x;
-                if (Pixels[pixel].A == 0)
-                    continue;
-                if (FrontTiles[pixel])
-                    inFront = true;
-                else
-                    behind = true;
-            }
-        }
-        return behind ? inFront ? InkedParts.Both : InkedParts.Behind
-            : inFront ? InkedParts.InFront : InkedParts.None;
-    }
-
-    /// <summary>
-    /// Separates <paramref name="frame"/>'s two parts on the split sheet's planes, <paramref name="width"/> pixels across:
-    /// its rectangle keeps the part behind and the rectangle at <paramref name="corner"/> takes the part in front, each
-    /// showing nothing at the other part's opaque pixels, as <see cref="SplitSheet"/> describes for a two-bit sheet.
-    /// </summary>
-    private void SeparateParts(SpriteSheetFrameDocument frame, Position16<ImagePixels> corner, int width, bool twoBit,
-        RgbaPixel[] pixels, ComposedInk[] inks)
-    {
-        for (int y = 0; y < frame.Size.Y; y++)
-        {
-            for (int x = 0; x < frame.Size.X; x++)
-            {
-                int from = (frame.Corner.Y + y) * Width + frame.Corner.X + x;
-                int to = (corner.Y + y) * width + corner.X + x;
-                bool opaque = Pixels[from].A != 0;
-                ComposedInk nothing = twoBit ? Inks[from].GroupClear : ComposedInk.None;
-                if (opaque && FrontTiles[from])
-                {
-                    pixels[to] = Pixels[from];
-                    inks[to] = Inks[from];
-                    pixels[from] = default;
-                    inks[from] = nothing;
-                }
-                else if (opaque)
-                    inks[to] = nothing;
-                else
-                    inks[to] = Inks[from];
-            }
-        }
-    }
-
-    /// <summary>Which parts of a frame ink an opaque pixel.</summary>
-    private enum InkedParts
-    {
-        /// <summary>Neither: the frame shows nothing.</summary>
-        None,
-
-        /// <summary>Only the pixels painted from back tiles.</summary>
-        Behind,
-
-        /// <summary>Only the pixels painted from front tiles.</summary>
-        InFront,
-
-        /// <summary>Pixels painted from both.</summary>
-        Both,
-    }
-
-    /// <summary>One composed frame as the split sheet installs it.</summary>
-    /// <param name="Name">The frame's composed name, which its behind part keeps.</param>
-    /// <param name="Frame">The frame's composed document.</param>
-    /// <param name="Drawing">How the frame is drawn into the sheet: whole, by the one part it inks, or split with its in-front part moved (#2560).</param>
-    private sealed partial record FramePart(string Name, SpriteSheetFrameDocument Frame, FrameDrawing Drawing);
-
-    /// <summary>How a frame of a split sheet is extracted (#2560): a closed choice whose split case carries its in-front part's corner.</summary>
-    private abstract partial record FrameDrawing;
-
-    /// <summary>A frame extracted whole, as a sheet that splits none of its frames installs it.</summary>
-    private sealed partial record WholeFrame : FrameDrawing
-    {
-        /// <summary>The one whole drawing.</summary>
-        internal static WholeFrame Instance { get; } = new();
-    }
-
-    /// <summary>A split frame of which at most one part inks an opaque pixel: extracted as that part, or as nothing.</summary>
-    /// <param name="Parts">Which of its parts ink an opaque pixel: none, the part behind, or the part in front.</param>
-    private sealed partial record InkedFrame(InkedParts Parts) : FrameDrawing;
-
-    /// <summary>A split frame whose parts both ink a pixel: its in-front part is laid below the painted planes.</summary>
-    /// <param name="Corner">The corner its in-front part is laid at.</param>
-    private sealed partial record SplitFrame(Position16<ImagePixels> Corner) : FrameDrawing;
 }

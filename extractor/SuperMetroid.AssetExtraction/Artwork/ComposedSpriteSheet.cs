@@ -1,20 +1,12 @@
-using SuperMetroid.Core.Assets;
-using SuperMetroid.Core.Spatial;
-
 namespace SuperMetroid.AssetExtraction.Artwork;
 
-/// <summary>A composed sprite sheet: its image and its manifest.</summary>
-/// <param name="Size">The sheet image's width and height.</param>
-/// <param name="Pixels">The sheet image's pixels, row by row from the top; zero alpha is transparent.</param>
-/// <param name="Inks">Each pixel's ink, the colour group and colour it was painted in; <see cref="ComposedInk.None"/> where transparent.</param>
-/// <param name="Manifest">The frames' rectangles, origins, colour groups and depths, and the standard colours.</param>
-internal sealed partial record ComposedSpriteSheet(Extent16<ImagePixels> Size, RgbaPixel[] Pixels, ComposedInk[] Inks,
-    SpriteSheetDocument Manifest)
-{
-    /// <summary>
-    /// Whether the game shows every pixel of each frame's rectangle, its clear margin as well: a turning floor the cartridge
-    /// repeats beyond its edges (<see cref="RepeatingFloors"/>), whose whole rectangle is what repeats. The picture store keeps
-    /// such a frame's whole rectangle as its picture instead of the box of what it shows (#1646).
-    /// </summary>
-    internal bool ShownWhole { get; init; }
-}
+/// <summary>
+/// A sheet as it is composed: the pictures of one thing, or of one room's blocks, that are coloured from one list of colours,
+/// and the frames that show them. Each picture is held by itself; the sheet has no image of its own.
+/// </summary>
+/// <param name="Pictures">
+/// Every picture in the order it was composed, those that show nothing too: the order a colour's regions are numbered in
+/// (<see cref="SheetConversion"/>).
+/// </param>
+/// <param name="Manifest">The frames, each with its picture, and the colours and shades the pictures are drawn in.</param>
+internal sealed partial record ComposedSpriteSheet(IReadOnlyList<InkedPicture> Pictures, SpriteSheetDocument Manifest);

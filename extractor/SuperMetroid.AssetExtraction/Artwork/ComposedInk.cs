@@ -10,24 +10,30 @@ namespace SuperMetroid.AssetExtraction.Artwork;
 /// </summary>
 internal readonly partial record struct ComposedInk
 {
+    /// <summary>The group's place, in the one byte it takes: a picture holds an ink for each of its pixels (#4898).</summary>
+    private readonly byte group;
+
+    /// <summary>The colour's place in its group, in the one byte it takes.</summary>
+    private readonly byte colour;
+
     /// <summary>Names colour <paramref name="colour"/> of colour group <paramref name="group"/>.</summary>
     /// <param name="group">The group's place among the sheet's groups, from zero.</param>
     /// <param name="colour">The colour's place in its group, from zero, the group's clear colour.</param>
     /// <exception cref="ArgumentOutOfRangeException">The group or the colour lies before the first.</exception>
     internal ComposedInk(int group, int colour)
     {
-        Group = Ensure.AtLeastZero(group);
-        Colour = Ensure.AtLeastZero(colour);
+        this.group = checked((byte)Ensure.AtLeastZero(group));
+        this.colour = checked((byte)Ensure.AtLeastZero(colour));
     }
 
     /// <summary>The ink of a pixel nothing painted: the first group's clear colour.</summary>
     internal static ComposedInk None => default;
 
     /// <summary>The colour group's place among the sheet's groups.</summary>
-    internal int Group { get; }
+    internal int Group => group;
 
     /// <summary>The colour's place in its group; zero is the group's clear colour.</summary>
-    internal int Colour { get; }
+    internal int Colour => colour;
 
     /// <summary>Whether the ink is its group's clear colour.</summary>
     internal bool IsClear => Colour == 0;

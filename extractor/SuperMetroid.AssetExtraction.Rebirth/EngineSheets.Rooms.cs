@@ -14,28 +14,9 @@ internal sealed partial class EngineSheets
     internal (RgbaPixel[] Pixels, int Width, int Height) FrameShown(string family, string sheet, string frame, params string[] shades)
     {
         ConvertedSheetDocument document = Document(family, sheet);
-        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !_composed.Shows(family, sheet, placed))
+        if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed) || !placed.Picture.ShowsAnything)
             throw new InvalidDataException($"The sheet {sheet} has no picture for the frame {frame}.");
-        SpriteImagePixels image = ImageOf(family, sheet);
-        Dictionary<(int Colour, int Region), RgbaPixel>? shown = shades.Length == 0 ? null : ShadesOf(sheet, document, shades);
-        int width = placed.Size.X, height = placed.Size.Y;
-        var pixels = new RgbaPixel[width * height];
-        for (int y = 0; y < height; y++)
-        {
-            int from = (placed.Corner.Y + y) * document.Size.X + placed.Corner.X;
-            image.Pixels.AsSpan(from, width).CopyTo(pixels.AsSpan(y * width, width));
-            if (shown is null)
-                continue;
-            for (int x = 0; x < width; x++)
-            {
-                RgbaPixel pixel = pixels[y * width + x];
-                int region = image.RecolourRegions is { } regions ? regions[from + x] : 0;
-                if (pixel.A != 0 && shown.TryGetValue(((pixel.R << 16) | (pixel.G << 8) | pixel.B, region), out RgbaPixel recoloured))
-                    pixels[y * width + x] = recoloured with { A = pixel.A };
-            }
-        }
-
-        return (pixels, width, height);
+        return (shades.Length == 0 ? placed.Picture.Pixels() : placed.Picture.Pixels(ShadesOf(sheet, document, shades)), placed.Size.X, placed.Size.Y);
     }
 
     /// <summary>Whether a sheet has a frame of the name given.</summary>

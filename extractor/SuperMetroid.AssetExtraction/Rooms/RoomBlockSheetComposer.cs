@@ -25,9 +25,6 @@ namespace SuperMetroid.AssetExtraction.Rooms;
 /// </summary>
 internal static partial class RoomBlockSheetComposer
 {
-    /// <summary>Pictures across one row of a sheet.</summary>
-    private const int SheetColumns = 32;
-
     /// <summary>Composes every tileset's sheet, picturing the blocks <paramref name="inventory"/> finds its rooms show and no other (#1636).</summary>
     internal static RoomSheetComposition Compose(RoomBlockSheetInputs inputs, RoomBlockInventory inventory)
     {
@@ -57,7 +54,6 @@ internal static partial class RoomBlockSheetComposer
                         RoomSheetShades.Written(inputs, uploads.Writers))
                     : null,
                 RoomSheetShades.With(WrittenPictureSheetComposer.ComposeRoomEffects(inputs, tileset, uploads), RoomSheetShades.RoomEffects(inputs, tileset)),
-                ShadedSheets.With(WrittenPictureSheetComposer.ComposeHud(inputs, tileset, uploads), RoomSheetShades.Hud(inputs)),
                 MessageBoxSheetComposer.Compose(inputs, tileset),
                 floored.Contains(tileset) ? ShadedSheets.With(RoomFloorSheetComposer.Compose(inputs, tileset), shades) : null);
         });
@@ -66,7 +62,6 @@ internal static partial class RoomBlockSheetComposer
         var backgrounds = new Dictionary<string, ComposedRoomBackground>(StringComparer.Ordinal);
         var written = new Dictionary<TilesetDefinition, ComposedWrittenPictureSheet>();
         var roomEffects = new Dictionary<TilesetDefinition, ComposedWrittenPictureSheet>();
-        var hud = new Dictionary<TilesetDefinition, ComposedSpriteSheet>();
         var messageBoxes = new Dictionary<TilesetDefinition, ComposedSpriteSheet>();
         var floors = new Dictionary<TilesetDefinition, ComposedSpriteSheet>();
         for (int index = 0; index < order.Length; index++)
@@ -80,12 +75,11 @@ internal static partial class RoomBlockSheetComposer
             if (pictures.Written is { } wordWritten)
                 written.Add(tileset, wordWritten);
             roomEffects.Add(tileset, pictures.RoomEffects);
-            hud.Add(tileset, pictures.Hud);
             messageBoxes.Add(tileset, pictures.MessageBox);
             if (pictures.Floor is { } floor)
                 floors.Add(tileset, floor);
         }
-        return new RoomSheetComposition(sheets, appearances, backgrounds, written, roomEffects, hud, messageBoxes, floors);
+        return new RoomSheetComposition(sheets, appearances, backgrounds, written, roomEffects, messageBoxes, floors);
     }
 
     /// <summary>
@@ -102,28 +96,19 @@ internal static partial class RoomBlockSheetComposer
             .ToDictionary(group => group.Key, group => group.First().Bytes);
         RgbColor[] colours = RoomStaticPaletteImage.Colours(inputs.Palettes.Get(tileset.Palette));
         var canvas = new RoomTileCanvas(RoomBackgroundImageGeometry.ImageSize(background.Words.Length, background.WidthTiles));
-        ImageColourGroups groups = ImageColourGroups.None;
         for (int index = 0; index < background.Words.Length; index++)
         {
             var word = new SnesBgTilemapWord(background.Words[index]);
             int character = word.CharacterIndex;
             if (!background.Content.TryShowing(BgCharacterSet.Tiles, character, 1, out BgArtworkShown shown))
                 throw new InvalidDataException($"Room background {background.Name} reads tile character {character}, which its room loads nothing over.");
-            groups = groups.Union(canvas.PaintTile(index % background.WidthTiles * RoomTileCanvas.CharacterPixels,
+            canvas.PaintTile(index % background.WidthTiles * RoomTileCanvas.CharacterPixels,
                 index / background.WidthTiles * RoomTileCanvas.CharacterPixels, word,
-                bytes[shown.Artwork].Span.Slice(shown.WordOffset * sizeof(ushort), RoomTileCanvas.CharacterBytes), colours));
+                bytes[shown.Artwork].Span.Slice(shown.WordOffset * sizeof(ushort), RoomTileCanvas.CharacterBytes));
         }
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal)
-        {
-            [RoomBackgroundImage.FrameName] = new SpriteSheetFrameDocument
-            {
-                Corner = default,
-                Size = canvas.Size,
-                Origin = default,
-                ColourGroups = groups,
-            },
-        };
-        return new ComposedRoomBackground(canvas.ToSplitRoomSheet(colours, frames, RoomTileCanvas.EveryFrame(frames)), canvas.Size, cells);
+        var pictures = new PaintedPictures(SpriteImageColours.Background);
+        pictures.AddParts(RoomBackgroundImage.FrameName, canvas);
+        return new ComposedRoomBackground(pictures.ToSheet(colours), cells);
     }
 
     /// <summary>
@@ -206,8 +191,8 @@ internal static partial class RoomBlockSheetComposer
                 ImmutableArray<AppearanceInput> cellInputs = RoomAppearanceComposition.InputsOver(BgCharacterSet.Tiles, cellTiles.Select(tile => tile.Tile), options);
                 if (cellInputs.IsEmpty)
                     continue;
-                // Each cell is named by its image and place (#1717). Two cells showing the same pixels are two frames of
-                // the sheet, and the picture store keeps one picture of them (PictureStoreWriter keys it by its pixels).
+                // Each cell is named by its image and place (#1717). Two cells showing the same pixels are two frames that
+                // show one picture.
                 string subject = RoomBlockPictureNames.OfBackgroundCell(background.Name, cell);
                 changing.Add(new RoomBackgroundCell(cell, subject, cellInputs));
                 AddCell(cellTiles, subject, cellInputs);
@@ -215,31 +200,18 @@ internal static partial class RoomBlockSheetComposer
             cells.Add(background.Name, changing);
         }
 
-        int rows = (pictures.Count + SheetColumns - 1) / SheetColumns;
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(SheetColumns * RoomBlockSheet.BlockPixels, checked((ushort)(Math.Max(rows, 1) * RoomBlockSheet.BlockPixels))));
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        int index = 0;
+        var painted = new PaintedPictures(SpriteImageColours.Background);
         foreach ((string name, Picture picture) in pictures)
         {
-            var corner = new Position16<ImagePixels>((ushort)(index % SheetColumns * RoomBlockSheet.BlockPixels),
-                (ushort)(index / SheetColumns * RoomBlockSheet.BlockPixels));
-            ImageColourGroups coloured = ImageColourGroups.None;
+            var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(RoomBlockSheet.BlockPixels, RoomBlockSheet.BlockPixels));
             for (int tile = 0; tile < RoomMetatileFormat.TilesPerBlock; tile++)
             {
-                coloured = coloured.Union(canvas.PaintTile(corner.X + tile % 2 * RoomTileCanvas.CharacterPixels, corner.Y + tile / 2 * RoomTileCanvas.CharacterPixels,
-                    picture.Tiles[tile], bytes[picture.Shown[tile].Artwork].Span.Slice(
-                        picture.Shown[tile].WordOffset * sizeof(ushort), RoomTileCanvas.CharacterBytes), colours));
+                canvas.PaintTile(tile % 2 * RoomTileCanvas.CharacterPixels, tile / 2 * RoomTileCanvas.CharacterPixels, picture.Tiles[tile],
+                    bytes[picture.Shown[tile].Artwork].Span.Slice(picture.Shown[tile].WordOffset * sizeof(ushort), RoomTileCanvas.CharacterBytes));
             }
-            frames.Add(name, new SpriteSheetFrameDocument
-            {
-                Corner = corner,
-                Size = new Extent16<ImagePixels>(RoomBlockSheet.BlockPixels, RoomBlockSheet.BlockPixels),
-                Origin = default,
-                ColourGroups = coloured,
-            });
-            index++;
+            painted.AddParts(name, canvas);
         }
-        ComposedSpriteSheet sheet = canvas.ToSplitRoomSheet(colours, frames, RoomTileCanvas.EveryFrame(frames));
+        ComposedSpriteSheet sheet = painted.ToSheet(colours);
         // The tileset's rooms show its first background colour where nothing is drawn (#1544).
         return new ComposedBlocks(sheet with { Manifest = sheet.Manifest with { Backdrop = GameplayColourPositionDefinitions.RoomBackdrop } },
             new RoomBlockAppearances(inputsByBlock, shownBlocks), cells);
@@ -356,10 +328,9 @@ internal static partial class RoomBlockSheetComposer
     /// <param name="Backgrounds">Its rooms' background images, by name.</param>
     /// <param name="Written">Its pictures written by words, or null when its rooms write none.</param>
     /// <param name="RoomEffects">Its room effects' pictures on the effect overlay.</param>
-    /// <param name="Hud">Its pictures of the HUD.</param>
     /// <param name="MessageBox">Its message box sheet.</param>
     /// <param name="Floor">Its Ceres floor sheet, or null outside Ceres.</param>
     private sealed partial record TilesetPictures(ComposedSpriteSheet Blocks, RoomBlockAppearances Appearances,
-        KeyValuePair<string, ComposedRoomBackground>[] Backgrounds, ComposedWrittenPictureSheet? Written, ComposedWrittenPictureSheet RoomEffects, ComposedSpriteSheet Hud,
+        KeyValuePair<string, ComposedRoomBackground>[] Backgrounds, ComposedWrittenPictureSheet? Written, ComposedWrittenPictureSheet RoomEffects,
         ComposedSpriteSheet MessageBox, ComposedSpriteSheet? Floor);
 }

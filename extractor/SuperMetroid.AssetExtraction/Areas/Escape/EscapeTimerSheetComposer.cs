@@ -33,8 +33,8 @@ internal static partial class EscapeTimerSheetComposer
             frames.Add(new(name, new SpriteFrame(name, ReadSpritemap(bus, spritemap)), tiles.Artwork));
         }
         RgbColor[] colours = GameplayBasePaletteDecoder.RoomLoadSpriteColours(bus);
-        return SpriteSheetComposer.Compose(new SpriteSheetSources(frames, colours, ObjectSelectionCodec.GameplaySizes,
-            Shades: EscapeTimerDoorFadeShades.Of(PaletteRow)), PaletteRow, 0);
+        return new SpriteSheetLayout(new SpriteSheetSources(frames, colours, ObjectSelectionCodec.GameplaySizes,
+            Shades: EscapeTimerDoorFadeShades.Of(PaletteRow)), PaletteRow, 0).Compose();
     }
 
     /// <summary>Reads one timer spritemap's parts, with characters counted from the timer artwork's first.</summary>

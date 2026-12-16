@@ -3,11 +3,11 @@ using SuperMetroid.Core.Assets;
 namespace SuperMetroid.AssetExtraction.Artwork;
 
 /// <summary>
-/// The manifest of a sprite sheet as the extractor composes it, against the cartridge's colours: each frame's rectangle on
-/// the sheet image, origin, colour groups and depth, and the half of the colour table its palette indices name. The extractor
-/// installs it as an <see cref="ConvertedSheetDocument"/> naming the image's own colours (#1544).
+/// The manifest of a sprite sheet as the extractor composes it, against the cartridge's colours: each frame's picture,
+/// origin, colour groups and depth, and the half of the colour table its palette indices name. It is converted to a
+/// <see cref="ConvertedSheetDocument"/>, which names the pictures' own colours (#1544).
 /// </summary>
-public sealed partial record SpriteSheetDocument
+internal sealed partial record SpriteSheetDocument
 {
     /// <summary>Which half of the colour table the sheet's palette indices and colours name.</summary>
     public required SpriteImageColours Palette { get; init; }
@@ -26,12 +26,6 @@ public sealed partial record SpriteSheetDocument
     /// coloured from that row with these bits ORed in; zero for a sheet whose parts are drawn in their own rows.
     /// </summary>
     public int PaletteBits { get; init; }
-
-    /// <summary>
-    /// The gameplay background set each of a gameplay background sheet's colour groups draws in, group after group, which
-    /// the extractor decides as it installs the sheet (#1464); absent for an actor's sheet and a frontend screen's.
-    /// </summary>
-    public BackgroundSet[]? BackgroundSets { get; init; }
 
     /// <summary>The shades the sheet was pre-coloured in besides its standard colours, by <see cref="PictureShade.Key"/> (#1512); absent for none.</summary>
     public Dictionary<string, SpriteSheetShadeDocument>? Shades { get; init; }

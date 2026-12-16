@@ -24,8 +24,8 @@ internal sealed partial class BossBodyPainter(BossBodyOwner owner, BossRoomChara
         .Concat(room.Animated.Select(frame => frame.Placement))
         .GroupBy(upload => upload.Identity).ToDictionary(group => group.Key, group => group.First().Bytes);
 
-    /// <summary>The pictures to paint, in the order they were added.</summary>
-    private readonly List<BossBodyPicture> pictures = [];
+    /// <summary>The frames' pictures, as they are painted.</summary>
+    private readonly PaintedPictures pictures = new(SpriteImageColours.Background);
 
     /// <summary>Each frame, by name.</summary>
     private readonly Dictionary<string, ComposedBossBodyFrame> frames = new(StringComparer.Ordinal);
@@ -90,13 +90,9 @@ internal sealed partial class BossBodyPainter(BossBodyOwner owner, BossRoomChara
 
     /// <summary>
     /// The sheet of every frame added. <paramref name="blank"/>, the tile the boss's cleared layer holds, must ink only colour
-    /// zero: a body shows nothing where no frame covers it. Pictures that paint the same cells with the same characters
-    /// share one place, and the places are laid out in as many columns as the largest sheet holds.
+    /// zero: a body shows nothing where no frame covers it.
     /// </summary>
-    /// <exception cref="InvalidDataException">
-    /// The blank shows anything, reads a character its room rebinds after loading or animates, or the pictures do not fit
-    /// the largest sheet.
-    /// </exception>
+    /// <exception cref="InvalidDataException">The blank shows anything, or reads a character its room rebinds after loading or animates.</exception>
     internal ComposedBossBodySheet Compose(BackgroundTile blank)
     {
         if (room.Rebound.Any(upload => upload.Covers(BgCharacterSet.Tiles, blank.Tile)) || AnimationOf(blank.Tile) is not null)
@@ -104,60 +100,7 @@ internal sealed partial class BossBodyPainter(BossBodyOwner owner, BossRoomChara
         if (Character(blank.Tile, null).Span.IndexOfAnyExcept((byte)0) >= 0)
             throw new InvalidDataException($"{owner}'s blank character {blank.Tile} shows something, but a body shows nothing where no frame covers it.");
 
-        // Pictures that paint the same cells with the same characters share the first one's place.
-        var placeOf = new Dictionary<BossBodyPicture, int>(BossBodyPictureContent.Instance);
-        var places = new List<BossBodyPicture>();
-        var placeIndex = new int[pictures.Count];
-        for (int index = 0; index < pictures.Count; index++)
-        {
-            if (!placeOf.TryGetValue(pictures[index], out int place))
-            {
-                place = places.Count;
-                placeOf.Add(pictures[index], place);
-                places.Add(pictures[index]);
-            }
-            placeIndex[index] = place;
-        }
-
-        // Each place goes to the column with the fewest rows so far; a column is as wide as the widest picture.
-        int columnPixels = places.Count == 0 ? RoomTileCanvas.CharacterPixels : places.Max(place => place.Columns) * RoomTileCanvas.CharacterPixels;
-        int across = Math.Max(1, Math.Min(RgbaPng.MaximumDimension / columnPixels, places.Count));
-        int maximumRows = RgbaPng.MaximumDimension / RoomTileCanvas.CharacterPixels;
-        var used = new int[across];
-        var corners = new Position16<ImagePixels>[places.Count];
-        for (int place = 0; place < places.Count; place++)
-        {
-            int column = Array.IndexOf(used, used.Min());
-            if (used[column] + places[place].Rows > maximumRows)
-                throw new InvalidDataException(
-                    $"{owner}'s body pictures need more than one {RgbaPng.MaximumDimension}-pixel sheet.");
-            corners[place] = new Position16<ImagePixels>(column * columnPixels, used[column] * RoomTileCanvas.CharacterPixels);
-            used[column] += places[place].Rows;
-        }
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(across * columnPixels, Math.Max(1, used.Max()) * RoomTileCanvas.CharacterPixels));
-        var coloured = new ImageColourGroups[places.Count];
-        for (int place = 0; place < places.Count; place++)
-        {
-            foreach (BossBodyPaintedCell cell in places[place].Cells)
-            {
-                coloured[place] = coloured[place].Union(canvas.PaintTile(corners[place].X + cell.Column * RoomTileCanvas.CharacterPixels,
-                    corners[place].Y + cell.Row * RoomTileCanvas.CharacterPixels, cell.Tile, cell.Character.Span, colours));
-            }
-        }
-        var documents = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        for (int index = 0; index < pictures.Count; index++)
-        {
-            BossBodyPicture picture = pictures[index];
-            int place = placeIndex[index];
-            documents.Add(picture.Name, new SpriteSheetFrameDocument
-            {
-                Corner = corners[place],
-                Size = new Extent16<ImagePixels>(picture.Columns * RoomTileCanvas.CharacterPixels, picture.Rows * RoomTileCanvas.CharacterPixels),
-                Origin = default,
-                ColourGroups = coloured[place],
-            });
-        }
-        return new ComposedBossBodySheet(owner, canvas.ToRoomSheet(colours, documents), frames);
+        return new ComposedBossBodySheet(owner, pictures.ToSheet(colours), frames);
     }
 
     /// <summary>
@@ -205,22 +148,19 @@ internal sealed partial class BossBodyPainter(BossBodyOwner owner, BossRoomChara
     }
 
     /// <summary>
-    /// Adds <paramref name="frame"/>'s whole picture, named for the frame, each cell over the characters the room shows there
+    /// Paints <paramref name="frame"/>'s whole picture, named for the frame, each cell over the characters the room shows there
     /// while the frame is shown, bounded by the cells' rectangle; returns its name.
     /// </summary>
     private string AddPicture(BossBodyFrameSource frame)
     {
-        const int cell = RoomTileCanvas.CharacterPixels;
         Position16<BackgroundPixels> corner = CornerOf(frame.Cells);
-        var painted = new List<BossBodyPaintedCell>(frame.Cells.Count);
+        var canvas = new RoomTileCanvas(PictureSizeOf(frame.Cells));
         foreach ((int layerCell, BackgroundTile tile) in frame.Cells)
         {
             Position16<BackgroundPixels> at = PixelOf(layerCell);
-            painted.Add(new BossBodyPaintedCell((at.X - corner.X) / cell, (at.Y - corner.Y) / cell, tile,
-                Character(tile.Tile, ShownUnder(frame, tile.Tile))));
+            canvas.PaintTile(at.X - corner.X, at.Y - corner.Y, tile, Character(tile.Tile, ShownUnder(frame, tile.Tile)).Span);
         }
-        Extent16<ImagePixels> size = PictureSizeOf(frame.Cells);
-        pictures.Add(new BossBodyPicture(frame.Name, size.X / cell, size.Y / cell, painted));
+        pictures.Add(frame.Name, canvas);
         return frame.Name;
     }
 
