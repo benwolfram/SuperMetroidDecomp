@@ -80,7 +80,7 @@ public partial class VisorToast : Node2D
             figures = PixelFont.Read(session.Content, "messages/lettering/text_font.json");
         if (play.GetNodeOrNull<CanvasLayer>("ToastLayer") is not { } layer)
         {
-            layer = new CanvasLayer { Name = "ToastLayer", Layer = 50 };
+            layer = new ScreenLayer { Name = "ToastLayer", Layer = 50 };
             play.AddChild(layer);
         }
 
@@ -122,14 +122,17 @@ public partial class VisorToast : Node2D
         _open = new Vector2(ox, oy);
         // As the HUD's parts: a flare as it settles open, and brighter as it closes to its line and dot.
         float gain = after < 0 && tb > 0.2f ? 1 + 1.1f * MathF.Exp(-(tb - 0.2f) * 9) : after >= 0 && tb < 0.2f ? 1 + 1.2f * (1 - tb / 0.2f) : 1;
-        Vector2 screen = GameSession.StandardScreen;
-        Vector2 from = Position + new Vector2(-Half - 2, -5), to = Position + new Vector2(Half + 2, BottomY + 4);
+        // The look works on the display's picture, however wide, where the standard screen lies in its middle: each
+        // place goes to the display's own, and the display's size is its pixels.
+        Transform2D toDisplay = GetGlobalTransformWithCanvas();
+        Vector2 screen = GetViewportRect().Size;
+        Vector4 OnDisplay(Vector2 from, Vector2 to) => (toDisplay * from / screen, toDisplay * to / screen) is var (a, b) ? new Vector4(a.X, a.Y, b.X, b.Y) : default;
         foreach ((string name, Variant value) in new (string, Variant)[]
                  {
-                     ("box", new Vector4(from.X / screen.X, from.Y / screen.Y, to.X / screen.X, to.Y / screen.Y)),
+                     ("box", OnDisplay(new Vector2(-Half - 2, -5), new Vector2(Half + 2, BottomY + 4))),
                      ("ox", ox), ("oy", oy), ("gain", gain),
-                     ("plain", new Vector4((Position.X + Half - 36) / screen.X, (Position.Y - 1) / screen.Y, (Position.X + Half) / screen.X, (Position.Y + 9) / screen.Y)),
-                     ("bar_from", (Position.Y + BarY - 2) / screen.Y), ("screen_px", screen),
+                     ("plain", OnDisplay(new Vector2(Half - 36, -1), new Vector2(Half, 9))),
+                     ("bar_from", (toDisplay * new Vector2(0, BarY - 2)).Y / screen.Y), ("screen_px", screen / toDisplay.Scale),
                  })
             _look.SetShaderParameter(name, value);
         if (after >= Off)
