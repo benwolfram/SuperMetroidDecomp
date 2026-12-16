@@ -117,6 +117,12 @@ public sealed class GameModsChecks
         Expect.Equal("physics 1", Playing(session));
         Expect.True(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}1-", StringComparison.Ordinal), session.Content.FileOf("decisions.json"));
 
+        // Asked on every update of play, the mods are worked out once: nothing is looked for on the disk again.
+        string kept = Path.GetDirectoryName(session.Content.FileOf("decisions.json"))!, away = kept + ".away";
+        Directory.Move(kept, away);
+        Expect.False(session.LayMods(), "nothing has changed");
+        Directory.Move(away, kept);
+
         // Taken away: the game has it still; a game begun now has none.
         session.LeaveGameMods();
         session.Mods.Uninstall("physics");
@@ -150,6 +156,29 @@ public sealed class GameModsChecks
         Expect.Equal("physics 2", Playing(session));
 
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
+    }
+
+    /// <summary>READ AGAIN takes a mod's files as they are in its folder now, its data and its code, and tells of one that has been made wrong, with no restart.</summary>
+    [Check]
+    public void AModsFilesAreReadAgainWithNoRestart()
+    {
+        using var play = new ModPlay();
+        play.Install("mine", "1", folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{ \"quick_morph\": { \"code\": \"code/mine.luau\" } }");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "code/mine.luau"), "return { quick_morph = function() return true end }");
+        });
+        play.Start();
+        GameSession session = play.Session;
+        string file = session.Content.FileOf("code/mine.luau");
+        File.WriteAllText(file, "return { quick_morph = 1 }");
+        session.ReadModsAgain();
+        ModFailure wrong = session.Mods.AllSetAside.Single();
+        Expect.Equal("code/mine.luau quick_morph", $"{wrong.File} {(wrong.Problem?.Contains("quick_morph", StringComparison.Ordinal) == true ? "quick_morph" : wrong.Problem)}");
+        File.WriteAllText(file, "return { quick_morph = function() return false end }");
+        session.ReadModsAgain();
+        Expect.Equal("", string.Join(" ", session.Mods.AllSetAside.Select(each => each.Problem)));
+        Expect.True(session.Content.Has("code/mine.luau"), "it is laid again");
     }
 
     /// <summary>A part of a mod that holds code changes play wherever the code lies, so TAS SYNC sets it aside.</summary>

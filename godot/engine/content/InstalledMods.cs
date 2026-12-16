@@ -58,6 +58,15 @@ public sealed partial class InstalledMods
     private readonly List<string> _sources = [];
     private readonly List<string> _checked = [];
 
+    /// <summary>The versions kept for saved games that were looked for so far, by what each saved game keeps of it.</summary>
+    private readonly Dictionary<(string Id, string Version, string Hash), InstalledMod> _found = [];
+
+    /// <summary>
+    /// How many times anything of the mods has changed, so that what is made of them is made again only where it is another:
+    /// what is laid is asked for on every update of play (<see cref="Core.GameSession.LayMods"/>).
+    /// </summary>
+    internal int Changes { get; private set; }
+
     /// <summary>The mods switched on that cannot be played with as they are, each by its id with what is wrong (<see cref="SetAside"/>).</summary>
     private readonly Dictionary<string, ModFailure> _setAside = new(StringComparer.Ordinal);
 
@@ -181,12 +190,15 @@ public sealed partial class InstalledMods
         bool IsIt(InstalledMod mod) => mod.Manifest.Version == saved.Version && mod.PlayHash == saved.Hash;
         if (_mods.FirstOrDefault(mod => mod.Id == saved.Id) is { } installed && IsIt(installed))
             return installed;
+        (string, string, string) asked = (saved.Id, saved.Version, saved.Hash);
+        if (_found.TryGetValue(asked, out InstalledMod? found))
+            return found;
         string versions = Path.Combine(_folder, saved.Id);
         foreach (string version in Directory.Exists(versions) ? Directory.GetDirectories(versions).Order(StringComparer.Ordinal) : Enumerable.Empty<string>())
         {
             InstalledMod kept = Load(saved.Id, Path.GetFileName(version), on: true, new Dictionary<string, bool>());
             if (IsIt(kept))
-                return kept;
+                return _found[asked] = kept;
         }
 
         throw new ModException(new ModFailure(saved.Id, saved.Name, saved.Version, null, 0, null, ("mod_missing", [("name", saved.Name), ("version", saved.Version)])));
@@ -222,7 +234,11 @@ public sealed partial class InstalledMods
     /// Leaves the mod <paramref name="failure"/> is of out of what is laid, though it is switched on, until the mods change:
     /// nothing is played with a mod that is wrong, and the player is told of it.
     /// </summary>
-    internal void SetAside(ModFailure failure) => _setAside[failure.Mod] = failure;
+    internal void SetAside(ModFailure failure)
+    {
+        _setAside[failure.Mod] = failure;
+        Changes++;
+    }
 
     /// <summary>What is wrong with the mods set aside.</summary>
     public IReadOnlyCollection<ModFailure> AllSetAside => _setAside.Values;
@@ -691,6 +707,8 @@ public sealed partial class InstalledMods
     private void Changed()
     {
         _setAside.Clear();
+        _found.Clear();
+        Changes++;
         Save();
     }
 

@@ -18,6 +18,9 @@ public sealed unsafe partial class LuauMod : IDisposable
     private readonly List<ModFunction> _offered = [];
     private readonly Action<LuauMod, long?> _goesOn;
 
+    /// <summary>The file each table of functions is of, by its number.</summary>
+    private readonly Dictionary<int, string> _files = [];
+
     /// <summary>When the call of the code now under way began; null while none is. One the code brought about within another is the other's.</summary>
     private long? _began;
 
@@ -88,7 +91,10 @@ public sealed unsafe partial class LuauMod : IDisposable
             bool outermost = Begin();
             int module = ModLoad(_native, "=" + file, start, text.Length, error, ErrorSize);
             End(outermost);
-            return module != 0 ? module : throw Failed(error);
+            if (module == 0)
+                throw Failed(error);
+            _files[module] = file;
+            return module;
         }
     }
 
@@ -97,7 +103,7 @@ public sealed unsafe partial class LuauMod : IDisposable
     {
         byte* error = stackalloc byte[ErrorSize];
         int found = ModFind(_native, module, name, error, ErrorSize);
-        return found switch { > 0 => found, 0 => null, _ => throw Failed(error) };
+        return found switch { > 0 => found, 0 => null, _ => throw Failed(error, _files[module] + ":1: ") };
     }
 
     /// <summary>Makes the code's side of one of the game's things, whose functions are a file's, or none's where that is 0, and those offered its kind.</summary>
@@ -221,11 +227,11 @@ public sealed unsafe partial class LuauMod : IDisposable
         _given.Clear();
     }
 
-    private ModCodeException Failed(byte* error)
+    private ModCodeException Failed(byte* error, string at = "")
     {
         Exception? cause = _failure;
         _failure = null;
-        return new(Mod, Marshal.PtrToStringUTF8((nint)error) ?? "", cause);
+        return new(Mod, at + Marshal.PtrToStringUTF8((nint)error), cause);
     }
 
     /// <summary>One of the game's functions is called by the mod's code.</summary>

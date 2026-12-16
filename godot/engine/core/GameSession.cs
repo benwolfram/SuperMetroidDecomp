@@ -87,6 +87,9 @@ public sealed class GameSession
     /// <summary>The mods the game being played was begun with; null while none is, as at the title, when the player's mods are laid as they are switched.</summary>
     private IReadOnlyList<SavedMod>? _gameMods;
 
+    /// <summary>What the mods were last laid for: their changes till then, the game's own mods, and whether play was held. Null before they were.</summary>
+    private (int Changes, IReadOnlyList<SavedMod>? Game, bool Held)? _laidFor;
+
     /// <summary>Whether the session has been made, so that mods laid now are laid in place of others.</summary>
     private bool _begun;
 
@@ -143,14 +146,19 @@ public sealed class GameSession
     /// </remarks>
     public bool LayMods()
     {
-        bool changed = false;
+        bool changed = false, held = Definition.HoldsPlayToItsOwn(this);
         while (true)
         {
+            // Asked on every update of play: nothing is worked out where nothing has changed since.
+            if (_laidFor == (Mods.Changes, _gameMods, held))
+                return changed;
             try
             {
                 if (_gameMods is null && Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
                     throw new ModException(unfit);
-                return Lay(_gameMods is { } play ? Mods.LayersFor(play) : Mods.Layers(Definition.HoldsPlayToItsOwn(this))) || changed;
+                changed |= Lay(_gameMods is { } play ? Mods.LayersFor(play) : Mods.Layers(held));
+                _laidFor = (Mods.Changes, _gameMods, held);
+                return changed;
             }
             catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
             {
