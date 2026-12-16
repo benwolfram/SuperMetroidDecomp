@@ -140,14 +140,17 @@ public static class ItemMessages
     /// the controller button bound to it as the controller played on prints it (<see cref="FaceButtons.GlyphOf"/>), none where
     /// no button it has a glyph for is bound; without one, and where its control has a face button bound before #4896
     /// (<see cref="Options.IsOldFaceButton"/>) and none since, the cartridge's glyph of the control the action is on.
+    /// Confirming is not bound to a controller's button: its glyph is of the button the menus confirm on
+    /// (<see cref="FaceButtons.MenuButton"/>), whatever an options file from before #4896 binds it to.
     /// </summary>
     private static string? Glyph(GameSession session, MessageLettering lettering, string action)
     {
-        IReadOnlyList<string> buttons = session.Options.ButtonsOf(action);
-        if (Controllers.Played is not int controller
-            || (buttons.Any(Options.IsOldFaceButton) && !buttons.Any(button => Options.FacePlaceOf(button) is not null)))
+        if (Controllers.Played is not int controller)
             return lettering.GlyphOf(session.Options.ControlOf(action));
         FaceLabels labels = ControllerInput.LabelsOf(session.Options, controller);
+        IReadOnlyList<string> buttons = FaceButtons.MenuButton(new GameAction(action), labels) is { } menu ? [menu] : session.Options.ButtonsOf(action);
+        if (buttons.Any(Options.IsOldFaceButton) && !buttons.Any(button => Options.FacePlaceOf(button) is not null))
+            return lettering.GlyphOf(session.Options.ControlOf(action));
         return buttons
             .Select(button => ControllerNumberOf(button) is int number ? FaceButtons.GlyphOf(labels, number) : null)
             .Select(name => name is null ? null : lettering.GlyphOf(name))

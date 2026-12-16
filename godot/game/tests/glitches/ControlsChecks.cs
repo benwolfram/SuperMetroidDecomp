@@ -155,6 +155,32 @@ public sealed class ControlsChecks
     }
 
     [Check]
+    public void TheReserveTanksMessageDrawsTheButtonTheMenusConfirmOn()
+    {
+        GlitchRoom room = Floor();
+        using GlitchPlay play = Standing(room, "CLASSIC");
+        GameSession session = play.Session;
+        MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
+
+        // As an options file from before #4896 has it, whose player never chose it (#5046).
+        session.Options.Bindings[GameAction.Confirm.Name] = ["key:X", "pad:0"];
+        session.Options.Label(ControllerInput.IdOf(0), FaceLabels.PlayStation);
+        int? played = Controllers.Played;
+        Controllers.Played = 0;
+        try
+        {
+            WrittenMessage written = ItemMessages.Write(session, "reserve_tank", lettering)
+                ?? throw new InvalidOperationException("The reserve tank has no written message.");
+            Expect.True(written.Lines.Any(line => line.Any(piece => piece.Picture.Length > 0 && piece.Picture == lettering.GlyphOf("cross"))),
+                "the message draws the cross, which the menus confirm on");
+        }
+        finally
+        {
+            Controllers.Played = played;
+        }
+    }
+
+    [Check]
     public void MappingBindsSwapsAndResets()
     {
         GlitchRoom room = Floor();
