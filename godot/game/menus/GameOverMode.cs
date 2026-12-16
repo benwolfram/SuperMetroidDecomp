@@ -15,6 +15,8 @@ namespace Game.Menus;
 /// screen out, the larva holding its look, and yes goes back to the saved game by the map of where it was saved,
 /// no to the title. A yes for the game saved on arriving at Ceres starts it at once, with no fade; one for the game
 /// saved as Ceres was left fades out and takes it up with Ceres blowing up. Its fades go a level of brightness an update.
+/// With the HUD on the visor (the VISOR and VISOR STATIC styles) the page is the visor's light too, in its own colours:
+/// where it would fade in, its lines power on in turn, as the HUD's parts do, on the same updates.
 /// </summary>
 /// <remarks>
 /// Its data names its "music", its "backdrop" colour, its "page" picture, the sound of the cursor moving
@@ -62,16 +64,31 @@ public partial class GameOverMode : GameMode
         AddChild(layer);
         var backdrop = new ScreenCover { Name = "Backdrop", Color = new Color(_data.Backdrop) };
         layer.AddChild(backdrop);
-        var page = new Sprite2D { Name = "Page", Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
-        Engine.Ui.PlacedWords.Show(page, _data.Page, Session.Content, Session.Text);
-        layer.AddChild(page);
+        string hud = Game.Settings.PlayerSettings.HudStyle.In(Session.Settings);
+        Node shown = layer;
+        if (hud is Game.Settings.PlayerSettings.VisorHud or Game.Settings.PlayerSettings.StaticVisorHud)
+        {
+            _visor = new CanvasGroup
+            {
+                Name = "Visor", FitMargin = 30, ClearMargin = 30,
+                Material = new ShaderMaterial { Shader = new Shader { Code = VisorLook.GroupShader } },
+            };
+            layer.AddChild(_visor);
+            shown = _visor;
+        }
+
+        _page = new Sprite2D { Name = "Page", Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        Engine.Ui.PlacedWords.Show(_page, _data.Page, Session.Content, Session.Text);
+        shown.AddChild(_page);
         _baby = CinematicSprite.Of(Session.Content, timelines.Get("baby"), Place("baby"));
         _egg = CinematicSprite.Of(Session.Content, timelines.Get("egg"), Place("baby"));
         _cursor = CinematicSprite.Of(Session.Content, timelines.Get("cursor"), Place("cursor_yes"));
-        layer.AddChild(_baby);
-        layer.AddChild(_egg);
-        layer.AddChild(_cursor);
-        _fade = new ScreenFade { Name = "Fade", Layer = 20 };
+        shown.AddChild(_baby);
+        shown.AddChild(_egg);
+        shown.AddChild(_cursor);
+        // On the visor the page powers on in place of fading in: the fade still counts its updates, unseen, until an
+        // answer fades the screen out.
+        _fade = new ScreenFade { Name = "Fade", Layer = 20, Visible = _visor is null };
         AddChild(_fade);
         // Its fades go a level of brightness an update, by the engine's own stepped fade.
         _levels = _data.FadeLevels;
@@ -131,6 +148,7 @@ public partial class GameOverMode : GameMode
         }
 
         StepSprites();
+        DressVisor();
         if (_continues is { } continues)
         {
             fade.Step();
@@ -177,6 +195,7 @@ public partial class GameOverMode : GameMode
             }
 
             _continues = _yes;
+            fade.Visible = true;
             fade.FadeOut(_levels);
             _holdLeft = Data().AnswerHoldUpdates;
         }
@@ -189,6 +208,79 @@ public partial class GameOverMode : GameMode
     /// (after the sounds are stopped) and the one after the set-up.
     /// </summary>
     private bool WaitsOutDisplayFrame => _blackUpdates == Data().EntryBlackUpdates - 1 || (_setUp && !_setUpWaitedOut);
+
+    // On the visor: the group the page is lit through, the page, and how many updates its lines have been powering on.
+    private CanvasGroup? _visor;
+    private Sprite2D? _page;
+    private int _visorUpdates;
+
+    /// <summary>
+    /// Lights the page on the visor, its lines powering on in turn from the update it would begin to fade in: the
+    /// title, the larva in its egg, the two lines under it, and each answer with the cursor's place beside it.
+    /// </summary>
+    private void DressVisor()
+    {
+        if (_visor is null || !_visor.IsInsideTree())
+            return;
+        Sprite2D page = _page ?? throw NotShown();
+        var lines = new List<Rect2I>();
+        foreach (Node word in page.GetNode(Engine.Ui.PlacedWords.WordsNode).GetChildren())
+        {
+            if (word is Control text)
+                lines.Add(new Rect2I((Vector2I)text.Position, (Vector2I)text.GetCombinedMinimumSize()));
+        }
+
+        // The larva's egg, and the cursor's two places, join the lines they lie among.
+        PixelPosition baby = Place("baby");
+        Rect2I egg = new(baby.X.Whole - EggHalfWidth, baby.Y.Whole - EggAbove, EggHalfWidth * 2, EggHeight);
+        Rect2I yesCursor = new(Place("cursor_yes").X.Whole - CursorReach, Place("cursor_yes").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
+        Rect2I noCursor = new(Place("cursor_no").X.Whole - CursorReach, Place("cursor_no").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
+        List<Rect2I> parts = VisorLines(lines, egg, [yesCursor, noCursor]);
+
+        var material = (ShaderMaterial)_visor.Material;
+        Vector2 screen = _visor.GetViewport().GetVisibleRect().Size;
+        material.SetShaderParameter("parts", VisorLook.ScreenParts(parts, page.GetGlobalTransformWithCanvas(), screen));
+        material.SetShaderParameter("part_count", parts.Count);
+        material.SetShaderParameter("countdown_part", -1);
+        material.SetShaderParameter("stagger", VisorStagger);
+        material.SetShaderParameter("screen_px", screen);
+        material.SetShaderParameter("motion", Vector2.Zero);
+        material.SetShaderParameter("lit", 1f);
+        material.SetShaderParameter("t_on", _musicAsked ? _visorUpdates++ / 60f : -1f);
+    }
+
+    /// <summary>
+    /// The parts the visor lights the page in, top to bottom: each row of <paramref name="lines"/> (lines that share rows,
+    /// as an answer and the words after it, are one part), <paramref name="egg"/> a part of its own, and each of
+    /// <paramref name="cursors"/> joined to the row it lies beside.
+    /// </summary>
+    public static List<Rect2I> VisorLines(IEnumerable<Rect2I> lines, Rect2I egg, IEnumerable<Rect2I> cursors)
+    {
+        static bool Level(Rect2I a, Rect2I b) => a.Position.Y < b.End.Y && b.Position.Y < a.End.Y;
+        var rows = new List<Rect2I>();
+        foreach (Rect2I line in lines.OrderBy(line => line.Position.Y))
+        {
+            int row = rows.FindIndex(row => Level(row, line));
+            if (row >= 0)
+                rows[row] = rows[row].Merge(line);
+            else
+                rows.Add(line);
+        }
+
+        foreach (Rect2I cursor in cursors)
+        {
+            int row = rows.FindIndex(row => Level(row, cursor));
+            if (row >= 0)
+                rows[row] = rows[row].Merge(cursor);
+        }
+
+        return [.. rows.Append(egg).OrderBy(row => row.Position.Y)];
+    }
+
+    // Where the larva's egg lies from its place, how far the cursor's picture reaches from its place, and how far apart
+    // the lines power on, in seconds.
+    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10;
+    private const float VisorStagger = 0.09f;
 
     /// <summary>Plays one update of the larva, its egg and the cursor.</summary>
     private void StepSprites()

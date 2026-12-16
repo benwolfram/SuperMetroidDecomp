@@ -71,4 +71,36 @@ public sealed class VisorMotionChecks
         for (int update = 0; update < 30; update++)
             Expect.Equal(Vector2I.Zero, motion.Step(new Vector2(900, 400), true, false));
     }
+
+    [Check]
+    public void TheCountdownsFiguresDecodeLeftToRightAndThenShowTheTime()
+    {
+        // 1 minute 23.45 seconds left.
+        int[] time = [0, 1, 2, 3, 4, 5];
+        Expect.True(Enumerable.Range(0, 14).Any(shown => !VisorLook.CountdownFigures(8345, shown).SequenceEqual(time)));
+        int[] partway = VisorLook.CountdownFigures(8345, 20);
+        Expect.True(partway.Take(3).SequenceEqual(time.Take(3)));
+        Expect.False(Enumerable.Range(20, 10).All(shown => VisorLook.CountdownFigures(8345, shown)[5] == 5));
+        for (int shown = 29; shown < 60; shown++)
+            Expect.True(VisorLook.CountdownFigures(8345, shown).SequenceEqual(time));
+        Expect.True(VisorLook.CountdownFigures(8345, int.MaxValue).SequenceEqual(time));
+    }
+
+    [Check]
+    public void TheGameOverPageLightsByRowsWithTheEggAndCursorsInPlace()
+    {
+        // The cartridge's page: title, find the larva, try again, yes and its words, no and its words.
+        Rect2I title = new(88, 40, 70, 16), find = new(40, 112, 180, 8), tryAgain = new(80, 128, 90, 8);
+        Rect2I yes = new(56, 152, 22, 16), toGame = new(88, 160, 120, 8), no = new(56, 184, 22, 16), toTitle = new(88, 192, 100, 8);
+        Rect2I egg = new(114, 70, 20, 40), yesCursor = new(30, 150, 20, 20), noCursor = new(30, 182, 20, 20);
+        List<Rect2I> parts = Menus.GameOverMode.VisorLines([no, toTitle, title, yes, find, toGame, tryAgain], egg, [yesCursor, noCursor]);
+        Expect.Equal(6, parts.Count);
+        Expect.Equal(title, parts[0]);
+        Expect.Equal(egg, parts[1]);
+        Expect.Equal(find, parts[2]);
+        Expect.Equal(tryAgain, parts[3]);
+        Expect.Equal(yes.Merge(toGame).Merge(yesCursor), parts[4]);
+        Expect.Equal(no.Merge(toTitle).Merge(noCursor), parts[5]);
+        Expect.True(parts.Count <= VisorLook.MostParts);
+    }
 }
