@@ -157,6 +157,9 @@ public partial class GameLoop : Node
             GameDefinition definition = ResourceLoader.Load<GameDefinition>(path)
                 ?? throw new InvalidOperationException($"\"{path}\" is not a game definition.");
 
+            // How the last run ended is in this one's log, before anything that could end this one too.
+            LastExit.Log();
+
             // What earlier versions kept on the device is taken in before anything of it is read. A recording played
             // writes nothing of the player's.
             if (InputPlayback.AskedFile([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]) is null)
