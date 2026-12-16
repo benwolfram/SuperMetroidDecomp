@@ -87,6 +87,12 @@ public partial class Samus
         : "power";
 
     /// <summary>
+    /// Shows the colouring of the suit she is seen in on <paramref name="picture"/>, a picture of her that is not her, as
+    /// the pause screen's wireframe is (#4805): the colours it gives that picture's place, none if it gives none.
+    /// </summary>
+    public void ShowSuitColoursOn(Engine.Ui.IRecoloured picture) => Colours.ShowColouringOn(Colours.SuitOf(SuitWorn), picture);
+
+    /// <summary>
     /// Whether a scene is showing her, played from a recording, and she is not being played: the opening's flashbacks
     /// do. Her hurt is not heard then. What such a scene looks like is the scene's own affair, not hers.
     /// </summary>

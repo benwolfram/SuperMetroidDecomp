@@ -108,9 +108,19 @@ public sealed partial class EngineAssetWriter
             name, sprite.Animation, sheet, CinematicSpriteFamily.EndingReward, EndingShade(sprite.Colouring, EndingColourLoad.PostCredits));
         Idle("suitless_idle", EndingActorDefinitions.SuitlessRewardBody, suitless);
         Idle("suitless_legs_idle", EndingActorDefinitions.SuitlessRewardLegs, suitless);
-        Idle("suited_idle", EndingActorDefinitions.ArmoredRewardBody, suited);
-        Idle("helmet_idle", EndingActorDefinitions.ArmoredRewardHead, suited);
+        Idle(SuitedIdle, EndingActorDefinitions.ArmoredRewardBody, suited);
+        Idle(HelmetIdle, EndingActorDefinitions.ArmoredRewardHead, suited);
         Idle("head_idle", EndingActorDefinitions.HelmetlessRewardHead, suited);
+        _suitedSamusAtRest = [AtRest(SuitedIdle, EndingActorDefinitions.ArmoredRewardBody), AtRest(HelmetIdle, EndingActorDefinitions.ArmoredRewardHead)];
+
+        // A piece of Samus waiting in her suit: its one picture, and where its corner lies on the screen.
+        SuitedSamusPiece AtRest(string name, EndingSpriteDefinition sprite)
+        {
+            TimelineData timeline = timelines[name]!;
+            if (timeline is not { Steps: [{ Picture: { Length: > 0 } picture }], Offset: { } offset })
+                throw new InvalidDataException($"Samus waiting in her suit ({name}) is not one picture placed from her point, which the pause screen draws her from.");
+            return new SuitedSamusPiece(picture, sprite.Position.X + offset.X, sprite.Position.Y + offset.Y);
+        }
 
         void Gesture(string name, EndingRewardActor actor, SpriteSheetId sheet)
         {

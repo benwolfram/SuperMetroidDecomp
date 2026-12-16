@@ -295,28 +295,28 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Classic Booster** (colocada también sobre la física: el parche opcional de Redux que
   devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
-  `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
+  `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **Coloured Samus**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
   Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops**, su **Quicksand**, su
   **Spazer + Plasma** y su **Reserve Tanks**, cada una una carpeta de archivos de datos que dan solo los valores que
   Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`),
   así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión
-  2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la
+  2.1.0 del juego, como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la
   `diagonal_speed` propias de cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de
   hielo, `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray
   Scope da como 26 su `xray_widest_half_width`, así que el cono se abre 26 doscientos cincuenta y seisavos de vuelta a
   cada lado, y como 27 su `xray_widening_step`, así que está del todo abierto la primera actualización en que se
-  ensancha; y, desde la versión 2.0.0-unstable.11 del juego, como 2 su `xray_swing_step`, cuánto gira el cono cada
-  actualización (`samus/samus.json`). Gunship Landing da, desde la versión 2.0.0-unstable.11 del juego, el
+  ensancha; y, desde la versión 2.1.0 del juego, como 2 su `xray_swing_step`, cuánto gira el cono cada
+  actualización (`samus/samus.json`). Gunship Landing da, desde la versión 2.1.0 del juego, el
   `descent_slows_above` de la nave (`objects/gunship.json`), cuántos píxeles por encima de donde se posa la nave que
   baja a aterrizar pasa de 4.5 píxeles por actualización a 2.5, como 373 en lugar de los 351 del cartucho; las versiones
-  anteriores del mod llevan la opción vacía. Elevator Speed, desde la versión 2.0.0-unstable.11 del juego, da los
+  anteriores del mod llevan la opción vacía. Elevator Speed, desde la versión 2.1.0 del juego, da los
   píxeles por actualización del ascensor en cada etapa de un viaje (`objects/elevator.json`): `leaving_up_speed` 2.5,
   `leaving_down_speed` 2, `leaving_down_speed_into_door` 1, para las actualizaciones en que un viaje hacia abajo sigue
   tras su puerta, y `arriving_speed` 2.5, cada uno 1.5 en el cartucho. El ajuste Fast Elevators del jugador, si está
   activado, se impone a ellos. Las versiones anteriores del mod llevan la opción vacía. Door Speed, desde la versión
-  2.0.0-unstable.11 del juego, da el ritmo del paso por cada puerta (`rooms/door_passage.json`): su `scroll_step` de 8
+  2.1.0 del juego, da el ritmo del paso por cada puerta (`rooms/door_passage.json`): su `scroll_step` de 8
   píxeles por actualización en lugar de los 4 del cartucho, así que el desplazamiento tarda la mitad de las
   actualizaciones y lleva a Samus el doble de lejos en cada una, y su `fade_parts` de 6 en lugar de 12, así que cada
   fundido tarda nueve actualizaciones en lugar de quince. Las puertas rápidas de VARIA solo doblan el desplazamiento
@@ -331,10 +331,10 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   ocho y se cierran al ritmo del cartucho, una roja que mira a la izquierda o a la derecha con el sonido de la escotilla
   de la nave (`sound:` en su paso); la tapa roja que mira arriba se cierra como la del cartucho. Las versiones
   anteriores del mod llevan las tapas de la opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y
-  ningún paso. Message Boxes, desde la versión 2.0.0-unstable.11 del juego, da el `message_hold_updates` de cada objeto
+  ningún paso. Message Boxes, desde la versión 2.1.0 del juego, da el `message_hold_updates` de cada objeto
   (`items/<objeto>.json`), cuántas actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32
   en lugar de los 360 del cartucho ($85:8491); los mensajes de una estación conservan los suyos. Las versiones
-  anteriores del mod llevan la opción vacía. Equipment Page, desde la versión 2.0.0-unstable.11 del juego, activa los
+  anteriores del mod llevan la opción vacía. Equipment Page, desde la versión 2.1.0 del juego, activa los
   `items_found` y el `play_time` de la página de equipo (`pause/pause.json`), cifras que el extractor coloca y dibuja
   con los tiles propios del cartucho pero deja ocultas: la parte de los lugares de objetos del mundo cuyos objetos ella
   ha encontrado, como `045.0%`, en un recuadro titulado ITEMS sobre el recuadro de reservas, y el tiempo que lleva
@@ -344,19 +344,19 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   algo que tiene, al moverse a la derecha desde los rayos o sus reservas o hacia abajo por la columna, sigue más allá de
   un Spring Ball que no tiene hasta el Screw Attack, donde la del cartucho se queda a un lugar y va a las botas o no se
   mueve ($82:B4C4, `CPX #$000A` en lugar del `#$000C` de Redux). Las versiones anteriores del mod llevan la opción
-  vacía. Clear Time, desde la versión 2.0.0-unstable.11 del juego, hace que el tiempo de la partida del final muestre
+  vacía. Clear Time, desde la versión 2.1.0 del juego, hace que el tiempo de la partida del final muestre
   los segundos de juego tras los minutos (`cinematics/ending.json`): su `clear_time_seconds` true, así que el tiempo se
   lee en horas, minutos y segundos, las dos cifras de cada número puestas juntas en los cinco pasos del cartucho, y las
   palabras y las cifras más a la izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en la `x` 48 en
   lugar de la 64 del cartucho y `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod
-  llevan la opción vacía. Item Sounds, desde la versión 2.0.0-unstable.11 del juego, da a cada tanque de expansión
+  llevan la opción vacía. Item Sounds, desde la versión 2.1.0 del juego, da a cada tanque de expansión
   (`items/<objeto>.json`: el tanque de energía, el de reserva y los de misiles, supermisiles y superbombas) el `sound`
   `samus_charged_plasma` y un `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en el
   `in_shell` de los tanques de misiles, supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound` vacío
   del cartucho y su `fanfare` `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje
   (`messages/box.json`) un `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un
   `fanfare_silences_sounds` verdadero, así que los sonidos se siguen parando con una fanfarria. Las versiones anteriores
-  del mod llevan la opción vacía. Fireflea X-ray da, desde la versión 2.0.0-unstable.11 del juego, como true su
+  del mod llevan la opción vacía. Fireflea X-ray da, desde la versión 2.1.0 del juego, como true su
   `xray_shows_backdrops_scrolling_with_room` (`samus/samus.json`): en cualquier sala cuyos bloques ve, el visor de rayos
   X muestra dentro de su cono, bajo los tiles de la sala, los fondos que se desplazan con la sala, la roca que la sala
   dibuja detrás de sí; y así ve también los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su
@@ -371,22 +371,22 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   los deja ocultos: sus preparaciones ($84:CF67 y $84:CFA0) guardan solo la reacción a una bomba. El cambio de Redux a
   la preparación de los bloques que se desmoronan y de Speed Booster ($84:CFA9) sale de ella antes de tiempo, así que
   guarda la reacción a cualquier explosión. Las versiones anteriores del mod llevan la opción vacía. Missile Station da,
-  desde la versión 2.0.0-unstable.11 del juego, como `missiles`, `super_missiles` y `power_bombs` los `refills` de la
+  desde la versión 2.1.0 del juego, como `missiles`, `super_missiles` y `power_bombs` los `refills` de la
   estación de misiles (`objects/missile_station.json`), así que llena los tres a la vez al terminar, donde la del
   cartucho llena solo los misiles, y como true su `works_when_full`, así que la toma, trabaja y dice que ha terminado
   aunque esté llena, donde la del cartucho la rechaza en cuanto sus misiles están llenos. Las versiones anteriores del
-  mod llevan la opción vacía. Save Refill da, desde la versión 2.0.0-unstable.11 del juego, los `fills_before_asking` de
+  mod llevan la opción vacía. Save Refill da, desde la versión 2.1.0 del juego, los `fills_before_asking` de
   la estación de guardado (`objects/save_station.json`): antes de preguntar si guardar la retiene y llena su `energy` y
   su `reserve_energy` de 5 en 5 por actualización y sus `missiles`, `super_missiles` y `power_bombs` de 2 en 2, sin
   pasar del máximo, y pregunta cuando todo está lleno, así que la partida guardada lo conserva lleno. La estación del
   cartucho no llena nada. Las versiones anteriores del mod llevan la opción vacía. Skip Ceres, desactivada salvo que se
-  elija, da, desde la versión 2.0.0-unstable.11 del juego, como true el `begins_at_gunship` de una partida nueva
+  elija, da, desde la versión 2.1.0 del juego, como true el `begins_at_gunship` de una partida nueva
   (`menus/new_game.json`): elegida su dificultad, una partida nueva no tiene introducción ni Ceres, sino que se guarda
   en el acto en la nave de Samus en el Landing Site, muestra ese lugar en su mapa y se retoma desde allí como una
   partida guardada en la nave, como el START GAME de Redux manda una partida nueva a la primera estación de carga de
   Crateria por el camino de depuración del cartucho ($82:EEB7). El del cartucho es false: se ve la introducción y ella
   empieza en Ceres. Las versiones anteriores del mod llevan la opción vacía. Tourian Doors, el Fixed Tourian Unlocked
-  Doors de Redux, da, desde la versión 2.0.0-unstable.11 del juego, como `baby_metroid_let_samus_go` el
+  Doors de Redux, da, desde la versión 2.1.0 del juego, como `baby_metroid_let_samus_go` el
   `records_as_it_lets_go` del Metroid bebé (`enemies/baby_metroid.json`), que se registra cuando ha dejado a Samus con
   menos de 2 de energía y la suelta, donde Redux marca el bit del Torizo de Tourian ($A9:F29A); y cierra
   (`rooms/door_locks.json`) las puertas derechas de la sala de Dust Torizo y de la de Big Boy, el camino de vuelta desde
@@ -421,7 +421,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   versiones anteriores del mod llevan la opción vacía. Reserve Tanks, los arreglos de los tanques de reserva de Nodever2
   y Benox50, da, en todas las versiones del mod, como true el `fills` del tanque de reserva (`items/reserve_tank.json`),
   así que uno recogido llena sus reservas hasta su nueva capacidad, como la concesión de Redux guarda esa capacidad como
-  lo que contienen ($84:8986); la del cartucho no da nada de ella. Desde la versión 2.0.0-unstable.11 del juego da como
+  lo que contienen ($84:8986); la del cartucho no da nada de ella. Desde la versión 2.1.0 del juego da como
   true su `reserves_keep_the_rest` (`samus/samus.json`): un rellenado, por las propias reservas o vertido en la pantalla
   de pausa, toma de ellas solo lo que ella necesitaba y termina en la actualización siguiente a la última, como el de
   Redux termina en cuanto la encuentra llena o a ellas vacías ($82:DC46, $82:AF4F); el del cartucho las vacía de lo que
@@ -434,5 +434,13 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   de esa línea ($82:AC52, $82:DC60), y con una pulsación mientras vierte, volviendo el selector a la línea de arriba
   ($82:AF57); la del cartucho sigue sola cuando el selector vuelve y no hace caso de una pulsación. Las versiones
   anteriores del mod llevan vacíos sus otros archivos.
+  Coloured Samus no trae imágenes. El extractor dibuja a Samus en color para cada una de las cuatro siluetas de la
+  página de equipo (`pause/pause_equipment_samus_<traje>_<botas>.png`), a partir de la Samus del final que espera con
+  su traje, con las líneas de la silueta que señalan su equipo encima. El `pictures.json` de la opción da a los nombres
+  de las siluetas (`pause/pause_equipment_wireframe_<traje>_<botas>.png`) los ids de esas imágenes, y las coloraciones
+  de los trajes (`suit_power_0`, `suit_varia_0`, `suit_gravity_0` en `samus/colours.json`) cambian en ellas los colores
+  del final por los de cada traje. Necesita la versión 2.1.0 del juego, cuya página muestra la silueta en la coloración
+  del traje con que se la ve, así que cualquier mod de sus colores puede colorearla también; Redux 1.0.0 y 1.1.0 la
+  listan, y allí no cambia nada.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, sus tres dificultades entre ellos.

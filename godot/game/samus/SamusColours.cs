@@ -209,6 +209,17 @@ public sealed class SamusColours
             thing.Recolour(Source, [.. shown.SelectMany(place => place.Swaps)]);
     }
 
+    /// <summary>
+    /// Shows the colouring <paramref name="shade"/> alone on <paramref name="thing"/>, which is not her: the colours it
+    /// changes in the pictures of the places the thing shows a picture from, as the pause screen shows her wireframe
+    /// in her suit's colours.
+    /// </summary>
+    public void ShowColouringOn(string shade, Engine.Ui.IRecoloured thing)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        thing.Recolour(Source, [.. _shades[Known(shade)].Where(place => thing.ShowsPicturesIn(place.Place)).SelectMany(place => place.Swaps)]);
+    }
+
     /// <summary>The change of hers her live shots were last shown; none before the first.</summary>
     private int _shownOnShots = -1;
 
