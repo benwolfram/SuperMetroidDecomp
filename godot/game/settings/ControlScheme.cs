@@ -177,16 +177,16 @@ public sealed record ControlScheme(string Name, string Words, ItemChoice Choice,
 /// held and Samus stands on the ground, out of the morph ball, her aim is an angle in 256ths of a turn (<see cref="Turns"/>),
 /// 0 to the right and a quarter turn straight down, which <see cref="Up"/>, <see cref="Down"/>, <see cref="Left"/> and
 /// <see cref="Right"/> turn toward their way by <see cref="TurnPerUpdate"/> each update, and a stick of <see cref="LeftStick"/> or <see cref="RightStick"/>
-/// pushed sets at once. It reaches only where her arm does standing: from diagonally down on one side, up through
-/// straight up, to diagonally down on the other (<see cref="Reachable"/>).
+/// pushed sets at once. It reaches only where her arm does standing, her body leaning past her lowest pose: from halfway
+/// between diagonally down and straight down on one side, up through straight up, to the same on the other (<see cref="Reachable"/>).
 /// </summary>
 public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight, bool LeftStick = false, bool RightStick = false)
 {
-    /// <summary>Diagonally down to the right, the lowest she aims on that side.</summary>
-    private const int LowRight = Turns.PerTurn / 8;
+    /// <summary>Past diagonally down to the right by her body's lean, the lowest she aims on that side.</summary>
+    private const int LowRight = 3 * Turns.PerTurn / 16;
 
-    /// <summary>Diagonally down to the left, the lowest she aims on that side.</summary>
-    private const int LowLeft = 3 * Turns.PerTurn / 8;
+    /// <summary>Past diagonally down to the left by her body's lean, the lowest she aims on that side.</summary>
+    private const int LowLeft = 5 * Turns.PerTurn / 16;
 
     /// <summary>The free aim a style's data gives, its actions checked against <paramref name="known"/>.</summary>
     /// <exception cref="InvalidDataException">It names an action the game does not know, holds none, or turns by other than 1 through 64.</exception>

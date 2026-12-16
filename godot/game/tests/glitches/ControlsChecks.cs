@@ -313,22 +313,46 @@ public sealed class ControlsChecks
     }
 
     [Check]
-    public void HerFreeAimReachesNoLowerThanDiagonallyDown()
+    public void HerFreeAimReachesHalfwayFromDiagonallyDownToStraightDown()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
         play.StepSticks(LeftAt((0, 256)), plant, GameAction.Down);
-        Expect.Equal(Turns.PerTurn / 8, play.Samus.FreeHeading, "the stick straight down aims her diagonally down on the side she faces");
+        Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the stick straight down aims her as low as she reaches on the side she faces");
         play.StepSticks(LeftAt((-40, 250)), plant, GameAction.Down);
-        Expect.Equal(3 * Turns.PerTurn / 8, play.Samus.FreeHeading, "a little to the left of straight down, diagonally down to the left");
+        Expect.Equal(5 * Turns.PerTurn / 16, play.Samus.FreeHeading, "a little to the left of straight down, as low as she reaches to the left");
         Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "her arm in its diagonal down pose");
 
         play.StepSticks(LeftAt((256, 0)), plant, GameAction.Right);
         for (int update = 0; update < 30; update++)
             play.Step(plant, GameAction.Down);
-        Expect.Equal(Turns.PerTurn / 8, play.Samus.FreeHeading, "the D-pad's down stops her aim at diagonally down");
+        Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the D-pad's down stops her aim there");
         play.Step(plant, GameAction.Left);
-        Expect.Equal(Turns.PerTurn / 8 - 3, play.Samus.FreeHeading, "and left from there turns it back up, over the top, not through straight down");
+        Expect.Equal(3 * Turns.PerTurn / 16 - 3, play.Samus.FreeHeading, "and left from there turns it back up, over the top, not through straight down");
+    }
+
+    [Check]
+    public void HerBodyLeansFromHerPoseToTheAngleSoHerArmCannonPointsAlongIt()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        play.StepSticks(LeftAt((256, 0)), plant, GameAction.Right);
+        Expect.Equal(0, play.Samus.Lean, "aimed straight ahead, her forward pose points along it");
+        PixelPosition ahead = play.Samus.MuzzlePoint;
+        for (int update = 0; update < 3; update++)
+            play.Step(plant, GameAction.Down);
+        Expect.Equal(Aim.Forward, play.Samus.Aim, "a little down, still her forward pose");
+        Expect.Equal(9, play.Samus.Lean, "her body leans down to the angle");
+        Expect.True(play.Samus.MuzzlePoint.Y.Whole > ahead.Y.Whole, $"her muzzle lowers with her lean: {ahead} to {play.Samus.MuzzlePoint}");
+
+        play.StepSticks(LeftAt((-256, 0)), plant, GameAction.Left);
+        for (int update = 0; update < 3; update++)
+            play.Step(plant, GameAction.Up);
+        Expect.Equal(Facing.Left, play.Samus.Facing, "facing left");
+        Expect.Equal(9, play.Samus.Lean, "up from straight ahead to the left is clockwise on the screen, the lean's way");
+        play.StepSticks(Sticks.None, plant);
+        play.Step();
+        Expect.Equal(0, play.Samus.Lean, "let go of the plant, she stands straight");
     }
 
     [Check]

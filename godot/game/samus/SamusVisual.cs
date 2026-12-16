@@ -135,6 +135,13 @@ public partial class SamusVisual : Node2D
         if (samus.State is HeldState { ShownStill: true } && _shown is not null)
             return;
         StepCover(samus);
+        // In the free aim her body above the hip leans from the pose's way to the angle she aims along.
+        (float Row, Vector2 Pivot, float Angle)? bend = samus.Lean != 0
+            ? (Samus.LeanPivot.Y, new Vector2(Samus.LeanPivot.X, Samus.LeanPivot.Y), samus.Lean * Mathf.Tau / Turns.PerTurn)
+            : null;
+        picture.Bend = bend;
+        if (_cover is not null)
+            _cover.Bend = bend;
 
         string look = SamusLooks.Of(samus);
         string name = TimelineFor(samus, look);
@@ -147,7 +154,8 @@ public partial class SamusVisual : Node2D
             string held = samus.Aim != Aim.Forward ? Samus.AimName(samus.Aim) : samus.Input.IsHeld(GameAction.Attack) ? "firing" : "";
             if (held.Length > 0 && samus.Timelines.Has($"{passing}_{held}"))
                 passing = $"{passing}_{held}";
-            _passing = _look.Length > 0 && samus.Timelines.Has(passing);
+            // Leaning in the free aim, her arm goes straight to the new pose: a picture between points off the angle.
+            _passing = _look.Length > 0 && samus.Timelines.Has(passing) && samus.FreeHeading is null;
             _look = look;
             if (_passing)
                 name = passing;
@@ -175,7 +183,11 @@ public partial class SamusVisual : Node2D
         if (name != _playing || _player is null)
         {
             _playing = name;
-            _player = new TimelinePlayer(samus.Timelines.Get(name));
+            FrameTimeline timeline = samus.Timelines.Get(name);
+            // Leaning in the free aim, a pose's raising pictures are passed over: they point off the angle.
+            _player = samus.FreeHeading is not null && timeline.LoopsTo is int held and > 0
+                ? TimelinePlayer.Resuming(timeline, held, 0)
+                : new TimelinePlayer(timeline);
         }
         else if (!ShowsStride(samus) && !ShowsRoll() && !ShowsSpin(samus))
         {

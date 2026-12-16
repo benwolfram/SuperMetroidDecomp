@@ -858,7 +858,7 @@ public partial class Samus : Player
             // What she lays as a ball is laid at the whole pixel she is at, as the cartridge's bomb and Power Bomb
             // take her place's whole words.
             // A shot handed out of a moonwalk's turn leaves from the muzzle of the way it is handed.
-            PixelPosition at = Origin(_muzzles, way: HandedWay);
+            PixelPosition at = Leaned(Origin(_muzzles, way: HandedWay));
             return PixelPosition.FromWhole(at.X.Whole, at.Y.Whole);
         }
     }
@@ -965,7 +965,37 @@ public partial class Samus : Player
         : base.ViewFacing;
 
     /// <summary>Where her grapple beam starts: as a shot does, at the places her data gives the line.</summary>
-    public PixelPosition GrapplePoint => Origin(_grappleOrigins);
+    public PixelPosition GrapplePoint => Leaned(Origin(_grappleOrigins));
+
+    /// <summary>
+    /// How far, in 256ths of a turn clockwise on the screen, her body above the hip leans in the control style's free aim
+    /// from the way her pose aims to the angle she aims along; 0 out of it.
+    /// </summary>
+    public int Lean { get; private set; }
+
+    /// <summary>Where, from her place, the body leans about in the free aim, in whole pixels: her hip; what lies above it leans.</summary>
+    public static readonly Vector2I LeanPivot = new(0, 2);
+
+    /// <summary>The place <paramref name="at"/> turned with her leaning body (<see cref="Lean"/>), about its pivot.</summary>
+    public PixelPosition Leaned(PixelPosition at)
+    {
+        if (Lean == 0 || Form == Crawling)
+            return at;
+        PixelOffset turned = Leaned(PixelOffset.FromWhole(at.X.Whole - Position.X.Whole - LeanPivot.X, at.Y.Whole - Position.Y.Whole - LeanPivot.Y));
+        return PixelPosition.FromWhole(Position.X.Whole + LeanPivot.X + turned.X.Whole, Position.Y.Whole + LeanPivot.Y + turned.Y.Whole);
+    }
+
+    /// <summary>The way <paramref name="by"/> turned with her leaning body (<see cref="Lean"/>), in whole pixels.</summary>
+    public PixelOffset Leaned(PixelOffset by)
+    {
+        if (Lean == 0)
+            return by;
+        (int cosine, int sine) = Settings.FreeAim.Along(Lean);
+        int x = by.X.Whole, y = by.Y.Whole;
+        return PixelOffset.FromWhole(
+            (int)Math.Round((x * cosine - y * sine) / 256.0, MidpointRounding.AwayFromZero),
+            (int)Math.Round((x * sine + y * cosine) / 256.0, MidpointRounding.AwayFromZero));
+    }
 
     /// <summary>
     /// Where the grapple's line leaves a standing body from its place, for the way she faces and aims, with nothing
@@ -2617,6 +2647,7 @@ public partial class Samus : Player
         if (free is null || _freeAimInput is not { } held || State is not StandingState)
         {
             _freeAngle = null;
+            Lean = 0;
             return false;
         }
 
@@ -2635,6 +2666,9 @@ public partial class Samus : Player
             : fromAhead <= -sixteenth ? Aim.DiagonalUp
             : fromAhead < sixteenth ? Aim.Forward
             : Aim.DiagonalDown;
+        int poseAhead = Aim switch { Aim.Up => -4 * sixteenth, Aim.DiagonalUp => -2 * sixteenth, Aim.Forward => 0, _ => 2 * sixteenth };
+        // Her body leans the rest of the way, so her arm cannon points along the angle itself.
+        Lean = Facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;
         return true;
     }
 

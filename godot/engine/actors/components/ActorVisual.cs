@@ -415,7 +415,8 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
     {
         if (_mirrored)
             (left, turnedOver) = (-(left + size.X), !turnedOver);
-        on.DrawSetTransformMatrix(turnedOver ? placed * new Transform2D(new Vector2(-1, 0), new Vector2(0, 1), new Vector2(2 * left + size.X, 0)) : placed);
+        Transform2D flip = turnedOver ? new Transform2D(new Vector2(-1, 0), new Vector2(0, 1), new Vector2(2 * left + size.X, 0)) : Transform2D.Identity;
+        on.DrawSetTransformMatrix(placed * flip);
         Rect2 Across(float y, float height) => new(left, y, size.X, height);
         if (_rows is { } rows)
         {
@@ -429,6 +430,36 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
             return;
         }
 
+        if (_bend is { } bend)
+        {
+            // Above the bend's row the picture is drawn turned about its pivot; below it, as it lies.
+            float upper = Math.Clamp(bend.Row - top, 0, size.Y);
+            on.DrawSetTransformMatrix(placed * new Transform2D(bend.Angle, bend.Pivot) * new Transform2D(0, -bend.Pivot) * flip);
+            on.DrawTextureRectRegion(texture, Across(top, upper), new Rect2(0, 0, size.X, upper));
+            on.DrawSetTransformMatrix(placed * flip);
+            on.DrawTextureRectRegion(texture, Across(top + upper, size.Y - upper), new Rect2(0, upper, size.X, size.Y - upper));
+            return;
+        }
+
         on.DrawTextureRect(texture, Across(top, size.Y), tile: false);
     }
+
+    /// <summary>
+    /// The picture bent at a row: what lies above <c>Row</c> (its own place's, as drawn, mirrored or not) drawn turned by
+    /// <c>Angle</c> radians, clockwise on the screen, about <c>Pivot</c>; none where it is drawn whole. A player's body
+    /// leaning to aim between its pictures' ways is drawn so.
+    /// </summary>
+    public (float Row, Vector2 Pivot, float Angle)? Bend
+    {
+        get => _bend;
+        set
+        {
+            if (value == _bend)
+                return;
+            _bend = value;
+            Redraw();
+        }
+    }
+
+    private (float Row, Vector2 Pivot, float Angle)? _bend;
 }

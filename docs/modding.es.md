@@ -287,7 +287,7 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   de vuelta por actualización (2 si falta) en vez de moverla, la puntería se queda donde se sueltan, sus disparos y
   misiles y su rayo enganche salen por ella y vuelan rectos, su brazo toma la pose más cercana y mira hacia su lado, y
   una línea de mira hasta la primera pared o enemigo la muestra salvo que `sight` sea false; cada stick que nombran sus
-  `sticks` (`left`, `right`), empujado, gira su puntería al momento justo hacia donde apunta; su puntería llega desde la diagonal hacia abajo de un lado, por arriba, a la del otro. Una regla sin `held` ni `not_held` quita siempre sus acciones, y la página de asignación no
+  `sticks` (`left`, `right`), empujado, gira su puntería al momento justo hacia donde apunta; su cuerpo se inclina desde su pose más cercana hasta el ángulo, así su cañón apunta a lo largo de él, y su puntería llega desde medio camino entre la diagonal hacia abajo y abajo de un lado, por arriba, a lo mismo del otro. Una regla sin `held` ni `not_held` quita siempre sus acciones, y la página de asignación no
   lista fila para una acción que el estilo quita. Un estilo desactivado con su mod deja en vigor el primer estilo.
 - Dificultades: cada dificultad con que puede empezar una partida nueva es un archivo de `difficulties/`, solo el
   `normal.json` propio del juego, así que un mod añade una dando un archivo de nombre nuevo; una partida nueva abre la

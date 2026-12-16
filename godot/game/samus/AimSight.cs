@@ -38,7 +38,7 @@ public sealed partial class AimSight : Node2D
         if (Of is { FreeHeading: { } heading } samus && samus.Visible && samus.GetParent() is Room room
             && Settings.ControlStyle.Of(room.Session).Aim is { Sight: true })
         {
-            PixelPosition muzzle = samus.MuzzlePoint + TipBeyond(samus);
+            PixelPosition muzzle = samus.MuzzlePoint + samus.Leaned(TipBeyond(samus));
             GlobalPosition = samus.GlobalPosition + new Vector2(muzzle.X.Whole - samus.Position.X.Whole, muzzle.Y.Whole - samus.Position.Y.Whole);
             (int across, int down) = Settings.FreeAim.Along(heading);
             int reached = Reach;
@@ -64,13 +64,16 @@ public sealed partial class AimSight : Node2D
 
     /// <summary>
     /// How far past her muzzle (where a shot is made) the tip of her arm cannon is drawn in her standing pose now, facing
-    /// right, measured from her pictures: the line starts at the barrel's end, not inside her.
+    /// right (or left), measured from her pictures: the line starts at the barrel's end, not inside her.
     /// </summary>
     private static PixelOffset TipBeyond(Samus samus)
     {
+        // Facing left her data puts the muzzles aiming up and diagonally up nearer the barrel's end.
         (int across, int down) = samus.Aim switch
         {
+            Aim.Up when samus.Facing == Facing.Left => (0, -10),
             Aim.Up => (0, -16),
+            Aim.DiagonalUp when samus.Facing == Facing.Left => (0, 0),
             Aim.DiagonalUp => (7, -6),
             Aim.DiagonalDown => (5, 5),
             _ => (2, 0),
