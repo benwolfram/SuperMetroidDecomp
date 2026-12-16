@@ -78,11 +78,22 @@ internal static partial class ModCheck
         else if (path == definition.EquipmentFile)
             definition.ReadAbilities(content);
         else if (path.StartsWith(definition.LanguagesFolder + "/", StringComparison.Ordinal))
-            GameText.Read(content, path);
+            ReadWords(content, definition, path);
         else if (definition.DataForms.FirstOrDefault(form => form.Takes(path)) is { } form)
             form.Read(content, path);
         else
             DataForm.ReadByWhatItHolds(content, path);
+    }
+
+    /// <summary>Reads the language at <paramref name="path"/>, which has every word any other has: one a mod adds it gives in each, as whoever plays in another would come on it missing.</summary>
+    private static void ReadWords(ContentLibrary content, GameDefinition definition, string path)
+    {
+        HashSet<string> names = [.. GameText.Read(content, path).Names];
+        foreach (string other in content.DataNamesIn(definition.LanguagesFolder).Select(language => $"{definition.LanguagesFolder}/{language}.json").Where(other => other != path))
+        {
+            if (names.Except(GameText.Read(content, other).Names).FirstOrDefault() is { } missing)
+                throw new ContentException(path, $"adds the words \"{missing}\", which {other} has not: every language is given them.");
+        }
     }
 
     /// <summary>Builds the room at <paramref name="path"/>, and has everything that stands in it read its definition.</summary>

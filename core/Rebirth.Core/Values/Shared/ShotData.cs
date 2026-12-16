@@ -4,6 +4,9 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public sealed partial class ShotData
 {
+    /// <summary>The file of code that behaves for its projectile, by its path in the mod, in place of a scene (#4979); none for one the game's own behaves for.</summary>
+    public string? Code { get; set; }
+
     /// <summary>The damage it does.</summary>
     public int Damage { get; set; }
 

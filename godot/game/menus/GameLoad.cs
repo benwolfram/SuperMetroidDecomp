@@ -130,6 +130,23 @@ public partial class GameLoad : GameMode
         });
     }
 
+    /// <summary>
+    /// A new game as a mod's way to play begins one (#4979): in <paramref name="room"/> at <paramref name="entryPoint"/>,
+    /// <paramref name="facts"/> recorded and what <paramref name="gives"/> gives in her hands, saved there as it is made.
+    /// </summary>
+    public static GameLoad OfNewGameIn(string room, string entryPoint, IReadOnlyList<string> facts, Action<Engine.Actors.Inventory> gives)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(room);
+        ArgumentException.ThrowIfNullOrEmpty(entryPoint);
+        ArgumentNullException.ThrowIfNull(gives);
+        return new(session => OfNewGameWith([.. facts], session.WorldIndex.Authored, begun =>
+        {
+            KeptExploredMaps.Of(begun).LoadLive(begun.Layout.PlaceOf(room).Area);
+            gives(begun.Player.Inventory);
+            return (new PlayingMode(room, entryPoint), room, entryPoint);
+        })._makes(session));
+    }
+
     /// <summary>A new game whose play <paramref name="begins"/> gives, with the room and entry point its arrival is saved at.</summary>
     private static GameLoad OfNewGameWith(string[] facts, Engine.World.WorldLayout layout,
         Func<GameSession, (PlayingMode Playing, string Room, string EntryPoint)> begins) => new(session =>

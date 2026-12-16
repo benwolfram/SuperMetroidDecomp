@@ -1,0 +1,7 @@
+// A new item. What it lets Samus do is in equipment.json, and its message's words are in languages.
+{
+  "made_from": "items/hi_jump_boots.json",
+  "name": "example_boots",
+  "grants_equipment": "example_boots",
+  "message": "example_boots",
+}

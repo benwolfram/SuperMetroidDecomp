@@ -69,6 +69,8 @@
     <!-- What runs the code a mod carries (#4973), and Luau itself, linked in by the targets below. -->
     <ProjectReference Include="../core/Rebirth.Scripting/Rebirth.Scripting.csproj" />
     <ProjectReference Include="../core/Rebirth.Json.Generator/Rebirth.Json.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- What joins mods' code to the game, written from what the game's classes mark for mods (#4979). -->
+    <ProjectReference Include="../core/Rebirth.Mods.Generator/Rebirth.Mods.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <!-- Every shader the game's code holds, and its version, written into the class that draws them before play (#4951). -->
     <ProjectReference Include="../core/Rebirth.Shaders.Generator/Rebirth.Shaders.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

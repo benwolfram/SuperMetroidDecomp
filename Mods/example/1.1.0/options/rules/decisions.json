@@ -1,0 +1,5 @@
+// Questions the game asks of its rules, answered otherwise: one outright, and one only while something is so.
+{
+  "quick_morph": true,
+  "landing_holds_still": { "when": { "player_collected": "gravity_suit" }, "answer": true },
+}

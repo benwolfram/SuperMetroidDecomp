@@ -20,6 +20,7 @@ public static class SamusLooks
         // A wall jump shows its launch and then the spin it goes into, through the spin state it lets go into too.
         SpinJumpingState { IsOfWallJump: true } or WallJumpingState when samus.WallJumpLook is { } wallJump => wallJump,
         ISamusLook own => own.Look,
+        Engine.Mods.ScriptedState scripted => scripted.Look,
         ChangingPostureState changing => Of(samus, changing.Then),
         TurningState { Crouched: true } => "crouching",
         UsingStationState { FacingOut: true } => "facing_forward",

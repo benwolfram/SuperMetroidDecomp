@@ -1,5 +1,7 @@
+using Engine.Mods;
 using Engine.Shared;
 using Godot;
+using Rebirth.Scripting;
 
 namespace Engine.World;
 
@@ -60,6 +62,16 @@ public partial class MomentRule : Resource
     [Export]
     public string Shows { get; set; } = "";
 
+    /// <summary>
+    /// The file of a mod's code that answers it, by its function <c>on_</c> and the moment's name, given the room and what
+    /// the moment is by, by each of the names it may be named by (#4979); empty for none.
+    /// </summary>
+    [Export]
+    public string Runs { get; set; } = "";
+
+    /// <summary>The code it runs, once it has been run, with what it was read from: what is laid changing has it read again.</summary>
+    private (Content.ContentLibrary Content, int Laying, ModFunctionOf Function)? _code;
+
     /// <summary>Does what it gives in <paramref name="room"/>, if the moment is by whom it names and its condition holds.</summary>
     /// <param name="room">The room the moment is in.</param>
     /// <param name="by">What the moment is by, by each of the names it may be named by.</param>
@@ -89,5 +101,11 @@ public partial class MomentRule : Resource
             room.Session.Sounds.Request(Plays);
         if (Shows.Length > 0)
             room.Session.RequestMessage(Shows);
+        if (Runs.Length == 0)
+            return;
+        if (_code is not { } code || code.Content != room.Content || code.Laying != room.Content.Layings)
+            _code = code = (room.Content, room.Content.Layings, ModFunctionOf.Named(room.Content, Runs, "on_" + PlacedKind.SnakeCase(On.ToString())));
+        ModValue[] given = [code.Function.Things.HandleOf(room), .. by.ToArray().Select(ModValue.Of)];
+        code.Function.Call(given);
     }
 }

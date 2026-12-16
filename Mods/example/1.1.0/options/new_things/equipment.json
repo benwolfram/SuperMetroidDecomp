@@ -1,0 +1,6 @@
+{
+  "equipment": {
+    // The High Jump and the Screw Attack in one, with no code: both are abilities the game asks for by name.
+    "example_boots": { "grants": { "high_jump": true, "screw_attack": true } },
+  },
+}

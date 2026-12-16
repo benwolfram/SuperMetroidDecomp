@@ -1,0 +1,25 @@
+// A new room, laid out as one of the game's is, with a new enemy and a new item in it.
+{
+  "area": "crateria",
+  "map_cell": [46, 1],
+  "map_cells": [[0, 0]],
+  "versions": {
+    "otherwise": { "layout_file": "rooms/crateria/crateria_tube_in_upper_crateria.json", "keeps_music": true, "screens": [2] },
+  },
+  "player_in_view": [96, 160],
+  "view_above_while_rising": 160,
+  "things": {
+    "Terrain": { "kind": "terrain", "layout_file": "rooms/crateria/crateria_tube_in_upper_crateria.json" },
+    "ToCrateriaTubeFromHall": {
+      "kind": "door", "at": [240, 96], "samus_step": 0.78125,
+      "leads_to_room": "rooms/crateria/crateria_tube.room", "leads_to_exit": "ToLandingSite", "arrival_offset": [-24, 40],
+    },
+    "ToLandingSiteFromHall": {
+      "kind": "door", "at": [0, 96], "travel": "left", "samus_step": 0.78125,
+      "leads_to_room": "rooms/crateria/landing_site.room", "leads_to_exit": "ToCrateriaTube", "arrival_offset": [40, 40],
+    },
+    "ExampleMultiviola": { "definition": "enemies/example_multiviola.json", "at": [88, 120] },
+    "ExampleBoots": { "definition": "items/example_boots.json", "at": [200, 136], "remembered_as": "example_hall_boots" },
+    "Backdrop": { "kind": "backdrop", "picture": "backdrops/{graphics}/level_crateria_tube.png" },
+  },
+}

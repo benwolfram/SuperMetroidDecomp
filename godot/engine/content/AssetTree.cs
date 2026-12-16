@@ -175,10 +175,23 @@ internal sealed class AssetTree
                     own.Add(key, value);
             }
 
-            whole[path] = JsonLayers.Merge([own.ToString(), Make(from, making)]);
+            whole[path] = WithoutNulls(JsonLayers.Merge([own.ToString(), Make(from, making)]));
             made.Add(path);
             return whole[path];
         }
+    }
+
+    /// <summary>What a data file made from another is once both are laid together: a value it gives as null, which the other has, it is without.</summary>
+    private static string WithoutNulls(string text)
+    {
+        var kept = new JsonObject();
+        foreach ((string key, JsonValue value) in ((JsonObject)JsonValue.Parse(text)).Members)
+        {
+            if (value is not JsonNull)
+                kept.Add(key, value);
+        }
+
+        return kept.ToString();
     }
 
     private JsonObject Parsed(string path)
@@ -250,6 +263,20 @@ internal sealed class AssetTree
 
     /// <summary>The values of the data file at <paramref name="path"/>, as the text of one JSON document, if there is one.</summary>
     public bool TryGetData(string path, [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string text) => _data.TryGetValue(path, out text);
+
+    /// <summary>
+    /// What the data file at <paramref name="path"/> holds in the tree and in each folder laid over it, the tree's first and
+    /// the folder laid over all the rest last: for what is made of all of them in turn and not of their values laid together.
+    /// </summary>
+    public IEnumerable<(string Text, string? Folder)> LayersOf(string path)
+    {
+        if ((_tree ?? this)._given.TryGetValue(path, out string? own))
+            yield return (own, null);
+        if (!_holders.TryGetValue(path, out List<string>? held))
+            yield break;
+        foreach (string folder in Enumerable.Reverse(held))
+            yield return (File.ReadAllText(Path.Combine(folder, path)), folder);
+    }
 
     /// <summary>The data files that have <paramref name="text"/> in them, by their paths.</summary>
     public IEnumerable<string> DataHolding(string text) => _data.Where(file => file.Value.Contains(text, StringComparison.Ordinal)).Select(file => file.Key);

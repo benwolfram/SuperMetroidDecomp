@@ -1,3 +1,4 @@
+using Engine.Mods;
 using Godot;
 
 namespace Engine.World;
@@ -8,6 +9,7 @@ namespace Engine.World;
 /// something in the room. It starts when it is told to "start", or by itself as the room is set up if its condition
 /// holds or the room was entered at the entry point it names.
 /// </summary>
+[ModKind("sequence")]
 public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRemembered
 {
     /// <inheritdoc/>
@@ -33,6 +35,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     public bool IsRunning { get; private set; }
 
     /// <summary>How many updates the sequence has played since it started.</summary>
+    [ForMods]
     public int Elapsed { get; private set; }
 
     /// <summary>
@@ -50,6 +53,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     private Room? _room;
 
     /// <summary>The room the sequence is of, from the room's setting up on.</summary>
+    [ForMods]
     protected Room Room => _room ?? throw new InvalidOperationException($"The sequence \"{Name}\" is in no room that has been set up.");
 
     /// <summary>Puts the sequence at its start, and starts it if its condition says so.</summary>
@@ -63,6 +67,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     }
 
     /// <summary>Starts the sequence from the beginning. Starting one that is playing changes nothing.</summary>
+    [ForMods]
     public void Start()
     {
         if (IsRunning)
@@ -76,6 +81,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     /// Called as the sequence starts, before its first update is played: as its room is set up, for one that starts
     /// by itself, with the player already in the room. What must hold from the first moment is done here.
     /// </summary>
+    [AsksMods]
     protected virtual void OnStarted()
     {
     }
@@ -112,6 +118,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     /// Plays the update that comes <paramref name="elapsed"/> updates after the sequence started, and returns whether
     /// that was its last.
     /// </summary>
+    [AsksMods]
     protected abstract bool Play(Room room, int elapsed);
 
     /// <summary>Plays the sequence's part of an update on which the room is held still, if it is running.</summary>
@@ -126,6 +133,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     /// stops it: the sequence does not move on, and nothing happens. A sequence with something that goes on all the
     /// same, a count kept through held time say, plays that here.
     /// </summary>
+    [AsksMods]
     protected virtual void WhileRoomHeld(Room room)
     {
     }
@@ -140,6 +148,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     }
 
     /// <summary>Called when the sequence is told anything but "start". A sequence that knows other words acts on them here.</summary>
+    [AsksMods]
     protected virtual void OnTold(string what) =>
         throw new ArgumentException($"The room sequence \"{Name}\" can be told to \"start\", not \"{what}\".", nameof(what));
 }

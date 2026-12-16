@@ -1,0 +1,244 @@
+using Engine.Actors;
+using Engine.Content;
+using Engine.Core;
+using Engine.Input;
+using Engine.Mods;
+using Engine.Shared;
+using Engine.Tests;
+using Engine.World;
+using Game.Menus;
+using Game.Tests.Glitches;
+using Rebirth.Scripting;
+
+namespace Game.Tests;
+
+/// <summary>
+/// The project's example mod (<c>Mods/example</c>) played as it is published, each thing a mod can do with it: things that
+/// are data alone (#4975, #4977), rooms (#4976), answers to decisions and moments (#4978) and code of every kind (#4979).
+/// </summary>
+public sealed class ExampleModChecks
+{
+    /// <summary>A room, an enemy and an item of a mod's that are data alone are in the world: the doors lead there and back, the enemy is the one it is made from but for what it says, and the item grants what its equipment says.</summary>
+    [Check]
+    public void ARoomAnEnemyAndAnItemAreDataAlone()
+    {
+        using var play = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/landing_site.room", "AtGunship", [], static _ => { }), "new_things");
+        GameSession session = play.Session;
+        Expect.Equal(new ExitRef("rooms/crateria/example_hall.room", "ToLandingSiteFromHall"), session.WorldIndex.Exit(new ExitRef("rooms/crateria/landing_site.room", "ToCrateriaTube")).LeadsTo);
+        Expect.Equal(new ExitRef("rooms/crateria/crateria_tube.room", "ToLandingSite"), session.WorldIndex.Exit(new ExitRef("rooms/crateria/example_hall.room", "ToCrateriaTubeFromHall")).LeadsTo);
+        play.Until(static session => session.RoomInPlay is not null);
+        Room hall = play.Enter("rooms/crateria/example_hall.room", "ToLandingSiteFromHall");
+        Enemy enemy = hall.Enemies.Single();
+        Expect.Equal("enemies/example_multiviola.json 200", $"{enemy.DataFile} {enemy.Health.Current}");
+        Expect.False(session.Player.Inventory.Can(Data.Abilities.HighJump));
+        session.Player.Position = PixelPosition.FromWhole(200, 140);
+        play.Until(static session => session.Player.Inventory.Can(Data.Abilities.HighJump));
+        Expect.True(session.Player.Inventory.Can(Data.Abilities.ScrewAttack));
+        play.Until(static session => session.Mode is MessageBoxMode);
+        Expect.True(session.Progress.Has("example_hall_boots"), "its place remembers it was taken");
+    }
+
+    /// <summary>Data answers a decision outright and under a condition, and a rule of data follows an enemy's death, with no code.</summary>
+    [Check]
+    public void DecisionsAndWhatFollowsAMomentAreDataAlone()
+    {
+        using var play = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/landing_site.room", "AtGunship", [], static _ => { }), "rules");
+        play.Until(static session => session.RoomInPlay is not null);
+        Room room = play.Session.RoomInPlay!;
+        Player player = play.Session.Player;
+        Expect.True(player.Decides(Data.Decisions.QuickMorph));
+        Expect.False(player.Decides(PlayerDecisions.LandingHoldsStill));
+        player.Inventory.Grant(Data.Equipment.GravitySuit);
+        Expect.True(player.Decides(PlayerDecisions.LandingHoldsStill));
+        Enemy enemy = room.Content.MakeEnemy("enemies/orange_zoomer.json");
+        enemy.Position = player.Position;
+        room.Spawn(enemy);
+        enemy.Die();
+        Expect.True(play.Session.Progress.Has("example_killed_a_zoomer"));
+    }
+
+    /// <summary>
+    /// The way to play that is code begins its game with what it was chosen; the boss, its flames, the thing in the room,
+    /// the state it puts Samus in, the sequence its end starts, the moment and the decision are all code, and each does as
+    /// its code says.
+    /// </summary>
+    [Check]
+    public void AWayToPlayABossAndAllItsRoomAreCode()
+    {
+        using var play = new ModPlaying(static () => new ScriptedMode("modes/example_practice.json", []), "code");
+        GameSession session = play.Session;
+        Expect.True(session.Mode is ScriptedMode, $"{session.Mode.GetType().Name} is in control");
+        play.Press(GameAction.MenuRight);
+        play.Press(GameAction.Confirm);
+        play.Until(static session => session.Mode is PlayingMode);
+        Room arena = session.RoomInPlay!;
+        Expect.Equal("rooms/crateria/example_arena.room 15 morph", $"{arena.Scene} {session.Player.Inventory.Amount(Data.Amounts.Missiles)} {(session.Player.Inventory.Can(Data.Abilities.Morph) ? "morph" : "")}");
+        Expect.True(session.Saves.Has(session.Slot), "the game is saved as it begins");
+
+        var boss = (ScriptedEnemy)arena.Enemies.Single();
+        PixelPosition stood = boss.Position;
+        Expect.False(session.Player.Decides(PlayerDecisions.FallKeepsSpeedOffFloor), "the code answers no while the boss lives");
+        play.Until(_ => arena.Projectiles.OfType<ScriptedShot>().Any());
+        Expect.True(boss.Position != stood, "it flies as its code says");
+        ScriptedShot flame = arena.Projectiles.OfType<ScriptedShot>().First();
+        Pixels down = flame.Velocity.Y;
+        play.Run(4);
+        Expect.True(flame.HasEnded || flame.Velocity.Y - down == Pixels.FromNumber(0.25), $"its flames fall faster each update: {down} and then {flame.Velocity.Y}");
+
+        // The lift's touch puts her in the state that is code, which ends of itself.
+        RoomObject lift = arena.Objects.OfType<ScriptedObject>().Single();
+        session.Player.BeInvincibleFor(1000);
+        session.Player.Position = lift.Position;
+        play.Until(static session => session.Player.State is ScriptedState);
+        PixelPosition from = session.Player.Position;
+        play.Until(static session => session.Player.State is not ScriptedState);
+        Expect.True(session.Player.Position.Y < from.Y, "it lifted her");
+
+        boss.Die();
+        Expect.True(session.Progress.Has("example_boss_defeated"), "the moment's code recorded its end");
+        Expect.True(session.Player.Decides(PlayerDecisions.FallKeepsSpeedOffFloor), "the code answers yes once it is gone");
+        RoomSequence ending = arena.GetChildren().OfType<ScriptedSequence>().Single();
+        Expect.True(ending.IsRunning && arena.ShakeStrength > 0, "its end started the sequence, which shakes the room");
+        play.Until(_ => !ending.IsRunning);
+        Expect.Equal(60, ending.Elapsed - 1);
+    }
+
+    /// <summary>A page of a mod's own has the rows its code gives, and does what its code says of the one chosen; BACK leads to the mods.</summary>
+    [Check]
+    public void APageOfAModsOwnIsCode()
+    {
+        using var play = new ModPlaying(static () => new ScriptedPage("pages/example_hints.json", "example"), "code");
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.Confirm);
+        string said = string.Join(" ", Everything(play.Session.Mode).OfType<Godot.Label>().Where(label => label.Name.ToString().StartsWith("Said", StringComparison.Ordinal) && !label.IsQueuedForDeletion()).Select(label => label.Text));
+        Expect.True(said.StartsWith("THEY FALL", StringComparison.Ordinal), said);
+        play.Press(GameAction.Cancel);
+        Expect.True(play.Session.Mode is ModsMode, $"{play.Session.Mode.GetType().Name} follows");
+    }
+
+    /// <summary>An error in code stops play on the screen of a mod's failure, which names the mod, the file and the line; and so does code the player stops as it goes on without end.</summary>
+    [Check]
+    public void AFailureOfCodeStopsPlayAndNamesItsLine()
+    {
+        foreach ((string code, int line, string says) in new[]
+        {
+            ("local M = {}\nfunction M.step(self)\n  self:begin_gam()\nend\nreturn M", 3, "begin_gam"),
+            ("local M = {}\nfunction M.step(self)\n  self:write(1, 2, 3, 4)\nend\nreturn M", 3, "Text is wanted"),
+            ("local M = {}\nfunction M.step(self)\n  self.grant(3)\nend\nreturn M", 3, "Thing is wanted"),
+        })
+        {
+            using var play = new ModPlaying(static () => new ScriptedMode("modes/wrong.json", []), mods => mods.Install(folder =>
+            {
+                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\", \"version\": \"1\", \"game_versions\": \"0\" }");
+                File.WriteAllText(InstalledMods.PlaceIn(folder, "modes/wrong.json"), "{ \"name\": \"Wrong\", \"code\": \"code/wrong.luau\" }");
+                File.WriteAllText(InstalledMods.PlaceIn(folder, "code/wrong.luau"), code);
+            }));
+            play.Run(1);
+            Expect.True(play.Session.Mode is ModFailureMode, $"{says}: {play.Session.Mode.GetType().Name} is in control");
+            string[] told = [.. Everything(play.Session.Mode).OfType<Godot.Label>().Select(label => label.Text)];
+            Expect.True(told.Any(text => text.Contains($"CODE/WRONG.LUAU, LINE {line}", StringComparison.Ordinal)), string.Join(" / ", told));
+            Expect.True(string.Join(" ", told).Contains(says.ToUpperInvariant(), StringComparison.Ordinal), string.Join(" / ", told));
+        }
+
+        using var hung = new LuauMod("hung", static (code, milliseconds) =>
+        {
+            if (milliseconds is not null)
+                code.Stop();
+        });
+        int module = hung.Load("code/hung.luau", "local M = {}\nfunction M.go()\n  while true do end\nend\nfunction M.fine() return 1 end\nreturn M");
+        ModCodeException? stopped = null;
+        try
+        {
+            hung.Call(hung.Find(module, "go")!.Value, [], []);
+        }
+        catch (ModCodeException exception)
+        {
+            stopped = exception;
+        }
+
+        Expect.Equal("code/hung.luau:3: stopped by the player", stopped?.Problem ?? "nothing");
+        Expect.Equal(1, hung.Call(hung.Find(module, "fine")!.Value, [], new ModValue[1]), "what is called next runs");
+    }
+
+    private static IEnumerable<Godot.Node> Everything(Godot.Node node) => node.GetChildren().SelectMany(child => Everything(child).Prepend(child));
+
+    private sealed class ModPlaying : IDisposable
+    {
+        private readonly GameLoop _loop = new() { Name = "ExampleLoop" };
+        private readonly string _folder = Path.Combine(Path.GetTempPath(), "example-mod-" + Guid.NewGuid().ToString("N"));
+        private readonly ModdedGame _game;
+
+        /// <summary>Plays with the project's example mod, its options <paramref name="on"/> switched on and the rest off.</summary>
+        public ModPlaying(Func<GameMode> first, params string[] on)
+            : this(first, ProjectMods.InstallInto, new ProjectMod("example", on))
+        {
+        }
+
+        public ModPlaying(Func<GameMode> first, Action<InstalledMods> installs)
+            : this(first, (folder, _) =>
+            {
+                var mods = new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+                installs(mods);
+                return mods;
+            })
+        {
+        }
+
+        private ModPlaying(Func<GameMode> first, Func<string, IReadOnlyList<ProjectMod>, InstalledMods> installs, params ProjectMod[] mods)
+        {
+            _game = ModdedGame.Of(first);
+            Options options = Options.Load(Path.Combine(_folder, "options.json"), _game.StandardBindings);
+            options.AddMissingControls(_game.StandardControls);
+            InstalledMods installed = installs(Path.Combine(_folder, InstalledMods.Folder), mods);
+            _loop.Start(_game, new NothingPressed(), ContentLibrary.ForProject(), installed, new SaveFile(Path.Combine(_folder, "saves"), _game.SaveSlots), options);
+            TestRunner.Stage.AddChild(_loop);
+            _loop.SetPhysicsProcess(false);
+            Expect.Equal("", string.Join("\n", installed.AllSetAside), "the mods are read through and right");
+        }
+
+        public GameSession Session => _loop.Session;
+
+        public void Run(int updates)
+        {
+            for (int update = 0; update < updates; update++)
+                Session.Step(GameInput.None);
+        }
+
+        public void Press(GameAction action)
+        {
+            Session.Step(new GameInput([action], [action]));
+            Run(1);
+        }
+
+        /// <summary>Plays with nothing held until <paramref name="holds"/>, which it does within the updates a check can wait.</summary>
+        public void Until(Func<GameSession, bool> holds)
+        {
+            for (int update = 0; update < 2000; update++)
+            {
+                if (holds(Session))
+                    return;
+                Run(1);
+                Expect.True(Session.Mode is not ModFailureMode, "play stops at a failure of the mod");
+            }
+
+            throw new CheckFailedException($"It was not so in 2000 updates; {Session.Mode.GetType().Name} is in control.");
+        }
+
+        /// <summary>Puts Samus in <paramref name="room"/>, come in by <paramref name="entry"/>.</summary>
+        public Room Enter(string room, string entry)
+        {
+            Until(static session => session.Mode is PlayingMode);
+            var playing = (PlayingMode)Session.Mode;
+            playing.ChangeRoom(room, new RoomEntry(entry, PixelVelocity.Zero, Facing.Right));
+            return playing.Room;
+        }
+
+        public void Dispose()
+        {
+            TestRunner.Stage.RemoveChild(_loop);
+            _loop.Free();
+            _game.Dispose();
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+}

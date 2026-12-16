@@ -112,7 +112,9 @@ public static class DataForms
         DataForm.Of("objects/ceres_getaway_wings.json", static () => new WingLeftoversData().Deserialize),
         DataForm.Of("objects/samus_eater.json", static () => new SamusEatersData().Deserialize),
 
-        // The randomizer's, which only its mod gives.
+        // What only mods give: ways to play and pages of their own, which are code, and the randomizer.
+        new("modes/*.json", static (content, path) => Menus.ScriptedScreen.Read(content, path)),
+        new("pages/*.json", static (content, path) => Menus.ScriptedScreen.Read(content, path)),
         new(RandomizerSettings.File, static (content, _) => RandomizerFiles.Settings(content)),
         new(RandomizerSettings.LogicFile, static (content, _) => RandomizerFiles.Logic(content)),
         new(RandomizerSettings.EscapeFile, static (content, _) => RandomizerFiles.Escape(content)),

@@ -114,6 +114,8 @@ public partial class ModsMode(string? opens = null) : GameMode
         Details,
         More,
         Previews,
+        OpenPage,
+        Reload,
     }
 
     /// <summary>A row: what it does, and what it names: a mod installed, an option of the mod shown, a mod offered, or a repository.</summary>
@@ -360,6 +362,16 @@ public partial class ModsMode(string? opens = null) : GameMode
                 int next = _tag is null ? 0 : tags.ToList().FindIndex(tag => string.Equals(tag, _tag, StringComparison.OrdinalIgnoreCase)) + 1;
                 _tag = next < tags.Count ? tags[next] : null;
                 Open(Page.Search, null, _row);
+                return;
+            case Act.Reload:
+                Session.ReadModsAgain();
+                Changed(null);
+                return;
+            case Act.OpenPage:
+                string page = Key(row), of = KeyShown();
+                ScreenFade fade = _fade ?? throw NotShown();
+                fade.FadeOut(fade.Levels);
+                _afterFade = () => new ScriptedPage(page, of);
                 return;
             case Act.Details:
                 (_from, _detailsAt) = (_page, 0);
@@ -737,7 +749,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         Page.Top => [new(Act.Installed), new(Act.Browse), new(Act.OpenSearch), new(Act.Repositories), new(Act.Import), new(Act.Back)],
         Page.Installed => [.. Mods.All.Select(mod => new Row(Act.OpenInstalled, mod.Id)), new(Act.Back)],
         Page.InstalledMod => key is { } id && Mods.Find(id) is var mod
-            ? [new(Act.Switch), .. mod.Options.Select(option => new Row(Act.SwitchOption, option.Id)), .. AboutRows(mod.Manifest), new(Act.MoveUp), new(Act.MoveDown), .. mod.Manifest.Source is null ? Array.Empty<Row>() : [new(Act.Update)], new(Act.Uninstall), new(Act.Back)]
+            ? [new(Act.Switch), .. mod.Options.Select(option => new Row(Act.SwitchOption, option.Id)), .. PagesOf(mod).Select(page => new Row(Act.OpenPage, page)), .. AboutRows(mod.Manifest), new(Act.MoveUp), new(Act.MoveDown), new(mod.Manifest.Source is null ? Act.Reload : Act.Update), new(Act.Uninstall), new(Act.Back)]
             : throw new InvalidOperationException("A mod's page is of no mod."),
         Page.Browse => [.. (_offered ?? []).Select(mod => new Row(Act.OpenOffered, KeyOf(mod))), new(Act.Back)],
         Page.Search => [new(Act.Search), .. TagsOffered().Count > 0 ? [new Row(Act.Tag)] : Array.Empty<Row>(),
@@ -756,6 +768,10 @@ public partial class ModsMode(string? opens = null) : GameMode
     private Row[] OfferedRows(RepositoryMod offered) => InstalledAs(offered.Id) is { } installed
         ? [.. AboutRows(offered.Manifest), .. NewerThan(offered, installed) ? [new Row(Act.Update)] : Array.Empty<Row>(), new(Act.Uninstall), new(Act.Back)]
         : [.. AboutRows(offered.Manifest), new(Act.Install), new(Act.Back)];
+
+    /// <summary>The pages of its own <paramref name="mod"/> gives, while it is on, by their data files (#4979).</summary>
+    private IEnumerable<string> PagesOf(InstalledMod mod) => Session.Content.FilesWithin(ScriptedPage.Folder).Select(file => $"{ScriptedPage.Folder}/{file}")
+        .Where(page => Path.GetFullPath(Session.Content.FileOf(page)).StartsWith(mod.Folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>DETAILS, and PREVIEWS where the mod <paramref name="manifest"/> describes gives previews.</summary>
     private static Row[] AboutRows(Rebirth.Values.ModManifestData manifest) =>
@@ -921,6 +937,8 @@ public partial class ModsMode(string? opens = null) : GameMode
         Act.Details => Session.Text.Get("mods_details"),
         Act.More => Session.Text.Get("mods_more"),
         Act.Previews => Session.Text.Get("mods_previews"),
+        Act.Reload => Session.Text.Get("mods_reload"),
+        Act.OpenPage => Shortened(ScriptedScreen.Read(Session.Content, Key(row)).Name.ToUpperInvariant(), WideLetters),
         Act.OpenRepository => Fitted(Key(row).ToUpperInvariant(), WideLetters),
         Act.AddRepository => Session.Text.Get("mods_add_repository"),
         _ => Session.Text.Get("mods_remove"),

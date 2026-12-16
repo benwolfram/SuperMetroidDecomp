@@ -73,7 +73,7 @@ internal static class Proof
     public static int Run()
     {
         const int wavers = 32, updates = 20_000;
-        using var mod = new LuauMod("proof");
+        using var mod = new LuauMod("proof", static (_, _) => { });
         var bodies = new Dictionary<int, Body>();
         Body Of(ModValue value) => bodies.TryGetValue(value.Thing.Number, out Body? body) ? body : throw new InvalidOperationException("The thing is gone.");
         mod.Offer("enemy", "facing", (given, results) => { results[0] = ModValue.Of(Of(given[0]).Facing); return 1; });
@@ -133,7 +133,7 @@ internal static class Proof
         mod.Forget(gone);
         Check("a thing that is gone is an error, not a crash", Error(() => mod.Call(behave, [ModValue.Of(gone)], [])) is not null);
 
-        using var hung = new LuauMod("hung");
+        using var hung = new LuauMod("hung", static (_, _) => { });
         int loops = hung.Find(hung.Load("hang.luau", "return { run = function()\n while true do\n pcall(function() while true do end end) end end }"), "run")!.Value;
         new Thread(() => { Thread.Sleep(200); hung.Stop(); }).Start();
         string? stopped = Error(() => hung.Call(loops, [], []));

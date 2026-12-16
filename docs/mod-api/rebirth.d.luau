@@ -1,0 +1,404 @@
+--!strict
+-- The things of the game a mod's code knows, and the functions it may give for each. Written by tools/mod-api.ps1
+-- from what the game's classes mark for mods; not to be changed by hand.
+
+-- What an enemy is. The base owns what every enemy has: health, reacting to a hit, being hurt and stunned, statuses such as frozen, dying and what it leaves, hurting the player on contact, its timelines and its shots, and being stepped by its room. A particular enemy adds only its own behaviour. A boss is an enemy too: one scene, its parts child nodes with their own hurtboxes.
+export type Enemy = {
+    -- The energy it has left.
+    energy: (self: Enemy) -> number,
+    -- The energy it began with.
+    most_energy: (self: Enemy) -> number,
+    -- Where the player is.
+    player_position: (self: Enemy) -> (number, number),
+    -- Turns it to face the other way.
+    turn_round: (self: Enemy) -> (),
+    -- Moves it across by `distance`, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it.
+    move_across: (self: Enemy, distance: number) -> boolean,
+    -- Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.
+    move_down: (self: Enemy, distance: number) -> boolean,
+    -- Leaves an effect, the timeline `file`, at `at`.
+    leave_effect: (self: Enemy, file: string, at_x: number, at_y: number) -> (),
+    -- Where it is, exactly.
+    position: (self: Enemy) -> (number, number),
+    -- Sets it: where it is, exactly.
+    set_position: (self: Enemy, x: number, y: number) -> (),
+    -- Its speed.
+    velocity: (self: Enemy) -> (number, number),
+    -- Sets it: its speed.
+    set_velocity: (self: Enemy, x: number, y: number) -> (),
+    -- The way it faces.
+    facing: (self: Enemy) -> "left" | "right",
+    -- Sets it: the way it faces.
+    set_facing: (self: Enemy, facing: "left" | "right") -> (),
+    -- The room it is in.
+    room: (self: Enemy) -> Room,
+    -- The status it is in, by name; empty for none.
+    status: (self: Enemy) -> string,
+    -- How many more updates the enemy's status lasts; none when it is in no status.
+    status_updates_left: (self: Enemy) -> number,
+    -- Whether it has been destroyed.
+    is_dead: (self: Enemy) -> boolean,
+    -- How many turns it has taken while awake before the one it is taking: its first turn reads none. The count moves on once the turn's behaviour has been played, a hurt's or a frozen turn too, and before its timeline moves on, so a cue reads the turn counted. Play begun where another left off takes up its count.
+    updates: (self: Enemy) -> number,
+    -- The name of the timeline it is showing; empty for none.
+    playing: (self: Enemy) -> string,
+    -- Whether the timeline it is showing, one that does not loop, has played through.
+    animation_is_over: (self: Enemy) -> boolean,
+    -- The side of it the player is on, by whole pixels: left when the player's whole pixel across is less than its own, right otherwise, so right when the two are in the same pixel.
+    toward_player: (self: Enemy) -> "left" | "right",
+    -- Shows the timeline named `name` from its start. Naming the one showing changes nothing unless `restart` is asked for.
+    play: (self: Enemy, name: string, restart: boolean?) -> (),
+    -- Launches one of its shots from `at` at `velocity`, and returns the projectile. The shot begins on the whole pixels of the place given, whatever part of a pixel the enemy's own place lends it, as the cartridge starts nearly everything its enemies launch; with `keeps_part_pixel` it begins exactly there, part of a pixel and all, as a Cacatac's spike does.
+    fire: (self: Enemy, shot: string, at_x: number, at_y: number, velocity_x: number, velocity_y: number, keeps_part_pixel: boolean?) -> Shot,
+    -- Asks for a sound, with a priority for a name that does not say its own.
+    sound: (self: Enemy, sound: string, priority: "when_idle" | "low" | "normal" | "high" | "essential"?) -> (),
+    -- Makes the enemy flash for `updates` updates, as a hit that hurt it does.
+    flash_for: (self: Enemy, updates: number) -> (),
+    -- Makes it one no hit can land on for `updates` updates, as after a hit whose reaction says so.
+    be_unhittable_for: (self: Enemy, updates: number) -> (),
+    -- Destroys the enemy: it is recorded as gone and taken out of its room, and it leaves its remains, which play its death and then leave its drop. One with no death to play leaves its drop at once. The death is the one its data gives for what destroyed it.
+    die: (self: Enemy) -> (),
+    -- Puts the enemy in a status for a number of updates. Frozen, it stops and blocks and carries: by its solid collider, or, having none, by one the shape of its body.
+    begin_status: (self: Enemy, status: string, updates: number) -> (),
+    -- Shakes the enemy where it is shown: for the next `shows` updates it is shown a pixel to the right or to the left by turns, by its own count of turns. Only what is seen moves: it is met where it is.
+    shake_for: (self: Enemy, shows: number) -> (),
+    [string]: any,
+}
+
+-- The engine's player controller: what a metroidvania's player character is. It owns the player's place and speed, facing and aim, what they are doing, their inventory and weapons, and their hurt and invincible state. It turns input into movement and actions, moves with the room's mover, fires, takes hits, collects, and applies to itself what the room reports. It knows no enemy, room object or item by type. A game's player is this, plus what is its own.
+export type Player = {
+    -- Whether the equipment the player has on lets them do `ability`.
+    can: (self: Player, ability: string) -> boolean,
+    -- Whether the player owns `equipment`.
+    owns: (self: Player, equipment: string) -> boolean,
+    -- Gives the player `equipment`, switched on.
+    grant: (self: Player, equipment: string) -> (),
+    -- How much of `what` the player has: "energy", "missiles" and the others their data names.
+    amount: (self: Player, what: string) -> number,
+    -- The most of `what` the player can hold.
+    capacity: (self: Player, what: string) -> number,
+    -- Gives the player `quantity` of `what`, up to the most they can hold.
+    add: (self: Player, what: string, quantity: number) -> (),
+    -- Makes the most of `what` the player can hold `by` more, and gives them as much.
+    expand: (self: Player, what: string, by: number) -> (),
+    -- Takes `quantity` of `what` from the player, and says whether they had it: where they had not, none is taken.
+    spend: (self: Player, what: string, quantity: number) -> boolean,
+    -- Whether the player holds `action`: "left", "jump", "attack" and the others their bindings name.
+    holds: (self: Player, action: string) -> boolean,
+    -- Whether the player began to hold `action` on this update.
+    pressed: (self: Player, action: string) -> boolean,
+    -- The player's speed across and down, an update.
+    speed: (self: Player) -> (number, number),
+    -- Moves the player across by `distance` as far as the room lets them, and says whether it stopped them: for a state of code's.
+    move_across: (self: Player, distance: number) -> boolean,
+    -- Moves the player down by `distance`, or up where that is less than nothing, as far as the room lets them, and says whether it stopped them: for a state of code's.
+    move_down: (self: Player, distance: number) -> boolean,
+    -- Puts the player in the state that is the code `file`, a path in the mod, until it finishes.
+    enter_state: (self: Player, file: string) -> (),
+    -- Where the player is, exactly.
+    position: (self: Player) -> (number, number),
+    -- Sets it: where the player is, exactly.
+    set_position: (self: Player, x: number, y: number) -> (),
+    -- Starts the player rising at `speed`.
+    rise: (self: Player, speed: number) -> (),
+    -- The way the player faces.
+    facing: (self: Player) -> "left" | "right",
+    -- Sets it: the way the player faces.
+    set_facing: (self: Player, facing: "left" | "right") -> (),
+    -- The form the player's body is in, by name.
+    form: (self: Player) -> string,
+    -- The room the player is in.
+    room: (self: Player) -> Room,
+    -- Whether the player is dying: their energy is gone, nothing saved them, and the game plays their death.
+    is_dying: (self: Player) -> boolean,
+    -- Whether the player cannot be hurt just now, having just been hurt.
+    is_invincible: (self: Player) -> boolean,
+    -- Whether the player stands on terrain or a solid.
+    is_on_ground: (self: Player) -> boolean,
+    -- Makes the player unable to be hurt for `updates` updates, as after a hit.
+    be_invincible_for: (self: Player, updates: number) -> (),
+    -- Brings the player's own speed across to rest and makes them steered. A dash is left as it is.
+    come_to_rest: (self: Player) -> (),
+    [string]: any,
+}
+
+-- Something launched to deliver a hit, living on its own once launched. It moves, hits what it meets, and removes itself. It never decides what its target does about the hit, and never knows what its target is. How it behaves is its projectile settings; a projectile with behaviour no setting gives is a class on this one.
+export type Shot = {
+    -- Ends it where it is, leaving what its data says it leaves.
+    end_now: (self: Shot) -> (),
+    -- Where it is, exactly.
+    position: (self: Shot) -> (number, number),
+    -- Sets it: where it is, exactly.
+    set_position: (self: Shot, x: number, y: number) -> (),
+    -- Its speed.
+    velocity: (self: Shot) -> (number, number),
+    -- Sets it: its speed.
+    set_velocity: (self: Shot, x: number, y: number) -> (),
+    -- The room it is in.
+    room: (self: Shot) -> Room,
+    -- Whether it has ended.
+    has_ended: (self: Shot) -> boolean,
+    -- How many updates it has been in its room.
+    age: (self: Shot) -> number,
+    -- Starts the projectile on another timeline, by its data file.
+    play_timeline: (self: Shot, file: string) -> (),
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "shot"; each left out does as the game does.
+export type ShotCode = {
+    -- Called once as the projectile enters its room.
+    on_launched: ((self: Shot, room: Room) -> ())?,
+    -- Called for each cue the projectile's timeline reaches, but a cue of its size, which the projectile takes itself. A projectile of its own class acts on its cues here.
+    on_cue: ((self: Shot, room: Room, cue: string) -> ())?,
+    -- Called each update before the projectile changes speed and travels. A projectile of its own class acts here.
+    before_travel: ((self: Shot, room: Room) -> ())?,
+    -- Called as the projectile is stopped by terrain or a solid, before it ends.
+    on_met_terrain: ((self: Shot, room: Room) -> ())?,
+    -- Called as the projectile ends, after it has left what its settings say it leaves.
+    on_ended: ((self: Shot, room: Room) -> ())?,
+    [string]: any,
+}
+
+-- An enemy whose behaviour is a mod's code: everything an enemy has is the base's, and each thing a particular enemy adds is asked of the code its data names, by the function of its name. A function the code leaves out does as the base does. Its definition names this class's scene, and its colliders are whatever the definition gives, each with the role of its name.
+export type ScriptedEnemy = Enemy & {
+    -- The number its data file gives under `name` in its numbers.
+    number: (self: ScriptedEnemy, name: string) -> number,
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "scripted_enemy"; each left out does as the game does.
+export type ScriptedEnemyCode = {
+    -- Called once as the enemy enters its room, after its values are loaded.
+    on_enter_room: ((self: ScriptedEnemy) -> ())?,
+    -- This enemy's own behaviour for one update.
+    behave: ((self: ScriptedEnemy) -> ())?,
+    -- Called in its behaviour's place on each turn a hurt holds the behaviour off: what of the enemy goes on while its body flashes. Nothing, unless the enemy says otherwise.
+    while_hurt: ((self: ScriptedEnemy) -> ())?,
+    -- Called for each cue the enemy's timeline reaches that is the enemy's own. The base acts on three itself: "sound:" and a sound's name asks for that sound, "always_active" makes the enemy go on behaving however far from the view it is, and "not_always_active" ends that.
+    on_cue: ((self: ScriptedEnemy, cue: string) -> ())?,
+    -- Whether it stops `hit`, a shot that would go on through it, where the shot met `part` of it.
+    stops: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, part: string) -> boolean)?,
+    -- Called when a hit has emptied the enemy's health. An enemy whose death plays out over some updates returns false, takes no more hits, and calls die itself when it is done.
+    dies_at_once: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string) -> boolean)?,
+    -- Called when a hit hurt the enemy without destroying it.
+    on_hurt: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, part: string) -> ())?,
+    -- Called as the enemy is destroyed, before it leaves its room.
+    on_died: ((self: ScriptedEnemy) -> ())?,
+    -- Called as the enemy is put in a status.
+    on_status_began: ((self: ScriptedEnemy, status: string) -> ())?,
+    -- Called as a status the enemy was in ends.
+    on_status_ended: ((self: ScriptedEnemy, status: string) -> ())?,
+    -- Called in its behaviour's place on each turn that begins with it frozen and no hurt holding it, as while hurt is on a turn a hurt holds it: what of the enemy goes on while its body stands frozen. The turn that finds the freeze's time run out is one of them: the freeze has ended by the time this is called on it (is frozen is false), and its behaviour comes back on the turn after. Nothing, unless the enemy says otherwise.
+    while_frozen: ((self: ScriptedEnemy) -> ())?,
+    -- Called when the enemy's touch has hurt the player.
+    on_touched_player: ((self: ScriptedEnemy) -> ())?,
+    [string]: any,
+}
+
+-- A thing in a room whose behaviour is a mod's code: it moves and shows its timelines as any creature of a room does, hurts nothing and cannot be hurt, and each thing it adds is asked of the code its data names. It is told words as anything that can be told is.
+export type ScriptedObject = Creature & {
+    -- The number its data file gives under `name` in its numbers.
+    number: (self: ScriptedObject, name: string) -> number,
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "scripted_object"; each left out does as the game does.
+export type ScriptedObjectCode = {
+    -- Called once as the object enters its room, after its values are loaded: it asks progress about itself and sets itself up.
+    on_enter_room: ((self: ScriptedObject) -> ())?,
+    -- What this object finds of the player on this update (meet player): nothing, unless a kind says so.
+    on_meet_player: ((self: ScriptedObject) -> ())?,
+    -- This creature's own behaviour for one update.
+    behave: ((self: ScriptedObject) -> ())?,
+    -- Called for each cue its timeline reaches that is its own. The base acts on one itself: "sound:" and a sound's name asks for that sound.
+    on_cue: ((self: ScriptedObject, cue: string) -> ())?,
+    -- It is told `what` by a trigger of the room, a rule, or other code.
+    on_told: ((self: ScriptedObject, what: string) -> ())?,
+    [string]: any,
+}
+
+-- A state of the player's that is a mod's code, the file `file`, which other code puts the player in: nothing moves them in it but what the code does, until it is finished with and they are at rest again.
+export type State = {
+    -- The player.
+    player: (self: State) -> Player,
+    -- The look the player is shown in, by the name of one of the looks their pictures have; standing, until code says otherwise.
+    look: (self: State) -> string,
+    -- Sets it: the look the player is shown in, by the name of one of the looks their pictures have; standing, until code says otherwise.
+    set_look: (self: State, look: string) -> (),
+    -- Ends the state as the update ends: the player is at rest, standing or falling, from the next.
+    finish: (self: State) -> (),
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "state"; each left out does as the game does.
+export type StateCode = {
+    -- The player has come into the state.
+    enter: ((self: State) -> ())?,
+    -- One update of the state: what moves the player in it.
+    move: ((self: State) -> ())?,
+    -- The player is leaving the state, finished with or thrown out of it by a hurt.
+    exit: ((self: State) -> ())?,
+    [string]: any,
+}
+
+-- A harmless animal that moves by its own behaviour. It cannot be hurt and hurts nothing. A particular creature supplies only its behaviour; the base shows the timelines its data names, passes it their cues, and moves it through terrain.
+export type Creature = Object & {
+    -- Moves it across by `distance`, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it.
+    move_across: (self: Creature, distance: number) -> boolean,
+    -- Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.
+    move_down: (self: Creature, distance: number) -> boolean,
+    -- The speed it is moving at, an update.
+    velocity: (self: Creature) -> (number, number),
+    -- Sets it: the speed it is moving at, an update.
+    set_velocity: (self: Creature, x: number, y: number) -> (),
+    -- The way it faces.
+    facing: (self: Creature) -> "left" | "right",
+    -- Sets it: the way it faces.
+    set_facing: (self: Creature, facing: "left" | "right") -> (),
+    -- The name of the timeline it is showing.
+    playing: (self: Creature) -> string,
+    -- Shows the timeline named `name` from its start. Naming the one showing changes nothing unless `restart` is asked for.
+    play: (self: Creature, name: string, restart: boolean?) -> (),
+    -- Asks for a sound; an empty name asks for none.
+    sound: (self: Creature, sound: string) -> (),
+    [string]: any,
+}
+
+-- One room of the game: a scene. It owns its terrain, everything placed in it, its collision, and the lists of what is alive in it. It sets itself up when entered, steps everything in it in a fixed order, and forgets everything when it is left; only facts recorded in progress survive. It holds no enemy's or object's behaviour.
+export type Room = {
+    -- Whether `fact` is recorded in the game's progress.
+    has_fact: (self: Room, fact: string) -> boolean,
+    -- Records `fact` in the game's progress, which the saved game keeps.
+    record_fact: (self: Room, fact: string) -> (),
+    -- A whole number from 0 up to, and not, `count`, by the game's own chance: a recording played again draws the same.
+    random_below: (self: Room, count: number) -> number,
+    -- Brings in an enemy made from `definition` at `at`, named `name` in the room.
+    spawn: (self: Room, definition: string, name: string, at_x: number, at_y: number) -> Enemy,
+    -- The enemy named `name` in the room; nil where none is there any more.
+    enemy: (self: Room, name: string) -> Enemy?,
+    -- The thing named `name` in the room that is no enemy; nil where none is.
+    object: (self: Room, name: string) -> Object?,
+    -- The sequence named `name` of the room; nil where it has none.
+    sequence: (self: Room, name: string) -> Sequence?,
+    -- Tells the thing named `name` in the room `what`, as a trigger does: a gate to "open", a sequence to "start".
+    tell: (self: Room, name: string, what: string) -> (),
+    -- Puts the patch `name` of the room's layout in place.
+    apply_patch: (self: Room, name: string) -> (),
+    -- Has the sound `name` heard.
+    play_sound: (self: Room, name: string) -> (),
+    -- Has the message `name`, one of the game's words, shown as soon as none is.
+    show_message: (self: Room, name: string) -> (),
+    -- The width and height of the room.
+    size: (self: Room) -> (number, number),
+    -- The corner of the view at the top left, and what of the room is seen is right of it and below.
+    view: (self: Room) -> (number, number),
+    -- The name the world knows the room by: its scene, or for a room made by code, its node's name.
+    path: (self: Room) -> string,
+    -- The player.
+    player: (self: Room) -> Player,
+    -- How many enemies have been killed in the room since it was set up, counting each time one that comes back is killed.
+    enemies_killed: (self: Room) -> number,
+    -- Whether any enemy in the room is alive.
+    has_live_enemies: (self: Room) -> boolean,
+    -- Starts the room shaking: so hard, for so long, thrown which way, and what of it is thrown (its tiles, its backdrops, what its enemies have launched and left). A room with no earthquake of its own is given one.
+    shake: (self: Room, strength: number, updates: number, way: "across" | "down" | "both", reach: "tiles" | "tiles_and_backdrops" | "everything" | "backdrops_and_things") -> (),
+    -- Shows or hides the pictures behind the room (its backdrops): a player's scope that sees through the room hides them while it looks, as the cartridge's X-ray shows what it reveals in place of the room's background. A floor (turning floor) is the picture of the room's rock, the cartridge's first layer, which its X-ray keeps, not its background: it stays.
+    show_backdrops: (self: Room, shown: boolean) -> (),
+    [string]: any,
+}
+
+-- A placed, interactive fixture of a room that is not an enemy. It owns its place, its colliders, its own state and its settings, and manages its own reaction to the player, to hits and to progress. It changes nothing else except through that thing's own methods.
+export type Object = {
+    -- Where it is, exactly.
+    position: (self: Object) -> (number, number),
+    -- Sets it: where it is, exactly.
+    set_position: (self: Object, x: number, y: number) -> (),
+    -- The room it is in.
+    room: (self: Object) -> Room,
+    -- Whether progress remembers this thing's fact.
+    is_remembered: (self: Object) -> boolean,
+    [string]: any,
+}
+
+-- A scripted sequence belonging to one room. It owns its own timeline, and at the right moments tells the room's objects, terrain, effects and camera what to do through their own methods. It holds no behaviour that belongs to something in the room. It starts when it is told to "start", or by itself as the room is set up if its condition holds or the room was entered at the entry point it names.
+export type Sequence = {
+    -- How many updates the sequence has played since it started.
+    elapsed: (self: Sequence) -> number,
+    -- The room the sequence is of, from the room's setting up on.
+    room: (self: Sequence) -> Room,
+    -- Starts the sequence from the beginning. Starting one that is playing changes nothing.
+    start: (self: Sequence) -> (),
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "sequence"; each left out does as the game does.
+export type SequenceCode = {
+    -- Called as the sequence starts, before its first update is played: as its room is set up, for one that starts by itself, with the player already in the room. What must hold from the first moment is done here.
+    on_started: ((self: Sequence) -> ())?,
+    -- Plays the update that comes `elapsed` updates after the sequence started, and returns whether that was its last.
+    play: ((self: Sequence, room: Room, elapsed: number) -> boolean)?,
+    -- Called in place of an update of the sequence while the room is held still, as under a player's state that stops it: the sequence does not move on, and nothing happens. A sequence with something that goes on all the same, a count kept through held time say, plays that here.
+    while_room_held: ((self: Sequence, room: Room) -> ())?,
+    -- Called when the sequence is told anything but "start". A sequence that knows other words acts on them here.
+    on_told: ((self: Sequence, what: string) -> ())?,
+    [string]: any,
+}
+
+-- A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title.
+export type Mode = {
+    -- Writes `text` in the menus' small lettering, each letter 8 pixels wide, on the screen of 256 by 224 pixels, in place of what was last written as `name`; no text takes it away.
+    write: (self: Mode, name: string, text: string, x: number, y: number) -> (),
+    -- Whether `action` was pressed on this update: "confirm", "cancel", "menu_up", "menu_down" and the rest.
+    pressed: (self: Mode, action: string) -> boolean,
+    -- Has the sound `name` heard.
+    play_sound: (self: Mode, name: string) -> (),
+    -- Has the game it begins record `fact` as it begins.
+    record_fact: (self: Mode, fact: string) -> (),
+    -- Has the game it begins begin with `equipment` hers, switched on.
+    grant: (self: Mode, equipment: string) -> (),
+    -- Has the game it begins begin with `by` more of `what`, and room for as much.
+    expand: (self: Mode, what: string, by: number) -> (),
+    -- Begins its game, in `room` at the entry point `entry_point`, and saves it there.
+    begin_game: (self: Mode, room: string, entry_point: string) -> (),
+    -- Goes to the title, no game begun.
+    go_to_title: (self: Mode) -> (),
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "mode"; each left out does as the game does.
+export type ModeCode = {
+    -- It has the screen: what it shows is put there.
+    enter: ((self: Mode) -> ())?,
+    -- One update of it.
+    step: ((self: Mode) -> ())?,
+    [string]: any,
+}
+
+-- A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the mod's page again.
+export type Page = {
+    -- Adds a row named `name`, and gives its number, from 1. Rows are added as the page is opened.
+    add_row: (self: Page, name: string) -> number,
+    -- Shows `value` beside the row `row`.
+    set_value: (self: Page, row: number, value: string) -> (),
+    -- Says `words` beneath the rows, in place of what it said before.
+    say: (self: Page, words: string) -> (),
+    -- Has the sound `name` heard.
+    play_sound: (self: Page, name: string) -> (),
+    -- Closes the page.
+    close: (self: Page) -> (),
+    [string]: any,
+}
+
+-- What code may give for a thing of the kind "page"; each left out does as the game does.
+export type PageCode = {
+    -- The page is opened: its rows are added here.
+    enter: ((self: Page) -> ())?,
+    -- The row `row` was chosen, by the number it was added as.
+    on_chosen: ((self: Page, row: number) -> ())?,
+    -- The cursor has come to the row `row`.
+    on_moved_to: ((self: Page, row: number) -> ())?,
+    [string]: any,
+}
+
+return nil

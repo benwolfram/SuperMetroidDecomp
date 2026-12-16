@@ -1,5 +1,6 @@
 using Engine.Actors.Components;
 using Engine.Content;
+using Engine.Mods;
 using Engine.Shared;
 using Godot;
 
@@ -17,6 +18,7 @@ namespace Engine.World;
 /// "picture_offset": { "x": -8, "y": -8 }
 /// </code>
 /// </remarks>
+[ModKind("object")]
 public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsDefinition, IRemembered, Core.ISoundSource
 {
     /// <inheritdoc/>
@@ -50,13 +52,16 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsD
 
     private Room? _room;
 
-    /// <inheritdoc/>
+    /// <summary>Where it is, exactly.</summary>
+    [ForMods(Settable = true)]
     public new PixelPosition Position { get; set; }
 
     /// <summary>The room it is in.</summary>
+    [ForMods]
     public Room Room => _room ?? throw new InvalidOperationException($"The room object \"{Name}\" is not in a room.");
 
     /// <summary>Whether progress remembers this thing's fact.</summary>
+    [ForMods]
     protected bool IsRemembered => RememberedAs.Length > 0 && Room.Session.Progress.Has(RememberedAs);
 
     /// <inheritdoc/>
@@ -110,6 +115,7 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsD
     }
 
     /// <summary>Called once as the object enters its room, after its values are loaded: it asks progress about itself and sets itself up.</summary>
+    [AsksMods]
     protected virtual void OnEnterRoom()
     {
     }
@@ -148,6 +154,7 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsD
     internal void MeetPlayer() => OnMeetPlayer();
 
     /// <summary>What this object finds of the player on this update (<see cref="MeetPlayer"/>): nothing, unless a kind says so.</summary>
+    [AsksMods]
     protected virtual void OnMeetPlayer()
     {
     }

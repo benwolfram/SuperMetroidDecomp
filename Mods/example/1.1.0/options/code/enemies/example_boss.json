@@ -1,0 +1,19 @@
+// An enemy whose behaviour is code. What it looks like, what hurts it and what it leaves are data, as any enemy's are.
+{
+  "made_from": "enemies/multiviola.json",
+  "scene": "res://engine/mods/scripted_enemy.tscn",
+  "code": "code/boss.luau",
+  "numbers": { "speed": 1.25, "fires_every": 90 },
+  "health": 300,
+  "contact_damage": 20,
+  "shots": {
+    "flame": {
+      "damage": 10,
+      "code": "code/flame.luau",
+      "projectile": {
+        "width": 8, "height": 8, "meeting_terrain": "ends", "meeting_target": "ends", "met_by_shot": "destroyed",
+        "timeline": "bosses/bomb_torizo/orb_{side}.json", "shot_timeline": "bosses/bomb_torizo/orb_shot.json",
+      },
+    },
+  },
+}

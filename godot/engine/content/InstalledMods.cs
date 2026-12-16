@@ -192,6 +192,16 @@ public sealed partial class InstalledMods
         throw new ModException(new ModFailure(saved.Id, saved.Name, saved.Version, null, 0, null, ("mod_missing", [("name", saved.Name), ("version", saved.Version)])));
     }
 
+    /// <summary>Takes the mods' files as they are in their folders now, whatever was known of them: for one whose maker changes them there as the game runs.</summary>
+    /// <exception cref="ContentException">A mod's manifest cannot be read any more.</exception>
+    internal void ReadAgain()
+    {
+        for (int at = 0; at < _mods.Count; at++)
+            _mods[at] = Load(_mods[at].Id, Path.GetFileName(_mods[at].Folder), _mods[at].On, _mods[at].Options.ToDictionary(option => option.Id, option => option.On));
+        _checked.Clear();
+        Changed();
+    }
+
     /// <summary>Whether the mod <paramref name="id"/> is installed.</summary>
     public bool Has(string id) => _mods.Any(mod => mod.Id == id);
 

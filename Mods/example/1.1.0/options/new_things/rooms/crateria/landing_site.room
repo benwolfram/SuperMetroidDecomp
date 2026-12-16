@@ -1,0 +1,3 @@
+// The Landing Site's lower door on the right leads to the new room, which leads on to where the door led before. Only what
+// is changed is written: the rest of the room is the game's.
+{ "things": { "ToCrateriaTube": { "leads_to_room": "rooms/crateria/example_hall.room", "leads_to_exit": "ToLandingSiteFromHall" } } }

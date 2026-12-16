@@ -61,6 +61,22 @@ public static class EntityNode
     public static Collider? ColliderOf(Node node, ColliderRole role) => CollidersOf(node).FirstOrDefault(collider => collider.Role == role);
 
     /// <summary>
+    /// Gives <paramref name="node"/> a collider for each of <paramref name="colliders"/> it has none of the name of, of the
+    /// role whose name it has: for a thing whose colliders are its data's to say and not its scene's.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A name is no role's.</exception>
+    public static void AddColliders(Node node, IReadOnlyDictionary<string, Box>? colliders)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        foreach (string name in (colliders?.Keys ?? []).Where(name => node.GetNodeOrNull(name) is null))
+        {
+            if (!Enum.TryParse(name, out ColliderRole role))
+                throw new InvalidDataException($"The collider \"{name}\" is none of {string.Join(", ", Enum.GetNames<ColliderRole>())}.");
+            node.AddChild(new Collider { Name = name, Role = role });
+        }
+    }
+
+    /// <summary>
     /// Sizes the colliders of <paramref name="node"/> as <paramref name="colliders"/> gives them, each by its name; leaves
     /// them as the scene sizes them when it gives none.
     /// </summary>

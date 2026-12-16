@@ -1,0 +1,39 @@
+using Engine.Collision;
+using Engine.Mods;
+using Engine.Shared;
+
+namespace Engine.Actors;
+
+/// <content>What mods' code is offered of an enemy that is no member as it stands.</content>
+public abstract partial class Enemy
+{
+    /// <summary>The energy it has left.</summary>
+    [ForMods]
+    private int Energy => Health.Current;
+
+    /// <summary>The energy it began with.</summary>
+    [ForMods]
+    private int MostEnergy => Health.Maximum;
+
+    /// <summary>Where the player is.</summary>
+    [ForMods]
+    private PixelPosition PlayerPosition => Target;
+
+    /// <summary>Turns it to face the other way.</summary>
+    [ForMods]
+    private void TurnRound() => Facing = Facing.Opposite();
+
+    /// <summary>Moves it across by <paramref name="distance"/>, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it.</summary>
+    [ForMods("move_across")]
+    private MoveResult MoveAcrossFor(Pixels distance) => Room.Mover.MoveAcross(MovingBody(), distance, MoveOptions.AmongBlocks);
+
+    /// <summary>Moves it down by <paramref name="distance"/>, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.</summary>
+    [ForMods("move_down")]
+    private MoveResult MoveDownFor(Pixels distance) => Room.Mover.MoveDown(MovingBody(), distance, MoveOptions.AmongBlocks);
+
+    /// <summary>Leaves an effect, the timeline <paramref name="file"/>, at <paramref name="at"/>.</summary>
+    [ForMods("leave_effect")]
+    private void LeaveEffectAt(string file, PixelPosition at) => LeaveEffect(file, at);
+
+    private Collider MovingBody() => Body ?? throw new InvalidOperationException($"The enemy \"{Name}\" has no collider \"Body\" to move by.");
+}

@@ -1,0 +1,4 @@
+// What follows something that happens, in any room, with no code.
+{
+  "example_dead_geemer": { "on": "enemy_died", "by": "enemies/orange_zoomer.json", "records": ["example_killed_a_zoomer"], "plays": "enemy_dachora_cry" },
+}

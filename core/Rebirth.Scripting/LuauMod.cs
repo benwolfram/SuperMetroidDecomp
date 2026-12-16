@@ -15,8 +15,17 @@ public sealed unsafe partial class LuauMod : IDisposable
 
     private const int ErrorSize = 1024;
 
-    private readonly string _mod;
     private readonly List<ModFunction> _offered = [];
+    private readonly Action<LuauMod, long?> _goesOn;
+
+    /// <summary>When the call of the code now under way began; null while none is. One the code brought about within another is the other's.</summary>
+    private long? _began;
+
+    /// <summary>Whether the game was told the call now under way goes on.</summary>
+    private bool _told;
+
+    /// <summary>The text last given the code as results, which Luau has copied by the time it next calls the game.</summary>
+    private readonly List<nint> _given = [];
     private readonly int* _stop;
     private GCHandle _self;
     private nint _native;
@@ -25,20 +34,36 @@ public sealed unsafe partial class LuauMod : IDisposable
     private Exception? _failure;
 
     /// <summary>Opens a mod's code, with none loaded.</summary>
-    /// <param name="mod">The mod's id, which its errors name.</param>
-    public LuauMod(string mod)
+    /// <param name="mod">What the mod is called, which its errors name.</param>
+    /// <param name="goesOn">
+    /// Told, now and then, that a call of the code goes on, and for how many milliseconds it has; and once such a call is
+    /// over, with null. It may ask the code to <see cref="Stop"/>.
+    /// </param>
+    public LuauMod(string mod, Action<LuauMod, long?> goesOn)
     {
-        _mod = mod;
+        Mod = mod;
+        _goesOn = goesOn;
         _stop = (int*)NativeMemory.AllocZeroed(sizeof(int));
         _self = GCHandle.Alloc(this, GCHandleType.Weak);
         byte* error = stackalloc byte[ErrorSize];
-        _native = ModOpen(&Called, GCHandle.ToIntPtr(_self), _stop, error, ErrorSize);
+        _native = ModOpen(&Called, &Goes, GCHandle.ToIntPtr(_self), _stop, error, ErrorSize);
         if (_native == 0)
         {
             ModCodeException failed = Failed(error);
             Dispose();
             throw failed;
         }
+    }
+
+    /// <summary>What the mod is called.</summary>
+    public string Mod { get; }
+
+    /// <summary>Has the code know things of a kind that the game offers no function of.</summary>
+    public void Know(string kind)
+    {
+        byte* error = stackalloc byte[ErrorSize];
+        if (ModOffer(_native, kind, null, 0, error, ErrorSize) == 0)
+            throw Failed(error);
     }
 
     /// <summary>Offers the mod's code one of the game's functions, as a method of things of a kind.</summary>
@@ -60,7 +85,9 @@ public sealed unsafe partial class LuauMod : IDisposable
         fixed (byte* start = text)
         {
             // Luau names a chunk whose name begins with "=" by the rest of it.
+            bool outermost = Begin();
             int module = ModLoad(_native, "=" + file, start, text.Length, error, ErrorSize);
+            End(outermost);
             return module != 0 ? module : throw Failed(error);
         }
     }
@@ -73,7 +100,7 @@ public sealed unsafe partial class LuauMod : IDisposable
         return found switch { > 0 => found, 0 => null, _ => throw Failed(error) };
     }
 
-    /// <summary>Makes the code's side of one of the game's things, whose functions are a file's and those offered its kind.</summary>
+    /// <summary>Makes the code's side of one of the game's things, whose functions are a file's, or none's where that is 0, and those offered its kind.</summary>
     public ModHandle Make(int module, string kind)
     {
         byte* error = stackalloc byte[ErrorSize];
@@ -100,6 +127,7 @@ public sealed unsafe partial class LuauMod : IDisposable
         Crossed* given = stackalloc Crossed[MostValues];
         Crossed* taken = stackalloc Crossed[MostValues];
         int count;
+        bool outermost = Begin();
         try
         {
             for (int at = 0; at < arguments.Length; at++)
@@ -111,12 +139,13 @@ public sealed unsafe partial class LuauMod : IDisposable
         {
             for (int at = 0; at < arguments.Length; at++)
                 given[at].Free();
+            End(outermost);
         }
 
         if (count < 0)
             throw Failed(error);
         if (count > results.Length)
-            throw new ModCodeException(_mod, $"a function gave {count} values where at most {results.Length} are wanted");
+            throw new ModCodeException(Mod, $"a function gave {count} values where at most {results.Length} are wanted");
         for (int at = 0; at < count; at++)
             results[at] = taken[at].Value;
         return count;
@@ -124,6 +153,44 @@ public sealed unsafe partial class LuauMod : IDisposable
 
     /// <summary>Stops the code where it is, as the player asks when it hangs; it fails there, its line named. Called from any thread.</summary>
     public void Stop() => Volatile.Write(ref *_stop, 1);
+
+    /// <summary>A call of the code begins; whether it is one the game makes, and not one within another.</summary>
+    private bool Begin()
+    {
+        if (_began is not null)
+            return false;
+        (_began, _told) = (Environment.TickCount64, false);
+        return true;
+    }
+
+    /// <summary>A call of the code is over. One that was stopped is stopped no more: the next runs.</summary>
+    private void End(bool outermost)
+    {
+        if (!outermost)
+            return;
+        _began = null;
+        Volatile.Write(ref *_stop, 0);
+        if (_told)
+            _goesOn(this, null);
+    }
+
+    /// <summary>The code goes on.</summary>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void Goes(nint context)
+    {
+        var mod = (LuauMod)GCHandle.FromIntPtr(context).Target!;
+        try
+        {
+            mod._told = true;
+            mod._goesOn(mod, Environment.TickCount64 - (mod._began ?? Environment.TickCount64));
+        }
+        catch (Exception exception)
+        {
+            // The boundary: nothing is thrown through Luau. The code is stopped, and fails with what the game did.
+            mod._failure = exception;
+            mod.Stop();
+        }
+    }
 
     /// <summary>Lets go of the code once nothing made from it is left.</summary>
     ~LuauMod() => Close();
@@ -144,13 +211,21 @@ public sealed unsafe partial class LuauMod : IDisposable
             return;
         _self.Free();
         NativeMemory.Free(_stop);
+        FreeGiven();
+    }
+
+    private void FreeGiven()
+    {
+        foreach (nint text in _given)
+            NativeMemory.Free((void*)text);
+        _given.Clear();
     }
 
     private ModCodeException Failed(byte* error)
     {
         Exception? cause = _failure;
         _failure = null;
-        return new(_mod, Marshal.PtrToStringUTF8((nint)error) ?? "", cause);
+        return new(Mod, Marshal.PtrToStringUTF8((nint)error) ?? "", cause);
     }
 
     /// <summary>One of the game's functions is called by the mod's code.</summary>
@@ -166,8 +241,14 @@ public sealed unsafe partial class LuauMod : IDisposable
             for (int at = 0; at < count; at++)
                 given[at] = arguments[at].Value;
             int wrote = mod._offered[function](((ReadOnlySpan<ModValue>)given)[..count], written);
+            mod.FreeGiven();
             for (int at = 0; at < wrote; at++)
-                results[at] = Crossed.From(mod.Keep(written[at], at));
+            {
+                results[at] = Crossed.From(written[at]);
+                if (results[at].OwnedText is not 0 and nint text)
+                    mod._given.Add(text);
+            }
+
             return wrote;
         }
         catch (Exception exception)
@@ -179,10 +260,6 @@ public sealed unsafe partial class LuauMod : IDisposable
             return -1;
         }
     }
-
-    /// <summary>A result as it crosses. Text has no owner once it has crossed, so the game's functions give none.</summary>
-    private ModValue Keep(ModValue value, int at) =>
-        value.Kind != ModValueKind.Text ? value : throw new NotSupportedException($"Result {at} given to {_mod} is text, which the game's functions do not yet give.");
 
     [InlineArray(MostValues)]
     private struct ValueBuffer
@@ -221,13 +298,16 @@ public sealed unsafe partial class LuauMod : IDisposable
         };
 
         public readonly void Free() => NativeMemory.Free(_text);
+
+        /// <summary>Where the text made for it lies; 0 where it is none.</summary>
+        public readonly nint OwnedText => (nint)_text;
     }
 
     private const string Library = "rebirth_luau";
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial nint ModOpen(delegate* unmanaged[Cdecl]<nint, int, Crossed*, int, Crossed*, byte*, int, int> call, nint context, int* stop, byte* error, int errorSize);
+    private static partial nint ModOpen(delegate* unmanaged[Cdecl]<nint, int, Crossed*, int, Crossed*, byte*, int, int> call, delegate* unmanaged[Cdecl]<nint, void> goes, nint context, int* stop, byte* error, int errorSize);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -235,7 +315,7 @@ public sealed unsafe partial class LuauMod : IDisposable
 
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial int ModOffer(nint mod, string kind, string name, int function, byte* error, int errorSize);
+    private static partial int ModOffer(nint mod, string kind, string? name, int function, byte* error, int errorSize);
 
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

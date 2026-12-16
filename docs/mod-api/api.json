@@ -1,0 +1,231 @@
+{
+  "enemy": {
+    "summary": "What an enemy is. The base owns what every enemy has: health, reacting to a hit, being hurt and stunned, statuses such as frozen, dying and what it leaves, hurting the player on contact, its timelines and its shots, and being stepped by its room. A particular enemy adds only its own behaviour. A boss is an enemy too: one scene, its parts child nodes with their own hurtboxes.",
+    "has": {
+      "energy": { "summary": "The energy it has left.", "given": [], "gives": ["whole number"] },
+      "most_energy": { "summary": "The energy it began with.", "given": [], "gives": ["whole number"] },
+      "player_position": { "summary": "Where the player is.", "given": [], "gives": ["number", "number"] },
+      "turn_round": { "summary": "Turns it to face the other way.", "given": [], "gives": [] },
+      "move_across": { "summary": "Moves it across by `distance`, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it.", "given": [{ "name": "distance", "type": "number" }], "gives": ["boolean, whether it was stopped"] },
+      "move_down": { "summary": "Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.", "given": [{ "name": "distance", "type": "number" }], "gives": ["boolean, whether it was stopped"] },
+      "leave_effect": { "summary": "Leaves an effect, the timeline `file`, at `at`.", "given": [{ "name": "file", "type": "text" }, { "name": "at_x", "type": "number" }, { "name": "at_y", "type": "number" }], "gives": [] },
+      "position": { "summary": "Where it is, exactly.", "given": [], "gives": ["number", "number"] },
+      "set_position": { "summary": "Sets it: where it is, exactly.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "velocity": { "summary": "Its speed.", "given": [], "gives": ["number", "number"] },
+      "set_velocity": { "summary": "Sets it: its speed.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "facing": { "summary": "The way it faces.", "given": [], "gives": ["one of \"left\", \"right\""] },
+      "set_facing": { "summary": "Sets it: the way it faces.", "given": [{ "name": "facing", "type": "one of \"left\", \"right\"" }], "gives": [] },
+      "room": { "summary": "The room it is in.", "given": [], "gives": ["room"] },
+      "status": { "summary": "The status it is in, by name; empty for none.", "given": [], "gives": ["text"] },
+      "status_updates_left": { "summary": "How many more updates the enemy's status lasts; none when it is in no status.", "given": [], "gives": ["whole number"] },
+      "is_dead": { "summary": "Whether it has been destroyed.", "given": [], "gives": ["boolean"] },
+      "updates": { "summary": "How many turns it has taken while awake before the one it is taking: its first turn reads none. The count moves on once the turn's behaviour has been played, a hurt's or a frozen turn too, and before its timeline moves on, so a cue reads the turn counted. Play begun where another left off takes up its count.", "given": [], "gives": ["whole number"] },
+      "playing": { "summary": "The name of the timeline it is showing; empty for none.", "given": [], "gives": ["text"] },
+      "animation_is_over": { "summary": "Whether the timeline it is showing, one that does not loop, has played through.", "given": [], "gives": ["boolean"] },
+      "toward_player": { "summary": "The side of it the player is on, by whole pixels: left when the player's whole pixel across is less than its own, right otherwise, so right when the two are in the same pixel.", "given": [], "gives": ["one of \"left\", \"right\""] },
+      "play": { "summary": "Shows the timeline named `name` from its start. Naming the one showing changes nothing unless `restart` is asked for.", "given": [{ "name": "name", "type": "text" }, { "name": "restart", "type": "boolean", "optional": true }], "gives": [] },
+      "fire": { "summary": "Launches one of its shots from `at` at `velocity`, and returns the projectile. The shot begins on the whole pixels of the place given, whatever part of a pixel the enemy's own place lends it, as the cartridge starts nearly everything its enemies launch; with `keeps_part_pixel` it begins exactly there, part of a pixel and all, as a Cacatac's spike does.", "given": [{ "name": "shot", "type": "text" }, { "name": "at_x", "type": "number" }, { "name": "at_y", "type": "number" }, { "name": "velocity_x", "type": "number" }, { "name": "velocity_y", "type": "number" }, { "name": "keeps_part_pixel", "type": "boolean", "optional": true }], "gives": ["shot"] },
+      "sound": { "summary": "Asks for a sound, with a priority for a name that does not say its own.", "given": [{ "name": "sound", "type": "text" }, { "name": "priority", "type": "one of \"when_idle\", \"low\", \"normal\", \"high\", \"essential\"", "optional": true }], "gives": [] },
+      "flash_for": { "summary": "Makes the enemy flash for `updates` updates, as a hit that hurt it does.", "given": [{ "name": "updates", "type": "whole number" }], "gives": [] },
+      "be_unhittable_for": { "summary": "Makes it one no hit can land on for `updates` updates, as after a hit whose reaction says so.", "given": [{ "name": "updates", "type": "whole number" }], "gives": [] },
+      "die": { "summary": "Destroys the enemy: it is recorded as gone and taken out of its room, and it leaves its remains, which play its death and then leave its drop. One with no death to play leaves its drop at once. The death is the one its data gives for what destroyed it.", "given": [], "gives": [] },
+      "begin_status": { "summary": "Puts the enemy in a status for a number of updates. Frozen, it stops and blocks and carries: by its solid collider, or, having none, by one the shape of its body.", "given": [{ "name": "status", "type": "text" }, { "name": "updates", "type": "whole number" }], "gives": [] },
+      "shake_for": { "summary": "Shakes the enemy where it is shown: for the next `shows` updates it is shown a pixel to the right or to the left by turns, by its own count of turns. Only what is seen moves: it is met where it is.", "given": [{ "name": "shows", "type": "whole number" }], "gives": [] }
+    }
+  },
+  "player": {
+    "summary": "The engine's player controller: what a metroidvania's player character is. It owns the player's place and speed, facing and aim, what they are doing, their inventory and weapons, and their hurt and invincible state. It turns input into movement and actions, moves with the room's mover, fires, takes hits, collects, and applies to itself what the room reports. It knows no enemy, room object or item by type. A game's player is this, plus what is its own.",
+    "has": {
+      "can": { "summary": "Whether the equipment the player has on lets them do `ability`.", "given": [{ "name": "ability", "type": "text" }], "gives": ["boolean"] },
+      "owns": { "summary": "Whether the player owns `equipment`.", "given": [{ "name": "equipment", "type": "text" }], "gives": ["boolean"] },
+      "grant": { "summary": "Gives the player `equipment`, switched on.", "given": [{ "name": "equipment", "type": "text" }], "gives": [] },
+      "amount": { "summary": "How much of `what` the player has: \"energy\", \"missiles\" and the others their data names.", "given": [{ "name": "what", "type": "text" }], "gives": ["whole number"] },
+      "capacity": { "summary": "The most of `what` the player can hold.", "given": [{ "name": "what", "type": "text" }], "gives": ["whole number"] },
+      "add": { "summary": "Gives the player `quantity` of `what`, up to the most they can hold.", "given": [{ "name": "what", "type": "text" }, { "name": "quantity", "type": "whole number" }], "gives": [] },
+      "expand": { "summary": "Makes the most of `what` the player can hold `by` more, and gives them as much.", "given": [{ "name": "what", "type": "text" }, { "name": "by", "type": "whole number" }], "gives": [] },
+      "spend": { "summary": "Takes `quantity` of `what` from the player, and says whether they had it: where they had not, none is taken.", "given": [{ "name": "what", "type": "text" }, { "name": "quantity", "type": "whole number" }], "gives": ["boolean"] },
+      "holds": { "summary": "Whether the player holds `action`: \"left\", \"jump\", \"attack\" and the others their bindings name.", "given": [{ "name": "action", "type": "text" }], "gives": ["boolean"] },
+      "pressed": { "summary": "Whether the player began to hold `action` on this update.", "given": [{ "name": "action", "type": "text" }], "gives": ["boolean"] },
+      "speed": { "summary": "The player's speed across and down, an update.", "given": [], "gives": ["number", "number"] },
+      "move_across": { "summary": "Moves the player across by `distance` as far as the room lets them, and says whether it stopped them: for a state of code's.", "given": [{ "name": "distance", "type": "number" }], "gives": ["boolean, whether it was stopped"] },
+      "move_down": { "summary": "Moves the player down by `distance`, or up where that is less than nothing, as far as the room lets them, and says whether it stopped them: for a state of code's.", "given": [{ "name": "distance", "type": "number" }], "gives": ["boolean, whether it was stopped"] },
+      "enter_state": { "summary": "Puts the player in the state that is the code `file`, a path in the mod, until it finishes.", "given": [{ "name": "file", "type": "text" }], "gives": [] },
+      "position": { "summary": "Where the player is, exactly.", "given": [], "gives": ["number", "number"] },
+      "set_position": { "summary": "Sets it: where the player is, exactly.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "rise": { "summary": "Starts the player rising at `speed`.", "given": [{ "name": "speed", "type": "number" }], "gives": [] },
+      "facing": { "summary": "The way the player faces.", "given": [], "gives": ["one of \"left\", \"right\""] },
+      "set_facing": { "summary": "Sets it: the way the player faces.", "given": [{ "name": "facing", "type": "one of \"left\", \"right\"" }], "gives": [] },
+      "form": { "summary": "The form the player's body is in, by name.", "given": [], "gives": ["text"] },
+      "room": { "summary": "The room the player is in.", "given": [], "gives": ["room"] },
+      "is_dying": { "summary": "Whether the player is dying: their energy is gone, nothing saved them, and the game plays their death.", "given": [], "gives": ["boolean"] },
+      "is_invincible": { "summary": "Whether the player cannot be hurt just now, having just been hurt.", "given": [], "gives": ["boolean"] },
+      "is_on_ground": { "summary": "Whether the player stands on terrain or a solid.", "given": [], "gives": ["boolean"] },
+      "be_invincible_for": { "summary": "Makes the player unable to be hurt for `updates` updates, as after a hit.", "given": [{ "name": "updates", "type": "whole number" }], "gives": [] },
+      "come_to_rest": { "summary": "Brings the player's own speed across to rest and makes them steered. A dash is left as it is.", "given": [], "gives": [] }
+    }
+  },
+  "shot": {
+    "summary": "Something launched to deliver a hit, living on its own once launched. It moves, hits what it meets, and removes itself. It never decides what its target does about the hit, and never knows what its target is. How it behaves is its projectile settings; a projectile with behaviour no setting gives is a class on this one.",
+    "has": {
+      "end_now": { "summary": "Ends it where it is, leaving what its data says it leaves.", "given": [], "gives": [] },
+      "position": { "summary": "Where it is, exactly.", "given": [], "gives": ["number", "number"] },
+      "set_position": { "summary": "Sets it: where it is, exactly.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "velocity": { "summary": "Its speed.", "given": [], "gives": ["number", "number"] },
+      "set_velocity": { "summary": "Sets it: its speed.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "room": { "summary": "The room it is in.", "given": [], "gives": ["room"] },
+      "has_ended": { "summary": "Whether it has ended.", "given": [], "gives": ["boolean"] },
+      "age": { "summary": "How many updates it has been in its room.", "given": [], "gives": ["whole number"] },
+      "play_timeline": { "summary": "Starts the projectile on another timeline, by its data file.", "given": [{ "name": "file", "type": "text" }], "gives": [] }
+    },
+    "is_asked": {
+      "on_launched": { "summary": "Called once as the projectile enters its room.", "given": [{ "name": "room", "type": "room" }], "gives": [] },
+      "on_cue": { "summary": "Called for each cue the projectile's timeline reaches, but a cue of its size, which the projectile takes itself. A projectile of its own class acts on its cues here.", "given": [{ "name": "room", "type": "room" }, { "name": "cue", "type": "text" }], "gives": [] },
+      "before_travel": { "summary": "Called each update before the projectile changes speed and travels. A projectile of its own class acts here.", "given": [{ "name": "room", "type": "room" }], "gives": [] },
+      "on_met_terrain": { "summary": "Called as the projectile is stopped by terrain or a solid, before it ends.", "given": [{ "name": "room", "type": "room" }], "gives": [] },
+      "on_ended": { "summary": "Called as the projectile ends, after it has left what its settings say it leaves.", "given": [{ "name": "room", "type": "room" }], "gives": [] }
+    }
+  },
+  "scripted_enemy": {
+    "summary": "An enemy whose behaviour is a mod's code: everything an enemy has is the base's, and each thing a particular enemy adds is asked of the code its data names, by the function of its name. A function the code leaves out does as the base does. Its definition names this class's scene, and its colliders are whatever the definition gives, each with the role of its name.",
+    "is_also": "enemy",
+    "has": {
+      "number": { "summary": "The number its data file gives under `name` in its numbers.", "given": [{ "name": "name", "type": "text" }], "gives": ["number"] }
+    },
+    "is_asked": {
+      "on_enter_room": { "summary": "Called once as the enemy enters its room, after its values are loaded.", "given": [], "gives": [] },
+      "behave": { "summary": "This enemy's own behaviour for one update.", "given": [], "gives": [] },
+      "while_hurt": { "summary": "Called in its behaviour's place on each turn a hurt holds the behaviour off: what of the enemy goes on while its body flashes. Nothing, unless the enemy says otherwise.", "given": [], "gives": [] },
+      "on_cue": { "summary": "Called for each cue the enemy's timeline reaches that is the enemy's own. The base acts on three itself: \"sound:\" and a sound's name asks for that sound, \"always_active\" makes the enemy go on behaving however far from the view it is, and \"not_always_active\" ends that.", "given": [{ "name": "cue", "type": "text" }], "gives": [] },
+      "stops": { "summary": "Whether it stops `hit`, a shot that would go on through it, where the shot met `part` of it.", "given": [{ "name": "hit_damage", "type": "whole number" }, { "name": "hit_kinds", "type": "text, the hit's kinds with a space between each" }, { "name": "part", "type": "text, the name of the part" }], "gives": ["boolean"] },
+      "dies_at_once": { "summary": "Called when a hit has emptied the enemy's health. An enemy whose death plays out over some updates returns false, takes no more hits, and calls die itself when it is done.", "given": [{ "name": "hit_damage", "type": "whole number" }, { "name": "hit_kinds", "type": "text, the hit's kinds with a space between each" }], "gives": ["boolean"] },
+      "on_hurt": { "summary": "Called when a hit hurt the enemy without destroying it.", "given": [{ "name": "hit_damage", "type": "whole number" }, { "name": "hit_kinds", "type": "text, the hit's kinds with a space between each" }, { "name": "part", "type": "text, the name of the part" }], "gives": [] },
+      "on_died": { "summary": "Called as the enemy is destroyed, before it leaves its room.", "given": [], "gives": [] },
+      "on_status_began": { "summary": "Called as the enemy is put in a status.", "given": [{ "name": "status", "type": "text" }], "gives": [] },
+      "on_status_ended": { "summary": "Called as a status the enemy was in ends.", "given": [{ "name": "status", "type": "text" }], "gives": [] },
+      "while_frozen": { "summary": "Called in its behaviour's place on each turn that begins with it frozen and no hurt holding it, as while hurt is on a turn a hurt holds it: what of the enemy goes on while its body stands frozen. The turn that finds the freeze's time run out is one of them: the freeze has ended by the time this is called on it (is frozen is false), and its behaviour comes back on the turn after. Nothing, unless the enemy says otherwise.", "given": [], "gives": [] },
+      "on_touched_player": { "summary": "Called when the enemy's touch has hurt the player.", "given": [], "gives": [] }
+    }
+  },
+  "scripted_object": {
+    "summary": "A thing in a room whose behaviour is a mod's code: it moves and shows its timelines as any creature of a room does, hurts nothing and cannot be hurt, and each thing it adds is asked of the code its data names. It is told words as anything that can be told is.",
+    "is_also": "creature",
+    "has": {
+      "number": { "summary": "The number its data file gives under `name` in its numbers.", "given": [{ "name": "name", "type": "text" }], "gives": ["number"] }
+    },
+    "is_asked": {
+      "on_enter_room": { "summary": "Called once as the object enters its room, after its values are loaded: it asks progress about itself and sets itself up.", "given": [], "gives": [] },
+      "on_meet_player": { "summary": "What this object finds of the player on this update (meet player): nothing, unless a kind says so.", "given": [], "gives": [] },
+      "behave": { "summary": "This creature's own behaviour for one update.", "given": [], "gives": [] },
+      "on_cue": { "summary": "Called for each cue its timeline reaches that is its own. The base acts on one itself: \"sound:\" and a sound's name asks for that sound.", "given": [{ "name": "cue", "type": "text" }], "gives": [] },
+      "on_told": { "summary": "It is told `what` by a trigger of the room, a rule, or other code.", "given": [{ "name": "what", "type": "text" }], "gives": [] }
+    }
+  },
+  "state": {
+    "summary": "A state of the player's that is a mod's code, the file `file`, which other code puts the player in: nothing moves them in it but what the code does, until it is finished with and they are at rest again.",
+    "has": {
+      "player": { "summary": "The player.", "given": [], "gives": ["player"] },
+      "look": { "summary": "The look the player is shown in, by the name of one of the looks their pictures have; standing, until code says otherwise.", "given": [], "gives": ["text"] },
+      "set_look": { "summary": "Sets it: the look the player is shown in, by the name of one of the looks their pictures have; standing, until code says otherwise.", "given": [{ "name": "look", "type": "text" }], "gives": [] },
+      "finish": { "summary": "Ends the state as the update ends: the player is at rest, standing or falling, from the next.", "given": [], "gives": [] }
+    },
+    "is_asked": {
+      "enter": { "summary": "The player has come into the state.", "given": [], "gives": [] },
+      "move": { "summary": "One update of the state: what moves the player in it.", "given": [], "gives": [] },
+      "exit": { "summary": "The player is leaving the state, finished with or thrown out of it by a hurt.", "given": [], "gives": [] }
+    }
+  },
+  "creature": {
+    "summary": "A harmless animal that moves by its own behaviour. It cannot be hurt and hurts nothing. A particular creature supplies only its behaviour; the base shows the timelines its data names, passes it their cues, and moves it through terrain.",
+    "is_also": "object",
+    "has": {
+      "move_across": { "summary": "Moves it across by `distance`, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it.", "given": [{ "name": "distance", "type": "number" }], "gives": ["boolean"] },
+      "move_down": { "summary": "Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.", "given": [{ "name": "distance", "type": "number" }], "gives": ["boolean"] },
+      "velocity": { "summary": "The speed it is moving at, an update.", "given": [], "gives": ["number", "number"] },
+      "set_velocity": { "summary": "Sets it: the speed it is moving at, an update.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "facing": { "summary": "The way it faces.", "given": [], "gives": ["one of \"left\", \"right\""] },
+      "set_facing": { "summary": "Sets it: the way it faces.", "given": [{ "name": "facing", "type": "one of \"left\", \"right\"" }], "gives": [] },
+      "playing": { "summary": "The name of the timeline it is showing.", "given": [], "gives": ["text"] },
+      "play": { "summary": "Shows the timeline named `name` from its start. Naming the one showing changes nothing unless `restart` is asked for.", "given": [{ "name": "name", "type": "text" }, { "name": "restart", "type": "boolean", "optional": true }], "gives": [] },
+      "sound": { "summary": "Asks for a sound; an empty name asks for none.", "given": [{ "name": "sound", "type": "text" }], "gives": [] }
+    }
+  },
+  "room": {
+    "summary": "One room of the game: a scene. It owns its terrain, everything placed in it, its collision, and the lists of what is alive in it. It sets itself up when entered, steps everything in it in a fixed order, and forgets everything when it is left; only facts recorded in progress survive. It holds no enemy's or object's behaviour.",
+    "has": {
+      "has_fact": { "summary": "Whether `fact` is recorded in the game's progress.", "given": [{ "name": "fact", "type": "text" }], "gives": ["boolean"] },
+      "record_fact": { "summary": "Records `fact` in the game's progress, which the saved game keeps.", "given": [{ "name": "fact", "type": "text" }], "gives": [] },
+      "random_below": { "summary": "A whole number from 0 up to, and not, `count`, by the game's own chance: a recording played again draws the same.", "given": [{ "name": "count", "type": "whole number" }], "gives": ["whole number"] },
+      "spawn": { "summary": "Brings in an enemy made from `definition` at `at`, named `name` in the room.", "given": [{ "name": "definition", "type": "text" }, { "name": "name", "type": "text" }, { "name": "at_x", "type": "number" }, { "name": "at_y", "type": "number" }], "gives": ["enemy"] },
+      "enemy": { "summary": "The enemy named `name` in the room; nil where none is there any more.", "given": [{ "name": "name", "type": "text" }], "gives": ["enemy?"] },
+      "object": { "summary": "The thing named `name` in the room that is no enemy; nil where none is.", "given": [{ "name": "name", "type": "text" }], "gives": ["object?"] },
+      "sequence": { "summary": "The sequence named `name` of the room; nil where it has none.", "given": [{ "name": "name", "type": "text" }], "gives": ["sequence?"] },
+      "tell": { "summary": "Tells the thing named `name` in the room `what`, as a trigger does: a gate to \"open\", a sequence to \"start\".", "given": [{ "name": "name", "type": "text" }, { "name": "what", "type": "text" }], "gives": [] },
+      "apply_patch": { "summary": "Puts the patch `name` of the room's layout in place.", "given": [{ "name": "name", "type": "text" }], "gives": [] },
+      "play_sound": { "summary": "Has the sound `name` heard.", "given": [{ "name": "name", "type": "text" }], "gives": [] },
+      "show_message": { "summary": "Has the message `name`, one of the game's words, shown as soon as none is.", "given": [{ "name": "name", "type": "text" }], "gives": [] },
+      "size": { "summary": "The width and height of the room.", "given": [], "gives": ["number", "number"] },
+      "view": { "summary": "The corner of the view at the top left, and what of the room is seen is right of it and below.", "given": [], "gives": ["number", "number"] },
+      "path": { "summary": "The name the world knows the room by: its scene, or for a room made by code, its node's name.", "given": [], "gives": ["text"] },
+      "player": { "summary": "The player.", "given": [], "gives": ["player"] },
+      "enemies_killed": { "summary": "How many enemies have been killed in the room since it was set up, counting each time one that comes back is killed.", "given": [], "gives": ["whole number"] },
+      "has_live_enemies": { "summary": "Whether any enemy in the room is alive.", "given": [], "gives": ["boolean"] },
+      "shake": { "summary": "Starts the room shaking: so hard, for so long, thrown which way, and what of it is thrown (its tiles, its backdrops, what its enemies have launched and left). A room with no earthquake of its own is given one.", "given": [{ "name": "strength", "type": "whole number" }, { "name": "updates", "type": "whole number" }, { "name": "way", "type": "one of \"across\", \"down\", \"both\"" }, { "name": "reach", "type": "one of \"tiles\", \"tiles_and_backdrops\", \"everything\", \"backdrops_and_things\"" }], "gives": [] },
+      "show_backdrops": { "summary": "Shows or hides the pictures behind the room (its backdrops): a player's scope that sees through the room hides them while it looks, as the cartridge's X-ray shows what it reveals in place of the room's background. A floor (turning floor) is the picture of the room's rock, the cartridge's first layer, which its X-ray keeps, not its background: it stays.", "given": [{ "name": "shown", "type": "boolean" }], "gives": [] }
+    }
+  },
+  "object": {
+    "summary": "A placed, interactive fixture of a room that is not an enemy. It owns its place, its colliders, its own state and its settings, and manages its own reaction to the player, to hits and to progress. It changes nothing else except through that thing's own methods.",
+    "has": {
+      "position": { "summary": "Where it is, exactly.", "given": [], "gives": ["number", "number"] },
+      "set_position": { "summary": "Sets it: where it is, exactly.", "given": [{ "name": "x", "type": "number" }, { "name": "y", "type": "number" }], "gives": [] },
+      "room": { "summary": "The room it is in.", "given": [], "gives": ["room"] },
+      "is_remembered": { "summary": "Whether progress remembers this thing's fact.", "given": [], "gives": ["boolean"] }
+    }
+  },
+  "sequence": {
+    "summary": "A scripted sequence belonging to one room. It owns its own timeline, and at the right moments tells the room's objects, terrain, effects and camera what to do through their own methods. It holds no behaviour that belongs to something in the room. It starts when it is told to \"start\", or by itself as the room is set up if its condition holds or the room was entered at the entry point it names.",
+    "has": {
+      "elapsed": { "summary": "How many updates the sequence has played since it started.", "given": [], "gives": ["whole number"] },
+      "room": { "summary": "The room the sequence is of, from the room's setting up on.", "given": [], "gives": ["room"] },
+      "start": { "summary": "Starts the sequence from the beginning. Starting one that is playing changes nothing.", "given": [], "gives": [] }
+    },
+    "is_asked": {
+      "on_started": { "summary": "Called as the sequence starts, before its first update is played: as its room is set up, for one that starts by itself, with the player already in the room. What must hold from the first moment is done here.", "given": [], "gives": [] },
+      "play": { "summary": "Plays the update that comes `elapsed` updates after the sequence started, and returns whether that was its last.", "given": [{ "name": "room", "type": "room" }, { "name": "elapsed", "type": "whole number" }], "gives": ["boolean"] },
+      "while_room_held": { "summary": "Called in place of an update of the sequence while the room is held still, as under a player's state that stops it: the sequence does not move on, and nothing happens. A sequence with something that goes on all the same, a count kept through held time say, plays that here.", "given": [{ "name": "room", "type": "room" }], "gives": [] },
+      "on_told": { "summary": "Called when the sequence is told anything but \"start\". A sequence that knows other words acts on them here.", "given": [{ "name": "what", "type": "text" }], "gives": [] }
+    }
+  },
+  "mode": {
+    "summary": "A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title.",
+    "has": {
+      "write": { "summary": "Writes `text` in the menus' small lettering, each letter 8 pixels wide, on the screen of 256 by 224 pixels, in place of what was last written as `name`; no text takes it away.", "given": [{ "name": "name", "type": "text" }, { "name": "text", "type": "text" }, { "name": "x", "type": "whole number" }, { "name": "y", "type": "whole number" }], "gives": [] },
+      "pressed": { "summary": "Whether `action` was pressed on this update: \"confirm\", \"cancel\", \"menu_up\", \"menu_down\" and the rest.", "given": [{ "name": "action", "type": "text" }], "gives": ["boolean"] },
+      "play_sound": { "summary": "Has the sound `name` heard.", "given": [{ "name": "name", "type": "text" }], "gives": [] },
+      "record_fact": { "summary": "Has the game it begins record `fact` as it begins.", "given": [{ "name": "fact", "type": "text" }], "gives": [] },
+      "grant": { "summary": "Has the game it begins begin with `equipment` hers, switched on.", "given": [{ "name": "equipment", "type": "text" }], "gives": [] },
+      "expand": { "summary": "Has the game it begins begin with `by` more of `what`, and room for as much.", "given": [{ "name": "what", "type": "text" }, { "name": "by", "type": "whole number" }], "gives": [] },
+      "begin_game": { "summary": "Begins its game, in `room` at the entry point `entry_point`, and saves it there.", "given": [{ "name": "room", "type": "text" }, { "name": "entry_point", "type": "text" }], "gives": [] },
+      "go_to_title": { "summary": "Goes to the title, no game begun.", "given": [], "gives": [] }
+    },
+    "is_asked": {
+      "enter": { "summary": "It has the screen: what it shows is put there.", "given": [], "gives": [] },
+      "step": { "summary": "One update of it.", "given": [], "gives": [] }
+    }
+  },
+  "page": {
+    "summary": "A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the mod's page again.",
+    "has": {
+      "add_row": { "summary": "Adds a row named `name`, and gives its number, from 1. Rows are added as the page is opened.", "given": [{ "name": "name", "type": "text" }], "gives": ["whole number"] },
+      "set_value": { "summary": "Shows `value` beside the row `row`.", "given": [{ "name": "row", "type": "whole number" }, { "name": "value", "type": "text" }], "gives": [] },
+      "say": { "summary": "Says `words` beneath the rows, in place of what it said before.", "given": [{ "name": "words", "type": "text" }], "gives": [] },
+      "play_sound": { "summary": "Has the sound `name` heard.", "given": [{ "name": "name", "type": "text" }], "gives": [] },
+      "close": { "summary": "Closes the page.", "given": [], "gives": [] }
+    },
+    "is_asked": {
+      "enter": { "summary": "The page is opened: its rows are added here.", "given": [], "gives": [] },
+      "on_chosen": { "summary": "The row `row` was chosen, by the number it was added as.", "given": [{ "name": "row", "type": "whole number" }], "gives": [] },
+      "on_moved_to": { "summary": "The cursor has come to the row `row`.", "given": [{ "name": "row", "type": "whole number" }], "gives": [] }
+    }
+  }
+}

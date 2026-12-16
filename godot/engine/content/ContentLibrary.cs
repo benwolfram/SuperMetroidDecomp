@@ -284,14 +284,12 @@ public sealed class ContentLibrary
     /// <exception cref="DirectoryNotFoundException">A folder is not there.</exception>
     public bool LayOver(IReadOnlyList<string> folders) => Lay(folders, filesChanged: false);
 
-#if TOOLS
     /// <summary>
     /// Lays the folders at <paramref name="folders"/> over the tree as <see cref="LayOver"/> does, their files read again
-    /// though the folders are those laid already: a mod's being written, its files saved from the editor.
+    /// though the folders are those laid already: a mod's being written, its files saved from an editor.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">A folder is not there.</exception>
     internal void LayOverChanged(IReadOnlyList<string> folders) => Lay(folders, filesChanged: true);
-#endif
 
     private bool Lay(IReadOnlyList<string> folders, bool filesChanged)
     {
@@ -340,6 +338,9 @@ public sealed class ContentLibrary
         string folder = _textures.Layers.First(layer => full.StartsWith(layer + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
         return _textures.Code.Load(path, folder, full);
     }
+
+    /// <summary>Lets go of what mods' code was given of things that are gone, as a room and what stood in it go.</summary>
+    internal void LetGoOfGone() => _textures.Code.LetGoOfGone();
 
     /// <summary>The file the first folder laid over the tree that holds one holds for <paramref name="path"/>, as an absolute path, or null where none does.</summary>
     private string? Replacement(string path) =>
@@ -403,6 +404,27 @@ public sealed class ContentLibrary
         catch (Rebirth.Json.JsonReadException exception)
         {
             throw _textures.Assets.Wrong(ForSet(path), exception.Path, exception.Message, exception);
+        }
+    }
+
+    /// <summary>
+    /// Reads the data file at <paramref name="path"/> through <paramref name="read"/> as the tree has it and then as each
+    /// folder laid over it does, the first over the rest last, each by itself: for what each of them adds to, and not only
+    /// takes the place of, what those beneath it give.
+    /// </summary>
+    /// <exception cref="ContentException">One of them cannot be read.</exception>
+    internal void ReadLayers(string path, Action<Rebirth.Json.JsonObject> read)
+    {
+        foreach ((string text, string? folder) in _textures.Assets.LayersOf(path))
+        {
+            try
+            {
+                read(Rebirth.Json.JsonValue.Parse(text) as Rebirth.Json.JsonObject ?? throw new Rebirth.Json.JsonReadException("", 1, "is not an object"));
+            }
+            catch (Rebirth.Json.JsonReadException wrong)
+            {
+                throw new ContentException(path, wrong.Message, wrong) { InMod = folder is null ? null : new ModPlace(folder, path, wrong.Line) };
+            }
         }
     }
 

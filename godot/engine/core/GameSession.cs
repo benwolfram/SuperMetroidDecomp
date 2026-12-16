@@ -168,6 +168,17 @@ public sealed class GameSession
         }
     }
 
+    /// <summary>
+    /// Reads the mods' files again as they are in their folders now and lays them, their code begun afresh (#4979): for who
+    /// makes a mod, to see a change of it with no restart. No game is being played then (<see cref="LeaveGameMods"/>).
+    /// </summary>
+    public void ReadModsAgain()
+    {
+        Mods.ReadAgain();
+        Content.LayOverChanged([]);
+        LayMods();
+    }
+
     /// <summary>Lays the folders <paramref name="layers"/> over the assets, and reads their files through where they have not been.</summary>
     private bool Lay(IReadOnlyList<string> layers)
     {
@@ -182,6 +193,8 @@ public sealed class GameSession
         _text = null;
         _font = null;
         _worldIndex = null;
+        if (layers.Count > 0 && Text.Has("mod_hung"))
+            Engine.Mods.HungScript.Words = Text.Get("mod_hung");
         _player?.Inventory.GoBy(Definition.ReadAbilities(Content));
         (_decisions, _rules) = (null, null);
         if (_layout is { IsAuthored: true })

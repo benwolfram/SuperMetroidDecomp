@@ -26,6 +26,9 @@ public sealed class GameText
     /// </summary>
     public GameText Layout { get; }
 
+    /// <summary>The names of the words.</summary>
+    public IReadOnlyCollection<string> Names => _texts.Keys;
+
     /// <summary>These words, laid out on the game's screens as <paramref name="layout"/>'s are.</summary>
     public GameText LaidOutAs(GameText layout)
     {

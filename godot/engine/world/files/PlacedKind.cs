@@ -32,6 +32,7 @@ public sealed record PlacedKind(string Name, string Script, Func<Node> Make)
         Of<CameraZone>(), Of<ViewFloor>(), Of<ScreenClosedToDisplay>(), Of<ScreenShownToDisplay>(),
         Of<Objects.BossEncounter>(), Of<Objects.HiddenArea>(),
         Of<Actors.Components.ActorVisual>(), Of<Actors.Components.SurfaceEmission>(),
+        Of<Mods.ScriptedSequence>(),
     ];
 
     /// <summary><paramref name="name"/>, a name as code writes one, in lower-case words joined by underscores, as files write them.</summary>

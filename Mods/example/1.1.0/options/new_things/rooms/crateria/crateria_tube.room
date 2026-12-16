@@ -1,0 +1,1 @@
+{ "things": { "ToLandingSite": { "leads_to_room": "rooms/crateria/example_hall.room", "leads_to_exit": "ToCrateriaTubeFromHall" } } }

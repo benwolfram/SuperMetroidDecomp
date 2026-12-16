@@ -31,12 +31,19 @@ constexpr int MostValues = 16;
 // Calls the game's function: how many results it wrote, or -1 with the error written.
 typedef int (*CallGame)(void* context, int function, const Value* arguments, int count, Value* results, char* error, int errorSize);
 
+// Tells the game the code goes on, every so many of its loops and calls: it never ends it, but the game may ask it to stop.
+typedef void (*Goes)(void* context);
+
+constexpr unsigned TellsEvery = 1u << 16;
+
 struct Mod
 {
     lua_State* L;
     CallGame call;
+    Goes goes;
     void* context;
     const volatile int* stop;
+    unsigned turns;
 };
 
 static Mod* modOf(lua_State* L) { return static_cast<Mod*>(lua_callbacks(L)->userdata); }
@@ -112,7 +119,12 @@ static int callGame(lua_State* L)
 // Asked by Luau at every loop and call: the player has asked for the script to stop (#4973). Nothing else stops one.
 static void interrupt(lua_State* L, int gc)
 {
-    if (gc >= 0 || *modOf(L)->stop == 0)
+    if (gc >= 0)
+        return;
+    Mod* mod = modOf(L);
+    if (++mod->turns % TellsEvery == 0)
+        mod->goes(mod->context);
+    if (*mod->stop == 0)
         return;
     luaL_where(L, 0);
     lua_pushstring(L, "stopped by the player");
@@ -173,7 +185,7 @@ static void* allocate(void*, void* block, size_t, size_t size)
     return realloc(block, size);
 }
 
-BRIDGE Mod* ModOpen(CallGame call, void* context, const int* stop, char* error, int errorSize)
+BRIDGE Mod* ModOpen(CallGame call, Goes goes, void* context, const int* stop, char* error, int errorSize)
 {
     lua_State* L = lua_newstate(allocate, nullptr);
     if (!L)
@@ -181,7 +193,7 @@ BRIDGE Mod* ModOpen(CallGame call, void* context, const int* stop, char* error, 
         snprintf(error, size_t(errorSize), "no memory for a mod's code");
         return nullptr;
     }
-    Mod* mod = new Mod{L, call, context, stop};
+    Mod* mod = new Mod{L, call, goes, context, stop, 0};
     lua_callbacks(L)->userdata = mod;
     if (lua_cpcall(L, open, nullptr) != 0)
     {
@@ -202,6 +214,7 @@ BRIDGE void ModClose(Mod* mod)
 
 struct Offer { const char* kind; const char* name; int function; };
 
+// Puts a kind's table of functions on the stack, made if there is none, for a kind offered and for one only known.
 static int offer(lua_State* L)
 {
     const Offer* offered = static_cast<const Offer*>(lua_tolightuserdata(L, 1));
@@ -214,13 +227,15 @@ static int offer(lua_State* L)
         lua_pushvalue(L, -1);
         lua_setfield(L, -3, offered->kind);
     }
+    if (!offered->name)
+        return 0;
     lua_pushinteger(L, offered->function);
     lua_pushcclosure(L, callGame, offered->name, 1);
     lua_setfield(L, -2, offered->name);
     return 0;
 }
 
-// Offers one of the game's functions to the mod, as a method of the things of a kind.
+// Offers one of the game's functions to the mod, as a method of the things of a kind; with no name, only has it know the kind.
 BRIDGE int ModOffer(Mod* mod, const char* kind, const char* name, int function, char* error, int errorSize)
 {
     Offer offered{kind, name, function};
@@ -316,15 +331,19 @@ static int make(lua_State* L)
         lua_rawset(L, -6);
     }
     lua_pop(L, 2);
-    lua_rawgeti(L, LUA_REGISTRYINDEX, made->module);
-    lua_pushnil(L);
-    while (lua_next(L, -2) != 0)
+    // One the game made has no functions of the script's.
+    if (made->module != 0)
     {
-        lua_pushvalue(L, -2);
-        lua_insert(L, -2);
-        lua_rawset(L, -5);
+        lua_rawgeti(L, LUA_REGISTRYINDEX, made->module);
+        lua_pushnil(L);
+        while (lua_next(L, -2) != 0)
+        {
+            lua_pushvalue(L, -2);
+            lua_insert(L, -2);
+            lua_rawset(L, -5);
+        }
+        lua_pop(L, 1);
     }
-    lua_pop(L, 1);
     lua_setfield(L, -2, "__index");
     lua_pushstring(L, "closed");
     lua_setfield(L, -2, "__metatable");

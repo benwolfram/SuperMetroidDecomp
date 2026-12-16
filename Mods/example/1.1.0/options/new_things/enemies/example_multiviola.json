@@ -1,0 +1,13 @@
+// A new enemy that is the game's Multiviola but for what is said here: tougher, and worth more.
+{
+  "made_from": "enemies/multiviola.json",
+  "health": 200,
+  "contact_damage": 10,
+  // Only what is named of its reactions is changed: the Grapple Beam now kills it.
+  "reactions": { "grapple": { "kinds": ["grapple"], "damage": "full" } },
+  "drops": {
+    "nothing": 0,
+    "minor": {"pickups/small_energy.json": 0, "pickups/big_energy.json": 255, "pickups/missile.json": 0},
+    "major": {"pickups/super_missile.json": 0, "pickups/power_bomb.json": 0},
+  },
+}

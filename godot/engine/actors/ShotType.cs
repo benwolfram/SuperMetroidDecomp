@@ -21,7 +21,7 @@ public sealed class ShotType
     /// <summary>The library the shot's scene is loaded from, which keeps it.</summary>
     private readonly ContentLibrary _content;
 
-    private ShotType(int damage, IReadOnlyList<HitKind> kinds, Pixels speed, string sound, string scene, ProjectileSettings settings, ContentLibrary content)
+    private ShotType(int damage, IReadOnlyList<HitKind> kinds, Pixels speed, string sound, string scene, string code, ProjectileSettings settings, ContentLibrary content)
     {
         _content = content;
         Damage = damage;
@@ -29,6 +29,7 @@ public sealed class ShotType
         Speed = speed;
         Sound = sound;
         Scene = scene;
+        Code = code;
         Settings = settings;
     }
 
@@ -47,6 +48,9 @@ public sealed class ShotType
     /// <summary>The scene of its projectile, when the projectile is a class of its own; empty for a plain projectile.</summary>
     public string Scene { get; }
 
+    /// <summary>The file of a mod's code that behaves for its projectile (<see cref="Mods.ScriptedShot"/>); empty for one the game's own behaves for.</summary>
+    public string Code { get; }
+
     /// <summary>How the shot's projectile behaves.</summary>
     public ProjectileSettings Settings { get; }
 
@@ -54,7 +58,7 @@ public sealed class ShotType
     /// The kind of shot <paramref name="data"/> writes, whose projectile's scene and pictures are loaded from
     /// <paramref name="content"/> as the first of its shots is launched.
     /// </summary>
-    /// <exception cref="InvalidDataException">It gives a negative damage or a hit that carries no kind.</exception>
+    /// <exception cref="InvalidDataException">It gives a negative damage or a hit that carries no kind, or both a scene and code.</exception>
     public static ShotType From(ShotData data, ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -62,12 +66,15 @@ public sealed class ShotType
         List<HitKind> kinds = data.Kinds is { } given ? [.. given.Select(kind => new HitKind(kind))] : [HitKind.Contact];
         if (data.Damage < 0 || kinds.Count == 0)
             throw new InvalidDataException("A shot gives a negative damage, or a hit that carries no kind.");
+        if (data.Scene is not null && data.Code is not null)
+            throw new InvalidDataException("A shot gives both a scene and code, either of which says how its projectile behaves.");
         return new ShotType(
             data.Damage,
             kinds,
             data.Speed ?? Pixels.Zero,
             data.Sound ?? "",
             data.Scene ?? "",
+            data.Code ?? "",
             data.Projectile is { } projectile ? ProjectileSettings.From(projectile) : new ProjectileSettings(),
             content);
     }
@@ -106,6 +113,8 @@ public sealed class ShotType
     /// <summary>Makes the shot's projectile: one of its scene, or a plain one.</summary>
     private Projectile Make()
     {
+        if (Code.Length > 0)
+            return new Mods.ScriptedShot(Code) { Name = "Projectile" };
         if (Scene.Length == 0)
             return new Projectile { Name = "Projectile" };
         Node root = _content.LoadScene(Scene).Instantiate();

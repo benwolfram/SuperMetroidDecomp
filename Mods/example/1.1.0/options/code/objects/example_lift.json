@@ -1,0 +1,7 @@
+{
+  "scene": "res://engine/mods/scripted_object.tscn",
+  "code": "code/lift.luau",
+  "colliders": { "Body": { "left": -8, "top": -8, "width": 16, "height": 16 } },
+  "picture_offset": { "x": -8, "y": -8 },
+  "timelines": { "shown": { "steps": [{ "picture": "enemies/multiviola/multiviola_plain.png", "updates": 1 }] } },
+}

@@ -107,10 +107,15 @@ public partial class DifficultyMode : GameMode
         Sound(menu => menu.SelectSound);
         // The new game begins with its difficulty recorded.
         string[] facts = _row == HardRow ? [HardModeRules.Fact] : [];
-        // While a mod gives the randomizer, the page of its features comes between the difficulty and the opening.
-        FadeOutTo(Randomizer.RandomizerFiles.AreIn(Session.Content) ? () => new RandomizerMode(facts) : () => new Intro(facts));
+        // While a mod gives a way to play, the choice of them comes first, and while one gives the randomizer, the page of
+        // its features comes between the difficulty and the opening.
+        FadeOutTo(() => WaysToPlayMode.AreIn(Session.Content) ? new WaysToPlayMode(facts) : AsTheGameBegins(Session.Content, facts));
         return this;
     }
+
+    /// <summary>What follows the choice of the game itself for a new game that begins with <paramref name="facts"/> recorded: the randomizer's page where a mod gives it, or the opening.</summary>
+    internal static GameMode AsTheGameBegins(ContentLibrary content, IReadOnlyList<string> facts) =>
+        Randomizer.RandomizerFiles.AreIn(content) ? new RandomizerMode(facts) : new Intro(facts);
 
     /// <summary>Goes back to the choice of saved game, the cartridge's options not stopped at on the way (#4460).</summary>
     private DifficultyMode GoBack()

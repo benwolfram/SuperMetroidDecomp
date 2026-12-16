@@ -3,6 +3,7 @@ using Engine.Collision;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
+using Engine.Mods;
 using Engine.Shared;
 using Engine.Ui;
 using Godot;
@@ -14,6 +15,7 @@ namespace Engine.World;
 /// is alive in it. It sets itself up when entered, steps everything in it in a fixed order, and forgets everything
 /// when it is left; only facts recorded in progress survive. It holds no enemy's or object's behaviour.
 /// </summary>
+[ModKind("room")]
 public partial class Room : Node2D
 {
     /// <summary>
@@ -40,6 +42,7 @@ public partial class Room : Node2D
     public Vector2I MapCellSize { get; set; } = new(256, 256);
 
     /// <summary>The name the world knows the room by: its scene, or for a room made by code, its node's name.</summary>
+    [ForMods("path")]
     public string Scene => SceneFilePath.Length > 0 ? SceneFilePath : Name.ToString();
 
     /// <summary>Where the world's layout puts the room on the maps (<see cref="WorldLayout.PlaceOf"/>).</summary>
@@ -179,6 +182,7 @@ public partial class Room : Node2D
     private ContentLibrary? _content;
 
     /// <summary>The player.</summary>
+    [ForMods]
     public Player Player => _player ?? throw NotSetUp();
 
     /// <summary>The room's terrain.</summary>
@@ -269,12 +273,14 @@ public partial class Room : Node2D
         target is Node node && EntityNode.CollidersOf(node).Any(collider => collider.Role == ColliderRole.Solid && collider.StandsAsTerrain);
 
     /// <summary>How many enemies have been killed in the room since it was set up, counting each time one that comes back is killed.</summary>
+    [ForMods]
     public int EnemiesKilled { get; private set; }
 
     /// <summary>Counts an enemy's death.</summary>
     internal void CountKilled() => EnemiesKilled++;
 
     /// <summary>Whether any enemy in the room is alive.</summary>
+    [ForMods]
     public bool HasLiveEnemies => _enemies.Any(enemy => !enemy.IsDead && !_leaving.Contains(enemy));
 
     /// <summary>
@@ -347,6 +353,9 @@ public partial class Room : Node2D
 
     public void Setup(GameSession session, Player player, RoomEntry entry, bool asksForMusic = false)
     {
+        // The room before is gone, and what stood in it: mods' code lets go of it.
+        ArgumentNullException.ThrowIfNull(session);
+        session.Content.LetGoOfGone();
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(entry);
@@ -1413,6 +1422,7 @@ public partial class Room : Node2D
     /// Starts the room shaking: so hard, for so long, thrown which way, and what of it is thrown (its tiles, its
     /// backdrops, what its enemies have launched and left). A room with no earthquake of its own is given one.
     /// </summary>
+    [ForMods]
     public void Shake(int strength, int updates, ShakeWay way, ShakeReach reach) => OwnEarthquake().Shake(strength, updates, way, reach);
 
     /// <summary>
@@ -1482,6 +1492,7 @@ public partial class Room : Node2D
     /// (<see cref="TurningFloor"/>) is the picture of the room's rock, the cartridge's first layer, which its X-ray keeps,
     /// not its background: it stays (#4688, where Ceres's whole elevator shaft went, floor and all).
     /// </summary>
+    [ForMods]
     public void ShowBackdrops(bool shown)
     {
         foreach (Backdrop backdrop in _backdrops.Where(backdrop => backdrop is not TurningFloor))

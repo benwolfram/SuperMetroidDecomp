@@ -2,6 +2,7 @@ using Engine.Actors.Components;
 using Engine.Collision;
 using Engine.Content;
 using Engine.Input;
+using Engine.Mods;
 using Engine.Shared;
 using Engine.World;
 using Godot;
@@ -18,6 +19,7 @@ namespace Engine.Actors;
 /// The player's place is the middle of their body. Their body is as wide as <see cref="HalfWidth"/> to each side, and
 /// as tall as the half-height of the form it is in above and below.
 /// </remarks>
+[ModKind("player")]
 public abstract partial class Player : Node2D, IRoomEntity, IHittable
 {
     /// <summary>The name of the upright form.</summary>
@@ -152,7 +154,8 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     private readonly Dictionary<string, IReadOnlyList<string>> _ongoingCancelledBy = new(StringComparer.Ordinal);
     private readonly List<BodyPower> _bodyPowers = [];
 
-    /// <inheritdoc/>
+    /// <summary>Where the player is, exactly.</summary>
+    [ForMods(Settable = true)]
     public new PixelPosition Position { get; set; }
 
     /// <summary>
@@ -206,6 +209,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public bool IsPastTop => IsRising && _velocity.Y > Pixels.Zero;
 
     /// <summary>Starts the player rising at <paramref name="speed"/>.</summary>
+    [ForMods]
     public void Rise(Pixels speed)
     {
         _velocity = _velocity.WithY(-speed);
@@ -347,6 +351,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public bool HasMomentum { get; internal set; }
 
     /// <summary>The way the player faces.</summary>
+    [ForMods(Settable = true)]
     public Facing Facing { get; set; } = Facing.Right;
 
     /// <summary>Where the player's weapon points.</summary>
@@ -360,6 +365,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public Aim AimAsUpdateBegan { get; private set; }
 
     /// <summary>The form the player's body is in, by name.</summary>
+    [ForMods]
     public string Form { get; private set; } = Standing;
 
     /// <summary>How far the body reaches above and below its middle right now, in pixels.</summary>
@@ -375,6 +381,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public IReadOnlyList<BodyPower> BodyPowers => _bodyPowers;
 
     /// <summary>The room the player is in.</summary>
+    [ForMods]
     public Room Room => _room ?? throw new InvalidOperationException("The player is not in a room.");
 
     /// <summary>The input of the update being played.</summary>
@@ -405,9 +412,11 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public PlayerState? Covered => (PlayerState?)States.Covered;
 
     /// <summary>Whether the player is dying: their energy is gone, nothing saved them, and the game plays their death.</summary>
+    [ForMods]
     public bool IsDying => State is DyingState;
 
     /// <summary>Whether the player cannot be hurt just now, having just been hurt.</summary>
+    [ForMods]
     public bool IsInvincible => _invincible.IsRunning;
 
     /// <summary>The collider the player moves through terrain with.</summary>
@@ -679,6 +688,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public bool MovesReached(PixelRect area) => _reached.Exists(reached => reached.Overlaps(area));
 
     /// <summary>Whether the player stands on terrain or a solid.</summary>
+    [ForMods]
     public bool IsOnGround => Room.Mover.IsOnGround(Body, BodyMoves) || StandsInBlockThatHoldsUp();
 
     /// <summary>
@@ -1730,6 +1740,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     protected abstract void OnHurt(Hit hit, Facing from);
 
     /// <summary>Makes the player unable to be hurt for <paramref name="updates"/> updates, as after a hit.</summary>
+    [ForMods]
     public void BeInvincibleFor(int updates) => _invincible = Countdown.Of(updates);
 
     /// <summary>The form named <paramref name="form"/> when the player has one of that name, and otherwise the upright form.</summary>
@@ -1998,6 +2009,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     }
 
     /// <summary>Brings the player's own speed across to rest and makes them steered. A dash is left as it is.</summary>
+    [ForMods]
     public void ComeToRest()
     {
         Velocity = Velocity.WithX(Pixels.Zero);
