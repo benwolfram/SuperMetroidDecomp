@@ -20,17 +20,24 @@ internal sealed partial record ComposedSheetFamilies(
     BossBodySheetFamily.ComposedFamily BossBodies,
     Enemies.EnemySheetComposition Enemies)
 {
+    /// <summary>How many families of sheets are composed: how many times <see cref="Compose"/> tells one is begun.</summary>
+    internal const int Families = 4;
+
     /// <summary>
     /// Composes every family of sheets from <paramref name="cartridge"/>'s decoded parts, one family after another: each runs
     /// its pieces on every core, so at once they would be no sooner done, and would hold together what each takes to compose
-    /// (#4898).
+    /// (#4898). <paramref name="begun"/> is called as each family is begun.
     /// </summary>
-    internal static ComposedSheetFamilies Compose(DecodedCartridge cartridge)
+    internal static ComposedSheetFamilies Compose(DecodedCartridge cartridge, Action? begun = null)
     {
         using IDisposable sharing = Artwork.InkedPicture.Sharing();
+        begun?.Invoke();
         RoomBlockSheetFamily.ComposedFamily roomBlocks = RoomBlockSheetFamily.Compose(cartridge);
+        begun?.Invoke();
         Artwork.NamedConvertedSheet[] sprites = SpriteSheetFamily.Compose(cartridge);
+        begun?.Invoke();
         BossBodySheetFamily.ComposedFamily bossBodies = BossBodySheetFamily.Compose(cartridge);
+        begun?.Invoke();
         Enemies.EnemySheetComposition enemies = EnemySheetFamily.Compose(cartridge);
         return new ComposedSheetFamilies(sprites, roomBlocks, bossBodies, enemies);
     }

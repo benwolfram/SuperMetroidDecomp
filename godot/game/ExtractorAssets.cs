@@ -76,7 +76,7 @@ public abstract class ExtractorAssets : AssetsMaker
         /// <summary>Shows one of the extractor's reports.</summary>
         public void Report(string doing, int part, int parts, int files)
         {
-            // A part of the writing is counted done as the next starts.
+            // A part of the writing is counted done as the next starts; a step of the sounds and the music, a part later.
             float written = Math.Max(part - 1, 0) / (float)parts;
             steps.Report(new MakingProgress(words.Get(doing), written, words.Get(FilesWritten, ("files", $"{files:N0}"))));
         }

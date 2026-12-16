@@ -12,7 +12,7 @@ public sealed partial class RebirthAssetsProgress
     /// <summary>What is being done: the name, among the setup's words, of the words that say it (#4834).</summary>
     public string Doing { get; set; } = "";
 
-    /// <summary>How many parts of the writing have started.</summary>
+    /// <summary>How many parts of the writing have started, the steps of the sounds and the music taken among them.</summary>
     public int Part { get; set; }
 
     /// <summary>How many parts the writing has.</summary>
