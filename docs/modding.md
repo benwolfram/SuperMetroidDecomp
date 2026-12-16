@@ -270,9 +270,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   the cartridge's, its `boost_stage_step` 1 and the rules `boost_outlasts_spin_turn` and `spark_costs_nothing` off), its
   **Weapon Cooldown**, its **Weapon Tuning**, its **One-Shot Doors**, its **X-ray Scope**, its **Gunship Landing**, its
   **Elevator Speed**, its **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
-  Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill** and its
-  **Skip Ceres**, each a folder of data files that give only the values Redux changes. One-Shot Doors gives each red
-  door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb
+  Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its
+  **Skip Ceres** and its **Tourian Doors**, each a folder of data files that give only the values Redux changes.
+  One-Shot Doors gives each red door cap's `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens
+  it. Weapon Tuning gives her bomb
   spread's fuses and throws, and, from game version 2.0.0-unstable.11, the beam's `charge_updates` and her
   `charge_pulse_updates` as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the
   ice special attack's circle, `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1
@@ -344,6 +345,13 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   once in Samus's gunship at the Landing Site, shows that place on its map, and is taken up from there as a game saved
   in the gunship is, as Redux's START GAME sends a new game to Crateria's first load station by the cartridge's debug
   path ($82:EEB7). The cartridge's is false: the opening plays and she starts on Ceres. Older versions of the mod carry
-  the option empty.
+  the option empty. Tourian Doors, Redux's Fixed Tourian Unlocked Doors, gives, from game version 2.0.0-unstable.11, the
+  baby Metroid's `records_as_it_lets_go` (`enemies/baby_metroid.json`) as `baby_metroid_let_samus_go`, recorded as it
+  has drained Samus below 2 energy and lets her go, where Redux sets Tourian's Torizo bit ($A9:F29A); and locks
+  (`rooms/door_locks.json`) the right doors of Dust Torizo's room and Big Boy's room, the way back from the baby
+  Metroid, each with a grey door's cap held shut until that fact is recorded and remembered once opened, as Redux's grey
+  doors there wait on that bit and keep their door bits ($8F:C823, $8F:C836). The game's own leaves those doors blue, so
+  that a game saved before Mother Brain is never shut in (#4420); the cartridge's are grey doors that never open. Older
+  versions of the mod carry the option empty.
 - **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
   the page's settings, and its options **Hard** and **Medium** harder sets of techniques for the logic to count on.

@@ -271,8 +271,8 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **X-ray
   Scope**, su **Gunship Landing**, su **Elevator Speed**, su **Door Speed**, su **Message Boxes**, su **Equipment
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
-  Station**, su **Save Refill** y su **Skip Ceres**, cada una una carpeta de archivos de datos que dan solo los valores
-  que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
+  Station**, su **Save Refill**, su **Skip Ceres** y su **Tourian Doors**, cada una una carpeta de archivos de datos que
+  dan solo los valores que Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
   (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su
   bomb spread y, desde la versión 2.0.0-unstable.11 del juego, como 44 el `charge_updates` del rayo y el
   `charge_pulse_updates` de ella, la `speed` y la `diagonal_speed` propias de cada variante del rayo
@@ -354,7 +354,16 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   en el acto en la nave de Samus en el Landing Site, muestra ese lugar en su mapa y se retoma desde allí como una
   partida guardada en la nave, como el START GAME de Redux manda una partida nueva a la primera estación de carga de
   Crateria por el camino de depuración del cartucho ($82:EEB7). El del cartucho es false: se ve la introducción y ella
-  empieza en Ceres. Las versiones anteriores del mod llevan la opción vacía.
+  empieza en Ceres. Las versiones anteriores del mod llevan la opción vacía. Tourian Doors, el Fixed Tourian Unlocked
+  Doors de Redux, da, desde la versión 2.0.0-unstable.11 del juego, como `baby_metroid_let_samus_go` el
+  `records_as_it_lets_go` del Metroid bebé (`enemies/baby_metroid.json`), que se registra cuando ha dejado a Samus con
+  menos de 2 de energía y la suelta, donde Redux marca el bit del Torizo de Tourian ($A9:F29A); y cierra
+  (`rooms/door_locks.json`) las puertas derechas de la sala de Dust Torizo y de la de Big Boy, el camino de vuelta desde
+  el Metroid bebé, cada una con la tapa de una puerta gris retenida hasta que se registra ese hecho y recordada una vez
+  abierta, como las puertas grises de Redux allí esperan ese bit y guardan sus bits de puerta ($8F:C823, $8F:C836). Las
+  del juego dejan esas puertas azules, para que una partida guardada antes de Mother Brain nunca quede encerrada
+  (#4420); las del cartucho son puertas grises que nunca se abren. Las versiones anteriores del mod llevan la opción
+  vacía.
 - **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
   los mapas y los ajustes de la página, y sus opciones **Hard** y **Medium**, conjuntos de técnicas más difíciles con
   que cuenta la lógica.

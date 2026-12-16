@@ -172,6 +172,15 @@ public sealed class GameSession
     private WorldIndex? _worldIndex;
 
     /// <summary>
+    /// The doors the game's data holds shut, by the scene of their room and then by the name of the exit, read and
+    /// checked once when first asked for (<see cref="Room.ReadDoorLocks"/>).
+    /// </summary>
+    public IReadOnlyDictionary<string, Dictionary<string, Rebirth.Values.DoorLockData>> DoorLocks
+        => _doorLocks ??= Room.ReadDoorLocks(Definition.DoorLocksFile, Content);
+
+    private IReadOnlyDictionary<string, Dictionary<string, Rebirth.Values.DoorLockData>>? _doorLocks;
+
+    /// <summary>
     /// How the world of the game being played is put together: where its exits lead and what lies where. It is the
     /// authored world until a game says otherwise: one loaded takes its file's (<see cref="SaveData.ApplyTo"/>), a new
     /// one is given its own as it begins, a demo plays the authored world. Beginning again keeps it, as a death does

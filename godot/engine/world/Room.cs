@@ -377,6 +377,7 @@ public partial class Room : Node2D
             Session.Sounds.EnterRoom(this);
 
         PutUpHeads();
+        LockDoors();
         foreach (Node child in GetChildren())
         {
             if (child is IPlaced { PresentWhen: { } present } && !present.IsTrue(this))
@@ -1706,6 +1707,69 @@ public partial class Room : Node2D
                     barrier.PresentWhen = null;
                     exit.PutBeside(barrier, _terrain.TileSize);
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// The doors <paramref name="file"/> holds shut until something has happened (<see cref="DoorLocksData"/>), by the
+    /// scene of their room and then by the name of the exit; none for a game that names no file.
+    /// </summary>
+    /// <exception cref="ContentException">
+    /// A lock names no cap or no fact, a cap that is no barrier's data, or a room with no scene.
+    /// </exception>
+    internal static IReadOnlyDictionary<string, Dictionary<string, DoorLockData>> ReadDoorLocks(
+        string file, ContentLibrary content)
+    {
+        if (file.Length == 0)
+            return new Dictionary<string, Dictionary<string, DoorLockData>>();
+        var data = new DoorLocksData();
+        content.ReadData(file, data.Deserialize);
+        foreach ((string scene, Dictionary<string, DoorLockData> locks) in data.Locks)
+        {
+            if (!ResourceLoader.Exists(scene))
+                throw new ContentException(file, $"locks doors of \"{scene}\", which is no room's scene.");
+            foreach ((string exit, DoorLockData lockData) in locks)
+            {
+                if (lockData.Cap.Length == 0 || lockData.HeldShutUntil.Length == 0)
+                {
+                    throw new ContentException(file,
+                        $"locks the door \"{exit}\" of \"{scene}\" with no cap or no fact that lets it go.");
+                }
+
+                content.ReadData(lockData.Cap, new BarrierValues().Deserialize);
+            }
+        }
+
+        return data.Locks;
+    }
+
+    /// <summary>
+    /// Locks each exit of the room the game's data locks (<see cref="GameSession.DoorLocks"/>), in place of what the
+    /// scene puts there: the barriers that close behind whoever comes in by it (<see cref="RoomExit.HeadsOf"/>) are of
+    /// the lock's cap, held shut until its fact is recorded and open by nothing, and set up plain once opened and
+    /// remembered, as the cartridge's grey door is whose argument keeps its door bit. An exit the world's layout puts
+    /// its own barrier at keeps that.
+    /// </summary>
+    /// <exception cref="ContentException">A lock names an exit its room does not have.</exception>
+    private void LockDoors()
+    {
+        if (!Session.DoorLocks.TryGetValue(Scene, out Dictionary<string, DoorLockData>? here))
+            return;
+        foreach ((string name, DoorLockData lockData) in here)
+        {
+            RoomExit exit = GetChildren().OfType<RoomExit>().FirstOrDefault(exit => exit.Name.ToString() == name)
+                ?? throw new ContentException(Session.Definition.DoorLocksFile,
+                    $"locks \"{name}\" of \"{Scene}\", no exit of the room.");
+            if (Session.Layout.Heads.ContainsKey(new ExitRef(Scene, exit.Name)))
+                continue;
+            var letGo = new Condition { Kind = ConditionKind.FactRecorded, About = lockData.HeldShutUntil };
+            List<Objects.Barrier> caps = exit.HeadsOf(GetChildren().OfType<Objects.Barrier>(), _terrain!.TileSize);
+            foreach (Objects.Barrier barrier in caps)
+            {
+                (barrier.DataFile, barrier.RememberedAs, barrier.PlainOnce) = (lockData.Cap, lockData.RememberedAs, "");
+                (barrier.HeldShutBy, barrier.HeldOpenBy) = (letGo, null);
+                barrier.Remembered = World.Objects.Barrier.RememberedAsWhat.Plain;
             }
         }
     }

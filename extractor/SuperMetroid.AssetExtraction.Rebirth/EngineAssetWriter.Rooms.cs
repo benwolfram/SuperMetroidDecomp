@@ -178,6 +178,10 @@ public sealed partial class EngineAssetWriter
         FadeParts = 12,
     }.Serialize());
 
+    /// <summary>Writes the doors held shut until something has happened in place of their scenes' caps: none, as on the
+    /// cartridge, whose doors are each what its room's objects put there.</summary>
+    private void WriteDoorLocks() => _tree.WriteData("rooms/door_locks.json", new DoorLocksData().Serialize());
+
     /// <summary>The file of the bands a scrolling sky drifts in, which every room with such a sky shares.</summary>
     internal const string SkyBandsFile = "backdrops/scrolling_sky_bands.json";
 

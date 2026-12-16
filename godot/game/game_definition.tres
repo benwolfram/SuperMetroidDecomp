@@ -10,6 +10,7 @@ PlayerScene = ExtResource("2")
 Hud = ExtResource("3")
 FontFile = "text/font.json"
 MessageBoxFile = "messages/box.json"
+DoorLocksFile = "rooms/door_locks.json"
 ViewRestsShortBy = 1
 EnemyTurnMarginAcross = 0
 EnemyTurnMarginAbove = 8

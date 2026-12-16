@@ -383,6 +383,9 @@ public partial class BabyMetroid : Enemy
                 givenBack.ScopeWithheld = false;
             ((Samus)samus).LetFallDrained(canStand: false);
             Room.Session.Sounds.RequestMusic(AfterwardMusic);
+            // Its data may have its letting her go remembered, as a door held shut until then may ask.
+            if (Values.RecordsAsItLetsGo.Length > 0)
+                Room.Session.Progress.Record(Values.RecordsAsItLetsGo);
             return;
         }
 

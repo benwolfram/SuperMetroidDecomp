@@ -99,6 +99,7 @@ public sealed partial class EngineAssetWriter
         {
             writer.WriteDoorLitColours();
             writer.WriteDoorPassage();
+            writer.WriteDoorLocks();
         }),
         ("assets_part_statue_hall", "the statue hall", writer => writer.WriteStatueHall()),
         ("assets_part_liquids_and_overlays", "the liquids and overlays", writer => writer.WriteLiquidsAndOverlays()),

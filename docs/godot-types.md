@@ -531,7 +531,11 @@ keeps it (`SavedLayout.Joined`). What stands at an exit may be the layout's too 
 barrier's data file, what its opening is remembered by, which both doors of a pair may share, and the fact that once
 recorded leaves it plain; #4956): the room puts that up in place of the barriers its scene has there
 (`RoomExit.HeadsOf`), held by no condition, and `AreaMaps` draws the door in its colour; a save keeps it
-(`SavedLayout.Heads`). The session holds the game's
+(`SavedLayout.Heads`). A door the game's data locks (`DoorLocksData`, the file `GameDefinition.DoorLocksFile`
+names, by its room's scene and its exit, read and checked once a session, `GameSession.DoorLocks`) is put up so too,
+in any world: the barriers its scene has there are of the lock's cap, held shut until the lock's fact is recorded,
+and set up plain once opened and remembered (`Room.LockDoors`); the game's own data locks none, and an exit the
+layout puts its own barrier at keeps that. The session holds the game's
 (`GameSession.Layout`, `UseLayout`): the authored world until a game says otherwise, a loaded game its file's, a
 new game the one it is begun with, a demo the authored world; beginning again keeps it, as a death does. Play asks
 the layout and never the scenes: a door's passage where it leads, an item what it is, a room where it lies
@@ -2632,7 +2636,8 @@ One `Enemy` scene each unless noted. Names on one line are one scene with differ
   `ColourSteps` on its own visual, begun as it is set up).
 - Pipe bugs: Zeb, Zebbo, Gamet, Geega. Each pipe is a `Spawner`.
 - Metroids: Metroid; Mochtroid; the giant Metroid of Tourian (`BabyMetroid`, with the Sidehopper it feeds on,
-  `DeadSidehopper`); and the giant Metroid of Mother Brain's fight (`MotherBrainBaby`, which she makes). The two
+  `DeadSidehopper`; its data may name a fact it records as it lets Samus go, `records_as_it_lets_go`, none on the
+  cartridge); and the giant Metroid of Mother Brain's fight (`MotherBrainBaby`, which she makes). The two
   share this game's own flight (`GradualFlight`, in `game/compatibility/`), whose speed changes by the cartridge's
   seeking steps one at a time (`SeekingSteps`), as Ridley's does.
 - The husks of Tourian are enemies, not scenery, because shots and bombs set them crumbling: `Corpse` (the Zoomers,

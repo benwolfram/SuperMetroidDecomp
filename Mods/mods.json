@@ -135,6 +135,12 @@
           "name": "Skip Ceres",
           "description": "A new game begins in the gunship on Zebes, with no opening and no Ceres.",
           "on": false
+        },
+        {
+          "id": "tourian_doors",
+          "name": "Tourian Doors",
+          "description": "The doors back from the baby Metroid's room stay locked until it lets Samus go, then open for good.",
+          "on": true
         }
       ],
       "tags": [
