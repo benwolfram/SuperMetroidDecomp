@@ -267,20 +267,7 @@ public sealed class Escape : ISessionService
             // What the ending tells of her is taken down now, while she is still here to be asked.
             _leftZebes = false;
             Stop();
-            GameSession session = playing.Room.Session;
-            // The settings may give the ending a clear time of their own; the time played is not changed.
-            int? setTime = Settings.PlayerSettings.EndingTime.In(session.Settings);
-            long minutes = setTime ?? session.Progress.PlayUpdates / 3600;
-            return new Ending
-            {
-                ClearHours = (int)Math.Min(99, minutes / 60),
-                ClearMinutes = (int)(minutes % 60),
-                // ACCURATE TIME shows every update the game was under way, to the second, at sixty updates a second.
-                ShownTime = setTime is null && Settings.PlayerSettings.AccurateTime.In(session.Settings)
-                    ? TimeSpan.FromSeconds(session.Progress.GameUpdates / 60) : null,
-                ItemsFound = Ending.CountItems(playing.Room.Player.Inventory),
-                AnimalsEscaped = session.Progress.Has(Data.StoryEvents.AnimalsEscaped),
-            };
+            return Ending.Of(playing.Room.Session);
         }
 
         // The countdown still stands, and shows, beneath the departure, which stops it once the screen is black.

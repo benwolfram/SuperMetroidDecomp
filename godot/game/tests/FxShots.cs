@@ -319,15 +319,18 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The caps of the colours the cartridge has no door of in Tourian, dealt to the second escape room's doors (#5049).
-        ("escape2_t5049_everydoor-green", "rooms/tourian/tourian_escape2.room", "ToTourianEscape3", 170, 443, Facing.Right, false, 60),
-        ("escape2_t5049_everydoor-yellow", "rooms/tourian/tourian_escape2.room", "ToTourianEscape3", 170, 443, Facing.Right, false, 60),
-        ("escape2_t5049_everydoor-red", "rooms/tourian/tourian_escape2.room", "ToTourianEscape3", 170, 443, Facing.Right, false, 60),
+        // Ridley killed aboard Ceres (#5052): his death, the capsule on the floor and the self-destruct; and the station's
+        // end after it, through the credits to the last screen.
+        ("ceresridley_killed_every25", "rooms/ceres/ceres_ridley.room", "", 60, 171, Facing.Right, false, 1800),
+        ("ceresridley_killed_departat1800_atrest_every150", "rooms/ceres/ceres_ridley.room", "", 60, 171, Facing.Right, false, 14000),
     ];
 
     private int _index = -1;
     private string[] _only = [""];
     private int _frames;
+
+    /// <summary>How many hits a "ceresridley_killed" row has given Ridley.</summary>
+    private int _ridleyHits;
 
     /// <summary>The state a "tubebreak" row last printed.</summary>
     private string _tubeBreakState = "";
@@ -396,6 +399,7 @@ public partial class FxShots : Node
         while (_index < Rooms.Length && !_only.Any(part => Rooms[_index].Name.Contains(part, StringComparison.Ordinal)))
             _index++;
         _frames = 0;
+        _ridleyHits = 0;
         _burstAt = -1;
         if (_index >= Rooms.Length)
         {
@@ -972,6 +976,21 @@ public partial class FxShots : Node
             }
 
             // A row "_killatN" kills the room's enemies on frame N with a beam's hit as large as any health (#4705).
+            // A row "ceresridley_killed" gives Ceres's Ridley the hits that bring him low as soon as he can be hit, Samus kept
+            // whole (#5052); "_departat<N>" has her leave the station on that frame.
+            if (name.StartsWith("ceresridley_killed", StringComparison.Ordinal) && _loop.Session.Mode is PlayingMode { Room: var ceres })
+            {
+                ceres.Player.Inventory.Fill(Engine.Actors.Inventory.Energy);
+                if (ceres.Enemies.OfType<Game.Enemies.Ridley>().FirstOrDefault() is { } low && low.IsHitBy(HitSide.Player) && _ridleyHits < low.Values.HitsToDriveOff)
+                {
+                    for (; _ridleyHits < low.Values.HitsToDriveOff; _ridleyHits++)
+                        low.TakeHit(new Hit(20, HitSide.Player, new HitKind(Game.Data.HitKinds.Beam)), low.GetNode<Engine.Collision.Collider>("Part1"));
+                }
+
+                if (System.Text.RegularExpressions.Regex.Match(name, "_departat([0-9]+)") is { Success: true } departAt && _frames == int.Parse(departAt.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))
+                    _loop.Session.Service<Game.Escape>().Depart("rooms/crateria/landing_site.room", "AtZebesArrival");
+            }
+
             if (System.Text.RegularExpressions.Regex.Match(name, "_killat([0-9]+)") is { Success: true } killAt && _frames == int.Parse(killAt.Groups[1].Value))
             {
                 foreach (Engine.Actors.Enemy killed in Everything(_loop).OfType<Engine.Actors.Enemy>().ToList())
