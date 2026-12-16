@@ -2,8 +2,8 @@
 
     python3 build.py windows|linux|macos|android <output folder>
 
-Writes a static library, which a game compiled ahead of time links in, and for Windows and Linux a shared one beside it,
-which the editor's builds load. Windows needs Visual Studio's C++ tools, linux and macos clang++ and ar, and android the NDK's, named by
+Writes a static library, which a game compiled ahead of time links in, and for Windows, Linux and macOS a shared one
+beside it, which the editor's builds load. Windows needs Visual Studio's C++ tools, linux and macos clang++ and ar, and android the NDK's, named by
 ANDROID_NDK_ROOT. Every target computes in the same way: no fused multiplications, which would round otherwise."""
 import os
 import pathlib

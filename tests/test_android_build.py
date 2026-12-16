@@ -55,6 +55,16 @@ class AndroidBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sets package/name 2 times"):
             android_build.renamed(doubled, "a.b", "c")
 
+    def test_renamed_refuses_what_the_presets_cannot_hold(self):
+        for label in ('My "Test"', "Rebirth\\Test"):
+            with self.assertRaisesRegex(ValueError, "cannot hold"):
+                android_build.renamed(PRESETS, "a.b", label)
+
+    def test_template_folder_is_the_editors_own_version(self):
+        self.assertEqual(android_build.template_folder("4.7.2.stable.mono.official.ed1daf0bf\n"), "4.7.2.stable.mono")
+        with self.assertRaisesRegex(android_build.Missing, "not a Godot .NET editor"):
+            android_build.template_folder("4.7.2.stable.official.ed1daf0bf")
+
     def test_release_package_reads_the_android_preset(self):
         self.assertEqual(android_build.release_package(PRESETS), "org.supermetroid.rebirth")
         presets = (ROOT / "godot/export_presets.cfg").read_text(encoding="utf-8")

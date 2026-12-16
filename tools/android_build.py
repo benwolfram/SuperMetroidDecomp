@@ -76,6 +76,14 @@ def godot_data(godot):
     return share, config
 
 
+def template_folder(version):
+    # Godot's --version (4.7.2.stable.mono.official.ed1daf0bf) names its export templates' folder by its first five parts.
+    parts = version.strip().split(".")
+    if len(parts) < 5 or parts[4] != "mono":
+        raise Missing(f"GODOT4_BIN is not a Godot .NET editor: its version is {version.strip()!r}.")
+    return ".".join(parts[:5])
+
+
 def from_environment(name, what, how):
     value = os.environ.get(name)
     if not value:
@@ -114,20 +122,22 @@ class Machine:
         if shutil.which("gh") is None:
             raise Missing("gh (GitHub's command line) is not on the PATH: the game's Android engine is fetched with it. "
                           "Install it and sign in with `gh auth login`.")
-        templates, config = godot_data(self.godot)
-        version = godot_version()
-        installed = sorted((templates / "export_templates").glob(f"{version}.*.mono"))
-        if len(installed) != 1 or not (installed[0] / "android_source.zip").is_file():
-            raise Missing(f"Expected one set of Godot {version}'s .NET export templates holding android_source.zip in "
-                          f"{templates / 'export_templates'}; found {[p.name for p in installed]}. Install them from the "
-                          "editor (Editor > Manage Export Templates).")
-        self.godot_template = installed[0] / "android_source.zip"
-        settings = config / f"editor_settings-{version}.tres"
+        self.data, config = godot_data(self.godot)
+        # The templates of this editor's own version (4.7.2.stable.mono), as its --version names it.
+        templates = self.data / "export_templates" / template_folder(subprocess.run(
+            [str(self.godot), "--version"], capture_output=True, text=True, check=True).stdout)
+        self.godot_template = templates / "android_source.zip"
+        if not self.godot_template.is_file():
+            raise Missing(f"No {self.godot_template}: this editor's .NET export templates are not installed. Install them "
+                          "from the editor (Editor > Manage Export Templates).")
+        settings = config / f"editor_settings-{godot_version()}.tres"
         text = settings.read_text(encoding="utf-8") if settings.is_file() else ""
-        for key in ("export/android/java_sdk_path", "export/android/android_sdk_path"):
-            if not re.search(rf'(?m)^{re.escape(key)} = "[^"]+"', text):
-                raise Missing(f"Godot's editor settings ({settings}) do not set {key}. Set it in the editor's Editor Settings > "
-                              "Export > Android, to the same JDK and SDK as JAVA_HOME and ANDROID_HOME.")
+        for key, wanted in (("export/android/java_sdk_path", self.java), ("export/android/android_sdk_path", self.sdk)):
+            named = re.search(rf'(?m)^{re.escape(key)} = "([^"]+)"', text)
+            if named is None or Path(named.group(1)).expanduser().resolve() != wanted.resolve():
+                raise Missing(f"Godot's editor settings ({settings}) set {key} to {named.group(1) if named else 'nothing'}, "
+                              f"not {wanted}: the export would build with another JDK or SDK than the rest of the build. "
+                              "Set it in the editor's Editor Settings > Export > Android.")
 
     def environment(self):
         # The .NET build Godot starts links the game with the NDK's clang, found on the PATH, and runs the Luau build.
@@ -150,6 +160,8 @@ def renamed(text, package, label):
     options = re.search(rf"(?ms)^\[preset\.{named.group(1)}\.options\]\n.*?(?=^\[|\Z)", text)
     section = options.group(0)
     for key, value in (("package/unique_name", package), ("package/name", label)):
+        if '"' in value or "\\" in value:
+            raise ValueError(f'{key} cannot hold " or \\: {value}')
         section, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f'{key}="{value}"', section)
         if count != 1:
             raise ValueError(f'The "{PRESET}" preset sets {key} {count} times; exactly once is expected.')
@@ -222,7 +234,7 @@ def build(apk, package, label, sign, serial):
     with zipfile.ZipFile(unsigned) as exported:
         if GAME_LIBRARY not in exported.namelist():
             raise RuntimeError(f"The export holds no game ({GAME_LIBRARY}): its .NET build failed. Godot's build log is "
-                               f"msbuild_log.txt under {godot_data(machine.godot)[1] / 'mono' / 'build_logs'}.")
+                               f"msbuild_log.txt under {machine.data / 'mono' / 'build_logs'}.")
     if sign:
         debug_sign(machine, unsigned, apk)
         unsigned.unlink()
