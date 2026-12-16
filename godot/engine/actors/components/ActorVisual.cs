@@ -431,17 +431,14 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
         }
 
         if (_bend is { } bend)
-        {
-            DrawBent(on, texture, placed, flip, Across(top, size.Y), bend);
-            return;
-        }
+            texture = Bent(texture, InTexture(bend, flip, Across(top, size.Y), texture.GetSize()));
 
         on.DrawTextureRect(texture, Across(top, size.Y), tile: false);
     }
 
     /// <summary>
-    /// The picture with a limb of it turned (<see cref="PictureBend"/>); none where it is drawn whole. A player's arm
-    /// turned to aim between its pictures' ways is drawn so.
+    /// The picture with a limb of it turned (<see cref="PictureBend"/>), on the picture's own pixel grid; none where it is
+    /// drawn whole. A player's arm turned to aim between its pictures' ways is drawn so.
     /// </summary>
     public PictureBend? Bend
     {
@@ -457,32 +454,81 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
 
     private PictureBend? _bend;
 
-    /// <summary>
-    /// Draws the picture laid over <paramref name="drawn"/> (before <paramref name="flip"/>) as its body, the limb cut
-    /// out, and the limb turned about its joint over it, a little of the limb's root drawn turned too so no seam opens.
-    /// </summary>
-    private static void DrawBent(CanvasItem on, Texture2D texture, Transform2D placed, Transform2D flip, Rect2 drawn, PictureBend bend)
-    {
-        // The picture's corners where it lands, flipped or not: the bend is given where the picture shows.
-        Vector2[] picture = [flip * drawn.Position, flip * new Vector2(drawn.End.X, drawn.Position.Y), flip * drawn.End, flip * new Vector2(drawn.Position.X, drawn.End.Y)];
-        Transform2D unflip = flip.AffineInverse();
-        Vector2[] Uv(Vector2[] points) => [.. points.Select(point => (unflip * point - drawn.Position) / drawn.Size)];
-        Vector2 across = new(-bend.Along.Y, bend.Along.X), far = bend.Along * (drawn.Size.X + drawn.Size.Y);
-        Vector2[] Strip(float from) =>
-        [
-            bend.Joint + (bend.Along * from) - (across * bend.HalfWidth), bend.Joint + (bend.Along * from) + (across * bend.HalfWidth),
-            bend.Joint + far + (across * bend.HalfWidth), bend.Joint + far - (across * bend.HalfWidth),
-        ];
-        Color[] white = [Colors.White];
-        on.DrawSetTransformMatrix(placed);
-        // The strip runs out past the picture's edge, so what is left of the picture has no hole in it.
-        foreach (Vector2[] body in Geometry2D.ClipPolygons(picture, Strip(bend.From)))
-            on.DrawPolygon(body, white, Uv(body), texture);
+    /// <summary>Pictures with a limb turned, made as they are asked for, by picture and bend in its own pixels; at most <see cref="BentKept"/>.</summary>
+    private static readonly Dictionary<(Texture2D Picture, PictureBend Bend), ImageTexture> BentPictures = [];
 
-        on.DrawSetTransformMatrix(placed * new Transform2D(bend.Angle, bend.Joint) * new Transform2D(0, -bend.Joint));
-        foreach (Vector2[] limb in Geometry2D.IntersectPolygons(picture, Strip(bend.From - 2)))
-            on.DrawPolygon(limb, white, Uv(limb), texture);
-        on.DrawSetTransformMatrix(placed);
+    /// <summary>How many bent pictures are kept before all are let go and made again as asked.</summary>
+    private const int BentKept = 512;
+
+    /// <summary>
+    /// <paramref name="bend"/>, given where the picture shows over <paramref name="drawn"/> (before <paramref name="flip"/>),
+    /// in the pixels of a picture whose file is <paramref name="fileSize"/>.
+    /// </summary>
+    private static PictureBend InTexture(PictureBend bend, Transform2D flip, Rect2 drawn, Vector2 fileSize)
+    {
+        Transform2D unflip = flip.AffineInverse();
+        float scale = fileSize.X / drawn.Size.X;
+        bool turnedOver = flip.Determinant() < 0;
+        return bend with
+        {
+            Joint = (unflip * bend.Joint - drawn.Position) * scale,
+            Along = unflip.BasisXform(bend.Along).Normalized(),
+            From = bend.From * scale,
+            HalfWidth = bend.HalfWidth * scale,
+            Angle = turnedOver ? -bend.Angle : bend.Angle,
+        };
+    }
+
+    /// <summary>
+    /// <paramref name="picture"/> with the limb <paramref name="bend"/> gives, in its own pixels, cut out and drawn again
+    /// turned about its joint, over the rest, each pixel taking the colour of the one it turns from: the turned limb keeps
+    /// to the picture's own grid, as pixels and not as a smeared copy, and its colours stay those the palette knows.
+    /// </summary>
+    private static ImageTexture Bent(Texture2D picture, PictureBend bend)
+    {
+        if (BentPictures.TryGetValue((picture, bend), out ImageTexture? made))
+            return made;
+        if (BentPictures.Count >= BentKept)
+            BentPictures.Clear();
+        Image source = picture.GetImage();
+        if (source.IsCompressed())
+            source.Decompress();
+        Image bent = (Image)source.Duplicate();
+        Vector2 across = new(-bend.Along.Y, bend.Along.X);
+        bool InLimb(Vector2 at, float from)
+        {
+            Vector2 off = at - bend.Joint;
+            return off.Dot(bend.Along) >= from && Math.Abs(off.Dot(across)) <= bend.HalfWidth;
+        }
+
+        int width = source.GetWidth(), height = source.GetHeight();
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (InLimb(new Vector2(x + 0.5f, y + 0.5f), bend.From))
+                    bent.SetPixel(x, y, Colors.Transparent);
+            }
+        }
+
+        // A little of the limb's root turns too, so no seam opens at the joint.
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                Vector2 from = bend.Joint + (new Vector2(x + 0.5f, y + 0.5f) - bend.Joint).Rotated(-bend.Angle);
+                int fromX = (int)MathF.Floor(from.X), fromY = (int)MathF.Floor(from.Y);
+                if (fromX < 0 || fromY < 0 || fromX >= width || fromY >= height || !InLimb(from, bend.From - 2))
+                    continue;
+                Color colour = source.GetPixel(fromX, fromY);
+                if (colour.A > 0)
+                    bent.SetPixel(x, y, colour);
+            }
+        }
+
+        made = ImageTexture.CreateFromImage(bent);
+        BentPictures[(picture, bend)] = made;
+        return made;
     }
 
 }

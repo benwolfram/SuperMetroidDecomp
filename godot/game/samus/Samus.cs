@@ -974,18 +974,31 @@ public partial class Samus : Player
     /// </summary>
     public int ArmTurn { get; private set; }
 
-    /// <summary>How far her arm cannon reaches from the joint it turns about to the barrel's end, in pixels.</summary>
-    private const float ArmReach = 12;
+    /// <summary>
+    /// Her arm in each standing pose, from her place, in pixels, measured from her pictures: where her arm cannon's barrel
+    /// ends, and how far back along her pose's aim the joint it turns about lies, at the shoulder or the elbow.
+    /// </summary>
+    private static (Vector2 Tip, float Reach) PoseArm(Aim aim, Facing facing) => (aim, facing) switch
+    {
+        (Aim.Up, Facing.Right) => (new(2f, -32.4f), 13),
+        (Aim.Up, _) => (new(-2.6f, -32.6f), 13),
+        (Aim.DiagonalUp, Facing.Right) => (new(19.6f, -25.6f), 14),
+        (Aim.DiagonalUp, _) => (new(-19.6f, -26.6f), 14),
+        (Aim.DiagonalDown, Facing.Right) => (new(18.6f, 2.6f), 14),
+        (Aim.DiagonalDown, _) => (new(-18.6f, 2.6f), 14),
+        (_, Facing.Right) => (new(13.4f, -5), 12),
+        _ => (new(-13.4f, -5), 12),
+    };
 
     /// <summary>
-    /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: the strip of her picture 5 pixels to each
-    /// side of the line from its joint along her pose's aim, from 3 pixels out, turns about the joint; none while it does not.
+    /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: the strip of her picture 4 and a half
+    /// pixels to each side of the line from its joint along her pose's aim turns about the joint; none while it does not.
     /// </summary>
     public PictureBend? ArmBend => ArmTurn == 0 ? null
-        : new(ArmJoint, PoseAlong, From: 3, HalfWidth: 5, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
+        : new(ArmJoint, PoseAlong, From: 0, HalfWidth: 4.5f, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
 
     /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
-    public Vector2 BarrelTip => ArmTurned(PoseBarrelTip);
+    public Vector2 BarrelTip => ArmTurned(PoseArm(Aim, Facing).Tip);
 
     /// <summary>The way, one pixel long, her pose holds her arm.</summary>
     private Vector2 PoseAlong
@@ -998,29 +1011,15 @@ public partial class Samus : Player
         }
     }
 
-    /// <summary>The end of her arm cannon's barrel, from her place, in pixels, as her pose draws it.</summary>
-    private Vector2 PoseBarrelTip
+    /// <summary>The joint her arm turns about, from her place, in pixels.</summary>
+    private Vector2 ArmJoint
     {
         get
         {
-            PixelPosition muzzle = Origin(_muzzles);
-            // How far past the muzzle the barrel ends in her standing poses, facing right, measured from her pictures;
-            // facing left her data puts the muzzles aiming up and diagonally up nearer the barrel's end.
-            (int across, int down) = (Aim, Facing) switch
-            {
-                (Aim.Up, Facing.Left) => (0, -10),
-                (Aim.Up, _) => (0, -16),
-                (Aim.DiagonalUp, Facing.Left) => (0, 0),
-                (Aim.DiagonalUp, _) => (7, -6),
-                (Aim.DiagonalDown, _) => (5, 5),
-                _ => (2, 0),
-            };
-            return new Vector2(muzzle.X.Whole - Position.X.Whole + (Facing == Facing.Right ? across : -across), muzzle.Y.Whole - Position.Y.Whole + down);
+            (Vector2 tip, float reach) = PoseArm(Aim, Facing);
+            return tip - (PoseAlong * reach);
         }
     }
-
-    /// <summary>The joint her arm turns about, from her place, in pixels: <see cref="ArmReach"/> back from the barrel's end along her pose's aim.</summary>
-    private Vector2 ArmJoint => PoseBarrelTip - (PoseAlong * ArmReach);
 
     /// <summary>The place <paramref name="at"/>, from her place, turned with her arm (<see cref="ArmTurn"/>) about its joint.</summary>
     private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : ArmJoint + (at - ArmJoint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
