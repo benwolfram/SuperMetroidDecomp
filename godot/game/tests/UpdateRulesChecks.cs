@@ -96,4 +96,20 @@ public sealed class UpdateRulesChecks
         signature[^1] ^= 1;
         Expect.False(ReleaseCheck.Signed(text, signature));
     }
+
+    /// <summary>The same text signed with the spare release key, as the workflow signs once the first key is lost or leaked.</summary>
+    private const string SpareSignature = "Kqs0Paq8t4MWhGesiLjn6yvdbMjtZOc+z/Q3sGk1JvoK2KFb7uVcOzGPt+Mdv7bAOoxAhWfZdu8EHnqql+bnHn2ME9fpiPU1qRav7vgrlfBShXjMnv/utSHf/1Fo1WhLLmXqcZda4BMhzs1JswlxklL8riTkPXpBVidN04sYPsF3LDHNX/clvf9RPwtE46fKO7QgeUZGOu3rpCJCRzLyceUNML3ObjCC+QurgXEwqYabSXPkkrLb6l+vmMZHwX7lcykm3uluZ9ljKSRavASpnIA9eMT9RL1YmUmAXOPvgrDWtSjT2IP0h/J78p6jUqXGN1UTCypjAUczqCr7Ik6gs+wprOj4wS50lZazD+d/vSrBq4L1euhdiu0WsCWi2f1wEiLIY23bea95bp0gLvlPZdnoU39tnY238yDH07kXOCEh4wypzo877VXfS9+KIyVU4rxeuBbCHZefSTLlKMYK+pZ6ntyWCbmosAdBsABWywnpsX3org7kPLR5oj9Mtd4b1lIZI0I46VbMMLb1ntOLDwwjOYPwtumjLD/ri0VXGf5VGmaS9SEDMo3FmKeZnypbJkToRULySozPSC06QXg0K9ZrCJFK5AhvHW8wQnQu7teP5TGVceBbza5xK84GhKcwQhfJIhM8ZC6uY5QeSZh3f8ZHQHvWzy1QmJvtZ5/vG2k=";
+
+    /// <summary>The same text signed with a key the game does not trust.</summary>
+    private const string StrangerSignature = "Qp+SXHv8u6NQ3XxQYVnd5SYAyW2UHCad1SoqqP9otfS1MUmLBM25OLwp545pDGp9QaUpZAYJWlYTFVmzNTgCpHBj/1lqFelq0kKbCbSfQhvxNht2JLAnpLIsd3E3pfzMGQ3TDQGeR8rOq0T9v0BsGtAhAhgjyJtKG0HgBKtDOBwkVms8L5/DmUKUBbVa1IIS527JKBTM6T+FCE7G21WtwNirSSEFDz1sf+hr3tJ35fhUqYEoiQZerRN/nTVU9AM8YhPyOP2ekbJGhUQuxNDWW/Y6vu1u3AnVD+0EMlctXp+iXhjwlvZSx5cY5S4He50RMZTouuWL2T7krn93295YUQ==";
+
+    /// <summary>The spare release key's signature is taken as the first key's is; a key the game does not hold is not.</summary>
+    [Check]
+    public void TheSpareKeysSignatureIsTakenAndAStrangersIsNot()
+    {
+        byte[] text = System.Text.Encoding.UTF8.GetBytes(SignedText);
+        Expect.True(ReleaseCheck.Signed(text, Convert.FromBase64String(SpareSignature)));
+        Expect.False(ReleaseCheck.Signed(System.Text.Encoding.UTF8.GetBytes(SignedText + "!"), Convert.FromBase64String(SpareSignature)));
+        Expect.False(ReleaseCheck.Signed(text, Convert.FromBase64String(StrangerSignature)));
+    }
 }

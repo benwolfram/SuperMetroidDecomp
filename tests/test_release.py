@@ -123,6 +123,24 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.android_code(version)
 
+    def test_update_manifest_names_its_release_and_is_signed_only_by_a_trusted_key(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            keys = [release.openssl("genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048").decode() for _ in range(2)]
+            public = release.openssl("pkey", "-pubout", data=keys[0].encode()).decode()
+            source = root / "ReleaseCheck.cs"
+            source.write_text(f'[\n        """\n        {public.strip().replace(chr(10), chr(10) + "        ")}\n        """,\n]\n', encoding="utf-8")
+            sums = f"{'a' * 64}  SuperMetroid-Rebirth-android-arm64.apk\n"
+            manifest, signature = release.sign_update_manifest("v2.0.1", sums, root, keys[0], source)
+            self.assertEqual(manifest.read_text(encoding="utf-8"), "SuperMetroid Rebirth update v2.0.1\n" + sums)
+            (root / "release.pub").write_text(public)
+            release.openssl("dgst", "-sha256", "-verify", str(root / "release.pub"), "-signature", str(signature), str(manifest))
+            with self.assertRaisesRegex(ValueError, "not one the game trusts"):
+                release.sign_update_manifest("v2.0.1", sums, root, keys[1], source)
+
+    def test_the_game_trusts_two_release_keys(self):
+        self.assertEqual(len(release.trusted_keys()), 2)
+
     def test_a_release_never_trusts_the_test_update_key(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "ReleaseCheck.cs"

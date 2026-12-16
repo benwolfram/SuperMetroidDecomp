@@ -68,7 +68,7 @@ public sealed class ReleaseCheckChecks
     [Check]
     public void AnUnorderableTagIsPassedOver()
     {
-        (string Tag, string Page)[] released = [("v2.1.0-test_1", "bad"), ("v2.1.0-", "bad2"), ("v2.0.1", "full201")];
+        (string Tag, string Page)[] released = [("v2.1.0-test_1", "bad"), ("v2.1.0-", "bad2"), ("v99999999999.0.0", "huge"), ("v2.0.1", "full201")];
         Expect.Equal("full201", ReleaseCheck.NewestNewer("2.0.0", released, static release => release.Tag, tests: true).Page);
     }
 

@@ -336,6 +336,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          # Signs the update manifest the game installs updates by. Its spare, REBIRTH_SPARE_RELEASE_KEY, is put in
+          # its place only once it is lost or leaked; the game trusts both (ReleaseCheck.ReleaseKeys).
+          REBIRTH_RELEASE_KEY: ${{ secrets.REBIRTH_RELEASE_KEY }}
         run: python tools/release.py publish out/artifacts
       - name: Announce release in Discord
         env:

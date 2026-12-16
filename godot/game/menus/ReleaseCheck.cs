@@ -39,10 +39,15 @@ public sealed partial class ReleaseCheck : ISessionService
     private const string Downloads = "user://update";
 
     /// <summary>
-    /// The public half of the release key, which signs each release's update manifest (<see cref="UpdateRules"/>).
-    /// PROTOTYPE KEY: made to test the update on Android; replaced by the key the release workflow holds before any release.
+    /// The public halves of the release keys, either of which may sign a release's update manifest (<see cref="UpdateRules"/>):
+    /// the key the release workflow signs with, then a spare, kept as a secret of its own, which it signs with only once
+    /// the first is lost or leaked. Each game trusts both, so a release signed with the spare installs over any game,
+    /// and the next release names a new spare (tools/release.py refuses to sign with a key the game does not trust).
+    /// PROTOTYPE KEY: both made to test the update on Android; replaced by the workflow's keys before any release.
     /// </summary>
-    private const string ReleaseKey = """
+    private static readonly string[] ReleaseKeys =
+    [
+        """
         -----BEGIN PUBLIC KEY-----
         MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEApFov7yjKhytA4jpd4cn/
         r0G/WJhrOyvZSDycOgfLJtR3taup6+phyDZbuPfciLHKU6yFyf1nXC4LlXihQrfP
@@ -57,7 +62,24 @@ public sealed partial class ReleaseCheck : ISessionService
         uB2WPMBpP2+yelqO+F3P3uGiZWnPBGfhDD5dZ6cd2lRTf/om7qBqhqRR00augUQe
         mhwcWL6BS1E+Tc1TG7rA1m0CAwEAAQ==
         -----END PUBLIC KEY-----
-        """;
+        """,
+        """
+        -----BEGIN PUBLIC KEY-----
+        MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAxkCa/gI36+4I7HJjeGZa
+        BBfSA5k46hAx1L/ebzzjOQRQxZHHWV6iAUQghXzA8rldOSZvWoIP1g2/qyIL6OYA
+        C9ZOCOKi5H0s99nB8TtrXGcjvC/LRM9UoH3QR7TLBMLFo6t6ioB+xxpkXlttrznj
+        nr4gBEzZKV74gLlUiA76nuhQI0IIOgNy4Nh6l2wcsQR2yNfz35PVKATeLUeI7qxB
+        qFWAj5SvOpPtDvx10FIP+N/Fc2be57adRt7m2OJkWea9O74+566P81k+Fx1ylHo6
+        V5++aGSYh54QGA2kmmtRYSngXTAC7EiMavbGHuSB32fj6FsIwGanExPrC0c3nQbP
+        kOAoCOami7KtDrZUpiKg6a2c0tIb5VLJYWSWypPHKrNIuy4lnAJ9DoTDCFv0TgY7
+        rwge1NUEPvoWB7uSHoUDpZ3FuSxd/L2vn8qvO+qE5wkXpqNfkZfeZYqaLCqoZZFd
+        AVWTBjC5TBoHd0PKrk0ucs+6ELSPaijFH25CBrrCofSkD+UytLhTuofatUxvchEq
+        e/KU2vJ2Sh3lPaePPprSGPZtNiKC/t/8dbp+zQQ1nVntZw3PS0GEvXqRCqtiWNdj
+        /E/Ei3MKfGfr9ZHEf2F6uYp3SLasEGNK3jLEh8iQFs//79esNdKU4dofN1epNYW3
+        AkuXOflWef3wZ+Pks56lL8kCAwEAAQ==
+        -----END PUBLIC KEY-----
+        """,
+    ];
 
     private readonly string? _running;
 
@@ -189,7 +211,17 @@ public sealed partial class ReleaseCheck : ISessionService
             string tag = tagOf(release);
             if (!FullRelease().IsMatch(tag) && !(tests && TestRelease().IsMatch(tag)))
                 continue;
-            NuGetVersion version = NuGetVersion.Parse(tag[1..]);
+            NuGetVersion version;
+            try
+            {
+                version = NuGetVersion.Parse(tag[1..]);
+            }
+            catch (OverflowException)
+            {
+                // A number too big to order (v99999999999.0.0) is passed over, not let stop every other release being offered.
+                continue;
+            }
+
             if (version.IsAfter(own) && (newest is null || version.IsAfter(newest.Value.Version)))
                 newest = (version, release);
         }
@@ -332,16 +364,21 @@ public sealed partial class ReleaseCheck : ISessionService
         return url;
     }
 
-    /// <summary>Whether <paramref name="signature"/> is the release key's of <paramref name="manifest"/>.</summary>
+    /// <summary>Whether <paramref name="signature"/> is either release key's of <paramref name="manifest"/>.</summary>
     /// <remarks>Godot's crypto, not .NET's: on Android .NET's crypto loads OpenSSL, which the phone lacks, and aborts the game (#4794).</remarks>
     internal static bool Signed(byte[] manifest, byte[] signature)
     {
-        var key = new CryptoKey();
-        Expect(key.LoadFromString(ReleaseKey, publicOnly: true), "read the release key");
         using var sha256 = new HashingContext();
         sha256.Start(HashingContext.HashType.Sha256);
         sha256.Update(manifest);
-        return new Crypto().Verify(HashingContext.HashType.Sha256, sha256.Finish(), signature, key);
+        byte[] hash = sha256.Finish();
+        var crypto = new Crypto();
+        return ReleaseKeys.Any(pem =>
+        {
+            var key = new CryptoKey();
+            Expect(key.LoadFromString(pem, publicOnly: true), "read a release key");
+            return crypto.Verify(HashingContext.HashType.Sha256, hash, signature, key);
+        });
     }
 
     /// <summary>

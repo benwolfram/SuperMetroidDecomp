@@ -380,6 +380,44 @@ def check_release_key(source=RELEASE_KEY_SOURCE):
         raise ValueError(f"{Path(source).name} still trusts the key made to test the update; a release must trust the release key.")
 
 
+UPDATE_MANIFEST = "update-manifest.txt"
+PUBLIC_KEY = re.compile(r"-----BEGIN PUBLIC KEY-----[A-Za-z0-9+/=\s]+?-----END PUBLIC KEY-----")
+
+
+def trusted_keys(source=RELEASE_KEY_SOURCE):
+    # The release keys the game trusts (ReleaseCheck.ReleaseKeys), each as its base64 alone.
+    return {re.sub(r"[\s]|-----[A-Z ]+-----", "", pem) for pem in PUBLIC_KEY.findall(Path(source).read_text(encoding="utf-8"))}
+
+
+def openssl(*args, data=None):
+    result = subprocess.run(["openssl", *args], input=data, capture_output=True)
+    if result.returncode:
+        raise RuntimeError(f"openssl {args[0]} failed: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout
+
+
+def sign_update_manifest(tag, checksums, root, key_pem, source=RELEASE_KEY_SOURCE):
+    # The manifest the game installs an update by (UpdateRules): a heading naming this release, so that no older signed
+    # manifest can be offered as a newer release's, then each asset's SHA-256. Signed with the release key, which must
+    # be one the game trusts: a release signed otherwise would install nowhere.
+    root = Path(root)
+    manifest = root / UPDATE_MANIFEST
+    signature = root / (UPDATE_MANIFEST + ".sig")
+    manifest.write_bytes(f"SuperMetroid Rebirth update {tag}\n{checksums}".encode("utf-8"))
+    with tempfile.TemporaryDirectory() as folder:
+        key = Path(folder) / "release.pem"
+        key.touch(mode=0o600)
+        key.write_text(key_pem, encoding="utf-8")
+        public = openssl("pkey", "-in", str(key), "-pubout").decode()
+        if re.sub(r"[\s]|-----[A-Z ]+-----", "", public) not in trusted_keys(source):
+            raise ValueError("The release key is not one the game trusts (ReleaseCheck.ReleaseKeys); the release would install nowhere.")
+        openssl("dgst", "-sha256", "-sign", str(key), "-out", str(signature), str(manifest))
+        pub = Path(folder) / "release.pub"
+        pub.write_text(public, encoding="utf-8")
+        openssl("dgst", "-sha256", "-verify", str(pub), "-signature", str(signature), str(manifest))
+    return [manifest, signature]
+
+
 def stamp_version(project, version_name):
     # The Godot game's version is the release's, which it compares with GitHub's full releases for its title's UPDATE (#4586).
     if not TAG.fullmatch("v" + version_name):
@@ -476,8 +514,10 @@ def publish(directory):
     check_symbols(root / ANDROID_SYMBOLS)
     assets.append(root / ANDROID_SYMBOLS)
     checksums = root / "SHA256SUMS.txt"
-    checksums.write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in assets), encoding="utf-8")
+    sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in assets)
+    checksums.write_text(sums, encoding="utf-8")
     assets.append(checksums)
+    assets.extend(sign_update_manifest(tag, sums, root, os.environ["REBIRTH_RELEASE_KEY"]))
     release = release_info(tag)
     if release and not release["isDraft"]:
         # Published versions are immutable. A rerun can retry the announcement without replacing binaries.
