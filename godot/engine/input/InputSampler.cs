@@ -25,6 +25,6 @@ public sealed class InputSampler
         IReadOnlySet<GameAction> down = _source.TakeActionsDown();
         var pressed = down.Where(action => !_downLastUpdate.Contains(action)).ToList();
         _downLastUpdate = new HashSet<GameAction>(down);
-        return new GameInput(down, pressed, _source.TakeButtonsPressed(), _source.TakePointer(), _source.TakeTouches());
+        return new GameInput(down, pressed, _source.TakeButtonsPressed(), _source.TakePointer(), _source.TakeTouches(), _source.TakeStick());
     }
 }

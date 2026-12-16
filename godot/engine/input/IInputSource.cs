@@ -38,4 +38,10 @@ public interface IInputSource
     void Feel(Rumble rumble)
     {
     }
+
+    /// <summary>
+    /// Where the right stick is pushed now, across and down, each in 256ths of its reach (<see cref="GameInput.Stick"/>);
+    /// (0, 0) for a source that gives no stick.
+    /// </summary>
+    (int X, int Y) TakeStick() => default;
 }

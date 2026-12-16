@@ -237,58 +237,6 @@
       "gives": [
         "up"
       ]
-    },
-    "stick_steers_up": {
-      "order": 35,
-      "held": [
-        "pad_plant",
-        "pad_aim_up"
-      ],
-      "gives": [
-        "up"
-      ],
-      "drops": [
-        "pad_aim_up"
-      ]
-    },
-    "stick_steers_down": {
-      "order": 36,
-      "held": [
-        "pad_plant",
-        "pad_aim_down"
-      ],
-      "gives": [
-        "down"
-      ],
-      "drops": [
-        "pad_aim_down"
-      ]
-    },
-    "stick_steers_left": {
-      "order": 37,
-      "held": [
-        "pad_plant",
-        "pad_aim_left"
-      ],
-      "gives": [
-        "left"
-      ],
-      "drops": [
-        "pad_aim_left"
-      ]
-    },
-    "stick_steers_right": {
-      "order": 38,
-      "held": [
-        "pad_plant",
-        "pad_aim_right"
-      ],
-      "gives": [
-        "right"
-      ],
-      "drops": [
-        "pad_aim_right"
-      ]
     }
   },
   "free_aim": {
@@ -296,6 +244,7 @@
       "pad_plant"
     ],
     "turn_per_update": 3,
-    "sight": true
+    "sight": true,
+    "stick": true
   }
 }

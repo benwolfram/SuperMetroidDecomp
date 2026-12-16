@@ -280,8 +280,9 @@ find newer versions in your repository.
   written as a mod's controls are. A style's `free_aim` lets Samus aim at any angle while every action of its `held` is
   held and she stands on the ground: the directions (or the actions its `up`, `down`, `left` and `right` name) turn her
   aim toward their way by `turn_per_update` 256ths of a turn each update (2 where left out) instead of moving her, the
-  aim stays where they are let go, her shots and missiles leave along it, her arm takes the nearest pose and she faces
-  its side, and a sight line shows it unless `sight` is false. A rule of no `held` or `not_held` drops its actions
+  aim stays where they are let go, her shots, missiles and grapple leave along it and fly straight, her arm takes the
+  nearest pose and she faces its side, and a sight line to the first wall or enemy shows it unless `sight` is false;
+  with `stick` true the right stick, pushed, turns her aim at once to exactly where it points. A rule of no `held` or `not_held` drops its actions
   always, and the Mapping page lists no row for an action the style drops. A style switched off with its mod leaves the
   first style in force.
 - Difficulties: each difficulty a new game may begin on is a file of `difficulties/`, the game's own `normal.json`
@@ -332,7 +333,7 @@ The game's own repository's [`Mods`](../Mods) folder holds these:
   grapple at once; the right trigger held arms the missiles, or the power bombs in the morph ball, and the left trigger
   swaps between missiles and super missiles (a latching rule); L1 held plants her feet and the D-pad turns her aim
   through every angle, with a sight line (`free_aim`); R1 angles her aim, down held for diagonally down; L1 and R1
-  together look through the X-ray scope; the right stick aims; either stick pressed morphs and unmorphs her (the `morph`
+  together look through the X-ray scope; the right stick aims exactly where pushed (`stick`); either stick pressed morphs and unmorphs her (the `morph`
   action).
 - **VARIA Tweaks** is VARIA's quality of life patches, each an option made of data alone: **Fast Doors**
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (every

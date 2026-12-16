@@ -137,7 +137,20 @@ public sealed class InputRecording : IDisposable
             Tap = input.Pointer.Tapped ? true : null,
             Swipe = input.Pointer.Swiped != Engine.Input.Swipe.None ? input.Pointer.Swiped : null,
             Touches = TouchesChanged(input.Touches) ? [.. input.Touches.Select(touch => new List<int> { touch.At.X, touch.At.Y, touch.Finger })] : null,
+            Stick = StickChanged(input.Stick) ? [input.Stick.X, input.Stick.Y] : null,
         }.Serialize());
+    }
+
+    /// <summary>Where the right stick was last written to stand; (0, 0) before any is.</summary>
+    private (int X, int Y) _stick;
+
+    /// <summary>Whether the right stick is not where it was last written; if not, it is taken as written.</summary>
+    private bool StickChanged((int X, int Y) stick)
+    {
+        if (stick == _stick)
+            return false;
+        _stick = stick;
+        return true;
     }
 
     /// <summary>Whether the fingers are not as last written; if not, they are taken as written.</summary>

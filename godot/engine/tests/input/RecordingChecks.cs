@@ -129,6 +129,33 @@ public sealed class RecordingChecks
     }
 
     [Check]
+    public void TheRightStickIsWrittenAsItMovesAndPlaysBackWhereItStands()
+    {
+        using var folder = new Folder();
+        string player = System.IO.Path.Combine(folder.Path, "player");
+        Directory.CreateDirectory(player);
+        string file = System.IO.Path.Combine(folder.Path, "stick.jsonl");
+
+        using (InputRecording recording = InputRecording.Begin(file, player, System.IO.Path.Combine(player, InputRecording.SavesFolder), "1.4.0", []))
+        {
+            recording.Played(1, new GameInput([], [], stick: (181, -181)));
+            recording.Played(2, new GameInput([], [], stick: (181, -181)));
+            recording.Played(3, new GameInput([], []));
+        }
+
+        string[] lines = File.ReadAllLines(file);
+        Expect.Equal("{\"update\":1,\"held\":[],\"buttons\":[],\"stick\":[181,-181]}", lines[1]);
+        Expect.Equal("{\"update\":2,\"held\":[],\"buttons\":[]}", lines[2]);
+        Expect.Equal("{\"update\":3,\"held\":[],\"buttons\":[],\"stick\":[0,0]}", lines[3]);
+        InputPlayback playback = InputPlayback.Read(file);
+        foreach ((int X, int Y) stands in new[] { (181, -181), (181, -181), (0, 0) })
+        {
+            playback.TakeActionsDown();
+            Expect.Equal(stands, playback.TakeStick());
+        }
+    }
+
+    [Check]
     public void TheFingersAreWrittenAsTheyChangeAndPlayBackAsTheyStand()
     {
         using var folder = new Folder();

@@ -178,7 +178,7 @@ public sealed record ControlScheme(string Name, string Words, ItemChoice Choice,
 /// 0 to the right and a quarter turn straight down, which <see cref="Up"/>, <see cref="Down"/>, <see cref="Left"/> and
 /// <see cref="Right"/> turn toward their way by <see cref="TurnPerUpdate"/> each update.
 /// </summary>
-public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight)
+public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight, bool Stick = false)
 {
     /// <summary>The free aim a style's data gives, its actions checked against <paramref name="known"/>.</summary>
     /// <exception cref="InvalidDataException">It names an action the game does not know, holds none, or turns by other than 1 through 64.</exception>
@@ -199,7 +199,7 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
         if (turn is < 1 or > Turns.PerTurn / 4)
             throw new InvalidDataException($"The control style \"{style}\"'s free aim turns by {turn}, not 1 through {Turns.PerTurn / 4}.");
         return new([.. data.Held.Select(action => Known(action, action))], Known(data.Up, "up"), Known(data.Down, "down"),
-            Known(data.Left, "left"), Known(data.Right, "right"), turn, data.Sight ?? true);
+            Known(data.Left, "left"), Known(data.Right, "right"), turn, data.Sight ?? true, data.Stick ?? false);
     }
 
     /// <summary>Whether every action of <see cref="Held"/> is held in <paramref name="input"/>.</summary>
@@ -217,6 +217,8 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
     public int Turned(int angle, GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
+        if (Stick && input.Stick != default)
+            return AngleOf(input.Stick);
         int across = (input.IsHeld(Right) ? 1 : 0) - (input.IsHeld(Left) ? 1 : 0);
         int down = (input.IsHeld(Down) ? 1 : 0) - (input.IsHeld(Up) ? 1 : 0);
         if (across == 0 && down == 0)
@@ -244,6 +246,29 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
         (1, -1) => 7 * Turns.PerTurn / 8,
         _ => throw new ArgumentOutOfRangeException(nameof(across), $"No way is {across} across and {down} down."),
     };
+
+    /// <summary>
+    /// The angle of the way <paramref name="way"/> points, across and down, not (0, 0): of the 256 steps of a turn the one
+    /// whose way (<see cref="Along"/>) lies nearest it, in whole numbers alone, so the same on every machine.
+    /// </summary>
+    public static int AngleOf((int X, int Y) way)
+    {
+        if (way == default)
+            throw new ArgumentOutOfRangeException(nameof(way), "A way of nothing points nowhere.");
+        int best = 0;
+        long bestApart = long.MaxValue;
+        for (int angle = 0; angle < Turns.PerTurn; angle++)
+        {
+            (int across, int down) = Along(angle);
+            // Facing the same side (the dot positive), the least crossing (cross product) is the nearest.
+            long dot = ((long)across * way.X) + ((long)down * way.Y);
+            long apart = Math.Abs(((long)across * way.Y) - ((long)down * way.X));
+            if (dot > 0 && apart < bestApart)
+                (best, bestApart) = (angle, apart);
+        }
+
+        return best;
+    }
 
     /// <summary>The way along <paramref name="angle"/> as 256ths of a step across and down, from its cosine and its sine.</summary>
     public static (int Across, int Down) Along(int angle) => (Turns.CoarseSine(angle + (Turns.PerTurn / 4)), Turns.CoarseSine(angle));

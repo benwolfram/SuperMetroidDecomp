@@ -74,4 +74,7 @@ public sealed partial class FreeAimData
 
     /// <summary>Whether a sight line shows where she aims; true where left out.</summary>
     public bool? Sight { get; set; }
+
+    /// <summary>Whether the right stick pushed sets her aim to the angle it points along, at once; false where left out.</summary>
+    public bool? Stick { get; set; }
 }

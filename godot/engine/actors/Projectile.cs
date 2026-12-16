@@ -66,9 +66,36 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
         _settings = settings;
         _launcher = launcher;
         _direction = DirectionName(velocity);
+        _heading = null;
         (_launchedAcross, _launchedDown) = (velocity.X.IsZero ? 0 : velocity.X.IsNegative ? -1 : 1, velocity.Y.IsZero ? 0 : velocity.Y.IsNegative ? -1 : 1);
         (_width, _height) = (settings.Width, settings.Height);
     }
+
+    /// <summary>The angle it flies along, in 256ths of a turn, where it was headed at a free angle (<see cref="Head"/>); none where it flies the cartridge's way.</summary>
+    private int? _heading;
+
+    /// <summary>Its speed along <see cref="_heading"/>, which an accelerating motion gains on there and not across and down apart.</summary>
+    private Pixels _headingSpeed;
+
+    /// <summary>
+    /// Heads a projectile just launched (<see cref="Launch"/>) along <paramref name="heading"/>, in 256ths of a turn (0 to
+    /// the right, a quarter turn straight down), at <paramref name="speed"/>: it is pictured as the nearest of the eight
+    /// ways and turned the rest of the way, and an accelerating motion gains along the heading, keeping it straight.
+    /// </summary>
+    public void Head(int heading, Pixels speed)
+    {
+        heading = Turns.Wrap(heading);
+        _heading = heading;
+        _headingSpeed = speed;
+        Velocity = PixelVelocity.AlongHeading(speed, heading);
+        _direction = EighthNames[NearestEighth(heading)];
+    }
+
+    /// <summary>The names of the eight ways (<see cref="DirectionName"/>), each an eighth of a turn on from the right, clockwise.</summary>
+    private static readonly string[] EighthNames = ["right", "down_right", "down", "down_left", "left", "up_left", "up", "up_right"];
+
+    /// <summary>Which of the eight ways, counted an eighth of a turn at a time from the right, <paramref name="heading"/> lies nearest.</summary>
+    private static int NearestEighth(int heading) => (Turns.Wrap(heading) + (Turns.PerTurn / 16)) / (Turns.PerTurn / 8) % 8;
 
     /// <summary>
     /// Sends the projectile off anew at <paramref name="velocity"/> from where it is: its hit travels that way, and
@@ -78,6 +105,8 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     internal void LaunchAnew(PixelVelocity velocity)
     {
         Launch(Hit with { Direction = velocity.OverOneUpdate }, Position, velocity, _settings, _launcher);
+        if (_visual is not null)
+            _visual.Rotation = 0;
         if (_hurtbox is not null)
             _hurtbox.Rect = new PixelRect(-_width / 2, -_height / 2, _width, _height);
         if (_settings.Timeline.Length > 0)
@@ -173,6 +202,10 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
             _visual.Bind(room.Content);
             if (_timeline is not null)
                 _visual.Show(_timeline.Current);
+
+            // One headed at a free angle is pictured as the nearest of the eight ways, turned the rest of the way.
+            if (_heading is { } heading)
+                _visual.Rotation = (heading - (NearestEighth(heading) * (Turns.PerTurn / 8))) * MathF.Tau / Turns.PerTurn;
 
             // What an enemy launches glows, and lights the room about it, by its pictures' emission maps where they
             // have them (the experiment of #3999): a fireball, thrown magma; or shines lighting nothing, by their maps
@@ -638,6 +671,10 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     {
         switch (_settings.Motion)
         {
+            case ProjectileMoves.Accelerating when _heading is { } heading:
+                _headingSpeed = Limit(_headingSpeed + _settings.Acceleration);
+                Velocity = PixelVelocity.AlongHeading(_headingSpeed, heading);
+                break;
             case ProjectileMoves.Accelerating:
                 Velocity = new PixelVelocity(Faster(Velocity.X), Faster(Velocity.Y));
                 break;

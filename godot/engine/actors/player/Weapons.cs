@@ -475,7 +475,7 @@ public sealed class Weapons
 
         (int across, int down) = player.AimDirection;
         int? heading = player.FreeHeading;
-        PixelVelocity velocity = heading is { } free ? AlongHeading(weapon.Speed, free) : VelocityOf(player, weapon, across, down);
+        PixelVelocity velocity = heading is { } free ? PixelVelocity.AlongHeading(weapon.Speed, free) : VelocityOf(player, weapon, across, down);
         Hit hit = weapon.HitFor(player.Inventory, charged) with { Direction = velocity.OverOneUpdate, Source = player };
 
         var launched = new List<Projectile>();
@@ -488,6 +488,8 @@ public sealed class Weapons
                 : down != 0 && across == 0 ? PixelOffset.FromWhole(shot.Side, 0) : PixelOffset.FromWhole(shot.Side * -across * down, shot.Side);
             Projectile projectile = Make(weapon, shot, player.Room.Content);
             projectile.Launch(hit, player.MuzzlePoint + side, velocity, shot.Projectile, player);
+            if (heading is { } along)
+                projectile.Head(along, weapon.Speed);
             player.Room.Spawn(projectile);
             live.Add(projectile);
             launched.Add(projectile);
@@ -503,35 +505,12 @@ public sealed class Weapons
         return true;
     }
 
-    /// <summary>
-    /// The speed <paramref name="speed"/> along <paramref name="heading"/>, in 256ths of a turn (0 to the right, a quarter
-    /// turn straight down), split across and down by its cosine and its sine (<see cref="Turns.CoarseSine"/>), the same
-    /// on every machine.
-    /// </summary>
-    private static PixelVelocity AlongHeading(Pixels speed, int heading) =>
-        new(Share(speed, Turns.CoarseSine(heading + (Turns.PerTurn / 4))), Share(speed, Turns.CoarseSine(heading)));
-
     /// <summary>Where a shot's projectile <paramref name="side"/> pixels to one side of the middle starts, across a line along <paramref name="heading"/>: a quarter turn on from it.</summary>
     private static PixelOffset Beside(int side, int heading)
     {
         Pixels apart = Pixels.FromWhole(side);
         int quarter = heading + (Turns.PerTurn / 4);
-        return new PixelOffset(Share(apart, Turns.CoarseSine(quarter + (Turns.PerTurn / 4))), Share(apart, Turns.CoarseSine(quarter)));
-    }
-
-    /// <summary><paramref name="value"/> times <paramref name="in256ths"/> 256ths, what is finer than a fraction of a pixel dropped toward nothing.</summary>
-    private static Pixels Share(Pixels value, int in256ths)
-    {
-        long fractions = ((long)value.Whole * Pixels.FractionsPerPixel) + value.Fraction;
-        long shared = fractions * in256ths / 256;
-        long whole = Math.DivRem(shared, Pixels.FractionsPerPixel, out long rest);
-        if (rest < 0)
-        {
-            whole--;
-            rest += Pixels.FractionsPerPixel;
-        }
-
-        return Pixels.FromParts(checked((int)whole), (int)rest);
+        return PixelVelocity.AlongHeading(apart, quarter).OverOneUpdate;
     }
 
     /// <summary>The speed a weapon gives a shot the player fires the way <paramref name="across"/> and <paramref name="down"/> say.</summary>

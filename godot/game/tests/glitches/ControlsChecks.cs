@@ -269,6 +269,82 @@ public sealed class ControlsChecks
         Expect.True(play.Samus.Position.X.Whole < x, "and the D-pad moves her again");
     }
 
+    /// <summary>The angle of a way across and down, in radians.</summary>
+    private static double Radians(double across, double down) => Math.Atan2(down, across);
+
+    /// <summary>Whether two angles in radians are within <paramref name="near"/> of each other.</summary>
+    private static bool Near(double one, double other, double near) => Math.Abs(Math.IEEERemainder(one - other, Math.Tau)) < near;
+
+    /// <summary>Plants her in PAD and points the right stick at (240, -100), up a little to the right, off the eight ways.</summary>
+    private static int PlantAtStick(GlitchPlay play, params GameAction[] more)
+    {
+        GameAction[] held = [new GameAction("pad_plant"), .. more];
+        play.StepStick((240, -100), held);
+        return play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+    }
+
+    [Check]
+    public void ThePadControlsRightStickAimsExactlyWherePushed()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        foreach ((int X, int Y) stick in new[] { (240, -100), (-60, -250), (181, 181), (-256, 0) })
+        {
+            play.StepStick(stick, plant);
+            int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+            Expect.True(Near(heading * Math.Tau / Turns.PerTurn, Radians(stick.X, stick.Y), Math.Tau / Turns.PerTurn),
+                $"the stick at {stick} turns her aim to it at once, within a step of the 256: {heading}");
+        }
+
+        play.StepStick(default, plant);
+        Expect.Equal(Turns.PerTurn / 2, play.Samus.FreeHeading, "let go, the stick leaves her aim where it was");
+        play.Step(plant, GameAction.Up);
+        Expect.Equal(Turns.PerTurn / 2 + 3, play.Samus.FreeHeading, "and the D-pad turns it on from there");
+    }
+
+    [Check]
+    public void AMissileAndAWaveShotAtAFreeAngleFlyStraightAlongIt()
+    {
+        foreach (bool missile in new[] { true, false })
+        {
+            using GlitchPlay play = Pad(Floor());
+            play.Samus.Inventory.Grant(Equipment.WaveBeam);
+            string what = missile ? "a missile" : "a wave shot";
+            GameAction[] arm = missile ? [new GameAction("pad_arm")] : [];
+            int heading = PlantAtStick(play, arm);
+            play.StepStick((240, -100), [new GameAction("pad_plant"), new GameAction("pad_shot"), .. arm]);
+            Projectile shot = play.Samus.Weapons.LiveOf(missile ? Arsenal.Missile : Arsenal.Beam)[0];
+            PixelPosition from = shot.Position;
+            for (int update = 0; update < 16; update++)
+                play.StepStick((240, -100), [new GameAction("pad_plant"), .. arm]);
+
+            (int across, int down) = FreeAim.Along(heading);
+            double aims = Radians(across, down);
+            double flies = Radians(shot.Velocity.X.ToNumber(), shot.Velocity.Y.ToNumber());
+            Expect.True(Near(flies, aims, 0.03), $"{what} still flies along her aim: at {flies:F3}, she aims at {aims:F3}");
+            double went = Radians((shot.Position.X - from.X).ToNumber(), (shot.Position.Y - from.Y).ToNumber());
+            Expect.True(Near(went, aims, 0.05), $"{what} has gone along her aim: at {went:F3}, she aims at {aims:F3}");
+        }
+    }
+
+    [Check]
+    public void TheGrappleFiresAtAFreeAngle()
+    {
+        using GlitchPlay play = Pad(Floor());
+        play.Samus.Inventory.Grant(Equipment.GrappleBeam);
+        int heading = PlantAtStick(play);
+        play.StepStick((240, -100), new GameAction("pad_plant"), new GameAction("pad_grapple"));
+        SamusGrapple grapple = play.Samus.Grapple ?? throw new CheckFailedException("Samus has no grapple beam.");
+        play.StepStick((240, -100), new GameAction("pad_plant"), new GameAction("pad_grapple"));
+        PixelPosition from = grapple.Anchor;
+        for (int update = 0; update < 3; update++)
+            play.StepStick((240, -100), new GameAction("pad_plant"), new GameAction("pad_grapple"));
+        Expect.True(grapple.IsOut, "the line is still out");
+        (int across, int down) = FreeAim.Along(heading);
+        double went = Radians((grapple.Anchor.X - from.X).ToNumber(), (grapple.Anchor.Y - from.Y).ToNumber());
+        Expect.True(Near(went, Radians(across, down), 0.03), $"its end goes along her aim: at {went:F3}, she aims at {Radians(across, down):F3}");
+    }
+
     [Check]
     public void ThePadControlsMorphButtonCurlsAndUncurlsHer()
     {

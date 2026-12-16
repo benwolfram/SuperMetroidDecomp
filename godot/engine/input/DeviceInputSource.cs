@@ -262,6 +262,22 @@ public partial class DeviceInputSource : Node, IInputSource
     }
 
     /// <inheritdoc/>
+    public (int X, int Y) TakeStick()
+    {
+        ControllerInput read = Reading();
+        float deadzone = Watched().Stick.Deadzone;
+        IEnumerable<int> controllers = _controllerPlayed is int played ? [played, .. _controllers.Where(other => other != played)] : _controllers;
+        foreach (int controller in controllers)
+        {
+            float across = read.GetJoyAxis(controller, (int)JoyAxis.RightX), down = read.GetJoyAxis(controller, (int)JoyAxis.RightY);
+            if (MathF.Sqrt((across * across) + (down * down)) >= deadzone)
+                return ((int)MathF.Round(Math.Clamp(across, -1f, 1f) * 256), (int)MathF.Round(Math.Clamp(down, -1f, 1f) * 256));
+        }
+
+        return default;
+    }
+
+    /// <inheritdoc/>
     public Pointer TakePointer()
     {
         StepSwipes();

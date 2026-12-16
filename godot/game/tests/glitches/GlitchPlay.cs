@@ -162,6 +162,14 @@ public sealed class GlitchPlay : IDisposable
         _held = now;
     }
 
+    /// <summary>Plays one update as <see cref="Step"/> does, the right stick pushed to <paramref name="stick"/> (256 a full push).</summary>
+    public void StepStick((int X, int Y) stick, params GameAction[] held)
+    {
+        var now = new HashSet<GameAction>(held);
+        Session.Step(new GameInput(now, now.Where(action => !_held.Contains(action)), stick: stick));
+        _held = now;
+    }
+
     /// <summary>
     /// Plays one update with nothing held and the pointer moved onto the middle of <paramref name="area"/> as the display
     /// shows it, pressed there or not (#4627).

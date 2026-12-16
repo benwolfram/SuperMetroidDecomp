@@ -24,8 +24,9 @@ public sealed class GameInput
     /// <param name="touches">The fingers on a touch screen (<see cref="Touches"/>); none when not given.</param>
     public GameInput(
         IEnumerable<GameAction> held, IEnumerable<GameAction> pressed, IEnumerable<string>? buttonsPressed = null, Pointer? pointer = null,
-        IEnumerable<Touch>? touches = null)
+        IEnumerable<Touch>? touches = null, (int X, int Y) stick = default)
     {
+        Stick = stick;
         _held = [.. held];
         _pressed = [.. pressed];
         ButtonsPressed = [.. buttonsPressed ?? []];
@@ -49,6 +50,12 @@ public sealed class GameInput
     /// action they are bound to.
     /// </summary>
     public IReadOnlyList<string> ButtonsPressed { get; }
+
+    /// <summary>
+    /// Where the right stick of the controller played on is pushed, across and down, each in 256ths of its reach from
+    /// -256 to 256, and (0, 0) within the deadzone or with no controller: what a free aim reads as an angle.
+    /// </summary>
+    public (int X, int Y) Stick { get; }
 
     /// <summary>The actions held during this update, as a recording of it writes them (<see cref="InputRecording"/>).</summary>
     public IReadOnlySet<GameAction> Held => _held;
@@ -81,11 +88,11 @@ public sealed class GameInput
     public bool AsksBack => WasPressed(GameAction.Cancel) || Pointer.Back;
 
     /// <summary>This input with <paramref name="action"/> neither held nor pressed, as for something that must not see it.</summary>
-    public GameInput Without(GameAction action) => new(_held.Remove(action), _pressed.Remove(action), ButtonsPressed, Pointer, Touches);
+    public GameInput Without(GameAction action) => new(_held.Remove(action), _pressed.Remove(action), ButtonsPressed, Pointer, Touches, Stick);
 
     /// <summary>This input with <paramref name="held"/> held as well, and <paramref name="pressed"/> pressed as well.</summary>
     public GameInput With(IEnumerable<GameAction> held, IEnumerable<GameAction> pressed) =>
-        new(_held.Union(held), _pressed.Union(pressed), ButtonsPressed, Pointer, Touches);
+        new(_held.Union(held), _pressed.Union(pressed), ButtonsPressed, Pointer, Touches, Stick);
 
     /// <summary>
     /// Whether exactly the same actions of play are held in this input as in <paramref name="other"/>. The menus' own

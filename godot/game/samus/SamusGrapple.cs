@@ -118,6 +118,9 @@ public partial class SamusGrapple : Node2D
     private int _across;
     private int _down;
 
+    /// <summary>The angle the line was fired along in a free aim, in 256ths of a turn (<see cref="Player.FreeHeading"/>); none where it went one of the eight ways.</summary>
+    private int? _heading;
+
     /// <summary>The way she faced as the line was fired: a line fired straight up or down is another line facing the other way.</summary>
     private Facing _firedFacing;
 
@@ -288,6 +291,14 @@ public partial class SamusGrapple : Node2D
     {
         _samus = samus;
         (_across, _down) = samus.AimDirection;
+        _heading = samus.FreeHeading;
+        if (_heading is { } heading)
+        {
+            // Fired at a free angle it goes that way: the sign of each part of the way is kept for what asks only that.
+            (int cosine, int sine) = Settings.FreeAim.Along(heading);
+            (_across, _down) = (Math.Sign(cosine), Math.Sign(sine));
+        }
+
         _firedFacing = samus.Facing;
         _refireLeft = RefireUpdates;
         _fromHer = samus.GrapplePoint - samus.Position;
@@ -307,7 +318,8 @@ public partial class SamusGrapple : Node2D
         // of a line only takes the pattern up. Its angle is that of her place from where it is headed.
         if (_line is { } line)
             (_ropePicture, _ropeLeft, _endPicture, _endLeft) = (0, line.FirstPictureUpdates, 0, line.EndUpdates);
-        ShowLineAs(CartridgeAngles.AngleClockwiseFromUp(-_across, -_down), 0);
+        (int lineAcross, int lineDown) = _heading is { } along ? Settings.FreeAim.Along(along) : (_across, _down);
+        ShowLineAs(CartridgeAngles.AngleClockwiseFromUp(-lineAcross, -lineDown), 0);
         samus.Room.Session.Sounds.Request(Sounds.GrappleFire, channel: "weapons", priority: SoundPriority.WhenIdle);
 
         // Its firing, like a beam shot's, takes back the asking again of a charge's sound.
@@ -444,7 +456,10 @@ public partial class SamusGrapple : Node2D
             return;
         }
 
-        if (samus.AimDirection != (_across, _down) || samus.Facing != _firedFacing)
+        bool turned = _heading is { } fired
+            ? samus.FreeHeading is { } now && now != fired
+            : samus.AimDirection != (_across, _down);
+        if (turned || samus.Facing != _firedFacing)
         {
             if (_refireLeft == 0)
             {
@@ -541,10 +556,13 @@ public partial class SamusGrapple : Node2D
         // The end moves a quarter of the line's speed at a time, the part of a pixel kept from one to the next.
         bool diagonal = _across != 0 && _down != 0;
         Pixels each = Pixels.FromNumber((diagonal ? DiagonalExtendSpeed : ExtendSpeed) / Substeps);
+        PixelOffset step = _heading is { } heading
+            ? PixelVelocity.AlongHeading(Pixels.FromNumber(ExtendSpeed / Substeps), heading).OverOneUpdate
+            : new PixelOffset(each * _across, each * _down);
         bool stopped = false;
         for (int substep = 0; substep < Substeps; substep++)
         {
-            _reached += new PixelOffset(each * _across, each * _down);
+            _reached += step;
             PixelPosition end = samus.Position + _reached;
             _tip = PixelPosition.FromWhole(end.X.Whole, end.Y.Whole) + _fromHer;
             var point = new PixelRect(_tip.X.Whole, _tip.Y.Whole, 1, 1);

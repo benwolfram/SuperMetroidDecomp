@@ -1,3 +1,4 @@
+using Engine.Actors;
 using Engine.Shared;
 using Engine.World;
 using Godot;
@@ -6,7 +7,7 @@ namespace Game;
 
 /// <summary>
 /// The sight line of the control style's free aim (<see cref="Settings.FreeAim"/>): a thin line from her muzzle along the
-/// angle she aims, to the first terrain or solid in its way, or <see cref="Reach"/> pixels out. Shown only while the free
+/// angle she aims, to the first terrain, solid or enemy in its way, or <see cref="Reach"/> pixels out. Shown only while the free
 /// aim is in force and its style asks for a sight; it is a look alone, and play never reads it.
 /// </summary>
 public sealed partial class AimSight : Node2D
@@ -44,7 +45,7 @@ public sealed partial class AimSight : Node2D
             for (int step = 1; step <= Reach; step++)
             {
                 var at = new PixelRect(muzzle.X.Whole + (across * step / 256), muzzle.Y.Whole + (down * step / 256), 1, 1);
-                if (!room.Mover.IsFree(at, samus, samus.BodyMoves))
+                if (!room.Mover.IsFree(at, samus, samus.BodyMoves) || Hits(room, at))
                 {
                     reached = step;
                     break;
@@ -59,6 +60,18 @@ public sealed partial class AimSight : Node2D
             _end = end;
             QueueRedraw();
         }
+    }
+
+    /// <summary>Whether a live enemy a shot could hit covers the pixel.</summary>
+    private static bool Hits(Room room, PixelRect at)
+    {
+        foreach (Enemy enemy in room.Enemies)
+        {
+            if (!enemy.IsDead && !enemy.IsSafeFromHits && enemy.OwnRect is { } own && own.Overlaps(at))
+                return true;
+        }
+
+        return false;
     }
 
     /// <inheritdoc/>

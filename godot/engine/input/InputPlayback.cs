@@ -15,7 +15,7 @@ public sealed class InputPlayback : IInputSource
     private readonly Dictionary<string, string> _files;
 
     /// <summary>Each update's actions held, buttons pressed, pointer and fingers, the first update's first.</summary>
-    private readonly List<(GameAction[] Held, string[] Buttons, Pointer Pointer, Touch[] Touches)> _updates;
+    private readonly List<(GameAction[] Held, string[] Buttons, Pointer Pointer, Touch[] Touches, (int X, int Y) Stick)> _updates;
 
     /// <summary>The picture's size as of each update it changed on, in order.</summary>
     private readonly List<(long Update, int Width, int Height)> _screens;
@@ -23,7 +23,7 @@ public sealed class InputPlayback : IInputSource
     /// <summary>The update whose input was last given, 0 before the first.</summary>
     private int _given;
 
-    private InputPlayback(string file, Dictionary<string, string> files, List<(GameAction[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
+    private InputPlayback(string file, Dictionary<string, string> files, List<(GameAction[], string[], Pointer, Touch[], (int, int))> updates, List<(long, int, int)> screens)
     {
         File = file;
         _files = files;
@@ -78,7 +78,7 @@ public sealed class InputPlayback : IInputSource
                 throw new InvalidDataException($"{file} is no recording of a form this game plays: its first line is {lines[0]}.");
         }
 
-        var updates = new List<(GameAction[], string[], Pointer, Touch[])>();
+        var updates = new List<(GameAction[], string[], Pointer, Touch[], (int, int))>();
         var screens = new List<(long, int, int)>();
 
         // The pointer stays where it last moved to, as the recording writes where it stands only as it moves.
@@ -86,6 +86,9 @@ public sealed class InputPlayback : IInputSource
 
         // The fingers stay as they were last written, as the recording writes them only as they change.
         Touch[] touches = [];
+
+        // The right stick stays where it was last written, as the recording writes it only as it moves.
+        (int, int) stick = default;
         for (int index = 1; index < lines.Length; index++)
         {
             var line = new RecordingLine();
@@ -110,7 +113,14 @@ public sealed class InputPlayback : IInputSource
                     touches = [.. fingers.Select(finger => new Touch(finger[2], new Godot.Vector2I(finger[0], finger[1])))];
                 }
 
-                updates.Add(([.. held.Select(action => new GameAction(action))], [.. Required(file, index, line.Buttons, "buttons")], pointer, touches));
+                if (line.Stick is { } pushed)
+                {
+                    if (pushed.Count != 2)
+                        throw new InvalidDataException($"{file}, line {index + 1}: {lines[index]} gives the stick other than across and down.");
+                    stick = (pushed[0], pushed[1]);
+                }
+
+                updates.Add(([.. held.Select(action => new GameAction(action))], [.. Required(file, index, line.Buttons, "buttons")], pointer, touches, stick));
             }
             else if (line.Screen is { } screen)
             {
@@ -183,6 +193,10 @@ public sealed class InputPlayback : IInputSource
     /// </remarks>
     public Pointer TakePointer() => _given >= 1 && _given <= _updates.Count ? _updates[_given - 1].Pointer
         : _updates.Count > 0 ? _updates[^1].Pointer with { Moved = false, Pressed = false, Back = false, Wheel = 0 } : Pointer.None;
+
+    /// <inheritdoc/>
+    /// <remarks>Where the recording has the right stick in the update whose actions were last given; once the recording is over, let go.</remarks>
+    public (int X, int Y) TakeStick() => _given >= 1 && _given <= _updates.Count ? _updates[_given - 1].Stick : default;
 
     /// <inheritdoc/>
     /// <remarks>The fingers the recording has in the update whose actions were last given; once the recording is over, none.</remarks>
