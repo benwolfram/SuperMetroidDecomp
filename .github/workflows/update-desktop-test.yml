@@ -1,0 +1,136 @@
+name: Update desktop test
+
+# TEST BRANCH ONLY (t3/update-desktop-test): RESTART TO UPDATE end to end on Windows and Linux runners
+# (tools/update_desktop_test.py). Publishes nothing.
+on:
+  push:
+    branches: ['t3/update-desktop-test']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      GODOT_RELEASE: 4.7.2-stable
+      GODOT_TEMPLATES: 4.7.2.stable.mono
+      ANDROID_HOME: ''
+      ANDROID_SDK_ROOT: ''
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.405'
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'godot/NuGet.config', 'godot/packages/**') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/godot-download
+          key: godot-${{ env.GODOT_RELEASE }}-mono-windows-and-templates
+      - name: Fetch the Godot editor, its export templates, and our Windows template
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $download = Join-Path $HOME 'godot-download'
+          New-Item -ItemType Directory -Force $download | Out-Null
+          $base = "https://github.com/godotengine/godot/releases/download/$env:GODOT_RELEASE"
+          $editor = "Godot_v$($env:GODOT_RELEASE)_mono_win64.zip"
+          $templates = "Godot_v$($env:GODOT_RELEASE)_mono_export_templates.tpz"
+          foreach ($file in @($editor, $templates, 'SHA512-SUMS.txt')) {
+            if (-not (Test-Path (Join-Path $download $file))) {
+              Invoke-WebRequest -Uri "$base/$file" -OutFile (Join-Path $download $file) -MaximumRetryCount 6 -RetryIntervalSec 10
+            }
+          }
+          $sums = Get-Content (Join-Path $download 'SHA512-SUMS.txt')
+          foreach ($file in @($editor, $templates)) {
+            $expected = ($sums | Where-Object { $_ -match "  $([regex]::Escape($file))$" } | ForEach-Object { ($_ -split '\s+')[0] })
+            if (@($expected).Count -ne 1) { throw "SHA512-SUMS.txt names $file $(@($expected).Count) times." }
+            $actual = (Get-FileHash -Algorithm SHA512 (Join-Path $download $file)).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) { throw "$file has the SHA-512 $actual, not $expected." }
+          }
+          Expand-Archive (Join-Path $download $editor) (Join-Path $env:RUNNER_TEMP 'godot')
+          Copy-Item (Join-Path $download $templates) (Join-Path $download 'templates.zip')
+          Expand-Archive (Join-Path $download 'templates.zip') (Join-Path $env:RUNNER_TEMP 'templates')
+          $installed = Join-Path $env:APPDATA "Godot\export_templates\$env:GODOT_TEMPLATES"
+          New-Item -ItemType Directory -Force (Split-Path $installed) | Out-Null
+          Move-Item (Join-Path $env:RUNNER_TEMP 'templates\templates') $installed
+          python tools/release.py install-windows-template $installed
+          if ($LASTEXITCODE) { throw "install-windows-template failed with $LASTEXITCODE" }
+          $godot = Get-ChildItem (Join-Path $env:RUNNER_TEMP 'godot') -Recurse -Filter 'Godot_v*_mono_win64_console.exe' | Select-Object -First 1
+          if (-not $godot) { throw 'The Godot editor was not found in its zip.' }
+          "GODOT=$($godot.FullName)" | Add-Content $env:GITHUB_ENV
+      - name: Update 2.0.0 to 2.0.1
+        run: |
+          python tools/update_desktop_test.py windows
+          if ($LASTEXITCODE) { throw "the update test failed with $LASTEXITCODE" }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-update-logs
+          path: |
+            ${{ runner.temp }}/update-test/*.log
+            ${{ runner.temp }}/update-test/game/update-now.log
+            ${{ runner.temp }}/update-test/feed/update-manifest.txt
+            ~/AppData/Roaming/Godot/app_userdata/Engine/logs/*
+          if-no-files-found: warn
+
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      GODOT_RELEASE: 4.7.2-stable
+      GODOT_TEMPLATES: 4.7.2.stable.mono
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.405'
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'godot/NuGet.config', 'godot/packages/**') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/godot-download
+          key: godot-${{ env.GODOT_RELEASE }}-mono-linux-and-templates
+      - name: Fetch the Godot editor and its export templates
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot-download && cd ~/godot-download
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}"
+          editor="Godot_v${GODOT_RELEASE}_mono_linux_x86_64.zip"
+          templates="Godot_v${GODOT_RELEASE}_mono_export_templates.tpz"
+          for file in "$editor" "$templates" SHA512-SUMS.txt; do
+            [ -f "$file" ] || curl --fail --silent --show-error --location --retry 6 --output "$file" "$base/$file"
+          done
+          grep -F -e "  $editor" -e "  $templates" SHA512-SUMS.txt > wanted.txt
+          [ "$(wc -l < wanted.txt)" = 2 ]
+          sha512sum --check wanted.txt
+          unzip -q "$editor" -d "$RUNNER_TEMP/godot"
+          unzip -q "$templates" -d "$RUNNER_TEMP/templates"
+          mkdir -p ~/.local/share/godot/export_templates
+          mv "$RUNNER_TEMP/templates/templates" ~/.local/share/godot/export_templates/"$GODOT_TEMPLATES"
+          godot="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v*_mono_linux.x86_64')"
+          [ -x "$godot" ]
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+      - name: Update 2.0.0 to 2.0.1
+        run: python tools/update_desktop_test.py linux
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-update-logs
+          path: |
+            ${{ runner.temp }}/update-test/*.log
+            ${{ runner.temp }}/update-test/game/update-now.log
+            ${{ runner.temp }}/update-test/feed/update-manifest.txt
+            ~/.local/share/godot/app_userdata/Engine/logs/*
+          if-no-files-found: warn
