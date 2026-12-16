@@ -79,28 +79,6 @@ public partial class MorphBallInDepth : Node2D
 
     private static readonly StringName ColourUniform = "colour";
 
-    private readonly SubViewport _scene = new()
-    {
-        Name = "Scene", OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(16, 16),
-        RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
-    };
-
-    private readonly Camera3D _camera = new()
-    {
-        Name = "Camera", Projection = Camera3D.ProjectionType.Orthogonal, Size = 16, Near = 1, Far = 100, Position = new Vector3(0, 0, 50),
-        Environment = new Godot.Environment
-        {
-            BackgroundMode = Godot.Environment.BGMode.ClearColor,
-            AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.55f,
-        },
-    };
-
-    private readonly ShaderMaterial _shell = new() { Shader = new Shader { Code = ShellShader } };
-    private readonly Material _core = CardFault.LightingIn3D.IsHere
-        ? new ShaderMaterial { Shader = new Shader { Code = CoreUnlitCode } }
-        : new StandardMaterial3D { Roughness = 0.2f, MetallicSpecular = 1 };
-    private readonly Sprite2D _shown = new() { Name = "Shown" };
-
     /// <summary>
     /// Its shining: the ball drawn again over itself and added on, as much of each pixel's colour as the world's dark
     /// takes from it, so it shows at its own colours however dark the room, and never past them (#4382).
@@ -117,45 +95,72 @@ public partial class MorphBallInDepth : Node2D
 
     private static readonly StringName ShiningUniform = "shining";
 
-    private readonly ShaderMaterial _shineLook = new() { Shader = new Shader { Code = ShineCode } };
-
-    private readonly Sprite2D _shine = new() { Name = "Shine" };
-
     /// <summary>How strongly its light falls, at the usual darkness.</summary>
     private const float Strength = 1.6f;
 
-    /// <summary>The light it throws about it, in its core's colour: strong, reaching some three tiles.</summary>
-    private readonly PointLight2D _light = new()
+    /// <summary>The model: its 3D scene, what shows it in the room, and its light. Made for the Morph Ball alone, once the item is known to be it.</summary>
+    private sealed class Model
     {
-        Name = "Light", Texture = LightPictures.Round, TextureScale = 0.35f, Energy = Strength, Height = 60,
-        ShadowEnabled = true, ShadowFilter = Light2D.ShadowFilterEnum.Pcf5,
-    };
+        public readonly SubViewport Scene = new()
+        {
+            Name = "Scene", OwnWorld3D = true, TransparentBg = true, Msaa3D = Viewport.Msaa.Msaa4X, Size = new Vector2I(16, 16),
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+        };
 
-    public MorphBallInDepth()
-    {
-        _scene.AddChild(_camera);
-        // A light from above and to the left, so the core shows its roundness and its glint.
-        _scene.AddChild(new DirectionalLight3D { Name = "Key", Rotation = new Vector3(Mathf.DegToRad(-35), Mathf.DegToRad(-40), 0), LightEnergy = 1.1f });
-        _scene.AddChild(new MeshInstance3D
+        public readonly Camera3D Camera = new()
         {
-            Name = "Core", Mesh = new SphereMesh { Radius = CoreRadius, Height = CoreRadius * 2, RadialSegments = 32, Rings = 16 }, MaterialOverride = _core,
-        });
-        _scene.AddChild(new MeshInstance3D
+            Name = "Camera", Projection = Camera3D.ProjectionType.Orthogonal, Size = 16, Near = 1, Far = 100, Position = new Vector3(0, 0, 50),
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.ClearColor,
+                AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 0.55f,
+            },
+        };
+
+        public readonly ShaderMaterial Shell = new() { Shader = KeptShaders.Of(ShellShader) };
+        public readonly Material Core = CardFault.LightingIn3D.IsHere
+            ? new ShaderMaterial { Shader = KeptShaders.Of(CoreUnlitCode) }
+            : new StandardMaterial3D { Roughness = 0.2f, MetallicSpecular = 1 };
+        public readonly Sprite2D Shown = new() { Name = "Shown" };
+
+        public readonly ShaderMaterial ShineLook = new() { Shader = KeptShaders.Of(ShineCode) };
+
+        public readonly Sprite2D Shine = new() { Name = "Shine" };
+
+        /// <summary>The light it throws about it, in its core's colour: strong, reaching some three tiles.</summary>
+        public readonly PointLight2D Light = new()
         {
-            Name = "Shell", Mesh = new SphereMesh { Radius = ShellRadius, Height = ShellRadius * 2, RadialSegments = 32, Rings = 16 }, MaterialOverride = _shell,
-        });
-        AddChild(_scene);
-        _shown.Texture = _scene.GetTexture();
-        AddChild(_shown);
-        _shine.Texture = _scene.GetTexture();
-        _shine.Material = _shineLook;
-        AddChild(_shine);
-        GlowLight.Throw(_light);
-        AddChild(_light);
+            Name = "Light", Texture = LightPictures.Round, TextureScale = 0.35f, Energy = Strength, Height = 60,
+            ShadowEnabled = true, ShadowFilter = Light2D.ShadowFilterEnum.Pcf5,
+        };
+
+        public Model(Node2D owner)
+        {
+            Scene.AddChild(Camera);
+            // A light from above and to the left, so the core shows its roundness and its glint.
+            Scene.AddChild(new DirectionalLight3D { Name = "Key", Rotation = new Vector3(Mathf.DegToRad(-35), Mathf.DegToRad(-40), 0), LightEnergy = 1.1f });
+            Scene.AddChild(new MeshInstance3D
+            {
+                Name = "Core", Mesh = new SphereMesh { Radius = CoreRadius, Height = CoreRadius * 2, RadialSegments = 32, Rings = 16 }, MaterialOverride = Core,
+            });
+            Scene.AddChild(new MeshInstance3D
+            {
+                Name = "Shell", Mesh = new SphereMesh { Radius = ShellRadius, Height = ShellRadius * 2, RadialSegments = 32, Rings = 16 }, MaterialOverride = Shell,
+            });
+            owner.AddChild(Scene);
+            Camera.Current = true;
+            Shown.Texture = Scene.GetTexture();
+            owner.AddChild(Shown);
+            Shine.Texture = Scene.GetTexture();
+            Shine.Material = ShineLook;
+            owner.AddChild(Shine);
+            GlowLight.Throw(Light);
+            owner.AddChild(Light);
+        }
     }
 
-    /// <inheritdoc/>
-    public override void _Ready() => _camera.Current = true;
+    /// <summary>The model, once the item is known to be the Morph Ball.</summary>
+    private Model? _model;
 
     /// <inheritdoc/>
     public override void _Process(double delta)
@@ -169,10 +174,11 @@ public partial class MorphBallInDepth : Node2D
         // The item has its pictures, so it has read its type: on any but the Morph Ball the model has nothing to show.
         if (GetParent<Item>().Type.GrantsEquipment != Data.Equipment.MorphBall)
         {
-            Hide3D();
             QueueFree();
             return;
         }
+
+        Model model = _model ??= new Model(this);
 
         // With effects in depth switched off, the ball's own picture shows, and only the model's light is left of
         // this, thrown about it from its picture as from the model (#4638).
@@ -189,53 +195,55 @@ public partial class MorphBallInDepth : Node2D
             : throw new InvalidOperationException($"The Morph Ball's picture \"{visual.Picture}\" is neither of its two looks.");
         if (!inDepth)
         {
-            _shown.Visible = false;
-            _shine.Visible = false;
-            Throw(room, visual.Position + visual.ShownMiddle, look);
+            model.Shown.Visible = false;
+            model.Shine.Visible = false;
+            Throw(model, room, visual.Position + visual.ShownMiddle, look);
             return;
         }
 
-        _shell.SetShaderParameter(BandUniform, look.Band);
-        _shell.SetShaderParameter(RimUniform, look.Rim);
-        if (_core is ShaderMaterial unlit)
+        model.Shell.SetShaderParameter(BandUniform, look.Band);
+        model.Shell.SetShaderParameter(RimUniform, look.Rim);
+        if (model.Core is ShaderMaterial unlit)
             unlit.SetShaderParameter(ColourUniform, look.Core);
         else
-            ((StandardMaterial3D)_core).AlbedoColor = look.Core;
+            ((StandardMaterial3D)model.Core).AlbedoColor = look.Core;
 
         // Drawn at the window's size: as many of the window's pixels to each of the game's as the display shows.
         PixelRect shown = room.Session.Shown.RectOf(room.Session.Camera);
         float each = Math.Max(1f, (float)GamePicture.PixelsAround(this).Y / shown.Height);
         int across = Mathf.CeilToInt(ShellRadius * 2 * each);
-        if (_scene.Size.X != across)
-            _scene.Size = new Vector2I(across, across);
-        _camera.Size = ShellRadius * 2;
-        _shown.Visible = true;
-        _shown.Position = visual.Position + visual.ShownMiddle;
-        _shown.Scale = new Vector2(ShellRadius * 2 / across, ShellRadius * 2 / across);
-        (_shown.ZIndex, _shown.ZAsRelative) = (visual.ZIndex, visual.ZAsRelative);
+        if (model.Scene.Size.X != across)
+            model.Scene.Size = new Vector2I(across, across);
+        model.Camera.Size = ShellRadius * 2;
+        model.Shown.Visible = true;
+        model.Shown.Position = visual.Position + visual.ShownMiddle;
+        model.Shown.Scale = new Vector2(ShellRadius * 2 / across, ShellRadius * 2 / across);
+        (model.Shown.ZIndex, model.Shown.ZAsRelative) = (visual.ZIndex, visual.ZAsRelative);
         // Its shining and its light: the shining lies over it at its depth; the light stands at its middle, its core's colour.
-        _shine.Visible = true;
-        (_shine.Position, _shine.Scale, _shine.ZIndex, _shine.ZAsRelative) = (_shown.Position, _shown.Scale, _shown.ZIndex, _shown.ZAsRelative);
-        _shineLook.SetShaderParameter(ShiningUniform, room.Session.Light.Shining.R);
-        Throw(room, _shown.Position, look);
+        model.Shine.Visible = true;
+        (model.Shine.Position, model.Shine.Scale, model.Shine.ZIndex, model.Shine.ZAsRelative) = (model.Shown.Position, model.Shown.Scale, model.Shown.ZIndex, model.Shown.ZAsRelative);
+        model.ShineLook.SetShaderParameter(ShiningUniform, room.Session.Light.Shining.R);
+        Throw(model, room, model.Shown.Position, look);
     }
 
     /// <summary>Throws its light from <paramref name="middle"/> in its core's colour, while the room is lit.</summary>
-    private void Throw(Room room, Vector2 middle, Look look)
+    private static void Throw(Model model, Room room, Vector2 middle, Look look)
     {
-        _light.Enabled = room.Session.Light.Shows(Engine.World.Look.Lighting);
+        model.Light.Enabled = room.Session.Light.Shows(Engine.World.Look.Lighting);
         // At the share every light is given (#4673).
-        _light.Energy = Strength * room.Session.Light.Given;
-        _light.Position = middle;
-        _light.Color = look.Core;
+        model.Light.Energy = Strength * room.Session.Light.Given;
+        model.Light.Position = middle;
+        model.Light.Color = look.Core;
     }
 
     /// <summary>Shows nothing of the ball in depth: not the ball, its shining nor its light.</summary>
     private void Hide3D()
     {
-        _shown.Visible = false;
-        _shine.Visible = false;
-        _light.Enabled = false;
+        if (_model is not { } model)
+            return;
+        model.Shown.Visible = false;
+        model.Shine.Visible = false;
+        model.Light.Enabled = false;
     }
 
     /// <summary>The room it is in: the nearest above it.</summary>

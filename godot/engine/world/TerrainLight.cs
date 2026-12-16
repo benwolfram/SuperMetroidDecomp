@@ -95,7 +95,7 @@ public partial class TerrainLight : Node2D
         }
         """;
 
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     private readonly ShaderMaterial _look = new() { Shader = Look };
     private readonly LightFields.Reader _light;

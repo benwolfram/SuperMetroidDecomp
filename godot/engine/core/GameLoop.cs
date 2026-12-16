@@ -259,6 +259,8 @@ public partial class GameLoop : Node
             // runs, and outside its updates, so that a recording plays the same whether or not they are drawn.
             ContentLibrary content = ContentLibrary.ForProject();
             var started = new Started(definition, options, actions, content, saves, mods, diagnosing, DiagnosticHost.IsAsked(arguments), app);
+            if (Renderer.Draws)
+                ShaderSetup.KeepMaterials();
             if (ShaderSetup.IsNeeded)
             {
                 // A start that ended drawing one says so first, and draws them again as the player goes on (#4970).

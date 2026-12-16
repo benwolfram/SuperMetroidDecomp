@@ -1,4 +1,5 @@
 using Engine.Actors.Components;
+using Engine.Core;
 using Engine.World;
 using Godot;
 
@@ -226,7 +227,7 @@ public partial class PowerBombInDepth : Node2D
         public Area(Node owner, string name, string code, int depth)
         {
             Name = name;
-            _look = new ShaderMaterial { Shader = new Shader { Code = code } };
+            _look = new ShaderMaterial { Shader = KeptShaders.Of(code) };
             Material = _look;
             (ZIndex, ZAsRelative, Visible) = (depth, false, false);
             owner.AddChild(this);

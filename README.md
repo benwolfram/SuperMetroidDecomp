@@ -73,7 +73,7 @@ All optional, except the map tiles.
 - Map tiles (VARIA)
 - Super Metroid Redux's physics, Heavy Physics and weapon cooldowns, as a mod on the MODS page, each an option of it
 - [Classic, GBA and Modern controls](#control-styles)
-- Languages: English, Japanese and Brazilian Portuguese, with Spanish and French from 2.0.0; mods can add more
+- Languages: English, Japanese and Brazilian Portuguese, with Spanish, French and Italian from 2.0.0; mods can add more
 - Saved games imported from a cartridge's or an emulator's `.srm` or `.sav` file (from 2.0.0)
 - Auto run
 - Charge saw: the charge at the arm cannon strikes what it touches

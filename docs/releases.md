@@ -100,8 +100,9 @@ distribution. `release.py package-rebirth-appimage-<machine>` makes it: the AppI
 **How it runs.** An AppImage is mounted where nothing can be written, and the game keeps its assets, saves, options, mods
 and renderer in its own folder. So its `AppRun` (`tools/appimage/AppRun`) lays the game out in the folder
 `SuperMetroidRebirth` beside the AppImage, once for each build (told by a hash of its files, `build`), and runs it from
-there: the game itself knows nothing of AppImages. A newer AppImage lays its programs over the old ones and leaves the
-player's files.
+there: the game itself knows nothing of AppImages. Where the AppImage lies in a folder that cannot be written, that folder
+is in the player's home instead, `~/.local/share/SuperMetroidRebirth` (`$XDG_DATA_HOME`, #5076). A newer AppImage lays its
+programs over the old ones and leaves the player's files.
 
 **What checks it.** The Linux job runs each AppImage once (`--appimage-extract-and-run`, as a runner has no FUSE), and the
 game laid out of it says its version.
@@ -149,13 +150,13 @@ workflow again, then name the new release in `release.py` and put its sum in `gr
 
 **What it is.** The Android game runs on our own build of Godot's engine. It is Godot's C# Android release template,
 built from Godot's own release with a build profile, which leaves out the classes and build options the game does not
-use, and four changes of ours to Godot's code, below.
+use, and five changes to Godot's code, below.
 
 **Where it is built.**
 - The branch `rebirth-4.7.2-android-engine` of our fork, MrJackSpade/godot, holds Godot's `4.7.2-stable`, the profile
   (`rebirth.gdbuild`) and the workflow `rebirth_android_engine.yml`. Godot's own CI is not carried there.
 - A pushed `rebirth-<Godot version>-android-engine-<n>` tag builds the template as Godot builds its official one, with `build_profile=rebirth.gdbuild`.
-  The branch's four changes to Godot's code:
+  The branch's five changes to Godot's code:
   - The C# module refuses a call of a method the engine was built without, saying so, where it would have followed
     a null pointer. Our GodotSharp looks such a method up as none, since the game's bindings are made from Godot's
     whole API.
@@ -171,6 +172,9 @@ use, and four changes of ours to Godot's code, below.
   - On a PowerVR card the 2D renderer copies its buffers of items and lights with `glBufferSubData`, where it maps them
     with no synchronization on every other (#4898). It was tried for a Moto G56 (PowerVR BXM-8-256), which shows whole
     pictures of some frames before again, and did not cure that.
+  - On a PowerVR Rogue or BXM-8-256 card Vulkan compiles one shader or pipeline at a time (#4898). Their driver's compiler
+    crashes when it is called on several threads at once, as Godot calls it. It is Godot's own fix
+    (godotengine/godot#123614), which 4.8 has and no 4.7 release does: moving to 4.8 leaves it out of ours.
 - The tag's release holds the stripped engine, its symbols, `libc++_shared.so`, the profile and their SHA-256 sums.
 
 **How the game uses it.**

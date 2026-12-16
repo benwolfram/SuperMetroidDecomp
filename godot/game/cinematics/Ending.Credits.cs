@@ -1,4 +1,5 @@
 using Engine.Content;
+using Engine.Core;
 using Engine.Ui;
 using Godot;
 
@@ -205,7 +206,7 @@ public partial class Ending
             Texture = Session.Content.LoadTexture(Data().WaitingBackdrop),
         };
         picture.AddChild(_waitingBackdrop);
-        var wave = new ShaderMaterial { Shader = new Shader { Code = WaveCode } };
+        var wave = new ShaderMaterial { Shader = KeptShaders.Of(WaveCode) };
         Texture2D wavySamus = Session.Content.LoadPicture(Data().WavySamus);
         Texture2D glowsOver = Session.Content.LoadPicture(Data().WaitingBackdrop);
         wave.SetShaderParameter(PictureUniform, wavySamus);

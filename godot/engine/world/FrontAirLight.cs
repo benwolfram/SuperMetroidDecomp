@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.World;
@@ -57,7 +58,7 @@ public partial class FrontAirLight : Node2D
         }
         """;
 
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     private readonly ShaderMaterial _look = new() { Shader = Look };
 

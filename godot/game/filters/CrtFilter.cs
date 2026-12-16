@@ -111,7 +111,7 @@ public sealed partial class CrtFilter : PictureFilter
         }
         """;
 
-    private static readonly Shader Look = new() { Code = Code };
+    private static readonly Shader Look = KeptShaders.Of(Code);
 
     /// <summary>The tube's look as it is shown, once it is; and what is reflected on its glass.</summary>
     private ShaderMaterial? _material;

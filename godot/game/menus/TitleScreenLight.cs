@@ -1,4 +1,5 @@
 using Engine.Content;
+using Engine.Core;
 using Engine.World;
 using Godot;
 
@@ -89,7 +90,7 @@ public partial class TitleScreenLight : Node2D
         ArgumentNullException.ThrowIfNull(floor);
         ArgumentNullException.ThrowIfNull(content);
         var middle = new Vector2(screen.X + screen.Width / 2f, screen.Y + screen.Height / 2f);
-        var look = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        var look = new ShaderMaterial { Shader = KeptShaders.Of(Code) };
         look.SetShaderParameter(MiddleUniform, middle);
         look.SetShaderParameter(ScreenUniform, new Vector4(screen.X, screen.Y, screen.Width, screen.Height));
         look.SetShaderParameter(ReachUniform, (float)Reach);

@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.Ui;
@@ -43,7 +44,7 @@ public partial class MosaicPicture : WidePicture
     public override void _Ready()
     {
         TextureFilter = TextureFilterEnum.Nearest;
-        var material = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        var material = new ShaderMaterial { Shader = KeptShaders.Of(Code) };
         material.SetShaderParameter(BlockUniform, (float)_blockWidth);
         Material = material;
     }

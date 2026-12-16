@@ -93,8 +93,8 @@ public sealed partial class RetroArchFilter : PictureFilter
 
     private readonly IReadOnlyList<Pass> _passes;
     private readonly IReadOnlyList<(PresetTexture Settings, Texture2D Texture)> _luts;
-    private readonly Shader _take = new() { Code = TakeCode };
-    private readonly Shader _copy = new() { Code = CopyCode };
+    private readonly Shader _take = KeptShaders.Of(TakeCode);
+    private readonly Shader _copy = KeptShaders.Of(CopyCode);
 
     /// <summary>The materials of the passes, each with its pass, as last built, and the pictures moved on each update.</summary>
     private readonly List<(Pass Pass, ShaderMaterial Material)> _materials = [];

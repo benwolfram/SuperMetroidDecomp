@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.Shared;
 using Godot;
 
@@ -176,9 +177,6 @@ public sealed class Recolouring
     /// <summary>Whether the thing's own material has been taken, as its colours were first changed.</summary>
     private bool _ownTaken;
 
-    /// <summary>The shaders that change colours, made as first wanted: plain and waving rows, each with one of the blends a thing may be drawn with.</summary>
-    private readonly Dictionary<(bool Waved, CanvasItemMaterial.BlendModeEnum Blend), Shader> _shaders = [];
-
     /// <summary>
     /// How the thing is drawn onto what lies under it, by its own material, which the shader keeps: over it, adding
     /// to it (a glow), or taking from it (a background taken from the room's colours).
@@ -186,19 +184,16 @@ public sealed class Recolouring
     private CanvasItemMaterial.BlendModeEnum OwnBlend => _own is CanvasItemMaterial own ? own.BlendMode : CanvasItemMaterial.BlendModeEnum.Mix;
 
     /// <summary>The shader that changes colours, plain or waving rows, drawn with <paramref name="blend"/>.</summary>
-    private static Shader Made(bool waved, CanvasItemMaterial.BlendModeEnum blend) => new()
+    private static Shader Made(bool waved, CanvasItemMaterial.BlendModeEnum blend) => KeptShaders.Of((waved, blend) switch
     {
-        Code = (waved, blend) switch
-        {
-            (false, CanvasItemMaterial.BlendModeEnum.Mix) => LaidCode,
-            (false, CanvasItemMaterial.BlendModeEnum.Add) => AddedCode,
-            (false, CanvasItemMaterial.BlendModeEnum.Sub) => TakenCode,
-            (true, CanvasItemMaterial.BlendModeEnum.Mix) => WavedLaidCode,
-            (true, CanvasItemMaterial.BlendModeEnum.Add) => WavedAddedCode,
-            (true, CanvasItemMaterial.BlendModeEnum.Sub) => WavedTakenCode,
-            _ => throw new InvalidOperationException($"The shader that changes colours is not written for a thing drawn with the blend {blend}."),
-        },
-    };
+        (false, CanvasItemMaterial.BlendModeEnum.Mix) => LaidCode,
+        (false, CanvasItemMaterial.BlendModeEnum.Add) => AddedCode,
+        (false, CanvasItemMaterial.BlendModeEnum.Sub) => TakenCode,
+        (true, CanvasItemMaterial.BlendModeEnum.Mix) => WavedLaidCode,
+        (true, CanvasItemMaterial.BlendModeEnum.Add) => WavedAddedCode,
+        (true, CanvasItemMaterial.BlendModeEnum.Sub) => WavedTakenCode,
+        _ => throw new InvalidOperationException($"The shader that changes colours is not written for a thing drawn with the blend {blend}."),
+    });
 
     /// <summary>The changed colours of <paramref name="item"/>.</summary>
     public Recolouring(CanvasItem item)
@@ -288,10 +283,7 @@ public sealed class Recolouring
         // A thing whose rows are waved is drawn with the shader that waves them, and any other with the one without.
         _material ??= new ShaderMaterial();
         _showsWaved = _wave is not null;
-        (bool, CanvasItemMaterial.BlendModeEnum) kind = (_showsWaved, OwnBlend);
-        if (!_shaders.TryGetValue(kind, out Shader? shader))
-            _shaders[kind] = shader = Made(kind.Item1, kind.Item2);
-        _material.Shader = shader;
+        _material.Shader = Made(_showsWaved, OwnBlend);
         _waveTableShown = null;
         if (_wave is { } wave)
             ShowWave(_material, wave);

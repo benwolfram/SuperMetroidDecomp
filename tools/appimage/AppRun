@@ -1,12 +1,17 @@
 #!/bin/sh
 # What the Linux AppImage runs (docs/releases.md). An AppImage is mounted where nothing can be written, and the game keeps
 # its assets, saves, options and mods in its own folder, so the game is laid out of it, once for each build, in the folder
-# SuperMetroidRebirth beside the AppImage, and run from there. A new AppImage put in the old one's place lays its programs
-# over the old ones and leaves what the player has there as it is.
+# SuperMetroidRebirth beside the AppImage, and run from there. Where the AppImage lies in a folder that cannot be written,
+# the folder is in the player's home, where Linux programs keep their data. A new AppImage put in the old one's place lays
+# its programs over the old ones and leaves what the player has there as it is.
 set -e
 : "${APPIMAGE:?is not set: this is run by the AppImage it lies in}"
 here="$(dirname "$(readlink -f "$0")")"
 home="$(dirname "$(readlink -f "$APPIMAGE")")/SuperMetroidRebirth"
+# Told by writing there: not every shell's test -w knows a disk that is read only.
+if ! { mkdir -p "$home" && touch "$home/.appimage"; } 2> /dev/null; then
+    home="${XDG_DATA_HOME:-$HOME/.local/share}/SuperMetroidRebirth"
+fi
 build="$(cat "$here/build")"
 if [ ! -f "$home/.appimage" ] || [ "$(cat "$home/.appimage")" != "$build" ]; then
     mkdir -p "$home"

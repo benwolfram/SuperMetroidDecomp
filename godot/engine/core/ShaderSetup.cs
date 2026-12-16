@@ -21,10 +21,15 @@ namespace Engine.Core;
 /// class: a shader's text the game puts together from parts is written whole, as the compiler works it out.
 /// </para>
 /// <para>
+/// What is drawn is what play draws with, not a copy of it: the shaders the game keeps (<see cref="KeptShaders"/>) and
+/// Godot's own materials, each kind made once and kept (<see cref="KeepMaterials"/>). Godot lets go of what was compiled
+/// with the last thing that holds its shader, and compiled a copy is of no use to the next (#4898).
+/// </para>
+/// <para>
 /// Godot compiles a shader again for each of the ways it is drawn. A 2D shader is drawn in each of the ways Godot draws
 /// a thing (a rectangle, a nine-patch, a primitive, a polygon, a multimesh), each lit by a light that casts shadows and
 /// unlit; a 3D shader is drawn as one mesh, as the game draws its things in depth (none with a multimesh), in a scene
-/// lit as the game's 3D scenes are, by a light
+/// smoothed and lit as the game's 3D scenes are, by a light
 /// from one way over light from all about. Shaders of mods (a filter's) are read as the game runs and compiled as
 /// they are chosen.
 /// </para>
@@ -76,7 +81,7 @@ public partial class ShaderSetup : Control
     /// <summary>The scene the 3D shaders are drawn in, never shown.</summary>
     private readonly SubViewport _deep = new()
     {
-        Name = "Deep", Size = new Vector2I(64, 64), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+        Name = "Deep", Size = new Vector2I(64, 64), OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X, RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
     };
 
     /// <summary>What is drawn, one material to a step, with what it comes from: its 2D shaders, then its 3D ones.</summary>
@@ -102,6 +107,34 @@ public partial class ShaderSetup : Control
 
     /// <summary>The multimesh each 2D multimesh draws its one thing with.</summary>
     private Rid _flatMultimesh;
+
+    /// <summary>
+    /// Godot's own materials, one of each kind the game draws with: its 2D material in every blend and way of lighting, and
+    /// each 3D material the game's code makes. Godot has one shader for all materials of a kind, for as long as there is one.
+    /// A material lit in 3D is let go of at once on a card whose driver fails at that (<see cref="CardFault.LightingIn3D"/>).
+    /// </summary>
+    private static readonly Lazy<IReadOnlyList<(string From, Material? Material, bool Deep)>> Materials = new(() =>
+    [
+        .. from blend in Enum.GetValues<CanvasItemMaterial.BlendModeEnum>()
+           from light in Enum.GetValues<CanvasItemMaterial.LightModeEnum>()
+           select ($"CanvasItemMaterial {blend} {light}", (Material?)new CanvasItemMaterial { BlendMode = blend, LightMode = light }, false),
+        .. MaterialsInCode().Where(made => IsDrawable(made.Material)).Select(made => ($"{made.From}: {made.Material.GetClass()}", (Material?)made.Material, true)),
+    ]);
+
+    /// <summary>Whether the card can draw <paramref name="made"/>, which is let go of where it cannot.</summary>
+    private static bool IsDrawable(Material made)
+    {
+        if (!CardFault.LightingIn3D.IsHere || made is BaseMaterial3D { ShadingMode: BaseMaterial3D.ShadingModeEnum.Unshaded })
+            return true;
+        made.Dispose();
+        return false;
+    }
+
+    /// <summary>
+    /// Makes Godot's own materials, so their shaders are kept for as long as the program runs: asked of every start that
+    /// draws, whether or not the shaders are drawn before play.
+    /// </summary>
+    public static void KeepMaterials() => _ = Materials.Value;
 
     /// <summary>
     /// What the shaders are compiled for: the game's shaders' version, Godot's version, the renderer, and the graphics
@@ -207,15 +240,8 @@ public partial class ShaderSetup : Control
         // What the card's driver is known to fail at is drawn neither here nor by the game, which shows something else there.
         bool lit = !CardFault.LightingIn3D.IsHere;
         foreach ((string from, string text) in ShaderTexts.Where(shader => lit || !IsDeep(shader.Text) || IsUnlit(shader.Text)))
-            _steps.Add((from, new ShaderMaterial { Shader = new Shader { Code = text } }, IsDeep(text)));
-        foreach (CanvasItemMaterial.BlendModeEnum blend in Enum.GetValues<CanvasItemMaterial.BlendModeEnum>())
-        {
-            foreach (CanvasItemMaterial.LightModeEnum light in Enum.GetValues<CanvasItemMaterial.LightModeEnum>())
-                _steps.Add(($"CanvasItemMaterial {blend} {light}", new CanvasItemMaterial { BlendMode = blend, LightMode = light }, false));
-        }
-
-        foreach ((string from, Material material) in MaterialsInCode().Where(made => lit || made.Material is BaseMaterial3D { ShadingMode: BaseMaterial3D.ShadingModeEnum.Unshaded }))
-            _steps.Add(($"{from}: {material.GetClass()}", material, true));
+            _steps.Add((from, new ShaderMaterial { Shader = KeptShaders.Of(text) }, IsDeep(text)));
+        _steps.AddRange(Materials.Value);
 
         // Godot's own shaders, for a thing drawn with no material.
         _steps.Add(("Godot's own 2D", null, false));
