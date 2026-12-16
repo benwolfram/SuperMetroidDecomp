@@ -79,10 +79,11 @@ public sealed partial class RecordingLine
     public List<List<int>>? Touches { get; set; }
 
     /// <summary>
-    /// Where the right stick is pushed (<see cref="GameInput.Stick"/>), across and down in 256ths of its reach; with
-    /// <see cref="Held"/>, in an update it is not where it was in the update before, and none in one it is.
+    /// Where the sticks are pushed (<see cref="GameInput.Sticks"/>), the left's across and down then the right's, in
+    /// 256ths of their reach; with <see cref="Held"/>, in an update they are not where they were in the update before,
+    /// and none in one they are.
     /// </summary>
-    public List<int>? Stick { get; set; }
+    public List<int>? Sticks { get; set; }
 
     /// <summary>The scene of the room the player came into.</summary>
     public string? Room { get; set; }

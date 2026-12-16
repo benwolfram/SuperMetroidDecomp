@@ -245,6 +245,9 @@
     ],
     "turn_per_update": 3,
     "sight": true,
-    "stick": true
+    "sticks": [
+      "left",
+      "right"
+    ]
   }
 }

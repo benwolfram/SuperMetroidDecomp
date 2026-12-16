@@ -40,8 +40,7 @@ public interface IInputSource
     }
 
     /// <summary>
-    /// Where the right stick is pushed now, across and down, each in 256ths of its reach (<see cref="GameInput.Stick"/>);
-    /// (0, 0) for a source that gives no stick.
+    /// Where the sticks are pushed now (<see cref="GameInput.Sticks"/>); both let go for a source that gives no sticks.
     /// </summary>
-    (int X, int Y) TakeStick() => default;
+    Sticks TakeSticks() => Sticks.None;
 }

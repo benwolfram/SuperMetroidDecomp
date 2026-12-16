@@ -176,10 +176,18 @@ public sealed record ControlScheme(string Name, string Words, ItemChoice Choice,
 /// A control style's free aim (<see cref="Rebirth.Values.FreeAimData"/>): while every action of <see cref="Held"/> is
 /// held and Samus stands on the ground, out of the morph ball, her aim is an angle in 256ths of a turn (<see cref="Turns"/>),
 /// 0 to the right and a quarter turn straight down, which <see cref="Up"/>, <see cref="Down"/>, <see cref="Left"/> and
-/// <see cref="Right"/> turn toward their way by <see cref="TurnPerUpdate"/> each update.
+/// <see cref="Right"/> turn toward their way by <see cref="TurnPerUpdate"/> each update, and a stick of <see cref="LeftStick"/> or <see cref="RightStick"/>
+/// pushed sets at once. It reaches only where her arm does standing: from diagonally down on one side, up through
+/// straight up, to diagonally down on the other (<see cref="Reachable"/>).
 /// </summary>
-public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight, bool Stick = false)
+public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight, bool LeftStick = false, bool RightStick = false)
 {
+    /// <summary>Diagonally down to the right, the lowest she aims on that side.</summary>
+    private const int LowRight = Turns.PerTurn / 8;
+
+    /// <summary>Diagonally down to the left, the lowest she aims on that side.</summary>
+    private const int LowLeft = 3 * Turns.PerTurn / 8;
+
     /// <summary>The free aim a style's data gives, its actions checked against <paramref name="known"/>.</summary>
     /// <exception cref="InvalidDataException">It names an action the game does not know, holds none, or turns by other than 1 through 64.</exception>
     public static FreeAim From(string style, Rebirth.Values.FreeAimData data, IReadOnlySet<string> known)
@@ -198,8 +206,15 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
         int turn = data.TurnPerUpdate ?? 2;
         if (turn is < 1 or > Turns.PerTurn / 4)
             throw new InvalidDataException($"The control style \"{style}\"'s free aim turns by {turn}, not 1 through {Turns.PerTurn / 4}.");
+        foreach (string stick in data.Sticks ?? [])
+        {
+            if (stick is not ("left" or "right"))
+                throw new InvalidDataException($"The control style \"{style}\"'s free aim names the stick \"{stick}\", not left or right.");
+        }
+
         return new([.. data.Held.Select(action => Known(action, action))], Known(data.Up, "up"), Known(data.Down, "down"),
-            Known(data.Left, "left"), Known(data.Right, "right"), turn, data.Sight ?? true, data.Stick ?? false);
+            Known(data.Left, "left"), Known(data.Right, "right"), turn, data.Sight ?? true,
+            data.Sticks?.Contains("left") == true, data.Sticks?.Contains("right") == true);
     }
 
     /// <summary>Whether every action of <see cref="Held"/> is held in <paramref name="input"/>.</summary>
@@ -210,27 +225,38 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
     }
 
     /// <summary>
-    /// The angle <paramref name="angle"/> turned one update toward the way <paramref name="input"/> holds, the nearest
-    /// way round, by <see cref="TurnPerUpdate"/> and no further than that way; as it is where nothing is held, or the
-    /// ways held cancel. A way straight behind turns it through up.
+    /// The angle <paramref name="angle"/> as <paramref name="input"/> moves it in one update: where a stick of
+    /// <see cref="LeftStick"/> or <see cref="RightStick"/> is pushed, the angle it points along, at once, the left stick before the right; else turned
+    /// toward the way held by <see cref="TurnPerUpdate"/> and no further than that way, over the top, never through
+    /// straight down; as it is where nothing is held, or the ways held cancel. Always within <see cref="Reachable"/>.
     /// </summary>
     public int Turned(int angle, GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        if (Stick && input.Stick != default)
-            return AngleOf(input.Stick);
+        if (LeftStick && input.Sticks.Left != default)
+            return Reachable(AngleOf(input.Sticks.Left), angle);
+        if (RightStick && input.Sticks.Right != default)
+            return Reachable(AngleOf(input.Sticks.Right), angle);
         int across = (input.IsHeld(Right) ? 1 : 0) - (input.IsHeld(Left) ? 1 : 0);
         int down = (input.IsHeld(Down) ? 1 : 0) - (input.IsHeld(Up) ? 1 : 0);
         if (across == 0 && down == 0)
             return angle;
-        int toward = AngleOf(across, down);
-        int apart = Turns.Wrap(toward - angle);
-        if (apart == 0)
-            return angle;
-        // The shorter way round, and through up where the two ways are equal.
-        int way = apart < Turns.PerTurn / 2 ? 1 : apart > Turns.PerTurn / 2 ? -1 : Turns.Wrap(angle) < Turns.PerTurn / 2 ? -1 : 1;
-        int left = way > 0 ? apart : Turns.PerTurn - apart;
-        return Turns.Wrap(angle + (way * Math.Min(left, TurnPerUpdate)));
+        // Measured along her reach from diagonally down on the left, over the top, to diagonally down on the right.
+        int at = Turns.Wrap(angle - LowLeft), to = Turns.Wrap(Reachable(AngleOf(across, down), angle) - LowLeft);
+        return Turns.Wrap(angle + Math.Clamp(to - at, -TurnPerUpdate, TurnPerUpdate));
+    }
+
+    /// <summary>
+    /// <paramref name="angle"/> where she can aim it standing, from diagonally down on one side up and over to diagonally
+    /// down on the other; else the low diagonal nearest it, on the side <paramref name="from"/> lies where it is straight down.
+    /// </summary>
+    public static int Reachable(int angle, int from)
+    {
+        angle = Turns.Wrap(angle);
+        return angle <= LowRight || angle >= LowLeft ? angle
+            : angle < Turns.PerTurn / 4 ? LowRight
+            : angle > Turns.PerTurn / 4 ? LowLeft
+            : Along(from).Across >= 0 ? LowRight : LowLeft;
     }
 
     /// <summary>The angle of the way one step <paramref name="across"/> and one <paramref name="down"/>, each -1, 0 or 1, not both 0.</summary>

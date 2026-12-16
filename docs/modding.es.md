@@ -286,8 +286,8 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   las acciones que nombran su `up`, `down`, `left` y `right`) giran su puntería hacia su lado `turn_per_update` 256avos
   de vuelta por actualización (2 si falta) en vez de moverla, la puntería se queda donde se sueltan, sus disparos y
   misiles y su rayo enganche salen por ella y vuelan rectos, su brazo toma la pose más cercana y mira hacia su lado, y
-  una línea de mira hasta la primera pared o enemigo la muestra salvo que `sight` sea false; con `stick` en true el
-  stick derecho, empujado, gira su puntería al momento justo hacia donde apunta. Una regla sin `held` ni `not_held` quita siempre sus acciones, y la página de asignación no
+  una línea de mira hasta la primera pared o enemigo la muestra salvo que `sight` sea false; cada stick que nombran sus
+  `sticks` (`left`, `right`), empujado, gira su puntería al momento justo hacia donde apunta; su puntería llega desde la diagonal hacia abajo de un lado, por arriba, a la del otro. Una regla sin `held` ni `not_held` quita siempre sus acciones, y la página de asignación no
   lista fila para una acción que el estilo quita. Un estilo desactivado con su mod deja en vigor el primer estilo.
 - Dificultades: cada dificultad con que puede empezar una partida nueva es un archivo de `difficulties/`, solo el
   `normal.json` propio del juego, así que un mod añade una dando un archivo de nombre nuevo; una partida nueva abre la
@@ -338,9 +338,9 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva estos:
 - **Pad Controls** es un estilo de control, PAD (`controls/schemes/pad.json`), para un mando moderno con la cruceta
   primero, hecho de botones propios (`controls/controls.json`), manos y reglas: Y dispara, B salta, A corre, X lanza el
   rayo enganche al momento; el gatillo derecho pulsado arma los misiles, o las bombas de energía en la morfosfera, y el
-  gatillo izquierdo alterna entre misiles y supermisiles (una regla que se engancha); L1 pulsado planta sus pies y la
-  cruceta gira su puntería por todos los ángulos, con una línea de mira (`free_aim`); R1 inclina su puntería, con abajo
-  pulsado en diagonal hacia abajo; L1 y R1 juntos miran por el visor de rayos X; el stick derecho apunta justo hacia donde se empuja (`stick`); cualquier
+  gatillo izquierdo alterna entre misiles y supermisiles (una regla que se engancha); L1 pulsado planta sus pies, el stick izquierdo la apunta justo hacia donde se empuja y la
+  cruceta gira su puntería por todo su alcance, con una línea de mira (`free_aim`); R1 inclina su puntería, con abajo
+  pulsado en diagonal hacia abajo; L1 y R1 juntos miran por el visor de rayos X; el stick derecho también apunta (`sticks`); cualquier
   stick pulsado la enrolla en la morfosfera y la desenrolla (la acción `morph`).
 - **VARIA Tweaks** son los parches de comodidad de VARIA, cada uno una opción hecha solo de datos: **Fast Doors**
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (cada

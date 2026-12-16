@@ -262,14 +262,17 @@ public partial class DeviceInputSource : Node, IInputSource
     }
 
     /// <inheritdoc/>
-    public (int X, int Y) TakeStick()
+    public Sticks TakeSticks() => new(Pushed(JoyAxis.LeftX, JoyAxis.LeftY), Pushed(JoyAxis.RightX, JoyAxis.RightY));
+
+    /// <summary>Where the stick of the two axes is pushed on the controller played on, or else the first other pushed past the deadzone.</summary>
+    private (int X, int Y) Pushed(JoyAxis acrossAxis, JoyAxis downAxis)
     {
         ControllerInput read = Reading();
         float deadzone = Watched().Stick.Deadzone;
         IEnumerable<int> controllers = _controllerPlayed is int played ? [played, .. _controllers.Where(other => other != played)] : _controllers;
         foreach (int controller in controllers)
         {
-            float across = read.GetJoyAxis(controller, (int)JoyAxis.RightX), down = read.GetJoyAxis(controller, (int)JoyAxis.RightY);
+            float across = read.GetJoyAxis(controller, (int)acrossAxis), down = read.GetJoyAxis(controller, (int)downAxis);
             if (MathF.Sqrt((across * across) + (down * down)) >= deadzone)
                 return ((int)MathF.Round(Math.Clamp(across, -1f, 1f) * 256), (int)MathF.Round(Math.Clamp(down, -1f, 1f) * 256));
         }

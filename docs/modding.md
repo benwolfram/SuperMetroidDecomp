@@ -282,7 +282,7 @@ find newer versions in your repository.
   aim toward their way by `turn_per_update` 256ths of a turn each update (2 where left out) instead of moving her, the
   aim stays where they are let go, her shots, missiles and grapple leave along it and fly straight, her arm takes the
   nearest pose and she faces its side, and a sight line to the first wall or enemy shows it unless `sight` is false;
-  with `stick` true the right stick, pushed, turns her aim at once to exactly where it points. A rule of no `held` or `not_held` drops its actions
+  each stick its `sticks` names (`left`, `right`), pushed, turns her aim at once to exactly where it points; her aim reaches from diagonally down on one side, over the top, to diagonally down on the other. A rule of no `held` or `not_held` drops its actions
   always, and the Mapping page lists no row for an action the style drops. A style switched off with its mod leaves the
   first style in force.
 - Difficulties: each difficulty a new game may begin on is a file of `difficulties/`, the game's own `normal.json`
@@ -331,9 +331,9 @@ The game's own repository's [`Mods`](../Mods) folder holds these:
 - **Pad Controls** is a control style, PAD (`controls/schemes/pad.json`), for a modern controller with the D-pad first,
   made of buttons of its own (`controls/controls.json`), hands and rules: Y shoots, B jumps, A dashes, X fires the
   grapple at once; the right trigger held arms the missiles, or the power bombs in the morph ball, and the left trigger
-  swaps between missiles and super missiles (a latching rule); L1 held plants her feet and the D-pad turns her aim
-  through every angle, with a sight line (`free_aim`); R1 angles her aim, down held for diagonally down; L1 and R1
-  together look through the X-ray scope; the right stick aims exactly where pushed (`stick`); either stick pressed morphs and unmorphs her (the `morph`
+  swaps between missiles and super missiles (a latching rule); L1 held plants her feet and the left stick aims her exactly where pushed while the D-pad turns her aim
+  over her whole reach, with a sight line (`free_aim`); R1 angles her aim, down held for diagonally down; L1 and R1
+  together look through the X-ray scope; the right stick aims too (`sticks`); either stick pressed morphs and unmorphs her (the `morph`
   action).
 - **VARIA Tweaks** is VARIA's quality of life patches, each an option made of data alone: **Fast Doors**
   (`rooms/door_passage.json`), **Fast Elevators** (`objects/elevator.json`), **No Item Fanfare** (every

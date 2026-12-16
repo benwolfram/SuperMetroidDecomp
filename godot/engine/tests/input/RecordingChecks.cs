@@ -129,7 +129,7 @@ public sealed class RecordingChecks
     }
 
     [Check]
-    public void TheRightStickIsWrittenAsItMovesAndPlaysBackWhereItStands()
+    public void TheSticksAreWrittenAsTheyMoveAndPlayBackWhereTheyStand()
     {
         using var folder = new Folder();
         string player = System.IO.Path.Combine(folder.Path, "player");
@@ -138,20 +138,20 @@ public sealed class RecordingChecks
 
         using (InputRecording recording = InputRecording.Begin(file, player, System.IO.Path.Combine(player, InputRecording.SavesFolder), "1.4.0", []))
         {
-            recording.Played(1, new GameInput([], [], stick: (181, -181)));
-            recording.Played(2, new GameInput([], [], stick: (181, -181)));
+            recording.Played(1, new GameInput([], [], sticks: new Sticks((181, -181), (0, 256))));
+            recording.Played(2, new GameInput([], [], sticks: new Sticks((181, -181), (0, 256))));
             recording.Played(3, new GameInput([], []));
         }
 
         string[] lines = File.ReadAllLines(file);
-        Expect.Equal("{\"update\":1,\"held\":[],\"buttons\":[],\"stick\":[181,-181]}", lines[1]);
+        Expect.Equal("{\"update\":1,\"held\":[],\"buttons\":[],\"sticks\":[181,-181,0,256]}", lines[1]);
         Expect.Equal("{\"update\":2,\"held\":[],\"buttons\":[]}", lines[2]);
-        Expect.Equal("{\"update\":3,\"held\":[],\"buttons\":[],\"stick\":[0,0]}", lines[3]);
+        Expect.Equal("{\"update\":3,\"held\":[],\"buttons\":[],\"sticks\":[0,0,0,0]}", lines[3]);
         InputPlayback playback = InputPlayback.Read(file);
-        foreach ((int X, int Y) stands in new[] { (181, -181), (181, -181), (0, 0) })
+        foreach (Sticks stands in new[] { new Sticks((181, -181), (0, 256)), new Sticks((181, -181), (0, 256)), Sticks.None })
         {
             playback.TakeActionsDown();
-            Expect.Equal(stands, playback.TakeStick());
+            Expect.Equal(stands, playback.TakeSticks());
         }
     }
 

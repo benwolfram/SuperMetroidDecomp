@@ -275,31 +275,60 @@ public sealed class ControlsChecks
     /// <summary>Whether two angles in radians are within <paramref name="near"/> of each other.</summary>
     private static bool Near(double one, double other, double near) => Math.Abs(Math.IEEERemainder(one - other, Math.Tau)) < near;
 
-    /// <summary>Plants her in PAD and points the right stick at (240, -100), up a little to the right, off the eight ways.</summary>
+    /// <summary>The left stick pushed to <paramref name="way"/>, the right let go.</summary>
+    private static Sticks LeftAt((int X, int Y) way) => new(way, default);
+
+    /// <summary>Plants her in PAD and points the left stick at (240, -100), up a little to the right, off the eight ways.</summary>
     private static int PlantAtStick(GlitchPlay play, params GameAction[] more)
     {
         GameAction[] held = [new GameAction("pad_plant"), .. more];
-        play.StepStick((240, -100), held);
+        play.StepSticks(LeftAt((240, -100)), held);
         return play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
     }
 
     [Check]
-    public void ThePadControlsRightStickAimsExactlyWherePushed()
+    public void ThePadControlsLeftStickAimsExactlyWherePushedWhilePlanted()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
-        foreach ((int X, int Y) stick in new[] { (240, -100), (-60, -250), (181, 181), (-256, 0) })
+        int x = play.Samus.Position.X.Whole;
+        // The left stick gives the D-pad's ways as it is pushed too; the angle it points along wins over them.
+        foreach (((int X, int Y) stick, GameAction way) in new[] { ((240, -100), GameAction.Right), ((-60, -250), GameAction.Up), ((181, 181), GameAction.Right), ((-256, 0), GameAction.Left) })
         {
-            play.StepStick(stick, plant);
+            play.StepSticks(LeftAt(stick), plant, way);
             int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
             Expect.True(Near(heading * Math.Tau / Turns.PerTurn, Radians(stick.X, stick.Y), Math.Tau / Turns.PerTurn),
-                $"the stick at {stick} turns her aim to it at once, within a step of the 256: {heading}");
+                $"the left stick at {stick} turns her aim to it at once, within a step of the 256: {heading}");
         }
 
-        play.StepStick(default, plant);
+        Expect.Equal(x, play.Samus.Position.X.Whole, "planted, the left stick does not move her");
+        play.StepSticks(Sticks.None, plant);
         Expect.Equal(Turns.PerTurn / 2, play.Samus.FreeHeading, "let go, the stick leaves her aim where it was");
         play.Step(plant, GameAction.Up);
-        Expect.Equal(Turns.PerTurn / 2 + 3, play.Samus.FreeHeading, "and the D-pad turns it on from there");
+        Expect.Equal(Turns.PerTurn / 2 + 3, play.Samus.FreeHeading, "and the D-pad turns it on from there, over the top");
+
+        play.StepSticks(new Sticks(default, (240, -100)), plant);
+        int right = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+        Expect.True(Near(right * Math.Tau / Turns.PerTurn, Radians(240, -100), Math.Tau / Turns.PerTurn), $"the right stick aims her too: {right}");
+    }
+
+    [Check]
+    public void HerFreeAimReachesNoLowerThanDiagonallyDown()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        play.StepSticks(LeftAt((0, 256)), plant, GameAction.Down);
+        Expect.Equal(Turns.PerTurn / 8, play.Samus.FreeHeading, "the stick straight down aims her diagonally down on the side she faces");
+        play.StepSticks(LeftAt((-40, 250)), plant, GameAction.Down);
+        Expect.Equal(3 * Turns.PerTurn / 8, play.Samus.FreeHeading, "a little to the left of straight down, diagonally down to the left");
+        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "her arm in its diagonal down pose");
+
+        play.StepSticks(LeftAt((256, 0)), plant, GameAction.Right);
+        for (int update = 0; update < 30; update++)
+            play.Step(plant, GameAction.Down);
+        Expect.Equal(Turns.PerTurn / 8, play.Samus.FreeHeading, "the D-pad's down stops her aim at diagonally down");
+        play.Step(plant, GameAction.Left);
+        Expect.Equal(Turns.PerTurn / 8 - 3, play.Samus.FreeHeading, "and left from there turns it back up, over the top, not through straight down");
     }
 
     [Check]
@@ -312,11 +341,11 @@ public sealed class ControlsChecks
             string what = missile ? "a missile" : "a wave shot";
             GameAction[] arm = missile ? [new GameAction("pad_arm")] : [];
             int heading = PlantAtStick(play, arm);
-            play.StepStick((240, -100), [new GameAction("pad_plant"), new GameAction("pad_shot"), .. arm]);
+            play.StepSticks(LeftAt((240, -100)), [new GameAction("pad_plant"), new GameAction("pad_shot"), .. arm]);
             Projectile shot = play.Samus.Weapons.LiveOf(missile ? Arsenal.Missile : Arsenal.Beam)[0];
             PixelPosition from = shot.Position;
             for (int update = 0; update < 16; update++)
-                play.StepStick((240, -100), [new GameAction("pad_plant"), .. arm]);
+                play.StepSticks(LeftAt((240, -100)), [new GameAction("pad_plant"), .. arm]);
 
             (int across, int down) = FreeAim.Along(heading);
             double aims = Radians(across, down);
@@ -333,12 +362,12 @@ public sealed class ControlsChecks
         using GlitchPlay play = Pad(Floor());
         play.Samus.Inventory.Grant(Equipment.GrappleBeam);
         int heading = PlantAtStick(play);
-        play.StepStick((240, -100), new GameAction("pad_plant"), new GameAction("pad_grapple"));
+        play.StepSticks(LeftAt((240, -100)), new GameAction("pad_plant"), new GameAction("pad_grapple"));
         SamusGrapple grapple = play.Samus.Grapple ?? throw new CheckFailedException("Samus has no grapple beam.");
-        play.StepStick((240, -100), new GameAction("pad_plant"), new GameAction("pad_grapple"));
+        play.StepSticks(LeftAt((240, -100)), new GameAction("pad_plant"), new GameAction("pad_grapple"));
         PixelPosition from = grapple.Anchor;
         for (int update = 0; update < 3; update++)
-            play.StepStick((240, -100), new GameAction("pad_plant"), new GameAction("pad_grapple"));
+            play.StepSticks(LeftAt((240, -100)), new GameAction("pad_plant"), new GameAction("pad_grapple"));
         Expect.True(grapple.IsOut, "the line is still out");
         (int across, int down) = FreeAim.Along(heading);
         double went = Radians((grapple.Anchor.X - from.X).ToNumber(), (grapple.Anchor.Y - from.Y).ToNumber());

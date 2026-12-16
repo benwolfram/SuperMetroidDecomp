@@ -162,11 +162,11 @@ public sealed class GlitchPlay : IDisposable
         _held = now;
     }
 
-    /// <summary>Plays one update as <see cref="Step"/> does, the right stick pushed to <paramref name="stick"/> (256 a full push).</summary>
-    public void StepStick((int X, int Y) stick, params GameAction[] held)
+    /// <summary>Plays one update as <see cref="Step"/> does, the sticks pushed as <paramref name="sticks"/> says (256 a full push).</summary>
+    public void StepSticks(Sticks sticks, params GameAction[] held)
     {
         var now = new HashSet<GameAction>(held);
-        Session.Step(new GameInput(now, now.Where(action => !_held.Contains(action)), stick: stick));
+        Session.Step(new GameInput(now, now.Where(action => !_held.Contains(action)), sticks: sticks));
         _held = now;
     }
 
