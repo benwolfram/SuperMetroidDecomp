@@ -278,11 +278,18 @@ public sealed class ControlsChecks
     /// <summary>The left stick pushed to <paramref name="way"/>, the right let go.</summary>
     private static Sticks LeftAt((int X, int Y) way) => new(way, default);
 
+    /// <summary>Holds the sticks at <paramref name="sticks"/> with <paramref name="held"/> long enough for her aim to settle where they point.</summary>
+    private static void Settle(GlitchPlay play, Sticks sticks, params GameAction[] held)
+    {
+        for (int update = 0; update < 12; update++)
+            play.StepSticks(sticks, held);
+    }
+
     /// <summary>Plants her in PAD and points the left stick at (240, -100), up a little to the right, off the eight ways.</summary>
     private static int PlantAtStick(GlitchPlay play, params GameAction[] more)
     {
         GameAction[] held = [new GameAction("pad_plant"), .. more];
-        play.StepSticks(LeftAt((240, -100)), held);
+        Settle(play, LeftAt((240, -100)), held);
         return play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
     }
 
@@ -295,10 +302,10 @@ public sealed class ControlsChecks
         // The left stick gives the D-pad's ways as it is pushed too; the angle it points along wins over them.
         foreach (((int X, int Y) stick, GameAction way) in new[] { ((240, -100), GameAction.Right), ((-60, -250), GameAction.Up), ((181, 181), GameAction.Right), ((-256, 0), GameAction.Left) })
         {
-            play.StepSticks(LeftAt(stick), plant, way);
+            Settle(play, LeftAt(stick), plant, way);
             int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
             Expect.True(Near(heading * Math.Tau / Turns.PerTurn, Radians(stick.X, stick.Y), Math.Tau / Turns.PerTurn),
-                $"the left stick at {stick} turns her aim to it at once, within a step of the 256: {heading}");
+                $"the left stick at {stick} turns her aim to it, within a step of the 256: {heading}");
         }
 
         Expect.Equal(x, play.Samus.Position.X.Whole, "planted, the left stick does not move her");
@@ -307,7 +314,7 @@ public sealed class ControlsChecks
         play.Step(plant, GameAction.Up);
         Expect.Equal(Turns.PerTurn / 2 + 3, play.Samus.FreeHeading, "and the D-pad turns it on from there, over the top");
 
-        play.StepSticks(new Sticks(default, (240, -100)), plant);
+        Settle(play, new Sticks(default, (240, -100)), plant);
         int right = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
         Expect.True(Near(right * Math.Tau / Turns.PerTurn, Radians(240, -100), Math.Tau / Turns.PerTurn), $"the right stick aims her too: {right}");
     }
@@ -317,13 +324,13 @@ public sealed class ControlsChecks
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
-        play.StepSticks(LeftAt((0, 256)), plant, GameAction.Down);
+        Settle(play, LeftAt((0, 256)), plant, GameAction.Down);
         Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the stick straight down aims her as low as she reaches on the side she faces");
-        play.StepSticks(LeftAt((-40, 250)), plant, GameAction.Down);
+        Settle(play, LeftAt((-40, 250)), plant, GameAction.Down);
         Expect.Equal(5 * Turns.PerTurn / 16, play.Samus.FreeHeading, "a little to the left of straight down, as low as she reaches to the left");
         Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "her arm in its diagonal down pose");
 
-        play.StepSticks(LeftAt((256, 0)), plant, GameAction.Right);
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
         for (int update = 0; update < 30; update++)
             play.Step(plant, GameAction.Down);
         Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the D-pad's down stops her aim there");
@@ -332,27 +339,65 @@ public sealed class ControlsChecks
     }
 
     [Check]
-    public void HerBodyLeansFromHerPoseToTheAngleSoHerArmCannonPointsAlongIt()
+    public void HerArmTurnsFromHerPoseToTheAngleSoHerArmCannonPointsAlongIt()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
-        play.StepSticks(LeftAt((256, 0)), plant, GameAction.Right);
-        Expect.Equal(0, play.Samus.Lean, "aimed straight ahead, her forward pose points along it");
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        Expect.Equal(0, play.Samus.ArmTurn, "aimed straight ahead, her forward pose points along it");
+        Expect.Equal(null, play.Samus.ArmBend, "and her picture is drawn whole");
         PixelPosition ahead = play.Samus.MuzzlePoint;
         for (int update = 0; update < 3; update++)
             play.Step(plant, GameAction.Down);
         Expect.Equal(Aim.Forward, play.Samus.Aim, "a little down, still her forward pose");
-        Expect.Equal(9, play.Samus.Lean, "her body leans down to the angle");
-        Expect.True(play.Samus.MuzzlePoint.Y.Whole > ahead.Y.Whole, $"her muzzle lowers with her lean: {ahead} to {play.Samus.MuzzlePoint}");
+        Expect.Equal(9, play.Samus.ArmTurn, "her arm turns down to the angle");
+        Expect.True(play.Samus.MuzzlePoint.Y.Whole > ahead.Y.Whole, $"her muzzle lowers with her arm: {ahead} to {play.Samus.MuzzlePoint}");
+        Expect.True(play.Samus.ArmBend is { Along.X: > 0 }, "her picture's arm, along her forward pose, turns");
 
-        play.StepSticks(LeftAt((-256, 0)), plant, GameAction.Left);
+        Settle(play, LeftAt((-256, 0)), plant, GameAction.Left);
         for (int update = 0; update < 3; update++)
             play.Step(plant, GameAction.Up);
         Expect.Equal(Facing.Left, play.Samus.Facing, "facing left");
-        Expect.Equal(9, play.Samus.Lean, "up from straight ahead to the left is clockwise on the screen, the lean's way");
+        Expect.Equal(9, play.Samus.ArmTurn, "up from straight ahead to the left is clockwise on the screen, the turn's way");
         play.StepSticks(Sticks.None, plant);
         play.Step();
-        Expect.Equal(0, play.Samus.Lean, "let go of the plant, she stands straight");
+        Expect.Equal(0, play.Samus.ArmTurn, "let go of the plant, her arm is her pose's");
+    }
+
+    [Check]
+    public void HerPoseAndSideHoldAPastHalfwaySoAnAimBetweenThemDoesNotFlicker()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        for (int update = 0; update < 6; update++)
+            play.Step(plant, GameAction.Down);
+        Expect.Equal(Turns.PerTurn / 16 + 2, play.Samus.FreeHeading, "turned down past halfway to diagonally down");
+        Expect.Equal(Aim.Forward, play.Samus.Aim, "her forward pose holds a little past halfway");
+        play.Step(plant, GameAction.Down);
+        play.Step(plant, GameAction.Down);
+        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "and gives way further on");
+        play.Step(plant, GameAction.Up);
+        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "back up a little, the diagonal holds in its turn");
+
+        Settle(play, LeftAt((10, -256)), plant, GameAction.Up);
+        Expect.Equal(Facing.Right, play.Samus.Facing, "just right of straight up, she faces right");
+        Settle(play, LeftAt((-30, -256)), plant, GameAction.Up);
+        Expect.Equal(Facing.Right, play.Samus.Facing, "just left of it, she still does");
+        Settle(play, LeftAt((-120, -256)), plant, GameAction.Up, GameAction.Left);
+        Expect.Equal(Facing.Left, play.Samus.Facing, "further left, she turns");
+    }
+
+    [Check]
+    public void AFlickOfTheStickSwingsHerArmOverAFewUpdatesAndSettlesWherePushed()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        play.StepSticks(LeftAt((0, -256)), plant, GameAction.Up);
+        Expect.Equal(Turns.PerTurn - (Turns.PerTurn / 8), play.Samus.FreeHeading, "the first update swings her aim half the way to straight up");
+        Settle(play, LeftAt((0, -256)), plant, GameAction.Up);
+        Expect.Equal(3 * Turns.PerTurn / 4, play.Samus.FreeHeading, "and it settles there");
     }
 
     [Check]

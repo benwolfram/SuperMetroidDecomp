@@ -226,24 +226,31 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
 
     /// <summary>
     /// The angle <paramref name="angle"/> as <paramref name="input"/> moves it in one update: where a stick of
-    /// <see cref="LeftStick"/> or <see cref="RightStick"/> is pushed, the angle it points along, at once, the left stick before the right; else turned
+    /// <see cref="LeftStick"/> or <see cref="RightStick"/> is pushed, half the way (and at least a 256th) to the angle it
+    /// points along, so a flick swings her arm over a few updates and settles where pushed, the left stick before the right; else turned
     /// toward the way held by <see cref="TurnPerUpdate"/> and no further than that way, over the top, never through
     /// straight down; as it is where nothing is held, or the ways held cancel. Always within <see cref="Reachable"/>.
     /// </summary>
     public int Turned(int angle, GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        if (LeftStick && input.Sticks.Left != default)
-            return Reachable(AngleOf(input.Sticks.Left), angle);
-        if (RightStick && input.Sticks.Right != default)
-            return Reachable(AngleOf(input.Sticks.Right), angle);
+        // Measured along her reach from as low as she aims on the left, over the top, to the same on the right.
+        int at = Turns.Wrap(angle - LowLeft);
+        int Toward(int target) => Turns.Wrap(Reachable(target, angle) - LowLeft) - at;
+        (int X, int Y)? pushed = LeftStick && input.Sticks.Left != default ? input.Sticks.Left
+            : RightStick && input.Sticks.Right != default ? input.Sticks.Right
+            : null;
+        if (pushed is { } stick)
+        {
+            int left = Toward(AngleOf(stick));
+            return Turns.Wrap(angle + ((left + Math.Sign(left)) / 2));
+        }
+
         int across = (input.IsHeld(Right) ? 1 : 0) - (input.IsHeld(Left) ? 1 : 0);
         int down = (input.IsHeld(Down) ? 1 : 0) - (input.IsHeld(Up) ? 1 : 0);
         if (across == 0 && down == 0)
             return angle;
-        // Measured along her reach from diagonally down on the left, over the top, to diagonally down on the right.
-        int at = Turns.Wrap(angle - LowLeft), to = Turns.Wrap(Reachable(AngleOf(across, down), angle) - LowLeft);
-        return Turns.Wrap(angle + Math.Clamp(to - at, -TurnPerUpdate, TurnPerUpdate));
+        return Turns.Wrap(angle + Math.Clamp(Toward(AngleOf(across, down)), -TurnPerUpdate, TurnPerUpdate));
     }
 
     /// <summary>

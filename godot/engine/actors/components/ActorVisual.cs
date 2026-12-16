@@ -432,12 +432,7 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
 
         if (_bend is { } bend)
         {
-            // Above the bend's row the picture is drawn turned about its pivot; below it, as it lies.
-            float upper = Math.Clamp(bend.Row - top, 0, size.Y);
-            on.DrawSetTransformMatrix(placed * new Transform2D(bend.Angle, bend.Pivot) * new Transform2D(0, -bend.Pivot) * flip);
-            on.DrawTextureRectRegion(texture, Across(top, upper), new Rect2(0, 0, size.X, upper));
-            on.DrawSetTransformMatrix(placed * flip);
-            on.DrawTextureRectRegion(texture, Across(top + upper, size.Y - upper), new Rect2(0, upper, size.X, size.Y - upper));
+            DrawBent(on, texture, placed, flip, Across(top, size.Y), bend);
             return;
         }
 
@@ -445,11 +440,10 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
     }
 
     /// <summary>
-    /// The picture bent at a row: what lies above <c>Row</c> (its own place's, as drawn, mirrored or not) drawn turned by
-    /// <c>Angle</c> radians, clockwise on the screen, about <c>Pivot</c>; none where it is drawn whole. A player's body
-    /// leaning to aim between its pictures' ways is drawn so.
+    /// The picture with a limb of it turned (<see cref="PictureBend"/>); none where it is drawn whole. A player's arm
+    /// turned to aim between its pictures' ways is drawn so.
     /// </summary>
-    public (float Row, Vector2 Pivot, float Angle)? Bend
+    public PictureBend? Bend
     {
         get => _bend;
         set
@@ -461,5 +455,34 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
         }
     }
 
-    private (float Row, Vector2 Pivot, float Angle)? _bend;
+    private PictureBend? _bend;
+
+    /// <summary>
+    /// Draws the picture laid over <paramref name="drawn"/> (before <paramref name="flip"/>) as its body, the limb cut
+    /// out, and the limb turned about its joint over it, a little of the limb's root drawn turned too so no seam opens.
+    /// </summary>
+    private static void DrawBent(CanvasItem on, Texture2D texture, Transform2D placed, Transform2D flip, Rect2 drawn, PictureBend bend)
+    {
+        // The picture's corners where it lands, flipped or not: the bend is given where the picture shows.
+        Vector2[] picture = [flip * drawn.Position, flip * new Vector2(drawn.End.X, drawn.Position.Y), flip * drawn.End, flip * new Vector2(drawn.Position.X, drawn.End.Y)];
+        Transform2D unflip = flip.AffineInverse();
+        Vector2[] Uv(Vector2[] points) => [.. points.Select(point => (unflip * point - drawn.Position) / drawn.Size)];
+        Vector2 across = new(-bend.Along.Y, bend.Along.X), far = bend.Along * (drawn.Size.X + drawn.Size.Y);
+        Vector2[] Strip(float from) =>
+        [
+            bend.Joint + (bend.Along * from) - (across * bend.HalfWidth), bend.Joint + (bend.Along * from) + (across * bend.HalfWidth),
+            bend.Joint + far + (across * bend.HalfWidth), bend.Joint + far - (across * bend.HalfWidth),
+        ];
+        Color[] white = [Colors.White];
+        on.DrawSetTransformMatrix(placed);
+        // The strip runs out past the picture's edge, so what is left of the picture has no hole in it.
+        foreach (Vector2[] body in Geometry2D.ClipPolygons(picture, Strip(bend.From)))
+            on.DrawPolygon(body, white, Uv(body), texture);
+
+        on.DrawSetTransformMatrix(placed * new Transform2D(bend.Angle, bend.Joint) * new Transform2D(0, -bend.Joint));
+        foreach (Vector2[] limb in Geometry2D.IntersectPolygons(picture, Strip(bend.From - 2)))
+            on.DrawPolygon(limb, white, Uv(limb), texture);
+        on.DrawSetTransformMatrix(placed);
+    }
+
 }

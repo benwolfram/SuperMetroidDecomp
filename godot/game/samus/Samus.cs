@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Engine.Actors;
+using Engine.Actors.Components;
 using Engine.Collision;
 using Engine.Content;
 using Engine.Core;
@@ -858,7 +859,7 @@ public partial class Samus : Player
             // What she lays as a ball is laid at the whole pixel she is at, as the cartridge's bomb and Power Bomb
             // take her place's whole words.
             // A shot handed out of a moonwalk's turn leaves from the muzzle of the way it is handed.
-            PixelPosition at = Leaned(Origin(_muzzles, way: HandedWay));
+            PixelPosition at = ArmTurned(Origin(_muzzles, way: HandedWay));
             return PixelPosition.FromWhole(at.X.Whole, at.Y.Whole);
         }
     }
@@ -965,36 +966,72 @@ public partial class Samus : Player
         : base.ViewFacing;
 
     /// <summary>Where her grapple beam starts: as a shot does, at the places her data gives the line.</summary>
-    public PixelPosition GrapplePoint => Leaned(Origin(_grappleOrigins));
+    public PixelPosition GrapplePoint => ArmTurned(Origin(_grappleOrigins));
 
     /// <summary>
-    /// How far, in 256ths of a turn clockwise on the screen, her body above the hip leans in the control style's free aim
-    /// from the way her pose aims to the angle she aims along; 0 out of it.
+    /// How far, in 256ths of a turn clockwise on the screen, her arm turns at the shoulder in the control style's free aim,
+    /// from the way her pose holds it to the angle she aims along; 0 out of it.
     /// </summary>
-    public int Lean { get; private set; }
+    public int ArmTurn { get; private set; }
 
-    /// <summary>Where, from her place, the body leans about in the free aim, in whole pixels: her hip; what lies above it leans.</summary>
-    public static readonly Vector2I LeanPivot = new(0, 2);
+    /// <summary>How far her arm cannon reaches from the joint it turns about to the barrel's end, in pixels.</summary>
+    private const float ArmReach = 12;
 
-    /// <summary>The place <paramref name="at"/> turned with her leaning body (<see cref="Lean"/>), about its pivot.</summary>
-    public PixelPosition Leaned(PixelPosition at)
+    /// <summary>
+    /// Her arm as it turns in the free aim (<see cref="ArmTurn"/>), from her place: the strip of her picture 5 pixels to each
+    /// side of the line from its joint along her pose's aim, from 3 pixels out, turns about the joint; none while it does not.
+    /// </summary>
+    public PictureBend? ArmBend => ArmTurn == 0 ? null
+        : new(ArmJoint, PoseAlong, From: 3, HalfWidth: 5, Angle: ArmTurn * Mathf.Tau / Turns.PerTurn);
+
+    /// <summary>The end of her arm cannon's barrel, from her place, in pixels, her arm turned with <see cref="ArmTurn"/>.</summary>
+    public Vector2 BarrelTip => ArmTurned(PoseBarrelTip);
+
+    /// <summary>The way, one pixel long, her pose holds her arm.</summary>
+    private Vector2 PoseAlong
     {
-        if (Lean == 0 || Form == Crawling)
-            return at;
-        PixelOffset turned = Leaned(PixelOffset.FromWhole(at.X.Whole - Position.X.Whole - LeanPivot.X, at.Y.Whole - Position.Y.Whole - LeanPivot.Y));
-        return PixelPosition.FromWhole(Position.X.Whole + LeanPivot.X + turned.X.Whole, Position.Y.Whole + LeanPivot.Y + turned.Y.Whole);
+        get
+        {
+            int heading = Aim switch { Aim.Up => 3 * Turns.PerTurn / 4, Aim.DiagonalUp => 7 * Turns.PerTurn / 8, Aim.DiagonalDown => Turns.PerTurn / 8, _ => 0 };
+            (int cosine, int sine) = Settings.FreeAim.Along(heading);
+            return new Vector2(Facing == Facing.Right ? cosine : -cosine, sine).Normalized();
+        }
     }
 
-    /// <summary>The way <paramref name="by"/> turned with her leaning body (<see cref="Lean"/>), in whole pixels.</summary>
-    public PixelOffset Leaned(PixelOffset by)
+    /// <summary>The end of her arm cannon's barrel, from her place, in pixels, as her pose draws it.</summary>
+    private Vector2 PoseBarrelTip
     {
-        if (Lean == 0)
-            return by;
-        (int cosine, int sine) = Settings.FreeAim.Along(Lean);
-        int x = by.X.Whole, y = by.Y.Whole;
-        return PixelOffset.FromWhole(
-            (int)Math.Round((x * cosine - y * sine) / 256.0, MidpointRounding.AwayFromZero),
-            (int)Math.Round((x * sine + y * cosine) / 256.0, MidpointRounding.AwayFromZero));
+        get
+        {
+            PixelPosition muzzle = Origin(_muzzles);
+            // How far past the muzzle the barrel ends in her standing poses, facing right, measured from her pictures;
+            // facing left her data puts the muzzles aiming up and diagonally up nearer the barrel's end.
+            (int across, int down) = (Aim, Facing) switch
+            {
+                (Aim.Up, Facing.Left) => (0, -10),
+                (Aim.Up, _) => (0, -16),
+                (Aim.DiagonalUp, Facing.Left) => (0, 0),
+                (Aim.DiagonalUp, _) => (7, -6),
+                (Aim.DiagonalDown, _) => (5, 5),
+                _ => (2, 0),
+            };
+            return new Vector2(muzzle.X.Whole - Position.X.Whole + (Facing == Facing.Right ? across : -across), muzzle.Y.Whole - Position.Y.Whole + down);
+        }
+    }
+
+    /// <summary>The joint her arm turns about, from her place, in pixels: <see cref="ArmReach"/> back from the barrel's end along her pose's aim.</summary>
+    private Vector2 ArmJoint => PoseBarrelTip - (PoseAlong * ArmReach);
+
+    /// <summary>The place <paramref name="at"/>, from her place, turned with her arm (<see cref="ArmTurn"/>) about its joint.</summary>
+    private Vector2 ArmTurned(Vector2 at) => ArmTurn == 0 ? at : ArmJoint + (at - ArmJoint).Rotated(ArmTurn * Mathf.Tau / Turns.PerTurn);
+
+    /// <summary>The place <paramref name="at"/> turned with her arm (<see cref="ArmTurn"/>), to the nearest whole pixel.</summary>
+    private PixelPosition ArmTurned(PixelPosition at)
+    {
+        if (ArmTurn == 0 || Form == Crawling)
+            return at;
+        Vector2 turned = ArmTurned(new Vector2(at.X.Whole - Position.X.Whole, at.Y.Whole - Position.Y.Whole));
+        return PixelPosition.FromWhole(Position.X.Whole + (int)MathF.Round(turned.X), Position.Y.Whole + (int)MathF.Round(turned.Y));
     }
 
     /// <summary>
@@ -2647,28 +2684,37 @@ public partial class Samus : Player
         if (free is null || _freeAimInput is not { } held || State is not StandingState)
         {
             _freeAngle = null;
-            Lean = 0;
+            ArmTurn = 0;
             return false;
         }
 
         (int across, int down) = AimDirection;
+        bool wasFree = _freeAngle is not null;
         int angle = free.Turned(_freeAngle ?? Settings.FreeAim.AngleOf(across, down), held);
         _freeAngle = angle;
         (int cosine, _) = Settings.FreeAim.Along(angle);
-        if (cosine != 0)
+        // Turning over the top she keeps the side she faces until the angle is past straight up by an eighth of a
+        // quarter turn, so an aim held about straight up does not flip her back and forth.
+        int sixteenth = Turns.PerTurn / 16;
+        Facing was = Facing;
+        bool nearUp = Math.Abs(angle - (3 * Turns.PerTurn / 4)) <= sixteenth / 2;
+        if (cosine != 0 && !(wasFree && nearUp))
             Facing = cosine > 0 ? Facing.Right : Facing.Left;
 
         // The angle from straight ahead, upward below nothing, as she faces.
         int ahead = Facing == Facing.Right ? angle : (Turns.PerTurn / 2) - angle;
         int fromAhead = Turns.Wrap(ahead + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
-        int sixteenth = Turns.PerTurn / 16;
-        Aim = fromAhead <= -3 * sixteenth ? Aim.Up
+        static int PoseAhead(Aim aim) => aim switch { Aim.Up => -4, Aim.DiagonalUp => -2, Aim.Forward => 0, _ => 2 } * (Turns.PerTurn / 16);
+        Aim nearest = fromAhead <= -3 * sixteenth ? Aim.Up
             : fromAhead <= -sixteenth ? Aim.DiagonalUp
             : fromAhead < sixteenth ? Aim.Forward
             : Aim.DiagonalDown;
-        int poseAhead = Aim switch { Aim.Up => -4 * sixteenth, Aim.DiagonalUp => -2 * sixteenth, Aim.Forward => 0, _ => 2 * sixteenth };
-        // Her body leans the rest of the way, so her arm cannon points along the angle itself.
-        Lean = Facing == Facing.Right ? fromAhead - poseAhead : poseAhead - fromAhead;
+        // Her pose holds a little past halfway to the next, so an aim held about between two does not flicker.
+        bool holds = wasFree && Facing == was && Aim != Aim.Down && Math.Abs(fromAhead - PoseAhead(Aim)) <= sixteenth + 3;
+        if (!holds)
+            Aim = nearest;
+        // Her arm turns the rest of the way at the shoulder, so her arm cannon points along the angle itself.
+        ArmTurn = Facing == Facing.Right ? fromAhead - PoseAhead(Aim) : PoseAhead(Aim) - fromAhead;
         return true;
     }
 
