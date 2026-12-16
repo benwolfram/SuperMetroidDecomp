@@ -51,8 +51,6 @@ public enum SpriteSheetId
     /// <summary>The falling, landing and shooting Samus, the stars and the logo the shooting scene ends on.</summary>
     EndingShootingSprites,
 
-    /// <summary>Samus's projectiles, bombs, charge flare and trails as the intro's flashbacks draw them.</summary>
-    IntroProjectiles,
     /// <summary>Samus's projectiles, bombs, charge flare and trails with the power beam equipped.</summary>
     ProjectilesPower,
     /// <summary>Samus's projectiles, bombs, charge flare and trails with the wave beam equipped.</summary>

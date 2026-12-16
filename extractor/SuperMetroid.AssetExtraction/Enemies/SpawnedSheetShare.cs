@@ -8,4 +8,4 @@ namespace SuperMetroid.AssetExtraction.Enemies;
 /// </summary>
 /// <param name="Own">The sheet of the pictures no other spawned-object sheet holds; none when every picture is common.</param>
 /// <param name="Common">For each picture held on a common sheet, by picture name, that common sheet.</param>
-internal sealed partial record SpawnedSheetShare(ConvertedSheet? Own, Dictionary<string, ConvertedSheet> Common);
+internal sealed partial record SpawnedSheetShare(ConvertedSheetDocument? Own, Dictionary<string, ConvertedSheetDocument> Common);

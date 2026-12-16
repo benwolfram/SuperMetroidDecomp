@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using SuperMetroid.AssetExtraction.Artwork;
 using SuperMetroid.AssetExtraction.Frontend.Ending.Artwork;
 using SuperMetroid.AssetExtraction.Frontend.Map;
@@ -32,9 +31,6 @@ internal static partial class EndingPictureSheetComposer
 
     /// <summary>The character numbers a background's map words name.</summary>
     private const int CharacterNumbers = SnesBgTilemapWord.CharacterIndices;
-
-    /// <summary>The shelves of two-row glyphs: the large letters, then the digits and the percent sign where the letters leave no room.</summary>
-    private const int LargeGlyphShelves = 2;
 
     /// <summary>Each ending picture sheet: how it is composed and the frames it holds.</summary>
     internal static readonly IReadOnlyDictionary<SpriteSheetId, PictureSheet> PictureSheets = new Dictionary<SpriteSheetId, PictureSheet>
@@ -96,39 +92,18 @@ internal static partial class EndingPictureSheetComposer
         RequireBlank(font);
         var characters = new Characters(RoomTileCanvas.CharacterBytes);
         characters.Load(EndingTextLayerDefinitions.FontFirstCharacter, font);
-        ImmutableArray<CreditsRollLine> lines = CreditsRollLines.Lines;
-        // Lines writing the same tiles, such as two lines naming one person, are one picture on the sheet (#1513).
-        var sheetTopOf = new Dictionary<string, int>(StringComparer.Ordinal);
-        int[] sheetTops = new int[lines.Length];
-        int sheetRows = 0;
-        for (int index = 0; index < lines.Length; index++)
+        var pictures = new PaintedPictures(SpriteImageColours.Background);
+        // Lines writing the same tiles, such as two lines naming one person, are one picture (#1513).
+        foreach (CreditsRollLine line in CreditsRollLines.Lines)
         {
-            string written = string.Join('|', RowsOf(credits, lines[index]).Select(row => string.Join(';', row)));
-            if (!sheetTopOf.TryGetValue(written, out int sheetTop))
-            {
-                sheetTop = sheetRows;
-                sheetTopOf.Add(written, sheetTop);
-                sheetRows += CreditsPresentation.RowsOf(lines[index].Height);
-            }
-            sheetTops[index] = sheetTop;
+            BackgroundTile[][] rows = RowsOf(credits, line);
+            var canvas = RoomTileCanvas.OfCharacters(ScreenCells, rows.Length);
+            for (int row = 0; row < rows.Length; row++)
+            for (int column = 0; column < rows[row].Length; column++)
+                characters.Paint(canvas, column * CharacterPixels, row * CharacterPixels, rows[row][column]);
+            pictures.Add(line.Picture, canvas);
         }
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(ScreenSize.X, checked((ushort)(sheetRows * CharacterPixels))));
-        RgbColor[] colours = Colours(sources, EndingPaletteId.Credits);
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        var painted = new HashSet<int>();
-        for (int index = 0; index < lines.Length; index++)
-        {
-            int sheetTop = sheetTops[index];
-            BackgroundTile[][] rows = RowsOf(credits, lines[index]);
-            if (painted.Add(sheetTop))
-            {
-                for (int row = 0; row < rows.Length; row++)
-                for (int column = 0; column < rows[row].Length; column++)
-                    characters.Paint(canvas, column * CharacterPixels, (sheetTop + row) * CharacterPixels, rows[row][column], colours);
-            }
-            frames.Add(lines[index].Picture, WrittenPictureSheetComposer.Frame(canvas, sheetTop, rows.Length, SpriteImageColours.Background));
-        }
-        return canvas.ToSheet(colours, frames, SpriteImageColours.Background);
+        return pictures.ToSheet(Colours(sources, EndingPaletteId.Credits));
     }
 
     /// <summary>The cartridge's credits rows <paramref name="line"/> covers on the roll, top first.</summary>
@@ -165,47 +140,30 @@ internal static partial class EndingPictureSheetComposer
             font.Slice(EndingPostShotUploadDefinitions.SubtitleFontOffset, EndingPostShotUploadDefinitions.SubtitleLength));
         textAfter.Load(EndingTextLayerDefinitions.TextLogoFirstCharacter, objects.PostShotLogoTiles.Characters.Span);
 
-        Glyph[] glyphs = [.. Glyphs()];
-        int panelRows = EndingTextDefinitions.ResultPanelRows + EndingTextDefinitions.CopyrightRows + EndingTextDefinitions.JapaneseSubtitleRows;
-        int glyphRows = EndingTextDefinitions.SmallGlyphHeight + LargeGlyphShelves * EndingTextDefinitions.LargeGlyphHeight;
-        int height = (EndingTextLayerDefinitions.PostCreditsScreens * ScreenCells + panelRows + glyphRows) * CharacterPixels;
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(ScreenSize.X, checked((ushort)height)));
-        RgbColor[] colours = Colours(sources, EndingPaletteId.PostCredits);
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        int top = 0;
+        var pictures = new PaintedPictures(SpriteImageColours.Background);
         Paint(EndingPictureNames.WaitingBackdrop, objects.WaitingTilemap.Tiles.Span, ScreenCells, waiting);
         Paint(EndingPictureNames.Logo, objects.PostShotLogoMap.Tiles.Span, ScreenCells, logo);
         // The result and copyright panels show before the post-shot's loads; the subtitle, after them.
         Paint(EndingPictureNames.ResultPanel, text.BuildResultPanel(), EndingTextDefinitions.ResultPanelRows, textBefore);
         Paint(EndingPictureNames.CopyrightPanel, text.BuildCopyrightPanel(), EndingTextDefinitions.CopyrightRows, textBefore);
         Paint(EndingPictureNames.JapaneseSubtitle, [.. text.JapaneseSubtitle], EndingTextDefinitions.JapaneseSubtitleRows, textAfter);
-        // The glyphs sit side by side, the small letters on one row, then the large letters, then the digits.
-        int left = 0;
-        int glyphHeight = EndingTextDefinitions.SmallGlyphHeight;
-        foreach (Glyph glyph in glyphs)
+        foreach (Glyph glyph in Glyphs())
         {
-            if (glyph.Words.Length != glyphHeight || left + CharacterPixels > ScreenSize.X)
-            {
-                top += glyphHeight * CharacterPixels;
-                glyphHeight = glyph.Words.Length;
-                left = 0;
-            }
+            var canvas = RoomTileCanvas.OfCharacters(1, glyph.Words.Length);
             for (int row = 0; row < glyph.Words.Length; row++)
-                textAfter.Paint(canvas, left, top + row * CharacterPixels, glyph.Words[row], colours);
-            frames.Add(glyph.Name, WrittenPictureSheetComposer.Frame(canvas, new Position16<ImagePixels>(checked((ushort)left), checked((ushort)top)),
-                new Extent16<ImagePixels>(CharacterPixels, checked((ushort)(glyph.Words.Length * CharacterPixels))), SpriteImageColours.Background));
-            left += CharacterPixels;
+                textAfter.Paint(canvas, 0, row * CharacterPixels, glyph.Words[row]);
+            pictures.Add(glyph.Name, canvas);
         }
-        return canvas.ToSheet(colours, frames, SpriteImageColours.Background);
+        return pictures.ToSheet(Colours(sources, EndingPaletteId.PostCredits));
 
-        // Paints the `rows`-row picture `name` from `words` over `characters` at the next free row of the sheet.
+        // Paints the `rows`-row picture `name` from `words` over `characters`.
         void Paint(string name, ReadOnlySpan<BackgroundTile> words, int rows, Characters characters)
         {
             if (words.Length != rows * EndingTextDefinitions.TilemapWidth)
                 throw new InvalidDataException($"The ending's {name} is not {rows} whole rows.");
-            PaintMap(canvas, top, words, characters, colours);
-            frames.Add(name, WrittenPictureSheetComposer.Frame(canvas, top / CharacterPixels, rows, SpriteImageColours.Background));
-            top += rows * CharacterPixels;
+            var canvas = RoomTileCanvas.OfCharacters(ScreenCells, rows);
+            PaintMap(canvas, words, characters);
+            pictures.Add(name, canvas);
         }
     }
 
@@ -216,13 +174,10 @@ internal static partial class EndingPictureSheetComposer
         var characters = new Characters(RoomTileCanvas.TwoBppCharacterBytes);
         characters.Load(0, objects.TransformationCharacters.Characters.Span[..EndingTransferExtentDefinitions.TransformationCharacterBytes]);
         var canvas = new RoomTileCanvas(ScreenSize);
-        RgbColor[] colours = Colours(sources, EndingPaletteId.PostCredits);
-        PaintMap(canvas, 0, objects.TransformationMap.Tiles.Span, characters, colours);
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal)
-        {
-            [EndingPictureNames.WavySamus] = WrittenPictureSheetComposer.Frame(canvas, 0, ScreenCells, SpriteImageColours.TwoBppBackground),
-        };
-        return canvas.ToSheet(colours, frames, SpriteImageColours.TwoBppBackground);
+        PaintMap(canvas, objects.TransformationMap.Tiles.Span, characters);
+        var pictures = new PaintedPictures(SpriteImageColours.TwoBppBackground);
+        pictures.Add(EndingPictureNames.WavySamus, canvas);
+        return pictures.ToSheet(Colours(sources, EndingPaletteId.PostCredits));
     }
 
     /// <summary>The explosion's four maps over the explosion characters under the explosion palette.</summary>
@@ -232,25 +187,22 @@ internal static partial class EndingPictureSheetComposer
         var characters = new Characters(RoomTileCanvas.CharacterBytes);
         characters.Load(0, objects.Explosion.Characters.Span[..EndingTransferExtentDefinitions.ExplosionObjectBytes]);
         EndingExplosionPicture[] maps = [.. Ensure.EveryMemberOnce(EndingObjectArtworkFormat.ExplosionPictures)];
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(ScreenSize.X, checked((ushort)(maps.Length * ScreenSize.Y))));
-        RgbColor[] colours = Colours(sources, EndingPaletteId.Explosion);
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        for (int index = 0; index < maps.Length; index++)
+        var pictures = new PaintedPictures(SpriteImageColours.Background);
+        foreach (EndingExplosionPicture map in maps)
         {
-            PaintMap(canvas, index * ScreenSize.Y, objects.Fragment(maps[index]).Tiles.Span, characters, colours);
+            var canvas = new RoomTileCanvas(ScreenSize);
+            PaintMap(canvas, objects.Fragment(map).Tiles.Span, characters);
             // Each picture starts at the map's row the screen's top shows, so Core places it whole at the top-left (#1626).
-            frames.Add(EndingPictureNames.ExplosionPicture(maps[index]), WrittenPictureSheetComposer.Frame(canvas,
-                new Position16<ImagePixels>(0, index * ScreenSize.Y + ExplosionRowsAboveScreen),
-                new Extent16<ImagePixels>(ScreenSize.X, ScreenSize.Y - ExplosionRowsAboveScreen), SpriteImageColours.Background));
+            pictures.Add(EndingPictureNames.ExplosionPicture(map), canvas.Below(ExplosionRowsAboveScreen));
         }
-        return canvas.ToSheet(colours, frames, SpriteImageColours.Background);
+        return pictures.ToSheet(Colours(sources, EndingPaletteId.Explosion));
     }
 
-    /// <summary>Paints <paramref name="words"/>, rows of a screen's width, from pixel row <paramref name="top"/>.</summary>
-    private static void PaintMap(RoomTileCanvas canvas, int top, ReadOnlySpan<BackgroundTile> words, Characters characters, RgbColor[] colours)
+    /// <summary>Paints <paramref name="words"/>, rows of a screen's width, from the top of <paramref name="canvas"/>.</summary>
+    private static void PaintMap(RoomTileCanvas canvas, ReadOnlySpan<BackgroundTile> words, Characters characters)
     {
         for (int cell = 0; cell < words.Length; cell++)
-            characters.Paint(canvas, cell % ScreenCells * CharacterPixels, top + cell / ScreenCells * CharacterPixels, words[cell], colours);
+            characters.Paint(canvas, cell % ScreenCells * CharacterPixels, cell / ScreenCells * CharacterPixels, words[cell]);
     }
 
     /// <summary>The ending palette <paramref name="palette"/>'s background colours, as the screen tile sheets are coloured.</summary>
@@ -296,15 +248,15 @@ internal static partial class EndingPictureSheetComposer
         }
 
         /// <summary>Paints <paramref name="word"/> at (<paramref name="left"/>, <paramref name="top"/>), or nothing where its character is not loaded.</summary>
-        internal void Paint(RoomTileCanvas canvas, int left, int top, BackgroundTile word, RgbColor[] colours)
+        internal void Paint(RoomTileCanvas canvas, int left, int top, BackgroundTile word)
         {
             if (!loaded[word.Tile])
                 return;
             ReadOnlySpan<byte> character = data.AsSpan(word.Tile * bytes, bytes);
             if (bytes == RoomTileCanvas.TwoBppCharacterBytes)
-                canvas.PaintTwoBppTile(left, top, word, character, colours);
+                canvas.PaintTwoBppTile(left, top, word, character);
             else
-                canvas.PaintTile(left, top, word, character, colours);
+                canvas.PaintTile(left, top, word, character);
         }
     }
 

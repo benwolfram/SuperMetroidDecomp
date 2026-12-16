@@ -9,10 +9,9 @@ using SuperMetroid.Core.Spatial;
 namespace SuperMetroid.AssetExtraction.SheetFamilies;
 
 /// <summary>
-/// Installs the pre-assembled boss body sheets (#1466, #1515, #1540, #1635): each boss's sheet manifest, its pictures held in
-/// the assets' picture store, and the manifest naming each frame's whole picture and where it lies against its boss
+/// The pre-assembled boss body sheets (#1466, #1515, #1540): each boss's sheet, and the manifest naming each frame's whole picture and where it lies against its boss
 /// (#2031), which names the sheets (#1693), and the dissolve map of each picture a dissolve erases, apart from the pictures
-/// (<c>BossBodyDissolveMapFile</c>, #2478). A player edits a sheet's extracted files in place.
+/// (<c>BossBodyDissolveMapFile</c>, #2478).
 /// </summary>
 public static partial class BossBodySheetFamily
 {
@@ -33,7 +32,7 @@ public static partial class BossBodySheetFamily
     /// <summary>The bosses' body sheets composed, with the manifest of their frames and the maps their pictures dissolve by.</summary>
     /// <param name="Manifest">Each boss's frames: the picture of its sheet each is and where it lies.</param>
     /// <param name="Dissolves">Each dissolving picture's dissolve map, by name.</param>
-    /// <param name="Sheets">The sheets as the assets hold them.</param>
+    /// <param name="Sheets">The sheets.</param>
     internal sealed partial record ComposedFamily(Manifest Manifest, IReadOnlyList<KeyValuePair<string, PictureDissolve>> Dissolves,
         IReadOnlyList<NamedConvertedSheet> Sheets);
 
@@ -41,7 +40,7 @@ public static partial class BossBodySheetFamily
     internal static ComposedFamily Compose(DecodedCartridge cartridge) =>
         Compose(BossBodySheetComposer.Compose(RoomBlockSheetInputs.Load(cartridge)));
 
-    /// <summary>The manifest and dissolve maps of composed <paramref name="sheets"/>, with the sheets as the assets hold them.</summary>
+    /// <summary>The manifest and dissolve maps of composed <paramref name="sheets"/>, with the sheets converted.</summary>
     /// <param name="sheets">Every boss's composed body sheet.</param>
     internal static ComposedFamily Compose(IReadOnlyList<ComposedBossBodySheet> sheets)
     {

@@ -142,18 +142,30 @@ internal static partial class BossSheetShades
     internal static IEnumerable<EnemyDefinitionId> OwnRowEnemies => OwnRowShades.Keys;
 
     /// <summary>
-    /// The shades of <paramref name="owner"/>'s body sheet, painted from <paramref name="standard"/> with the inks
-    /// <paramref name="inks"/> of a sheet composed in <paramref name="palette"/> name.
+    /// The shades of <paramref name="owner"/>'s body sheet <paramref name="sheet"/>, painted from <paramref name="standard"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">
     /// The boss's colours are not extracted, or a colour gameplay substitutes is not unique on the body's picture.
     /// </exception>
-    internal static IReadOnlyList<SheetShade> Body(BossBodyOwner owner, BossSourceArtwork bosses, ReadOnlySpan<ComposedInk> inks,
-        SpriteImageColours palette, ReadOnlySpan<RgbColor> standard)
+    internal static IReadOnlyList<SheetShade> Body(BossBodyOwner owner, BossSourceArtwork bosses, ComposedSpriteSheet sheet,
+        ReadOnlySpan<RgbColor> standard)
     {
         Ensure.NotNull(bosses);
+        Ensure.NotNull(sheet);
         return BodyShades.TryGetValue(owner, out BodyShading? shading)
-            ? shading(bosses, [.. inks.ToArray().Select(ink => ink.PlaceIn(palette))], standard) : [];
+            ? shading(bosses, InksOf(sheet), standard) : [];
+    }
+
+    /// <summary>The places in <paramref name="sheet"/>'s list of colours that its pictures are painted at.</summary>
+    private static HashSet<int> InksOf(ComposedSpriteSheet sheet)
+    {
+        var painted = new HashSet<ComposedInk>();
+        foreach (InkedPicture picture in sheet.Pictures)
+        {
+            foreach (ComposedInk ink in picture.Inks)
+                painted.Add(ink);
+        }
+        return [.. painted.Select(ink => ink.PlaceIn(sheet.Manifest.Palette))];
     }
 
     /// <summary>The shades of Crocomire's body sheet: his fight colours and their white hurt flash.</summary>

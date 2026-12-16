@@ -10,10 +10,9 @@ namespace SuperMetroid.AssetExtraction.Samus;
 
 /// <summary>
 /// Composes Samus's projectile sheets (#1392) from the extracted stock artwork: each projectile and bomb composition the
-/// context's beam combination shows (#1513), each flare composition, trail pose and the unshown trail, and in gameplay the
-/// burst her hit shows at an enemy (#1713), over the OBJ page the context's beam combination binds, coloured from
-/// the sprite rows as that context leaves them: a room load and the combination's beam palette in gameplay, the intro's
-/// own palette in its flashbacks.
+/// sheet's beam combination shows (#1513), each flare composition, trail pose and the unshown trail, and the burst her hit
+/// shows at an enemy (#1713), over the OBJ page the beam combination binds, coloured from the sprite rows as a room load and
+/// the combination's beam palette leave them.
 /// </summary>
 internal static partial class ProjectileSheetComposer
 {
@@ -30,31 +29,17 @@ internal static partial class ProjectileSheetComposer
         SamusBeamCombination.SpazerPlasmaWave, SamusBeamCombination.SpazerPlasmaIce,
     ];
 
-    /// <summary>
-    /// Each projectile sheet with the context it composes in: each combination's own gameplay sheet, and the intro's
-    /// flashbacks, which show the power beam.
-    /// </summary>
-    internal static readonly IReadOnlyDictionary<SpriteSheetId, ProjectileSheetContext> Contexts =
-        Combinations.Select(beams => (ProjectileSheetContext)new GameplaySheet(beams))
-            .Append(new IntroFlashbackSheet())
-            .ToDictionary(context => context.Sheet);
+    /// <summary>Each projectile sheet with the beam combination whose projectiles it shows.</summary>
+    private static readonly IReadOnlyDictionary<SpriteSheetId, SamusBeamCombination> BeamsOf = Combinations.ToDictionary(ProjectileSheetFrames.For);
 
     /// <summary>Every projectile sheet this composer builds.</summary>
-    internal static IEnumerable<SpriteSheetId> Sheets => Contexts.Keys;
+    internal static IEnumerable<SpriteSheetId> Sheets => BeamsOf.Keys;
 
     /// <summary>The trail poses a projectile sheet holds, in its order, each listed once (#2567).</summary>
     internal static readonly IReadOnlyList<ProjectileTrailFrame> TrailFrames = Ensure.EveryMemberOnce(ProjectileSheetDefinitions.TrailFrames);
 
     /// <summary>The flare compositions a projectile sheet holds: every flare and spark composition.</summary>
     internal static IEnumerable<ProjectileSpriteId> FlareCompositions => ChargeFlareSpriteDefinitions.All;
-
-    /// <summary>
-    /// The compositions of the burst a hit shows at an enemy it hurts that a sheet composed in <paramref name="context"/>
-    /// holds (#1713): every one where its shots hurt enemies, as the burst draws from the sheet of the beams Samus has
-    /// equipped, and none in the intro's flashbacks, which hurt no enemy.
-    /// </summary>
-    internal static IEnumerable<ProjectileSpriteId> HitBursts(ProjectileSheetContext context) =>
-        context.HurtsEnemies ? HitBurstSpriteDefinitions.All : [];
 
     /// <summary>
     /// The compositions <paramref name="beams"/>'s projectiles show, in storage order: those of every record the
@@ -74,10 +59,9 @@ internal static partial class ProjectileSheetComposer
     {
         Ensure.NotNull(inputs);
         DecodedProjectileArtwork artwork = inputs.Projectiles;
-        ProjectileSheetContext context = Contexts[sheet];
-        SamusBeamCombination beams = context.Beams;
-        RgbColor[] colours = context.Colours(inputs);
-        SpriteArtwork page = new ProjectileObjectPages(context.BasePage(inputs), artwork.BeamTiles, artwork.TrailTiles).For(beams);
+        SamusBeamCombination beams = BeamsOf[sheet];
+        RgbColor[] colours = inputs.WithBeams(inputs.RoomLoadSpriteColours(), beams);
+        SpriteArtwork page = new ProjectileObjectPages(inputs.StandardObjects, artwork.BeamTiles, artwork.TrailTiles).For(beams);
 
         var frames = new List<SheetFrameSource>();
         var blank = new List<string>();
@@ -101,57 +85,8 @@ internal static partial class ProjectileSheetComposer
             frames.Add(new(ProjectileSheetFrames.TrailFrame(pose), SpritePartFrames.CentredSmallObject(artwork.Compositions.Trails.Resolve(pose), 0), page));
         // The burst is one of Samus's weapon effects: it is pictured over the combination's page in her beams' colours, and
         // shows her beams' current colouring through the sheet's shades as her other beam pictures do.
-        foreach (ProjectileSpriteId composition in HitBursts(context))
+        foreach (ProjectileSpriteId composition in HitBurstSpriteDefinitions.All)
             frames.Add(new(ProjectileSheetFrames.HitBurstFrame(composition), artwork.Compositions.HitBursts.Frame(composition), page));
         return new SpriteSheetSources(frames, colours, ObjectSelectionCodec.GameplaySizes, Shades: inputs.Shades, Blank: blank);
-    }
-
-    /// <summary>The context a projectile sheet composes in: the beams its projectiles show, its OBJ page and its colours.</summary>
-    /// <param name="Beams">The beam combination whose projectiles the sheet shows.</param>
-    internal abstract partial record ProjectileSheetContext(SamusBeamCombination Beams)
-    {
-        /// <summary>The sheet composed in this context.</summary>
-        internal abstract SpriteSheetId Sheet { get; }
-
-        /// <summary>Whether the context's shots hurt enemies, so its sheet holds the burst a hit shows (#1713).</summary>
-        internal abstract bool HurtsEnemies { get; }
-
-        /// <summary>The OBJ page the context's beam characters are bound over.</summary>
-        internal abstract SpriteArtwork BasePage(SamusSheetInputs inputs);
-
-        /// <summary>The sprite rows' colours as the context leaves them.</summary>
-        internal abstract RgbColor[] Colours(SamusSheetInputs inputs);
-    }
-
-    /// <summary>A combination's gameplay sheet: the standard OBJ page, coloured by a room load and the combination's beam palette.</summary>
-    private sealed partial record GameplaySheet(SamusBeamCombination Beams) : ProjectileSheetContext(Beams)
-    {
-        /// <inheritdoc/>
-        internal override SpriteSheetId Sheet => ProjectileSheetFrames.For(Beams);
-
-        /// <inheritdoc/>
-        internal override bool HurtsEnemies => true;
-
-        /// <inheritdoc/>
-        internal override SpriteArtwork BasePage(SamusSheetInputs inputs) => inputs.StandardObjects;
-
-        /// <inheritdoc/>
-        internal override RgbColor[] Colours(SamusSheetInputs inputs) => inputs.WithBeams(inputs.RoomLoadSpriteColours(), Beams);
-    }
-
-    /// <summary>The intro's flashbacks: the power beam over the intro's OBJ page, in the intro's own palette.</summary>
-    private sealed partial record IntroFlashbackSheet() : ProjectileSheetContext(SamusBeamCombination.Power)
-    {
-        /// <inheritdoc/>
-        internal override SpriteSheetId Sheet => SpriteSheetId.IntroProjectiles;
-
-        /// <inheritdoc/>
-        internal override bool HurtsEnemies => false;
-
-        /// <inheritdoc/>
-        internal override SpriteArtwork BasePage(SamusSheetInputs inputs) => IntroObjectPage.Of(inputs.Intro);
-
-        /// <summary>The intro's colours: it loads the beam palette, then its whole palette over it.</summary>
-        internal override RgbColor[] Colours(SamusSheetInputs inputs) => [.. inputs.Intro.Palette.SpriteColours];
     }
 }

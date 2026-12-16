@@ -1,7 +1,9 @@
 namespace SuperMetroid.AssetExtraction.SheetFamilies;
 
 /// <summary>
-/// Every family of sheets, composed from the cartridge's decoded parts before anything is cut from them.
+/// Every family of sheets, composed from the cartridge's decoded parts before anything is written from them. A sheet is the
+/// frames of one thing and the list of colours they share, each frame's picture held by itself
+/// (<see cref="Artwork.InkedPicture"/>): no sheet has an image.
 /// </summary>
 /// <remarks>
 /// They are composed in one step that comes first, and never on first use: each family's composition runs its
@@ -20,8 +22,8 @@ internal sealed partial record ComposedSheetFamilies(
 {
     /// <summary>
     /// Composes every family of sheets from <paramref name="cartridge"/>'s decoded parts, one family after another: each runs
-    /// its pieces on every core, so at once they would be no sooner done, and would hold together what each takes to compose,
-    /// several times what it leaves (#4898). The rooms' come first, which take the most, while nothing else is held.
+    /// its pieces on every core, so at once they would be no sooner done, and would hold together what each takes to compose
+    /// (#4898).
     /// </summary>
     internal static ComposedSheetFamilies Compose(DecodedCartridge cartridge)
     {

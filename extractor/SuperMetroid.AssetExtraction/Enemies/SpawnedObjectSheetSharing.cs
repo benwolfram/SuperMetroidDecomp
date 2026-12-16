@@ -6,7 +6,7 @@ namespace SuperMetroid.AssetExtraction.Enemies;
 /// <summary>
 /// Holds the spawned-object sheets' common art once (#1513, owner flags 20 and 28). Every graphics set's spawned-object
 /// sheets picture the explosions, drops, projectiles and effect actors its spawners show, so the common ones were pictured
-/// again on every set's sheet. Each laid-out sheet is painted and cut into its pictures; a picture is known by what a draw of
+/// again on every set's sheet. Each laid-out sheet's pictures are composed; a picture is known by what a draw of
 /// it shows (<see cref="SheetPictureLook"/>, #1544): its pixels' colours and how each shows, and what each shade it can be
 /// drawn in shows of those colours, not the rows or palette bits they were composed from, as the extracted image is only
 /// its colours (#1633). A picture two or more sheets hold is common: it is held once, on a common sheet, under every frame
@@ -19,26 +19,22 @@ namespace SuperMetroid.AssetExtraction.Enemies;
 internal static partial class SpawnedObjectSheetSharing
 {
     /// <summary>The extracted sheets <paramref name="layouts"/>, each a distinct laid-out spawned-object sheet, share out to.</summary>
-    /// <exception cref="InvalidDataException">A sheet's pictures cannot be cut out, or a sheet does not fit on one image.</exception>
     internal static SharedSpawnedSheets Share(List<SpriteSheetLayout> layouts)
     {
         Ensure.NotNull(layouts);
-        var painted = new PaintedSheet[layouts.Count];
-        ExtractionWork.For(0, layouts.Count, () => new SpriteSheetCanvas(), (index, _, canvas) =>
-        {
-            painted[index] = PaintedSheet.Paint(layouts[index], canvas);
-            return canvas;
-        }, _ => { });
+        var composed = new SpriteSheetDocument[layouts.Count];
+        ExtractionWork.For(0, layouts.Count, index => composed[index] = layouts[index].Compose().Manifest);
         // Each distinct picture, in the order the sheets first hold it, and each sheet's pictures by frame name.
         var pictures = new List<HeldPicture>();
         var pictureOf = new Dictionary<string, HeldPicture>(StringComparer.Ordinal);
-        var held = new Dictionary<string, HeldPicture>[painted.Length];
-        for (int sheet = 0; sheet < painted.Length; sheet++)
+        var held = new Dictionary<string, HeldPicture>[composed.Length];
+        for (int sheet = 0; sheet < composed.Length; sheet++)
         {
             held[sheet] = new Dictionary<string, HeldPicture>(StringComparer.Ordinal);
-            foreach ((string name, SheetPicture picture) in painted[sheet].Frames)
+            foreach ((string name, SpriteSheetFrameDocument frame) in composed[sheet].Frames)
             {
-                SheetPictureColouring colouring = SheetPictureColouring.Of(painted[sheet].Document, picture.Rows);
+                var picture = new SheetPicture(frame);
+                SheetPictureColouring colouring = SheetPictureColouring.Of(composed[sheet], picture.Rows);
                 SheetPictureLook look = picture.LookIn(colouring);
                 if (!pictureOf.TryGetValue(look.Key, out HeldPicture? shown))
                 {
@@ -63,8 +59,8 @@ internal static partial class SpawnedObjectSheetSharing
             commonSheetOf.Add(picture, sheet);
         }
         // Each sheet keeps the pictures no other sheet holds, in its own colouring.
-        var own = new PictureSheetPlan?[painted.Length];
-        for (int sheet = 0; sheet < painted.Length; sheet++)
+        var own = new PictureSheetPlan?[composed.Length];
+        for (int sheet = 0; sheet < composed.Length; sheet++)
         {
             foreach (HeldPicture picture in held[sheet].Values.Distinct().Where(picture => !picture.IsCommon))
             {
@@ -75,17 +71,13 @@ internal static partial class SpawnedObjectSheetSharing
             }
         }
         PictureSheetPlan[] plans = [.. common, .. own.OfType<PictureSheetPlan>()];
-        var installed = new ConvertedSheet[plans.Length];
-        ExtractionWork.For(0, plans.Length, () => new ConvertedSheetPainter(), (index, _, painter) =>
-        {
-            installed[index] = painter.Convert(plans[index].Layout());
-            return painter;
-        }, _ => { });
-        var installedOf = new Dictionary<PictureSheetPlan, ConvertedSheet>(ReferenceEqualityComparer.Instance);
+        var installed = new ConvertedSheetDocument[plans.Length];
+        ExtractionWork.For(0, plans.Length, index => installed[index] = SheetConversion.Convert(plans[index].Compose()));
+        var installedOf = new Dictionary<PictureSheetPlan, ConvertedSheetDocument>(ReferenceEqualityComparer.Instance);
         for (int index = 0; index < plans.Length; index++)
             installedOf.Add(plans[index], installed[index]);
-        var shares = new SpawnedSheetShare[painted.Length];
-        for (int sheet = 0; sheet < painted.Length; sheet++)
+        var shares = new SpawnedSheetShare[composed.Length];
+        for (int sheet = 0; sheet < composed.Length; sheet++)
         {
             shares[sheet] = new SpawnedSheetShare(own[sheet] is { } plan ? installedOf[plan] : null,
                 held[sheet].Where(frame => frame.Value.IsCommon)
@@ -191,9 +183,9 @@ internal static partial class SpawnedObjectSheetSharing
                 throw new InvalidOperationException($"Frame {picture.Names[0]} of {Sheet} clashes with the sheet's other pictures.");
         }
 
-        /// <summary>The sheet's layout.</summary>
-        internal PictureSheetLayout Layout() =>
-            new([.. pictures.Select(picture => new NamedSheetPicture(picture.Picture, picture.Names))], colouring, Sheet);
+        /// <summary>The sheet, composed.</summary>
+        internal ComposedSpriteSheet Compose() =>
+            PictureSheetComposer.Compose([.. pictures.Select(picture => new NamedSheetPicture(picture.Picture, picture.Names))], colouring, Sheet);
 
         /// <summary>Adds a picture and its frame names.</summary>
         private void Add(HeldPicture picture)

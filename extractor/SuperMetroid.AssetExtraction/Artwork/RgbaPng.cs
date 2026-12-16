@@ -26,10 +26,6 @@ public static partial class RgbaPng
     /// <summary>Bytes per RGBA pixel.</summary>
     internal const int PixelBytes = 4;
 
-    /// <summary>The largest dimension accepted, which bounds a malformed header's allocation; artwork is composed within it.</summary>
-    internal const int MaximumDimension = 8192;
-
-
     /// <summary>
     /// Encodes an RGBA image as a PNG file's bytes: the header chunk, every row filtered by whichever of the five filters
     /// leaves the least sum of its bytes' sizes (each taken as signed: the standard choice, which leaves the most runs of

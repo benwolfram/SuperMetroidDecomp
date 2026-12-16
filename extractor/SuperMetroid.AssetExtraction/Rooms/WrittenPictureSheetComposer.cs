@@ -24,8 +24,7 @@ namespace SuperMetroid.AssetExtraction.Rooms;
 /// BG3, shows (an effect's liquid or atmosphere, #1706), composed from the tile words the cartridge would write for it, coloured with the
 /// tileset's standard palette over the characters the room has loaded, and pictured again for each value of the appearance
 /// inputs that reach any of its characters, named by <see cref="AppearancePictureNames"/>; with the inputs each picture
-/// depends on. The HUD's images are pictured the same way on a sheet of their own, each as its own frame (#1731). Every
-/// position here is a pixel of the sheet or of a picture: the tilemap's cells are decoded into pixels where its words are read.
+/// depends on. Every position here is a pixel of a picture: the tilemap's cells are decoded into pixels where its words are read.
 /// </summary>
 internal static partial class WrittenPictureSheetComposer
 {
@@ -33,7 +32,7 @@ internal static partial class WrittenPictureSheetComposer
     internal static WrittenOrder<TileWordWriter> WriterOrder { get; } = new(Ensure.EveryMemberOnce<TileWordWriter>(
         [TileWordWriter.ZebesEscapeText, TileWordWriter.CeresEscapeText]));
 
-    /// <summary>The room effects in the order the overlay sheet packs their pictures (#2567).</summary>
+    /// <summary>The room effects in the order the overlay sheet holds their pictures (#2567).</summary>
     private static readonly WrittenOrder<RoomFxType> EffectOrder = new(Ensure.EveryMemberOnce<RoomFxType>(
     [
         RoomFxType.None,
@@ -58,13 +57,6 @@ internal static partial class WrittenPictureSheetComposer
     private const int TilePixels = RoomTileCanvas.CharacterPixels;
 
     /// <summary>
-    /// Pixels across and down the largest sheet the assets can hold, which pictures are packed into: an effect overlay
-    /// sheet pictures each room effect's artwork again for each frame its effects animate, more than a screen-wide sheet
-    /// could hold.
-    /// </summary>
-    private const int PackedPixels = RgbaPng.MaximumDimension;
-
-    /// <summary>
     /// Composes the sheet of <paramref name="writers"/>' BG1 and BG2 pictures over <paramref name="content"/>, the room as it
     /// has loaded and, where its backgrounds read the OBJ character table, as its encounters upload there.
     /// </summary>
@@ -80,7 +72,7 @@ internal static partial class WrittenPictureSheetComposer
         // there, never the tileset's (#1791).
         const WrittenPictureLayer layer = WrittenPictureLayer.WrittenOverRoom;
         ComposedPictures composed = Compose(inputs, tileset, WrittenPictureSheet.NameOf(layer, tileset), SpriteImageColours.Background,
-            new WrittenSubjects(subjects, [], []), new WrittenOptions(
+            subjects, new WrittenOptions(
                 new AppearanceOptions(uploads.ArenaLoad is null ? uploads.Options : []), BgCharacterSet.Tiles, uploads.WordUploads,
                 Ensure.NotNull(content)),
             WritersColours(ordered, RoomStaticPaletteImage.Colours(inputs.Palettes.Get(tileset.Palette))));
@@ -135,26 +127,9 @@ internal static partial class WrittenPictureSheetComposer
                 BackgroundTileWords.ToWords(inputs.Maps.RoomFxPages.Resolve(type).Span)))];
         const WrittenPictureLayer layer = WrittenPictureLayer.FxOverlay;
         ComposedPictures composed = Compose(inputs, tileset, WrittenPictureSheet.NameOf(layer, tileset), SpriteImageColours.TwoBppBackground,
-            new WrittenSubjects(subjects, [], []), Bg3Options(tileset, uploads),
+            subjects, Bg3Options(tileset, uploads),
             RoomStaticPaletteImage.Colours(inputs.Palettes.Get(tileset.Palette)));
         return new ComposedWrittenPictureSheet(layer, tileset, composed.Sheet, composed.Inputs);
-    }
-
-    /// <summary>
-    /// Composes the sheet of the HUD's pictures a room of <paramref name="tileset"/> shows (#1466, #1731): each of the HUD's
-    /// images as its own frame, over the HUD's characters, in the tileset's standard colours.
-    /// </summary>
-    /// <exception cref="InvalidDataException">
-    /// A HUD image reads a character nothing the room loads is bound over, or one an appearance input can show other artwork at.
-    /// </exception>
-    internal static ComposedSpriteSheet ComposeHud(RoomBlockSheetInputs inputs, TilesetDefinition tileset, RoomBlockUploads.TilesetUploads uploads)
-    {
-        Ensure.NotNull(inputs);
-        Ensure.NotNull(uploads);
-        HudSheetLayout hud = HudImageSheet.Layout(inputs.Maps.GameplayHud, HudImageSheet.Maps(inputs.Maps.Game), HudPictures.Cartridge);
-        return Compose(inputs, tileset, HudPictureSheet.NameOf(tileset), SpriteImageColours.TwoBppBackground,
-            new WrittenSubjects([], [.. HudShelves(hud)], [.. HudFrames(hud)]), Bg3Options(tileset, uploads),
-            RoomStaticPaletteImage.Colours(inputs.Palettes.Get(tileset.Palette))).Sheet;
     }
 
     /// <summary>
@@ -192,80 +167,26 @@ internal static partial class WrittenPictureSheetComposer
     }
 
     /// <summary>
-    /// The name of the part holding shelf <paramref name="shelf"/> of <paramref name="hud"/>'s images, named for the first
-    /// image it holds (#2556), which no other shelf holds.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">The shelf holds no image.</exception>
-    private static string HudShelfName(HudSheetLayout hud, int shelf) =>
-        $"HudImagesFrom.{(hud.Placements.FirstOrDefault(placed => placed.Shelf == shelf) ?? throw new InvalidOperationException($"HUD shelf {shelf} holds no image.")).Image.Image.FrameName}";
-
-    /// <summary>Each shelf of <paramref name="hud"/>'s images as a fixed part: each image's tiles at its place on the shelf.</summary>
-    private static IEnumerable<WrittenSubject> HudShelves(HudSheetLayout hud)
-    {
-        for (int shelf = 0; shelf < hud.ShelfRows.Length; shelf++)
-        {
-            var words = new List<SubjectWord>();
-            // Images showing one picture share its place; its tiles are written there once.
-            foreach (HudSheetPlacement placed in hud.Placements.Where(placed => placed.Shelf == shelf).DistinctBy(placed => placed.Cell))
-            {
-                HudImageTiles image = placed.Image;
-                Position16<ImagePixels> corner = HudImageSheet.Pixels(placed.Cell);
-                for (int row = 0; row < image.Size.Y; row++)
-                for (int column = 0; column < image.Size.X; column++)
-                {
-                    words.Add(new SubjectWord(corner + new Offset16<ImagePixels>(column * TilePixels, row * TilePixels),
-                        new SnesBgTilemapWord(BackgroundTileWords.ToWord(image.Tiles[row * image.Size.X + column]))));
-                }
-            }
-            yield return new WrittenSubject(HudShelfName(hud, shelf), [.. words]);
-        }
-    }
-
-    /// <summary>The frame of each of <paramref name="hud"/>'s images, within its shelf's part.</summary>
-    private static IEnumerable<PartFrame> HudFrames(HudSheetLayout hud) =>
-        hud.Placements.Select(placed => new PartFrame(placed.Image.Image.FrameName, HudShelfName(hud, placed.Shelf),
-            HudImageSheet.Pixels(placed.Cell), HudImageSheet.Pixels(placed.Image.Size)));
-
-    /// <summary>
-    /// Composes the sheet named <paramref name="sheetName"/>, coloured as <paramref name="kind"/>: <paramref name="written"/>'s
-    /// fixed parts as the room loads them, each of its part frames cut from within its part, and each of its subjects
+    /// Composes the sheet named <paramref name="sheetName"/>, coloured as <paramref name="kind"/>: each of <paramref name="subjects"/>
     /// pictured once for each value of the inputs whose options reach any of its characters, over the options' content,
     /// which binds the options' bound artwork beyond the room's load, each word's character read in the options' set,
     /// coloured in <paramref name="colours"/>; with the inputs each subject depends on.
     /// </summary>
-    /// <exception cref="InvalidDataException">
-    /// A picture reads a character nothing the room loads is bound over, or a fixed part reads a character an option shows
-    /// other artwork at.
-    /// </exception>
+    /// <exception cref="InvalidDataException">A picture reads a character nothing the room loads is bound over.</exception>
     private static ComposedPictures Compose(RoomBlockSheetInputs inputs, TilesetDefinition tileset, string sheetName, SpriteImageColours kind,
-        WrittenSubjects written, WrittenOptions options, RgbColor[] colours)
+        List<WrittenSubject> subjects, WrittenOptions options, RgbColor[] colours)
     {
         BgArtworkBindings content = options.Content;
-        (List<WrittenSubject> subjects, List<WrittenSubject> fixedParts, IReadOnlyList<PartFrame> partFrames) = written;
         int characterWords = options.Set.CharacterBytes() / sizeof(ushort);
         IReadOnlyList<BgCharacterUpload> load = RoomBlockUploads.LoadUploads(inputs, tileset);
         Dictionary<BgArtworkIdentity, ReadOnlyMemory<byte>> bytes = load.Append(RoomBlockUploads.HudCharacters(inputs))
             .Concat(options.Options.All.Select(option => option.Upload)).Concat(options.Bound)
             .GroupBy(upload => upload.Identity).ToDictionary(group => group.Key, group => group.First().Bytes);
 
-        var pictures = new List<ShownPicture>();
-        // A fixed part, such as a shelf of the HUD's images, is one picture no appearance input may show otherwise.
-        foreach (WrittenSubject part in fixedParts)
-        {
-            foreach (SubjectWord word in part.Words)
-            {
-                int character = word.Word.CharacterIndex;
-                if (!RoomAppearanceComposition.InputsOver(options.Set, [character], options.Options).IsEmpty)
-                    throw new InvalidDataException($"{sheetName} part {part.Name} reads {options.Set} character {character}, which a room can show other artwork at.");
-            }
-            if (!TryShown(part, part.Name, AppearanceAssignment.OfNoInput, out ShownPicture? fixedPicture))
-                throw new InvalidDataException($"{sheetName} part {part.Name} reads a character its room loads nothing over.");
-            pictures.Add(fixedPicture);
-        }
         var inputsOf = new Dictionary<string, ImmutableArray<AppearanceInput>>(StringComparer.Ordinal);
-        // Each subject's pictures are extracted as their two parts (#1634); the fixed parts and the frames cut from them, the
-        // HUD's images, are extracted whole.
-        var split = new HashSet<string>(StringComparer.Ordinal);
+        // Each subject's pictures are extracted as their two parts (#1634). A written picture covers its layer wherever it
+        // lies, so one that inks nothing is still extracted.
+        var pictures = new PaintedPictures(kind);
         foreach (WrittenSubject subject in subjects)
         {
             ImmutableArray<AppearanceInput> depends = RoomAppearanceComposition.InputsOver(options.Set,
@@ -276,51 +197,13 @@ internal static partial class WrittenPictureSheetComposer
             {
                 bool loaded = assignment.ShowsLoadThroughout;
                 if (TryShown(subject, assignment.NameOf(subject.Name), assignment, out ShownPicture? shown))
-                {
-                    pictures.Add(shown);
-                    split.Add(shown.Name);
-                }
+                    pictures.AddParts(shown.Name, Painted(shown), keepsEmpty: true, shown.Origin);
                 else if (loaded)
                     throw new InvalidDataException($"{sheetName} picture {subject.Name} reads a character its room loads nothing over.");
             }
         }
 
-        // Pictures are packed onto shelves across the sheet, each shelf as tall as its tallest picture.
-        var corners = new Position16<ImagePixels>[pictures.Count];
-        int x = 0, y = 0, shelfHeight = 0, widest = TilePixels;
-        for (int index = 0; index < pictures.Count; index++)
-        {
-            Extent16<ImagePixels> size = pictures[index].Size;
-            if (x + size.X > PackedPixels)
-            {
-                y += shelfHeight;
-                x = 0;
-                shelfHeight = 0;
-            }
-            corners[index] = new(x, y);
-            x += size.X;
-            widest = Math.Max(widest, x);
-            shelfHeight = Math.Max(shelfHeight, size.Y);
-        }
-        int height = Math.Max(TilePixels, y + shelfHeight);
-        if (height > PackedPixels)
-            throw new InvalidDataException($"{sheetName}'s pictures need more than one {RgbaPng.MaximumDimension}-pixel sheet.");
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(checked((ushort)widest), checked((ushort)height)));
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        var partCorners = new Dictionary<string, Position16<ImagePixels>>(StringComparer.Ordinal);
-        for (int index = 0; index < pictures.Count; index++)
-        {
-            ShownPicture picture = pictures[index];
-            Position16<ImagePixels> corner = corners[index];
-            foreach (PictureWord word in picture.Words)
-                Paint(corner + word.Offset, word.Word);
-            partCorners.Add(picture.Name, corner);
-            frames.Add(picture.Name, Frame(canvas, corner, picture.Size, kind) with { Origin = picture.Origin });
-        }
-        foreach (PartFrame frame in partFrames)
-            frames.Add(frame.Name, Frame(canvas, partCorners[frame.Part] + (frame.Corner - Position16<ImagePixels>.Zero), frame.Size, kind));
-        // A written picture covers its layer wherever it lies, so one that inks nothing is still extracted (#1634).
-        return new ComposedPictures(canvas.ToSplitRoomSheet(colours, frames, split, kind, keepsEmpty: true), inputsOf);
+        return new ComposedPictures(pictures.ToSheet(colours), inputsOf);
 
         // `subject`'s words as they show while its inputs take the values of `assignment`, named `name`, laid from its
         // top-left written tile, as `picture`; false where a word's character shows nothing for them.
@@ -344,42 +227,22 @@ internal static partial class WrittenPictureSheetComposer
             return true;
         }
 
-        void Paint(Position16<ImagePixels> corner, ShownWord word)
+        RoomTileCanvas Painted(ShownPicture picture)
+        {
+            var canvas = new RoomTileCanvas(picture.Size);
+            foreach (PictureWord word in picture.Words)
+                Paint(canvas, word.Offset, word.Word);
+            return canvas;
+        }
+
+        void Paint(RoomTileCanvas canvas, Offset16<ImagePixels> at, ShownWord word)
         {
             ReadOnlySpan<byte> character = bytes[word.Shown.Artwork].Span.Slice(word.Shown.WordOffset * sizeof(ushort), characterWords * sizeof(ushort));
-            int left = corner.X, top = corner.Y;
             if (Ensure.Listed(SpriteImageColourDefinitions.Colourings, kind).TwoBitCharacters)
-                canvas.PaintTwoBppTile(left, top, word.Word, character, colours);
+                canvas.PaintTwoBppTile(at.X, at.Y, word.Word, character);
             else
-                canvas.PaintTile(left, top, word.Word, character, colours);
+                canvas.PaintTile(at.X, at.Y, word.Word, character);
         }
-    }
-
-    /// <summary>
-    /// The frame of <paramref name="rows"/> tile rows from row <paramref name="top"/>, across a sheet coloured as
-    /// <paramref name="kind"/>.
-    /// </summary>
-    internal static SpriteSheetFrameDocument Frame(RoomTileCanvas canvas, int top, int rows, SpriteImageColours kind) =>
-        Frame(canvas, new Position16<ImagePixels>(0, (ushort)(top * RoomTileCanvas.CharacterPixels)),
-            new Extent16<ImagePixels>((ushort)canvas.Width, (ushort)(rows * RoomTileCanvas.CharacterPixels)), kind);
-
-    /// <summary>
-    /// The frame of the <paramref name="size"/> pixels from <paramref name="corner"/> of a sheet coloured as
-    /// <paramref name="kind"/>, coloured from the inks it shows: a two-bit sheet's in colour sets of four, every other's in
-    /// sets of sixteen.
-    /// </summary>
-    internal static SpriteSheetFrameDocument Frame(RoomTileCanvas canvas, Position16<ImagePixels> corner, Extent16<ImagePixels> size, SpriteImageColours kind)
-    {
-        Ensure.NotNull(canvas);
-        ImageColourGroups coloured = ImageColourGroups.None;
-        for (int y = 0; y < size.Y; y++)
-        for (int x = 0; x < size.X; x++)
-        {
-            ComposedInk ink = canvas.Inks[(corner.Y + y) * canvas.Width + corner.X + x];
-            if (!ink.IsClear)
-                coloured = coloured.With(ImageColourGroup.OfInk(ink.PlaceIn(kind)));
-        }
-        return new SpriteSheetFrameDocument { Corner = corner, Size = size, Origin = default, ColourGroups = coloured };
     }
 
     /// <summary>The pictures <paramref name="writer"/> writes, each named as gameplay writes it, in a stable order.</summary>
@@ -498,19 +361,6 @@ internal static partial class WrittenPictureSheetComposer
     /// <param name="Sheet">The sheet.</param>
     /// <param name="Inputs">The inputs.</param>
     private sealed partial record ComposedPictures(ComposedSpriteSheet Sheet, IReadOnlyDictionary<string, ImmutableArray<AppearanceInput>> Inputs);
-
-    /// <summary>What a sheet pictures.</summary>
-    /// <param name="Subjects">The pictures gameplay writes, each pictured for every value of the inputs that reach it.</param>
-    /// <param name="FixedParts">Parts pictured as the room loads them, such as the shelves of the HUD's images.</param>
-    /// <param name="PartFrames">Frames cut from within the fixed parts.</param>
-    private sealed partial record WrittenSubjects(List<WrittenSubject> Subjects, List<WrittenSubject> FixedParts, IReadOnlyList<PartFrame> PartFrames);
-
-    /// <summary>A frame cut from within a fixed part (#1466): one of the HUD's images on its shelf.</summary>
-    /// <param name="Name">The frame's name.</param>
-    /// <param name="Part">The part it is cut from.</param>
-    /// <param name="Corner">Its top-left pixel within the part.</param>
-    /// <param name="Size">Its size in pixels.</param>
-    private sealed partial record PartFrame(string Name, string Part, Position16<ImagePixels> Corner, Extent16<ImagePixels> Size);
 
     /// <summary>A tile word as it shows over the artwork bound at its character.</summary>
     /// <param name="Word">The tile word.</param>

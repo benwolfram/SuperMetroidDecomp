@@ -1,5 +1,4 @@
 using SuperMetroid.Core.Frontend.Artwork;
-using System.Collections.Immutable;
 using SuperMetroid.AssetExtraction.Artwork;
 using SuperMetroid.AssetExtraction.Frontend;
 using SuperMetroid.AssetExtraction.Frontend.Map;
@@ -17,8 +16,7 @@ namespace SuperMetroid.AssetExtraction.Hud;
 /// <summary>
 /// Pictures every image the gameplay HUD can place (#1466): its top row and template, each energy tank, each numeral,
 /// each item icon's cells in each shade, the AUTO indicator in each of its states and every minimap cell the extracted maps
-/// can show, each its own frame named by the image. Each room tileset's BG3 sheet pictures them under its palette; the
-/// pause HUD sheet pictures them under the pause palette.
+/// can show, and the pictures only the Godot game's HUD draws, each its own frame named by the image, under the pause palette.
 /// </summary>
 internal static partial class HudImageSheet
 {
@@ -69,15 +67,12 @@ internal static partial class HudImageSheet
         MinimapShade.SamusLocation,
     ]);
 
-    /// <summary>Cells across a sheet's shelves: the HUD's width.</summary>
-    private const int ShelfCells = GameplayHudExtents.Columns;
-
     /// <summary>
     /// Every image the HUD can place with <paramref name="maps"/>' cells on its minimap, in a stable order: the minimap
     /// keeps showing the last area's map until it next updates, as across an area's elevator, so every area's cells can
     /// show in any room.
     /// </summary>
-    internal static IReadOnlyList<HudImage> Images(IEnumerable<IAreaMapView> maps, HudPictures pictures)
+    internal static IReadOnlyList<HudImage> Images(IEnumerable<IAreaMapView> maps)
     {
         var images = new List<HudImage> { HudTopRowImage.Instance, HudTemplateImage.Instance };
         images.AddRange(EnergyTankOrder.Select(tank => new HudEnergyTankImage(tank)));
@@ -114,8 +109,7 @@ internal static partial class HudImageSheet
             }
         }
 
-        if (pictures == HudPictures.WithRebirth)
-            images.AddRange(RebirthImages());
+        images.AddRange(RebirthImages());
         return images;
     }
 
@@ -148,45 +142,6 @@ internal static partial class HudImageSheet
         AreaIds.All.Select(Ensure.NotNull(maps).Get);
 
     /// <summary>
-    /// Lays every one of <paramref name="hud"/>'s images out on shelves across the HUD's width, each image left of the next
-    /// until a shelf has no room for it. An image showing the same tiles as one laid before it, such as an ammo numeral
-    /// and the energy numeral it matches, is placed where that one is, so the sheet holds each
-    /// picture once (#1513).
-    /// </summary>
-    internal static HudSheetLayout Layout(GameplayHudArtwork hud, IEnumerable<IAreaMapView> maps, HudPictures pictures)
-    {
-        Ensure.NotNull(hud);
-        var shelves = new List<int>();
-        var placements = ImmutableArray.CreateBuilder<HudSheetPlacement>();
-        var placedTiles = new Dictionary<string, HudSheetPlacement>(StringComparer.Ordinal);
-        int column = ShelfCells;
-        foreach (HudImage image in Images(maps, pictures))
-        {
-            HudImageTiles tiles = hud.Tiles(image);
-            // Two pictures of the same tiles are one only if they are drawn from the same characters.
-            string shown = $"{CharactersOf(image)} {tiles.Size.X}x{tiles.Size.Y}:{string.Join(';', tiles.Tiles)}";
-            if (placedTiles.TryGetValue(shown, out HudSheetPlacement? first))
-            {
-                placements.Add(first with { Image = tiles });
-                continue;
-            }
-            if (column + tiles.Size.X > ShelfCells)
-            {
-                shelves.Add(0);
-                column = 0;
-            }
-            int shelf = shelves.Count - 1;
-            shelves[shelf] = Math.Max(shelves[shelf], tiles.Size.Y);
-            var placement = new HudSheetPlacement(tiles, shelf, new Position16<CharacterCells>((ushort)column, 0));
-            placedTiles.Add(shown, placement);
-            placements.Add(placement);
-            column += tiles.Size.X;
-        }
-        return new HudSheetLayout([.. shelves], placements.ToImmutable());
-    }
-
-    /// <summary>The frame names of the pause HUD sheet: each HUD image the extracted maps let the HUD place.</summary>
-    /// <summary>
     /// The characters <paramref name="image"/> is drawn from: the cartridge's own; the cartridge's with VARIA's max ammo
     /// display's tiles written over them (#3031); or VARIA's map's own (#3032).
     /// </summary>
@@ -218,52 +173,29 @@ internal static partial class HudImageSheet
         MapCellCharacters.RequireOnePicturePerCell(new ScreenCharacters(TileInkDepth.FourColours).Place(0, characters));
         ReadOnlyMemory<byte> maxAmmoCharacters = VariaMaxAmmoDisplay.Over(characters.Span);
         ReadOnlyMemory<byte> variaMinimapCharacters = VariaMap.MinimapCharactersWithMarks();
-        HudSheetLayout layout = Layout(maps.GameplayHud, Maps(maps.Game), HudPictures.WithRebirth);
-        const int cell = RoomTileCanvas.CharacterPixels;
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(ShelfCells * cell, checked((ushort)(layout.Rows * cell))));
-        RgbColor[] colours = maps.Palettes.Pause[..ImageColourGroup.HalfColours].ToArray();
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        foreach (HudSheetPlacement placed in layout.Placements)
+        var pictures = new PaintedPictures(SpriteImageColours.TwoBppBackground);
+        // Images showing the same pixels, such as an ammo numeral and the energy numeral it matches, show one picture (#1513).
+        foreach (HudImageTiles image in Images(Maps(maps.Game)).Select(maps.GameplayHud.Tiles))
         {
-            var corner = new Position16<CharacterCells>(placed.Cell.X, checked((ushort)(layout.ShelfTop(placed.Shelf) + placed.Cell.Y)));
-            HudImageTiles image = placed.Image;
-            ReadOnlyMemory<byte> drawnFrom = CharactersOf(image.Image) switch
+            ReadOnlySpan<byte> drawnFrom = (CharactersOf(image.Image) switch
             {
                 HudCharacters.MaxAmmo => maxAmmoCharacters,
                 HudCharacters.VariaMinimap => variaMinimapCharacters,
                 _ => characters,
-            };
-            for (int y = 0; y < image.Size.Y; y++)
-            for (int x = 0; x < image.Size.X; x++)
-                Paint(new Position16<CharacterCells>((ushort)(corner.X + x), (ushort)(corner.Y + y)), image.Tiles[y * image.Size.X + x], drawnFrom);
-            frames.Add(image.Image.FrameName, WrittenPictureSheetComposer.Frame(canvas, Pixels(corner), Pixels(image.Size), SpriteImageColours.TwoBppBackground));
+            }).Span;
+            var canvas = RoomTileCanvas.OfCharacters(image.Size.X, image.Size.Y);
+            for (int cell = 0; cell < image.Tiles.Length; cell++)
+            {
+                BackgroundTile tile = image.Tiles[cell];
+                int start = tile.Tile * RoomTileCanvas.TwoBppCharacterBytes;
+                if (start + RoomTileCanvas.TwoBppCharacterBytes <= drawnFrom.Length)
+                {
+                    canvas.PaintTwoBppTile(cell % image.Size.X * RoomTileCanvas.CharacterPixels, cell / image.Size.X * RoomTileCanvas.CharacterPixels,
+                        tile, drawnFrom.Slice(start, RoomTileCanvas.TwoBppCharacterBytes));
+                }
+            }
+            pictures.Add(image.Image.FrameName, canvas);
         }
-        return canvas.ToSheet(colours, frames, SpriteImageColours.TwoBppBackground);
-
-        void Paint(Position16<CharacterCells> at, BackgroundTile tile, ReadOnlyMemory<byte> drawnFrom)
-        {
-            int start = tile.Tile * RoomTileCanvas.TwoBppCharacterBytes;
-            if (start + RoomTileCanvas.TwoBppCharacterBytes > drawnFrom.Length)
-                return;
-            canvas.PaintTwoBppTile(at.X * cell, at.Y * cell, tile, drawnFrom.Span.Slice(start, RoomTileCanvas.TwoBppCharacterBytes), colours);
-        }
+        return pictures.ToSheet(maps.Palettes.Pause[..ImageColourGroup.HalfColours].ToArray());
     }
-
-    /// <summary>The pixel corner of cell <paramref name="cell"/>.</summary>
-    internal static Position16<ImagePixels> Pixels(Position16<CharacterCells> cell) =>
-        new(checked((ushort)(cell.X * RoomTileCanvas.CharacterPixels)), checked((ushort)(cell.Y * RoomTileCanvas.CharacterPixels)));
-
-    /// <summary>The pixel size of <paramref name="size"/> cells.</summary>
-    internal static Extent16<ImagePixels> Pixels(Extent16<CharacterCells> size) =>
-        new(checked((ushort)(size.X * RoomTileCanvas.CharacterPixels)), checked((ushort)(size.Y * RoomTileCanvas.CharacterPixels)));
-}
-
-/// <summary>
-/// Which of the HUD's pictures a sheet holds: the cartridge's alone, as a room's own HUD sheet does, drawn from what the
-/// room loads; or with the Godot game's own (VARIA's), as the pause HUD sheet the Godot game's assets are written from.
-/// </summary>
-internal enum HudPictures
-{
-    Cartridge,
-    WithRebirth,
 }

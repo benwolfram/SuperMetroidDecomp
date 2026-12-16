@@ -136,13 +136,6 @@ internal static partial class RoomSheetShades
             .. DoorFadeBackgroundShades.Of()];
     }
 
-    /// <summary>
-    /// The shades of a tileset's pictures of the HUD (#1731, #2289): a door's dark shades of the HUD and the room effects'
-    /// palette blends, which shade the HUD as they shade the effects.
-    /// </summary>
-    internal static IReadOnlyList<SheetShade> Hud(RoomBlockSheetInputs inputs) =>
-        [.. DoorFadeBackgroundShades.Of(), .. RoomFxBlendSheetShades.Of(Ensure.NotNull(inputs).Maps.RoomFxPaletteBlends)];
-
     /// <summary><paramref name="sheet"/>, also pre-coloured in <paramref name="shades"/>.</summary>
     internal static ComposedWrittenPictureSheet With(ComposedWrittenPictureSheet sheet, IReadOnlyList<SheetShade> shades) =>
         Ensure.NotNull(sheet) with { Sheet = ShadedSheets.With(sheet.Sheet, shades) };

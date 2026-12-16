@@ -231,8 +231,7 @@ public sealed partial class EngineAssetWriter
             // composed while holding a thread its composition needs (#4774).
             progress?.Report(ComposingTheSheets);
             ComposedSheetFamilies families = ComposedSheetFamilies.Compose(cartridge);
-            // What composing them took, as much again as they hold, goes back before anything more is asked for: these are
-            // arrays so large that the collector otherwise leaves the room they took between them empty (#4898).
+            // What composing them took goes back before anything more is asked for (#4898).
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
             var writer = new EngineAssetWriter(cartridge, families, tree, audio);
 

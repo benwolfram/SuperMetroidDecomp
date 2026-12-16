@@ -15,14 +15,12 @@ using SuperMetroid.Core.Frontend.CeresCinematics;
 namespace SuperMetroid.AssetExtraction.SheetFamilies;
 
 /// <summary>
-/// Installs the pre-coloured sprite sheets (#1392, #1635): for each sheet its frame manifest, which the sheet catalog names
-/// (#1693), and its pictures.
+/// The pre-coloured sprite sheets (#1392).
 /// </summary>
 public static partial class SpriteSheetFamily
 {
     /// <summary>
-    /// Composes every sheet as the assets hold it, in the sheets' own order: what the Godot game's pictures
-    /// are cut from (#1635).
+    /// Composes every sheet, in the sheets' own order: what the Godot game's pictures are written from (#1635).
     /// </summary>
     /// <param name="cartridge">The cartridge's decoded parts, and the cartridge for frames no extracted artwork holds and for the ending's colours (#1544).</param>
     internal static NamedConvertedSheet[] Compose(DecodedCartridge cartridge)

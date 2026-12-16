@@ -46,19 +46,13 @@ internal sealed partial class EngineSheets
         ConvertedSheetDocument document = Document(family, sheet);
         if (!document.Frames.TryGetValue(frame, out ConvertedSheetFrameDocument? placed))
             throw new InvalidDataException($"The sheet {sheet} has no frame {frame}.");
-        if (!_composed.Shows(family, sheet, placed))
+        if (!placed.Picture.ShowsAnything)
             return null;
-        SpriteImagePixels image = ImageOf(family, sheet);
         int across = -placed.Origin.X - cut.OffsetX, down = -placed.Origin.Y - cut.OffsetY;
         if (across < 0 || down < 0 || across + placed.Size.X > cut.Width || down + placed.Size.Y > cut.Height)
             throw new InvalidDataException($"The frame {frame} of the sheet {sheet} lies off the canvas its sheet was cut onto.");
         var canvas = new RgbaPixel[cut.Width * cut.Height];
-        for (int y = 0; y < placed.Size.Y; y++)
-        {
-            image.Pixels.AsSpan((placed.Corner.Y + y) * document.Size.X + placed.Corner.X, placed.Size.X)
-                .CopyTo(canvas.AsSpan((down + y) * cut.Width + across, placed.Size.X));
-        }
-
+        LayOn<RgbaPixel>(placed.Picture.Pixels(), placed.Size, canvas, cut.Width, across, down);
         return canvas;
     }
 

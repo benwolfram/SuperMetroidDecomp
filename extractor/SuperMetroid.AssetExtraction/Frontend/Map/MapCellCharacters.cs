@@ -28,9 +28,6 @@ internal static partial class MapCellCharacters
     /// <summary>The colour row characters are painted in to compare their pixels: any one row shows the same colour numbers.</summary>
     private const int ComparedRow = 0;
 
-    /// <summary>Colours that leave every pixel's colour number readable, for comparing what characters paint.</summary>
-    private static readonly RgbColor[] Unshaded = new RgbColor[ImageColourGroup.HalfColours];
-
     /// <summary>
     /// The cell a retail area-map word shows: the cell its character and mirroring picture, after requiring the word to
     /// colour it as the retail maps do (any row for the empty cell, which paints nothing; the unexplored row, or for a cell
@@ -97,7 +94,7 @@ internal static partial class MapCellCharacters
         var painted = new Dictionary<MapCell, ComposedInk[]>();
         foreach (MapCellCharacter entry in MapCellCharacterDefinitions.Characters)
         {
-            ComposedInk[] pixels = Paint(characters, entry.Source, ComparedRow, Unshaded).Inks;
+            ComposedInk[] pixels = Paint(characters, entry.Source, ComparedRow);
             if (!painted.TryAdd(entry.Cell, pixels) && !painted[entry.Cell].SequenceEqual(pixels))
                 throw new InvalidDataException(
                     $"Map character {entry.Source.Character} mirrored {entry.Source.Mirroring} paints other pixels than the first source of the map cell {entry.Cell.Name}, so the cell is two pictures.");
@@ -116,25 +113,28 @@ internal static partial class MapCellCharacters
         foreach (MapCell cell in MapCellCharacterDefinitions.StoredExplored)
         {
             MapCellSource source = Source(cell);
-            RgbaPixel[] unexplored = Paint(characters, source, Row(MapCellShade.Unexplored), palette).Pixels;
-            RgbaPixel[] explored = Paint(characters, source, Row(MapCellShade.Explored), palette).Pixels;
+            IEnumerable<RgbColor?> unexplored = Paint(characters, source, Row(MapCellShade.Unexplored)).Select(Shown);
+            IEnumerable<RgbColor?> explored = Paint(characters, source, Row(MapCellShade.Explored)).Select(Shown);
             if (!unexplored.SequenceEqual(explored))
                 throw new InvalidDataException($"The map cell {cell.Name}, which a retail map stores explored, shows differently explored and unexplored.");
         }
+
+        // The colour a pixel of an ink shows; none for a clear one.
+        RgbColor? Shown(ComposedInk ink) => ink.IsClear ? null : palette[ink.PlaceIn(characters.Colours)];
     }
 
-    /// <summary>One cell's canvas with <paramref name="source"/> painted over <paramref name="characters"/> in <paramref name="row"/>.</summary>
-    private static RoomTileCanvas Paint(ScreenCharacters characters, MapCellSource source, int row, RgbColor[] colours)
+    /// <summary>The inks one cell shows, <paramref name="source"/> painted over <paramref name="characters"/> in <paramref name="row"/>.</summary>
+    private static ComposedInk[] Paint(ScreenCharacters characters, MapCellSource source, int row)
     {
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(RoomTileCanvas.CharacterPixels, RoomTileCanvas.CharacterPixels));
+        var canvas = RoomTileCanvas.OfCharacters(1, 1);
         if (!characters.TryCharacter(source.Character, out ReadOnlySpan<byte> character))
-            return canvas;
+            return canvas.Inks;
         var tile = new BackgroundTile(source.Character, row, highPriority: false, source.Mirroring);
         if (characters.Depth == TileInkDepth.SixteenColours)
-            canvas.PaintTile(0, 0, tile, character, colours);
+            canvas.PaintTile(0, 0, tile, character);
         else
-            canvas.PaintTwoBppTile(0, 0, tile, character, colours);
-        return canvas;
+            canvas.PaintTwoBppTile(0, 0, tile, character);
+        return canvas.Inks;
     }
 
     /// <summary>Indexes each classified source's cell, failing on a source classified twice.</summary>

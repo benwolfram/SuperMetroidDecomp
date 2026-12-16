@@ -22,10 +22,6 @@ internal static partial class ImageColourGroupPainting
         /// <summary>The group whose colours the image keeps at place <paramref name="number"/>.</summary>
         /// <exception cref="ArgumentOutOfRangeException">The place is not one of the image's groups.</exception>
         internal static ImageColourGroup Numbered(int number) => EveryGroup[Ensure.BetweenInclusive(0, ImageColourGroup.Count - 1, number)];
-
-        /// <summary>The group a pixel inked <paramref name="paletteIndex"/> among a sixteen-colour image's colours was coloured from.</summary>
-        /// <exception cref="ArgumentOutOfRangeException">The index lies past the image's groups.</exception>
-        internal static ImageColourGroup OfInk(int paletteIndex) => ImageColourGroup.Numbered(paletteIndex / ImageColourGroup.Colours);
     }
 
     /// <summary>Reading which groups a set holds.</summary>

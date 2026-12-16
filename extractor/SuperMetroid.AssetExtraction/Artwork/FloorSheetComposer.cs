@@ -92,112 +92,33 @@ internal static partial class FloorSheetComposer
     }
 
     /// <summary>
-    /// The frontend screen sheet of <paramref name="pictures"/>, each a frame under its name, laid out in rows, every cell
-    /// showing its tile's pixels in <paramref name="palette"/>'s colours.
+    /// The sheet of <paramref name="pictures"/>, each a frame under its name, every cell showing its tile's pixels in
+    /// <paramref name="palette"/>'s colours. Pictures showing the same cells alike are one, each under its own name and origin
+    /// (#1513).
     /// </summary>
     /// <exception cref="InvalidDataException">A picture is not whole rows of cells, leaves the floor, or two share a name.</exception>
     internal static ComposedSpriteSheet Compose(IReadOnlyList<FloorPicture> pictures, ReadOnlySpan<RgbColor> palette)
     {
-        PaintedFloors painted = Paint(pictures, palette);
-        return painted.Canvas.ToSheet(painted.Colours, painted.Frames, SpriteImageColours.FullPalette);
-    }
-
-    /// <summary>
-    /// The gameplay room sheet of <paramref name="pictures"/>, laid out as <see cref="Compose"/> lays them, coloured so each
-    /// colour group draws in the room's background set of its order.
-    /// </summary>
-    /// <exception cref="InvalidDataException">A picture is not whole rows of cells, leaves the floor, or two share a name.</exception>
-    internal static ComposedSpriteSheet ComposeRoom(IReadOnlyList<FloorPicture> pictures, ReadOnlySpan<RgbColor> palette)
-    {
-        PaintedFloors painted = Paint(pictures, palette);
-        return painted.Canvas.ToRoomSheet(painted.Colours, painted.Frames, SpriteImageColours.FullPalette);
-    }
-
-    /// <summary>The painted canvas, its colours and its frames.</summary>
-    /// <param name="Canvas">The canvas every picture is painted on.</param>
-    /// <param name="Colours">The colours the pixels name.</param>
-    /// <param name="Frames">Each picture's frame by its name.</param>
-    private sealed partial record PaintedFloors(RoomTileCanvas Canvas, RgbColor[] Colours, Dictionary<string, SpriteSheetFrameDocument> Frames);
-
-    /// <summary>Paints <paramref name="pictures"/> laid out in rows in <paramref name="palette"/>'s colours.</summary>
-    /// <exception cref="InvalidDataException">A picture is not whole rows of cells, leaves the floor, or two share a name.</exception>
-    private static PaintedFloors Paint(IReadOnlyList<FloorPicture> pictures, ReadOnlySpan<RgbColor> palette)
-    {
         Ensure.NotNull(pictures);
         if (pictures.Count == 0)
             throw new InvalidDataException("A floor sheet holds at least one picture.");
-        int width = Math.Max(SidePixels, pictures.Max(picture => picture.Columns * TilePixels));
-        var places = new List<Position16<ImagePixels>>(pictures.Count);
-        // A picture showing the same cells as one laid before it is held where that one is, under its own name and origin,
-        // so the sheet holds each picture once (#1513). A sheet of one picture holds it once whatever it shows, so what a
-        // picture shows, a whole floor's million pixels spelled out, is spelled out only where there are others to compare.
-        bool compares = pictures.Count > 1;
-        var placeOf = new Dictionary<string, int>(StringComparer.Ordinal);
-        var firstOf = new int[pictures.Count];
-        int left = 0, top = 0, rowHeight = 0;
-        for (int index = 0; index < pictures.Count; index++)
+        var painted = new PaintedPictures(SpriteImageColours.FullPalette);
+        foreach (FloorPicture picture in pictures)
         {
-            FloorPicture picture = pictures[index];
             if (picture.Columns <= 0 || picture.Cells.Length == 0 || picture.Cells.Length % picture.Columns != 0)
                 throw new InvalidDataException($"Floor picture {picture.Name} is not whole rows of cells.");
             if (picture.Column < 0 || picture.Row < 0 || picture.Column + picture.Columns > Side || picture.Row + picture.Rows > Side)
                 throw new InvalidDataException($"Floor picture {picture.Name} leaves the floor.");
-            if (compares)
-            {
-                string shown = Shown(picture);
-                if (placeOf.TryGetValue(shown, out int first))
-                {
-                    firstOf[index] = first;
-                    places.Add(places[first]);
-                    continue;
-                }
-                placeOf.Add(shown, index);
-            }
-            firstOf[index] = index;
-            int pictureWidth = picture.Columns * TilePixels;
-            if (left + pictureWidth > width)
-            {
-                left = 0;
-                top += rowHeight;
-                rowHeight = 0;
-            }
-            places.Add(new Position16<ImagePixels>(checked((ushort)left), checked((ushort)top)));
-            left += pictureWidth;
-            rowHeight = Math.Max(rowHeight, picture.Rows * TilePixels);
-        }
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(checked((ushort)width), checked((ushort)(top + rowHeight))));
-        RgbColor[] colours = palette[..ImageColourGroup.ColourCountOf(SpriteImageColours.FullPalette)].ToArray();
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        for (int index = 0; index < pictures.Count; index++)
-        {
-            FloorPicture picture = pictures[index];
-            Position16<ImagePixels> corner = places[index];
-            ImageColourGroups coloured = ImageColourGroups.None;
-            // A whole floor's sixteen thousand cells show at most 256 tiles, so each tile's groups are found once.
-            var tileGroups = new ImageColourGroups?[Tiles];
+            var canvas = RoomTileCanvas.OfCharacters(picture.Columns, picture.Rows);
             for (int cell = 0; cell < picture.Cells.Length; cell++)
             {
-                int cellLeft = corner.X + cell % picture.Columns * TilePixels, cellTop = corner.Y + cell / picture.Columns * TilePixels;
                 // A cleared cell shows nothing (#2573).
-                if (picture.Cleared.Contains(cell))
-                    continue;
-                int tile = picture.Cells[cell];
-                // A picture held where an earlier one is paints the same pixels; painting them again changes nothing.
-                if (firstOf[index] == index)
-                    PaintTile(canvas, cellLeft, cellTop, tile, picture.TilePixels, colours);
-                coloured = coloured.Union(tileGroups[tile] ??= TileGroups(tile, picture.TilePixels));
+                if (!picture.Cleared.Contains(cell))
+                    PaintTile(canvas, cell % picture.Columns * TilePixels, cell / picture.Columns * TilePixels, picture.Cells[cell], picture.TilePixels);
             }
-            var frame = new SpriteSheetFrameDocument
-            {
-                Corner = corner,
-                Size = new Extent16<ImagePixels>(checked((ushort)(picture.Columns * TilePixels)), checked((ushort)(picture.Rows * TilePixels))),
-                Origin = Offset16<ImagePixels>.Of(-picture.Column * TilePixels, -picture.Row * TilePixels),
-                ColourGroups = coloured,
-            };
-            if (!frames.TryAdd(picture.Name, frame))
-                throw new InvalidDataException($"Two floor pictures are named {picture.Name}.");
+            painted.Add(picture.Name, canvas, Offset16<ImagePixels>.Of(-picture.Column * TilePixels, -picture.Row * TilePixels));
         }
-        return new PaintedFloors(canvas, colours, frames);
+        return painted.ToSheet(palette[..ImageColourGroup.ColourCountOf(SpriteImageColours.FullPalette)].ToArray());
     }
 
     /// <summary>
@@ -222,45 +143,13 @@ internal static partial class FloorSheetComposer
     }
 
     /// <summary>Paints tile <paramref name="tile"/>'s pixels with their top-left at (<paramref name="left"/>, <paramref name="top"/>).</summary>
-    private static void PaintTile(RoomTileCanvas canvas, int left, int top, int tile, ReadOnlySpan<byte> tilePixels, RgbColor[] colours)
+    private static void PaintTile(RoomTileCanvas canvas, int left, int top, int tile, ReadOnlySpan<byte> tilePixels)
     {
         for (int pixel = 0; pixel < TileBytes; pixel++)
         {
             int source = tile * TileBytes + pixel;
             int index = source < tilePixels.Length ? tilePixels[source] : 0;
-            canvas.PaintIndex(new(checked((ushort)(left + pixel % TilePixels)), checked((ushort)(top + pixel / TilePixels))), index, colours);
+            canvas.PaintIndex(new(checked((ushort)(left + pixel % TilePixels)), checked((ushort)(top + pixel / TilePixels))), index);
         }
     }
-
-    /// <summary>What <paramref name="picture"/> shows, spelled for telling pictures apart: its width and each cell's tile's pixels.</summary>
-    private static string Shown(FloorPicture picture)
-    {
-        var shown = new System.Text.StringBuilder().Append(picture.Columns).Append(':').AppendJoin(',', picture.Cleared.Order()).Append(':');
-        foreach (int tile in picture.Cells)
-        {
-            for (int pixel = 0; pixel < TileBytes; pixel++)
-            {
-                int source = tile * TileBytes + pixel;
-                shown.Append((char)(source < picture.TilePixels.Length ? picture.TilePixels[source] : 0));
-            }
-        }
-        return shown.ToString();
-    }
-
-    /// <summary>The colour groups tile <paramref name="tile"/>'s pixels name.</summary>
-    private static ImageColourGroups TileGroups(int tile, ReadOnlySpan<byte> tilePixels)
-    {
-        ImageColourGroups coloured = ImageColourGroups.None;
-        for (int pixel = 0; pixel < TileBytes; pixel++)
-        {
-            int source = tile * TileBytes + pixel;
-            int index = source < tilePixels.Length ? tilePixels[source] : 0;
-            if (index % ColourGroupSize != 0 && index < ImageColourGroup.HalfColours)
-                coloured = coloured.With(ImageColourGroup.OfInk(index));
-        }
-        return coloured;
-    }
-
-    /// <summary>The colours of one colour group, whose first is transparent.</summary>
-    private const int ColourGroupSize = 16;
 }

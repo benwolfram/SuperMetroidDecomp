@@ -74,7 +74,7 @@ internal sealed partial class SpriteSheetSourceCatalog
     /// </summary>
     internal ComposedSpriteSheet Compose(SpriteSheetId sheet) => _painted.TryGetValue(sheet, out Func<ComposedSpriteSheet>? paint)
         ? paint()
-        : SpriteSheetComposer.Compose(For(sheet), DefaultPalette, DefaultDepth);
+        : new SpriteSheetLayout(For(sheet), DefaultPalette, DefaultDepth).Compose();
 
     /// <summary>
     /// Each sheet painted from the menus' pages, the HUD's images, the screen floors and pictures, bound to its own

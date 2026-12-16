@@ -10,10 +10,8 @@ using SuperMetroid.Core.World.RoomStates;
 namespace SuperMetroid.AssetExtraction.SheetFamilies;
 
 /// <summary>
-/// Installs the pre-coloured enemy sheets (#1392, #1599, #1633, #1635): each distinct sheet's manifest, its pictures held in
-/// the assets' picture store, the manifest
-/// naming every variant of each enemy and of each owner's spawned objects and the variants each population draws, which
-/// names the sheets (#1693). A player edits a sheet's extracted files in place.
+/// The pre-coloured enemy sheets (#1392, #1599, #1633): each distinct sheet, and the manifest naming every variant of each enemy and of each owner's spawned objects and the variants each population draws, which
+/// names the sheets (#1693).
 /// </summary>
 public static partial class EnemySheetFamily
 {

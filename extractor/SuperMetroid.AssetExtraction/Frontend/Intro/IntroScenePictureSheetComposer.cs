@@ -51,61 +51,33 @@ internal static partial class IntroScenePictureSheetComposer
         RgbColor[] colours = [.. intro.Palette.BackgroundColours];
         int cells = IntroArtworkExtentDefinitions.PlaneCells;
         int planeCells = cells * cells;
-        Extent16<CharacterCells> eye = new(IntroEyeTilemapFormat.Columns, IntroEyeTilemapFormat.Rows);
-        int width = Math.Max(cells, Eyes.Count * eye.X) * CharacterPixels;
-        int height = ((Pages.Count + 1) * cells + eye.Y) * CharacterPixels;
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(checked((ushort)width), checked((ushort)height)));
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        DecodedIntroCinematicArtwork sources = intro;
-        ReadOnlySpan<BackgroundTile> pageTiles = sources.BackgroundPages.Span;
-        for (int place = 0; place < Pages.Count; place++)
+        var pictures = new PaintedPictures(SpriteImageColours.Background);
+        ReadOnlySpan<BackgroundTile> pageTiles = intro.BackgroundPages.Span;
+        foreach (IntroScenePage page in Pages)
         {
-            int stored = Ensure.Listed(IntroCinematicArtworkFormat.BackgroundPageOf, Pages[place]);
-            frames.Add(IntroScenePictures.Page(Pages[place]),
-                PaintRect(canvas, 0, place * cells, cells, pageTiles.Slice(stored * planeCells, planeCells), characters, colours));
+            int stored = Ensure.Listed(IntroCinematicArtworkFormat.BackgroundPageOf, page);
+            pictures.Add(IntroScenePictures.Page(page), Painted(cells, pageTiles.Slice(stored * planeCells, planeCells), characters));
         }
-        frames.Add(IntroScenePictures.Portrait,
-            PaintRect(canvas, 0, Pages.Count * cells, cells, sources.PortraitTilemap.Span[..planeCells], characters, colours));
-        for (int place = 0; place < Eyes.Count; place++)
-        {
-            frames.Add(IntroScenePictures.Eye(Eyes[place]),
-                PaintRect(canvas, place * eye.X, (Pages.Count + 1) * cells, eye.X, sources.EyeFrames.FrameTiles(Eyes[place]), characters, colours));
-        }
-        ComposedSpriteSheet sheet = canvas.ToSheet(colours, frames, SpriteImageColours.Background);
+        pictures.Add(IntroScenePictures.Portrait, Painted(cells, intro.PortraitTilemap.Span[..planeCells], characters));
+        foreach (IntroEyeFrame eye in Eyes)
+            pictures.Add(IntroScenePictures.Eye(eye), Painted(IntroEyeTilemapFormat.Columns, intro.EyeFrames.FrameTiles(eye), characters));
         // The scene pictures show every cross-fade level of the colour groups the opening fades (#1512), and the Mother Brain
         // room each record its fight's background lights show over the colours they recolour (#1733).
-        return sheet with
-        {
-            Manifest = sheet.Manifest with
-            {
-                Shades = SheetShade.Documents([.. IntroSheetShades.Scene(colours),
-                    .. PaletteFxScreenShades.Of([IntroCinematicDefinitions.FightLights], ColourEffectColours.OldMotherBrainBackgroundLights,
-                        IntroSheetInks.FightLights, paletteFx)]),
-            },
-        };
+        return ShadedSheets.With(pictures.ToSheet(colours), [.. IntroSheetShades.Scene(colours),
+            .. PaletteFxScreenShades.Of([IntroCinematicDefinitions.FightLights], ColourEffectColours.OldMotherBrainBackgroundLights,
+                IntroSheetInks.FightLights, paletteFx)]);
     }
 
-    /// <summary>
-    /// Paints <paramref name="tiles"/>, rows of <paramref name="columns"/> cells, from cell (<paramref name="left"/>,
-    /// <paramref name="top"/>), returning its frame.
-    /// </summary>
-    private static SpriteSheetFrameDocument PaintRect(RoomTileCanvas canvas, int left, int top, int columns, ReadOnlySpan<BackgroundTile> tiles,
-        byte[] characters, RgbColor[] colours)
+    /// <summary>The picture of <paramref name="tiles"/>, rows of <paramref name="columns"/> cells, over <paramref name="characters"/>.</summary>
+    private static RoomTileCanvas Painted(int columns, ReadOnlySpan<BackgroundTile> tiles, byte[] characters)
     {
-        ImageColourGroups coloured = ImageColourGroups.None;
+        var canvas = RoomTileCanvas.OfCharacters(columns, tiles.Length / columns);
         for (int cell = 0; cell < tiles.Length; cell++)
         {
             int start = tiles[cell].Tile * RoomTileCanvas.CharacterBytes;
             if (start + RoomTileCanvas.CharacterBytes <= characters.Length)
-                coloured = coloured.Union(canvas.PaintTile((left + cell % columns) * CharacterPixels, (top + cell / columns) * CharacterPixels, tiles[cell],
-                    characters.AsSpan(start, RoomTileCanvas.CharacterBytes), colours));
+                canvas.PaintTile(cell % columns * CharacterPixels, cell / columns * CharacterPixels, tiles[cell], characters.AsSpan(start, RoomTileCanvas.CharacterBytes));
         }
-        return new SpriteSheetFrameDocument
-        {
-            Corner = new Position16<ImagePixels>(checked((ushort)(left * CharacterPixels)), checked((ushort)(top * CharacterPixels))),
-            Size = new Extent16<ImagePixels>(checked((ushort)(columns * CharacterPixels)), checked((ushort)(tiles.Length / columns * CharacterPixels))),
-            Origin = default,
-            ColourGroups = coloured,
-        };
+        return canvas;
     }
 }

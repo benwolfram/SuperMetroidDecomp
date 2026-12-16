@@ -52,59 +52,38 @@ internal static partial class CeresCinematicPictureSheetComposer
         intro.IntroObjectCharacters.Characters.Span[..CeresFlightArtworkFileFormat.SharedObjectCharacterBytes].CopyTo(zebes);
         intro.ZebesReveal.Characters.Characters.Span[..ZebesRevealArtworkFormat.CharacterByteCount].CopyTo(zebes);
         int letters = SpaceColonyCaptionDefinitions.LetterCount;
-        // Each caption letter's glyph is pictured once, however many of the caption's letters draw it (#1513).
-        BackgroundTile[] glyphs = [.. Enumerable.Range(0, letters).Select(letter => Ensure.Listed(SpaceColonyCaptionTileDefinitions.Glyphs, CaptionCharacter(letter))).Distinct()];
         int japaneseRows = SpaceColonyCaptionTileDefinitions.JapaneseTiles.Length / JapaneseWidth;
-        int captionWidth = (glyphs.Length + JapaneseWidth) * CharacterPixels;
-        int width = Math.Max(captionWidth, PlanetCells * CharacterPixels);
-        int captionHeight = japaneseRows * CharacterPixels;
-        var canvas = new RoomTileCanvas(new Extent16<ImagePixels>(checked((ushort)width), checked((ushort)(captionHeight + PlanetCells * CharacterPixels))));
-        RgbColor[] colours = ScreenPaletteColours.FlightColours(intro)[..ImageColourGroup.HalfColours].ToArray();
-        var frames = new Dictionary<string, SpriteSheetFrameDocument>(StringComparer.Ordinal);
-        // The caption's glyphs side by side, then the katakana caption beside them, then the planet below. Each glyph's
-        // picture is held with the glyph, and each letter shows its glyph's.
-        var glyphPictures = new Dictionary<BackgroundTile, SpriteSheetFrameDocument>();
-        for (int place = 0; place < glyphs.Length; place++)
-        {
-            glyphPictures.Add(glyphs[place], Frame(place * CharacterPixels, 0, 1, 1,
-                Paint(canvas, place * CharacterPixels, 0, glyphs[place], flight, colours)));
-        }
+        var pictures = new PaintedPictures(SpriteImageColours.Background);
+        // Each letter of the caption shows its glyph; letters of one glyph show one picture (#1513).
         for (int letter = 0; letter < letters; letter++)
         {
-            frames.Add(CeresCinematicPictures.CaptionLetter(letter),
-                Ensure.Listed(glyphPictures, Ensure.Listed(SpaceColonyCaptionTileDefinitions.Glyphs, CaptionCharacter(letter))));
+            var glyph = RoomTileCanvas.OfCharacters(1, 1);
+            Paint(glyph, 0, 0, Ensure.Listed(SpaceColonyCaptionTileDefinitions.Glyphs, CaptionCharacter(letter)), flight);
+            pictures.Add(CeresCinematicPictures.CaptionLetter(letter), glyph);
         }
-        ImageColourGroups japanese = ImageColourGroups.None;
-        ReadOnlySpan<BackgroundTile> japaneseTiles = SpaceColonyCaptionTileDefinitions.JapaneseTiles;
-        for (int cell = 0; cell < japaneseTiles.Length; cell++)
-            japanese = japanese.Union(Paint(canvas, (glyphs.Length + cell % JapaneseWidth) * CharacterPixels,
-                cell / JapaneseWidth * CharacterPixels, japaneseTiles[cell], flight, colours));
-        frames.Add(CeresCinematicPictures.JapaneseCaption, Frame(glyphs.Length * CharacterPixels, 0, JapaneseWidth, japaneseRows, japanese));
+        pictures.Add(CeresCinematicPictures.JapaneseCaption, Painted(SpaceColonyCaptionTileDefinitions.JapaneseTiles, JapaneseWidth, japaneseRows, flight));
         ReadOnlySpan<BackgroundTile> planet = intro.ZebesReveal.Map.Tiles.Span[..(ZebesRevealArtworkFormat.MapByteCount / sizeof(ushort))];
-        ImageColourGroups planetGroups = ImageColourGroups.None;
-        for (int cell = 0; cell < planet.Length; cell++)
-            planetGroups = planetGroups.Union(Paint(canvas, cell % PlanetCells * CharacterPixels, captionHeight + cell / PlanetCells * CharacterPixels,
-                planet[cell], zebes, colours));
-        frames.Add(CeresCinematicPictures.ZebesPlanet, Frame(0, captionHeight, PlanetCells, planet.Length / PlanetCells, planetGroups));
-        return canvas.ToSheet(colours, frames, SpriteImageColours.Background);
+        pictures.Add(CeresCinematicPictures.ZebesPlanet, Painted(planet, PlanetCells, planet.Length / PlanetCells, zebes));
+        return pictures.ToSheet(ScreenPaletteColours.FlightColours(intro)[..ImageColourGroup.HalfColours].ToArray());
+    }
+
+    /// <summary>The picture of <paramref name="tiles"/>, rows of <paramref name="columns"/>, over <paramref name="characters"/>.</summary>
+    /// <exception cref="InvalidDataException">A tile names a character past those loaded.</exception>
+    private static RoomTileCanvas Painted(ReadOnlySpan<BackgroundTile> tiles, int columns, int rows, byte[] characters)
+    {
+        var canvas = RoomTileCanvas.OfCharacters(columns, rows);
+        for (int cell = 0; cell < tiles.Length; cell++)
+            Paint(canvas, cell % columns * CharacterPixels, cell / columns * CharacterPixels, tiles[cell], characters);
+        return canvas;
     }
 
     /// <summary>Paints <paramref name="tile"/> at (<paramref name="left"/>, <paramref name="top"/>) from <paramref name="characters"/>.</summary>
     /// <exception cref="InvalidDataException">The tile names a character past those loaded.</exception>
-    private static ImageColourGroups Paint(RoomTileCanvas canvas, int left, int top, BackgroundTile tile, byte[] characters, RgbColor[] colours)
+    private static void Paint(RoomTileCanvas canvas, int left, int top, BackgroundTile tile, byte[] characters)
     {
         int start = tile.Tile * RoomTileCanvas.CharacterBytes;
         if (start + RoomTileCanvas.CharacterBytes > characters.Length)
             throw new InvalidDataException($"A Ceres cinematic picture names character {tile.Tile}, which the scene never loads.");
-        return canvas.PaintTile(left, top, tile, characters.AsSpan(start, RoomTileCanvas.CharacterBytes), colours);
+        canvas.PaintTile(left, top, tile, characters.AsSpan(start, RoomTileCanvas.CharacterBytes));
     }
-
-    /// <summary>The frame of the <paramref name="columns"/> by <paramref name="rows"/> cells from pixel (<paramref name="left"/>, <paramref name="top"/>).</summary>
-    private static SpriteSheetFrameDocument Frame(int left, int top, int columns, int rows, ImageColourGroups coloured) => new()
-    {
-        Corner = new Position16<ImagePixels>(checked((ushort)left), checked((ushort)top)),
-        Size = new Extent16<ImagePixels>(checked((ushort)(columns * CharacterPixels)), checked((ushort)(rows * CharacterPixels))),
-        Origin = default,
-        ColourGroups = coloured,
-    };
 }

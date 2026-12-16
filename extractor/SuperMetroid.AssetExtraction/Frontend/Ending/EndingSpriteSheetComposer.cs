@@ -202,7 +202,7 @@ internal static partial class EndingSpriteSheetComposer
                 SpriteSheetId.GameOptions or SpriteSheetId.MapSprites or SpriteSheetId.PauseSprites or
                 SpriteSheetId.Title or SpriteSheetId.IntroSprites or SpriteSheetId.CeresFlightSprites or
                 SpriteSheetId.CeresDestructionSprites or SpriteSheetId.ZebesRevealSprites or
-                SpriteSheetId.IntroProjectiles or SpriteSheetId.ProjectilesPower or SpriteSheetId.ProjectilesWave or
+                SpriteSheetId.ProjectilesPower or SpriteSheetId.ProjectilesWave or
                 SpriteSheetId.ProjectilesIce or SpriteSheetId.ProjectilesIceWave or
                 SpriteSheetId.ProjectilesSpazer or SpriteSheetId.ProjectilesSpazerWave or
                 SpriteSheetId.ProjectilesSpazerIce or SpriteSheetId.ProjectilesSpazerIceWave or

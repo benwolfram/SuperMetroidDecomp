@@ -34,8 +34,7 @@ internal static partial class EnemySheetComposer
     /// <summary>
     /// Every variant of the enemies rooms draw and of their spawned objects (#1599), each distinct sheet once. Each graphics
     /// set rooms draw under is decoded once, as its rooms load it, and every sheet it composes is laid out first; sheets
-    /// whose layouts share an identity paint alike, so each distinct layout is painted and converted as the assets hold
-    /// it once, in parallel, each worker on its own reused canvas (#1490); the picture store writes the pictures (#1635). The
+    /// whose layouts share an identity compose alike, so each distinct layout is composed and converted once, in parallel. The
     /// spawned-object sheets' common art is then held once (#1513): each distinct spawned-object layout keeps the pictures
     /// particular to it, and a picture several hold is held on a common sheet of its colouring
     /// (<see cref="SpawnedObjectSheetSharing"/>). The sheets and variants are then named in set
@@ -72,12 +71,8 @@ internal static partial class EnemySheetComposer
                 [.. laid.Spawned.Select(spawned => new LaidSpawnedSheet(spawned.Source.Plan, Laid(spawned.Layout, spawnedLayouts, spawnedLayoutOf),
                     spawned.Source.LookChanges, spawned.Source.CorpsePictures, spawned.Source.Empty))]));
         }
-        var installed = new ConvertedSheet[layouts.Count];
-        ExtractionWork.For(0, layouts.Count, () => new ConvertedSheetPainter(), (index, _, painter) =>
-        {
-            installed[index] = painter.Convert(layouts[index]);
-            return painter;
-        }, _ => { });
+        var installed = new ConvertedSheetDocument[layouts.Count];
+        ExtractionWork.For(0, layouts.Count, index => installed[index] = SheetConversion.Convert(layouts[index].Compose()));
         SharedSpawnedSheets shared = SpawnedObjectSheetSharing.Share(spawnedLayouts);
         var names = new SheetNames();
         var variants = new VariantNames<EnemyVariantDocument>(DocumentSpelling.Of);
@@ -112,7 +107,7 @@ internal static partial class EnemySheetComposer
                 // colouring (#1513).
                 string? own = share.Own is { } ownSheet ? names.Of(ownSheet, $"Spawned-{SpawnedObjectOwnerNames.Name(plan.Owner)}") : null;
                 var commonPictures = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-                foreach ((string picture, ConvertedSheet commonSheet) in share.Common.OrderBy(entry => entry.Key, StringComparer.Ordinal))
+                foreach ((string picture, ConvertedSheetDocument commonSheet) in share.Common.OrderBy(entry => entry.Key, StringComparer.Ordinal))
                 {
                     string commonName = names.Of(commonSheet, "Spawned-Common");
                     if (!commonPictures.TryGetValue(commonName, out List<string>? held))
@@ -256,7 +251,7 @@ internal static partial class EnemySheetComposer
     }
 
     /// <summary>
-    /// Names the distinct sheets: a sheet whose extracted manifest, pixels and maps are the same as an earlier named sheet's
+    /// Names the distinct sheets: a sheet whose frames, pictures and shades are the same as an earlier named sheet's
     /// takes its name; otherwise its owner's name followed by a digest of its content (#2556), an enemy's sheets named for
     /// the enemy, a spawned-object sheet's own pictures for its owner and a common sheet of spawned-object pictures as common
     /// (#1513). This is what makes variants the player cannot tell apart one sheet (#1643), for any enemy: graphics sets that
@@ -267,20 +262,20 @@ internal static partial class EnemySheetComposer
     private sealed partial class SheetNames
     {
         /// <summary>The name each converted sheet was given.</summary>
-        private readonly Dictionary<ConvertedSheet, string> names = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<ConvertedSheetDocument, string> names = new(ReferenceEqualityComparer.Instance);
 
-        /// <summary>The name of the sheet with each fingerprint.</summary>
+        /// <summary>The name of the sheet with each spelling.</summary>
         private readonly Dictionary<string, string> distinct = new(StringComparer.Ordinal);
 
         /// <summary>Each distinct sheet by written name, in the order they were named.</summary>
-        internal Dictionary<string, ConvertedSheet> Sheets { get; } = new(StringComparer.Ordinal);
+        internal Dictionary<string, ConvertedSheetDocument> Sheets { get; } = new(StringComparer.Ordinal);
 
         /// <summary>The written name of <paramref name="sheet"/>, owned by <paramref name="owner"/> when it is new.</summary>
-        internal string Of(ConvertedSheet sheet, string owner)
+        internal string Of(ConvertedSheetDocument sheet, string owner)
         {
             if (names.TryGetValue(sheet, out string? known))
                 return known;
-            string key = Fingerprint(sheet);
+            string key = DocumentSpelling.Of(sheet);
             if (!distinct.TryGetValue(key, out string? name))
             {
                 name = $"{owner}.{ContentName(key)}";
@@ -290,16 +285,6 @@ internal static partial class EnemySheetComposer
             }
             names.Add(sheet, name);
             return name;
-        }
-
-        /// <summary>A sheet's content hash, which sheets with the same manifest, pixels and maps share.</summary>
-        private static string Fingerprint(ConvertedSheet sheet)
-        {
-            SpriteImagePixels pixels = sheet.Pixels;
-            return Convert.ToHexString(Sha256Hash.HashData(System.Text.Encoding.UTF8.GetBytes(DocumentSpelling.Of(sheet.Manifest))))
-                + Convert.ToHexString(Sha256Hash.HashData(MemoryMarshal.AsBytes(pixels.Pixels.AsSpan())))
-                + "/" + (pixels.RecolourRegions is { } regions ? Convert.ToHexString(Sha256Hash.HashData(MemoryMarshal.AsBytes(regions.AsSpan()))) : "none")
-                + "/" + (pixels.Blending is { } blending ? Convert.ToHexString(Sha256Hash.HashData(MemoryMarshal.AsBytes(blending.AsSpan()))) : "none");
         }
     }
 
