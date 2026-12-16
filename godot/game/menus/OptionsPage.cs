@@ -34,12 +34,14 @@ public sealed record OptionsRow(
 /// game beneath its rows where there is one, and a line shown under its heading, where it has one;
 /// words shown above its rows, as many lines as they take, and the name of the row it is left by, where it has them; and
 /// the row the cursor stands on as it is opened, the first where it gives none; and where a list of its rows stands their
-/// names across, where they need more room than the look's own place leaves them (the Filter page's presets, #4927).
+/// names across, where they need more room than the look's own place leaves them (the Filter page's presets, #4927); and
+/// whether it only tells the player something: it has no row to leave it by, and no press does anything on it but its own
+/// rows' (the restart's, #4898).
 /// </summary>
 public sealed record OptionsPage(
     string Name, string Heading, OptionsRow[] Rows, string? Within = null, int? Values = null, bool Previews = false, string? Subheading = null,
     string? Notice = null, string? LeftBy = null, bool ValuesFollowNames = false, Func<int>? OpensAt = null,
-    int? Names = null);
+    int? Names = null, bool OnlyTells = false);
 
 /// <summary>
 /// The look a page of the options menu is drawn in: the menu decides what is on a page and what the player's presses do,

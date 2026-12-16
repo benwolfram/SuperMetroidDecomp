@@ -169,9 +169,8 @@ use, and four changes of ours to Godot's code, below.
     emits `context_lost` once, as the frame ends. The game hears it on Android (`GameLoop`), sets aside the preset
     whose filter was drawn (`UndrawablePresets`) and starts again.
   - On a PowerVR card the 2D renderer copies its buffers of items and lights with `glBufferSubData`, where it maps them
-    with no synchronization on every other (#4898). A Moto G56 (PowerVR BXM-8-256) shows Samus, her foes and the on-screen
-    buttons as they were some frames before, and a room with none of its blocks, as if what was written through such a
-    map did not always reach the GPU. Not yet confirmed on that phone.
+    with no synchronization on every other (#4898). It was tried for a Moto G56 (PowerVR BXM-8-256), which shows whole
+    pictures of some frames before again, and did not cure that.
 - The tag's release holds the stripped engine, its symbols, `libc++_shared.so`, the profile and their SHA-256 sums.
 
 **How the game uses it.**
@@ -197,7 +196,8 @@ Project" does, step for step, from the project:
 - the classes the Android build's compiled game names (its `Engine.dll`), which the editor leaves to its
   "force detect" field;
 - Godot's always-needed classes and the classes they depend on, with every class's parents;
-- the build options decided from those classes and the project's settings;
+- the build options decided from those classes and the project's settings, and those of the renderers the player may
+  choose in the game (`ChosenInPlay`, #4898): Vulkan, by Godot's Mobile renderer and by Forward+, besides OpenGL;
 - Godot's modules the game does not use (`ModulesLeftOut`, #4823), which the editor does not decide. It refuses to
   write the profile if the game uses a class of one, if the project holds a file of one's format that it does not
   import, or if an import needs one. What the game reads at run time from outside the project (mods' pictures, a

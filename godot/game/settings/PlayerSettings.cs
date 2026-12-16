@@ -88,11 +88,12 @@ public static class PlayerSettings
     private static readonly Dictionary<string, Renderer> RendererNames = new()
     {
         ["OPENGL"] = Renderer.OpenGl, ["D3D11"] = Renderer.Direct3D11, ["VULKAN"] = Renderer.Vulkan, ["D3D12"] = Renderer.Direct3D12,
+        ["VULKAN_MOBILE"] = Renderer.VulkanMobile,
     };
 
     /// <summary>
-    /// RENDERER: what the game is drawn with on a computer, from its next start: AUTO by default, the
-    /// computer's own (<see cref="Renderer.ForMachine"/>), or one of the renderers its game offers
+    /// RENDERER: what the game is drawn with, from its next start: AUTO by default, the
+    /// machine's own (<see cref="Renderer.ForMachine"/>), or one of the renderers its game offers
     /// (<see cref="Renderer.Offered"/>), each by its name in <see cref="RendererNames"/>. The machine's, as
     /// <see cref="Resolution"/>.
     /// </summary>

@@ -219,8 +219,8 @@ public abstract partial class GameDefinition : Resource
     public abstract void SwitchFullScreen(GameSession session);
 
     /// <summary>
-    /// The renderer the game is drawn with on a computer, as <paramref name="settings"/> choose it: one of
-    /// <see cref="Renderer.Offered"/>, or none for the computer's own (<see cref="Renderer.ForMachine"/>). Asked by the
+    /// The renderer the game is drawn with, as <paramref name="settings"/> choose it: one of
+    /// <see cref="Renderer.Offered"/>, or none for the machine's own (<see cref="Renderer.ForMachine"/>). Asked by the
     /// game's own start alone, where the renderer is chosen in the game (<see cref="Renderer.AreChosen"/>): as it starts,
     /// when it starts again with a renderer that has changed, and each update, the game being drawn with one chosen
     /// then from its next start.
