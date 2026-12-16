@@ -22,6 +22,11 @@ public sealed record WrittenMessage(string Title, IReadOnlyList<IReadOnlyList<Wr
 
     /// <summary>Whether the message is shown on Samus's visor (<see cref="VisorBand"/>), not in the cartridge's box.</summary>
     public bool OnVisor { get; init; }
+
+    // TRIAL notice looks: a station's notice on the visor, its station's name, and whether it asks yes or no.
+    public bool Notice { get; init; }
+    public string? Label { get; init; }
+    public bool Asks { get; init; }
 }
 
 /// <summary>

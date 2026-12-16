@@ -170,7 +170,29 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>The item messages are written out, the manual's description of each item under its name (<see cref="Menus.ItemMessages"/>).</summary>
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>
-        Menus.ItemMessages.Write(session, message, lettering);
+        Menus.ItemMessages.Write(session, message, lettering) ?? TrialNotice(session, message);
+
+    // TRIAL notice looks: the stations' notices on the visor, with REBIRTH_NOTICE_LOOK set.
+    private static Engine.Ui.WrittenMessage? TrialNotice(GameSession session, string message)
+    {
+        if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("REBIRTH_NOTICE_LOOK")) || !Settings.PlayerSettings.OnVisor(session.Settings) || !session.Text.Has(message))
+            return null;
+        string? label = message switch
+        {
+            "save_completed" or "save_confirmation" => "SAVE STATION",
+            "gunship_save_confirmation" => "GUNSHIP",
+            "energy_recharge_completed" => "ENERGY STATION",
+            "missile_recharge_completed" => "MISSILE STATION",
+            "map_data_access_completed" => "MAP STATION",
+            _ => null,
+        };
+        if (label is null)
+            return null;
+        return new Engine.Ui.WrittenMessage("", session.Text.Get(message).Split('\n').Select(line => (IReadOnlyList<Engine.Ui.WrittenPiece>)[Engine.Ui.WrittenPiece.Of(line)]).ToList())
+        {
+            OnVisor = true, Notice = true, Label = label, Asks = message.EndsWith("confirmation", StringComparison.Ordinal),
+        };
+    }
 
     /// <summary>Samus's death is played by its own mode, and the game over screen comes after it.</summary>
     public override GameMode CreateDeathMode(PlayingMode playing) => new DeathMode(playing);

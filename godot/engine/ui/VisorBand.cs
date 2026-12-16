@@ -152,6 +152,236 @@ public partial class VisorBand : Control
         return band;
     }
 
+    // TRIAL notice looks (REBIRTH_NOTICE_LOOK): 1 the band, 2 a panel as wide as the words, 3 a strip low on the screen,
+    // 4 the band with its station's name over a rule. All orange.
+    private float _acrossMost = 1, _warm;
+    private (PixelText Yes, PixelText No, Control Arrow, int YesAt, int NoAt)? _answers;
+
+    // TRIAL: whether its answers can be chosen in place, and choosing one: the arrow moves to it and it lights.
+    public bool Chooses => _answers is not null;
+
+    public void Choose(bool yes)
+    {
+        if (_answers is not { } answers)
+            return;
+        answers.Arrow.Position = answers.Arrow.Position with { X = yes ? answers.YesAt : answers.NoAt };
+        (answers.Yes.Modulate, answers.No.Modulate) = yes ? (Colors.White, new Color(0.5f, 0.5f, 0.5f)) : (new Color(0.5f, 0.5f, 0.5f), Colors.White);
+    }
+
+    /// <summary>TRIAL: where the answer <paramref name="yes"/> is written in the band, for a pointer to take it; none where it asks nothing.</summary>
+    public Rect2? AnswerArea(bool yes) =>
+        _answers is { } answers && (yes ? answers.Yes : answers.No) is var words
+            ? new Rect2(words.GlobalPosition - GlobalPosition, words.GetMinimumSize())
+            : null;
+
+    private static readonly int NoticeLook = int.TryParse(System.Environment.GetEnvironmentVariable("REBIRTH_NOTICE_LOOK"), out int chosen) ? chosen : 1;
+
+    public static VisorBand LayNotice(WrittenMessage message, MessageLettering lettering, ContentLibrary content, int centreY, int dimTop, float loudness)
+    {
+        int look = NoticeLook;
+        Vector2I screen = Engine.Core.GameSession.StandardScreen;
+        PixelFont text = PixelFont.Read(content, lettering.TextFont);
+        if (look >= 5)
+            return LayLeft(look, message, lettering, content, centreY, dimTop, loudness);
+        var band = new VisorBand { Name = "VisorBand", Size = screen, _warm = 1 };
+        band._title = new PixelText { Name = "Title", Font = text, Text = "" };
+        var placed = new List<(Control Node, Vector2I At)>();
+        var inked = new List<Rect2>();
+        var small = new Control { Name = "Label", MouseFilter = MouseFilterEnum.Ignore };
+        int y = 0;
+        if (look == 4 && message.Label is { } label && SmallLetters.Read(content) is { } letters)
+        {
+            var labelled = new List<Rect2>();
+            (int labelBottom, int labelWidth) = letters.Lay(small, [[WrittenPiece.Of(label)]], content, Vector2I.Zero, WordsWidth, labelled);
+            int shift = (WordsWidth - labelWidth) / 2;
+            small.Position = new Vector2I(shift, 0);
+            inked.AddRange(labelled.Select(rect => new Rect2(rect.Position + new Vector2(shift, 0), rect.Size)));
+            int rule = labelBottom + RuleAbove;
+            var line = new ColorRect { Color = Rim, Position = new Vector2(WordsWidth / 2 - 30, rule), Size = new Vector2(60, 1), MouseFilter = MouseFilterEnum.Ignore };
+            band._words.AddChild(line);
+            inked.Add(new Rect2(WordsWidth / 2 - 30, rule, 60, 1));
+            y = rule + RuleGap;
+        }
+
+        int bottom = y;
+        foreach (IReadOnlyList<WrittenPiece> paragraph in message.Lines)
+        {
+            bottom = MessageLettering.LayRows(Keyed(paragraph, lettering, content), text, content, new Vector2I(0, y), WordsWidth, centred: true, placed, 0, Ink);
+            y = bottom + RowGap;
+        }
+
+        int answersFrom = placed.Count;
+        if (message.Asks)
+        {
+            var answers = new List<WrittenPiece> { WrittenPiece.Of("YES      NO") };
+            bottom = MessageLettering.LayRows(answers, text, content, new Vector2I(0, y + UseGap + 2), WordsWidth, centred: true, placed, 0, Ink);
+        }
+
+        var pieces = placed.Select(piece => new Rect2(piece.At, piece.Node.GetCombinedMinimumSize())).ToList();
+        inked.AddRange(pieces);
+        float inkLeft = inked.Min(rect => rect.Position.X), inkRight = inked.Max(rect => rect.End.X);
+        band._height = Pad + bottom + Pad - (look == 3 ? 4 : 0);
+        band._top = look == 3
+            ? screen.Y - Inset - band._height - 6
+            : Math.Max(dimTop + Inset, Math.Min(centreY - band._height / 2, screen.Y - Inset - band._height));
+        if (look == 2)
+            band._acrossMost = ((inkRight - inkLeft) / 2f + 14) / screen.X;
+        var words = new Vector2I((screen.X - WordsWidth) / 2, band._top + Pad - (look == 3 ? 2 : 0));
+        band._words.Position = words;
+        band._words.AddChild(small);
+        foreach ((Control node, Vector2I at) in placed)
+        {
+            node.Position = at;
+            band._words.AddChild(node);
+        }
+
+        if (message.Asks && placed.Count > answersFrom)
+        {
+            // YES lit with an arrow before it, NO dim: drawn over the laid line.
+            foreach ((Control node, _) in placed.Skip(answersFrom))
+                node.Visible = false;
+            int cell = text.Cell.X;
+            Vector2I at = new((WordsWidth - 11 * cell) / 2 + cell, placed[answersFrom].At.Y);
+            inked.Add(new Rect2(at - new Vector2I(cell, 0), new Vector2(12 * cell, text.Cell.Y)));
+            var yes = new PixelText { Font = text, Text = "YES", Position = at, Modulate = Colors.White };
+            var no = new PixelText { Font = text, Text = "NO", Position = at + new Vector2I(cell * 9, 0), Modulate = new Color(0.55f, 0.55f, 0.55f) };
+            var arrow = new Control { Position = at - new Vector2I(cell, 0), MouseFilter = MouseFilterEnum.Ignore };
+            arrow.Draw += () => arrow.DrawColoredPolygon([new Vector2(1, 1), new Vector2(6, 4), new Vector2(1, 7)], Amber);
+            band._words.AddChild(yes);
+            band._words.AddChild(no);
+            band._words.AddChild(arrow);
+            band._answers = (yes, no, arrow, (int)arrow.Position.X, (int)arrow.Position.X + cell * 9);
+        }
+
+        band._content.AddChild(band._title);
+        band._content.AddChild(band._words);
+        band._inside.AddChild(band._content);
+        band._rows.AddRange(Rows(inked.Select(rect => new Rect2(rect.Position + words, rect.Size)), VisorGlass.MostRows));
+        band.OnGlass();
+        (band._sound.Stream, band._sound.VolumeLinear) = (VisorSounds.Closing, loudness);
+        band.AddChild(band._sound);
+        band._inside.Visible = false;
+        return band;
+    }
+
+    // TRIAL left-aligned notice looks: 5 the band's words left, 6 a small station label over a rule, 7 the station's
+    // name as the title (as an item's), 8 that with a status line under a rule (as an item's description).
+    private static VisorBand LayLeft(int look, WrittenMessage message, MessageLettering lettering, ContentLibrary content, int centreY, int dimTop, float loudness)
+    {
+        Vector2I screen = Engine.Core.GameSession.StandardScreen;
+        PixelFont text = PixelFont.Read(content, lettering.TextFont);
+        SmallLetters? letters = SmallLetters.Read(content);
+        var band = new VisorBand { Name = "VisorBand", Size = screen, _warm = 1 };
+        band._title = new PixelText { Name = "Title", Font = text, Text = "" };
+        var inked = new List<Rect2>();
+        var placed = new List<(Control Node, Vector2I At, Color Colour)>();
+        var small = new Control { Name = "Small", MouseFilter = MouseFilterEnum.Ignore };
+        int y = 0, width = 0;
+        var rules = new List<int>();
+
+        if (look == 6 && message.Label is { } tag && letters is not null)
+        {
+            (int tagBottom, int tagWidth) = letters.Lay(small, [[WrittenPiece.Of(tag)]], content, Vector2I.Zero, WordsWidth, inked);
+            width = tagWidth;
+            rules.Add(tagBottom + RuleAbove);
+            y = tagBottom + RuleAbove + RuleGap;
+        }
+        else if (look >= 7 && message.Label is { } name)
+        {
+            band._title.Text = name;
+            band._title.Modulate = Amber;
+            inked.Add(new Rect2(0, 0, name.Length * text.Cell.X, text.Cell.Y));
+            width = name.Length * text.Cell.X;
+            y = text.Cell.Y + TitleGap;
+        }
+
+        int bottom = y;
+        foreach (IReadOnlyList<WrittenPiece> paragraph in message.Lines)
+        {
+            var laid = new List<(Control Node, Vector2I At)>();
+            bottom = MessageLettering.LayRows(Keyed(paragraph, lettering, content), text, content, new Vector2I(0, y), WordsWidth, centred: false, laid, 0, Ink);
+            placed.AddRange(laid.Select(piece => (piece.Node, piece.At, look == 5 || look == 6 ? Amber : Colors.White)));
+            y = bottom + UseGap;
+        }
+
+        if (message.Asks)
+        {
+            int cell = text.Cell.X, at = bottom + UseGap + 3;
+            var arrow = new Control { Position = new Vector2I(0, at), MouseFilter = MouseFilterEnum.Ignore };
+            arrow.Draw += () => arrow.DrawColoredPolygon([new Vector2(1, 1), new Vector2(6, 4), new Vector2(1, 7)], Amber);
+            var yes = new PixelText { Font = text, Text = "YES" };
+            var no = new PixelText { Font = text, Text = "NO" };
+            placed.Add((arrow, new Vector2I(0, at), Amber));
+            placed.Add((yes, new Vector2I(cell, at), Colors.White));
+            placed.Add((no, new Vector2I(cell * 7, at), new Color(0.5f, 0.5f, 0.5f)));
+            band._answers = (yes, no, arrow, 0, cell * 6);
+            inked.Add(new Rect2(0, at, cell * 9, text.Cell.Y));
+            bottom = at + text.Cell.Y;
+        }
+
+        foreach ((Control node, Vector2I at, _) in placed)
+            if (node is PixelText laidWords)
+            {
+                inked.Add(new Rect2(at, laidWords.GetCombinedMinimumSize()));
+                width = Math.Max(width, at.X + (int)laidWords.GetCombinedMinimumSize().X);
+            }
+
+        if (look == 8 && letters is not null && Status(message) is { } status)
+        {
+            int rule = bottom + RuleAbove;
+            rules.Add(rule);
+            var described = new List<Rect2>();
+            var under = new Control { MouseFilter = MouseFilterEnum.Ignore };
+            (int statusBottom, int statusWidth) = letters.Lay(under, [[WrittenPiece.Of(status)]], content, new Vector2I(0, rule + RuleGap), WordsWidth, described);
+            under.Modulate = DescriptionGrey;
+            small.AddChild(under);
+            inked.AddRange(described);
+            width = Math.Max(width, statusWidth);
+            bottom = statusBottom;
+        }
+
+        width = Math.Min(width, WordsWidth);
+        foreach (int rule in rules)
+        {
+            int ruleWidth = look == 6 ? Math.Max(width, 40) : width, at = rule;
+            small.Draw += () => small.DrawRect(new Rect2(0, at, ruleWidth, 1), Rim);
+            inked.Add(new Rect2(0, rule, ruleWidth, 1));
+        }
+
+        band._height = Pad + bottom + Pad;
+        band._top = Math.Max(dimTop + Inset, Math.Min(centreY - band._height / 2, screen.Y - Inset - band._height));
+        var words = new Vector2I((screen.X - width) / 2, band._top + Pad);
+        band._title.Position = words;
+        band._words.Position = words;
+        band._words.AddChild(small);
+        foreach ((Control node, Vector2I at, Color colour) in placed)
+        {
+            node.Position = at;
+            if (node is PixelText)
+                node.Modulate = colour;
+            band._words.AddChild(node);
+        }
+
+        band._content.AddChild(band._title);
+        band._content.AddChild(band._words);
+        band._inside.AddChild(band._content);
+        band._rows.AddRange(Rows(inked.Select(rect => new Rect2(rect.Position + words, rect.Size)), VisorGlass.MostRows));
+        band.OnGlass();
+        (band._sound.Stream, band._sound.VolumeLinear) = (VisorSounds.Closing, loudness);
+        band.AddChild(band._sound);
+        band._inside.Visible = false;
+        return band;
+    }
+
+    private static string? Status(WrittenMessage message) => message.Label switch
+    {
+        "SAVE STATION" or "GUNSHIP" => "SAMUS WILL RETURN HERE.",
+        "ENERGY STATION" => "ENERGY TANKS FULL.",
+        "MISSILE STATION" => "MISSILES FULL.",
+        "MAP STATION" => "THIS AREA IS ON THE MAP.",
+        _ => null,
+    };
+
     /// <summary><paramref name="paragraph"/> with each button's glyph drawn as its key and each item's icon cut to what it draws.</summary>
     internal static List<WrittenPiece> Keyed(IReadOnlyList<WrittenPiece> paragraph, MessageLettering lettering, ContentLibrary content) =>
         paragraph.Select(piece =>
@@ -330,7 +560,7 @@ public partial class VisorBand : Control
         Vector2 pixel = At(Vector2.One) - At(Vector2.Zero);
         foreach ((string name, Variant value) in new (string, Variant)[]
                  {
-                     ("open_y", state.Open), ("across", state.Across), ("gain", state.Gain), ("blur", state.Blur),
+                     ("open_y", state.Open), ("across", state.Across * _acrossMost), ("warm", _warm), ("gain", state.Gain), ("blur", state.Blur),
                      ("pull", state.Scale), ("picture", _item is null ? 1f : state.Picture), ("ghost", state.Ghost), ("dot_glow", state.Dot),
                      ("presence", state.Presence), ("shown", state.Shown ? 1f : 0f), ("jolt", state.Jolt), ("breath", state.Breath), ("rim", state.Rim), ("roll", state.Roll), ("grain", state.Grain),
                      ("spark", state.Letters.Turn), ("spark_glow", state.Letters.Glow), ("spark_share", VisorGlass.SparkShare),
