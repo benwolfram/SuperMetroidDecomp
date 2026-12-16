@@ -1,0 +1,94 @@
+{
+ "area": "tourian",
+ "map_cell": [17, 16],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "baby_metroid_music_skipped": {
+   "when": {
+    "fact_recorded": "baby_metroid_music_skipped"
+   },
+   "layout_file": "rooms/tourian/dust_torizo_in_tourian.json",
+   "music": "tourian",
+   "music_set": "tourian",
+   "screens": [2, 2],
+   "scroll_layout": "DustTorizo"
+  },
+  "otherwise": {
+   "layout_file": "rooms/tourian/dust_torizo_in_tourian.json",
+   "music": "baby_metroid_theme",
+   "music_set": "baby_metroid_encounter",
+   "screens": [2, 2],
+   "scroll_layout": "DustTorizo"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/dust_torizo_in_tourian.json"
+  },
+  "ToBigBoy": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/big_boy.room",
+   "leads_to_exit": "ToDustTorizo",
+   "arrival_offset": [40, 40]
+  },
+  "ToBlueHopper": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/blue_hopper.room",
+   "leads_to_exit": "ToDustTorizo",
+   "arrival_offset": [-24, 40]
+  },
+  "CorpseTorizo": {
+   "definition": "enemies/dead_torizo.json",
+   "at": [288, 148],
+   "always_active": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "enemies_killed": "0"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToBigBoy",
+   "remembered_as": "dust_torizo_grey_door_facing_right"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "0"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToBlueHopper"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_vertical_structures.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

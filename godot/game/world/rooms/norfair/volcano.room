@@ -1,0 +1,308 @@
+{
+ "area": "norfair",
+ "map_cell": [27, 7],
+ "map_cells": [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/volcano_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [0, 0, 1, 0, 0, 1, 0, 0, 2],
+   "scroll_layout": "Volcano"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/volcano_in_heated_norfair.json"
+  },
+  "ToKronicBoost": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/kronic_boost.room",
+   "leads_to_exit": "ToVolcano",
+   "arrival_offset": [40, 40]
+  },
+  "ToSpikyPlatformsTunnel": {
+   "kind": "door",
+   "at": [512, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/spiky_platforms_tunnel.room",
+   "leads_to_exit": "ToVolcano",
+   "arrival_offset": [40, 40]
+  },
+  "Fune": {
+   "definition": "enemies/fune.json",
+   "at": [464, 640],
+   "cooldown_updates": 128,
+   "launch_speed": 1.5
+  },
+  "Fune2": {
+   "definition": "enemies/fune.json",
+   "at": [736, 528],
+   "cooldown_updates": 128
+  },
+  "Fune3": {
+   "definition": "enemies/fune.json",
+   "at": [544, 456],
+   "cooldown_updates": 128,
+   "starts_facing": "right"
+  },
+  "Fune4": {
+   "definition": "enemies/fune.json",
+   "at": [736, 376],
+   "cooldown_updates": 128
+  },
+  "Fune5": {
+   "definition": "enemies/fune.json",
+   "at": [544, 296],
+   "cooldown_updates": 128,
+   "starts_facing": "right"
+  },
+  "Fune6": {
+   "definition": "enemies/fune.json",
+   "at": [736, 216],
+   "cooldown_updates": 128
+  },
+  "Polyp": {
+   "definition": "enemies/polyp.json",
+   "at": [248, 712]
+  },
+  "Polyp2": {
+   "definition": "enemies/polyp.json",
+   "at": [128, 712]
+  },
+  "Polyp3": {
+   "definition": "enemies/polyp.json",
+   "at": [136, 712]
+  },
+  "Polyp4": {
+   "definition": "enemies/polyp.json",
+   "at": [264, 712]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [528, 96],
+   "closes_behind_entry": "ToSpikyPlatformsTunnel"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToKronicBoost"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [512, 656],
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [512, 656],
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [496, 656],
+   "target": "Screen2x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [400, 576],
+   "size": [16, 96],
+   "target": "Screen2x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [608, 608],
+   "size": [16, 64],
+   "target": "Screen1x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "at_entry": "ToKronicBoost"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "at_entry": "ToKronicBoost"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen2x2",
+   "what": "close",
+   "at_entry": "ToKronicBoost"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 736,
+   "high_surface": 608,
+   "move_speed": 0.0390625,
+   "sets_off_at_once": true,
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   },
+   "move_delay": 64
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid",
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer",
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true,
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase",
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "Liquid2": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 616,
+   "high_surface": 616,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToKronicBoost"
+     }
+    ]
+   }
+  },
+  "BoilingLook2": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid2",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToKronicBoost"
+     }
+    ]
+   }
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"],
+   "present_when": {
+    "entered_at": "ToKronicBoost"
+   }
+  },
+  "LiquidQuake": {
+   "kind": "rising_liquid_quake",
+   "sound": "enemy_lavaquake",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_volcano.png"
+  }
+ }
+}

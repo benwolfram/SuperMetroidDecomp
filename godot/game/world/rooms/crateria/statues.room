@@ -1,0 +1,168 @@
+{
+ "area": "crateria",
+ "map_cell": [17, 9],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/statues_in_map_statues.json",
+   "music": "tourian_statues",
+   "music_set": "lower_crateria",
+   "screens": [2, 0],
+   "scroll_layout": "Statues",
+   "hides_blocks_from_sight": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/statues_in_map_statues.json"
+  },
+  "ToStatuesHallway": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/statues_hallway.room",
+   "leads_to_exit": "ToStatues",
+   "arrival_offset": [40, 40]
+  },
+  "ToTourianFirst": {
+   "kind": "door",
+   "at": [112, 496],
+   "travel": "down",
+   "size": [32, 16],
+   "leads_to_room": "rooms/tourian/tourian_first.room",
+   "leads_to_exit": "ToStatues",
+   "arrival_offset": [16, -24]
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [128, 432],
+   "goes_down": true,
+   "arrives_at_y": 576,
+   "rests_on": [112, 432, 32, 16],
+   "turns_with_enemies": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "placed_thing_gone": "StatueHall"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToStatuesHallway",
+   "remembered_as": "statues_grey_door_facing_right"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "at_entry": "ToTourianFirst"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "at_entry": "ToTourianFirst"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 176,
+   "high_surface": 176,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_statues.png",
+   "scroll_share": [0.5, 1]
+  },
+  "Statue": {
+   "kind": "group",
+   "parts": {
+    "Kraid": {
+     "kind": "actor_visual"
+    },
+    "KraidGrey": {
+     "kind": "actor_visual"
+    },
+    "Draygon": {
+     "kind": "actor_visual"
+    },
+    "DraygonGrey": {
+     "kind": "actor_visual"
+    },
+    "Phantoon": {
+     "kind": "actor_visual"
+    },
+    "PhantoonGrey": {
+     "kind": "actor_visual"
+    },
+    "Ridley": {
+     "kind": "actor_visual"
+    },
+    "RidleyGrey": {
+     "kind": "actor_visual"
+    },
+    "Base": {
+     "kind": "actor_visual"
+    },
+    "KraidGlow": {
+     "kind": "surface_emission",
+     "visual": "Kraid",
+     "strength": 1.2000000476837158,
+     "glows_by_map": true
+    },
+    "DraygonGlow": {
+     "kind": "surface_emission",
+     "visual": "Draygon",
+     "strength": 1.2000000476837158,
+     "glows_by_map": true
+    },
+    "PhantoonGlow": {
+     "kind": "surface_emission",
+     "visual": "Phantoon",
+     "strength": 1.2000000476837158,
+     "glows_by_map": true
+    },
+    "RidleyGlow": {
+     "kind": "surface_emission",
+     "visual": "Ridley",
+     "strength": 1.2000000476837158,
+     "glows_by_map": true
+    }
+   }
+  },
+  "StatueHall": {
+   "kind": "tourian_statue_hall",
+   "data_file": "rooms/tourian_statue_hall.json",
+   "statue": "Statue",
+   "upper_view": "Screen0x0",
+   "lower_view": "Screen0x1",
+   "backdrop": "Backdrop",
+   "clear_patch": "floor_clear",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "AtStatuesElevator": {
+   "kind": "entry_point",
+   "at": [128, 408],
+   "places_view": true,
+   "view_at": [0, 256]
+  }
+ }
+}

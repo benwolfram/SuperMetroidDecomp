@@ -1,0 +1,144 @@
+{
+ "area": "ceres",
+ "map_cell": [20, 17],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "ceres_ridley_defeated": {
+   "when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "layout_file": "rooms/ceres/ceres_ridley_in_white_ceres_ridley.json",
+   "keeps_music": true,
+   "screens": [2]
+  },
+  "otherwise": {
+   "layout_file": "rooms/ceres/ceres_ridley_in_blue_ceres_ridley.json",
+   "music_set": "ridley_and_draygon_battles",
+   "screens": [2],
+   "has_boss": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "hides_below_view_rest": true,
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/ceres/ceres_ridley_in_blue_ceres_ridley.json"
+  },
+  "CeresRidley": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "shows_tiles_through": false,
+   "leads_to_room": "rooms/ceres/ceres_ridley_hallway.room",
+   "leads_to_exit": "ToCeresRidley",
+   "arrival_offset": [40, 40]
+  },
+  "Ridley": {
+   "definition": "bosses/ceres_ridley.json",
+   "at": [186, 171],
+   "told_when_gone": ["Getaway"],
+   "on_ceres": true,
+   "fight_music": "ridley_and_draygon_battle",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "RidleyRoomDoor": {
+   "definition": "objects/ceres_ridley_room_door.json",
+   "at": [16, 127],
+   "held_shut_by": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_ceres_ridley.png"
+  },
+  "Shaking": {
+   "kind": "ceres_shaking",
+   "reach": "backdrops_and_things",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "DoorColours": {
+   "kind": "ceres_door_colours",
+   "colours_file": "objects/ceres_doors_escaping.json",
+   "doors": ["RidleyRoomDoor"],
+   "starts_when": {
+    "fact_recorded": "ceres_ridley_escaped"
+   }
+  },
+  "Haze": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Floor": {
+   "kind": "turning_floor",
+   "visible": false,
+   "cut_at_room": true,
+   "picture": "backdrops/{graphics}/ceres_ridley_floor.png",
+   "repeats": false,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   },
+   "parts": {
+    "Capsule": {
+     "kind": "actor_visual",
+     "at": [32, 80]
+    },
+    "Wings": {
+     "kind": "actor_visual"
+    }
+   }
+  },
+  "Getaway": {
+   "kind": "ceres_getaway",
+   "floor": "Floor",
+   "capsule_pictures": ["backdrops/{graphics}/ceres_baby_vertical.png", "backdrops/{graphics}/ceres_baby_round.png", "backdrops/{graphics}/ceres_baby_horizontal.png", "backdrops/{graphics}/ceres_baby_round.png"],
+   "wing_pictures": ["backdrops/{graphics}/ceres_wings_raised.png", "backdrops/{graphics}/ceres_wings_lowered.png"],
+   "wing_leftovers_file": "objects/ceres_getaway_wings.json",
+   "getaway_sound": "enemy_ceres_ridley_getaway",
+   "heading_words": "text/emergency.json",
+   "message": "ceres_self_destruct_warning",
+   "subtitle": "ceres_self_destruct_subtitle",
+   "told_when_countdown_begins": ["Shaking"],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Haze2": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze_escape.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  }
+ }
+}

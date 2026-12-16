@@ -1,0 +1,142 @@
+{
+ "area": "maridia",
+ "map_cell": [12, 8],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [2, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/red_fish_in_sandless_maridia.json",
+   "music": "west_maridia",
+   "music_set": "maridia",
+   "screens": [2, 0, 1, 0, 0, 1],
+   "scroll_layout": "RedFish"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/red_fish_in_sandless_maridia.json"
+  },
+  "HiddenBallTube": {
+   "kind": "hidden_area",
+   "hides": [[256, 0, 256, 256]],
+   "reveals": [[496, 96, 48, 16], [0, 0, 512, 256]],
+   "remembered_as": "red_fish_hidden_ball_tube"
+  },
+  "ToCaterpillar": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/caterpillar.room",
+   "leads_to_exit": "ToRedFish",
+   "arrival_offset": [40, 40]
+  },
+  "ToMtEverest": {
+   "kind": "door",
+   "at": [608, 496],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/mt_everest.room",
+   "leads_to_exit": "ToRedFish",
+   "arrival_offset": [32, -24]
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [704, 432],
+   "speed": 0.5,
+   "radius": 1,
+   "angle_step": 16,
+   "starts_facing": "right",
+   "look": "red_fish"
+  },
+  "Zebbo": {
+   "definition": "enemies/zebbo.json",
+   "at": [136, 204],
+   "always_active": true
+  },
+  "Zebbo2": {
+   "definition": "enemies/zebbo.json",
+   "at": [136, 212],
+   "always_active": true
+  },
+  "Zebbo3": {
+   "definition": "enemies/zebbo.json",
+   "at": [136, 220],
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToCaterpillar"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [608, 464],
+   "closes_behind_entry": "ToMtEverest"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [512, 96],
+   "target": "Screen2x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [480, 96],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToCaterpillar"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen2x0",
+   "what": "close",
+   "at_entry": "ToCaterpillar"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 384,
+   "high_surface": 384,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_red_fish.png",
+   "scroll_share": [1, 0.75]
+  }
+ }
+}

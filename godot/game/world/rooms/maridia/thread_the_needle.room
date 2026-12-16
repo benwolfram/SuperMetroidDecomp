@@ -1,0 +1,169 @@
+{
+ "area": "maridia",
+ "map_cell": [27, 6],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/thread_the_needle_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "ThreadTheNeedle"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/thread_the_needle_in_sandless_maridia.json"
+  },
+  "ToBugSandHole": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/bug_sand_hole.room",
+   "leads_to_exit": "ToThreadTheNeedle",
+   "arrival_offset": [40, 40]
+  },
+  "ToMaridiaElevator": {
+   "kind": "door",
+   "at": [1776, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/maridia_elevator.room",
+   "leads_to_exit": "ToThreadTheNeedle",
+   "arrival_offset": [-24, 40]
+  },
+  "Puyo": {
+   "definition": "enemies/puyo.json",
+   "at": [280, 140],
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Puyo2": {
+   "definition": "enemies/puyo.json",
+   "at": [324, 172],
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Puyo3": {
+   "definition": "enemies/puyo.json",
+   "at": [708, 140],
+   "hop_cooldown": 64,
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Puyo4": {
+   "definition": "enemies/puyo.json",
+   "at": [1528, 108],
+   "hop_cooldown": 48,
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Puyo5": {
+   "definition": "enemies/puyo.json",
+   "at": [1040, 108],
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Puyo6": {
+   "definition": "enemies/puyo.json",
+   "at": [1136, 140],
+   "hop_cooldown": 64,
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Puyo7": {
+   "definition": "enemies/puyo.json",
+   "at": [1088, 92],
+   "hop_cooldown": 16,
+   "big_hop_distance": 22,
+   "look": "thread_the_needle"
+  },
+  "Choot": {
+   "definition": "enemies/choot.json",
+   "at": [216, 140],
+   "falling_path": "very_wide",
+   "jump_delay": 0
+  },
+  "Choot2": {
+   "definition": "enemies/choot.json",
+   "at": [432, 172],
+   "falling_path": "very_wide",
+   "pattern_loops": 2,
+   "jump_delay": 0
+  },
+  "Choot3": {
+   "definition": "enemies/choot.json",
+   "at": [792, 108],
+   "falling_path": "very_wide",
+   "jump_delay": 0
+  },
+  "Choot4": {
+   "definition": "enemies/choot.json",
+   "at": [1304, 172],
+   "falling_path": "very_wide",
+   "pattern_loops": 2,
+   "jump_delay": 0
+  },
+  "Choot5": {
+   "definition": "enemies/choot.json",
+   "at": [1448, 140],
+   "falling_path": "wide",
+   "pattern_loops": 2,
+   "jump_delay": 0
+  },
+  "Choot6": {
+   "definition": "enemies/choot.json",
+   "at": [632, 172],
+   "falling_path": "normal",
+   "pattern_loops": 3,
+   "jump_delay": 0
+  },
+  "Choot7": {
+   "definition": "enemies/choot.json",
+   "at": [936, 172],
+   "falling_path": "normal",
+   "pattern_loops": 3,
+   "jump_delay": 0
+  },
+  "Choot8": {
+   "definition": "enemies/choot.json",
+   "at": [1628, 172],
+   "falling_path": "very_wide",
+   "pattern_loops": 2,
+   "jump_delay": 0
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToBugSandHole"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1760, 96],
+   "closes_behind_entry": "ToMaridiaElevator"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 181,
+   "high_surface": 181,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_thread_the_needle.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

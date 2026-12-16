@@ -1,0 +1,122 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [17, 16],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/sponge_bath_in_wrecked_ship_power_on.json",
+   "keeps_music": true,
+   "screens": [2, 2],
+   "scroll_layout": "SpongeBath",
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/sponge_bath_in_wrecked_ship_power_off.json",
+   "keeps_music": true,
+   "screens": [2, 2],
+   "scroll_layout": "SpongeBath"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/sponge_bath_in_wrecked_ship_power_off.json"
+  },
+  "ToSpikyDeath": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/spiky_death.room",
+   "leads_to_exit": "ToSpongeBath",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWreckedShipMainShaft": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_main_shaft.room",
+   "leads_to_exit": "ToSpongeBath",
+   "arrival_offset": [40, 40]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWreckedShipMainShaft"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToSpikyDeath"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToSpikyDeath"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/wrecked_ship_panels_vents.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Bull": {
+   "definition": "enemies/bull.json",
+   "at": [240, 136],
+   "acceleration_interval": 6,
+   "deceleration_interval": 2,
+   "maximum_speed": 6.99609375,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "always_active": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 168,
+   "high_surface": 168,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  }
+ }
+}

@@ -42,9 +42,14 @@ project/assembly_name="Engine"
 text_editor/behavior/indent/type=1
 text_editor/behavior/indent/size=4
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/rooms/plugin.cfg")
+
 [engine]
 
 game_definition="res://game/game_definition.tres"
+own_files="res://game/world"
 
 [input_devices]
 

@@ -1,0 +1,128 @@
+{
+ "area": "brinstar",
+ "map_cell": [8, 14],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/waterway_energy_tank_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [0, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "WaterwayEnergyTank"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/waterway_energy_tank_in_green_blue_brinstar.json"
+  },
+  "ToBigPink": {
+   "kind": "door",
+   "at": [1776, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/big_pink.room",
+   "leads_to_exit": "ToWaterwayEnergyTank",
+   "arrival_offset": [-24, 40]
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [320, 174],
+   "radius": 1,
+   "angle_step": 16,
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Puyo": {
+   "definition": "enemies/puyo.json",
+   "at": [361, 179],
+   "hop_cooldown": 2,
+   "big_hop_distance": 1,
+   "look": "crab_maze"
+  },
+  "Puyo2": {
+   "definition": "enemies/puyo.json",
+   "at": [503, 179],
+   "hop_cooldown": 2,
+   "big_hop_distance": 1,
+   "look": "crab_maze"
+  },
+  "Puyo3": {
+   "definition": "enemies/puyo.json",
+   "at": [548, 181],
+   "hop_cooldown": 2,
+   "big_hop_distance": 1,
+   "look": "crab_maze"
+  },
+  "Skultera2": {
+   "definition": "enemies/skultera.json",
+   "at": [587, 174],
+   "radius": 1,
+   "angle_step": 16,
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Zero": {
+   "definition": "enemies/zero.json",
+   "at": [1072, 184],
+   "crawl_speed": 0.25
+  },
+  "Zero2": {
+   "definition": "enemies/zero.json",
+   "at": [1520, 88],
+   "starts_on": "above",
+   "crawl_speed": 0.25
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [72, 152],
+   "remembered_as": "waterway_energy_tank_exposed_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1760, 96],
+   "closes_behind_entry": "ToBigPink"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [240, 144],
+   "size": [16, 48],
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 168,
+   "high_surface": 168,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_thin_horizontal_pattern.png",
+   "scroll_share": [0.75, 0]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

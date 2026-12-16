@@ -1,0 +1,49 @@
+{
+ "area": "tourian",
+ "map_cell": [16, 18],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/save_room_door_on_right_in_save_station.json",
+   "music": "tourian",
+   "music_set": "tourian",
+   "screens": [2],
+   "scroll_layout": "MotherBrainSave"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/save_room_door_on_right_in_save_station.json"
+  },
+  "ToRinkaShaft": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/rinka_shaft.room",
+   "leads_to_exit": "ToMotherBrainSave",
+   "arrival_offset": [-24, 40]
+  },
+  "SaveStation": {
+   "definition": "objects/save_station.json",
+   "at": [88, 128],
+   "resumes_at": "AtMotherBrainSave"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToRinkaShaft"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_save_room_door_on_right.png"
+  },
+  "AtMotherBrainSave": {
+   "kind": "entry_point",
+   "at": [96, 152],
+   "places_view": true
+  }
+ }
+}

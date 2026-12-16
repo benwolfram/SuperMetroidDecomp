@@ -1,0 +1,85 @@
+{
+ "area": "maridia",
+ "map_cell": [32, 16],
+ "map_cells": [[0, 0], [0, 1], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/springball_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 0, 2, 2],
+   "scroll_layout": "Springball"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/springball_in_sandy_maridia.json",
+   "lit_through": ["tiles/sandy_maridia/100.png", "tiles/sandy_maridia/101.png", "tiles/sandy_maridia/102.png", "tiles/sandy_maridia/69.png", "tiles/sandy_maridia/70.png", "tiles/sandy_maridia/71.png", "tiles/sandy_maridia/72.png", "tiles/sandy_maridia/73.png"]
+  },
+  "ShownToDisplay1x0": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 0]
+  },
+  "ToShaktool": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/shaktool.room",
+   "leads_to_exit": "ToSpringball",
+   "arrival_offset": [40, 40]
+  },
+  "SpringBall": {
+   "definition": "items/spring_ball.json",
+   "at": [392, 360],
+   "remembered_as": "springball_chozo_spring_ball"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [384, 352],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "springball_chozo_spring_ball"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToShaktool"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 176,
+   "high_surface": 176,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_springball.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

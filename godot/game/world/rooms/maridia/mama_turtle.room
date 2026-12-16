@@ -1,0 +1,102 @@
+{
+ "area": "maridia",
+ "map_cell": [17, 13],
+ "map_cells": [[0, 3], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/mama_turtle_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1],
+   "scroll_layout": "MamaTurtle"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/mama_turtle_in_sandless_maridia.json"
+  },
+  "ToFishTank": {
+   "kind": "door",
+   "at": [0, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/fish_tank.room",
+   "leads_to_exit": "ToMamaTurtle",
+   "arrival_offset": [40, 40]
+  },
+  "MamaTurtle": {
+   "definition": "enemies/mama_turtle.json",
+   "at": [472, 973],
+   "always_active": true
+  },
+  "BabyTurtle": {
+   "definition": "enemies/baby_turtle.json",
+   "at": [432, 973],
+   "mother": "MamaTurtle",
+   "always_active": true
+  },
+  "BabyTurtle2": {
+   "definition": "enemies/baby_turtle.json",
+   "at": [472, 973],
+   "mother": "MamaTurtle",
+   "always_active": true
+  },
+  "BabyTurtle3": {
+   "definition": "enemies/baby_turtle.json",
+   "at": [488, 973],
+   "mother": "MamaTurtle",
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "BabyTurtle4": {
+   "definition": "enemies/baby_turtle.json",
+   "at": [536, 973],
+   "mother": "MamaTurtle",
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [504, 168],
+   "remembered_as": "mama_turtle_exposed_energy_tank"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [712, 472],
+   "remembered_as": "mama_turtle_shot_block_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 864],
+   "closes_behind_entry": "ToFishTank"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 698,
+   "high_surface": 698,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_mama_turtle.png",
+   "scroll_share": [1, 0.75]
+  }
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "area": "maridia",
+ "map_cell": [14, 5],
+ "map_cells": [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/northwest_maridia_bug_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 0, 0, 0, 2, 0, 2, 2],
+   "scroll_layout": "NorthwestMaridiaBug"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/northwest_maridia_bug_in_sandless_maridia.json"
+  },
+  "ShownToDisplay1x0": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 0]
+  },
+  "ShownToDisplay1x1": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 256]
+  },
+  "ToPseudoPlasmaSpark": {
+   "kind": "door",
+   "at": [1008, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/pseudo_plasma_spark.room",
+   "leads_to_exit": "ToNorthwestMaridiaBug",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWateringHole": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 1.25,
+   "leads_to_room": "rooms/maridia/watering_hole.room",
+   "leads_to_exit": "ToNorthwestMaridiaBug",
+   "arrival_offset": [40, 40]
+  },
+  "Owtch": {
+   "definition": "enemies/owtch.json",
+   "at": [64, 456],
+   "starts_by": "moving_right",
+   "speed": 0.25,
+   "travel_distance": 16
+  },
+  "Owtch2": {
+   "definition": "enemies/owtch.json",
+   "at": [184, 456]
+  },
+  "Owtch3": {
+   "definition": "enemies/owtch.json",
+   "at": [368, 456],
+   "travel_distance": 64
+  },
+  "Owtch4": {
+   "definition": "enemies/owtch.json",
+   "at": [408, 456],
+   "starts_by": "moving_right",
+   "underground_wait": 128,
+   "speed": 0.25
+  },
+  "Owtch5": {
+   "definition": "enemies/owtch.json",
+   "at": [656, 440],
+   "starts_by": "moving_right",
+   "travel_distance": 16
+  },
+  "Owtch6": {
+   "definition": "enemies/owtch.json",
+   "at": [776, 456],
+   "underground_wait": 192,
+   "speed": 0.25
+  },
+  "Owtch7": {
+   "definition": "enemies/owtch.json",
+   "at": [888, 456],
+   "starts_by": "moving_right",
+   "underground_wait": 192
+  },
+  "MaridiaFly": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [32, 272]
+  },
+  "MaridiaFly2": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [24, 320]
+  },
+  "MaridiaFly3": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [16, 368]
+  },
+  "MaridiaFly4": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [752, 352]
+  },
+  "MaridiaFly5": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [864, 320]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWateringHole"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 352],
+   "closes_behind_entry": "ToPseudoPlasmaSpark"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [512, 352],
+   "size": [16, 64],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [240, 352],
+   "size": [16, 64],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 437,
+   "high_surface": 437,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_northwest_maridia_bug.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "area": "norfair",
+ "map_cell": [22, 11],
+ "map_cells": [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/lava_dive_in_heated_norfair.json",
+   "music": "upper_norfair",
+   "music_is_theme": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/lava_dive_in_heated_norfair.json"
+  },
+  "ToKronicBoost": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/kronic_boost.room",
+   "leads_to_exit": "ToLavaDive",
+   "arrival_offset": [-24, 40]
+  },
+  "ToLowerNorfairElevator": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lower_norfair_elevator.room",
+   "leads_to_exit": "ToLavaDive",
+   "arrival_offset": [40, 40]
+  },
+  "Namihe": {
+   "definition": "enemies/namihe.json",
+   "at": [496, 264],
+   "level_distance": 128,
+   "launch_speed": 1.5
+  },
+  "Namihe2": {
+   "definition": "enemies/namihe.json",
+   "at": [288, 464],
+   "level_distance": 128,
+   "launch_speed": 1.5,
+   "starts_facing": "right"
+  },
+  "Namihe3": {
+   "definition": "enemies/namihe.json",
+   "at": [288, 584],
+   "level_distance": 128,
+   "launch_speed": 1.5,
+   "starts_facing": "right"
+  },
+  "Namihe4": {
+   "definition": "enemies/namihe.json",
+   "at": [639, 568],
+   "level_distance": 128,
+   "launch_speed": 1.5
+  },
+  "Namihe5": {
+   "definition": "enemies/namihe.json",
+   "at": [912, 280],
+   "level_distance": 128,
+   "launch_speed": 1.5
+  },
+  "Namihe6": {
+   "definition": "enemies/namihe.json",
+   "at": [832, 408],
+   "level_distance": 128,
+   "launch_speed": 1.5
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToLowerNorfairElevator"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToKronicBoost"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 208,
+   "high_surface": 208
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_small_pattern_brown_purple.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

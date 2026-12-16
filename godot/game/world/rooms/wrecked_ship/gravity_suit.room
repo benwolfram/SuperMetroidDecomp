@@ -1,0 +1,123 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [10, 14],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/gravity_suit_in_wrecked_ship_power_on.json",
+   "keeps_music": true,
+   "screens": [2],
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/gravity_suit_in_wrecked_ship_power_off.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/gravity_suit_in_wrecked_ship_power_off.json"
+  },
+  "ToBowlingAlley": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/bowling_alley.room",
+   "leads_to_exit": "ToGravitySuit",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWestOcean": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/west_ocean.room",
+   "leads_to_exit": "ToGravitySuit",
+   "arrival_offset": [40, 40]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWestOcean"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToBowlingAlley"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/wrecked_ship_panels_vents.png",
+   "scroll_share": [0, 0]
+  },
+  "GravitySuit": {
+   "definition": "items/gravity_suit.json",
+   "at": [120, 152],
+   "present_when": {
+    "any": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "gravity_suit_chozo_gravity_suit"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [112, 144],
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "gravity_suit_chozo_gravity_suit"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "WreckedShipGreenLights": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/wrecked_ship_green_lights.json",
+   "effect_name": "wrecked_ship_green_lights",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["WreckedShipGreenLights"],
+   "throws": false,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  }
+ }
+}

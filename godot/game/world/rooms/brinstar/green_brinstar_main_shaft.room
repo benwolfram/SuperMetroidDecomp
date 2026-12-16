@@ -1,0 +1,780 @@
+{
+ "area": "brinstar",
+ "map_cell": [9, 1],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10]],
+ "versions": {
+  "entered_by_the_left_or_the_etecoons": {
+   "when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "layout_file": "rooms/brinstar/green_brinstar_main_shaft_in_green_blue_brinstar_way_down.json",
+   "music": "green_brinstar",
+   "music_set": "green_brinstar",
+   "screens": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 2, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0],
+   "scroll_layout": "GreenBrinstarMainShaft"
+  },
+  "otherwise": {
+   "layout_file": "rooms/brinstar/green_brinstar_main_shaft_in_green_blue_brinstar.json",
+   "music": "green_brinstar",
+   "music_set": "green_brinstar",
+   "screens": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 2, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0],
+   "scroll_layout": "GreenBrinstarMainShaft"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/green_brinstar_main_shaft_in_green_blue_brinstar.json"
+  },
+  "ToBrinstarPreMap": {
+   "kind": "door",
+   "at": [0, 1120],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/brinstar_pre_map.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToDachora": {
+   "kind": "door",
+   "at": [240, 1632],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/dachora.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToEarlySupers": {
+   "kind": "door",
+   "at": [240, 1120],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/early_supers.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToEtecoonEnergyTank": {
+   "kind": "door",
+   "at": [512, 2912],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/etecoon_energy_tank.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToGreenBrinstarBeetoms": {
+   "kind": "door",
+   "at": [0, 2656],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_beetoms.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToGreenBrinstarElevator": {
+   "kind": "door",
+   "at": [112, 0],
+   "travel": "up",
+   "size": [32, 16],
+   "leads_to_room": "rooms/crateria/green_brinstar_elevator.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [16, 40]
+  },
+  "ToGreenBrinstarFirefleas": {
+   "kind": "door",
+   "at": [0, 1632],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_firefleas.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToGreenBrinstarSave": {
+   "kind": "door",
+   "at": [0, 1376],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_save.room",
+   "leads_to_exit": "ToGreenBrinstarMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToItsLeftSide": {
+   "kind": "door",
+   "at": [256, 1888],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_main_shaft.room",
+   "leads_to_exit": "ToItsRightSide",
+   "arrival_offset": [40, 40]
+  },
+  "ToItsRightSide": {
+   "kind": "door",
+   "at": [240, 1888],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_main_shaft.room",
+   "leads_to_exit": "ToItsLeftSide",
+   "arrival_offset": [-24, 40]
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [128, 706],
+   "arrives_at_y": 24,
+   "rests_on": [112, 704, 32, 16],
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "Zeela": {
+   "definition": "enemies/zeela.json",
+   "at": [218, 715],
+   "starts_on": "right",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Zeela2": {
+   "definition": "enemies/zeela.json",
+   "at": [112, 920],
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "JetRipper": {
+   "definition": "enemies/jet_ripper.json",
+   "at": [108, 1014],
+   "speed": 1.5,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "starts_facing": "right"
+  },
+  "Zeela3": {
+   "definition": "enemies/zeela.json",
+   "at": [121, 1768],
+   "presses_left": true,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "JetRipper2": {
+   "definition": "enemies/jet_ripper.json",
+   "at": [67, 1352],
+   "speed": 1.5,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "starts_facing": "right"
+  },
+  "Zeela4": {
+   "definition": "enemies/zeela.json",
+   "at": [123, 1528],
+   "starts_on": "right",
+   "presses_up": true,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "Zeela5": {
+   "definition": "enemies/zeela.json",
+   "at": [39, 972],
+   "starts_on": "left",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "Etecoon": {
+   "definition": "objects/etecoon.json",
+   "at": [607, 2968],
+   "present_when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "Etecoon2": {
+   "definition": "objects/etecoon.json",
+   "at": [623, 2968],
+   "route": "run_right_to_teaching_start",
+   "present_when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "Etecoon3": {
+   "definition": "objects/etecoon.json",
+   "at": [639, 2968],
+   "route": "teach_at_once",
+   "present_when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "PowerBombTank": {
+   "definition": "items/power_bomb_tank.json",
+   "at": [968, 1960],
+   "present_when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "remembered_as": "green_brinstar_main_shaft_chozo_power_bomb_tank"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [960, 1952],
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "fact_recorded": "green_brinstar_main_shaft_chozo_power_bomb_tank"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "entered_at": "ToItsLeftSide"
+       },
+       {
+        "entered_at": "ToEtecoonEnergyTank"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 1376],
+   "remembered": "plain",
+   "closes_behind_entry": "ToGreenBrinstarSave",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "remembered_as": "green_brinstar_main_shaft_red_door_facing_right_at1x86"
+  },
+  "RedCap2": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 1120],
+   "remembered": "plain",
+   "closes_behind_entry": "ToBrinstarPreMap",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "remembered_as": "green_brinstar_main_shaft_red_door_facing_right_at1x70"
+  },
+  "RedCap3": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 1120],
+   "remembered": "plain",
+   "closes_behind_entry": "ToEarlySupers",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "remembered_as": "green_brinstar_main_shaft_red_door_facing_left_at14x70"
+  },
+  "RedCap4": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 1632],
+   "remembered": "plain",
+   "closes_behind_entry": "ToDachora",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "remembered_as": "green_brinstar_main_shaft_red_door_facing_left_at14x102"
+  },
+  "RedCap5": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 1632],
+   "remembered": "plain",
+   "closes_behind_entry": "ToGreenBrinstarFirefleas",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   },
+   "remembered_as": "green_brinstar_main_shaft_red_door_facing_right_at1x102"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [224, 1888],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToItsRightSide",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 2656],
+   "closes_behind_entry": "ToGreenBrinstarBeetoms",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [272, 1888],
+   "present_when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [528, 2912],
+   "closes_behind_entry": "ToEtecoonEnergyTank",
+   "present_when": {
+    "any": [
+     {
+      "entered_at": "ToItsLeftSide"
+     },
+     {
+      "entered_at": "ToEtecoonEnergyTank"
+     }
+    ]
+   }
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen3x3": {
+   "kind": "camera_zone",
+   "at": [768, 768]
+  },
+  "Screen1x4": {
+   "kind": "camera_zone",
+   "at": [256, 1024]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen3x4": {
+   "kind": "camera_zone",
+   "at": [768, 1024]
+  },
+  "Screen1x5": {
+   "kind": "camera_zone",
+   "at": [256, 1280]
+  },
+  "Screen2x5": {
+   "kind": "camera_zone",
+   "at": [512, 1280]
+  },
+  "Screen3x5": {
+   "kind": "camera_zone",
+   "at": [768, 1280]
+  },
+  "Screen0x6": {
+   "kind": "camera_zone",
+   "at": [0, 1536]
+  },
+  "Screen1x6": {
+   "kind": "camera_zone",
+   "at": [256, 1536]
+  },
+  "Screen2x6": {
+   "kind": "camera_zone",
+   "at": [512, 1536]
+  },
+  "Screen3x6": {
+   "kind": "camera_zone",
+   "at": [768, 1536]
+  },
+  "Screen0x7": {
+   "kind": "camera_zone",
+   "at": [0, 1792]
+  },
+  "Screen1x7": {
+   "kind": "camera_zone",
+   "at": [256, 1792],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x8": {
+   "kind": "camera_zone",
+   "at": [256, 2048]
+  },
+  "Screen3x8": {
+   "kind": "camera_zone",
+   "at": [768, 2048]
+  },
+  "Screen1x9": {
+   "kind": "camera_zone",
+   "at": [256, 2304]
+  },
+  "Screen3x9": {
+   "kind": "camera_zone",
+   "at": [768, 2304]
+  },
+  "Screen1x10": {
+   "kind": "camera_zone",
+   "at": [256, 2560],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen3x10": {
+   "kind": "camera_zone",
+   "at": [768, 2560]
+  },
+  "Screen0x11": {
+   "kind": "camera_zone",
+   "at": [0, 2816]
+  },
+  "Screen1x11": {
+   "kind": "camera_zone",
+   "at": [256, 2816]
+  },
+  "Screen3x11": {
+   "kind": "camera_zone",
+   "at": [768, 2816]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 1808],
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [112, 1808],
+   "target": "Screen1x7",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [256, 2688],
+   "target": "Screen0x7",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [256, 2688],
+   "target": "Screen1x7",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [256, 2688],
+   "target": "Screen1x10",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [528, 2688],
+   "target": "Screen0x7",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [528, 2688],
+   "target": "Screen1x7",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [528, 2688],
+   "target": "Screen1x10",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [208, 2752],
+   "target": "Screen0x6",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll10": {
+   "kind": "trigger",
+   "at": [208, 2752],
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll11": {
+   "kind": "trigger",
+   "at": [208, 2752],
+   "target": "Screen1x7",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll12": {
+   "kind": "trigger",
+   "at": [208, 2752],
+   "target": "Screen1x10",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x7",
+   "what": "open_to_top",
+   "at_entry": "ToItsLeftSide"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x6",
+   "what": "open_fully",
+   "at_entry": "ToItsRightSide"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "at_entry": "ToItsRightSide"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x6",
+   "what": "open_fully",
+   "at_entry": "ToGreenBrinstarBeetoms"
+  },
+  "Arriving5": {
+   "kind": "trigger",
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "at_entry": "ToGreenBrinstarBeetoms"
+  },
+  "Arriving6": {
+   "kind": "trigger",
+   "target": "Screen1x7",
+   "what": "open_to_top",
+   "at_entry": "ToEtecoonEnergyTank"
+  },
+  "Arriving7": {
+   "kind": "trigger",
+   "target": "Screen1x7",
+   "what": "open_to_top",
+   "at_entry": "ToGreenBrinstarElevator"
+  },
+  "BrinstarBlueBackgroundSpores": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/brinstar_blue_background_spores.json",
+   "effect_name": "brinstar_blue_background_spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_vertical_glow_patches.png",
+   "scroll_share": [1, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "AtGreenBrinstarMainShaftElevator": {
+   "kind": "entry_point",
+   "at": [128, 680],
+   "places_view": true,
+   "view_at": [0, 512]
+  }
+ }
+}

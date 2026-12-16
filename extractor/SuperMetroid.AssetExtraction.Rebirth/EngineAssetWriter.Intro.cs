@@ -20,8 +20,8 @@ namespace SuperMetroid.AssetExtraction.Engine;
 public sealed partial class EngineAssetWriter
 {
     /// <summary>The scenes of the two rooms the opening's flashbacks are played in.</summary>
-    private const string IntroMotherBrainRoomScene = "res://game/cinematics/intro_mother_brain_room.tscn",
-        IntroDiscoveryRoomScene = "res://game/cinematics/intro_discovery_room.tscn";
+    private const string IntroMotherBrainRoomScene = "cinematics/intro_mother_brain_room.room",
+        IntroDiscoveryRoomScene = "cinematics/intro_discovery_room.room";
 
     /// <summary>The entry point Samus starts a flashback at, as both rooms' scenes name it.</summary>
     private const string IntroRoomEntry = "Start";

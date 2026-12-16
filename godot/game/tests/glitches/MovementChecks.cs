@@ -3661,7 +3661,7 @@ public sealed class MovementChecks
                 2 => (Facing.Right, true),
                 _ => (Facing.Left, true),
             };
-            using var play = new GlitchPlay(ship ? "res://game/rooms/wrecked_ship/bowling_alley.tscn" : "res://game/rooms/norfair/acid_statue.tscn",
+            using var play = new GlitchPlay(ship ? "rooms/wrecked_ship/bowling_alley.room" : "rooms/norfair/acid_statue.room",
                 PixelPosition.FromWhole(40, 40), facing);
             Samus samus = play.Samus;
             Game.Enemies.ChozoStatue statue = play.Room.Enemies.OfType<Game.Enemies.ChozoStatue>().Single();

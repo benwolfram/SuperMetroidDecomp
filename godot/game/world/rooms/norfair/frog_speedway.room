@@ -1,0 +1,80 @@
+{
+ "area": "norfair",
+ "map_cell": [12, 6],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/frog_speedway_in_unheated_norfair.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "FrogSpeedway"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/frog_speedway_in_unheated_norfair.json"
+  },
+  "ToFrogSave": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/frog_save.room",
+   "leads_to_exit": "ToFrogSpeedway",
+   "arrival_offset": [40, 40]
+  },
+  "ToUpperNorfairFarming": {
+   "kind": "door",
+   "at": [2032, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/upper_norfair_farming.room",
+   "leads_to_exit": "ToFrogSpeedway",
+   "arrival_offset": [-24, 40]
+  },
+  "Beetom": {
+   "definition": "enemies/beetom.json",
+   "at": [696, 152]
+  },
+  "Beetom2": {
+   "definition": "enemies/beetom.json",
+   "at": [744, 152]
+  },
+  "Beetom3": {
+   "definition": "enemies/beetom.json",
+   "at": [784, 152]
+  },
+  "Beetom4": {
+   "definition": "enemies/beetom.json",
+   "at": [912, 152]
+  },
+  "Beetom5": {
+   "definition": "enemies/beetom.json",
+   "at": [1024, 152]
+  },
+  "Beetom6": {
+   "definition": "enemies/beetom.json",
+   "at": [1120, 152]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToFrogSave"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [2016, 96],
+   "closes_behind_entry": "ToUpperNorfairFarming"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_small_pattern_brown_purple_bright.png",
+   "scroll_share": [0.75, 0]
+  }
+ }
+}

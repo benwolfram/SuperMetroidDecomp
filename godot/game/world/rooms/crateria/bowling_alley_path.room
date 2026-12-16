@@ -1,0 +1,108 @@
+{
+ "area": "crateria",
+ "map_cell": [41, 3],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/bowling_alley_path_in_upper_crateria.json",
+   "keeps_music": true,
+   "screens": [2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/bowling_alley_path_in_upper_crateria.json"
+  },
+  "ToPreBowling": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/pre_bowling.room",
+   "leads_to_exit": "ToBowlingAlleyPath",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWestOcean": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/west_ocean.room",
+   "leads_to_exit": "ToBowlingAlleyPath",
+   "arrival_offset": [40, 40]
+  },
+  "Choot": {
+   "definition": "enemies/choot.json",
+   "at": [112, 204],
+   "falling_path": "very_wide",
+   "pattern_loops": 4,
+   "jump_delay": 0
+  },
+  "Choot2": {
+   "definition": "enemies/choot.json",
+   "at": [224, 204],
+   "falling_path": "very_wide",
+   "pattern_loops": 4,
+   "jump_delay": 0
+  },
+  "Choot3": {
+   "definition": "enemies/choot.json",
+   "at": [336, 204],
+   "falling_path": "very_wide",
+   "pattern_loops": 4,
+   "jump_delay": 0
+  },
+  "Waver": {
+   "definition": "enemies/waver.json",
+   "at": [170, 93],
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Waver2": {
+   "definition": "enemies/waver.json",
+   "at": [233, 117],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Waver3": {
+   "definition": "enemies/waver.json",
+   "at": [310, 99],
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWestOcean"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToPreBowling"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 176,
+   "high_surface": 176,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_horizontal_pattern_rocks.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

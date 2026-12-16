@@ -1,0 +1,161 @@
+{
+ "area": "brinstar",
+ "map_cell": [47, 20],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
+ "versions": {
+  "kraid_defeated": {
+   "when": {
+    "fact_recorded": "kraid_defeated"
+   },
+   "layout_file": "rooms/brinstar/mini_kraid_in_red_brinstar_kraid.json",
+   "music": "elevator",
+   "music_set": "kraid_and_phantoon_battles",
+   "screens": [2, 2, 2, 2, 2, 2]
+  },
+  "otherwise": {
+   "layout_file": "rooms/brinstar/mini_kraid_in_red_brinstar_kraid.json",
+   "music": "boss_room_tension",
+   "music_set": "kraid_and_phantoon_battles",
+   "screens": [2, 2, 2, 2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/mini_kraid_in_red_brinstar_kraid.json"
+  },
+  "ToKraidEyeDoor": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/kraid_eye_door.room",
+   "leads_to_exit": "ToMiniKraid",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWarehouseKihunter": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_kihunter.room",
+   "leads_to_exit": "ToMiniKraid",
+   "arrival_offset": [40, 40]
+  },
+  "PirateGreenWalking": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [217, 160],
+   "patrol_reach": 80,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateGreenWalking2": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [288, 160],
+   "patrol_reach": 80,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateGreenWalking3": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [500, 160],
+   "patrol_reach": 80,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "FakeKraid": {
+   "definition": "enemies/fake_kraid.json",
+   "at": [1328, 160],
+   "always_active": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [1504, 96],
+   "held_shut_by": {
+    "enemies_killed": "4"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "enemies_killed": "4"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToKraidEyeDoor",
+   "remembered_as": "mini_kraid_grey_door_facing_left"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "4"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "enemies_killed": "4"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "enemies_killed": "4"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToWarehouseKihunter",
+   "remembered_as": "mini_kraid_grey_door_facing_right"
+  },
+  "ZebesWakes2": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "4"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_narrow_vertical_tower_brick_vines.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

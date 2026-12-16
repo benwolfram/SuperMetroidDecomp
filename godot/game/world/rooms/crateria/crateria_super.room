@@ -1,0 +1,172 @@
+{
+ "area": "crateria",
+ "map_cell": [21, 10],
+ "map_cells": [[0, 0], [0, 7], [1, 0], [1, 7], [2, 0], [2, 7], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/crateria_super_in_lower_crateria.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, 2, 2],
+   "scroll_layout": "CrateriaSuper"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/crateria_super_in_lower_crateria.json"
+  },
+  "ToClimbLower": {
+   "kind": "door",
+   "at": [0, 1888],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/climb.room",
+   "leads_to_exit": "ToCrateriaSuperLower",
+   "arrival_offset": [40, 40]
+  },
+  "ToClimbUpper": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/climb.room",
+   "leads_to_exit": "ToCrateriaSuperUpper",
+   "arrival_offset": [40, 40]
+  },
+  "Boyon": {
+   "definition": "enemies/boyon.json",
+   "at": [600, 1960],
+   "speed_multiplier": 8,
+   "jump_height": 64,
+   "reach": 32
+  },
+  "Boyon2": {
+   "definition": "enemies/boyon.json",
+   "at": [632, 1960],
+   "speed_multiplier": 8,
+   "jump_height": 64,
+   "reach": 32
+  },
+  "Boyon3": {
+   "definition": "enemies/boyon.json",
+   "at": [664, 1960],
+   "speed_multiplier": 8,
+   "jump_height": 64,
+   "reach": 32
+  },
+  "Boyon4": {
+   "definition": "enemies/boyon.json",
+   "at": [696, 1960],
+   "speed_multiplier": 8,
+   "jump_height": 64,
+   "reach": 32
+  },
+  "SuperMissileTank": {
+   "definition": "items/super_missile_tank.json",
+   "at": [952, 152],
+   "remembered_as": "crateria_super_exposed_super_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToClimbUpper"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1888],
+   "closes_behind_entry": "ToClimbLower"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen1x4": {
+   "kind": "camera_zone",
+   "at": [256, 1024]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen0x5": {
+   "kind": "camera_zone",
+   "at": [0, 1280]
+  },
+  "Screen1x5": {
+   "kind": "camera_zone",
+   "at": [256, 1280]
+  },
+  "Screen2x5": {
+   "kind": "camera_zone",
+   "at": [512, 1280]
+  },
+  "Screen0x6": {
+   "kind": "camera_zone",
+   "at": [0, 1536]
+  },
+  "Screen1x6": {
+   "kind": "camera_zone",
+   "at": [256, 1536]
+  },
+  "Screen2x6": {
+   "kind": "camera_zone",
+   "at": [512, 1536]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid_water.json",
+   "low_surface": 2016,
+   "high_surface": 2016,
+   "tide_reach": 32,
+   "tide_turn_above": 0.5,
+   "tide_turn_below": 0.875
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_mechanical.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

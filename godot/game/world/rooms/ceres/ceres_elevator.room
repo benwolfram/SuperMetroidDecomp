@@ -1,0 +1,287 @@
+{
+ "area": "ceres",
+ "map_cell": [12, 14],
+ "map_cells": [[0, -3], [0, -2], [0, -1], [0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "ceres_ridley_defeated": {
+   "when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "layout_file": "rooms/ceres/ceres_elevator_in_white_ceres_elevator.json",
+   "keeps_music": true,
+   "screens": [1, 1, 2]
+  },
+  "otherwise": {
+   "layout_file": "rooms/ceres/ceres_elevator_in_blue_ceres_elevator.json",
+   "music": "ceres_station",
+   "music_set": "ceres",
+   "screens": [1, 1, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/ceres/ceres_elevator_in_blue_ceres_elevator.json"
+  },
+  "ToFallingTile": {
+   "kind": "door",
+   "at": [240, 608],
+   "samus_step": 0.78125,
+   "shows_tiles_through": false,
+   "leads_to_room": "rooms/ceres/falling_tile.room",
+   "leads_to_exit": "ToCeresElevator",
+   "arrival_offset": [-24, 40]
+  },
+  "ElevatorDoor": {
+   "definition": "objects/ceres_elevator_door.json",
+   "at": [232, 631],
+   "floor": "Floor",
+   "platform_pictures": ["backdrops/{graphics}/ceres_elevator_light.png", "backdrops/{graphics}/ceres_elevator_dark.png"],
+   "turns_with_enemies": true
+  },
+  "CeresDoor": {
+   "definition": "objects/ceres_door_left.json",
+   "at": [224, 639],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "Shaking": {
+   "kind": "ceres_shaking",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "DoorColours": {
+   "kind": "ceres_door_colours",
+   "colours_file": "objects/ceres_doors_escaping.json",
+   "doors": ["ElevatorDoor", "CeresDoor"],
+   "starts_when": {
+    "fact_recorded": "ceres_ridley_escaped"
+   },
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Haze": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Floor": {
+   "kind": "turning_floor",
+   "picture": "backdrops/{graphics}/ceres_elevator_shaft.png",
+   "lies_at": [0, -1],
+   "parts": {
+    "Platform": {
+     "kind": "actor_visual",
+     "at": [112, 96]
+    },
+    "PlatformGlow": {
+     "kind": "surface_emission",
+     "visual": "Platform"
+    },
+    "Lamp": {
+     "kind": "actor_visual",
+     "at": [117, 123],
+     "picture": "backdrops/{graphics}/ceres_elevator_lamp.png"
+    },
+    "LampGlow": {
+     "kind": "surface_emission",
+     "visual": "Lamp",
+     "follows_colours": true
+    }
+   }
+  },
+  "Arrival": {
+   "kind": "ceres_arrival",
+   "pad_timeline": "objects/ceres_arrival_pad.json",
+   "platform_timeline": "objects/ceres_arrival_platform.json",
+   "pad": "ArrivalPad",
+   "platform": "ArrivalPlatform",
+   "covers": "Floor/Platform",
+   "starts_at_entry": "AtCeresElevator",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "ArrivalPad": {
+   "kind": "actor_visual"
+  },
+  "ArrivalPlatform": {
+   "kind": "actor_visual"
+  },
+  "ArrivalPadGlow": {
+   "kind": "surface_emission",
+   "visual": "ArrivalPad"
+  },
+  "ElevatorRoomWall": {
+   "definition": "objects/ceres_door_left.json",
+   "at": [224, 639],
+   "visible": false,
+   "opens_when_near": 0,
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true
+  },
+  "Steam": {
+   "definition": "objects/ceres_steam_left.json",
+   "at": [94, 108],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam2": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [162, 108],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam3": {
+   "definition": "objects/ceres_steam_left.json",
+   "at": [158, 200],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam4": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [98, 200],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam5": {
+   "definition": "objects/ceres_steam_left.json",
+   "at": [94, 296],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam6": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [162, 296],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam7": {
+   "definition": "objects/ceres_steam_left.json",
+   "at": [158, 392],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam8": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [98, 408],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam9": {
+   "definition": "objects/ceres_steam_left.json",
+   "at": [94, 504],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam10": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [162, 504],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam11": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [114, 600],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "DoorColours2": {
+   "kind": "ceres_door_colours",
+   "colours_file": "objects/ceres_doors_escaping.json",
+   "doors": ["ElevatorDoor"],
+   "starts_when": {
+    "fact_recorded": "ceres_ridley_escaped"
+   },
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  },
+  "Haze2": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze_escape.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  },
+  "Shaft": {
+   "kind": "ceres_shaft",
+   "floor": "Floor",
+   "steam": ["Steam", "Steam2", "Steam3", "Steam4", "Steam5", "Steam6", "Steam7", "Steam8", "Steam9", "Steam10", "Steam11"],
+   "landing_room": "rooms/crateria/landing_site.room",
+   "landing_entry": "AtZebesArrival",
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  },
+  "AtCeresElevator": {
+   "kind": "entry_point",
+   "at": [128, 0],
+   "places_view": true
+  }
+ }
+}

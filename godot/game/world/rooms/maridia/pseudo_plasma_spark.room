@@ -1,0 +1,170 @@
+{
+ "area": "maridia",
+ "map_cell": [18, 5],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/pseudo_plasma_spark_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+   "scroll_layout": "PseudoPlasmaSpark"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/pseudo_plasma_spark_in_sandless_maridia.json"
+  },
+  "ToCrabShaft": {
+   "kind": "door",
+   "at": [96, 752],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/crab_shaft.room",
+   "leads_to_exit": "ToPseudoPlasmaSpark",
+   "arrival_offset": [32, -24]
+  },
+  "ToNorthwestMaridiaBug": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/northwest_maridia_bug.room",
+   "leads_to_exit": "ToPseudoPlasmaSpark",
+   "arrival_offset": [40, 40]
+  },
+  "ToPlasmaSpark": {
+   "kind": "door",
+   "at": [1008, 144],
+   "size": [16, 16],
+   "leads_to_room": "rooms/maridia/plasma_spark.room",
+   "leads_to_exit": "FromPseudoPlasmaSparkToPlasmaSpark",
+   "arrival_offset": [-24, -8]
+  },
+  "Owtch": {
+   "definition": "enemies/owtch.json",
+   "at": [384, 696],
+   "starts_by": "moving_right",
+   "travel_distance": 48
+  },
+  "Choot": {
+   "definition": "enemies/choot.json",
+   "at": [240, 420],
+   "falling_path": "very_wide",
+   "pattern_loops": 3,
+   "jump_delay": 2
+  },
+  "Choot2": {
+   "definition": "enemies/choot.json",
+   "at": [528, 380],
+   "falling_path": "normal",
+   "pattern_loops": 4,
+   "jump_delay": 4
+  },
+  "Choot3": {
+   "definition": "enemies/choot.json",
+   "at": [680, 316],
+   "falling_path": "wide",
+   "pattern_loops": 2
+  },
+  "Choot4": {
+   "definition": "enemies/choot.json",
+   "at": [784, 220],
+   "falling_path": "normal",
+   "pattern_loops": 2,
+   "jump_delay": 8
+  },
+  "Choot5": {
+   "definition": "enemies/choot.json",
+   "at": [872, 156],
+   "falling_path": "normal",
+   "pattern_loops": 2,
+   "jump_delay": 4
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [112, 600],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Skultera2": {
+   "definition": "enemies/skultera.json",
+   "at": [448, 640],
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Choot6": {
+   "definition": "enemies/choot.json",
+   "at": [952, 480],
+   "falling_path": "normal",
+   "pattern_loops": 5,
+   "jump_delay": 8
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [712, 648],
+   "remembered_as": "pseudo_plasma_spark_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToNorthwestMaridiaBug"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 720],
+   "closes_behind_entry": "ToCrabShaft"
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [496, 608],
+   "size": [16, 64],
+   "target": "Screen2x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [464, 608],
+   "size": [16, 64],
+   "target": "Screen2x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 437,
+   "high_surface": 437,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_pseudo_plasma_spark.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

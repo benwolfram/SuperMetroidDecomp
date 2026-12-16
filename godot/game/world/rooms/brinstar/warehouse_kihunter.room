@@ -1,0 +1,231 @@
+{
+ "area": "brinstar",
+ "map_cell": [45, 19],
+ "map_cells": [[0, 0], [1, 0], [1, 1], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/warehouse_kihunter_in_red_brinstar_kraid.json",
+   "music": "red_brinstar",
+   "music_set": "red_brinstar",
+   "screens": [1, 2, 2, 0, 0, 2, 0, 0],
+   "scroll_layout": "WarehouseKihunter"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/warehouse_kihunter_in_red_brinstar_kraid.json"
+  },
+  "ToMiniKraid": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/mini_kraid.room",
+   "leads_to_exit": "ToWarehouseKihunter",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWarehouseSave": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_save.room",
+   "leads_to_exit": "ToWarehouseKihunter",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWarehouseZeela": {
+   "kind": "door",
+   "at": [96, 240],
+   "travel": "down",
+   "samus_step": 2.25,
+   "size": [64, 16],
+   "leads_to_room": "rooms/brinstar/warehouse_zeela.room",
+   "leads_to_exit": "ToWarehouseKihunter",
+   "arrival_offset": [32, -24]
+  },
+  "KihunterGreen": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [361, 112],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterGreen2": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [649, 89],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterGreen3": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [510, 99],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterGreen4": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [578, 122],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [744, 136],
+   "remembered_as": "warehouse_kihunter_shot_block_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToWarehouseSave"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 192],
+   "closes_behind_entry": "ToWarehouseZeela"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 352],
+   "closes_behind_entry": "ToMiniKraid"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [368, 176],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [368, 176],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [368, 224],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [368, 224],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [176, 64],
+   "size": [16, 128],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [624, 192],
+   "target": "Screen3x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [624, 192],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [736, 192],
+   "target": "Screen3x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [736, 192],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen2x0",
+   "what": "open_to_top",
+   "at_entry": "ToWarehouseSave"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen3x0",
+   "what": "open_to_top",
+   "at_entry": "ToWarehouseSave"
+  },
+  "BeaconFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/beacon_flashing.json",
+   "effect_name": "beacon_flashing"
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["BeaconFlashing"],
+   "throws": false
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_warehouse_kihunter.png",
+   "scroll_share": [0.75, 1]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

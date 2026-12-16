@@ -1,0 +1,98 @@
+{
+ "area": "crateria",
+ "map_cell": [17, 8],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "zebes_awake": {
+   "when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "layout_file": "rooms/crateria/final_missile_bombway_in_lower_crateria.json",
+   "keeps_music": true,
+   "screens": [2, 2],
+   "scroll_layout": "FinalMissileBombway"
+  },
+  "otherwise": {
+   "layout_file": "rooms/crateria/final_missile_bombway_in_lower_crateria.json",
+   "keeps_music": true,
+   "screens": [2, 2],
+   "scroll_layout": "FinalMissileBombway"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/final_missile_bombway_in_lower_crateria.json"
+  },
+  "ToFinalMissile": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/final_missile.room",
+   "leads_to_exit": "ToFinalMissileBombway",
+   "arrival_offset": [40, 40]
+  },
+  "ToParlor": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/parlor.room",
+   "leads_to_exit": "ToFinalMissileBombway",
+   "arrival_offset": [-24, 40]
+  },
+  "FaceBlock": {
+   "definition": "enemies/face_block.json",
+   "at": [256, 72],
+   "trigger_distance": 0,
+   "look": "final_missile_bombway_default"
+  },
+  "FaceBlock2": {
+   "definition": "enemies/face_block.json",
+   "at": [128, 72],
+   "trigger_distance": 0,
+   "look": "final_missile_bombway_default"
+  },
+  "FaceBlock3": {
+   "definition": "enemies/face_block.json",
+   "at": [384, 72],
+   "trigger_distance": 0,
+   "look": "final_missile_bombway_default"
+  },
+  "FaceBlock4": {
+   "definition": "enemies/face_block.json",
+   "at": [128, 184],
+   "trigger_distance": 0,
+   "look": "final_missile_bombway_default"
+  },
+  "FaceBlock5": {
+   "definition": "enemies/face_block.json",
+   "at": [256, 184],
+   "trigger_distance": 0,
+   "look": "final_missile_bombway_default"
+  },
+  "FaceBlock6": {
+   "definition": "enemies/face_block.json",
+   "at": [384, 184],
+   "trigger_distance": 0,
+   "look": "final_missile_bombway_default"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToFinalMissile"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToParlor"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_brick_room.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

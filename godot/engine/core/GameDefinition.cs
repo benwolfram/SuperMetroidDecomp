@@ -12,6 +12,7 @@ namespace Engine.Core;
 /// The game the engine is running. It is the one thing the engine is pointed at, by the project setting
 /// "engine/game_definition", and everything the engine knows about a particular game it learns from here.
 /// </summary>
+[Tool]
 [GlobalClass]
 public abstract partial class GameDefinition : Resource
 {
@@ -52,8 +53,8 @@ public abstract partial class GameDefinition : Resource
     [Export]
     public PackedScene? PlayerScene { get; set; }
 
-    /// <summary>The scene of the room a new game starts in. Its root is a <see cref="Room"/>.</summary>
-    [Export(PropertyHint.File, "*.tscn")]
+    /// <summary>The room a new game starts in, by its file's path in the assets tree (<see cref="RoomBuilder"/>).</summary>
+    [Export]
     public string FirstRoom { get; set; } = "";
 
     /// <summary>The name of the entry point in that room where the player starts.</summary>
@@ -61,25 +62,35 @@ public abstract partial class GameDefinition : Resource
     public string FirstEntryPoint { get; set; } = "";
 
     /// <summary>
-    /// The scene of every room in the game. As the game loads, the names their placed things are remembered by are
-    /// checked across all of them.
+    /// Every room of the game as <paramref name="content"/> gives them, those of the mods laid over it among them. As the
+    /// game loads, the names their placed things are remembered by are checked across all of them.
     /// </summary>
-    [Export(PropertyHint.File, "*.tscn")]
-    public string[] Rooms { get; set; } = [];
+    public virtual IReadOnlyList<string> RoomsIn(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        return content.Rooms;
+    }
+
+    /// <summary>The kinds of thing of this game's own that its rooms place by name, beside the engine's (<see cref="PlacedKind.Engine"/>).</summary>
+    public abstract IReadOnlyList<PlacedKind> PlacedKinds { get; }
+
+    /// <summary>Every kind of thing a room of this game is made of: the engine's and this game's.</summary>
+    public IReadOnlyList<PlacedKind> AllPlacedKinds => [.. PlacedKind.Engine, .. PlacedKinds];
 
     /// <summary>
-    /// Checks the names things are remembered by across every room in <see cref="Rooms"/>: none is shared, and nothing
+    /// Checks the names things are remembered by across every room (<see cref="RoomsIn"/>): none is shared, and nothing
     /// that must be remembered is without one.
     /// </summary>
     /// <exception cref="InvalidOperationException">A name is shared, or something that must be remembered has none.</exception>
     /// <remarks>
-    /// The rooms are made from <paramref name="content"/>, which does not change while it is loaded: a list of rooms
-    /// found sound with one library is not checked again with it, as when many games are started in one process.
+    /// The rooms are made from <paramref name="content"/>: a list of rooms found sound with one library is not checked
+    /// again with it until other mods are laid over it, as when many games are started in one process.
     /// </remarks>
     public void CheckRememberedNames(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        string rooms = string.Join("\n", Rooms);
+        IReadOnlyList<string> all = RoomsIn(content);
+        string rooms = $"{content.Layings}\n{string.Join("\n", all)}";
         HashSet<string> checkedWith = CheckedRoomLists.GetOrCreateValue(content);
         lock (checkedWith)
         {
@@ -88,10 +99,10 @@ public abstract partial class GameDefinition : Resource
         }
 
         var names = new RememberedNames();
-        foreach (string scene in Rooms)
+        foreach (string each in all)
         {
-            Room room = CreateRoom(scene, content);
-            names.Add(scene, room);
+            Room room = CreateRoom(each, content);
+            names.Add(each, room);
             room.Free();
         }
 
@@ -444,16 +455,12 @@ public abstract partial class GameDefinition : Resource
     }
 
     /// <summary>
-    /// Makes the room at <paramref name="scenePath"/>, from its scene, which <paramref name="content"/> loads once and
-    /// keeps (<see cref="ContentLibrary.LoadScene"/>).
+    /// Makes the room whose file is <paramref name="path"/>, as <paramref name="content"/> gives it (<see cref="RoomBuilder"/>).
     /// </summary>
-    /// <exception cref="InvalidOperationException">The scene does not exist, or its root is not a room.</exception>
-    public virtual Room CreateRoom(string scenePath, ContentLibrary content)
+    /// <exception cref="ContentException">There is no such file, or it cannot be built.</exception>
+    public virtual Room CreateRoom(string path, ContentLibrary content)
     {
-        ArgumentNullException.ThrowIfNull(content);
-        Node root = content.LoadScene(scenePath).Instantiate();
-        return root as Room
-            ?? throw new InvalidOperationException($"The scene \"{scenePath}\" has a {root.GetType().Name} at its root, not a Room.");
+        return new RoomBuilder(content, AllPlacedKinds).Build(path);
     }
 
     /// <summary>

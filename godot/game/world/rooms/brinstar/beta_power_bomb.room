@@ -1,0 +1,122 @@
+{
+ "area": "brinstar",
+ "map_cell": [35, 8],
+ "map_cells": [[0, 0], [0, 1], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/beta_power_bomb_in_red_brinstar_kraid.json",
+   "keeps_music": true,
+   "screens": [2, 2, 0, 0],
+   "scroll_layout": "BetaPowerBomb"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/beta_power_bomb_in_red_brinstar_kraid.json"
+  },
+  "ToCaterpillar": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/caterpillar.room",
+   "leads_to_exit": "ToBetaPowerBomb",
+   "arrival_offset": [-24, 40]
+  },
+  "YappingMaw": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [368, 208],
+   "activation_distance": 54
+  },
+  "YappingMaw2": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [240, 208],
+   "activation_distance": 54
+  },
+  "SidehopperLarge": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [240, 88],
+   "on_ceiling": true
+  },
+  "SidehopperLarge2": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [368, 88],
+   "on_ceiling": true
+  },
+  "SidehopperLarge3": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [120, 88],
+   "on_ceiling": true
+  },
+  "PowerBombTank": {
+   "definition": "items/power_bomb_tank.json",
+   "at": [72, 312],
+   "remembered_as": "beta_power_bomb_exposed_power_bomb_tank"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [480, 96],
+   "held_shut_by": {
+    "enemies_killed": "3"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToCaterpillar",
+   "remembered_as": "beta_power_bomb_grey_door_facing_left"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 224],
+   "size": [32, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [112, 224],
+   "size": [32, 16],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_narrow_vertical_tower_brick.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

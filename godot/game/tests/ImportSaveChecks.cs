@@ -25,7 +25,7 @@ public sealed class ImportSaveChecks
             {
                 Expect.True(CartridgeSave.Holds(kept, slot), $"saved game {slot + 1} is held");
                 SaveData taken = CartridgeSave.OfSlot(kept, slot, ContentLibrary.ForProject()).Data;
-                Expect.True(taken.Room.StartsWith("res://game/rooms/", StringComparison.Ordinal), taken.Room);
+                Expect.True(taken.Room.StartsWith("rooms/", StringComparison.Ordinal), taken.Room);
                 Expect.True(taken.EntryPoint.Length > 0, "it was saved at an entry point");
                 Expect.True(taken.PlayUpdates > 0, "it was played");
                 saves.Write(slot + 1, taken);

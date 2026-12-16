@@ -1,0 +1,115 @@
+{
+ "area": "norfair",
+ "map_cell": [10, 13],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/post_crocomire_shaft_in_unheated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1],
+   "scroll_layout": "PostCrocomireShaft"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/post_crocomire_shaft_in_unheated_norfair.json"
+  },
+  "ToGrappleTutorial3": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_tutorial3.room",
+   "leads_to_exit": "ToPostCrocomireShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToPostCrocomireFarming": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/post_crocomire_farming.room",
+   "leads_to_exit": "ToPostCrocomireShaft",
+   "arrival_offset": [32, 40]
+  },
+  "ToPostCrocomireJump": {
+   "kind": "door",
+   "at": [96, 1264],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/post_crocomire_jump.room",
+   "leads_to_exit": "ToPostCrocomireShaft",
+   "arrival_offset": [32, -24]
+  },
+  "ToPostCrocomireMissile": {
+   "kind": "door",
+   "at": [240, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/post_crocomire_missile.room",
+   "leads_to_exit": "ToPostCrocomireShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "Viola": {
+   "definition": "enemies/viola.json",
+   "at": [119, 840],
+   "starts_on": "right",
+   "crawl_speed": 0.75
+  },
+  "Viola2": {
+   "definition": "enemies/viola.json",
+   "at": [96, 936],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Viola3": {
+   "definition": "enemies/viola.json",
+   "at": [147, 1016],
+   "starts_on": "right",
+   "crawl_speed": 0.75
+  },
+  "Viola4": {
+   "definition": "enemies/viola.json",
+   "at": [125, 1144],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 864],
+   "remembered": "plain",
+   "closes_behind_entry": "ToPostCrocomireMissile",
+   "remembered_as": "post_crocomire_shaft_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [96, 32],
+   "closes_behind_entry": "ToPostCrocomireFarming"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToGrappleTutorial3"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 1232],
+   "closes_behind_entry": "ToPostCrocomireJump"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_vertical.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

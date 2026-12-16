@@ -1,0 +1,140 @@
+{
+ "area": "maridia",
+ "map_cell": [22, 6],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 7], [0, 8], [0, 9]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/toilet_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/toilet_in_sandy_maridia.json"
+  },
+  "ToOasis": {
+   "kind": "door",
+   "at": [96, 2544],
+   "travel": "down",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/oasis.room",
+   "leads_to_exit": "ToToilet",
+   "arrival_offset": [32, -24]
+  },
+  "ToPlasmaSpark": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/plasma_spark.room",
+   "leads_to_exit": "ToToilet",
+   "arrival_offset": [32, 40]
+  },
+  "Mochtroid": {
+   "definition": "enemies/mochtroid.json",
+   "at": [160, 904]
+  },
+  "Puyo": {
+   "definition": "enemies/puyo.json",
+   "at": [100, 856],
+   "hop_cooldown": 16,
+   "big_hop_distance": 4,
+   "look": "toilet"
+  },
+  "Yard": {
+   "definition": "enemies/yard.json",
+   "at": [48, 1688],
+   "clockwise": false,
+   "crawl_speed": 0.75
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 128,
+   "high_surface": 128,
+   "present_when": {
+    "entered_at": "ToPlasmaSpark"
+   },
+   "held_back": true,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water",
+   "present_when": {
+    "entered_at": "ToPlasmaSpark"
+   }
+  },
+  "Liquid2": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 128,
+   "high_surface": 128,
+   "present_when": {
+    "entered_at": "ToOasis"
+   },
+   "held_back": true,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook2": {
+   "kind": "real_water",
+   "present_when": {
+    "entered_at": "ToOasis"
+   }
+  },
+  "Liquid3": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 128,
+   "high_surface": 128,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToPlasmaSpark"
+     },
+     {
+      "entered_at": "ToOasis"
+     }
+    ]
+   },
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook3": {
+   "kind": "real_water",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToPlasmaSpark"
+     },
+     {
+      "entered_at": "ToOasis"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_toilet.png"
+  },
+  "RideUp": {
+   "kind": "tube_ride",
+   "start_speed": -1,
+   "gain": -0.125,
+   "starts_at_entry": "ToOasis"
+  },
+  "RideDown": {
+   "kind": "tube_ride",
+   "start_speed": 1,
+   "gain": 0.125,
+   "starts_at_entry": "ToPlasmaSpark"
+  }
+ }
+}

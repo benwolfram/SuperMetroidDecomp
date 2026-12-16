@@ -4,8 +4,8 @@ the Godot game, and where each of its numbered places to begin play lies.
 The cartridge keeps progress as bits: an item collected and a door opened by the number room data gives it, a story
 event by its number, a boss beaten by its area and kind; and it keeps where a game was saved as an area and a number.
 The Godot game keeps progress as named facts and a saved game's place as a room and an entry point. The numbers are
-the old tables', kept in tools/movie-trace/cartridge-tables.json; the names are made as the room generator makes
-them (tools/godot-rooms/), and each is checked to be a name the game's rooms or code use. The game reads it to take a
+the old tables', kept in tools/movie-trace/cartridge-tables.json; the names are made as names.py makes
+them, and each is checked to be a name the game's rooms or code use. The game reads it to take a
 cartridge's saved game up (CartridgeSave): IMPORT on the save screen (#4944), and the movie tests' oracle.
 
 Run from anywhere: python tools/movie-trace/cartridge_progress.py
@@ -15,9 +15,9 @@ import os
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'godot-rooms'))
-import generate_rooms  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import legacy  # noqa: E402
+import names  # noqa: E402
 
 TABLES = os.path.join(ROOT, 'tools', 'movie-trace', 'cartridge-tables.json')
 GAME = os.path.join(ROOT, 'godot', 'game')
@@ -27,12 +27,12 @@ OUT = os.path.join(GAME, 'saves', 'CartridgeProgress.Generated.cs')
 AREAS = ['Crateria', 'Brinstar', 'Norfair', 'WreckedShip', 'Maridia', 'Tourian', 'Ceres']
 # The cartridge's bits for the bosses of an area (ProgressionTableCodec.cs, DefeatedBosses.cs).
 BOSS_BITS = {1: 'AreaBoss', 2: 'AreaMiniBoss', 4: 'AreaTorizo'}
-# The story events the game records under a name the room generator's own table of renames does not give.
-EVENT_FACTS = {'LowerNorfairChozoLoweredAcid': generate_rooms.CHOZO_ACID_LOWERED, 'OutranSpeedBoosterLavaquake': 'outran_lava_quake'}
+# The story events the game records under a name names.py's table of renames does not give.
+EVENT_FACTS = {'LowerNorfairChozoLoweredAcid': names.CHOZO_ACID_LOWERED, 'OutranSpeedBoosterLavaquake': 'outran_lava_quake'}
 
 
 def snake(name: str) -> str:
-    return generate_rooms.snake(name)
+    return names.snake(name)
 
 
 def used_names() -> str:
@@ -42,7 +42,7 @@ def used_names() -> str:
         if os.sep + 'tests' in folder:
             continue
         for name in files:
-            if name.endswith(('.tscn', '.cs', '.tres')):
+            if name.endswith(('.tscn', '.cs', '.tres', '.room')):
                 parts.append(open(os.path.join(folder, name), encoding='utf-8-sig').read())
     return '\n'.join(parts)
 
@@ -68,10 +68,10 @@ def main() -> int:
     events = {}
     for number, name in enumerate(tables['events']):
         if name is not None:
-            events[number] = fact(EVENT_FACTS.get(name) or generate_rooms.EVENT_NAMES.get(name, snake(name)))
+            events[number] = fact(EVENT_FACTS.get(name) or names.EVENT_NAMES.get(name, snake(name)))
 
     bosses = {}
-    for (area, kind), boss in generate_rooms.AREA_BOSSES.items():
+    for (area, kind), boss in names.AREA_BOSSES.items():
         bit = next(bit for bit, named in BOSS_BITS.items() if named == kind)
         bosses[(AREAS.index(area), bit)] = fact(boss + '_defeated')
 
@@ -80,9 +80,9 @@ def main() -> int:
     stations = {}
     for station, (door, _, _) in legacy.load_stations().items():
         room = rooms[all_doors[door].to_room]
-        scene = generate_rooms.room_scene(room)
+        scene = names.room_file(room)
         entry = 'At' + station
-        if f'[node name="{entry}"' not in open(os.path.join(ROOT, 'godot', scene[len('res://'):]), encoding='utf-8').read():
+        if entry not in json.load(open(os.path.join(GAME, 'world', scene), encoding='utf-8'))['things']:
             raise SystemExit(f'the room {scene} has no entry point {entry}')
         key = (AREAS.index(room.area), int(station_numbers[station]))
         if key in stations:

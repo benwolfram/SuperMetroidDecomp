@@ -12,7 +12,7 @@ public sealed class BossMusicChecks
     [Check]
     public void RidleysDeathChangesToTheElevatorsMusic()
     {
-        Ridley ridley = Placed<Ridley>("res://game/rooms/norfair/ridley.tscn", out Node room);
+        Ridley ridley = Placed<Ridley>("rooms/norfair/ridley.room", out Node room);
         Expect.Equal(Music.Elevator, ridley.VictoryMusic);
         room.Free();
     }
@@ -21,7 +21,7 @@ public sealed class BossMusicChecks
     [Check]
     public void TheBabyMetroidLettingSamusGoStopsTheMusic()
     {
-        BabyMetroid baby = Placed<BabyMetroid>("res://game/rooms/tourian/big_boy.tscn", out Node room);
+        BabyMetroid baby = Placed<BabyMetroid>("rooms/tourian/big_boy.room", out Node room);
         Expect.Equal(Music.KraidAndPhantoonBattle, baby.AttackMusic);
         Expect.Equal(Music.SilentSong, baby.AfterwardMusic);
         room.Free();
@@ -36,10 +36,10 @@ public sealed class BossMusicChecks
         baby.Free();
     }
 
-    /// <summary>The one <typeparamref name="T"/> of the room scene at <paramref name="scene"/>.</summary>
+    /// <summary>The one <typeparamref name="T"/> of the room at <paramref name="scene"/>.</summary>
     private static T Placed<T>(string scene, out Node room) where T : Node
     {
-        room = ResourceLoader.Load<PackedScene>(scene).Instantiate();
+        room = ProjectDefinition.Loaded.CreateRoom(scene, Engine.Content.ContentLibrary.ForProject());
         foreach (Node child in room.GetChildren())
         {
             if (child is T placed)

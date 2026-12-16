@@ -1,0 +1,199 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [13, 20],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/map_station_room_door_on_right_in_map_statues.json",
+   "keeps_music": true,
+   "screens": [2],
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/map_station_room_door_on_right_in_wrecked_ship_map_power_off.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/map_station_room_door_on_right_in_wrecked_ship_map_power_off.json"
+  },
+  "ToBasement": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/basement.room",
+   "leads_to_exit": "ToWreckedShipMap",
+   "arrival_offset": [-24, 40]
+  },
+  "Coven": {
+   "definition": "enemies/covern.json",
+   "at": [136, 136],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "always_active": true,
+   "respawns_when_killed": true
+  },
+  "Sbug": {
+   "definition": "enemies/sbug.json",
+   "at": [88, 184],
+   "speed": 2,
+   "heading": 184,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug2": {
+   "definition": "enemies/sbug.json",
+   "at": [80, 168],
+   "speed": 2,
+   "heading": 196,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug3": {
+   "definition": "enemies/sbug.json",
+   "at": [77, 207],
+   "speed": 3,
+   "heading": 250,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug4": {
+   "definition": "enemies/sbug.json",
+   "at": [205, 184],
+   "speed": 4,
+   "heading": 176,
+   "activation_distance": 128,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug5": {
+   "definition": "enemies/sbug.json",
+   "at": [200, 176],
+   "speed": 3,
+   "heading": 184,
+   "activation_distance": 160,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug6": {
+   "definition": "enemies/sbug.json",
+   "at": [208, 184],
+   "speed": 3,
+   "heading": 208,
+   "activation_distance": 160,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug7": {
+   "definition": "enemies/sbug.json",
+   "at": [139, 39],
+   "speed": 2,
+   "heading": 120,
+   "activation_distance": 160,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug8": {
+   "definition": "enemies/sbug.json",
+   "at": [141, 8],
+   "speed": 2,
+   "heading": 138,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToBasement"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_map_station_room_door_on_right.png"
+  },
+  "MapStation": {
+   "definition": "objects/map_station.json",
+   "at": [48, 160],
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  }
+ }
+}

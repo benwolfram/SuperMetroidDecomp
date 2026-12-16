@@ -1,0 +1,449 @@
+{
+ "area": "norfair",
+ "map_cell": [15, 14],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/acid_statue_in_heated_norfair.json",
+   "music": "lower_norfair",
+   "music_set": "lower_norfair",
+   "screens": [1, 1, 0, 2, 2, 0, 0, 0, 0],
+   "scroll_layout": "AcidStatue"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/acid_statue_in_heated_norfair.json"
+  },
+  "ToGoldenTorizo": {
+   "kind": "door",
+   "at": [752, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/golden_torizo.room",
+   "leads_to_exit": "ToAcidStatue",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMainHall": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/main_hall.room",
+   "leads_to_exit": "ToAcidStatue",
+   "arrival_offset": [-24, 40]
+  },
+  "ChozoStatue": {
+   "definition": "enemies/chozo_statue_lower_norfair.json",
+   "at": [44, 154],
+   "wakes_when": {
+    "player_collected": "space_jump"
+   },
+   "records_fact": "lower_norfair_acid_lowered"
+  },
+  "Magdollite": {
+   "definition": "enemies/magdollite.json",
+   "at": [472, 728],
+   "speed": 2,
+   "range": 240,
+   "listed_at": 2,
+   "listed_after": "Holtz",
+   "listed_second_after": "HoltzFlames",
+   "always_active": true
+  },
+  "Holtz": {
+   "definition": "enemies/holtz.json",
+   "at": [512, 616]
+  },
+  "HoltzFlames": {
+   "definition": "enemies/holtz_flames.json",
+   "at": [512, 616],
+   "leader": "Holtz"
+  },
+  "Holtz2": {
+   "definition": "enemies/holtz.json",
+   "at": [432, 592]
+  },
+  "HoltzFlames2": {
+   "definition": "enemies/holtz_flames.json",
+   "at": [432, 592],
+   "leader": "Holtz2"
+  },
+  "Holtz3": {
+   "definition": "enemies/holtz.json",
+   "at": [596, 589]
+  },
+  "HoltzFlames3": {
+   "definition": "enemies/holtz_flames.json",
+   "at": [596, 589],
+   "leader": "Holtz3"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToMainHall"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 608],
+   "closes_behind_entry": "ToGoldenTorizo"
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [192, 480],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [192, 480],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [192, 480],
+   "target": "Screen0x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [192, 480],
+   "target": "Screen1x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [192, 560],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [192, 560],
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [192, 560],
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [192, 560],
+   "target": "Screen2x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "close",
+   "at_entry": "ToGoldenTorizo"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "close",
+   "at_entry": "ToGoldenTorizo"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "at_entry": "ToGoldenTorizo"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "at_entry": "ToGoldenTorizo"
+  },
+  "Arriving5": {
+   "kind": "trigger",
+   "target": "Screen2x2",
+   "what": "open_to_top",
+   "at_entry": "ToGoldenTorizo"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 722,
+   "high_surface": 722,
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   },
+   "tide_reach": 8
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid",
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer",
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true,
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase",
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "Liquid2": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 722,
+   "high_surface": 200,
+   "move_speed": 0.25,
+   "starts_raised": true,
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "entered_at": "ToGoldenTorizo"
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "lower_norfair_acid_lowered"
+       }
+      ]
+     }
+    ]
+   },
+   "move_delay": 32
+  },
+  "Liquid3": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 722,
+   "high_surface": 722,
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "entered_at": "ToGoldenTorizo"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "lower_norfair_acid_lowered"
+     }
+    ]
+   }
+  },
+  "BoilingLook2": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid2",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "HeatShimmer2": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "Heat2": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "NorfairForegroundAndHeatPhase2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "NorfairGreenForegroundHeatGlow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "NorfairPurpleForegroundHeatGlow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "NorfairDarkForegroundHeatGlow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"],
+   "present_when": {
+    "entered_at": "ToGoldenTorizo"
+   }
+  },
+  "HeatGlow2": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase2", "NorfairGreenForegroundHeatGlow2", "NorfairPurpleForegroundHeatGlow2", "NorfairDarkForegroundHeatGlow2"],
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToGoldenTorizo"
+     }
+    ]
+   }
+  },
+  "LiquidQuake": {
+   "kind": "rising_liquid_quake",
+   "sound": "enemy_lavaquake",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_room_pillars.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

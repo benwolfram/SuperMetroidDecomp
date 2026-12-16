@@ -1,0 +1,102 @@
+{
+ "area": "norfair",
+ "map_cell": [19, 7],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/red_pirate_shaft_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1],
+   "scroll_layout": "RedPirateShaft"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/red_pirate_shaft_in_heated_norfair.json"
+  },
+  "ToAcidSnakesTunnel": {
+   "kind": "door",
+   "at": [96, 752],
+   "travel": "down",
+   "samus_step": 2,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/acid_snakes_tunnel.room",
+   "leads_to_exit": "ToRedPirateShaft",
+   "arrival_offset": [32, -24]
+  },
+  "ToUpperNorfairFarming": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/upper_norfair_farming.room",
+   "leads_to_exit": "ToRedPirateShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "PirateRedWalking": {
+   "definition": "enemies/walking_pirate_red.json",
+   "at": [80, 512],
+   "patrol_reach": 8,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "starts_facing": "right"
+  },
+  "PirateRedWalking2": {
+   "definition": "enemies/walking_pirate_red.json",
+   "at": [176, 384],
+   "patrol_reach": 8,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateRedWalking3": {
+   "definition": "enemies/walking_pirate_red.json",
+   "at": [80, 256],
+   "patrol_reach": 8,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "starts_facing": "right"
+  },
+  "ArmoredZoomer": {
+   "definition": "enemies/armored_zoomer.json",
+   "at": [128, 616],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "ArmoredZoomer2": {
+   "definition": "enemies/armored_zoomer.json",
+   "at": [128, 472],
+   "crawl_speed": 0.75
+  },
+  "ArmoredZoomer3": {
+   "definition": "enemies/armored_zoomer.json",
+   "at": [128, 344],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "ArmoredZoomer4": {
+   "definition": "enemies/armored_zoomer.json",
+   "at": [128, 216],
+   "crawl_speed": 0.75
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToUpperNorfairFarming"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 720],
+   "closes_behind_entry": "ToAcidSnakesTunnel"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_vertical.png",
+   "scroll_share": [0, 0.75]
+  }
+ }
+}

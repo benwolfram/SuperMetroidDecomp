@@ -1,0 +1,113 @@
+{
+ "area": "crateria",
+ "map_cell": [12, 5],
+ "map_cells": [[0, 2], [1, 1], [1, 2], [2, 1], [2, 2], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/terminator_in_lower_crateria.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/terminator_in_lower_crateria.json"
+  },
+  "ToGreenPiratesShaft": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/green_pirates_shaft.room",
+   "leads_to_exit": "ToTerminator",
+   "arrival_offset": [40, 40]
+  },
+  "ToParlor": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/parlor.room",
+   "leads_to_exit": "ToTerminator",
+   "arrival_offset": [-24, 40]
+  },
+  "Waver": {
+   "definition": "enemies/waver.json",
+   "at": [790, 348],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Waver2": {
+   "definition": "enemies/waver.json",
+   "at": [531, 480],
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Waver3": {
+   "definition": "enemies/waver.json",
+   "at": [258, 610],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Zoomer": {
+   "definition": "enemies/zoomer.json",
+   "at": [888, 304],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "always_active": true
+  },
+  "Zoomer2": {
+   "definition": "enemies/zoomer.json",
+   "at": [1176, 160],
+   "crawl_speed": 0.75
+  },
+  "Zoomer3": {
+   "definition": "enemies/zoomer.json",
+   "at": [745, 470],
+   "crawl_speed": 0.75
+  },
+  "Zoomer4": {
+   "definition": "enemies/zoomer.json",
+   "at": [519, 586],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Zoomer5": {
+   "definition": "enemies/zoomer.json",
+   "at": [376, 560],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "always_active": true
+  },
+  "Zoomer6": {
+   "definition": "enemies/zoomer.json",
+   "at": [664, 416],
+   "crawl_speed": 0.75
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [120, 680],
+   "remembered_as": "terminator_exposed_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 96],
+   "closes_behind_entry": "ToParlor"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToGreenPiratesShaft"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_purple_rocks.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

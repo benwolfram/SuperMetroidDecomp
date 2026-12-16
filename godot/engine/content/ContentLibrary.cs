@@ -118,6 +118,9 @@ public sealed class ContentLibrary
         /// <summary>How many times <see cref="Layers"/> has changed, shared by every library drawn from the one it was laid on.</summary>
         public int Layings { get; set; }
 
+        /// <summary>The scene each definition asked for so far names, by its path (<see cref="SceneOf"/>).</summary>
+        public Dictionary<string, string> DefinedScenes { get; } = new(StringComparer.Ordinal);
+
         /// <summary>The code of the folders laid over the tree.</summary>
         public Mods.ModCode Code { get; set; } = new();
     }
@@ -142,12 +145,16 @@ public sealed class ContentLibrary
     /// </summary>
     public const string GraphicsPlaceholder = "{graphics}";
 
-    /// <summary>A library reading the assets tree at <paramref name="rootFolder"/>, an absolute path.</summary>
-    public ContentLibrary(string rootFolder)
+    /// <summary>
+    /// A library reading the assets tree at <paramref name="rootFolder"/>, an absolute path, over
+    /// <paramref name="own"/>, the project's own data files by their paths (<see cref="OwnFiles"/>); none for a tree
+    /// that is all there is.
+    /// </summary>
+    public ContentLibrary(string rootFolder, IReadOnlyDictionary<string, string>? own = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootFolder);
         _root = Path.GetFullPath(rootFolder);
-        _textures = new LoadedPictures { Assets = AssetTree.Of(_root) };
+        _textures = new LoadedPictures { Assets = AssetTree.Of(_root, own ?? new Dictionary<string, string>()) };
     }
 
     private ContentLibrary(ContentLibrary whole, string graphics)
@@ -190,8 +197,66 @@ public sealed class ContentLibrary
         CommandLineFolder.Value ?? InstalledFolder;
 #endif
 
-    /// <summary>The library for the running program, reading <see cref="ProjectFolder"/>.</summary>
-    public static ContentLibrary ForProject() => new(ProjectFolder);
+    /// <summary>The library for the running program, reading <see cref="ProjectFolder"/> over the project's own files.</summary>
+    public static ContentLibrary ForProject() => new(ProjectFolder, OwnFiles.All);
+
+#if TOOLS
+    private static ContentLibrary? _forEditor;
+
+    /// <summary>The library Godot's editor shows the project's scenes from, one for all of them, its own files as they were when it was first asked for or last replaced.</summary>
+    public static ContentLibrary ForEditor => _forEditor ??= new(ProjectFolder, OwnFiles.Read());
+
+    /// <summary>The project's own file at <paramref name="path"/>, with no mod laid over it; null where it has none.</summary>
+    internal string? OwnText(string path) => _textures.Assets.BeneathLayers(path);
+
+    /// <summary>Reads <paramref name="text"/> for the project's own file at <paramref name="path"/> from now on, as it was just saved.</summary>
+    internal void ReplaceOwn(string path, string text)
+    {
+        _textures.Assets = _textures.Assets.WithOwn(path, text).LaidOver(_textures.Layers);
+        _textures.Layings++;
+    }
+#endif
+
+    /// <summary>The world's rooms, the mods' among them, each by its file's path (<see cref="World.RoomBuilder"/>), in order.</summary>
+    public IReadOnlyList<string> Rooms =>
+        [.. FilesWithin(World.RoomBuilder.Folder).Where(file => file.EndsWith(World.RoomBuilder.Ending, StringComparison.Ordinal)).Select(file => $"{World.RoomBuilder.Folder}/{file}")];
+
+    /// <summary>The scene what is defined by the file at <paramref name="definition"/> is made from (<see cref="DefinitionData"/>).</summary>
+    /// <exception cref="ContentException">There is no such file, or it names no scene.</exception>
+    public string SceneOf(string definition)
+    {
+        if (_textures.DefinedScenes.TryGetValue(definition, out string? known))
+            return known;
+        var data = new DefinitionData();
+        ReadData(definition, data.Deserialize);
+        return _textures.DefinedScenes[definition] = data.Scene ?? throw _textures.Assets.Wrong(definition, "", "names no scene, so nothing can be made from it");
+    }
+
+    /// <summary>
+    /// Makes a thing from the definition at <paramref name="definition"/>: its scene, instantiated, and
+    /// <paramref name="forEditing"/> kept being that scene's, so that only what is set on it is its own.
+    /// </summary>
+    /// <exception cref="ContentException">There is no such definition, or it names no scene.</exception>
+    public Node MakeFrom(string definition, bool forEditing = false) =>
+        LoadScene(SceneOf(definition)).Instantiate(forEditing ? PackedScene.GenEditState.Instance : PackedScene.GenEditState.Disabled);
+
+    /// <summary>Makes an enemy from the definition at <paramref name="definition"/>, whose values it reads as it enters a room.</summary>
+    /// <exception cref="ContentException">There is no such definition, or it defines no enemy.</exception>
+    public Actors.Enemy MakeEnemy(string definition)
+    {
+        Node made = MakeFrom(definition);
+        if (made is not Actors.Enemy enemy)
+        {
+            made.Free();
+            throw _textures.Assets.Wrong(definition, "scene", "defines no enemy");
+        }
+
+        enemy.DataFile = definition;
+        return enemy;
+    }
+
+    /// <summary>Every definition of what is made from the scene at <paramref name="scene"/>, by its path, in order.</summary>
+    internal IReadOnlyList<string> DefinitionsOf(string scene) => [.. _textures.Assets.DataHolding(scene).Where(path => SceneOf(path) == scene).Order(StringComparer.Ordinal)];
 
     /// <summary>Whether the assets tree holds a file at <paramref name="path"/>, or a picture by that name, or a folder laid over it does.</summary>
     public bool Has(string path) => Replacement(path) is not null || (IsPicture(path) ? Pictures.Has(ForSet(path)) : _textures.Assets.TryGetFile(ForSet(path), out _));
@@ -239,6 +304,7 @@ public sealed class ContentLibrary
         _textures.RegionMaps.Clear();
         _textures.Maps.Clear();
         _textures.Fronts.Clear();
+        _textures.DefinedScenes.Clear();
         _textures.Layings++;
         return true;
     }
@@ -324,7 +390,7 @@ public sealed class ContentLibrary
         }
         catch (Rebirth.Json.JsonReadException exception)
         {
-            throw new ContentException(path, exception.Message, exception);
+            throw _textures.Assets.Wrong(ForSet(path), exception.Path, exception.Message, exception);
         }
     }
 

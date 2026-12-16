@@ -1,0 +1,386 @@
+{
+ "area": "brinstar",
+ "map_cell": [21, 9],
+ "map_cells": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, -1], [5, 0], [5, 1], [5, 2], [6, 2], [7, 2]],
+ "versions": {
+  "zebes_awake": {
+   "when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "layout_file": "rooms/brinstar/morph_ball_in_green_blue_brinstar.json",
+   "music": "lower_crateria",
+   "music_set": "lower_crateria",
+   "screens": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "MorphBall"
+  },
+  "otherwise": {
+   "layout_file": "rooms/brinstar/morph_ball_in_green_blue_brinstar.json",
+   "music": "blue_brinstar_arrival",
+   "music_set": "empty_crateria",
+   "screens": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "MorphBall"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/morph_ball_in_green_blue_brinstar.json"
+  },
+  "PowerBombWall": {
+   "kind": "screen_closed_to_display",
+   "at": [768, 512]
+  },
+  "PowerBombWallReached": {
+   "kind": "trigger",
+   "at": [1008, 640],
+   "size": [16, 64],
+   "target": "PowerBombWall",
+   "what": "open"
+  },
+  "ToConstructionZone": {
+   "kind": "door",
+   "at": [2032, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/construction_zone.room",
+   "leads_to_exit": "ToMorphBall",
+   "arrival_offset": [-24, 40]
+  },
+  "ToElevatorToBlueBrinstar": {
+   "kind": "door",
+   "at": [1392, 0],
+   "travel": "up",
+   "size": [32, 16],
+   "leads_to_room": "rooms/crateria/elevator_to_blue_brinstar.room",
+   "leads_to_exit": "ToMorphBall",
+   "arrival_offset": [16, 40]
+  },
+  "ToGreenHillZone": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_hill_zone.room",
+   "leads_to_exit": "ToMorphBall",
+   "arrival_offset": [40, 40]
+  },
+  "MorphBallEye": {
+   "definition": "objects/morph_ball_eye.json",
+   "at": [1032, 584],
+   "look": "morph_ball_default",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [1408, 706],
+   "arrives_at_y": 24,
+   "rests_on": [1392, 704, 32, 16],
+   "turns_with_enemies": true
+  },
+  "FaceBlock": {
+   "definition": "enemies/face_block.json",
+   "at": [1352, 576],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "starts_facing": "right",
+   "look": "climb_default"
+  },
+  "FaceBlock2": {
+   "definition": "enemies/face_block.json",
+   "at": [1464, 576],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "FaceBlock3": {
+   "definition": "enemies/face_block.json",
+   "at": [1160, 696],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "FaceBlock4": {
+   "definition": "enemies/face_block.json",
+   "at": [1064, 696],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "starts_facing": "right",
+   "look": "climb_default"
+  },
+  "MorphBall": {
+   "definition": "items/morph_ball.json",
+   "at": [1112, 664],
+   "remembered_as": "morph_ball_exposed_morph_ball"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToGreenHillZone",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   }
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [2016, 608],
+   "closes_behind_entry": "ToConstructionZone"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen4x0": {
+   "kind": "camera_zone",
+   "at": [1024, 0]
+  },
+  "Screen6x0": {
+   "kind": "camera_zone",
+   "at": [1536, 0]
+  },
+  "Screen7x0": {
+   "kind": "camera_zone",
+   "at": [1792, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen7x1": {
+   "kind": "camera_zone",
+   "at": [1792, 256]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [496, 688],
+   "target": "Screen2x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [128, 560],
+   "size": [16, 144],
+   "target": "Screen2x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [1392, 528],
+   "size": [32, 16],
+   "target": "Screen5x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [1392, 160],
+   "size": [32, 16],
+   "target": "Screen5x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [1392, 608],
+   "size": [32, 16],
+   "target": "Screen5x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_varied_small_pattern.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "SidehopperLarge": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [152, 678],
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "SidehopperLarge2": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [380, 678],
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "SidehopperLarge3": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [263, 620],
+   "on_ceiling": true,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "FaceBlock5": {
+   "definition": "enemies/face_block.json",
+   "at": [1352, 576],
+   "trigger_distance": 0,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "look": "climb_default"
+  },
+  "FaceBlock6": {
+   "definition": "enemies/face_block.json",
+   "at": [1464, 576],
+   "trigger_distance": 0,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "look": "climb_default"
+  },
+  "FaceBlock7": {
+   "definition": "enemies/face_block.json",
+   "at": [1160, 696],
+   "trigger_distance": 0,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "look": "climb_default"
+  },
+  "FaceBlock8": {
+   "definition": "enemies/face_block.json",
+   "at": [1064, 696],
+   "trigger_distance": 0,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "look": "climb_default"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 608],
+   "held_shut_by": {
+    "enemies_killed": "3"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToGreenHillZone",
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "remembered_as": "morph_ball_grey_door_facing_right"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "PowerBombTank": {
+   "definition": "items/power_bomb_tank.json",
+   "at": [648, 680],
+   "present_when": {
+    "any": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "morph_ball_exposed_power_bomb_tank"
+  },
+  "AtMorphBallElevator": {
+   "kind": "entry_point",
+   "at": [1408, 680],
+   "places_view": true,
+   "view_at": [1280, 512]
+  }
+ }
+}

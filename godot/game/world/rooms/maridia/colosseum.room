@@ -1,0 +1,129 @@
+{
+ "area": "maridia",
+ "map_cell": [34, 7],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/colosseum_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "Colosseum"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/colosseum_in_sandy_maridia.json"
+  },
+  "ToDraygonSave": {
+   "kind": "door",
+   "at": [1776, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/draygon_save.room",
+   "leads_to_exit": "ToColosseum",
+   "arrival_offset": [-24, 40]
+  },
+  "ToHalfieClimb": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/halfie_climb.room",
+   "leads_to_exit": "ToColosseum",
+   "arrival_offset": [40, 40]
+  },
+  "ToThePrecious": {
+   "kind": "door",
+   "at": [1776, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/the_precious.room",
+   "leads_to_exit": "ToColosseum",
+   "arrival_offset": [-24, 40]
+  },
+  "Mochtroid": {
+   "definition": "enemies/mochtroid.json",
+   "at": [128, 120]
+  },
+  "Mochtroid2": {
+   "definition": "enemies/mochtroid.json",
+   "at": [656, 104]
+  },
+  "Mochtroid3": {
+   "definition": "enemies/mochtroid.json",
+   "at": [1104, 176]
+  },
+  "Mochtroid4": {
+   "definition": "enemies/mochtroid.json",
+   "at": [1168, 96]
+  },
+  "Mochtroid5": {
+   "definition": "enemies/mochtroid.json",
+   "at": [1632, 136]
+  },
+  "Mochtroid6": {
+   "definition": "enemies/mochtroid.json",
+   "at": [168, 416]
+  },
+  "Mochtroid7": {
+   "definition": "enemies/mochtroid.json",
+   "at": [360, 344]
+  },
+  "Mochtroid8": {
+   "definition": "enemies/mochtroid.json",
+   "at": [1584, 416]
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [1760, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToDraygonSave",
+   "remembered_as": "colosseum_red_door_facing_left"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [1248, 608],
+   "remembered": "plain",
+   "remembered_as": "colosseum_green_door_facing_left_at78x38"
+  },
+  "GreenCap2": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [1760, 352],
+   "remembered": "plain",
+   "closes_behind_entry": "ToThePrecious",
+   "remembered_as": "colosseum_green_door_facing_left_at110x22"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToHalfieClimb"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 279,
+   "high_surface": 279,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "MaridiaBackgroundWaterfalls": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_background_waterfalls.json",
+   "effect_name": "maridia_background_waterfalls"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_colosseum.png",
+   "darkens_room": true
+  }
+ }
+}

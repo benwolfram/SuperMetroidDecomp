@@ -1,0 +1,155 @@
+{
+ "area": "brinstar",
+ "map_cell": [23, 2],
+ "map_cells": [[0, 0], [0, 8], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/spore_spawn_super_in_green_blue_brinstar.json",
+   "music": "elevator",
+   "screens": [2, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 2],
+   "scroll_layout": "SporeSpawnSuper"
+  }
+ },
+ "player_in_view": [96, 160],
+ "hides_below_view_rest": true,
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/spore_spawn_super_in_green_blue_brinstar.json",
+   "lit_through": ["tiles/green_blue_brinstar/100.png", "tiles/green_blue_brinstar/101.png", "tiles/green_blue_brinstar/102.png", "tiles/green_blue_brinstar/69.png", "tiles/green_blue_brinstar/70.png", "tiles/green_blue_brinstar/71.png", "tiles/green_blue_brinstar/72.png", "tiles/green_blue_brinstar/73.png"]
+  },
+  "ToSporeSpawn": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/spore_spawn.room",
+   "leads_to_exit": "ToSporeSpawnSuper",
+   "arrival_offset": [40, 40]
+  },
+  "ToSporeSpawnFarming": {
+   "kind": "door",
+   "at": [0, 2144],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/spore_spawn_farming.room",
+   "leads_to_exit": "ToSporeSpawnSuper",
+   "arrival_offset": [40, 40]
+  },
+  "Zeb": {
+   "definition": "enemies/zeb.json",
+   "at": [192, 184],
+   "always_active": true
+  },
+  "SuperMissileTank": {
+   "definition": "items/super_missile_tank.json",
+   "at": [424, 2168],
+   "remembered_as": "spore_spawn_super_chozo_super_missile_tank"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [416, 2160],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "spore_spawn_super_chozo_super_missile_tank"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToSporeSpawn"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 2144],
+   "closes_behind_entry": "ToSporeSpawnFarming"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen0x5": {
+   "kind": "camera_zone",
+   "at": [0, 1280]
+  },
+  "Screen0x6": {
+   "kind": "camera_zone",
+   "at": [0, 1536]
+  },
+  "Screen0x7": {
+   "kind": "camera_zone",
+   "at": [0, 1792]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [368, 176],
+   "size": [32, 16],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [368, 176],
+   "size": [32, 16],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToSporeSpawn"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "close",
+   "at_entry": "ToSporeSpawn"
+  },
+  "Spores": {
+   "kind": "falling_spores",
+   "look_file": "effects/spores.json",
+   "effect_name": "spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_small_pattern.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

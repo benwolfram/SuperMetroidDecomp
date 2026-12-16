@@ -1,0 +1,73 @@
+{
+ "area": "norfair",
+ "map_cell": [6, 13],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/grapple_tutorial2_in_unheated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 2],
+   "scroll_layout": "GrappleTutorial2"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/grapple_tutorial2_in_unheated_norfair.json"
+  },
+  "ToGrappleTutorial1": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_tutorial1.room",
+   "leads_to_exit": "ToGrappleTutorial2",
+   "arrival_offset": [40, 40]
+  },
+  "ToGrappleTutorial3": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_tutorial3.room",
+   "leads_to_exit": "ToGrappleTutorial2",
+   "arrival_offset": [-24, 40]
+  },
+  "Fune": {
+   "definition": "enemies/fune.json",
+   "at": [240, 656],
+   "cooldown_updates": 32
+  },
+  "Fune2": {
+   "definition": "enemies/fune.json",
+   "at": [16, 432],
+   "cooldown_updates": 32,
+   "starts_facing": "right"
+  },
+  "Fune3": {
+   "definition": "enemies/fune.json",
+   "at": [240, 528],
+   "cooldown_updates": 32
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToGrappleTutorial3"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToGrappleTutorial1"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_vertical.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

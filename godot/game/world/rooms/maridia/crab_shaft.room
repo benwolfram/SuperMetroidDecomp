@@ -1,0 +1,157 @@
+{
+ "area": "maridia",
+ "map_cell": [18, 8],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/crab_shaft_in_sandless_maridia.json",
+   "music": "west_maridia",
+   "music_set": "maridia",
+   "screens": [1, 0, 1, 0, 2, 0, 0, 2],
+   "scroll_layout": "CrabShaft"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/crab_shaft_in_sandless_maridia.json"
+  },
+  "ToAqueduct": {
+   "kind": "door",
+   "at": [496, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/aqueduct.room",
+   "leads_to_exit": "ToCrabShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMtEverest": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/mt_everest.room",
+   "leads_to_exit": "ToCrabShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToPseudoPlasmaSpark": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/pseudo_plasma_spark.room",
+   "leads_to_exit": "ToCrabShaft",
+   "arrival_offset": [32, 40]
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [368, 871],
+   "starts_on": "above",
+   "crawl_speed": 1,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [48, 952],
+   "presses_left": true,
+   "look": "main_street"
+  },
+  "Sciser3": {
+   "definition": "enemies/sciser.json",
+   "at": [224, 871],
+   "starts_on": "above",
+   "presses_left": true,
+   "look": "main_street"
+  },
+  "Sciser4": {
+   "definition": "enemies/sciser.json",
+   "at": [128, 184],
+   "presses_left": true,
+   "crawl_speed": 1.25,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [480, 864],
+   "remembered": "plain",
+   "closes_behind_entry": "ToAqueduct",
+   "remembered_as": "crab_shaft_green_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [96, 32],
+   "closes_behind_entry": "ToPseudoPlasmaSpark"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToMtEverest"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 720],
+   "size": [32, 16],
+   "target": "Screen0x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [112, 720],
+   "size": [32, 16],
+   "target": "Screen0x3",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x3",
+   "what": "open_to_top",
+   "at_entry": "ToAqueduct"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_crab_shaft.png",
+   "scroll_share": [1, 0.75]
+  }
+ }
+}

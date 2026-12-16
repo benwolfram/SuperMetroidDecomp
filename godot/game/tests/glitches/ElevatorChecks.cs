@@ -33,9 +33,9 @@ public sealed class ElevatorChecks
         (int roomAt, int delayAt, int xAt, int yAt, int alfaAt) = (Column("room"), Column("delay"), Column("x"), Column("y"), Column("alfa"));
         var scenes = new Dictionary<string, (string Scene, string Door)>
         {
-            ["9E9F"] = ("res://game/rooms/brinstar/morph_ball.tscn", "ToElevatorToBlueBrinstar"),
-            ["9AD9"] = ("res://game/rooms/brinstar/green_brinstar_main_shaft.tscn", "ToGreenBrinstarElevator"),
-            ["B236"] = ("res://game/rooms/norfair/main_hall.tscn", "ToLowerNorfairElevator"),
+            ["9E9F"] = ("rooms/brinstar/morph_ball.room", "ToElevatorToBlueBrinstar"),
+            ["9AD9"] = ("rooms/brinstar/green_brinstar_main_shaft.room", "ToGreenBrinstarElevator"),
+            ["B236"] = ("rooms/norfair/main_hall.room", "ToLowerNorfairElevator"),
         };
         var failures = new List<string>();
         foreach (var group in lines.Skip(1).Select(line => line.Split(',')).GroupBy(fields => (Room: fields[roomAt], Delay: int.Parse(fields[delayAt], System.Globalization.CultureInfo.InvariantCulture))))
@@ -100,7 +100,7 @@ public sealed class ElevatorChecks
         string[] lines = Lines("elevator-spinjump-474.zip", "elevator-heat-4366.csv");
         string[] header = lines[0].Split(',');
         int healthAt = Array.IndexOf(header, "health") is var at and >= 0 ? at : throw new CheckFailedException("The capture has no column \"health\".");
-        using var play = new GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(64, 64), Facing.Right);
+        using var play = new GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(64, 64), Facing.Right);
         Samus samus = play.Samus;
         samus.Inventory.SetCapacity(Game.Data.Amounts.Energy, 99);
         samus.Inventory.Fill(Game.Data.Amounts.Energy);

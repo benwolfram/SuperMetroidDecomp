@@ -47,14 +47,14 @@ public sealed class TraversalChecks
     /// <summary>What becomes of the item at the end of a way through the made-up room: "kept", "trapped", or "none" for one not come to.</summary>
     private static string Item(string there, string on, string back, string more = "")
     {
-        const string room = "res://game/rooms/crateria/landing_site.tscn";
+        const string room = "rooms/crateria/landing_site.room";
         Logic logic = Logic.Read($$"""
             { "start": { "room": "{{room}}", "node": "1" }, "goal": "never", "rooms": { "{{room}}": {
               "name": "Made up", "doors": {}, "items": { "3": "it" }, "obstacles": [], "links": [
                 { "from": "1", "to": "2", "requires": {{there}} }, { "from": "2", "to": "3", "requires": {{on}} },
                 { "from": "3", "to": "1", "requires": {{back}} }{{more}} ] } } }
             """);
-        var content = new ContentLibrary(ContentLibrary.ProjectFolder);
+        var content = ContentLibrary.ForProject();
         content.LayOver([Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "Mods", "randomizer", "1.5.0"))]);
         RandomizerSettings settings = RandomizerFiles.Settings(content);
         Reached reached = Traversal.Of(new LogicWorld(logic, static _ => (ExitRef?)null), Holdings.Starting(settings), settings);

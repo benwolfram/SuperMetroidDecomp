@@ -1,0 +1,45 @@
+using Engine.World;
+using static Engine.World.PlacedKind;
+
+namespace Game.Rooms;
+
+/// <summary>The kinds of thing of this game's own that its rooms place by name: its ways out, its rooms' looks, and the sequences that belong to one room.</summary>
+public static class RoomKinds
+{
+    /// <summary>Every one of them.</summary>
+    public static IReadOnlyList<PlacedKind> All { get; } =
+    [
+        Of<Effects.BoilingLiquid>(),
+        Of<Effects.DrippingWater>(),
+        Of<Effects.FallingSpores>(),
+        Of<Effects.FirefleaDarkness>(),
+        Of<Effects.HeatGlow>(),
+        Of<Effects.HeatShimmer>(),
+        Of<Effects.ParticleRain>(),
+        Of<Effects.RealFog>(),
+        Of<Effects.RealWater>(),
+        Of<Rooms.EscapeRoom>(),
+        Of<Rooms.LavaBubbling>(),
+        Of<Rooms.RisingLiquidQuake>(),
+        Of<Rooms.RoomWatch>(),
+        Of<Rooms.TypedWarning>(),
+        Of<Rooms.Brinstar.DachoraShaftCamera>(),
+        Of<Rooms.Brinstar.KraidRoomColours>(),
+        Of<Rooms.Brinstar.SamusEaters>(),
+        Of<Rooms.Ceres.CeresArrival>(),
+        Of<Rooms.Ceres.CeresDebris>(),
+        Of<Rooms.Ceres.CeresDoorColours>(),
+        Of<Rooms.Ceres.CeresGetaway>(),
+        Of<Rooms.Ceres.CeresShaft>(),
+        Of<Rooms.Ceres.CeresShaking>(),
+        Of<Rooms.EscapeShaftWall>(),
+        Of<Rooms.Crateria.GunshipLanding>(),
+        Of<Rooms.Crateria.TourianStatueHall>(),
+        Of<Rooms.Crateria.ZebesDeparture>(),
+        Of<Door>(),
+        Of<Rooms.ShaktoolPath>(),
+        Of<Rooms.Maridia.TubeRide>(),
+        Of<Rooms.Norfair.CrocomireRoomShaking>(),
+        Of<Rooms.Norfair.SpeedBoosterLavaquake>(),
+    ];
+}

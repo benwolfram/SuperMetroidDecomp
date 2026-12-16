@@ -1,0 +1,119 @@
+{
+ "area": "maridia",
+ "map_cell": [12, 17],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/crab_tunnel_in_sandless_maridia.json",
+   "music": "west_maridia",
+   "music_set": "maridia",
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "CrabTunnel"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/crab_tunnel_in_sandless_maridia.json"
+  },
+  "ToCrabHole": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_hole.room",
+   "leads_to_exit": "ToCrabTunnel",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMainStreet": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/main_street.room",
+   "leads_to_exit": "ToCrabTunnel",
+   "arrival_offset": [40, 40]
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [128, 71],
+   "starts_on": "above",
+   "look": "main_street"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [304, 135],
+   "starts_on": "above",
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "Sciser3": {
+   "definition": "enemies/sciser.json",
+   "at": [448, 200],
+   "presses_left": true,
+   "crawl_speed": 1,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "Sciser4": {
+   "definition": "enemies/sciser.json",
+   "at": [512, 71],
+   "starts_on": "above",
+   "presses_left": true,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "Sciser5": {
+   "definition": "enemies/sciser.json",
+   "at": [688, 200],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "Sciser6": {
+   "definition": "enemies/sciser.json",
+   "at": [880, 71],
+   "starts_on": "above",
+   "presses_left": true,
+   "look": "main_street"
+  },
+  "Gate": {
+   "definition": "objects/gate.json",
+   "at": [224, 112]
+  },
+  "GateSwitch": {
+   "definition": "objects/gate_switch_green_left.json",
+   "at": [224, 112],
+   "comes_back": "at_once",
+   "tells_when_opened": ["Gate"],
+   "tells_what": "toggle"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToMainStreet"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToCrabHole"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/maridia_brown_wall.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

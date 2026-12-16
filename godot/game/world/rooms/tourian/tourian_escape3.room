@@ -1,0 +1,128 @@
+{
+ "area": "tourian",
+ "map_cell": [12, 20],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/tourian_escape3_in_tourian.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "TourianEscape3"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/tourian_escape3_in_tourian.json"
+  },
+  "ToTourianEscape2": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/tourian_escape2.room",
+   "leads_to_exit": "ToTourianEscape3",
+   "arrival_offset": [40, 40]
+  },
+  "ToTourianEscape4": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/tourian_escape4.room",
+   "leads_to_exit": "ToTourianEscape3",
+   "arrival_offset": [-24, 40]
+  },
+  "PirateSilverWalking": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [192, 352],
+   "patrol_reach": 16
+  },
+  "PirateSilverWalking2": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [1336, 352],
+   "patrol_reach": 16
+  },
+  "PirateSilverWalking3": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [1160, 352],
+   "patrol_reach": 16
+  },
+  "PirateSilverWalking4": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [984, 352],
+   "patrol_reach": 16
+  },
+  "PirateSilverWalking5": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [1144, 80],
+   "patrol_reach": 16
+  },
+  "PirateSilverWalking6": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [1248, 80],
+   "patrol_reach": 16
+  },
+  "PirateSilverWalking7": {
+   "definition": "enemies/walking_pirate_silver.json",
+   "at": [1376, 80],
+   "patrol_reach": 16
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 352],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToTourianEscape2"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 96],
+   "closes_behind_entry": "ToTourianEscape4"
+  },
+  "TourianBackgroundRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_background_red_flashing.json",
+   "effect_name": "tourian_background_red_flashing"
+  },
+  "TourianGeneralLevelRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_general_level_red_flashing.json",
+   "effect_name": "tourian_general_level_red_flashing"
+  },
+  "TourianRedFlashingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_red_flashing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_red_flashing_arkanoid_blocks_and_red_orbs"
+  },
+  "RedFlash": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianBackgroundRedFlashing", "TourianGeneralLevelRedFlashing", "TourianRedFlashingArkanoidBlocksAndRedOrbs"],
+   "throws": false,
+   "glows_red_as_shown": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "glows_red_as_shown": true,
+   "picture": "backdrops/{graphics}/tourian_pipe_room.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Escape": {
+   "kind": "escape_room",
+   "shake_strength": 2,
+   "turns_harder": false,
+   "small_explosion_effect": "effects/small_explosion.json",
+   "dust_puff_effect": "effects/smoke_puff.json",
+   "smoke_effect": "effects/smoke.json",
+   "short_dust_cloud_effect": "effects/short_big_dust_cloud.json",
+   "big_dust_cloud_effect": "effects/big_dust_cloud.json",
+   "small_explosion_sound": "enemy_small_explosion",
+   "smoke_sound": "enemy_big_explosion",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

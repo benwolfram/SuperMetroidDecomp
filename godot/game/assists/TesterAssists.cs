@@ -158,7 +158,7 @@ public sealed class TesterAssists : ISessionService
             inventory.Fill(amount);
         }
 
-        foreach (string location in ItemLocations.All)
+        foreach (string location in session.WorldIndex.ItemTypes.Keys)
             session.Progress.Record(location);
     }
 

@@ -1,0 +1,100 @@
+{
+ "area": "maridia",
+ "map_cell": [27, 7],
+ "map_cells": [[0, 0], [0, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/west_cactus_alley_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 2],
+   "scroll_layout": "WestCactusAlley"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/west_cactus_alley_in_sandy_maridia.json"
+  },
+  "ToButterfly": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/butterfly.room",
+   "leads_to_exit": "ToWestCactusAlley",
+   "arrival_offset": [40, 40]
+  },
+  "ToEastCactusAlley": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_cactus_alley.room",
+   "leads_to_exit": "ToWestCactusAlley",
+   "arrival_offset": [-24, 40]
+  },
+  "Cacatac": {
+   "definition": "enemies/cacatac.json",
+   "at": [72, 180],
+   "travel_distance": 16,
+   "speed": 0,
+   "starts_facing": "right",
+   "look": "west_cactus_alley"
+  },
+  "Cacatac2": {
+   "definition": "enemies/cacatac.json",
+   "at": [176, 308],
+   "travel_distance": 16,
+   "speed": 0,
+   "starts_facing": "right",
+   "look": "west_cactus_alley"
+  },
+  "Cacatac3": {
+   "definition": "enemies/cacatac.json",
+   "at": [104, 436],
+   "travel_distance": 16,
+   "speed": 0,
+   "look": "west_cactus_alley"
+  },
+  "Cacatac4": {
+   "definition": "enemies/cacatac.json",
+   "at": [160, 74],
+   "on_ceiling": true,
+   "travel_distance": 16,
+   "speed": 0,
+   "look": "west_cactus_alley"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToEastCactusAlley"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToButterfly"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 185,
+   "high_surface": 185,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_west_cactus_alley.png",
+   "scroll_share": [1, 0.75]
+  }
+ }
+}

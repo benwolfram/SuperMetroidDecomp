@@ -156,10 +156,10 @@ public partial class Zebetite : Enemy
         ShowHealth();
     }
 
-    /// <summary>Makes the lower stub of the pair standing, an enemy of its own of this same scene.</summary>
+    /// <summary>Makes the lower stub of the pair standing, an enemy of its own of this same definition.</summary>
     private void MakeLower()
     {
-        var lower = GD.Load<PackedScene>(SceneFilePath).Instantiate<Zebetite>();
+        var lower = (Zebetite)Room.Content.MakeEnemy(DataFile);
         lower._upper = this;
         if (Room.Spawn(lower))
             _partner = lower;

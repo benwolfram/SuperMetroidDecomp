@@ -17,7 +17,7 @@ public sealed class RecordingChecks
             {"update":1,"screen":[256,224]}
             {"update":1,"held":["jump","right"],"buttons":["pad:0"]}
             {"update":2,"held":[],"buttons":[]}
-            {"update":2,"room":"res://game/rooms/crateria/landing_site.tscn","entry":"AtGunship"}
+            {"update":2,"room":"rooms/crateria/landing_site.room","entry":"AtGunship"}
             """);
 
         InputPlayback playback = InputPlayback.Read(file);

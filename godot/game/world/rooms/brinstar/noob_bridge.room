@@ -1,0 +1,124 @@
+{
+ "area": "brinstar",
+ "map_cell": [27, 14],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/noob_bridge_in_green_blue_brinstar.json",
+   "music": "green_brinstar",
+   "music_set": "green_brinstar",
+   "screens": [2, 2, 2, 2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/noob_bridge_in_green_blue_brinstar.json"
+  },
+  "ToGreenHillZone": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_hill_zone.room",
+   "leads_to_exit": "ToNoobBridge",
+   "arrival_offset": [40, 40]
+  },
+  "ToRedTower": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/red_tower.room",
+   "leads_to_exit": "ToNoobBridge",
+   "arrival_offset": [-24, 40]
+  },
+  "Cacatac": {
+   "definition": "enemies/cacatac.json",
+   "at": [192, 179],
+   "travel_distance": 64,
+   "speed": 0.1875,
+   "look": "noob_bridge"
+  },
+  "Cacatac2": {
+   "definition": "enemies/cacatac.json",
+   "at": [432, 179],
+   "travel_distance": 64,
+   "speed": 0.1875,
+   "look": "noob_bridge"
+  },
+  "Cacatac3": {
+   "definition": "enemies/cacatac.json",
+   "at": [1392, 179],
+   "travel_distance": 64,
+   "speed": 0.1875,
+   "starts_facing": "right",
+   "look": "noob_bridge"
+  },
+  "Cacatac4": {
+   "definition": "enemies/cacatac.json",
+   "at": [976, 179],
+   "travel_distance": 64,
+   "speed": 0.1875,
+   "look": "noob_bridge"
+  },
+  "Zeela": {
+   "definition": "enemies/zeela.json",
+   "at": [584, 118],
+   "starts_on": "above",
+   "crawl_speed": 0.25,
+   "always_active": true
+  },
+  "Zeela2": {
+   "definition": "enemies/zeela.json",
+   "at": [680, 118],
+   "starts_on": "above",
+   "crawl_speed": 0.25,
+   "always_active": true
+  },
+  "Zeela3": {
+   "definition": "enemies/zeela.json",
+   "at": [768, 118],
+   "starts_on": "above",
+   "crawl_speed": 0.25,
+   "always_active": true
+  },
+  "Zeela4": {
+   "definition": "enemies/zeela.json",
+   "at": [872, 118],
+   "starts_on": "above",
+   "crawl_speed": 0.25,
+   "always_active": true
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [1504, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToRedTower",
+   "remembered_as": "noob_bridge_green_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToGreenHillZone"
+  },
+  "BrinstarBlueBackgroundSpores": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/brinstar_blue_background_spores.json",
+   "effect_name": "brinstar_blue_background_spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_horizontal_glow_patches.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

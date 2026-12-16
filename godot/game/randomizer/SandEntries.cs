@@ -13,7 +13,7 @@ namespace Game.Randomizer;
 /// </summary>
 public static class SandEntries
 {
-    private const string Maridia = "res://game/rooms/maridia/";
+    private const string Maridia = "rooms/maridia/";
 
     /// <summary>Each sand entry, with the least and most X Map Rando lets Samus arrive at through it, in its room's pixels.</summary>
     private static readonly Dictionary<ExitRef, (int Least, int Most)> Ranges = new()
@@ -30,7 +30,7 @@ public static class SandEntries
         [Entry("below_botwoon_energy_tank", "FromBotwoonQuicksandToBelowBotwoonEnergyTankRight")] = (0x345, 0x3BB),
     };
 
-    private static ExitRef Entry(string room, string exit) => new($"{Maridia}{room}.tscn", exit);
+    private static ExitRef Entry(string room, string exit) => new($"{Maridia}{room}.room", exit);
 
     /// <summary>
     /// The range Samus's place within her screen is clamped into, arriving through <paramref name="entry"/>: the low

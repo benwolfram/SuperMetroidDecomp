@@ -1,0 +1,103 @@
+{
+ "area": "maridia",
+ "map_cell": [20, 9],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/botwoon_hallway_in_sandy_maridia.json",
+   "music": "east_maridia",
+   "music_set": "maridia",
+   "screens": [1, 1, 1, 1],
+   "scroll_layout": "BotwoonHallway"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/botwoon_hallway_in_sandy_maridia.json"
+  },
+  "ToAqueduct": {
+   "kind": "door",
+   "at": [96, 240],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/aqueduct.room",
+   "leads_to_exit": "ToBotwoonHallway",
+   "arrival_offset": [32, -24]
+  },
+  "ToBotwoon": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/botwoon.room",
+   "leads_to_exit": "ToBotwoonHallway",
+   "arrival_offset": [-24, 40]
+  },
+  "Mochtroid": {
+   "definition": "enemies/mochtroid.json",
+   "at": [48, 72]
+  },
+  "Mochtroid2": {
+   "definition": "enemies/mochtroid.json",
+   "at": [192, 144]
+  },
+  "Mochtroid3": {
+   "definition": "enemies/mochtroid.json",
+   "at": [368, 72]
+  },
+  "Mochtroid4": {
+   "definition": "enemies/mochtroid.json",
+   "at": [664, 152]
+  },
+  "Mochtroid5": {
+   "definition": "enemies/mochtroid.json",
+   "at": [752, 1920]
+  },
+  "Puyo": {
+   "definition": "enemies/puyo.json",
+   "at": [608, 88],
+   "big_hop_distance": 8,
+   "look": "toilet"
+  },
+  "Puyo2": {
+   "definition": "enemies/puyo.json",
+   "at": [864, 88],
+   "big_hop_distance": 8,
+   "look": "toilet"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToBotwoon"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 208],
+   "closes_behind_entry": "ToAqueduct"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_botwoon_hallway.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

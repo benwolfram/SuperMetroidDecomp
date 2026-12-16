@@ -17,7 +17,7 @@ public sealed class GunshipLoadChecks
     [Check]
     public void AGameSavedInTheGunshipBeginsAgainOnTheShip()
     {
-        using var play = new GlitchPlay("res://game/rooms/crateria/landing_site.tscn", PixelPosition.FromWhole(1152, 900), Facing.Right);
+        using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Facing.Right);
         Gunship ship = play.Room.GetNode<Gunship>("Gunship");
         play.RestartThrough(ship.SavesAt, Facing.Right);
         Samus samus = play.Samus;
@@ -38,7 +38,7 @@ public sealed class GunshipLoadChecks
     [Check]
     public void TheHatchSoundsAsItClosesOverSamusGoingAboard()
     {
-        using var play = new GlitchPlay("res://game/rooms/crateria/landing_site.tscn", PixelPosition.FromWhole(1152, 900), Facing.Right);
+        using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Facing.Right);
         Gunship ship = play.Room.GetNode<Gunship>("Gunship");
         play.RestartThrough(ship.SavesAt, Facing.Right);
         play.Samus.Appear();

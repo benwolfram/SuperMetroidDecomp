@@ -572,7 +572,7 @@ public sealed class FilterChecks
             Directory.CreateDirectory(Path.Combine(mod, FilterPresets.Folder));
             File.WriteAllText(Path.Combine(mod, FilterPresets.Folder, "stock.slangp"), "shaders = 1\nshader0 = stock.slang\n");
             File.WriteAllText(Path.Combine(mod, FilterPresets.Folder, "stock.slang"), StockSlang);
-            using var play = new Glitches.GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right);
+            using var play = new Glitches.GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right);
             GameSession session = play.Session;
             session.Content.LayOver([mod]);
             var undrawable = new UndrawablePresets(Path.Combine(mod, UndrawablePresets.FileName));

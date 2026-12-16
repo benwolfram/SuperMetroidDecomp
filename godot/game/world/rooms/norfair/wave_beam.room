@@ -1,0 +1,64 @@
+{
+ "area": "norfair",
+ "map_cell": [29, 5],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/wave_beam_in_heated_norfair.json",
+   "music": "elevator",
+   "screens": [2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/wave_beam_in_heated_norfair.json",
+   "lit_through": ["tiles/heated_norfair/100.png", "tiles/heated_norfair/101.png", "tiles/heated_norfair/102.png", "tiles/heated_norfair/69.png", "tiles/heated_norfair/70.png", "tiles/heated_norfair/71.png", "tiles/heated_norfair/72.png", "tiles/heated_norfair/73.png"]
+  },
+  "ToDoubleChamber": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/double_chamber.room",
+   "leads_to_exit": "ToWaveBeam",
+   "arrival_offset": [40, 40]
+  },
+  "WaveBeam": {
+   "definition": "items/wave_beam.json",
+   "at": [184, 104],
+   "remembered_as": "wave_beam_chozo_wave_beam"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [176, 96],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "wave_beam_chozo_wave_beam"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToDoubleChamber"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "lies_below_room": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_stalactites.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

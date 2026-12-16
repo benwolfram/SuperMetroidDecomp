@@ -1,0 +1,214 @@
+{
+ "area": "maridia",
+ "map_cell": [12, 10],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3], [3, 0], [3, 1], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3], [5, 0], [5, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/mt_everest_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0],
+   "scroll_layout": "MtEverest"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/mt_everest_in_sandless_maridia.json"
+  },
+  "ToCrabShaft": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_shaft.room",
+   "leads_to_exit": "ToMtEverest",
+   "arrival_offset": [-24, 40]
+  },
+  "ToFishTankLeft": {
+   "kind": "door",
+   "at": [352, 1008],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/fish_tank.room",
+   "leads_to_exit": "ToMtEverestLeft",
+   "arrival_offset": [32, -24]
+  },
+  "ToFishTankRight": {
+   "kind": "door",
+   "at": [1120, 1008],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/fish_tank.room",
+   "leads_to_exit": "ToMtEverestRight",
+   "arrival_offset": [32, -24]
+  },
+  "ToFishTankRightAt86x32": {
+   "kind": "door",
+   "at": [1376, 512],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/fish_tank.room",
+   "leads_to_exit": "ToMtEverestRight",
+   "arrival_offset": [32, 8]
+  },
+  "ToMainStreetLower": {
+   "kind": "door",
+   "at": [240, 656],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "size": [32, 16],
+   "leads_to_room": "rooms/maridia/main_street.room",
+   "leads_to_exit": "ToMtEverestLower",
+   "arrival_offset": [40, -8]
+  },
+  "ToMainStreetUpper": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/main_street.room",
+   "leads_to_exit": "ToMtEverestUpper",
+   "arrival_offset": [40, 40]
+  },
+  "ToRedFish": {
+   "kind": "door",
+   "at": [608, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/red_fish.room",
+   "leads_to_exit": "ToMtEverest",
+   "arrival_offset": [32, 40]
+  },
+  "Powamp": {
+   "definition": "enemies/powamp.json",
+   "at": [512, 384],
+   "grapple_travel_distance": 112,
+   "always_active": true
+  },
+  "Powamp2": {
+   "definition": "enemies/powamp.json",
+   "at": [776, 512],
+   "grapple_travel_distance": 288,
+   "always_active": true
+  },
+  "Powamp3": {
+   "definition": "enemies/powamp.json",
+   "at": [1024, 560],
+   "grapple_travel_distance": 48,
+   "always_active": true
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [752, 903],
+   "starts_on": "above",
+   "presses_left": true,
+   "look": "main_street"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [552, 15200],
+   "starts_on": "above",
+   "presses_left": true,
+   "crawl_speed": 1.25,
+   "look": "main_street"
+  },
+  "Sciser3": {
+   "definition": "enemies/sciser.json",
+   "at": [360, 576],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "Sciser4": {
+   "definition": "enemies/sciser.json",
+   "at": [960, 952],
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "Sciser5": {
+   "definition": "enemies/sciser.json",
+   "at": [616, 672],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 1.25,
+   "look": "main_street"
+  },
+  "Sciser6": {
+   "definition": "enemies/sciser.json",
+   "at": [1177, 856],
+   "starts_on": "right",
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [608, 32],
+   "closes_behind_entry": "ToRedFish"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToMainStreetUpper"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 96],
+   "closes_behind_entry": "ToCrabShaft"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [352, 976],
+   "closes_behind_entry": "ToFishTankLeft"
+  },
+  "BlueCap5": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [1120, 976],
+   "closes_behind_entry": "ToFishTankRight"
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen5x2": {
+   "kind": "camera_zone",
+   "at": [1280, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen5x3": {
+   "kind": "camera_zone",
+   "at": [1280, 768]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_mt_everest.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

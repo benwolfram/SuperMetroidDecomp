@@ -55,7 +55,7 @@ public sealed class SpacetimeTravel : ISessionService
     /// <summary>A room picked at random from all the game's rooms, any but Ceres's, which is the charge's.</summary>
     private string RoomOutsideCeres(GameSession session)
     {
-        string[] rooms = [.. session.Definition.Rooms];
+        string[] rooms = [.. session.Definition.RoomsIn(session.Content)];
         if (rooms.Length == 0)
             throw new InvalidOperationException("The game names no rooms for the Spacetime Beam to send Samus to.");
         while (true)

@@ -1,0 +1,177 @@
+{
+ "area": "brinstar",
+ "map_cell": [19, 8],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/pink_brinstar_hoppers_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [1, 1, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/pink_brinstar_hoppers_in_green_blue_brinstar.json"
+  },
+  "ToBigPink": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/big_pink.room",
+   "leads_to_exit": "ToPinkBrinstarHoppers",
+   "arrival_offset": [40, 40]
+  },
+  "ToHopperEnergyTank": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/hopper_energy_tank.room",
+   "leads_to_exit": "ToPinkBrinstarHoppers",
+   "arrival_offset": [-24, 40]
+  },
+  "SidehopperLarge": {
+   "definition": "enemies/sidehopper_large.json",
+   "at": [181, 437]
+  },
+  "Sidehopper": {
+   "definition": "enemies/sidehopper.json",
+   "at": [248, 416]
+  },
+  "Sidehopper2": {
+   "definition": "enemies/sidehopper.json",
+   "at": [106, 449]
+  },
+  "ShutterShootable": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [344, 480],
+   "trigger": "struck_once",
+   "moves_up_first": true,
+   "speed": 0.5,
+   "travel": 64,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterShootable2": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [344, 480],
+   "trigger": "struck_once",
+   "moves_up_first": true,
+   "speed": 0.5,
+   "travel": 128,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterShootable3": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [344, 480],
+   "trigger": "struck_once",
+   "moves_up_first": true,
+   "speed": 0.5,
+   "travel": 192,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterShootable4": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [344, 480],
+   "trigger": "struck_once",
+   "moves_up_first": true,
+   "speed": 0.5,
+   "travel": 240,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterShootable5": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [328, 480],
+   "moves_up_first": true,
+   "speed": 0,
+   "travel": 0,
+   "rest_after_up": 0,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterShootable6": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [360, 480],
+   "moves_up_first": true,
+   "speed": 0,
+   "travel": 0,
+   "rest_after_up": 0,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "Gate": {
+   "definition": "objects/gate.json",
+   "at": [272, 64]
+  },
+  "GateSwitch": {
+   "definition": "objects/gate_switch_blue_right.json",
+   "at": [272, 64],
+   "comes_back": "at_once",
+   "tells_when_opened": ["Gate"],
+   "tells_what": "toggle"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 352],
+   "held_shut_by": {
+    "enemies_killed": "3"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToBigPink",
+   "remembered_as": "pink_brinstar_hoppers_grey_door_facing_right"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [480, 352],
+   "held_shut_by": {
+    "enemies_killed": "3"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToHopperEnergyTank",
+   "remembered_as": "pink_brinstar_hoppers_grey_door_facing_left"
+  },
+  "ZebesWakes2": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "BrinstarBlueBackgroundSpores": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/brinstar_blue_background_spores.json",
+   "effect_name": "brinstar_blue_background_spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_thin_horizontal_pattern.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

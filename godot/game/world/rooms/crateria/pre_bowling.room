@@ -1,0 +1,58 @@
+{
+ "area": "crateria",
+ "map_cell": [43, 3],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/pre_bowling_in_upper_crateria.json",
+   "music": "samus_theme",
+   "music_set": "upper_crateria",
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/pre_bowling_in_upper_crateria.json"
+  },
+  "ToBowlingAlley": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/bowling_alley.room",
+   "leads_to_exit": "ToPreBowling",
+   "arrival_offset": [-24, 40]
+  },
+  "ToBowlingAlleyPath": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/bowling_alley_path.room",
+   "leads_to_exit": "ToPreBowling",
+   "arrival_offset": [40, 40]
+  },
+  "OrangeZoomer": {
+   "definition": "enemies/orange_zoomer.json",
+   "at": [128, 72]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToBowlingAlleyPath"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToBowlingAlley"
+  },
+  "Backdrop": {
+   "kind": "banded_backdrop",
+   "bands_file": "backdrops/scrolling_sky_bands.json",
+   "picture": "backdrops/{graphics}/scrolling_sky_pre_bowling.png",
+   "scroll_share": [0, 1]
+  }
+ }
+}

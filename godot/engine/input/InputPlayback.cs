@@ -52,7 +52,7 @@ public sealed class InputPlayback : IInputSource
     /// <exception cref="InvalidDataException">It is not a recording, or a line of it is not one a recording writes.</exception>
     public static InputPlayback Read(string file)
     {
-        string[] lines = System.IO.File.ReadAllLines(file);
+        string[] lines = [.. System.IO.File.ReadAllLines(file).Select(World.EarlierRoomNames.Renamed)];
         if (lines.Length == 0)
             throw new InvalidDataException($"The recording {file} is empty.");
         var start = new RecordingStart();

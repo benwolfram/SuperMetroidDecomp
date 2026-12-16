@@ -18,7 +18,7 @@ public sealed class ItemFillerChecks
     [Check]
     public void WorldsOfMapAreFilledWholeAndFinishable()
     {
-        var content = new ContentLibrary(ContentLibrary.ProjectFolder);
+        var content = ContentLibrary.ForProject();
         content.LayOver([Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "Mods", "randomizer", "1.5.0"))]);
         WorldIndex index = WorldIndex.Of(ProjectDefinition.Loaded, content);
         Dictionary<string, ItemGrant> types = RandomizerFiles.Grants(content, index);

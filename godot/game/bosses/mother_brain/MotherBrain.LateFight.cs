@@ -24,9 +24,9 @@ namespace Game.Enemies;
 /// </remarks>
 public partial class MotherBrain
 {
-    /// <summary>The scene of the giant Metroid that comes to Samus's aid.</summary>
+    /// <summary>The definition of the giant Metroid that comes to Samus's aid, a data file of the assets.</summary>
     [Export]
-    public PackedScene? Baby { get; set; }
+    public string Baby { get; set; } = "";
 
     /// <summary>
     /// Her room's colours with its lights out, and at each step of their coming back, as her data gives them
@@ -696,10 +696,7 @@ public partial class MotherBrain
     private void CallBaby()
     {
         _babyCalled = true;
-        if (Baby is null)
-            throw new InvalidOperationException("Mother Brain has no scene for the giant Metroid that comes to Samus's aid.");
-        _baby = Baby.Instantiate() as MotherBrainBaby
-            ?? throw new InvalidOperationException("The scene Mother Brain has for the giant Metroid does not have one at its root.");
+        _baby = (MotherBrainBaby)Room.Content.MakeEnemy(Baby);
         _baby.ComeFor(this);
         Room.Spawn(_baby);
     }

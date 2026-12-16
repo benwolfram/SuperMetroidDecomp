@@ -1,0 +1,50 @@
+{
+ "area": "tourian",
+ "map_cell": [21, 13],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/save_room_door_on_left_in_save_station.json",
+   "music": "tourian",
+   "music_set": "tourian",
+   "screens": [2],
+   "scroll_layout": "UpperTourianSave"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/save_room_door_on_left_in_save_station.json"
+  },
+  "ToTourianFirst": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/tourian_first.room",
+   "leads_to_exit": "ToUpperTourianSave",
+   "arrival_offset": [40, 40]
+  },
+  "SaveStation": {
+   "definition": "objects/save_station.json",
+   "at": [120, 128],
+   "resumes_at": "AtUpperTourianSave"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToTourianFirst"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_save_room_door_on_left.png"
+  },
+  "AtUpperTourianSave": {
+   "kind": "entry_point",
+   "at": [128, 152],
+   "places_view": true
+  }
+ }
+}

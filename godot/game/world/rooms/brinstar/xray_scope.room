@@ -1,0 +1,80 @@
+{
+ "area": "brinstar",
+ "map_cell": [23, 16],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/xray_scope_in_red_brinstar_kraid.json",
+   "music": "elevator",
+   "screens": [2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/xray_scope_in_red_brinstar_kraid.json",
+   "lit_through": ["tiles/red_brinstar_kraid/100_h.png", "tiles/red_brinstar_kraid/101_h.png", "tiles/red_brinstar_kraid/102_h.png", "tiles/red_brinstar_kraid/69_h.png", "tiles/red_brinstar_kraid/70_h.png", "tiles/red_brinstar_kraid/71_h.png", "tiles/red_brinstar_kraid/72_h.png", "tiles/red_brinstar_kraid/73_h.png"]
+  },
+  "ToRedBrinstarFirefleas": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/red_brinstar_firefleas.room",
+   "leads_to_exit": "ToXrayScope",
+   "arrival_offset": [-24, 40]
+  },
+  "ShutterShootable": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [360, 160],
+   "trigger": "struck_each_time",
+   "moves_up_first": true,
+   "speed": 0.5,
+   "travel": 64,
+   "always_active": true
+  },
+  "ShutterShootable2": {
+   "definition": "enemies/shutter_shootable.json",
+   "at": [184, 224],
+   "trigger": "struck_each_time",
+   "moves_up_first": true,
+   "speed": 0.5,
+   "travel": 64,
+   "always_active": true
+  },
+  "XrayScope": {
+   "definition": "items/xray_scope.json",
+   "at": [88, 120],
+   "remembered_as": "xray_scope_chozo_xray_scope"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [80, 112],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "xray_scope_chozo_xray_scope"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToRedBrinstarFirefleas"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_mechanical_room_spike_floor.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

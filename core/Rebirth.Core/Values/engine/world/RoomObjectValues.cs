@@ -4,6 +4,9 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public partial class RoomObjectValues
 {
+    /// <summary>The scene a thing placed by this file is made from (<see cref="DefinitionData"/>); none for values no thing is placed by.</summary>
+    public string? Scene { get; set; }
+
     /// <summary>The sizes of its colliders, each by its name; as its scene sizes them when not given.</summary>
     public Dictionary<string, Box>? Colliders { get; set; }
 

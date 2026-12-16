@@ -1,0 +1,157 @@
+{
+ "area": "brinstar",
+ "map_cell": [25, 16],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [7, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/red_brinstar_firefleas_in_red_brinstar_kraid.json",
+   "music": "red_brinstar",
+   "music_is_theme": true,
+   "screens": [1, 1, 2, 2, 1, 1, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0],
+   "scroll_layout": "RedBrinstarFirefleas"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/red_brinstar_firefleas_in_red_brinstar_kraid.json"
+  },
+  "ToRedTower": {
+   "kind": "door",
+   "at": [2032, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/red_tower.room",
+   "leads_to_exit": "ToRedBrinstarFirefleas",
+   "arrival_offset": [-24, 40]
+  },
+  "ToXrayScope": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/xray_scope.room",
+   "leads_to_exit": "ToRedBrinstarFirefleas",
+   "arrival_offset": [40, 40]
+  },
+  "Fireflea": {
+   "definition": "enemies/fireflea.json",
+   "at": [1744, 144],
+   "radius": 32,
+   "speed": 0.375,
+   "starts_upward": true,
+   "darkens": "Darkness"
+  },
+  "Fireflea2": {
+   "definition": "enemies/fireflea.json",
+   "at": [1808, 112],
+   "circles": true,
+   "radius": 48,
+   "turn_per_update": -1.5,
+   "darkens": "Darkness"
+  },
+  "Fireflea3": {
+   "definition": "enemies/fireflea.json",
+   "at": [1672, 96],
+   "circles": true,
+   "radius": 40,
+   "turn_per_update": 1.5,
+   "darkens": "Darkness"
+  },
+  "Fireflea4": {
+   "definition": "enemies/fireflea.json",
+   "at": [1248, 168],
+   "circles": true,
+   "radius": 24,
+   "turn_per_update": -1,
+   "darkens": "Darkness"
+  },
+  "Fireflea5": {
+   "definition": "enemies/fireflea.json",
+   "at": [1584, 128],
+   "circles": true,
+   "radius": 24,
+   "turn_per_update": 2,
+   "darkens": "Darkness"
+  },
+  "Waver": {
+   "definition": "enemies/waver.json",
+   "at": [1861, 80],
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Waver2": {
+   "definition": "enemies/waver.json",
+   "at": [1680, 96],
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "Waver3": {
+   "definition": "enemies/waver.json",
+   "at": [1536, 96],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "gauntlet_entrance"
+  },
+  "YappingMaw": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [408, 200],
+   "activation_distance": 80
+  },
+  "YappingMaw2": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [600, 192],
+   "activation_distance": 80
+  },
+  "YappingMaw3": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [936, 192],
+   "activation_distance": 80
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToXrayScope",
+   "remembered_as": "red_brinstar_firefleas_red_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [2016, 96],
+   "closes_behind_entry": "ToRedTower"
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen7x1": {
+   "kind": "camera_zone",
+   "at": [1792, 256]
+  },
+  "Darkness": {
+   "kind": "fireflea_darkness",
+   "effect_name": "darkness"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_red_brinstar_firefleas.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

@@ -311,89 +311,89 @@ public partial class FxShots : Node
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
         // The smoke a missile and a Super Missile leave behind them (#4992), with the 3D effects and with the pictures.
-        ("blast_missile_t4992_equip_shootfrom40to53_f56", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 56),
-        ("blast_super_t4992_equip_shootfrom40to53_f56", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 56),
-        ("trail_t4992_equip_beams-ice_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-wave_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-ice-wave_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-spazer-ice_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-spazer-ice-wave_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-plasma-ice_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-plasma-ice-wave_shootfrom40to53", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
-        ("trail_t4992_equip_beams-none_chargefrom40to130", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
-        ("trail_t4992_equip_beams-wave_chargefrom40to130", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
-        ("trail_t4992_equip_beams-ice-wave_chargefrom40to130", "res://game/rooms/crateria/statues_hallway.tscn", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
-        ("trail_t4992_equip_beams-ice_lights-ice_f90", "res://game/rooms/crateria/landing_site.tscn", "-", 700, 1160, Facing.Right, false, 90),
-        ("trail_t4992_equip_beams-wave_lights-wave_f80", "res://game/rooms/crateria/landing_site.tscn", "-", 700, 1160, Facing.Right, false, 80),
-        ("trail_t4992_equip_beams-spazer_lights-spazer_f60", "res://game/rooms/crateria/landing_site.tscn", "-", 700, 1160, Facing.Right, false, 60),
-        ("trail_t4992_equip_beams-spazer_lights-spazer_f92", "res://game/rooms/crateria/landing_site.tscn", "-", 700, 1160, Facing.Right, false, 92),
-        ("trail_t4992_equip_beams-spazer_lights-spazer_f150", "res://game/rooms/crateria/landing_site.tscn", "-", 700, 1160, Facing.Right, false, 150),
+        ("blast_missile_t4992_equip_shootfrom40to53_f56", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 56),
+        ("blast_super_t4992_equip_shootfrom40to53_f56", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 56),
+        ("trail_t4992_equip_beams-ice_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-ice-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-spazer-ice_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-spazer-ice-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-plasma-ice_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-plasma-ice-wave_shootfrom40to53", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 58),
+        ("trail_t4992_equip_beams-none_chargefrom40to130", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
+        ("trail_t4992_equip_beams-wave_chargefrom40to130", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
+        ("trail_t4992_equip_beams-ice-wave_chargefrom40to130", "rooms/crateria/statues_hallway.room", "ToGreenPiratesShaft", -1, -1, Facing.Right, false, 146),
+        ("trail_t4992_equip_beams-ice_lights-ice_f90", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 90),
+        ("trail_t4992_equip_beams-wave_lights-wave_f80", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 80),
+        ("trail_t4992_equip_beams-spazer_lights-spazer_f60", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 60),
+        ("trail_t4992_equip_beams-spazer_lights-spazer_f92", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 92),
+        ("trail_t4992_equip_beams-spazer_lights-spazer_f150", "rooms/crateria/landing_site.room", "-", 700, 1160, Facing.Right, false, 150),
         // The pause map's map stations, as the cartridge's pause map marks them (#4801).
-        ("pausemap_t4801_mapped", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 150),
-        ("pausemap_t4801_allexplored_brinstar", "res://game/rooms/brinstar/big_pink.tscn", "-", -1, -1, Facing.Right, false, 150),
+        ("pausemap_t4801_mapped", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
+        ("pausemap_t4801_allexplored_brinstar", "rooms/brinstar/big_pink.room", "-", -1, -1, Facing.Right, false, 150),
         // Samus's visor light at its default, at its least and at none, which puts her beam out (#4738).
-        ("visor_t4738_set-visor_light=70", "res://game/rooms/brinstar/dachora.tscn", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
-        ("visor_t4738_set-visor_light=5", "res://game/rooms/brinstar/dachora.tscn", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
-        ("visor_t4738_set-visor_light=0", "res://game/rooms/brinstar/dachora.tscn", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
+        ("visor_t4738_set-visor_light=70", "rooms/brinstar/dachora.room", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
+        ("visor_t4738_set-visor_light=5", "rooms/brinstar/dachora.room", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
+        ("visor_t4738_set-visor_light=0", "rooms/brinstar/dachora.room", "ToDachoraEnergyRefill", -1, -1, Facing.Right, false, 60),
         // What a start after one that ended drawing a shader shows (#4970), in English and French.
-        ("shadercrash_t4970", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("shadercrash_t4970_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
+        ("shadercrash_t4970", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("shadercrash_t4970_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
         // French (#4965): the screens whose words have the least room.
-        ("fileselect_t4965_hardsave_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("importsave_t4965_srm-smsrm_row1_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("difficulty_t4965_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("gameover_t4965_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 200),
-        ("randomizer_t4965_randomizer_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
+        ("fileselect_t4965_hardsave_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("importsave_t4965_srm-smsrm_row1_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("difficulty_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("gameover_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
+        ("randomizer_t4965_randomizer_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
         // DIFFICULTY on the randomizer's page (#5011), in English and where its words are longest.
-        ("randomizer_t5011_randomizer_difficulty0", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty1", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty2", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty2_lang-brazilian_portuguese", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
-        ("randomizer_t5011_randomizer_difficulty2_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
-        ("savemap_t4965_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 200),
-        ("options_t4965_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("options_t4965_lang-french_optpage-special", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("options_t4965_lang-french_optpage-buttons", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("pausemap_t4965_mapped_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 150),
-        ("pauseequip_t4965_equip_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 220),
-        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_graphics", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_gameplay", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_tas_sync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("title_t4965_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
-        ("titlemods_t4965_mods_lang-french", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 300),
-        ("landing_t4965_lang-french_msg-gravity_suit", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_msg-reserve_tank", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_msg-save_completed", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_msg-screw_attack", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 90),
-        ("landing_t4965_lang-french_ask-save_confirmation", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 90),
-        ("intro_t4965_lang-french_at300.600.900.1200.1500.1800.2100.2400.2700.3000.3300.3600.3900.4200.4500.4800.5100.5400.5700.6000.6300", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 6400),
+        ("randomizer_t5011_randomizer_difficulty0", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("randomizer_t5011_randomizer_difficulty1", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("randomizer_t5011_randomizer_difficulty2", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("randomizer_t5011_randomizer_difficulty2_lang-brazilian_portuguese", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("randomizer_t5011_randomizer_difficulty2_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("savemap_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 200),
+        ("options_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("options_t4965_lang-french_optpage-special", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("options_t4965_lang-french_optpage-buttons", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("pausemap_t4965_mapped_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
+        ("pauseequip_t4965_equip_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 220),
+        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_graphics", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_gameplay", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4965_lang-french_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("title_t4965_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 60),
+        ("titlemods_t4965_mods_lang-french", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 300),
+        ("landing_t4965_lang-french_msg-gravity_suit", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t4965_lang-french_msg-reserve_tank", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t4965_lang-french_msg-save_completed", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t4965_lang-french_msg-screw_attack", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("landing_t4965_lang-french_ask-save_confirmation", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
+        ("intro_t4965_lang-french_at300.600.900.1200.1500.1800.2100.2400.2700.3000.3300.3600.3900.4200.4500.4800.5100.5400.5700.6000.6300", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 6400),
         ("ending_t4945_atrest_lang-spanish", "-", "-", -1, -1, Facing.Right, false, 40000),
         // Frog Speedway's ceiling over Samus, its top-row tiles from column 64 read halfway through by a beam on update 30, as a
         // Wave shot's scan past the ceiling reads them: each shows the respawning shot block's breaking (#4388).
-        ("bubble_t4953_300x960", "res://game/rooms/norfair/bubble_mountain.tscn", "ToPurpleShaft", 300, 960, Facing.Right, false, 90),
-        ("bubble_t4953_400x960", "res://game/rooms/norfair/bubble_mountain.tscn", "ToPurpleShaft", 400, 960, Facing.Right, false, 90),
-        ("bubble_t4953_470x960", "res://game/rooms/norfair/bubble_mountain.tscn", "ToPurpleShaft", 470, 960, Facing.Right, false, 90),
-        ("bubble_t4953_470x840", "res://game/rooms/norfair/bubble_mountain.tscn", "ToPurpleShaft", 470, 840, Facing.Right, false, 90),
-        ("frog_t4388_halfway", "res://game/rooms/norfair/frog_speedway.tscn", "ToFrogSave", 1080, 160, Facing.Right, false, 34),
+        ("bubble_t4953_300x960", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 300, 960, Facing.Right, false, 90),
+        ("bubble_t4953_400x960", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 400, 960, Facing.Right, false, 90),
+        ("bubble_t4953_470x960", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 470, 960, Facing.Right, false, 90),
+        ("bubble_t4953_470x840", "rooms/norfair/bubble_mountain.room", "ToPurpleShaft", 470, 840, Facing.Right, false, 90),
+        ("frog_t4388_halfway", "rooms/norfair/frog_speedway.room", "ToFrogSave", 1080, 160, Facing.Right, false, 34),
         // The choice of saved game with IMPORT on EXIT's row; IMPORT's page as it opens, with the fixture's cartridge memory
         // read (its saved game A on FROM, then TO), and with a file of no saved game (#4944).
-        ("fileselect_t4944", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("fileselect_t4944_lang-spanish", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("importsave_t4944_open", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("importsave_t4944_srm-smsrm_row1", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("importsave_t4944_srm-smsrm_row2", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("importsave_t4944_srm-notasave", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
+        ("fileselect_t4944", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("fileselect_t4944_lang-spanish", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("importsave_t4944_open", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("importsave_t4944_srm-smsrm_row1", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("importsave_t4944_srm-smsrm_row2", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("importsave_t4944_srm-notasave", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
         // The choice of saved game in Spanish and Brazilian Portuguese: TIEMPO's and TEMPO's P and O in the tiny lettering's
         // own look, white with its blue shadow below, as T, I, M and E are (#4902).
-        ("fileselect_t4902_lang-spanish", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
-        ("fileselect_t4902_lang-brazilian_portuguese", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 80),
+        ("fileselect_t4902_lang-spanish", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
+        ("fileselect_t4902_lang-brazilian_portuguese", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 80),
         // The Gameplay page from the home screen, TAS SYNC among its rows; and the page TAS SYNC asks on before it is
         // switched on, saying what it does and why (#4828).
-        ("optionsmenuhome_t4828_gameplay_pagenamed-menu_gameplay", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_pagenamed-menu_tas_sync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_lang-spanish_pagenamed-menu_tas_sync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_lang-brazilian_portuguese_pagenamed-menu_tas_sync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
-        ("optionsmenuhome_t4828_asks_lang-brazilian_portuguese_pagenamed-menu_tas_sync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4828_gameplay_pagenamed-menu_gameplay", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4828_asks_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4828_asks_lang-spanish_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4828_asks_lang-brazilian_portuguese_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
+        ("optionsmenuhome_t4828_asks_lang-brazilian_portuguese_pagenamed-menu_tas_sync", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 40),
     ];
 
     private int _index = -1;
@@ -529,7 +529,7 @@ public partial class FxShots : Node
                     return new Game.Cinematics.Intro([]);
                 // A row "ceresdestruction" plays Ceres's destruction from its start.
                 if (room.Name.StartsWith("ceresdestruction", StringComparison.Ordinal))
-                    return new Game.Cinematics.CeresDestruction { LandingRoom = "res://game/rooms/crateria/landing_site.tscn", LandingEntry = "AtZebesArrival" };
+                    return new Game.Cinematics.CeresDestruction { LandingRoom = "rooms/crateria/landing_site.room", LandingEntry = "AtZebesArrival" };
                 // A row "ending" plays the ending from its start, the game cleared in an hour with every item.
                 // "endingaccurate" shows ACCURATE TIME's clear time in place of the hour, 1:23:45.
                 if (room.Name.StartsWith("endingaccurate", StringComparison.Ordinal))
@@ -596,7 +596,7 @@ public partial class FxShots : Node
             var saves = new SaveFile(Path.Combine(temp, "saves"), probe.SaveSlots);
             saves.Write(1, new SaveData
             {
-                Room = "res://game/rooms/crateria/landing_site.tscn", EntryPoint = "AtGunship", PlayUpdates = 3600 * 75,
+                Room = "rooms/crateria/landing_site.room", EntryPoint = "AtGunship", PlayUpdates = 3600 * 75,
                 Amounts = new() { ["energy"] = 99 }, Capacities = new() { ["energy"] = 99 },
                 Facts = [SaveData.SavedAtFact("AtBigPinkSave")],
             });
@@ -610,7 +610,7 @@ public partial class FxShots : Node
             {
                 saves.Write(slot, new SaveData
                 {
-                    Room = "res://game/rooms/crateria/landing_site.tscn", EntryPoint = "Ship", PlayUpdates = 3600 * 75,
+                    Room = "rooms/crateria/landing_site.room", EntryPoint = "Ship", PlayUpdates = 3600 * 75,
                     Amounts = new() { ["energy"] = 199 }, Capacities = new() { ["energy"] = 299 },
                     Facts = hard ? [Game.Settings.HardModeRules.Fact] : [],
                 });
@@ -650,7 +650,7 @@ public partial class FxShots : Node
             : System.Text.RegularExpressions.Regex.Match(room.Name, "_confirmat([0-9]+)") is { Success: true } confirmAt ? new TapsInput(new() { [int.Parse(confirmAt.Groups[1].Value)] = GameAction.Confirm })
             : room.Name.StartsWith("titlemods", StringComparison.Ordinal) ? new TapsInput(ModsTaps(room.Name))
             : System.Text.RegularExpressions.Regex.Match(room.Name, "_chargefrom([0-9]+)to([0-9]+)") is { Success: true } chargeSpan ? new TapsInput(Enumerable.Range(int.Parse(chargeSpan.Groups[1].Value), int.Parse(chargeSpan.Groups[2].Value) - int.Parse(chargeSpan.Groups[1].Value)).ToDictionary(i => i, _ => GameAction.Attack))
-            : System.Text.RegularExpressions.Regex.Match(room.Name, "_shootfrom([0-9]+)to([0-9]+)") is { Success: true } shootSpan ? new TapsInput(Enumerable.Range(0, (int.Parse(shootSpan.Groups[2].Value) - int.Parse(shootSpan.Groups[1].Value)) / 12).ToDictionary(i => int.Parse(shootSpan.Groups[1].Value) + i * 12, _ => GameAction.Attack)) : room.Name.Contains("_tapfire", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(0, 30).ToDictionary(i => 30 + i * 15, _ => GameAction.Attack)) : room.Name.StartsWith("titleupdatedown", StringComparison.Ordinal) ? new TapsInput(new() { [150] = GameAction.MenuDown, [160] = GameAction.MenuDown }) : room.Name.StartsWith("tubebreak", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(75, 125).ToDictionary(i => i * 2, _ => GameAction.Right)) : room.Name.StartsWith("savetap", StringComparison.Ordinal) ? new TapsInput(new() { [60] = GameAction.Confirm, [90] = GameAction.Confirm, [120] = GameAction.Confirm }) : room.Name.Contains("_shootwalk", StringComparison.Ordinal) ? new HoldsInput(10, GameAction.Right, GameAction.Attack) : room.Name.Contains("_xray", StringComparison.Ordinal) ? new HoldsInput(10, Game.Data.Actions.Run) : room.Name.StartsWith("spin", StringComparison.Ordinal) ? new SpinInput() : room.Name.Contains("_tapdown", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Down }) : room.Name.Contains("_tapright", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Right }) : room.Name.Contains("_tapconfirm", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Confirm }) : room.Name.StartsWith("titledown", StringComparison.Ordinal) ? new TapsInput(new() { [40] = GameAction.MenuDown }) : room.Name.StartsWith("fileselectpick", StringComparison.Ordinal) ? new TapsInput(new() { [70] = GameAction.Confirm }) : room.Name.StartsWith("pauseequip", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleUp))) { [20] = GameAction.Pause }) : room.Name.StartsWith("pauseselect", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Pause, [110] = Game.Data.Actions.ItemSelect }) : room.Name.StartsWith("pauseoptsquit", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [200] = GameAction.MenuUp, [230] = GameAction.Confirm }) : room.Name.StartsWith("pauseoptsstart", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [220] = GameAction.Pause }) : room.Name.StartsWith("pauseoptsgfx", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [170] = GameAction.Confirm }) : room.Name.StartsWith("pauseoptsturn", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [230] = Game.Data.Actions.AngleDown }) : room.Name.StartsWith("pauseoptsdisplay", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [160] = GameAction.MenuDown, [164] = GameAction.MenuDown, [180] = GameAction.Confirm }) : room.Name.StartsWith("pauseoptsdown", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [160] = GameAction.MenuDown, [164] = GameAction.MenuDown, [168] = GameAction.MenuDown }): room.Name.StartsWith("pauseoptsup", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [180] = GameAction.MenuUp }) : room.Name.StartsWith("pauseoptsmap", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown)).Concat(Enumerable.Range(0, 8).Select(i => KeyValuePair.Create(150 + 4 * i, GameAction.MenuDown)))) { [20] = GameAction.Pause, [190] = GameAction.Confirm }) : room.Name.StartsWith("pauseopts", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause }) : System.Text.RegularExpressions.Regex.Match(room.Name, "_holdfire([0-9]+)(?:from([0-9]+))?") is { Success: true } holdFire ? new TapsInput(Enumerable.Range(holdFire.Groups[2].Success ? int.Parse(holdFire.Groups[2].Value) : 10, int.Parse(holdFire.Groups[1].Value) - 1).ToDictionary(i => i, _ => GameAction.Attack)) : room.Name.StartsWith("endingstart", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(2400, 900).Select(i => KeyValuePair.Create(i, GameAction.Attack)).Concat(Enumerable.Range(0, 300).Select(i => KeyValuePair.Create(3600 + i * 30, GameAction.Pause))))) : room.Name.StartsWith("introhold", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(1, 400).ToDictionary(i => i, _ => GameAction.Attack)) : room.Name.StartsWith("pausemap", StringComparison.Ordinal) ? new TapsInput(room.Name.Contains("_switch", StringComparison.Ordinal) ? new Dictionary<int, GameAction>(Enumerable.Range(110, 6).Select(i => KeyValuePair.Create(i, GameAction.Jump))) { [20] = GameAction.Pause } : new() { [20] = GameAction.Pause }) : room.Name.StartsWith("intro", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(1, 200).ToDictionary(i => i * 50, _ => GameAction.Jump)) : room.Name.StartsWith("bomb_far", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(0, 90).Select(i => KeyValuePair.Create(44 + i, GameAction.Right))) { [30] = GameAction.Down, [40] = GameAction.Down, [150] = GameAction.Attack }) : System.Text.RegularExpressions.Regex.Match(room.Name, "^rollright([0-9]+)") is { Success: true } roll ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(44, int.Parse(roll.Groups[1].Value) - 44).Select(i => KeyValuePair.Create(i, GameAction.Right))) { [30] = GameAction.Down, [40] = GameAction.Down }) : System.Text.RegularExpressions.Regex.Match(room.Name, "^bomb_roll([0-9]+)") is { Success: true } bombRoll ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(44, int.Parse(bombRoll.Groups[1].Value) - 44).Select(i => KeyValuePair.Create(i, GameAction.Right))) { [30] = GameAction.Down, [40] = GameAction.Down, [int.Parse(bombRoll.Groups[1].Value) + 4] = GameAction.Attack }) : room.Name.StartsWith("boost_", StringComparison.Ordinal) ? new HoldsInput(14, GameAction.Jump, GameAction.Left) : room.Name.StartsWith("bomb_", StringComparison.Ordinal) ? new TapsInput(new() { [30] = GameAction.Down, [40] = GameAction.Down, [52] = GameAction.Attack }) : new FxInput(room.Charge, hold, fires: room.Name.StartsWith("blast", StringComparison.Ordinal) || room.Name.StartsWith("doorcap", StringComparison.Ordinal) || room.Name.StartsWith("walk_left", StringComparison.Ordinal), room.Name.Contains("_shootonce", StringComparison.Ordinal) ? 20 : room.Name.Contains("_release", StringComparison.Ordinal) ? 100 : int.MaxValue), new ContentLibrary(Assets), ShotMods(room.Name, temp), new SaveFile(Path.Combine(temp, "saves"), probe.SaveSlots), options);
+            : System.Text.RegularExpressions.Regex.Match(room.Name, "_shootfrom([0-9]+)to([0-9]+)") is { Success: true } shootSpan ? new TapsInput(Enumerable.Range(0, (int.Parse(shootSpan.Groups[2].Value) - int.Parse(shootSpan.Groups[1].Value)) / 12).ToDictionary(i => int.Parse(shootSpan.Groups[1].Value) + i * 12, _ => GameAction.Attack)) : room.Name.Contains("_tapfire", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(0, 30).ToDictionary(i => 30 + i * 15, _ => GameAction.Attack)) : room.Name.StartsWith("titleupdatedown", StringComparison.Ordinal) ? new TapsInput(new() { [150] = GameAction.MenuDown, [160] = GameAction.MenuDown }) : room.Name.StartsWith("tubebreak", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(75, 125).ToDictionary(i => i * 2, _ => GameAction.Right)) : room.Name.StartsWith("savetap", StringComparison.Ordinal) ? new TapsInput(new() { [60] = GameAction.Confirm, [90] = GameAction.Confirm, [120] = GameAction.Confirm }) : room.Name.Contains("_shootwalk", StringComparison.Ordinal) ? new HoldsInput(10, GameAction.Right, GameAction.Attack) : room.Name.Contains("_xray", StringComparison.Ordinal) ? new HoldsInput(10, Game.Data.Actions.Run) : room.Name.StartsWith("spin", StringComparison.Ordinal) ? new SpinInput() : room.Name.Contains("_tapdown", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Down }) : room.Name.Contains("_tapright", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Right }) : room.Name.Contains("_tapconfirm", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Confirm }) : room.Name.StartsWith("titledown", StringComparison.Ordinal) ? new TapsInput(new() { [40] = GameAction.MenuDown }) : room.Name.StartsWith("fileselectpick", StringComparison.Ordinal) ? new TapsInput(new() { [70] = GameAction.Confirm }) : room.Name.StartsWith("pauseequip", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleUp))) { [20] = GameAction.Pause }) : room.Name.StartsWith("pauseselect", StringComparison.Ordinal) ? new TapsInput(new() { [20] = GameAction.Pause, [110] = Game.Data.Actions.ItemSelect }) : room.Name.StartsWith("pauseoptsquit", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [200] = GameAction.MenuUp, [230] = GameAction.Confirm }) : room.Name.StartsWith("pauseoptsstart", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [220] = GameAction.Pause }) : room.Name.StartsWith("pauseoptsgfx", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [170] = GameAction.Confirm }) : room.Name.StartsWith("pauseoptsturn", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [230] = Game.Data.Actions.AngleDown }) : room.Name.StartsWith("pauseoptsdisplay", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [160] = GameAction.MenuDown, [164] = GameAction.MenuDown, [180] = GameAction.Confirm }) : room.Name.StartsWith("pauseoptsdown", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [160] = GameAction.MenuDown, [164] = GameAction.MenuDown, [168] = GameAction.MenuDown }): room.Name.StartsWith("pauseoptsup", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause, [180] = GameAction.MenuUp }) : room.Name.StartsWith("pauseoptsmap", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown)).Concat(Enumerable.Range(0, 8).Select(i => KeyValuePair.Create(150 + 4 * i, GameAction.MenuDown)))) { [20] = GameAction.Pause, [190] = GameAction.Confirm }) : room.Name.StartsWith("pauseopts", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(100, 8).Select(i => KeyValuePair.Create(i, Game.Data.Actions.AngleDown))) { [20] = GameAction.Pause }) : System.Text.RegularExpressions.Regex.Match(room.Name, "_holdfire([0-9]+)(?:from([0-9]+))?") is { Success: true } holdFire ? new TapsInput(Enumerable.Range(holdFire.Groups[2].Success ? int.Parse(holdFire.Groups[2].Value) : 10, int.Parse(holdFire.Groups[1].Value) - 1).ToDictionary(i => i, _ => GameAction.Attack)) : room.Name.StartsWith("endingstart", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(2400, 900).Select(i => KeyValuePair.Create(i, GameAction.Attack)).Concat(Enumerable.Range(0, 300).Select(i => KeyValuePair.Create(3600 + i * 30, GameAction.Pause))))) : room.Name.StartsWith("introhold", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(1, 400).ToDictionary(i => i, _ => GameAction.Attack)) : room.Name.StartsWith("pausemap", StringComparison.Ordinal) ? new TapsInput(room.Name.Contains("_switch", StringComparison.Ordinal) ? new Dictionary<int, GameAction>(Enumerable.Range(110, 6).Select(i => KeyValuePair.Create(i, GameAction.Jump))) { [20] = GameAction.Pause } : new() { [20] = GameAction.Pause }) : room.Name.StartsWith("intro", StringComparison.Ordinal) ? new TapsInput(Enumerable.Range(1, 200).ToDictionary(i => i * 50, _ => GameAction.Jump)) : room.Name.StartsWith("bomb_far", StringComparison.Ordinal) ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(0, 90).Select(i => KeyValuePair.Create(44 + i, GameAction.Right))) { [30] = GameAction.Down, [40] = GameAction.Down, [150] = GameAction.Attack }) : System.Text.RegularExpressions.Regex.Match(room.Name, "^rollright([0-9]+)") is { Success: true } roll ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(44, int.Parse(roll.Groups[1].Value) - 44).Select(i => KeyValuePair.Create(i, GameAction.Right))) { [30] = GameAction.Down, [40] = GameAction.Down }) : System.Text.RegularExpressions.Regex.Match(room.Name, "^bomb_roll([0-9]+)") is { Success: true } bombRoll ? new TapsInput(new Dictionary<int, GameAction>(Enumerable.Range(44, int.Parse(bombRoll.Groups[1].Value) - 44).Select(i => KeyValuePair.Create(i, GameAction.Right))) { [30] = GameAction.Down, [40] = GameAction.Down, [int.Parse(bombRoll.Groups[1].Value) + 4] = GameAction.Attack }) : room.Name.StartsWith("boost_", StringComparison.Ordinal) ? new HoldsInput(14, GameAction.Jump, GameAction.Left) : room.Name.StartsWith("bomb_", StringComparison.Ordinal) ? new TapsInput(new() { [30] = GameAction.Down, [40] = GameAction.Down, [52] = GameAction.Attack }) : new FxInput(room.Charge, hold, fires: room.Name.StartsWith("blast", StringComparison.Ordinal) || room.Name.StartsWith("doorcap", StringComparison.Ordinal) || room.Name.StartsWith("walk_left", StringComparison.Ordinal), room.Name.Contains("_shootonce", StringComparison.Ordinal) ? 20 : room.Name.Contains("_release", StringComparison.Ordinal) ? 100 : int.MaxValue), new ContentLibrary(Assets, OwnFiles.All), ShotMods(room.Name, temp), new SaveFile(Path.Combine(temp, "saves"), probe.SaveSlots), options);
         AddChild(_loop);
         // Samus cannot die in a shot: a room's enemies or its lava would end her before it is taken.
         Game.Assists.TesterAssists.Of(_loop.Session).Settings.Invincible = true;
@@ -1064,7 +1064,7 @@ public partial class FxShots : Node
             {
                 Engine.Core.GameSession saving = _loop.Session;
                 if (_frames == 1)
-                    saving.Saves.Write(saving.Slot, Engine.Core.SaveData.Capture(saving, "res://game/rooms/tourian/mother_brain_save.tscn", "AtSaveStation"));
+                    saving.Saves.Write(saving.Slot, Engine.Core.SaveData.Capture(saving, "rooms/tourian/mother_brain_save.room", "AtSaveStation"));
                 if (_frames % 100 == 0 && saving.Saves.Has(saving.Slot))
                 {
                     Engine.Core.SaveData kept = saving.Saves.Read(saving.Slot);
@@ -2120,7 +2120,7 @@ public partial class FxShots : Node
             foreach (string file in spriteImport ? Downloaded("sprites").Where(file => file.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) : [])
             {
                 byte[] bytes = File.ReadAllBytes(file);
-                imported.Install(folder => Game.Sprites.SamusSpriteImport.MakeMod(bytes, Path.GetFileNameWithoutExtension(file), new ContentLibrary(Assets), folder));
+                imported.Install(folder => Game.Sprites.SamusSpriteImport.MakeMod(bytes, Path.GetFileNameWithoutExtension(file), new ContentLibrary(Assets, OwnFiles.All), folder));
             }
 
             return imported;

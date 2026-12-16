@@ -1,0 +1,107 @@
+{
+ "area": "crateria",
+ "map_cell": [12, 3],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/gauntlet_energy_tank_in_upper_crateria.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 0, 2],
+   "scroll_layout": "GauntletEnergyTank"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/gauntlet_energy_tank_in_upper_crateria.json",
+   "lit_through": ["tiles/upper_crateria/100_h.png", "tiles/upper_crateria/101_h.png", "tiles/upper_crateria/102_h.png", "tiles/upper_crateria/69_h.png", "tiles/upper_crateria/70_h.png", "tiles/upper_crateria/71_h.png", "tiles/upper_crateria/72_h.png", "tiles/upper_crateria/73_h.png"]
+  },
+  "ToGauntletEntrance": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/gauntlet_entrance.room",
+   "leads_to_exit": "ToGauntletEnergyTank",
+   "arrival_offset": [-24, 40]
+  },
+  "ToGreenPiratesShaft": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/green_pirates_shaft.room",
+   "leads_to_exit": "ToGauntletEnergyTank",
+   "arrival_offset": [40, 40]
+  },
+  "YappingMaw": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [136, 56],
+   "activation_distance": 112,
+   "strikes_down": true
+  },
+  "Zebbo": {
+   "definition": "enemies/zebbo.json",
+   "at": [136, 184],
+   "always_active": true
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [1336, 136],
+   "remembered_as": "gauntlet_energy_tank_exposed_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToGreenPiratesShaft"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 96],
+   "closes_behind_entry": "ToGauntletEntrance"
+  },
+  "Screen4x0": {
+   "kind": "camera_zone",
+   "at": [1024, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [1344, 192],
+   "target": "Screen4x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen4x0",
+   "what": "open_to_top",
+   "at_entry": "ToGreenPiratesShaft"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 200,
+   "high_surface": 200,
+   "tide_reach": 32,
+   "tide_turn_above": 0.5,
+   "tide_turn_below": 0.875
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_horizontal_pattern_rocks.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

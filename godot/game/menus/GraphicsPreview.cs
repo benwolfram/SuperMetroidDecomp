@@ -25,7 +25,7 @@ public partial class GraphicsPreview : PlayingMode
     /// The room shown, where Samus is set down above her gunship, and the view's top-left corner: the gunship in the
     /// middle of what a wide display shows right of the shade the page's rows stand on.
     /// </summary>
-    private const string Scene = "res://game/rooms/crateria/landing_site.tscn";
+    private const string Scene = "rooms/crateria/landing_site.room";
     private const int SamusX = 1152, SamusY = 1088, ViewX = 884, ViewY = 1024;
 
     /// <summary>

@@ -1,0 +1,229 @@
+{
+ "area": "brinstar",
+ "map_cell": [33, 10],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/red_tower_in_red_brinstar_kraid.json",
+   "music": "red_brinstar",
+   "music_set": "red_brinstar",
+   "screens": [1, 1, 1, 1, 1, 1, 2, 0, 1, 1],
+   "scroll_layout": "RedTower"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/red_tower_in_red_brinstar_kraid.json"
+  },
+  "ToHellway": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/hellway.room",
+   "leads_to_exit": "ToRedTower",
+   "arrival_offset": [-24, 40]
+  },
+  "ToNoobBridge": {
+   "kind": "door",
+   "at": [0, 1120],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/noob_bridge.room",
+   "leads_to_exit": "ToRedTower",
+   "arrival_offset": [40, 40]
+  },
+  "ToRedBrinstarFirefleas": {
+   "kind": "door",
+   "at": [0, 1632],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/red_brinstar_firefleas.room",
+   "leads_to_exit": "ToRedTower",
+   "arrival_offset": [40, 40]
+  },
+  "ToRedTowerRefill": {
+   "kind": "door",
+   "at": [0, 2400],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/red_tower_refill.room",
+   "leads_to_exit": "ToRedTower",
+   "arrival_offset": [40, 40]
+  },
+  "ToSkreeBoost": {
+   "kind": "door",
+   "at": [240, 2400],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/skree_boost.room",
+   "leads_to_exit": "ToRedTower",
+   "arrival_offset": [-24, 40]
+  },
+  "Ripper": {
+   "definition": "enemies/ripper.json",
+   "at": [152, 520],
+   "speed": 1
+  },
+  "Ripper2": {
+   "definition": "enemies/ripper.json",
+   "at": [96, 232],
+   "speed": 1,
+   "starts_facing": "right"
+  },
+  "Ripper3": {
+   "definition": "enemies/ripper.json",
+   "at": [152, 320],
+   "speed": 1
+  },
+  "Ripper4": {
+   "definition": "enemies/ripper.json",
+   "at": [104, 416],
+   "speed": 1,
+   "starts_facing": "right"
+  },
+  "Beetom": {
+   "definition": "enemies/beetom.json",
+   "at": [207, 1624]
+  },
+  "Ripper5": {
+   "definition": "enemies/ripper.json",
+   "at": [152, 2376],
+   "speed": 1
+  },
+  "Ripper6": {
+   "definition": "enemies/ripper.json",
+   "at": [95, 2280],
+   "speed": 1,
+   "starts_facing": "right"
+  },
+  "Ripper7": {
+   "definition": "enemies/ripper.json",
+   "at": [157, 2184],
+   "speed": 1
+  },
+  "Ripper8": {
+   "definition": "enemies/ripper.json",
+   "at": [104, 2048],
+   "speed": 1,
+   "starts_facing": "right"
+  },
+  "Geega": {
+   "definition": "enemies/geega.json",
+   "at": [24, 1328],
+   "starts_facing": "right"
+  },
+  "Geega2": {
+   "definition": "enemies/geega.json",
+   "at": [200, 1360]
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_right.json",
+   "at": [16, 2400],
+   "remembered": "plain",
+   "closes_behind_entry": "ToRedTowerRefill",
+   "remembered_as": "red_tower_green_door_facing_right"
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_right.json",
+   "at": [16, 1632],
+   "remembered": "plain",
+   "closes_behind_entry": "ToRedBrinstarFirefleas",
+   "remembered_as": "red_tower_yellow_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToHellway"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1120],
+   "closes_behind_entry": "ToNoobBridge"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 2400],
+   "closes_behind_entry": "ToSkreeBoost"
+  },
+  "Screen0x6": {
+   "kind": "camera_zone",
+   "at": [0, 1536],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x7": {
+   "kind": "camera_zone",
+   "at": [0, 1792]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [144, 1696],
+   "size": [32, 16],
+   "target": "Screen0x6",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [144, 1696],
+   "size": [32, 16],
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x6",
+   "what": "open_fully",
+   "at_entry": "ToSkreeBoost"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "at_entry": "ToSkreeBoost"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x6",
+   "what": "open_fully",
+   "at_entry": "ToRedTowerRefill"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x7",
+   "what": "open_fully",
+   "at_entry": "ToRedTowerRefill"
+  },
+  "BrinstarRedBackgroundGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/brinstar_red_background_glow.json",
+   "effect_name": "brinstar_red_background_glow"
+  },
+  "BeaconFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/beacon_flashing.json",
+   "effect_name": "beacon_flashing"
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["BeaconFlashing"],
+   "throws": false
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_wide_vertical_tower_brick.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

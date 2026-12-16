@@ -1,0 +1,321 @@
+{
+ "area": "norfair",
+ "map_cell": [17, 5],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/rising_tide_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/rising_tide_in_heated_norfair.json"
+  },
+  "ToBubbleMountain": {
+   "kind": "door",
+   "at": [1264, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/bubble_mountain.room",
+   "leads_to_exit": "ToRisingTide",
+   "arrival_offset": [-24, 40]
+  },
+  "ToCathedral": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/cathedral.room",
+   "leads_to_exit": "ToRisingTide",
+   "arrival_offset": [40, 40]
+  },
+  "Squeept": {
+   "definition": "enemies/squeept.json",
+   "at": [232, 240]
+  },
+  "SqueeptFlame": {
+   "definition": "enemies/squeept_flame.json",
+   "at": [232, 240],
+   "leader": "Squeept"
+  },
+  "Sova": {
+   "definition": "enemies/sova.json",
+   "at": [488, 152],
+   "presses_left": true
+  },
+  "Sova2": {
+   "definition": "enemies/sova.json",
+   "at": [1000, 168],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Sova3": {
+   "definition": "enemies/sova.json",
+   "at": [376, 160],
+   "crawl_speed": 0.75
+  },
+  "Sova4": {
+   "definition": "enemies/sova.json",
+   "at": [712, 171],
+   "starts_on": "right",
+   "presses_up": true
+  },
+  "Sova5": {
+   "definition": "enemies/sova.json",
+   "at": [648, 168],
+   "starts_on": "left"
+  },
+  "Dragon": {
+   "definition": "enemies/dragon.json",
+   "at": [568, 240],
+   "listed_after_wing": "Dragon2",
+   "look": "crocomire_escape"
+  },
+  "Dragon2": {
+   "definition": "enemies/dragon.json",
+   "at": [824, 240],
+   "listed_after_wing": "Dragon3",
+   "look": "crocomire_escape"
+  },
+  "Dragon3": {
+   "definition": "enemies/dragon.json",
+   "at": [1128, 240],
+   "listed_after_wing": "Dragon4",
+   "look": "crocomire_escape"
+  },
+  "Dragon4": {
+   "definition": "enemies/dragon.json",
+   "at": [952, 240],
+   "listed_after_wing": "Squeept2",
+   "look": "crocomire_escape"
+  },
+  "Squeept2": {
+   "definition": "enemies/squeept.json",
+   "at": [360, 240]
+  },
+  "SqueeptFlame2": {
+   "definition": "enemies/squeept_flame.json",
+   "at": [360, 240],
+   "leader": "Squeept2"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToCathedral"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1248, 96],
+   "closes_behind_entry": "ToBubbleMountain"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 264,
+   "high_surface": 192,
+   "move_speed": 0.125,
+   "sets_off_at_once": true,
+   "present_when": {
+    "entered_at": "ToCathedral"
+   },
+   "move_delay": 64
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid",
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer",
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true,
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase",
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow",
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "Liquid2": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 200,
+   "high_surface": 200,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "BoilingLook2": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid2",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "HeatShimmer2": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "Heat2": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true,
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "NorfairForegroundAndHeatPhase2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "NorfairGreenForegroundHeatGlow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "NorfairPurpleForegroundHeatGlow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "NorfairDarkForegroundHeatGlow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow",
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"],
+   "present_when": {
+    "entered_at": "ToCathedral"
+   }
+  },
+  "HeatGlow2": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase2", "NorfairGreenForegroundHeatGlow2", "NorfairPurpleForegroundHeatGlow2", "NorfairDarkForegroundHeatGlow2"],
+   "present_when": {
+    "none": [
+     {
+      "entered_at": "ToCathedral"
+     }
+    ]
+   }
+  },
+  "LiquidQuake": {
+   "kind": "rising_liquid_quake",
+   "sound": "enemy_lavaquake",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_stalactites.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

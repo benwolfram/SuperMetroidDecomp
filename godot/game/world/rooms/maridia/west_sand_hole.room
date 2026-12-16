@@ -1,0 +1,118 @@
+{
+ "area": "maridia",
+ "map_cell": [20, 15],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/west_sand_hole_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1],
+   "scroll_layout": "WestSandHole"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/west_sand_hole_in_sandy_maridia.json"
+  },
+  "ToWestSandHall": {
+   "kind": "door",
+   "at": [96, 496],
+   "travel": "down",
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/west_sand_hall.room",
+   "leads_to_exit": "FromWestSandHoleToWestSandHall",
+   "arrival_offset": [32, -24]
+  },
+  "Boulder": {
+   "definition": "enemies/boulder.json",
+   "at": [464, 144],
+   "trigger_height": 80,
+   "trigger_reach": 4,
+   "drop_height": 98,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "Boulder2": {
+   "definition": "enemies/boulder.json",
+   "at": [176, 320],
+   "trigger_height": 128,
+   "trigger_reach": 4,
+   "drop_height": 160,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "Boulder3": {
+   "definition": "enemies/boulder.json",
+   "at": [240, 352],
+   "trigger_height": 240,
+   "trigger_reach": 4,
+   "drop_height": 240,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "Boulder4": {
+   "definition": "enemies/boulder.json",
+   "at": [48, 144],
+   "trigger_height": 64,
+   "trigger_reach": 4,
+   "drop_height": 82,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [104, 72],
+   "remembered_as": "west_sand_hole_exposed_missile_tank"
+  },
+  "ReserveTank": {
+   "definition": "items/reserve_tank.json",
+   "at": [248, 72],
+   "remembered_as": "west_sand_hole_chozo_reserve_tank"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [240, 64],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "west_sand_hole_chozo_reserve_tank"
+     }
+    ]
+   }
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 214,
+   "high_surface": 214,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_west_sand_hole.png"
+  },
+  "FromWestAqueductQuicksandToWestSandHole": {
+   "kind": "door",
+   "at": [384, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

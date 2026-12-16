@@ -16,7 +16,7 @@ namespace Game.Tests.Glitches;
 /// </summary>
 public sealed class GModeChecks
 {
-    private const string KronicBoost = "res://game/rooms/norfair/kronic_boost.tscn";
+    private const string KronicBoost = "rooms/norfair/kronic_boost.room";
 
     /// <summary>What a refill from the reserves gives her: five updates of it.</summary>
     private const int Reserves = 5;
@@ -161,7 +161,7 @@ public sealed class GModeChecks
     [Check]
     public void AnItemTouchedInGModeIsCollectedAsTheRoomIsRestoredFromAfar()
     {
-        using GlitchPlay play = ScopeTakenUpAsEnergyRunsOut("res://game/rooms/brinstar/hopper_energy_tank.tscn", 210, firstRow: 10, Facing.Left);
+        using GlitchPlay play = ScopeTakenUpAsEnergyRunsOut("rooms/brinstar/hopper_energy_tank.room", 210, firstRow: 10, Facing.Left);
         Samus samus = play.Samus;
         SamusXray xray = samus.Xray ?? throw new CheckFailedException("Samus has no X-ray scope.");
         StepUntil(play, () => xray.IsStranded, []);
@@ -193,7 +193,7 @@ public sealed class GModeChecks
     {
         foreach (bool full in new[] { false, true })
         {
-            using GlitchPlay play = ScopeTakenUpAsEnergyRunsOut("res://game/rooms/brinstar/hopper_energy_tank.tscn", 210, firstRow: 10, Facing.Left);
+            using GlitchPlay play = ScopeTakenUpAsEnergyRunsOut("rooms/brinstar/hopper_energy_tank.room", 210, firstRow: 10, Facing.Left);
             Samus samus = play.Samus;
             SamusXray xray = samus.Xray ?? throw new CheckFailedException("Samus has no X-ray scope.");
             StepUntil(play, () => xray.IsStranded, []);
@@ -228,7 +228,7 @@ public sealed class GModeChecks
     [Check]
     public void AGlassTubeStruckByAPowerBombInGModeBreaksOnlyOnceTheRoomIsLetGo()
     {
-        var play = new GlitchPlay("res://game/rooms/maridia/glass_tunnel.tscn", PixelPosition.FromWhole(128, 0), Facing.Right);
+        var play = new GlitchPlay("rooms/maridia/glass_tunnel.room", PixelPosition.FromWhole(128, 0), Facing.Right);
         using (play)
         {
             play.Restart(PixelPosition.FromWhole(128, play.RestingY(128, 22)), Facing.Right);
@@ -269,7 +269,7 @@ public sealed class GModeChecks
     [Check]
     public void AStationRunAgainstInGModeHoldsHerAndNeverWorks()
     {
-        using GlitchPlay play = ScopeTakenUpAsEnergyRunsOut("res://game/rooms/brinstar/dachora_energy_refill.tscn", 130, firstRow: 10, Facing.Left);
+        using GlitchPlay play = ScopeTakenUpAsEnergyRunsOut("rooms/brinstar/dachora_energy_refill.room", 130, firstRow: 10, Facing.Left);
         Samus samus = play.Samus;
         SamusXray xray = samus.Xray ?? throw new CheckFailedException("Samus has no X-ray scope.");
         StepUntil(play, () => xray.IsStranded, []);

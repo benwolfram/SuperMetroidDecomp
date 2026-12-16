@@ -1,0 +1,48 @@
+{
+ "area": "brinstar",
+ "map_cell": [5, 5],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/map_station_room_door_on_right_in_map_statues.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/map_station_room_door_on_right_in_map_statues.json"
+  },
+  "ToBrinstarPreMap": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/brinstar_pre_map.room",
+   "leads_to_exit": "ToGreenBrinstarMap",
+   "arrival_offset": [-24, 40]
+  },
+  "MapStation": {
+   "definition": "objects/map_station.json",
+   "at": [48, 160]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToBrinstarPreMap"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_map_station_room_door_on_right.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

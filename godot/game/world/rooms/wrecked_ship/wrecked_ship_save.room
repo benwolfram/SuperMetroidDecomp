@@ -1,0 +1,270 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [17, 15],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/save_room_door_on_left_in_map_statues.json",
+   "music": "wrecked_ship_powered_up",
+   "music_set": "wrecked_ship",
+   "screens": [2],
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/save_room_door_on_left_in_wrecked_ship_map_power_off.json",
+   "music": "wrecked_ship_powered_down",
+   "music_set": "wrecked_ship",
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/save_room_door_on_left_in_wrecked_ship_map_power_off.json"
+  },
+  "ToWreckedShipMainShaft": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_main_shaft.room",
+   "leads_to_exit": "ToWreckedShipSave",
+   "arrival_offset": [40, 40]
+  },
+  "Coven": {
+   "definition": "enemies/covern.json",
+   "at": [136, 136],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "always_active": true,
+   "respawns_when_killed": true
+  },
+  "Sbug": {
+   "definition": "enemies/sbug.json",
+   "at": [131, 186],
+   "speed": 2,
+   "heading": 176,
+   "activation_distance": 48,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug2": {
+   "definition": "enemies/sbug.json",
+   "at": [123, 181],
+   "speed": 2,
+   "heading": 202,
+   "activation_distance": 48,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug3": {
+   "definition": "enemies/sbug.json",
+   "at": [142, 192],
+   "speed": 2,
+   "heading": 250,
+   "activation_distance": 48,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug4": {
+   "definition": "enemies/sbug.json",
+   "at": [116, 196],
+   "speed": 2,
+   "heading": 131,
+   "activation_distance": 48,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug5": {
+   "definition": "enemies/sbug.json",
+   "at": [185, 46],
+   "speed": 2,
+   "heading": 123,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug6": {
+   "definition": "enemies/sbug.json",
+   "at": [193, 53],
+   "speed": 2,
+   "heading": 224,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug7": {
+   "definition": "enemies/sbug.json",
+   "at": [186, 54],
+   "speed": 2,
+   "heading": 248,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug8": {
+   "definition": "enemies/sbug.json",
+   "at": [203, 64],
+   "speed": 2,
+   "heading": 24,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug9": {
+   "definition": "enemies/sbug.json",
+   "at": [197, 70],
+   "speed": 2,
+   "heading": 253,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug10": {
+   "definition": "enemies/sbug.json",
+   "at": [51, 171],
+   "speed": 2,
+   "heading": 136,
+   "activation_distance": 48,
+   "runs": "zig_zag",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug11": {
+   "definition": "enemies/sbug.json",
+   "at": [56, 172],
+   "speed": 2,
+   "heading": 144,
+   "activation_distance": 48,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWreckedShipMainShaft"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_save_room_door_on_left.png"
+  },
+  "SaveStation": {
+   "definition": "objects/save_station.json",
+   "at": [120, 128],
+   "resumes_at": "AtWreckedShipSave",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "WreckedShipGreenLights": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/wrecked_ship_green_lights.json",
+   "effect_name": "wrecked_ship_green_lights",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["WreckedShipGreenLights"],
+   "throws": false,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "AtWreckedShipSave": {
+   "kind": "entry_point",
+   "at": [128, 152],
+   "places_view": true
+  }
+ }
+}

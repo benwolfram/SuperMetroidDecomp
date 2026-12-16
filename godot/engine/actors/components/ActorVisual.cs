@@ -173,8 +173,18 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
     public override void _Ready()
     {
         // In the editor a scene shows its real art through the same path the game uses.
-        if (Godot.Engine.IsEditorHint() && Picture.Length > 0 && _content is null)
-            Bind(ContentLibrary.ForProject());
+#if TOOLS
+        if (!Godot.Engine.IsEditorHint() || _content is not null)
+            return;
+        if (Picture.Length > 0)
+            Bind(ContentLibrary.ForEditor);
+        else if (Engine.Editor.FirstPicture.Of(this, ContentLibrary.ForEditor) is { } first)
+        {
+            // Drawn alone: what the scene says it shows is left as it is, or it would be saved so.
+            (_texture, _stepOffset) = (first.Content.LoadTexture(first.Picture), first.At);
+            Redraw();
+        }
+#endif
     }
 
     /// <summary>

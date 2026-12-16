@@ -1,0 +1,138 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [15, 18],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/wrecked_ship_west_super_in_wrecked_ship_power_on.json",
+   "keeps_music": true,
+   "screens": [2],
+   "scroll_layout": "WreckedShipWestSuper",
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/wrecked_ship_west_super_in_wrecked_ship_power_off.json",
+   "keeps_music": true,
+   "screens": [2],
+   "scroll_layout": "WreckedShipWestSuper"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/wrecked_ship_west_super_in_wrecked_ship_power_off.json"
+  },
+  "ToWreckedShipMainShaft": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_main_shaft.room",
+   "leads_to_exit": "ToWreckedShipWestSuper",
+   "arrival_offset": [-24, 40]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToWreckedShipMainShaft"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/wrecked_ship_panels_vents.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Spark": {
+   "definition": "enemies/spark.json",
+   "at": [154, 58],
+   "does": "flickering",
+   "spell_updates": 48,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark2": {
+   "definition": "enemies/spark.json",
+   "at": [52, 59],
+   "does": "flickering",
+   "spell_updates": 32,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark3": {
+   "definition": "enemies/spark.json",
+   "at": [151, 184],
+   "does": "flickering",
+   "spell_updates": 40,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark4": {
+   "definition": "enemies/spark.json",
+   "at": [103, 200],
+   "does": "flickering",
+   "spell_updates": 48,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark5": {
+   "definition": "enemies/spark.json",
+   "at": [178, 200],
+   "does": "flickering",
+   "spell_updates": 24,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "SuperMissileTank": {
+   "definition": "items/super_missile_tank.json",
+   "at": [40, 120],
+   "present_when": {
+    "any": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "wrecked_ship_west_super_exposed_super_missile_tank"
+  },
+  "WreckedShipGreenLights": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/wrecked_ship_green_lights.json",
+   "effect_name": "wrecked_ship_green_lights",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["WreckedShipGreenLights"],
+   "throws": false,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  }
+ }
+}

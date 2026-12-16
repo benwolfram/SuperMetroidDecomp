@@ -1,0 +1,1269 @@
+{
+ "area": "crateria",
+ "map_cell": [18, 10],
+ "map_cells": [[0, 8], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [2, 0], [2, 7]],
+ "versions": {
+  "escape_started": {
+   "when": {
+    "fact_recorded": "escape_started"
+   },
+   "layout_file": "rooms/crateria/climb_in_lower_crateria.json",
+   "music": "escape",
+   "music_set": "ridley_and_draygon_battles",
+   "screens": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0],
+   "scroll_layout": "Climb"
+  },
+  "zebes_awake": {
+   "when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "layout_file": "rooms/crateria/climb_in_lower_crateria.json",
+   "music": "lower_crateria",
+   "music_set": "lower_crateria",
+   "screens": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0],
+   "scroll_layout": "Climb"
+  },
+  "otherwise": {
+   "layout_file": "rooms/crateria/climb_in_old_tourian.json",
+   "keeps_music": true,
+   "screens": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0],
+   "scroll_layout": "Climb"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/climb_in_old_tourian.json"
+  },
+  "HiddenUpperLoop": {
+   "kind": "hidden_area",
+   "hides": [[512, 0, 256, 512]],
+   "reveals": [[480, 64, 48, 48], [512, 0, 256, 512]],
+   "remembered_as": "climb_hidden_upper_loop"
+  },
+  "HiddenLowerLoop": {
+   "kind": "hidden_area",
+   "hides": [[512, 1536, 256, 512]],
+   "reveals": [[480, 1872, 48, 48], [512, 1536, 256, 512]],
+   "remembered_as": "climb_hidden_lower_loop"
+  },
+  "HiddenEscapeExit": {
+   "kind": "hidden_area",
+   "hides": [[0, 1792, 256, 512]],
+   "reveals": [[256, 2144, 16, 64], [0, 1792, 256, 512]],
+   "revealed_when": {
+    "fact_recorded": "escape_started"
+   },
+   "remembered_as": "climb_hidden_escape_exit"
+  },
+  "ToCrateriaSuperLower": {
+   "kind": "door",
+   "at": [752, 1888],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/crateria_super.room",
+   "leads_to_exit": "ToClimbLower",
+   "arrival_offset": [-24, 40]
+  },
+  "ToCrateriaSuperUpper": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/crateria_super.room",
+   "leads_to_exit": "ToClimbUpper",
+   "arrival_offset": [-24, 40]
+  },
+  "ToParlor": {
+   "kind": "door",
+   "at": [352, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/crateria/parlor.room",
+   "leads_to_exit": "ToClimb",
+   "arrival_offset": [32, 40]
+  },
+  "ToPit": {
+   "kind": "door",
+   "at": [496, 2144],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/pit.room",
+   "leads_to_exit": "ToClimb",
+   "arrival_offset": [-24, 40]
+  },
+  "ToTourianEscape4": {
+   "kind": "door",
+   "at": [0, 2144],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "exchanges_explored_maps": false,
+   "leads_to_room": "rooms/tourian/tourian_escape4.room",
+   "leads_to_exit": "ToClimb",
+   "arrival_offset": [40, 40]
+  },
+  "Sbug": {
+   "definition": "enemies/sbug.json",
+   "at": [276, 76],
+   "speed": 3,
+   "heading": 80,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug2": {
+   "definition": "enemies/sbug.json",
+   "at": [272, 88],
+   "speed": 2,
+   "heading": 144,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug3": {
+   "definition": "enemies/sbug.json",
+   "at": [269, 114],
+   "speed": 3,
+   "heading": 172,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug4": {
+   "definition": "enemies/sbug.json",
+   "at": [491, 150],
+   "speed": 4,
+   "heading": 200,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug5": {
+   "definition": "enemies/sbug.json",
+   "at": [499, 154],
+   "speed": 3,
+   "heading": 195,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug6": {
+   "definition": "enemies/sbug.json",
+   "at": [277, 294],
+   "speed": 3,
+   "heading": 146,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug7": {
+   "definition": "enemies/sbug.json",
+   "at": [276, 291],
+   "speed": 3,
+   "heading": 96,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug8": {
+   "definition": "enemies/sbug.json",
+   "at": [273, 296],
+   "speed": 2,
+   "heading": 156,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug9": {
+   "definition": "enemies/sbug.json",
+   "at": [494, 535],
+   "speed": 4,
+   "heading": 240,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug10": {
+   "definition": "enemies/sbug.json",
+   "at": [278, 1721],
+   "speed": 2,
+   "heading": 188,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [736, 96],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToCrateriaSuperUpper"
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 2144],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToTourianEscape4"
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_left.json",
+   "at": [736, 1888],
+   "remembered": "plain",
+   "closes_behind_entry": "ToCrateriaSuperLower",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered_as": "climb_yellow_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [352, 32],
+   "closes_behind_entry": "ToParlor"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 2144],
+   "closes_behind_entry": "ToPit",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen0x5": {
+   "kind": "camera_zone",
+   "at": [0, 1280]
+  },
+  "Screen2x5": {
+   "kind": "camera_zone",
+   "at": [512, 1280]
+  },
+  "Screen0x6": {
+   "kind": "camera_zone",
+   "at": [0, 1536]
+  },
+  "Screen2x6": {
+   "kind": "camera_zone",
+   "at": [512, 1536]
+  },
+  "Screen0x7": {
+   "kind": "camera_zone",
+   "at": [0, 1792]
+  },
+  "Screen2x7": {
+   "kind": "camera_zone",
+   "at": [512, 1792],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x8": {
+   "kind": "camera_zone",
+   "at": [0, 2048],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x8": {
+   "kind": "camera_zone",
+   "at": [256, 2048],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x8": {
+   "kind": "camera_zone",
+   "at": [512, 2048]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [464, 80],
+   "target": "Screen2x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [512, 80],
+   "target": "Screen2x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [464, 1888],
+   "target": "Screen2x7",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [512, 1888],
+   "target": "Screen2x7",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [320, 2128],
+   "size": [16, 80],
+   "target": "Screen0x8",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [288, 2128],
+   "size": [32, 16],
+   "target": "Screen0x8",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [240, 2144],
+   "size": [16, 64],
+   "target": "Screen0x8",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [208, 2144],
+   "size": [16, 64],
+   "target": "Screen1x8",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [128, 2144],
+   "size": [16, 64],
+   "target": "Screen1x8",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen2x0",
+   "what": "open_to_top",
+   "at_entry": "ToCrateriaSuperUpper"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen2x7",
+   "what": "open_to_top",
+   "at_entry": "ToCrateriaSuperLower"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x8",
+   "what": "open_to_top",
+   "at_entry": "ToTourianEscape4"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen1x8",
+   "what": "close",
+   "at_entry": "ToTourianEscape4"
+  },
+  "Fog": {
+   "kind": "real_fog",
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_mechanical.png",
+   "scroll_share": [0.75, 0.75],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   }
+  },
+  "PirateGreyWall": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [304, 216],
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall2": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [464, 296],
+   "wall": "right",
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall3": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [304, 472],
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall4": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [304, 824],
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall5": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [464, 984],
+   "wall": "right",
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall6": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [304, 1208],
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall7": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [464, 1448],
+   "wall": "right",
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall8": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [301, 1688],
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall9": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [464, 632],
+   "wall": "right",
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall10": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [464, 1800],
+   "wall": "right",
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateGreyWall11": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [304, 1992],
+   "laser_speed": 2,
+   "slow_jump": true,
+   "jump_span": 160,
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 2312,
+   "move_speed": 0.5,
+   "sets_off_at_once": true,
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   },
+   "move_delay": 32
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "CrateriaLightning": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/crateria_lightning.json",
+   "restarts_while": {
+    "player_is_above": "896"
+   },
+   "effect_name": "crateria_lightning",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "UpperCrateriaRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/upper_crateria_red_flashing.json",
+   "effect_name": "upper_crateria_red_flashing",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "CrateriaEscapeYellowLightning": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/crateria_escape_yellow_lightning.json",
+   "effect_name": "crateria_escape_yellow_lightning",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "OldTourianRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/old_tourian_red_flashing.json",
+   "effect_name": "old_tourian_red_flashing",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "OldTourianBackgroundRailingsFlashYellow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/old_tourian_background_railings_flash_yellow.json",
+   "effect_name": "old_tourian_background_railings_flash_yellow",
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "RedFlash": {
+   "kind": "heat_glow",
+   "glows_with": ["UpperCrateriaRedFlashing", "OldTourianRedFlashing"],
+   "throws": false,
+   "glows_red_as_shown": true,
+   "present_when": {
+    "all": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "entered_at": "ToTourianEscape4"
+     }
+    ]
+   }
+  },
+  "LiquidQuake": {
+   "kind": "rising_liquid_quake",
+   "sound": "enemy_lavaquake",
+   "silent": true,
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "any": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "all": [
+     {
+      "fact_recorded": "zebes_awake"
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Backdrop2": {
+   "kind": "backdrop",
+   "glows_red_as_shown": true,
+   "picture": "backdrops/{graphics}/crateria_mechanical.png",
+   "scroll_share": [0.75, 0.75],
+   "present_when": {
+    "any": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "PirateSilverNinja": {
+   "definition": "enemies/ninja_pirate_silver.json",
+   "at": [128, 2176],
+   "post_distance": 0,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "always_active": true
+  },
+  "PirateSilverNinja2": {
+   "definition": "enemies/ninja_pirate_silver.json",
+   "at": [192, 2176],
+   "post_distance": 0,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "always_active": true
+  },
+  "GreyCap3": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [736, 1888],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToCrateriaSuperLower",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "GreyCap4": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [480, 2144],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToPit",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "Liquid2": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 2280,
+   "high_surface": 16,
+   "move_speed": 0.40625,
+   "sets_off_at_once": true,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "move_delay": 40
+  },
+  "BoilingLook2": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid2",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "OldTourianRedFlashing2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/old_tourian_red_flashing.json",
+   "effect_name": "old_tourian_red_flashing",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "OldTourianBackgroundRailingsFlashYellow2": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/old_tourian_background_railings_flash_yellow.json",
+   "effect_name": "old_tourian_background_railings_flash_yellow",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "OldTourianBackgroundPanelsFlashYellow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/old_tourian_background_panels_flash_yellow.json",
+   "effect_name": "old_tourian_background_panels_flash_yellow",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "RedFlash2": {
+   "kind": "heat_glow",
+   "glows_with": ["OldTourianRedFlashing2"],
+   "throws": false,
+   "glows_red_as_shown": true,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "Escape": {
+   "kind": "escape_room",
+   "outdoors": true,
+   "shake_strength": 2,
+   "turns_harder": false,
+   "small_explosion_effect": "effects/small_explosion.json",
+   "dust_puff_effect": "effects/smoke_puff.json",
+   "smoke_effect": "effects/smoke.json",
+   "short_dust_cloud_effect": "effects/short_big_dust_cloud.json",
+   "big_dust_cloud_effect": "effects/big_dust_cloud.json",
+   "small_explosion_sound": "enemy_small_explosion",
+   "smoke_sound": "enemy_big_explosion",
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "EscapeWall": {
+   "kind": "escape_shaft_wall",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "patch": "escape_wall_destroyed",
+   "blast_at": [272, 2184],
+   "blast_shot": "rooms/escape_shaft_wall_blast.json"
+  },
+  "PastEscapeWall": {
+   "kind": "trigger",
+   "at": [241, 2081],
+   "size": [527, 223],
+   "target": "EscapeWall",
+   "what": "open",
+   "meets_middle": true,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  }
+ }
+}

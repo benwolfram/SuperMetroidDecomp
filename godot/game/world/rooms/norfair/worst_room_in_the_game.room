@@ -1,0 +1,200 @@
+{
+ "area": "norfair",
+ "map_cell": [30, 10],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/worst_room_in_the_game_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [0, 1, 1, 1, 1, 2],
+   "scroll_layout": "WorstRoomInTheGame"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/worst_room_in_the_game_in_heated_norfair.json"
+  },
+  "ToAmphitheatre": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/amphitheatre.room",
+   "leads_to_exit": "ToWorstRoomInTheGame",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMickeyMouse": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/mickey_mouse.room",
+   "leads_to_exit": "ToWorstRoomInTheGame",
+   "arrival_offset": [40, 40]
+  },
+  "ToPillar": {
+   "kind": "door",
+   "at": [0, 1376],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/pillar.room",
+   "leads_to_exit": "ToWorstRoomInTheGame",
+   "arrival_offset": [40, 40]
+  },
+  "Namihe": {
+   "definition": "enemies/namihe.json",
+   "at": [218, 1399],
+   "level_distance": 64
+  },
+  "PirateGoldWall": {
+   "definition": "enemies/wall_pirate_gold.json",
+   "at": [208, 1272],
+   "wall": "right",
+   "jump_span": 160
+  },
+  "PirateGoldWall2": {
+   "definition": "enemies/wall_pirate_gold.json",
+   "at": [48, 1168],
+   "jump_span": 160
+  },
+  "PirateGoldWall3": {
+   "definition": "enemies/wall_pirate_gold.json",
+   "at": [208, 1088],
+   "wall": "right",
+   "jump_span": 160
+  },
+  "Namihe2": {
+   "definition": "enemies/namihe.json",
+   "at": [39, 800],
+   "level_distance": 64,
+   "starts_facing": "right"
+  },
+  "PirateGoldWalking": {
+   "definition": "enemies/walking_pirate_gold.json",
+   "at": [48, 688],
+   "patrol_reach": 1
+  },
+  "Namihe3": {
+   "definition": "enemies/namihe.json",
+   "at": [218, 904],
+   "level_distance": 64
+  },
+  "PirateGoldWalking2": {
+   "definition": "enemies/walking_pirate_gold.json",
+   "at": [208, 736],
+   "patrol_reach": 0
+  },
+  "Namihe4": {
+   "definition": "enemies/namihe.json",
+   "at": [218, 576],
+   "level_distance": 64
+  },
+  "Namihe5": {
+   "definition": "enemies/namihe.json",
+   "at": [39, 480],
+   "level_distance": 64,
+   "starts_facing": "right"
+  },
+  "PirateGoldWalking3": {
+   "definition": "enemies/walking_pirate_gold.json",
+   "at": [128, 368],
+   "patrol_reach": 16
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToMickeyMouse"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 352],
+   "closes_behind_entry": "ToAmphitheatre"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1376],
+   "closes_behind_entry": "ToPillar"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [48, 256],
+   "size": [160, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [48, 256],
+   "size": [160, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "at_entry": "ToMickeyMouse"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_horizontal_ruins.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

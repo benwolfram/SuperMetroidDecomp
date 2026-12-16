@@ -6,6 +6,7 @@ namespace Engine.World;
 /// One version of a room's own settings, used when its condition holds. A room that differs by what has happened lists
 /// its versions in order; the first whose condition holds is used, and the last has none.
 /// </summary>
+[Tool]
 [GlobalClass]
 public partial class RoomVersion : Resource
 {

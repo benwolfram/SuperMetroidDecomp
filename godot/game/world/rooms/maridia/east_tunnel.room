@@ -1,0 +1,256 @@
+{
+ "area": "maridia",
+ "map_cell": [12, 18],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/east_tunnel_in_sandless_maridia.json",
+   "music": "red_brinstar",
+   "music_set": "red_brinstar",
+   "screens": [2, 2, 2, 2, 0, 0, 0, 0],
+   "scroll_layout": "EastTunnel"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/east_tunnel_in_sandless_maridia.json"
+  },
+  "ToCrabHole": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_hole.room",
+   "leads_to_exit": "ToEastTunnel",
+   "arrival_offset": [-24, 40]
+  },
+  "ToGlassTunnel": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/glass_tunnel.room",
+   "leads_to_exit": "ToEastTunnel",
+   "arrival_offset": [40, 40]
+  },
+  "ToWarehouseEntrance": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_entrance.room",
+   "leads_to_exit": "ToEastTunnel",
+   "arrival_offset": [-24, 40]
+  },
+  "Boyon": {
+   "definition": "enemies/boyon.json",
+   "at": [136, 192],
+   "speed_multiplier": 10,
+   "jump_height": 64,
+   "reach": 8
+  },
+  "Boyon2": {
+   "definition": "enemies/boyon.json",
+   "at": [488, 208],
+   "speed_multiplier": 10,
+   "jump_height": 48,
+   "reach": 8
+  },
+  "Boyon3": {
+   "definition": "enemies/boyon.json",
+   "at": [536, 208],
+   "speed_multiplier": 10,
+   "jump_height": 64,
+   "reach": 32
+  },
+  "Boyon4": {
+   "definition": "enemies/boyon.json",
+   "at": [632, 208],
+   "speed_multiplier": 10,
+   "jump_height": 96,
+   "reach": 8
+  },
+  "Boyon5": {
+   "definition": "enemies/boyon.json",
+   "at": [728, 208],
+   "speed_multiplier": 16,
+   "jump_height": 96,
+   "reach": 8
+  },
+  "Boyon6": {
+   "definition": "enemies/boyon.json",
+   "at": [776, 208],
+   "speed_multiplier": 10,
+   "jump_height": 96,
+   "reach": 8
+  },
+  "Boyon7": {
+   "definition": "enemies/boyon.json",
+   "at": [872, 208],
+   "speed_multiplier": 10,
+   "jump_height": 48,
+   "reach": 8
+  },
+  "Zebbo": {
+   "definition": "enemies/zebbo.json",
+   "at": [184, 200],
+   "always_active": true
+  },
+  "Zebbo2": {
+   "definition": "enemies/zebbo.json",
+   "at": [680, 200],
+   "always_active": true
+  },
+  "Zebbo3": {
+   "definition": "enemies/zebbo.json",
+   "at": [584, 200],
+   "always_active": true
+  },
+  "Gate": {
+   "definition": "objects/gate.json",
+   "at": [352, 80]
+  },
+  "GateSwitch": {
+   "definition": "objects/gate_switch_green_right.json",
+   "at": [352, 80],
+   "comes_back": "at_once",
+   "tells_when_opened": ["Gate"],
+   "tells_what": "toggle"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToCrabHole"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToGlassTunnel"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 352],
+   "closes_behind_entry": "ToWarehouseEntrance"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [80, 144],
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [80, 144],
+   "target": "Screen1x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [80, 144],
+   "target": "Screen0x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [80, 256],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [80, 256],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [80, 352],
+   "target": "Screen0x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [80, 352],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [160, 48],
+   "size": [16, 112],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToWarehouseEntrance"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToWarehouseEntrance"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToGlassTunnel"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToGlassTunnel"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_east_tunnel.png"
+  }
+ }
+}

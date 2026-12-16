@@ -1,0 +1,94 @@
+{
+ "area": "ceres",
+ "map_cell": [18, 17],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "ceres_ridley_defeated": {
+   "when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "layout_file": "rooms/ceres/ceres_ridley_hallway_in_white_ceres.json",
+   "keeps_music": true,
+   "screens": [2, 2]
+  },
+  "otherwise": {
+   "layout_file": "rooms/ceres/ceres_ridley_hallway_in_blue_ceres.json",
+   "keeps_music": true,
+   "screens": [2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/ceres/ceres_ridley_hallway_in_blue_ceres.json"
+  },
+  "ToCeresRidley": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/ceres/ceres_ridley.room",
+   "leads_to_exit": "CeresRidley",
+   "arrival_offset": [-24, 40]
+  },
+  "ToDeadScientist": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/ceres/dead_scientist.room",
+   "leads_to_exit": "ToCeresRidleyHallway",
+   "arrival_offset": [40, 40]
+  },
+  "CeresDoor": {
+   "definition": "objects/ceres_door_right.json",
+   "at": [32, 127],
+   "turns_with_enemies": true
+  },
+  "CeresDoor2": {
+   "definition": "objects/ceres_door_left.json",
+   "at": [480, 127],
+   "turns_with_enemies": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/ceres_capsule_hall.png",
+   "scroll_share": [0.75, 0]
+  },
+  "Shaking": {
+   "kind": "ceres_shaking",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "DoorColours": {
+   "kind": "ceres_door_colours",
+   "colours_file": "objects/ceres_doors_escaping.json",
+   "doors": ["CeresDoor", "CeresDoor2"],
+   "starts_when": {
+    "fact_recorded": "ceres_ridley_escaped"
+   }
+  },
+  "Haze": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Haze2": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze_escape.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  }
+ }
+}

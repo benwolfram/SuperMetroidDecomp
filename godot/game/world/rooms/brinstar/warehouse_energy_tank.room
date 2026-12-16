@@ -1,0 +1,91 @@
+{
+ "area": "brinstar",
+ "map_cell": [43, 20],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/warehouse_energy_tank_in_red_brinstar_kraid.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/warehouse_energy_tank_in_red_brinstar_kraid.json"
+  },
+  "ToWarehouseZeela": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_zeela.room",
+   "leads_to_exit": "ToWarehouseEnergyTank",
+   "arrival_offset": [-24, 40]
+  },
+  "Beetom": {
+   "definition": "enemies/beetom.json",
+   "at": [45, 152]
+  },
+  "Beetom2": {
+   "definition": "enemies/beetom.json",
+   "at": [71, 152]
+  },
+  "Beetom3": {
+   "definition": "enemies/beetom.json",
+   "at": [139, 168]
+  },
+  "Beetom4": {
+   "definition": "enemies/beetom.json",
+   "at": [96, 152]
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [224, 96],
+   "held_shut_by": {
+    "enemies_killed": "4"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToWarehouseZeela",
+   "remembered_as": "warehouse_energy_tank_grey_door_facing_left"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "4"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [88, 72],
+   "remembered_as": "warehouse_energy_tank_shot_block_energy_tank"
+  },
+  "BeaconFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/beacon_flashing.json",
+   "effect_name": "beacon_flashing"
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["BeaconFlashing"],
+   "throws": false
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_warehouse_energy_tank.png",
+   "scroll_share": [0.75, 1]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

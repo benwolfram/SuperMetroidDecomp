@@ -1,0 +1,177 @@
+{
+ "area": "norfair",
+ "map_cell": [8, 6],
+ "map_cells": [[0, 0], [0, 1], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/hi_jump_energy_tank_in_unheated_norfair.json",
+   "music": "upper_norfair",
+   "music_is_theme": true,
+   "screens": [0, 2, 0, 0],
+   "scroll_layout": "HiJumpEnergyTank"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/hi_jump_energy_tank_in_unheated_norfair.json"
+  },
+  "ShownToDisplay1x1": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 256]
+  },
+  "ToBusinessCenter": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/business_center.room",
+   "leads_to_exit": "ToHiJumpEnergyTank",
+   "arrival_offset": [-24, 40]
+  },
+  "ToHiJumpBoots": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/hi_jump_boots.room",
+   "leads_to_exit": "ToHiJumpEnergyTank",
+   "arrival_offset": [40, 40]
+  },
+  "Sova": {
+   "definition": "enemies/sova.json",
+   "at": [375, 181],
+   "starts_on": "above",
+   "crawl_speed": 1.25,
+   "always_active": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [480, 96],
+   "held_shut_by": {
+    "enemies_killed": "1"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToBusinessCenter",
+   "remembered_as": "hi_jump_energy_tank_grey_door_facing_left"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "1"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [152, 104],
+   "remembered_as": "hi_jump_energy_tank_exposed_missile_tank"
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [376, 136],
+   "remembered_as": "hi_jump_energy_tank_exposed_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToHiJumpBoots"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [256, 192],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [256, 192],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [256, 192],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [240, 80],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [240, 80],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [128, 448],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [176, 288],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "at_entry": "ToHiJumpBoots"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "at_entry": "ToHiJumpBoots"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "lies_below_room": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_hi_jump_energy_tank.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

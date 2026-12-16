@@ -1,0 +1,111 @@
+{
+ "area": "maridia",
+ "map_cell": [12, 5],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/watering_hole_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 2, 1, 0, 0, 0],
+   "scroll_layout": "WateringHole"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/watering_hole_in_sandless_maridia.json"
+  },
+  "ShownToDisplay1x1": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 256]
+  },
+  "ShownToDisplay1x2": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 512]
+  },
+  "ToNorthwestMaridiaBug": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/northwest_maridia_bug.room",
+   "leads_to_exit": "ToWateringHole",
+   "arrival_offset": [-24, 40]
+  },
+  "Choot": {
+   "definition": "enemies/choot.json",
+   "at": [120, 480],
+   "falling_path": "normal",
+   "pattern_loops": 5,
+   "jump_delay": 8
+  },
+  "Zeb": {
+   "definition": "enemies/zeb.json",
+   "at": [272, 204],
+   "always_active": true
+  },
+  "Zeb2": {
+   "definition": "enemies/zeb.json",
+   "at": [400, 204],
+   "always_active": true
+  },
+  "SuperMissileTank": {
+   "definition": "items/super_missile_tank.json",
+   "at": [72, 616],
+   "remembered_as": "watering_hole_exposed_super_missile_tank"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [184, 632],
+   "remembered_as": "watering_hole_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToNorthwestMaridiaBug"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 496],
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 437,
+   "high_surface": 437,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_watering_hole.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

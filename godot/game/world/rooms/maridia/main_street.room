@@ -1,0 +1,244 @@
+{
+ "area": "maridia",
+ "map_cell": [10, 10],
+ "map_cells": [[-4, 0], [0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 2], [2, 6]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/main_street_in_sandless_maridia.json",
+   "music": "west_maridia",
+   "music_set": "maridia",
+   "screens": [1, 1, 0, 1, 1, 0, 1, 1, 2, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0],
+   "scroll_layout": "MainStreet"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/main_street_in_sandless_maridia.json"
+  },
+  "ToCrabTunnel": {
+   "kind": "door",
+   "at": [496, 1888],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_tunnel.room",
+   "leads_to_exit": "ToMainStreet",
+   "arrival_offset": [-24, 40]
+  },
+  "ToFishTank": {
+   "kind": "door",
+   "at": [752, 1632],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/fish_tank.room",
+   "leads_to_exit": "ToMainStreet",
+   "arrival_offset": [-24, 40]
+  },
+  "ToGlassTunnel": {
+   "kind": "door",
+   "at": [352, 2032],
+   "travel": "down",
+   "samus_step": 2,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/glass_tunnel.room",
+   "leads_to_exit": "ToMainStreet",
+   "arrival_offset": [32, -24]
+  },
+  "ToMtEverestLower": {
+   "kind": "door",
+   "at": [752, 656],
+   "samus_step": 0.78125,
+   "size": [16, 16],
+   "leads_to_room": "rooms/maridia/mt_everest.room",
+   "leads_to_exit": "ToMainStreetLower",
+   "arrival_offset": [-24, -8]
+  },
+  "ToMtEverestUpper": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/mt_everest.room",
+   "leads_to_exit": "ToMainStreetUpper",
+   "arrival_offset": [-24, 40]
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [256, 416],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Skultera2": {
+   "definition": "enemies/skultera.json",
+   "at": [240, 984],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Skultera3": {
+   "definition": "enemies/skultera.json",
+   "at": [288, 1264],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Skultera4": {
+   "definition": "enemies/skultera.json",
+   "at": [208, 1440],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Skultera5": {
+   "definition": "enemies/skultera.json",
+   "at": [256, 1828],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [144, 280],
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [240, 664],
+   "presses_left": true,
+   "crawl_speed": 1,
+   "look": "main_street"
+  },
+  "Sciser3": {
+   "definition": "enemies/sciser.json",
+   "at": [248, 1159],
+   "starts_on": "above",
+   "look": "main_street"
+  },
+  "Sciser4": {
+   "definition": "enemies/sciser.json",
+   "at": [264, 1624],
+   "look": "main_street"
+  },
+  "Sciser5": {
+   "definition": "enemies/sciser.json",
+   "at": [360, 599],
+   "starts_on": "above",
+   "presses_left": true,
+   "look": "main_street"
+  },
+  "Sciser6": {
+   "definition": "enemies/sciser.json",
+   "at": [352, 71],
+   "starts_on": "above",
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "main_street"
+  },
+  "Sciser7": {
+   "definition": "enemies/sciser.json",
+   "at": [151, 1952],
+   "starts_on": "left",
+   "presses_left": true,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [480, 1888],
+   "remembered": "plain",
+   "closes_behind_entry": "ToCrabTunnel",
+   "remembered_as": "main_street_red_door_facing_left"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [232, 856],
+   "remembered_as": "main_street_exposed_missile_tank"
+  },
+  "SuperMissileTank": {
+   "definition": "items/super_missile_tank.json",
+   "at": [360, 648],
+   "remembered_as": "main_street_exposed_super_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToMtEverestUpper"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 1632],
+   "closes_behind_entry": "ToFishTank"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [352, 2000],
+   "closes_behind_entry": "ToGlassTunnel"
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen2x5": {
+   "kind": "camera_zone",
+   "at": [512, 1280]
+  },
+  "Screen2x7": {
+   "kind": "camera_zone",
+   "at": [512, 1792]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [592, 656],
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [592, 656],
+   "target": "Screen1x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_main_street.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

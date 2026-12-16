@@ -1,0 +1,127 @@
+{
+ "area": "tourian",
+ "map_cell": [13, 16],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "baby_metroid_music_skipped": {
+   "when": {
+    "fact_recorded": "baby_metroid_music_skipped"
+   },
+   "layout_file": "rooms/tourian/big_boy_in_tourian.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "BigBoy"
+  },
+  "otherwise": {
+   "layout_file": "rooms/tourian/big_boy_in_tourian.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "BigBoy"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/big_boy_in_tourian.json"
+  },
+  "ToDustTorizo": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/dust_torizo.room",
+   "leads_to_exit": "ToBigBoy",
+   "arrival_offset": [-24, 40]
+  },
+  "ToSeaweed": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/seaweed.room",
+   "leads_to_exit": "ToBigBoy",
+   "arrival_offset": [40, 40]
+  },
+  "BabyMetroid": {
+   "definition": "enemies/baby_metroid.json",
+   "at": [384, 64],
+   "victim": "Sidehopper",
+   "told_of_room": ["BabyMetroidScreen1x0", "BabyMetroidScreen3x0"],
+   "attack_music": "kraid_and_phantoon_battle",
+   "afterward_music": "silent_song",
+   "always_active": true
+  },
+  "Sidehopper": {
+   "definition": "enemies/dead_sidehopper.json",
+   "at": [552, 160]
+  },
+  "Sidehopper2": {
+   "definition": "enemies/dead_sidehopper.json",
+   "at": [160, 64],
+   "already_dead": true
+  },
+  "CorpseZoomer": {
+   "definition": "enemies/corpse_zoomer_on_its_back.json",
+   "at": [240, 64]
+  },
+  "CorpseZoomer2": {
+   "definition": "enemies/corpse_zoomer_upright.json",
+   "at": [664, 200]
+  },
+  "CorpseZoomer3": {
+   "definition": "enemies/corpse_zoomer_on_its_back.json",
+   "at": [264, 54]
+  },
+  "CorpseRipper": {
+   "definition": "enemies/corpse_ripper_level.json",
+   "at": [800, 168]
+  },
+  "CorpseRipper2": {
+   "definition": "enemies/corpse_ripper_tilted.json",
+   "at": [194, 200]
+  },
+  "CorpseSkree": {
+   "definition": "enemies/corpse_skree.json",
+   "at": [896, 71]
+  },
+  "CorpseSkree2": {
+   "definition": "enemies/corpse_skree.json",
+   "at": [608, 71]
+  },
+  "CorpseSkree3": {
+   "definition": "enemies/corpse_skree.json",
+   "at": [384, 71]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToDustTorizo"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "BabyMetroidScreen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "BabyMetroidScreen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_vertical_structures.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

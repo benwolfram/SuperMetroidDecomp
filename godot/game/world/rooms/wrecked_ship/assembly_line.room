@@ -1,0 +1,187 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [19, 11],
+ "map_cells": [[0, 0], [1, 0], [2, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/assembly_line_in_wrecked_ship_power_on.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2],
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/assembly_line_in_wrecked_ship_power_off.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/assembly_line_in_wrecked_ship_power_off.json"
+  },
+  "ToAttic": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/attic.room",
+   "leads_to_exit": "ToAssemblyLine",
+   "arrival_offset": [40, 40]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToAttic"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/wrecked_ship_panels_vents_vertical.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Spark": {
+   "definition": "enemies/spark.json",
+   "at": [464, 93],
+   "does": "dripping",
+   "spell_updates": 152,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark2": {
+   "definition": "enemies/spark.json",
+   "at": [624, 91],
+   "does": "flickering",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark3": {
+   "definition": "enemies/spark.json",
+   "at": [144, 88],
+   "does": "dripping",
+   "spell_updates": 160,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark4": {
+   "definition": "enemies/spark.json",
+   "at": [240, 88],
+   "does": "flickering",
+   "spell_updates": 48,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark5": {
+   "definition": "enemies/spark.json",
+   "at": [301, 88],
+   "does": "flickering",
+   "spell_updates": 16,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark6": {
+   "definition": "enemies/spark.json",
+   "at": [400, 88],
+   "does": "dripping",
+   "spell_updates": 128,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark7": {
+   "definition": "enemies/spark.json",
+   "at": [560, 88],
+   "does": "flickering",
+   "spell_updates": 40,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark8": {
+   "definition": "enemies/spark.json",
+   "at": [728, 72],
+   "does": "flickering",
+   "spell_updates": 32,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "WorkRobot": {
+   "definition": "enemies/work_robot.json",
+   "at": [592, 128],
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "always_active": true
+  },
+  "WorkRobot2": {
+   "definition": "enemies/work_robot.json",
+   "at": [272, 128],
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "always_active": true
+  },
+  "WorkRobot3": {
+   "definition": "enemies/work_robot.json",
+   "at": [432, 128],
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "always_active": true
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [728, 136],
+   "present_when": {
+    "any": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "assembly_line_exposed_missile_tank"
+  },
+  "WreckedShipGreenLights": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/wrecked_ship_green_lights.json",
+   "effect_name": "wrecked_ship_green_lights",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["WreckedShipGreenLights"],
+   "throws": false,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  }
+ }
+}

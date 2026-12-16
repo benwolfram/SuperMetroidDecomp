@@ -1,0 +1,105 @@
+{
+ "area": "brinstar",
+ "map_cell": [6, 7],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/green_brinstar_firefleas_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/green_brinstar_firefleas_in_green_blue_brinstar.json"
+  },
+  "ToGreenBrinstarMainShaft": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_main_shaft.room",
+   "leads_to_exit": "ToGreenBrinstarFirefleas",
+   "arrival_offset": [-24, 40]
+  },
+  "ToGreenBrinstarMissileRefill": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_missile_refill.room",
+   "leads_to_exit": "ToGreenBrinstarFirefleas",
+   "arrival_offset": [40, 40]
+  },
+  "Fireflea": {
+   "definition": "enemies/fireflea.json",
+   "at": [384, 95],
+   "circles": true,
+   "radius": 24,
+   "turn_per_update": -1,
+   "darkens": "Darkness"
+  },
+  "Fireflea2": {
+   "definition": "enemies/fireflea.json",
+   "at": [225, 106],
+   "circles": true,
+   "radius": 24,
+   "darkens": "Darkness"
+  },
+  "Fireflea3": {
+   "definition": "enemies/fireflea.json",
+   "at": [69, 91],
+   "circles": true,
+   "radius": 24,
+   "turn_per_update": -1,
+   "darkens": "Darkness"
+  },
+  "Fireflea4": {
+   "definition": "enemies/fireflea.json",
+   "at": [112, 280],
+   "radius": 32,
+   "starts_upward": true,
+   "darkens": "Darkness"
+  },
+  "Fireflea5": {
+   "definition": "enemies/fireflea.json",
+   "at": [160, 312],
+   "radius": 40,
+   "starts_upward": true,
+   "darkens": "Darkness"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_right.json",
+   "at": [16, 608],
+   "remembered": "plain",
+   "remembered_as": "green_brinstar_firefleas_green_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToGreenBrinstarMainShaft"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToGreenBrinstarMissileRefill"
+  },
+  "Darkness": {
+   "kind": "fireflea_darkness",
+   "effect_name": "darkness"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_green_brinstar_firefleas.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

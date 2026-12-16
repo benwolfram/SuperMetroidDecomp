@@ -1,0 +1,105 @@
+{
+ "area": "maridia",
+ "map_cell": [26, 11],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/below_botwoon_energy_tank_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "BelowBotwoonEnergyTank"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/below_botwoon_energy_tank_in_sandy_maridia.json"
+  },
+  "ToAqueduct": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/aqueduct.room",
+   "leads_to_exit": "ToBelowBotwoonEnergyTank",
+   "arrival_offset": [40, 40]
+  },
+  "Zoa": {
+   "definition": "enemies/zoa.json",
+   "at": [696, 200],
+   "respawns_when_killed": true
+  },
+  "Zoa2": {
+   "definition": "enemies/zoa.json",
+   "at": [456, 208],
+   "respawns_when_killed": true
+  },
+  "Zoa3": {
+   "definition": "enemies/zoa.json",
+   "at": [456, 216],
+   "respawns_when_killed": true
+  },
+  "Zoa4": {
+   "definition": "enemies/zoa.json",
+   "at": [952, 216],
+   "respawns_when_killed": true
+  },
+  "Zoa5": {
+   "definition": "enemies/zoa.json",
+   "at": [456, 224],
+   "respawns_when_killed": true
+  },
+  "Owtch": {
+   "definition": "enemies/owtch.json",
+   "at": [192, 168],
+   "starts_by": "moving_right",
+   "speed": 1.75,
+   "travel_distance": 64
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToAqueduct"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 72,
+   "high_surface": 72,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_below_botwoon_energy_tank.png"
+  },
+  "FromBotwoonQuicksandToBelowBotwoonEnergyTankLeft": {
+   "kind": "door",
+   "at": [640, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  },
+  "FromBotwoonQuicksandToBelowBotwoonEnergyTankRight": {
+   "kind": "door",
+   "at": [896, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

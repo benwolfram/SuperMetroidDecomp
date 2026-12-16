@@ -1,0 +1,857 @@
+{
+ "area": "crateria",
+ "map_cell": [23, 1],
+ "map_cells": [[0, 2], [0, 4], [1, 2], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [7, 0], [7, 1], [7, 2], [7, 3], [7, 4], [8, 0], [8, 1], [8, 2], [8, 3], [8, 4]],
+ "versions": {
+  "escape_started": {
+   "when": {
+    "fact_recorded": "escape_started"
+   },
+   "layout_file": "rooms/crateria/landing_site_in_upper_crateria.json",
+   "keeps_music": true,
+   "screens": [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "LandingSite"
+  },
+  "power_bombs": {
+   "when": {
+    "player_carries": "power_bombs"
+   },
+   "layout_file": "rooms/crateria/landing_site_in_upper_crateria.json",
+   "music": "samus_theme",
+   "music_set": "upper_crateria",
+   "screens": [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "LandingSite"
+  },
+  "zebes_awake": {
+   "when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "layout_file": "rooms/crateria/landing_site_in_upper_crateria.json",
+   "music": "crateria_arrival_zebes_awake",
+   "music_set": "empty_crateria",
+   "screens": [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "LandingSite"
+  },
+  "otherwise": {
+   "layout_file": "rooms/crateria/landing_site_in_upper_crateria.json",
+   "music": "crateria_arrival",
+   "music_set": "empty_crateria",
+   "screens": [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "LandingSite"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/landing_site_in_upper_crateria.json"
+  },
+  "ToCrateriaPowerBombs": {
+   "kind": "door",
+   "at": [2288, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/crateria_power_bombs.room",
+   "leads_to_exit": "ToLandingSite",
+   "arrival_offset": [-24, 40]
+  },
+  "ToCrateriaTube": {
+   "kind": "door",
+   "at": [2288, 1120],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/crateria_tube.room",
+   "leads_to_exit": "ToLandingSite",
+   "arrival_offset": [-24, 40]
+  },
+  "ToGauntletEntrance": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/gauntlet_entrance.room",
+   "leads_to_exit": "ToLandingSite",
+   "arrival_offset": [40, 40]
+  },
+  "ToParlor": {
+   "kind": "door",
+   "at": [0, 1120],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/parlor.room",
+   "leads_to_exit": "ToLandingSite",
+   "arrival_offset": [40, 40]
+  },
+  "Gunship": {
+   "definition": "objects/gunship.json",
+   "at": [1152, 1119],
+   "told_when_away": ["Departure"],
+   "save_question": "gunship_save_confirmation",
+   "saved_message": "save_completed",
+   "saves_at": "AtGunship",
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [2272, 1120],
+   "remembered": "plain",
+   "closes_behind_entry": "ToCrateriaTube",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered_as": "landing_site_green_door_facing_left"
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_left.json",
+   "at": [2272, 352],
+   "remembered": "plain",
+   "closes_behind_entry": "ToCrateriaPowerBombs",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered_as": "landing_site_yellow_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToGauntletEntrance",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1120],
+   "closes_behind_entry": "ToParlor"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [480, 592],
+   "size": [16, 64],
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "at_entry": "ToGauntletEntrance"
+  },
+  "Rain": {
+   "kind": "particle_rain",
+   "always_when": {
+    "none": [
+     {
+      "fact_recorded": "escape_started"
+     },
+     {
+      "player_carries": "power_bombs"
+     },
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "cartridge_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   },
+   "look_file": "effects/rain.json",
+   "effect_name": "rain",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "CrateriaLightning": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/crateria_lightning.json",
+   "restarts_while": {
+    "player_is_above": "896"
+   },
+   "effect_name": "crateria_lightning",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "banded_backdrop",
+   "bands_file": "backdrops/scrolling_sky_bands.json",
+   "picture": "backdrops/{graphics}/scrolling_sky_landing_site.png",
+   "scroll_share": [0, 1],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Landing": {
+   "kind": "gunship_landing",
+   "gunship": "Gunship",
+   "starts_at_entry": "AtZebesArrival",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "zebes_awake"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         },
+         {
+          "player_carries": "power_bombs"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "player_carries": "power_bombs"
+       },
+       {
+        "fact_recorded": "zebes_awake"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Departure": {
+   "kind": "zebes_departure"
+  },
+  "Steam": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [81, 1194],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam2": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [128, 1212],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam3": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [161, 1232],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam4": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [229, 1239],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam5": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [347, 1239],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam6": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [413, 1237],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam7": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [448, 1225],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam8": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [546, 1224],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam9": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [579, 1220],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam10": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [636, 1230],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam11": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [791, 1239],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam12": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [831, 1225],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam13": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [876, 1206],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam14": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [912, 1193],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam15": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [985, 1207],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam16": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1050, 1241],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam17": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1180, 1240],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam18": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1273, 1226],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam19": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1317, 1211],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam20": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1367, 1225],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam21": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1478, 1236],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam22": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [1572, 1236],
+   "present_when": {
+    "fact_recorded": "escape_started"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 608],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToGauntletEntrance",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [2272, 1120],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToCrateriaTube",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "GreyCap3": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [2272, 352],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToCrateriaPowerBombs",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "UpperCrateriaRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/upper_crateria_red_flashing.json",
+   "effect_name": "upper_crateria_red_flashing",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "CrateriaEscapeYellowLightning": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/crateria_escape_yellow_lightning.json",
+   "effect_name": "crateria_escape_yellow_lightning",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "RedFlash": {
+   "kind": "heat_glow",
+   "glows_with": ["UpperCrateriaRedFlashing"],
+   "throws": false,
+   "glows_red_as_shown": true,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "Backdrop2": {
+   "kind": "banded_backdrop",
+   "bands_file": "backdrops/scrolling_sky_bands.json",
+   "glows_red_as_shown": true,
+   "picture": "backdrops/{graphics}/scrolling_sky_landing_site.png",
+   "scroll_share": [0, 1],
+   "shines": true,
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "Escape": {
+   "kind": "escape_room",
+   "outdoors": true,
+   "shake_strength": 3,
+   "reach": "tiles",
+   "turns_harder": false,
+   "small_explosion_effect": "effects/small_explosion.json",
+   "dust_puff_effect": "effects/smoke_puff.json",
+   "smoke_effect": "effects/smoke.json",
+   "short_dust_cloud_effect": "effects/short_big_dust_cloud.json",
+   "big_dust_cloud_effect": "effects/big_dust_cloud.json",
+   "small_explosion_sound": "enemy_small_explosion",
+   "smoke_sound": "enemy_big_explosion",
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "AtGunship": {
+   "kind": "entry_point",
+   "at": [1152, 1088],
+   "places_view": true,
+   "view_at": [1024, 1024]
+  },
+  "AtZebesArrival": {
+   "kind": "entry_point",
+   "at": [1152, 128],
+   "places_view": true,
+   "view_at": [1024, 0]
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "area": "maridia",
+ "map_cell": [17, 17],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/west_sand_hall_tunnel_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [2],
+   "scroll_layout": "WestSandHallTunnel"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/west_sand_hall_tunnel_in_sandless_maridia.json"
+  },
+  "ToCrabHole": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_hole.room",
+   "leads_to_exit": "ToWestSandHallTunnel",
+   "arrival_offset": [40, 40]
+  },
+  "ToWestSandHall": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/west_sand_hall.room",
+   "leads_to_exit": "ToWestSandHallTunnel",
+   "arrival_offset": [-24, 40]
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [136, 103],
+   "starts_on": "above",
+   "presses_left": true,
+   "crawl_speed": 1.25,
+   "look": "main_street"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToCrabHole"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToWestSandHall"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_west_sand_hall_tunnel.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

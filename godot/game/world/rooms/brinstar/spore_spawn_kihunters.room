@@ -1,0 +1,115 @@
+{
+ "area": "brinstar",
+ "map_cell": [19, 5],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/spore_spawn_kihunters_in_green_blue_brinstar.json",
+   "music": "green_brinstar",
+   "music_set": "green_brinstar",
+   "screens": [2, 2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/spore_spawn_kihunters_in_green_blue_brinstar.json"
+  },
+  "ToBigPink": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/big_pink.room",
+   "leads_to_exit": "ToSporeSpawnKihunters",
+   "arrival_offset": [40, 40]
+  },
+  "ToSporeSpawn": {
+   "kind": "door",
+   "at": [864, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/brinstar/spore_spawn.room",
+   "leads_to_exit": "ToSporeSpawnKihunters",
+   "arrival_offset": [32, 40]
+  },
+  "KihunterGreen": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [217, 104],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterGreen2": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [725, 98],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterGreen3": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [983, 104],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "enemies_killed": "3"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToBigPink",
+   "remembered_as": "spore_spawn_kihunters_grey_door_facing_right"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_down.json",
+   "at": [864, 48],
+   "held_shut_by": {
+    "enemies_killed": "3"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToSporeSpawn",
+   "remembered_as": "spore_spawn_kihunters_grey_door_facing_down"
+  },
+  "ZebesWakes2": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "BrinstarBlueBackgroundSpores": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/brinstar_blue_background_spores.json",
+   "effect_name": "brinstar_blue_background_spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_horizontal_glow_patches.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

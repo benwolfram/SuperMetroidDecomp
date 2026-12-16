@@ -1,0 +1,200 @@
+{
+ "area": "norfair",
+ "map_cell": [22, 3],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/bubble_mountain_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1],
+   "scroll_layout": "BubbleMountain"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/bubble_mountain_in_heated_norfair.json"
+  },
+  "ShownToDisplay0x3": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 768]
+  },
+  "ToBatCave": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/bat_cave.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [-24, 40]
+  },
+  "ToBubbleMountainSave": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/bubble_mountain_save.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [40, 40]
+  },
+  "ToGreenBubblesMissiles": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/green_bubbles_missiles.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [40, 40]
+  },
+  "ToPurpleShaft": {
+   "kind": "door",
+   "at": [96, 1008],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/purple_shaft.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [32, -24]
+  },
+  "ToRisingTide": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/rising_tide.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [40, 40]
+  },
+  "ToSingleChamber": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/single_chamber.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [-24, 40]
+  },
+  "ToUpperNorfairFarming": {
+   "kind": "door",
+   "at": [0, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/upper_norfair_farming.room",
+   "leads_to_exit": "ToBubbleMountain",
+   "arrival_offset": [40, 40]
+  },
+  "JetRipper": {
+   "definition": "enemies/jet_ripper.json",
+   "at": [376, 880],
+   "speed": 2,
+   "always_active": true
+  },
+  "Sova": {
+   "definition": "enemies/sova.json",
+   "at": [280, 896],
+   "starts_on": "right",
+   "presses_up": true,
+   "crawl_speed": 0.75
+  },
+  "Sova2": {
+   "definition": "enemies/sova.json",
+   "at": [337, 730],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Sova3": {
+   "definition": "enemies/sova.json",
+   "at": [72, 809],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Waver": {
+   "definition": "enemies/waver.json",
+   "at": [185, 440],
+   "always_active": true,
+   "look": "bubble_mountain"
+  },
+  "Waver2": {
+   "definition": "enemies/waver.json",
+   "at": [448, 544],
+   "starts_facing": "right",
+   "look": "bubble_mountain"
+  },
+  "Waver3": {
+   "definition": "enemies/waver.json",
+   "at": [147, 222],
+   "always_active": true,
+   "look": "bubble_mountain"
+  },
+  "Cacatac": {
+   "definition": "enemies/cacatac.json",
+   "at": [268, 149],
+   "travel_distance": 16,
+   "speed": 0,
+   "look": "crocomire_speedway"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_right.json",
+   "at": [16, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToGreenBubblesMissiles",
+   "remembered_as": "bubble_mountain_green_door_facing_right"
+  },
+  "GreenCap2": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [480, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToBatCave",
+   "remembered_as": "bubble_mountain_green_door_facing_left"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [328, 968],
+   "remembered_as": "bubble_mountain_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToBubbleMountainSave"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 352],
+   "closes_behind_entry": "ToSingleChamber"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToRisingTide"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 864],
+   "closes_behind_entry": "ToUpperNorfairFarming"
+  },
+  "BlueCap5": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 976],
+   "closes_behind_entry": "ToPurpleShaft"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_bubbles.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "area": "tourian",
+ "map_cell": [14, 14],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
+ "versions": {
+  "second_metroid_hall_cleared": {
+   "when": {
+    "fact_recorded": "second_metroid_hall_cleared"
+   },
+   "layout_file": "rooms/tourian/metroids3_in_tourian.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 2, 2],
+   "scroll_layout": "Metroids3"
+  },
+  "otherwise": {
+   "layout_file": "rooms/tourian/metroids3_in_tourian.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 2, 2],
+   "scroll_layout": "Metroids3"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/metroids3_in_tourian.json"
+  },
+  "ToMetroids2": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/metroids2.room",
+   "leads_to_exit": "ToMetroids3",
+   "arrival_offset": [40, 40]
+  },
+  "ToMetroids4": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/metroids4.room",
+   "leads_to_exit": "ToMetroids3",
+   "arrival_offset": [-24, 40]
+  },
+  "Metroid": {
+   "definition": "enemies/metroid.json",
+   "at": [394, 129],
+   "ice_damage_to_freeze": 5,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "second_metroid_hall_cleared"
+     }
+    ]
+   }
+  },
+  "Metroid2": {
+   "definition": "enemies/metroid.json",
+   "at": [871, 119],
+   "ice_damage_to_freeze": 5,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "second_metroid_hall_cleared"
+     }
+    ]
+   }
+  },
+  "Metroid3": {
+   "definition": "enemies/metroid.json",
+   "at": [1130, 115],
+   "ice_damage_to_freeze": 5,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "second_metroid_hall_cleared"
+     }
+    ]
+   }
+  },
+  "Rinka": {
+   "definition": "enemies/rinka.json",
+   "at": [264, 72],
+   "respawns_when_killed": true
+  },
+  "Rinka2": {
+   "definition": "enemies/rinka.json",
+   "at": [24, 72],
+   "respawns_when_killed": true
+  },
+  "Rinka3": {
+   "definition": "enemies/rinka.json",
+   "at": [40, 184],
+   "respawns_when_killed": true
+  },
+  "Rinka4": {
+   "definition": "enemies/rinka.json",
+   "at": [232, 184],
+   "respawns_when_killed": true
+  },
+  "Rinka5": {
+   "definition": "enemies/rinka.json",
+   "at": [440, 72],
+   "respawns_when_killed": true
+  },
+  "Rinka6": {
+   "definition": "enemies/rinka.json",
+   "at": [616, 72],
+   "respawns_when_killed": true
+  },
+  "Rinka7": {
+   "definition": "enemies/rinka.json",
+   "at": [616, 184],
+   "respawns_when_killed": true
+  },
+  "Rinka8": {
+   "definition": "enemies/rinka.json",
+   "at": [1496, 72],
+   "respawns_when_killed": true
+  },
+  "Rinka9": {
+   "definition": "enemies/rinka.json",
+   "at": [1464, 184],
+   "respawns_when_killed": true
+  },
+  "Cleared": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["second_metroid_hall_cleared"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "second_metroid_hall_cleared"
+     }
+    ]
+   }
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [1504, 96],
+   "held_shut_by": {
+    "any": [
+     {
+      "all": [
+       {
+        "none": [
+         {
+          "fact_recorded": "second_metroid_hall_cleared"
+         }
+        ]
+       },
+       {
+        "enemies_killed": "3"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "fact_recorded": "second_metroid_hall_cleared"
+       },
+       {
+        "enemies_killed": "0"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToMetroids4",
+   "remembered_as": "metroids3_grey_door_facing_left"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "3"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "second_metroid_hall_cleared"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToMetroids2"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid_lava.json",
+   "low_surface": 208,
+   "high_surface": 208
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_mechanical_room_letterbox.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Cleared2": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "0"
+   },
+   "records": ["second_metroid_hall_cleared"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "second_metroid_hall_cleared"
+   }
+  },
+  "ZebesWakes2": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "0"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "second_metroid_hall_cleared"
+   }
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "area": "norfair",
+ "map_cell": [11, 16],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/post_crocomire_missile_in_unheated_norfair.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/post_crocomire_missile_in_unheated_norfair.json"
+  },
+  "ToPostCrocomireShaft": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/post_crocomire_shaft.room",
+   "leads_to_exit": "ToPostCrocomireMissile",
+   "arrival_offset": [40, 40]
+  },
+  "Metaree": {
+   "definition": "enemies/metaree.json",
+   "at": [280, 56]
+  },
+  "Metaree2": {
+   "definition": "enemies/metaree.json",
+   "at": [248, 64]
+  },
+  "Gamet": {
+   "definition": "enemies/gamet.json",
+   "at": [688, 224],
+   "trigger_width": 48,
+   "speed": 3,
+   "always_active": true
+  },
+  "Gamet2": {
+   "definition": "enemies/gamet.json",
+   "at": [688, 224],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": -16,
+   "departure_wait": 96,
+   "always_active": true
+  },
+  "Gamet3": {
+   "definition": "enemies/gamet.json",
+   "at": [688, 224],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": -32,
+   "departure_wait": 88,
+   "always_active": true
+  },
+  "Gamet4": {
+   "definition": "enemies/gamet.json",
+   "at": [688, 224],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": 16,
+   "departure_wait": 112,
+   "always_active": true
+  },
+  "Gamet5": {
+   "definition": "enemies/gamet.json",
+   "at": [688, 224],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": 32,
+   "departure_wait": 120,
+   "always_active": true
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [968, 152],
+   "remembered_as": "post_crocomire_missile_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToPostCrocomireShaft"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 200,
+   "high_surface": 200,
+   "tide_reach": 32,
+   "tide_turn_above": 0.5,
+   "tide_turn_below": 0.875
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_stalactites.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

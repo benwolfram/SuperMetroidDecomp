@@ -1,0 +1,106 @@
+{
+ "area": "tourian",
+ "map_cell": [20, 10],
+ "map_cells": [[0, -1], [0, 0], [0, 1], [0, 2], [0, 3]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/tourian_first_in_tourian.json",
+   "music": "tourian",
+   "music_set": "tourian",
+   "screens": [1, 1, 1, 2],
+   "scroll_layout": "TourianFirst"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/tourian_first_in_tourian.json"
+  },
+  "ToMetroids1": {
+   "kind": "door",
+   "at": [0, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/metroids1.room",
+   "leads_to_exit": "ToTourianFirst",
+   "arrival_offset": [40, 40]
+  },
+  "ToStatues": {
+   "kind": "door",
+   "at": [112, 0],
+   "travel": "up",
+   "size": [32, 16],
+   "leads_to_room": "rooms/crateria/statues.room",
+   "leads_to_exit": "ToTourianFirst",
+   "arrival_offset": [16, 40]
+  },
+  "ToUpperTourianSave": {
+   "kind": "door",
+   "at": [240, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/upper_tourian_save.room",
+   "leads_to_exit": "ToTourianFirst",
+   "arrival_offset": [-24, 40]
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [128, 706],
+   "arrives_at_y": 24,
+   "rests_on": [112, 704, 32, 16],
+   "turns_with_enemies": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 864],
+   "closes_behind_entry": "ToMetroids1"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 864],
+   "closes_behind_entry": "ToUpperTourianSave"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid_lava.json",
+   "low_surface": 956,
+   "high_surface": 956
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_mechanical_room.png",
+   "scroll_share": [0, 0.75]
+  },
+  "MapKnown": {
+   "kind": "room_watch",
+   "until": {
+    "all": []
+   },
+   "records": ["map revealed: tourian"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "AtTourianFirstElevator": {
+   "kind": "entry_point",
+   "at": [128, 680],
+   "places_view": true,
+   "view_at": [0, 512]
+  }
+ }
+}

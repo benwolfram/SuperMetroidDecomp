@@ -1,0 +1,334 @@
+{
+ "area": "norfair",
+ "map_cell": [35, 7],
+ "map_cells": [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/lower_norfair_fireflea_in_unheated_norfair.json",
+   "music": "lower_norfair",
+   "music_set": "lower_norfair",
+   "screens": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 2, 2],
+   "scroll_layout": "LowerNorfairFireflea"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/lower_norfair_fireflea_in_unheated_norfair.json"
+  },
+  "HiddenStatueMouth": {
+   "kind": "hidden_area",
+   "hides": [[512, 800, 256, 224]],
+   "reveals": [[496, 864, 16, 48], [512, 768, 256, 256]],
+   "cover": "backdrops/{graphics}/level_lower_norfair_fireflea.png",
+   "cover_part": [240, 80, 16, 16],
+   "remembered_as": "lower_norfair_fireflea_hidden_statue_mouth"
+  },
+  "ToLowerNorfairEscapePowerBombs": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lower_norfair_escape_power_bombs.room",
+   "leads_to_exit": "ToLowerNorfairFireflea",
+   "arrival_offset": [-24, 40]
+  },
+  "ToLowerNorfairSpringBallMaze": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lower_norfair_spring_ball_maze.room",
+   "leads_to_exit": "ToLowerNorfairFireflea",
+   "arrival_offset": [40, 40]
+  },
+  "ToRedKihunterShaft": {
+   "kind": "door",
+   "at": [256, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/red_kihunter_shaft.room",
+   "leads_to_exit": "ToLowerNorfairFireflea",
+   "arrival_offset": [40, 40]
+  },
+  "Fune": {
+   "definition": "enemies/fune.json",
+   "at": [496, 720],
+   "cooldown_updates": 1
+  },
+  "Fune2": {
+   "definition": "enemies/fune.json",
+   "at": [272, 488],
+   "cooldown_updates": 1,
+   "starts_facing": "right"
+  },
+  "Fune3": {
+   "definition": "enemies/fune.json",
+   "at": [496, 432],
+   "cooldown_updates": 1
+  },
+  "Fune4": {
+   "definition": "enemies/fune.json",
+   "at": [464, 216],
+   "cooldown_updates": 1
+  },
+  "Fune5": {
+   "definition": "enemies/fune.json",
+   "at": [496, 896],
+   "cooldown_updates": 1
+  },
+  "Boulder": {
+   "definition": "enemies/boulder.json",
+   "at": [336, 304],
+   "trigger_height": 80,
+   "trigger_reach": 128,
+   "rolls": "right"
+  },
+  "Boulder2": {
+   "definition": "enemies/boulder.json",
+   "at": [440, 464],
+   "trigger_height": 80,
+   "trigger_reach": 128,
+   "always_active": true
+  },
+  "Boulder3": {
+   "definition": "enemies/boulder.json",
+   "at": [296, 608],
+   "trigger_height": 80,
+   "trigger_reach": 128,
+   "rolls": "right",
+   "always_active": true
+  },
+  "Fireflea": {
+   "definition": "enemies/fireflea.json",
+   "at": [342, 1368],
+   "circles": true,
+   "radius": 48,
+   "turn_per_update": -2,
+   "darkens": "Darkness"
+  },
+  "Fireflea2": {
+   "definition": "enemies/fireflea.json",
+   "at": [456, 1336],
+   "circles": true,
+   "radius": 48,
+   "turn_per_update": 1.5,
+   "darkens": "Darkness"
+  },
+  "Fireflea3": {
+   "definition": "enemies/fireflea.json",
+   "at": [568, 1368],
+   "circles": true,
+   "radius": 48,
+   "turn_per_update": -2,
+   "darkens": "Darkness"
+  },
+  "Fireflea4": {
+   "definition": "enemies/fireflea.json",
+   "at": [680, 1336],
+   "circles": true,
+   "radius": 48,
+   "turn_per_update": 1.5,
+   "darkens": "Darkness"
+  },
+  "Fireflea5": {
+   "definition": "enemies/fireflea.json",
+   "at": [368, 1142],
+   "circles": true,
+   "radius": 64,
+   "turn_per_update": -2,
+   "darkens": "Darkness"
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [680, 1304],
+   "remembered_as": "lower_norfair_fireflea_exposed_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToLowerNorfairSpringBallMaze"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [272, 864],
+   "closes_behind_entry": "ToRedKihunterShaft"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen1x4": {
+   "kind": "camera_zone",
+   "at": [256, 1024]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen0x5": {
+   "kind": "camera_zone",
+   "at": [0, 1280]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [496, 864],
+   "size": [16, 48],
+   "target": "Screen2x3",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [688, 912],
+   "size": [48, 16],
+   "target": "Screen2x3",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [688, 912],
+   "size": [48, 16],
+   "target": "Screen1x4",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [688, 912],
+   "size": [48, 16],
+   "target": "Screen2x4",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [240, 96],
+   "size": [16, 64],
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [240, 96],
+   "size": [16, 64],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [320, 176],
+   "size": [128, 16],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [320, 176],
+   "size": [128, 16],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairSpringBallMaze"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairSpringBallMaze"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "close",
+   "at_entry": "ToLowerNorfairSpringBallMaze"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Arriving5": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "close",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Darkness": {
+   "kind": "fireflea_darkness",
+   "effect_name": "darkness"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_lower_norfair_fireflea.png"
+  }
+ }
+}

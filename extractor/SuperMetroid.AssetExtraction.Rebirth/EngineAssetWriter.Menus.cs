@@ -36,7 +36,7 @@ public sealed partial class EngineAssetWriter
 {
     /// <summary>The scene of one of the old game's rooms, as the Godot project's room generator names it.</summary>
     private static string RoomScene(RoomDefinition room) =>
-        $"res://game/rooms/{EngineSheets.FileName(room.Area.ToString())}/{EngineSheets.FileName(room.Name)}.tscn";
+        $"rooms/{EngineSheets.FileName(room.Area.ToString())}/{EngineSheets.FileName(room.Name)}.room";
 
     /// <summary>The letters, figures and marks the opening's pages are typed in, each with the frame that shows it.</summary>
     private List<(char Character, string Frame)> NarrationGlyphs()

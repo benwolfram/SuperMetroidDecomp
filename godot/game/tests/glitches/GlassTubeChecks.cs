@@ -18,7 +18,7 @@ public sealed class GlassTubeChecks
     [Check]
     public void ARunTheTubeTakesHoldOfStandsStillWhileItBursts()
     {
-        using var play = new GlitchPlay("res://game/rooms/maridia/glass_tunnel.tscn", PixelPosition.FromWhole(128, 0), Facing.Right);
+        using var play = new GlitchPlay("rooms/maridia/glass_tunnel.room", PixelPosition.FromWhole(128, 0), Facing.Right);
         play.Restart(PixelPosition.FromWhole(128, play.RestingY(128, 22)), Facing.Right);
         foreach (Enemy enemy in play.Room.Enemies.ToList())
             play.Room.Remove(enemy);

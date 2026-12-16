@@ -1,0 +1,98 @@
+{
+ "area": "maridia",
+ "map_cell": [23, 15],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/east_sand_hole_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1],
+   "scroll_layout": "EastSandHole"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/east_sand_hole_in_sandy_maridia.json"
+  },
+  "ToEastSandHall": {
+   "kind": "door",
+   "at": [352, 496],
+   "travel": "down",
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/east_sand_hall.room",
+   "leads_to_exit": "FromEastSandHoleToEastSandHall",
+   "arrival_offset": [32, -24]
+  },
+  "Boulder": {
+   "definition": "enemies/boulder.json",
+   "at": [400, 160],
+   "trigger_height": 114,
+   "trigger_reach": 4,
+   "drop_height": 114,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "Boulder2": {
+   "definition": "enemies/boulder.json",
+   "at": [336, 192],
+   "trigger_height": 152,
+   "trigger_reach": 4,
+   "drop_height": 162,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "Boulder3": {
+   "definition": "enemies/boulder.json",
+   "at": [208, 208],
+   "trigger_height": 192,
+   "trigger_reach": 4,
+   "drop_height": 162,
+   "breaks_on_landing": true,
+   "always_active": true
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [56, 120],
+   "remembered_as": "east_sand_hole_exposed_missile_tank"
+  },
+  "PowerBombTank": {
+   "definition": "items/power_bomb_tank.json",
+   "at": [408, 264],
+   "remembered_as": "east_sand_hole_exposed_power_bomb_tank"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 214,
+   "high_surface": 214,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_east_sand_hole.png"
+  },
+  "FromEastAqueductQuicksandToEastSandHole": {
+   "kind": "door",
+   "at": [128, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

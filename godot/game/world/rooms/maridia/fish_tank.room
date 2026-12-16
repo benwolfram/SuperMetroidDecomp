@@ -1,0 +1,178 @@
+{
+ "area": "maridia",
+ "map_cell": [13, 14],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/fish_tank_in_sandless_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+   "scroll_layout": "FishTank"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/fish_tank_in_sandless_maridia.json"
+  },
+  "ToMainStreet": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/main_street.room",
+   "leads_to_exit": "ToFishTank",
+   "arrival_offset": [40, 40]
+  },
+  "ToMamaTurtle": {
+   "kind": "door",
+   "at": [1008, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/mama_turtle.room",
+   "leads_to_exit": "ToFishTank",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMtEverestLeft": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/mt_everest.room",
+   "leads_to_exit": "ToFishTankLeft",
+   "arrival_offset": [32, 40]
+  },
+  "ToMtEverestRight": {
+   "kind": "door",
+   "at": [864, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/mt_everest.room",
+   "leads_to_exit": "ToFishTankRight",
+   "arrival_offset": [32, 40]
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [112, 152],
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Skultera2": {
+   "definition": "enemies/skultera.json",
+   "at": [184, 680],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Skultera3": {
+   "definition": "enemies/skultera.json",
+   "at": [400, 240],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "PirateMagentaWalking": {
+   "definition": "enemies/walking_pirate_magenta.json",
+   "at": [424, 672],
+   "patrol_reach": 24,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateMagentaWalking2": {
+   "definition": "enemies/walking_pirate_magenta.json",
+   "at": [400, 320],
+   "patrol_reach": 8,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "starts_facing": "right"
+  },
+  "PirateMagentaWalking3": {
+   "definition": "enemies/walking_pirate_magenta.json",
+   "at": [672, 208],
+   "patrol_reach": 8,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateMagentaWalking4": {
+   "definition": "enemies/walking_pirate_magenta.json",
+   "at": [888, 432],
+   "patrol_reach": 40,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "starts_facing": "right"
+  },
+  "Skultera4": {
+   "definition": "enemies/skultera.json",
+   "at": [872, 184],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [992, 608],
+   "remembered": "plain",
+   "closes_behind_entry": "ToMamaTurtle",
+   "remembered_as": "fish_tank_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [96, 32],
+   "closes_behind_entry": "ToMtEverestLeft"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [864, 32],
+   "closes_behind_entry": "ToMtEverestRight"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToMainStreet"
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [496, 608],
+   "size": [16, 64],
+   "target": "Screen2x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [768, 608],
+   "size": [16, 64],
+   "target": "Screen2x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_fish_tank.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

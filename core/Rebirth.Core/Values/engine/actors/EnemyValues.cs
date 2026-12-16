@@ -4,6 +4,9 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public partial class EnemyValues
 {
+    /// <summary>The scene a thing placed by this file is made from (<see cref="DefinitionData"/>); none for values no thing is placed by.</summary>
+    public string? Scene { get; set; }
+
     /// <summary>How much damage destroys it.</summary>
     [Rebirth.Json.JsonName("health")]
     public int MaxHealth { get; set; } = 1;

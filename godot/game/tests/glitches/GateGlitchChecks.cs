@@ -31,7 +31,7 @@ public sealed class GateGlitchChecks
 
         // The ten places and every place about them, row by row within each column, as the fixture lists its records.
         var actual = new List<string>();
-        using var play = new GlitchPlay("res://game/rooms/brinstar/pink_brinstar_hoppers.tscn", PixelPosition.FromWhole(85, 80), Facing.Right);
+        using var play = new GlitchPlay("rooms/brinstar/pink_brinstar_hoppers.room", PixelPosition.FromWhole(85, 80), Facing.Right);
         for (int x = 85; x <= 126; x++)
         {
             for (int y = 80; y <= 86; y++)
@@ -74,8 +74,8 @@ public sealed class GateGlitchChecks
     [Check]
     public void ADoorSquaresTheViewAPixelAnUpdateAndLetsHerRunOnUncounted()
     {
-        const string acidStatue = "res://game/rooms/norfair/acid_statue.tscn";
-        using var play = new GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
+        const string acidStatue = "rooms/norfair/acid_statue.room";
+        using var play = new GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
         Samus samus = play.Samus;
         samus.ChangeState(new RunningState());
         // She meets the door on the first update; from then on the door has her, and the play time stands. The view
@@ -116,8 +116,8 @@ public sealed class GateGlitchChecks
     {
         (List<int> Tops, int Updates, Engine.Shared.PixelPosition At) Through(bool fast)
         {
-            const string acidStatue = "res://game/rooms/norfair/acid_statue.tscn";
-            using var play = new GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
+            const string acidStatue = "rooms/norfair/acid_statue.room";
+            using var play = new GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
             Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
             Game.Settings.PlayerSettings.FastDoors.Set(play.Session.Options.Settings, fast);
             play.Samus.ChangeState(new RunningState());
@@ -168,7 +168,7 @@ public sealed class GateGlitchChecks
                 .Select(fields => string.Join(",", fields[0], fields[2], fields[3], fields[4], (setOffYet |= fields[6] == "1") ? 1 : 0))];
             Expect.Equal(140, expected.Length);
 
-            using var play = new GlitchPlay("res://game/rooms/norfair/kronic_boost.tscn", PixelPosition.FromWhole(140, 379), Facing.Left, (0, 224));
+            using var play = new GlitchPlay("rooms/norfair/kronic_boost.room", PixelPosition.FromWhole(140, 379), Facing.Left, (0, 224));
             Samus samus = play.Samus;
             samus.Aim = Aim.DiagonalUp;
             samus.Inventory.SetCapacity(Amounts.Missiles, 10);
@@ -211,7 +211,7 @@ public sealed class GateGlitchChecks
     [Check]
     public void AToggledGateTakesNoTellingUntilItRests()
     {
-        using var play = new GlitchPlay("res://game/rooms/norfair/kronic_boost.tscn", PixelPosition.FromWhole(140, 379), Facing.Left, (0, 224));
+        using var play = new GlitchPlay("rooms/norfair/kronic_boost.room", PixelPosition.FromWhole(140, 379), Facing.Left, (0, 224));
         var gate = play.Room.GetNode<Gate>("Gate");
         // It shows itself on its first turn; it is set off once it has.
         play.Step();
@@ -263,7 +263,7 @@ public sealed class GateGlitchChecks
 
             // Each from a game begun afresh, as the cartridge's records were: what an update does turns on how many
             // there have been.
-            using var play = new GlitchPlay("res://game/rooms/maridia/east_tunnel.tscn", start, Facing.Right, view);
+            using var play = new GlitchPlay("rooms/maridia/east_tunnel.room", start, Facing.Right, view);
             Samus samus = play.Samus;
             foreach (string equipment in new[] { Equipment.HiJumpBoots, Equipment.IceBeam, Equipment.WaveBeam })
                 samus.Inventory.Grant(equipment);
@@ -325,7 +325,7 @@ public sealed class GateGlitchChecks
             .Select(fields => string.Join(",", fields.Take(7).Concat(fields.Skip(8).Take(2)).Append(fields[10] == "C703" ? "firing" : "not firing")))];
         Expect.Equal(5, expected.Length);
 
-        const string room = "res://game/rooms/brinstar/green_hill_zone.tscn";
+        const string room = "rooms/brinstar/green_hill_zone.room";
         var actual = new List<string>();
         foreach (string record in expected)
         {
@@ -396,7 +396,7 @@ public sealed class GateGlitchChecks
             int enemyX = int.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture);
             bool frozen = fields[2] == "1";
 
-            using var play = new GlitchPlay("res://game/rooms/brinstar/caterpillar.tscn", start, Facing.Right, (512, 768));
+            using var play = new GlitchPlay("rooms/brinstar/caterpillar.room", start, Facing.Right, (512, 768));
             Samus samus = play.Samus;
             var gate = play.Room.GetNode<Gate>("Gate");
             Expect.False(gate.IsOpen);

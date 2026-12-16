@@ -1,0 +1,84 @@
+{
+ "area": "tourian",
+ "map_cell": [19, 16],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "baby_metroid_music_skipped": {
+   "when": {
+    "fact_recorded": "baby_metroid_music_skipped"
+   },
+   "layout_file": "rooms/tourian/blue_hopper_in_tourian.json",
+   "keeps_music": true,
+   "screens": [2, 2],
+   "scroll_layout": "BlueHopper"
+  },
+  "otherwise": {
+   "layout_file": "rooms/tourian/blue_hopper_in_tourian.json",
+   "music": "baby_metroid_theme",
+   "music_set": "baby_metroid_encounter",
+   "screens": [2, 2],
+   "scroll_layout": "BlueHopper"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/blue_hopper_in_tourian.json"
+  },
+  "ToDustTorizo": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/dust_torizo.room",
+   "leads_to_exit": "ToBlueHopper",
+   "arrival_offset": [40, 40]
+  },
+  "ToMetroids4": {
+   "kind": "door",
+   "at": [352, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/tourian/metroids4.room",
+   "leads_to_exit": "ToBlueHopper",
+   "arrival_offset": [32, 40]
+  },
+  "SidehopperTourian": {
+   "definition": "enemies/sidehopper_tourian.json",
+   "at": [248, 97],
+   "on_ceiling": true
+  },
+  "SidehopperTourian2": {
+   "definition": "enemies/sidehopper_tourian.json",
+   "at": [134, 169]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [352, 48],
+   "closes_behind_entry": "ToMetroids4"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToDustTorizo"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_vertical_structures.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

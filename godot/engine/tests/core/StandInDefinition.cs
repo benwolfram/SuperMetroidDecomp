@@ -7,6 +7,9 @@ namespace Engine.Tests.Core;
 /// <summary>The engine's stand-in game for its own checks: it starts in a <see cref="StandInMode"/>.</summary>
 public partial class StandInDefinition : GameDefinition
 {
+    /// <inheritdoc/>
+    public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => [];
+
     /// <summary>How many updates the first mode runs before handing over.</summary>
     public int UpdatesBeforeHandOver { get; set; } = 3;
 

@@ -1,0 +1,99 @@
+{
+ "area": "maridia",
+ "map_cell": [23, 17],
+ "map_cells": [[0, 0], [1, 0], [2, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/east_sand_hall_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/east_sand_hall_in_sandy_maridia.json"
+  },
+  "ToOasis": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/oasis.room",
+   "leads_to_exit": "ToEastSandHall",
+   "arrival_offset": [40, 40]
+  },
+  "ToPants": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/pants.room",
+   "leads_to_exit": "ToEastSandHall",
+   "arrival_offset": [-24, 40]
+  },
+  "Evir": {
+   "definition": "enemies/evir.json",
+   "at": [168, 160],
+   "bob_updates": 248,
+   "first_bob_updates": 0
+  },
+  "Evir2": {
+   "definition": "enemies/evir.json",
+   "at": [256, 120],
+   "bob_speed": 0.75,
+   "bob_updates": 208,
+   "first_bob_updates": 1
+  },
+  "Evir3": {
+   "definition": "enemies/evir.json",
+   "at": [544, 120],
+   "bob_speed": 0.75,
+   "bob_updates": 208,
+   "first_bob_updates": 1
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToOasis"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToPants"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/maridia_green_wall.png",
+   "scroll_share": [0.75, 0]
+  },
+  "FromEastSandHoleToEastSandHall": {
+   "kind": "door",
+   "at": [384, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "area": "maridia",
+ "map_cell": [22, 3],
+ "map_cells": [[0, 2], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [3, 4], [3, 5]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/plasma_spark_in_sandless_maridia.json",
+   "music": "east_maridia",
+   "music_is_theme": true,
+   "screens": [0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 2, 2, 2],
+   "scroll_layout": "PlasmaSpark"
+  }
+ },
+ "player_in_view": [96, 160],
+ "hides_below_view_rest": true,
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/plasma_spark_in_sandless_maridia.json"
+  },
+  "ToBugSandHole": {
+   "kind": "door",
+   "at": [1008, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/bug_sand_hole.room",
+   "leads_to_exit": "ToPlasmaSpark",
+   "arrival_offset": [-24, 40]
+  },
+  "ToButterfly": {
+   "kind": "door",
+   "at": [1008, 1376],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/butterfly.room",
+   "leads_to_exit": "ToPlasmaSpark",
+   "arrival_offset": [-24, 40]
+  },
+  "ToButterflyAt48x22": {
+   "kind": "door",
+   "at": [768, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/butterfly.room",
+   "leads_to_exit": "ToPlasmaSpark",
+   "arrival_offset": [8, 32]
+  },
+  "ToButterflyAt0x41": {
+   "kind": "door",
+   "at": [0, 656],
+   "samus_step": 0.78125,
+   "size": [16, 16],
+   "leads_to_room": "rooms/maridia/butterfly.room",
+   "leads_to_exit": "ToPlasmaSpark",
+   "arrival_offset": [8, 8]
+  },
+  "ToKassiuz": {
+   "kind": "door",
+   "at": [752, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/kassiuz.room",
+   "leads_to_exit": "ToPlasmaSpark",
+   "arrival_offset": [-24, 40]
+  },
+  "ToToilet": {
+   "kind": "door",
+   "at": [96, 752],
+   "travel": "down",
+   "samus_step": 2,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/toilet.room",
+   "leads_to_exit": "ToPlasmaSpark",
+   "arrival_offset": [32, -24]
+  },
+  "Owtch": {
+   "definition": "enemies/owtch.json",
+   "at": [848, 1272],
+   "speed": 0.25,
+   "travel_distance": 64
+  },
+  "Owtch2": {
+   "definition": "enemies/owtch.json",
+   "at": [824, 1272],
+   "starts_by": "moving_right",
+   "speed": 0.25,
+   "travel_distance": 48
+  },
+  "Owtch3": {
+   "definition": "enemies/owtch.json",
+   "at": [368, 1384],
+   "starts_by": "moving_right",
+   "underground_wait": 128,
+   "speed": 0.125,
+   "travel_distance": 16
+  },
+  "Owtch4": {
+   "definition": "enemies/owtch.json",
+   "at": [416, 1480],
+   "starts_by": "moving_right",
+   "underground_wait": 192,
+   "speed": 0.25,
+   "travel_distance": 48
+  },
+  "Choot": {
+   "definition": "enemies/choot.json",
+   "at": [256, 668],
+   "falling_path": "normal"
+  },
+  "Choot2": {
+   "definition": "enemies/choot.json",
+   "at": [560, 924],
+   "falling_path": "normal",
+   "pattern_loops": 5,
+   "jump_delay": 0
+  },
+  "Choot3": {
+   "definition": "enemies/choot.json",
+   "at": [768, 932],
+   "falling_path": "very_wide",
+   "pattern_loops": 7,
+   "jump_delay": 0
+  },
+  "Choot4": {
+   "definition": "enemies/choot.json",
+   "at": [480, 172],
+   "falling_path": "normal"
+  },
+  "Choot5": {
+   "definition": "enemies/choot.json",
+   "at": [624, 236],
+   "falling_path": "normal"
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [768, 1056],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Skultera2": {
+   "definition": "enemies/skultera.json",
+   "at": [624, 1160],
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [736, 352],
+   "held_shut_by": {
+    "fact_recorded": "draygon_defeated"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToKassiuz",
+   "remembered_as": "plasma_spark_grey_door_facing_left"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_up.json",
+   "at": [96, 720],
+   "remembered": "plain",
+   "closes_behind_entry": "ToToilet",
+   "remembered_as": "plasma_spark_green_door_facing_up"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 864],
+   "closes_behind_entry": "ToBugSandHole"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 1376],
+   "closes_behind_entry": "ToButterfly"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen0x5": {
+   "kind": "camera_zone",
+   "at": [0, 1280]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 948,
+   "high_surface": 948,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_plasma_spark.png",
+   "scroll_share": [0.875, 1]
+  },
+  "FromPseudoPlasmaSparkToPlasmaSpark": {
+   "kind": "door",
+   "at": [128, 640],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "size": [0, 0]
+  }
+ }
+}

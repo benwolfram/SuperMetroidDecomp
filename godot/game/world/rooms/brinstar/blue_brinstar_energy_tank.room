@@ -1,0 +1,210 @@
+{
+ "area": "brinstar",
+ "map_cell": [30, 9],
+ "map_cells": [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]],
+ "versions": {
+  "zebes_awake": {
+   "when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "layout_file": "rooms/brinstar/blue_brinstar_energy_tank_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [0, 0, 1, 0, 0, 0, 2, 2, 2],
+   "scroll_layout": "BlueBrinstarEnergyTank"
+  },
+  "otherwise": {
+   "layout_file": "rooms/brinstar/blue_brinstar_energy_tank_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [0, 0, 1, 0, 0, 0, 2, 2, 2],
+   "scroll_layout": "BlueBrinstarEnergyTank"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/blue_brinstar_energy_tank_in_green_blue_brinstar.json"
+  },
+  "ToBlueBrinstarBoulders": {
+   "kind": "door",
+   "at": [512, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/blue_brinstar_boulders.room",
+   "leads_to_exit": "ToBlueBrinstarEnergyTank",
+   "arrival_offset": [40, 40]
+  },
+  "ToConstructionZone": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/construction_zone.room",
+   "leads_to_exit": "ToBlueBrinstarEnergyTank",
+   "arrival_offset": [40, 40]
+  },
+  "MorphBallEye": {
+   "definition": "objects/morph_ball_eye.json",
+   "at": [552, 616],
+   "faces": "right",
+   "mounted_on": "right",
+   "look": "morph_ball_default",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "zebes_awake"
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "FaceBlock": {
+   "definition": "enemies/face_block.json",
+   "at": [56, 552],
+   "trigger_distance": 0,
+   "look": "climb_default"
+  },
+  "FaceBlock2": {
+   "definition": "enemies/face_block.json",
+   "at": [56, 680],
+   "trigger_distance": 0,
+   "look": "climb_default"
+  },
+  "FaceBlock3": {
+   "definition": "enemies/face_block.json",
+   "at": [744, 696],
+   "trigger_distance": 0,
+   "look": "climb_default"
+  },
+  "FaceBlock4": {
+   "definition": "enemies/face_block.json",
+   "at": [616, 136],
+   "trigger_distance": 0,
+   "look": "climb_default"
+  },
+  "FaceBlock5": {
+   "definition": "enemies/face_block.json",
+   "at": [648, 136],
+   "trigger_distance": 0,
+   "look": "climb_default"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [744, 664],
+   "remembered_as": "blue_brinstar_energy_tank_exposed_missile_tank"
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [456, 552],
+   "remembered_as": "blue_brinstar_energy_tank_shot_block_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [528, 96],
+   "closes_behind_entry": "ToBlueBrinstarBoulders"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToConstructionZone"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [624, 176],
+   "target": "Screen2x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [624, 608],
+   "target": "Screen2x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen2x0",
+   "what": "open_to_top",
+   "at_entry": "ToBlueBrinstarBoulders"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_varied_small_pattern.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Zoomer": {
+   "definition": "enemies/zoomer.json",
+   "at": [168, 712],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   },
+   "always_active": true
+  },
+  "Zoomer2": {
+   "definition": "enemies/zoomer.json",
+   "at": [216, 712],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "Skree": {
+   "definition": "enemies/skree.json",
+   "at": [222, 587],
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "Skree2": {
+   "definition": "enemies/skree.json",
+   "at": [254, 571],
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  },
+  "Rio": {
+   "definition": "enemies/rio.json",
+   "at": [496, 576],
+   "present_when": {
+    "fact_recorded": "zebes_awake"
+   }
+  }
+ }
+}

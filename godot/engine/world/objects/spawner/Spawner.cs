@@ -11,9 +11,9 @@ namespace Engine.World.Objects;
 /// </summary>
 public partial class Spawner : RoomObject
 {
-    /// <summary>The scene of the enemy it produces. Its root is an <see cref="Enemy"/>.</summary>
+    /// <summary>The definition of the enemy it produces, a data file of the assets.</summary>
     [Export]
-    public PackedScene? EnemyScene { get; set; }
+    public string Spawns { get; set; } = "";
 
     /// <summary>How many updates pass between one enemy and the next.</summary>
     [Export]
@@ -60,8 +60,6 @@ public partial class Spawner : RoomObject
     /// <summary>Makes one of its enemies.</summary>
     protected virtual Enemy CreateEnemy()
     {
-        PackedScene scene = EnemyScene ?? throw new InvalidOperationException($"The spawner \"{Name}\" names no enemy scene.");
-        Node root = scene.Instantiate();
-        return root as Enemy ?? throw new InvalidOperationException($"The spawner \"{Name}\"'s scene has a {root.GetType().Name} at its root, not an Enemy.");
+        return Room.Content.MakeEnemy(Spawns);
     }
 }

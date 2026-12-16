@@ -1,0 +1,287 @@
+{
+ "area": "norfair",
+ "map_cell": [33, 6],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [4, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/lower_norfair_spring_ball_maze_in_heated_norfair.json",
+   "music": "lower_norfair",
+   "music_is_theme": true,
+   "screens": [1, 0, 0, 0, 0, 2, 2, 0, 0, 0],
+   "scroll_layout": "LowerNorfairSpringBallMaze"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/lower_norfair_spring_ball_maze_in_heated_norfair.json"
+  },
+  "ShownToDisplay1x0": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 0]
+  },
+  "ToLowerNorfairEscapePowerBombs": {
+   "kind": "door",
+   "at": [1120, 240],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/lower_norfair_escape_power_bombs.room",
+   "leads_to_exit": "ToLowerNorfairSpringBallMaze",
+   "arrival_offset": [32, -24]
+  },
+  "ToLowerNorfairFireflea": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lower_norfair_fireflea.room",
+   "leads_to_exit": "ToLowerNorfairSpringBallMaze",
+   "arrival_offset": [-24, 40]
+  },
+  "ToThreeMusketeers": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/three_musketeers.room",
+   "leads_to_exit": "ToLowerNorfairSpringBallMaze",
+   "arrival_offset": [40, 40]
+  },
+  "Alcoon": {
+   "definition": "enemies/alcoon.json",
+   "at": [256, 512],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon2": {
+   "definition": "enemies/alcoon.json",
+   "at": [337, 512],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon3": {
+   "definition": "enemies/alcoon.json",
+   "at": [96, 512],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon4": {
+   "definition": "enemies/alcoon.json",
+   "at": [408, 216],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon5": {
+   "definition": "enemies/alcoon.json",
+   "at": [1019, 1225],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [696, 120],
+   "remembered_as": "lower_norfair_spring_ball_maze_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToThreeMusketeers"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [1120, 208],
+   "closes_behind_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 352],
+   "closes_behind_entry": "ToLowerNorfairFireflea"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen4x0": {
+   "kind": "camera_zone",
+   "at": [1024, 0]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [192, 96],
+   "size": [16, 64],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [192, 96],
+   "size": [16, 64],
+   "target": "Screen2x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [192, 96],
+   "size": [16, 64],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [48, 288],
+   "size": [128, 16],
+   "target": "Screen1x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [48, 288],
+   "size": [128, 16],
+   "target": "Screen2x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [48, 288],
+   "size": [128, 16],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [752, 48],
+   "target": "Screen3x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [752, 48],
+   "target": "Screen4x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen2x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen3x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen4x0",
+   "what": "open_fully",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Arriving5": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "close",
+   "at_entry": "ToLowerNorfairEscapePowerBombs"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_purple_patches.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

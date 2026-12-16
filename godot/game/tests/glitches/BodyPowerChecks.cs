@@ -62,9 +62,9 @@ public sealed class BodyPowerChecks
         // Each enemy with the place its room puts it, where she begins, so that it is in view and acts.
         (string Room, string Enemy, PixelPosition At, string ScrewVulnerability, string PseudoVulnerability)[] enemies =
         [
-            ("res://game/rooms/brinstar/green_brinstar_main_shaft.tscn", "JetRipper", PixelPosition.FromWhole(108, 1014), "02", "00"),
-            ("res://game/rooms/brinstar/alpha_power_bomb.tscn", "Boyon", PixelPosition.FromWhole(600, 168), "00", "02"),
-            ("res://game/rooms/norfair/double_chamber.tscn", "Fune", PixelPosition.FromWhole(48, 208), "00", "00"),
+            ("rooms/brinstar/green_brinstar_main_shaft.room", "JetRipper", PixelPosition.FromWhole(108, 1014), "02", "00"),
+            ("rooms/brinstar/alpha_power_bomb.room", "Boyon", PixelPosition.FromWhole(600, 168), "00", "02"),
+            ("rooms/norfair/double_chamber.room", "Fune", PixelPosition.FromWhole(48, 208), "00", "00"),
         ];
         foreach (var (roomPath, name, at, screwVulnerability, pseudoVulnerability) in enemies)
         {
@@ -140,7 +140,7 @@ public sealed class BodyPowerChecks
         foreach (((string contact, bool safe), string[] expected) in records)
         {
             PixelPosition beside = PixelPosition.FromWhole(120, 208);
-            using var play = new GlitchPlay("res://game/rooms/norfair/double_chamber.tscn", beside, Facing.Left);
+            using var play = new GlitchPlay("rooms/norfair/double_chamber.room", beside, Facing.Left);
             Samus samus = play.Samus;
             Enemy fune = play.Room.Enemies.Single(found => found.Name == "Fune");
             foreach (Enemy other in play.Room.Enemies.Where(found => found != fune).ToList())
@@ -218,7 +218,7 @@ public sealed class BodyPowerChecks
         PixelPosition boyonAt = PixelPosition.FromWhole(600, 168), beside = PixelPosition.FromWhole(500, 168);
         foreach (((string contact, string safety), string result) in records)
         {
-            using var play = new GlitchPlay("res://game/rooms/brinstar/alpha_power_bomb.tscn", beside, Facing.Right);
+            using var play = new GlitchPlay("rooms/brinstar/alpha_power_bomb.room", beside, Facing.Right);
             Samus samus = play.Samus;
             Enemy boyon = play.Room.Enemies.Single(found => found.Name == "Boyon");
             foreach (Enemy other in play.Room.Enemies.Where(found => found != boyon).ToList())

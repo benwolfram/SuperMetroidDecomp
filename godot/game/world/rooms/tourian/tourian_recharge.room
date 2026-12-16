@@ -1,0 +1,46 @@
+{
+ "area": "tourian",
+ "map_cell": [11, 17],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/tourian_recharge_in_yellow_refill.json",
+   "keeps_music": true,
+   "screens": [2],
+   "scroll_layout": "TourianRecharge"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/tourian_recharge_in_yellow_refill.json"
+  },
+  "ToSeaweed": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/seaweed.room",
+   "leads_to_exit": "ToTourianRecharge",
+   "arrival_offset": [-24, 40]
+  },
+  "MissileStation": {
+   "definition": "objects/missile_station.json",
+   "at": [112, 160]
+  },
+  "EnergyStation": {
+   "definition": "objects/energy_station.json",
+   "at": [80, 160]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToSeaweed"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_tourian_recharge.png"
+  }
+ }
+}

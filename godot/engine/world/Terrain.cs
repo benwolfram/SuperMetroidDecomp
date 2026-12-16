@@ -1182,8 +1182,10 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     public override void _Ready()
     {
         // In the editor a room scene shows its real terrain through the same path the game uses.
+#if TOOLS
         if (Godot.Engine.IsEditorHint() && LayoutFile.Length > 0 && _layout is null)
-            Load(ContentLibrary.ForProject());
+            Load(ContentLibrary.ForEditor);
+#endif
     }
 
     /// <inheritdoc/>

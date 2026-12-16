@@ -1,0 +1,162 @@
+{
+ "area": "brinstar",
+ "map_cell": [41, 19],
+ "map_cells": [[-1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [2, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/warehouse_entrance_in_red_brinstar_kraid.json",
+   "music": "elevator",
+   "music_set": "red_brinstar",
+   "screens": [2, 0, 1, 0, 2, 2],
+   "scroll_layout": "WarehouseEntrance"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/warehouse_entrance_in_red_brinstar_kraid.json"
+  },
+  "HiddenPathRight": {
+   "kind": "hidden_area",
+   "hides": [[256, 0, 256, 512]],
+   "reveals": [[240, 112, 48, 48], [512, 0, 256, 512]],
+   "remembered_as": "warehouse_entrance_hidden_path_right"
+  },
+  "ToBusinessCenter": {
+   "kind": "door",
+   "at": [112, 240],
+   "travel": "down",
+   "size": [32, 16],
+   "leads_to_room": "rooms/norfair/business_center.room",
+   "leads_to_exit": "ToWarehouseEntrance",
+   "arrival_offset": [16, -24]
+  },
+  "ToEastTunnel": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_tunnel.room",
+   "leads_to_exit": "ToWarehouseEntrance",
+   "arrival_offset": [40, 40]
+  },
+  "ToWarehouseZeela": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_zeela.room",
+   "leads_to_exit": "ToWarehouseEntrance",
+   "arrival_offset": [-24, 40]
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [128, 160],
+   "goes_down": true,
+   "arrives_at_y": 320,
+   "rests_on": [112, 160, 32, 16],
+   "turns_with_enemies": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToEastTunnel"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToWarehouseZeela"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 192],
+   "size": [32, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [256, 112],
+   "size": [16, 48],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [288, 96],
+   "size": [16, 64],
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [304, 176],
+   "size": [32, 16],
+   "target": "Screen0x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [320, 64],
+   "size": [16, 112],
+   "target": "Screen0x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToWarehouseZeela"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "at_entry": "ToWarehouseZeela"
+  },
+  "DrippingWater": {
+   "kind": "dripping_water",
+   "drips_file": "rooms/brinstar/warehouse_entrance_in_red_brinstar_kraid.drips.json"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_mechanical_room.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "AtWarehouseEntranceElevator": {
+   "kind": "entry_point",
+   "at": [128, 136],
+   "places_view": true
+  }
+ }
+}

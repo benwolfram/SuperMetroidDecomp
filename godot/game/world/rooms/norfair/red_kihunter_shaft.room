@@ -1,0 +1,320 @@
+{
+ "area": "norfair",
+ "map_cell": [35, 10],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/red_kihunter_shaft_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1],
+   "scroll_layout": "RedKihunterShaft"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/red_kihunter_shaft_in_heated_norfair.json"
+  },
+  "ToAmphitheatre": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/amphitheatre.room",
+   "leads_to_exit": "ToRedKihunterShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToLowerNorfairFireflea": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lower_norfair_fireflea.room",
+   "leads_to_exit": "ToRedKihunterShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToLowerNorfairSave": {
+   "kind": "door",
+   "at": [240, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lower_norfair_save.room",
+   "leads_to_exit": "ToRedKihunterShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWasteland": {
+   "kind": "door",
+   "at": [608, 1264],
+   "travel": "down",
+   "samus_step": 2,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/wasteland.room",
+   "leads_to_exit": "ToRedKihunterShaft",
+   "arrival_offset": [32, -24]
+  },
+  "KihunterRed": {
+   "definition": "enemies/ki_hunter_red.json",
+   "at": [185, 470],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterRed2": {
+   "definition": "enemies/ki_hunter_red.json",
+   "at": [77, 570],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterRed3": {
+   "definition": "enemies/ki_hunter_red.json",
+   "at": [135, 754],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_up.json",
+   "at": [608, 1232],
+   "remembered": "plain",
+   "closes_behind_entry": "ToWasteland",
+   "remembered_as": "red_kihunter_shaft_yellow_door_facing_up"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToAmphitheatre"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToLowerNorfairFireflea"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 864],
+   "closes_behind_entry": "ToLowerNorfairSave"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen1x4": {
+   "kind": "camera_zone",
+   "at": [256, 1024]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [272, 1152],
+   "target": "Screen1x3",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [272, 1152],
+   "target": "Screen1x4",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [128, 1120],
+   "size": [16, 32],
+   "target": "Screen1x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [128, 1120],
+   "size": [16, 32],
+   "target": "Screen1x4",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [144, 1120],
+   "target": "Screen1x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [144, 1120],
+   "target": "Screen1x4",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [496, 1152],
+   "target": "Screen1x3",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [496, 1152],
+   "target": "Screen1x4",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [576, 1152],
+   "target": "Screen1x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll10": {
+   "kind": "trigger",
+   "at": [576, 1152],
+   "target": "Screen1x4",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll11": {
+   "kind": "trigger",
+   "at": [96, 224],
+   "size": [64, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll12": {
+   "kind": "trigger",
+   "at": [96, 224],
+   "size": [64, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll13": {
+   "kind": "trigger",
+   "at": [96, 176],
+   "size": [64, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "at_entry": "ToAmphitheatre"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "close",
+   "at_entry": "ToAmphitheatre"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "at_entry": "ToLowerNorfairFireflea"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "close",
+   "at_entry": "ToLowerNorfairFireflea"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_small_pattern_brown_purple.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

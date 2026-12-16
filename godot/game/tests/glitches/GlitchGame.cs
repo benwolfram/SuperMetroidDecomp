@@ -25,11 +25,12 @@ public partial class GlitchGame : SuperMetroid
         GlitchGame glitch = Hosting<GlitchGame>(game);
         (glitch._room, glitch._entry, glitch._synthetic) = (room, entry, synthetic);
         glitch.FirstRoom = room;
-        // The synthetic room is a room of its world, with a place on the maps as any other has.
-        if (synthetic is not null)
-            glitch.Rooms = [.. game.Rooms, GlitchRoom.ScenePath];
         return glitch;
     }
+
+    /// <summary>The game's rooms, and the synthetic one, which is a room of its world, with a place on the maps as any other has.</summary>
+    public override IReadOnlyList<string> RoomsIn(Engine.Content.ContentLibrary content) =>
+        _synthetic is null ? base.RoomsIn(content) : [.. base.RoomsIn(content), GlitchRoom.ScenePath];
 
     /// <summary>The synthetic room, built where play names it (<see cref="GlitchRoom.ScenePath"/>); any other, from its scene.</summary>
     public override Room CreateRoom(string scenePath, Engine.Content.ContentLibrary content) =>

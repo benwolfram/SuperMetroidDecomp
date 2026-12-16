@@ -1,0 +1,193 @@
+{
+ "area": "maridia",
+ "map_cell": [39, 10],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1]],
+ "versions": {
+  "draygon_defeated": {
+   "when": {
+    "fact_recorded": "draygon_defeated"
+   },
+   "layout_file": "rooms/maridia/draygon_in_draygon.json",
+   "music": "elevator",
+   "screens": [1, 1, 2, 2],
+   "scroll_layout": "Draygon"
+  },
+  "otherwise": {
+   "layout_file": "rooms/maridia/draygon_in_draygon.json",
+   "music": "ridley_and_draygon_battle",
+   "music_set": "ridley_and_draygon_battles",
+   "screens": [1, 1, 2, 2],
+   "scroll_layout": "Draygon",
+   "hides_blocks_from_sight": true,
+   "has_boss": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/draygon_in_draygon.json"
+  },
+  "ToSpaceJump": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "shows_tiles_through": false,
+   "leads_to_room": "rooms/maridia/space_jump.room",
+   "leads_to_exit": "ToDraygon",
+   "arrival_offset": [40, 40]
+  },
+  "ToThePrecious": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "shows_tiles_through": false,
+   "leads_to_room": "rooms/maridia/the_precious.room",
+   "leads_to_exit": "ToDraygon",
+   "arrival_offset": [-24, 40]
+  },
+  "Draygon": {
+   "definition": "bosses/draygon.json",
+   "at": [-80, -80],
+   "victory_music": "elevator",
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "fact_recorded": "draygon_defeated"
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "draygon_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Encounter": {
+   "kind": "boss_encounter",
+   "boss": "Draygon",
+   "size": [512, 512],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "draygon_defeated"
+     }
+    ]
+   },
+   "remembered_as": "draygon_defeated"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [480, 96],
+   "held_shut_by": {
+    "fact_recorded": "draygon_defeated"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "fact_recorded": "draygon_defeated"
+       },
+       {
+        "enemy_hurt": "Draygon"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToThePrecious",
+   "remembered_as": "draygon_grey_door_facing_left"
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 352],
+   "held_shut_by": {
+    "fact_recorded": "draygon_defeated"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "fact_recorded": "draygon_defeated"
+       },
+       {
+        "enemy_hurt": "Draygon"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToSpaceJump",
+   "remembered_as": "draygon_grey_door_facing_right"
+  },
+  "UpperLeftCannon": {
+   "definition": "bosses/draygon_cannon.json",
+   "at": [32, 176],
+   "which": "UpperLeft",
+   "starts_broken": true,
+   "broken_patch": "draygon_cannon_upper_left_broken",
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "LowerLeftCannon": {
+   "definition": "bosses/draygon_cannon.json",
+   "at": [32, 288],
+   "which": "LowerLeft",
+   "broken_patch": "draygon_cannon_lower_left_broken",
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "UpperRightCannon": {
+   "definition": "bosses/draygon_cannon.json",
+   "at": [464, 240],
+   "which": "UpperRight",
+   "broken_patch": "draygon_cannon_upper_right_broken",
+   "always_active": true
+  },
+  "LowerRightCannon": {
+   "definition": "bosses/draygon_cannon.json",
+   "at": [464, 336],
+   "which": "LowerRight",
+   "broken_patch": "draygon_cannon_lower_right_broken",
+   "always_active": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  }
+ }
+}

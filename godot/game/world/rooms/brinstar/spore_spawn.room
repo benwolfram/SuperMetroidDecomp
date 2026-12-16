@@ -1,0 +1,181 @@
+{
+ "area": "brinstar",
+ "map_cell": [22, 2],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "spore_spawn_defeated": {
+   "when": {
+    "fact_recorded": "spore_spawn_defeated"
+   },
+   "layout_file": "rooms/brinstar/spore_spawn_in_green_blue_brinstar.json",
+   "music": "elevator",
+   "screens": [1, 1, 1],
+   "patches": ["ceiling_open"],
+   "has_boss": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/brinstar/spore_spawn_in_green_blue_brinstar.json",
+   "music": "mini_boss_battle",
+   "music_set": "mini_boss_fight",
+   "screens": [1, 1, 1],
+   "has_boss": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/spore_spawn_in_green_blue_brinstar.json"
+  },
+  "ToSporeSpawnKihunters": {
+   "kind": "door",
+   "at": [96, 752],
+   "travel": "down",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/brinstar/spore_spawn_kihunters.room",
+   "leads_to_exit": "ToSporeSpawn",
+   "arrival_offset": [32, -24]
+  },
+  "ToSporeSpawnSuper": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/spore_spawn_super.room",
+   "leads_to_exit": "ToSporeSpawn",
+   "arrival_offset": [-24, 40]
+  },
+  "SporeSpawn": {
+   "definition": "bosses/spore_spawn.json",
+   "at": [128, 624],
+   "arena_view": "AboveSporeSpawn",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "spore_spawn_defeated"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Encounter": {
+   "kind": "boss_encounter",
+   "boss": "SporeSpawn",
+   "size": [256, 768],
+   "remembered_as": "spore_spawn_defeated"
+  },
+  "SporeSpawnHusk": {
+   "definition": "bosses/spore_spawn.json",
+   "at": [128, 624],
+   "husk": true,
+   "present_when": {
+    "fact_recorded": "spore_spawn_defeated"
+   }
+  },
+  "AboveSporeSpawn": {
+   "kind": "view_floor",
+   "at": [0, 464],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "spore_spawn_defeated"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   }
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_up.json",
+   "at": [96, 736],
+   "remembered": "plain",
+   "closes_behind_entry": "ToSporeSpawnKihunters",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "spore_spawn_green_door_facing_up"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_up.json",
+   "at": [96, 736],
+   "held_shut_by": {
+    "fact_recorded": "spore_spawn_defeated"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "fact_recorded": "spore_spawn_defeated"
+       },
+       {
+        "enemy_hurt": "SporeSpawn"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToSporeSpawnKihunters",
+   "present_when": {
+    "fact_recorded": "all_items_spawn"
+   },
+   "remembered_as": "spore_spawn_grey_door_facing_up"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToSporeSpawnSuper"
+  },
+  "SporeSpawnBlueBackgroundSpores": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/spore_spawn_blue_background_spores.json",
+   "ends_when": {
+    "fact_recorded": "spore_spawn_defeated"
+   },
+   "effect_name": "spore_spawn_blue_background_spores",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "spore_spawn_defeated"
+     }
+    ]
+   }
+  },
+  "GlowingHoles": {
+   "kind": "heat_glow",
+   "glows_with": ["SporeSpawnBlueBackgroundSpores"],
+   "throw_strength": 12,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "spore_spawn_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_spore_spawn.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

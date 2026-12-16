@@ -12,7 +12,9 @@ namespace Rebirth.Json;
 /// </summary>
 /// <remarks>
 /// Each value not laid over another is written as it was read, its text unchanged, so that a number keeps every digit
-/// its file gives it. Keys keep the order the first layer to give them puts them in.
+/// its file gives it. Keys stand in the order the last layer puts them in, and those a layer over it adds come
+/// after: a layer changes what is beneath it without moving it, where the order of a file's keys means something, as the
+/// things of a room take their turns in it.
 /// </remarks>
 public static class JsonLayers
 {
@@ -33,6 +35,52 @@ public static class JsonLayers
         var written = new StringBuilder();
         Write(merged, written);
         return written.ToString();
+    }
+
+    /// <summary>
+    /// The layer that makes <paramref name="wanted"/> of <paramref name="beneath"/> laid under it, each the text of an object:
+    /// the keys it has otherwise, object by object, those beneath has and it has not given as null.
+    /// </summary>
+    /// <exception cref="InvalidDataException">No layer makes it: its keys that are beneath stand in another order there.</exception>
+    public static string Difference(string wanted, string beneath)
+    {
+        JsonValue whole = JsonValue.Parse(wanted);
+        JsonObject layer = Difference((JsonObject)whole, (JsonObject)JsonValue.Parse(beneath), "");
+        return layer + "\n";
+    }
+
+    private static JsonObject Difference(JsonObject wanted, JsonObject beneath, string at)
+    {
+        string[] kept = [.. wanted.Members.Select(member => member.Key).Where(key => beneath[key] is not null)];
+        string[] stood = [.. beneath.Members.Select(member => member.Key).Where(key => wanted[key] is not null)];
+        for (int index = 0; index < kept.Length; index++)
+        {
+            if (kept[index] != stood[index])
+                throw new InvalidDataException($"\"{at}{kept[index]}\" stands where \"{stood[index]}\" does in the file beneath, and a layer over a file cannot put what it holds in another order.");
+        }
+
+        var layer = new JsonObject();
+        foreach ((string key, JsonValue value) in beneath.Members)
+        {
+            if (wanted[key] is not { } now)
+                layer.Add(key, new JsonNull());
+            else if (now is JsonObject changed && value is JsonObject under)
+            {
+                JsonObject inside = Difference(changed, under, $"{at}{key}.");
+                if (inside.Members.Count > 0)
+                    layer.Add(key, inside);
+            }
+            else if (!now.Same(value))
+                layer.Add(key, now);
+        }
+
+        foreach ((string key, JsonValue value) in wanted.Members)
+        {
+            if (beneath[key] is null)
+                layer.Add(key, value);
+        }
+
+        return layer;
     }
 
     /// <summary>A value of a document: an object's keys and values in order, or any other value's text as it was written.</summary>
@@ -59,7 +107,7 @@ public static class JsonLayers
 
         var members = new List<KeyValuePair<string, Node>>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (ObjectNode layer in objects)
+        foreach (ObjectNode layer in Enumerable.Reverse(objects))
         {
             foreach ((string key, _) in layer.Members)
             {
@@ -153,7 +201,7 @@ public static class JsonLayers
         public JsonReadException Fail(string what)
         {
             int line = 1 + text.AsSpan(0, Math.Min(_at, text.Length)).Count('\n');
-            return new JsonReadException($"layer {layer}", line, $"The layer {layer} {what}, at line {line}.");
+            return new JsonReadException("", line, what) { Layer = layer };
         }
 
         public void SkipSpace()

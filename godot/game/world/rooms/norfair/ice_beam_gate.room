@@ -1,0 +1,257 @@
+{
+ "area": "norfair",
+ "map_cell": [3, 2],
+ "map_cells": [[0, 3], [1, 3], [2, 3], [3, 0], [3, 1], [3, 2], [3, 3], [4, 2], [5, 2], [6, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/ice_beam_gate_in_unheated_norfair.json",
+   "keeps_music": true,
+   "screens": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0],
+   "scroll_layout": "IceBeamGate"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/ice_beam_gate_in_unheated_norfair.json"
+  },
+  "ToBusinessCenter": {
+   "kind": "door",
+   "at": [1776, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/business_center.room",
+   "leads_to_exit": "ToIceBeamGate",
+   "arrival_offset": [-24, 40]
+  },
+  "ToCrumbleShaft": {
+   "kind": "door",
+   "at": [0, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/crumble_shaft.room",
+   "leads_to_exit": "ToIceBeamGate",
+   "arrival_offset": [40, 40]
+  },
+  "ToIceBeamAcid": {
+   "kind": "door",
+   "at": [768, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/ice_beam_acid.room",
+   "leads_to_exit": "ToIceBeamGate",
+   "arrival_offset": [40, 40]
+  },
+  "ToIceBeamTutorial": {
+   "kind": "door",
+   "at": [768, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/ice_beam_tutorial.room",
+   "leads_to_exit": "ToIceBeamGate",
+   "arrival_offset": [40, 40]
+  },
+  "GrowingShutter": {
+   "definition": "enemies/shutter_growing.json",
+   "at": [1032, 600],
+   "waits_for_samus_within": 240,
+   "growth_speed": 0.875,
+   "always_active": true
+  },
+  "GrowingShutter2": {
+   "definition": "enemies/shutter_growing.json",
+   "at": [1544, 600],
+   "waits_for_samus_within": 104,
+   "growth_speed": 1.0625,
+   "always_active": true
+  },
+  "Dessgeega": {
+   "definition": "enemies/dessgeega.json",
+   "at": [260, 943]
+  },
+  "Dessgeega2": {
+   "definition": "enemies/dessgeega.json",
+   "at": [405, 863],
+   "on_ceiling": true
+  },
+  "Dessgeega3": {
+   "definition": "enemies/dessgeega.json",
+   "at": [546, 946]
+  },
+  "Mella": {
+   "definition": "enemies/mella.json",
+   "at": [313, 884]
+  },
+  "Mella2": {
+   "definition": "enemies/mella.json",
+   "at": [406, 935]
+  },
+  "Mella3": {
+   "definition": "enemies/mella.json",
+   "at": [508, 881]
+  },
+  "Mella4": {
+   "definition": "enemies/mella.json",
+   "at": [596, 889]
+  },
+  "Mella5": {
+   "definition": "enemies/mella.json",
+   "at": [641, 926]
+  },
+  "Mella6": {
+   "definition": "enemies/mella.json",
+   "at": [176, 866]
+  },
+  "Sova": {
+   "definition": "enemies/sova.json",
+   "at": [1480, 568],
+   "presses_left": true,
+   "crawl_speed": 1,
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [784, 96],
+   "closes_behind_entry": "ToIceBeamTutorial"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [784, 608],
+   "closes_behind_entry": "ToIceBeamAcid"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1760, 608],
+   "closes_behind_entry": "ToBusinessCenter"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 864],
+   "closes_behind_entry": "ToCrumbleShaft"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen4x0": {
+   "kind": "camera_zone",
+   "at": [1024, 0]
+  },
+  "Screen5x0": {
+   "kind": "camera_zone",
+   "at": [1280, 0]
+  },
+  "Screen6x0": {
+   "kind": "camera_zone",
+   "at": [1536, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen3x3": {
+   "kind": "camera_zone",
+   "at": [768, 768],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen4x3": {
+   "kind": "camera_zone",
+   "at": [1024, 768]
+  },
+  "Screen5x3": {
+   "kind": "camera_zone",
+   "at": [1280, 768]
+  },
+  "Screen6x3": {
+   "kind": "camera_zone",
+   "at": [1536, 768]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [880, 720],
+   "size": [32, 16],
+   "target": "Screen3x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [880, 720],
+   "size": [32, 16],
+   "target": "Screen3x3",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen3x1",
+   "what": "open_fully",
+   "at_entry": "ToIceBeamTutorial"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen3x3",
+   "what": "open_to_top",
+   "at_entry": "ToCrumbleShaft"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_small_pattern_brown_purple.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

@@ -10,6 +10,7 @@ namespace Game;
 /// Super Metroid, as the engine sees it: the one thing the engine is pointed at. It names this game's actions and their
 /// buttons; the player's scene and everything else that is a setting is in its resource, <c>game_definition.tres</c>.
 /// </summary>
+[Tool]
 [GlobalClass]
 public partial class SuperMetroid : GameDefinition
 {
@@ -35,6 +36,9 @@ public partial class SuperMetroid : GameDefinition
 
         return hosted;
     }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => Rooms.RoomKinds.All;
 
     /// <inheritdoc/>
     public override Dictionary<string, List<string>> StandardBindings => Data.Actions.StandardBindings;

@@ -1,0 +1,179 @@
+{
+ "area": "maridia",
+ "map_cell": [16, 17],
+ "map_cells": [[0, 0], [0, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/crab_hole_in_sandless_maridia.json",
+   "music": "east_maridia",
+   "music_set": "maridia",
+   "screens": [2, 0],
+   "scroll_layout": "CrabHole"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/crab_hole_in_sandless_maridia.json"
+  },
+  "ToCrabTunnel": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_tunnel.room",
+   "leads_to_exit": "ToCrabHole",
+   "arrival_offset": [40, 40]
+  },
+  "ToEastTunnel": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_tunnel.room",
+   "leads_to_exit": "ToCrabHole",
+   "arrival_offset": [40, 40]
+  },
+  "ToMaridiaMap": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/maridia_map.room",
+   "leads_to_exit": "ToCrabHole",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWestSandHallTunnel": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/west_sand_hall_tunnel.room",
+   "leads_to_exit": "ToCrabHole",
+   "arrival_offset": [-24, 40]
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [96, 55],
+   "starts_on": "above",
+   "presses_left": true,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [118, 232],
+   "starts_on": "left",
+   "crawl_speed": 1.25,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "Sciser3": {
+   "definition": "enemies/sciser.json",
+   "at": [118, 256],
+   "starts_on": "left",
+   "crawl_speed": 0.75,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "Sciser4": {
+   "definition": "enemies/sciser.json",
+   "at": [128, 440],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "always_active": true,
+   "look": "main_street"
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 352],
+   "remembered": "plain",
+   "closes_behind_entry": "ToMaridiaMap",
+   "remembered_as": "crab_hole_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToEastTunnel"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [128, 224],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [128, 224],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [128, 272],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [128, 272],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToEastTunnel"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToEastTunnel"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToMaridiaMap"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToMaridiaMap"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_crab_hole.png"
+  }
+ }
+}

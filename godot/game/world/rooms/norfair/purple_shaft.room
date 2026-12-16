@@ -1,0 +1,166 @@
+{
+ "area": "norfair",
+ "map_cell": [22, 7],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/purple_shaft_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 2],
+   "scroll_layout": "PurpleShaft"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/purple_shaft_in_heated_norfair.json"
+  },
+  "ToBubbleMountain": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/bubble_mountain.room",
+   "leads_to_exit": "ToPurpleShaft",
+   "arrival_offset": [32, 40]
+  },
+  "ToMagdolliteTunnel": {
+   "kind": "door",
+   "at": [240, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/magdollite_tunnel.room",
+   "leads_to_exit": "ToPurpleShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToPurpleFarming": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/purple_farming.room",
+   "leads_to_exit": "ToPurpleShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [96, 32],
+   "closes_behind_entry": "ToBubbleMountain"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 352],
+   "closes_behind_entry": "ToPurpleFarming"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 608],
+   "closes_behind_entry": "ToMagdolliteTunnel"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [32, 176],
+   "size": [48, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [32, 176],
+   "size": [48, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [176, 176],
+   "size": [48, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [176, 176],
+   "size": [48, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "at_entry": "ToBubbleMountain"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "close",
+   "at_entry": "ToBubbleMountain"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_purple_patches.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

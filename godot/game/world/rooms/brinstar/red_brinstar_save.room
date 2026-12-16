@@ -1,0 +1,56 @@
+{
+ "area": "brinstar",
+ "map_cell": [38, 9],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/save_room_door_on_left_in_save_station.json",
+   "music": "red_brinstar",
+   "music_set": "red_brinstar",
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/save_room_door_on_left_in_save_station.json"
+  },
+  "ToCaterpillar": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/caterpillar.room",
+   "leads_to_exit": "ToRedBrinstarSave",
+   "arrival_offset": [40, 40]
+  },
+  "SaveStation": {
+   "definition": "objects/save_station.json",
+   "at": [120, 128],
+   "resumes_at": "AtRedBrinstarSave"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToCaterpillar"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_save_room_door_on_left.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "AtRedBrinstarSave": {
+   "kind": "entry_point",
+   "at": [128, 152],
+   "places_view": true
+  }
+ }
+}

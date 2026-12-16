@@ -1,0 +1,278 @@
+{
+ "area": "norfair",
+ "map_cell": [24, 4],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/single_chamber_in_heated_norfair.json",
+   "music": "upper_norfair",
+   "music_set": "upper_norfair",
+   "screens": [1, 0, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0],
+   "scroll_layout": "SingleChamber"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/single_chamber_in_heated_norfair.json"
+  },
+  "HiddenBallTunnel": {
+   "kind": "hidden_area",
+   "hides": [[256, 0, 256, 256]],
+   "reveals": [[256, 0, 256, 256], [1232, 160, 16, 48]],
+   "remembered_as": "single_chamber_hidden_ball_tunnel"
+  },
+  "ToBubbleMountain": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/bubble_mountain.room",
+   "leads_to_exit": "ToSingleChamber",
+   "arrival_offset": [40, 40]
+  },
+  "ToDoubleChamberLower": {
+   "kind": "door",
+   "at": [240, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/double_chamber.room",
+   "leads_to_exit": "ToSingleChamberLower",
+   "arrival_offset": [-24, 40]
+  },
+  "ToDoubleChamberUpper": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/double_chamber.room",
+   "leads_to_exit": "ToSingleChamberUpper",
+   "arrival_offset": [-24, 40]
+  },
+  "ToSpikyPlatformsTunnel": {
+   "kind": "door",
+   "at": [240, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/spiky_platforms_tunnel.room",
+   "leads_to_exit": "ToSingleChamber",
+   "arrival_offset": [-24, 40]
+  },
+  "ToThreeMusketeers": {
+   "kind": "door",
+   "at": [1520, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/three_musketeers.room",
+   "leads_to_exit": "ToSingleChamber",
+   "arrival_offset": [-24, 40]
+  },
+  "Multiviola": {
+   "definition": "enemies/multiviola.json",
+   "at": [60, 854],
+   "heading": 208,
+   "speed": 2,
+   "always_active": true
+  },
+  "Multiviola2": {
+   "definition": "enemies/multiviola.json",
+   "at": [153, 483],
+   "heading": 88,
+   "speed": 2
+  },
+  "Multiviola3": {
+   "definition": "enemies/multiviola.json",
+   "at": [207, 210],
+   "heading": 136,
+   "speed": 2,
+   "always_active": true
+  },
+  "Alcoon": {
+   "definition": "enemies/alcoon.json",
+   "at": [128, 824],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon2": {
+   "definition": "enemies/alcoon.json",
+   "at": [128, 568],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon3": {
+   "definition": "enemies/alcoon.json",
+   "at": [216, 312],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "Alcoon4": {
+   "definition": "enemies/alcoon.json",
+   "at": [136, 312],
+   "always_active": true,
+   "look": "single_chamber"
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 352],
+   "remembered": "plain",
+   "closes_behind_entry": "ToDoubleChamberUpper",
+   "remembered_as": "single_chamber_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToBubbleMountain"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 96],
+   "closes_behind_entry": "ToThreeMusketeers"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 608],
+   "closes_behind_entry": "ToDoubleChamberLower"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 864],
+   "closes_behind_entry": "ToSpikyPlatformsTunnel"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512]
+  },
+  "Screen4x2": {
+   "kind": "camera_zone",
+   "at": [1024, 512]
+  },
+  "Screen5x2": {
+   "kind": "camera_zone",
+   "at": [1280, 512]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen3x3": {
+   "kind": "camera_zone",
+   "at": [768, 768]
+  },
+  "Screen4x3": {
+   "kind": "camera_zone",
+   "at": [1024, 768]
+  },
+  "Screen5x3": {
+   "kind": "camera_zone",
+   "at": [1280, 768]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [208, 128],
+   "target": "Screen1x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [256, 128],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [1232, 160],
+   "size": [16, 48],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_single_chamber.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

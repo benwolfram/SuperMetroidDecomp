@@ -3,13 +3,12 @@
 [ext_resource type="Script" path="res://game/bosses/mother_brain/MotherBrain.cs" id="1"]
 [ext_resource type="Script" path="res://engine/collision/Collider.cs" id="2"]
 [ext_resource type="Script" path="res://engine/actors/components/ActorVisual.cs" id="3"]
-[ext_resource type="PackedScene" path="res://game/bosses/mother_brain/mother_brain_baby.tscn" id="4"]
 [ext_resource type="Script" path="res://game/bosses/mother_brain/MotherBrainBeam.cs" id="5"]
 [ext_resource type="Script" path="res://engine/actors/components/SurfaceEmission.cs" id="6"]
 
 [node name="MotherBrain" type="Node2D"]
 script = ExtResource("1")
-Baby = ExtResource("4")
+Baby = "bosses/mother_brain_baby.json"
 DataFile = "bosses/mother_brain.json"
 
 [node name="Visual" type="Node2D" parent="."]

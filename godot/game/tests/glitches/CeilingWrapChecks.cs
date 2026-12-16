@@ -18,7 +18,7 @@ namespace Game.Tests.Glitches;
 public sealed class CeilingWrapChecks
 {
     /// <summary>The Frog Speedway's scene.</summary>
-    private const string FrogSpeedway = "res://game/rooms/norfair/frog_speedway.tscn";
+    private const string FrogSpeedway = "rooms/norfair/frog_speedway.room";
 
     /// <summary>
     /// Classic's original-CPU Speedway traces (<c>frog-runtime-410.csv</c>, <c>frog-success-run-410.csv</c>,

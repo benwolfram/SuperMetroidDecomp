@@ -1,0 +1,95 @@
+{
+ "area": "maridia",
+ "map_cell": [26, 6],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/bug_sand_hole_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1],
+   "scroll_layout": "BugSandHole"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/bug_sand_hole_in_sandy_maridia.json"
+  },
+  "ToPlasmaBeachQuicksand": {
+   "kind": "door",
+   "at": [64, 240],
+   "travel": "down",
+   "size": [128, 16],
+   "leads_to_room": "rooms/maridia/plasma_beach_quicksand.room",
+   "leads_to_exit": "FromBugSandHoleToPlasmaBeachQuicksand",
+   "arrival_offset": [64, -24]
+  },
+  "ToPlasmaSpark": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/plasma_spark.room",
+   "leads_to_exit": "ToBugSandHole",
+   "arrival_offset": [40, 40]
+  },
+  "ToThreadTheNeedle": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/thread_the_needle.room",
+   "leads_to_exit": "ToBugSandHole",
+   "arrival_offset": [-24, 40]
+  },
+  "YappingMaw": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [176, 240]
+  },
+  "Zoa": {
+   "definition": "enemies/zoa.json",
+   "at": [128, 220],
+   "respawns_when_killed": true
+  },
+  "YappingMaw2": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [77, 240]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToPlasmaSpark"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToThreadTheNeedle"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 181,
+   "high_surface": 181,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_bug_sand_hole.png"
+  }
+ }
+}

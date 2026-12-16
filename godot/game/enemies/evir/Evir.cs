@@ -39,9 +39,9 @@ public partial class Evir : Enemy
     [Export]
     public int FirstBobUpdates { get; set; } = -1;
 
-    /// <summary>The scene of its spine ball.</summary>
+    /// <summary>The definition of its spine ball, a data file of the assets.</summary>
     [Export]
-    public PackedScene? SpitScene { get; set; }
+    public string Spit { get; set; } = "";
 
     private EvirSpit? _spit;
     private TimelinePlayer? _arms;
@@ -60,8 +60,7 @@ public partial class Evir : Enemy
             RoomDepth.Stand(arms, Standing.JustBehind);
         FaceSamus(restart: true);
         _bob = Countdown.Of((FirstBobUpdates >= 0 ? FirstBobUpdates : BobUpdates / 2) + 1);
-        PackedScene scene = SpitScene ?? throw new InvalidOperationException($"The Evir \"{Name}\" names no scene for its spine ball.");
-        _spit = scene.Instantiate<EvirSpit>();
+        _spit = (EvirSpit)Room.Content.MakeEnemy(Spit);
         _spit.Holder = this;
         _spit.Position = Grip;
         if (!Room.Spawn(_spit))

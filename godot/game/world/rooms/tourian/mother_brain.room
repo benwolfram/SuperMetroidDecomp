@@ -1,0 +1,1278 @@
+{
+ "area": "tourian",
+ "map_cell": [13, 19],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "mother_brain_defeated": {
+   "when": {
+    "fact_recorded": "mother_brain_defeated"
+   },
+   "layout_file": "rooms/tourian/mother_brain_in_mother_brain.json",
+   "music": "elevator",
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "MotherBrain",
+   "patches": ["glass_cleared"]
+  },
+  "mother_brain_glass_destroyed": {
+   "when": {
+    "fact_recorded": "mother_brain_glass_destroyed"
+   },
+   "layout_file": "rooms/tourian/mother_brain_in_mother_brain.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "MotherBrain",
+   "patches": ["glass_rim_gone"],
+   "hides_blocks_from_sight": true,
+   "has_boss": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/tourian/mother_brain_in_mother_brain.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "MotherBrain",
+   "hides_blocks_from_sight": true,
+   "has_boss": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/mother_brain_in_mother_brain.json"
+  },
+  "ToRinkaShaft": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/rinka_shaft.room",
+   "leads_to_exit": "ToMotherBrain",
+   "arrival_offset": [-24, 40]
+  },
+  "ToTourianEscape1": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/tourian_escape1.room",
+   "leads_to_exit": "ToMotherBrain",
+   "arrival_offset": [40, 40]
+  },
+  "MotherBrain": {
+   "definition": "bosses/mother_brain.json",
+   "at": [129, 111],
+   "fight_music": "mother_brain_battle",
+   "told_when_locked": ["MotherBrainScreen1x0"],
+   "told_when_escape_begins": ["EscapeWarning", "TourianBackgroundRedFlashing", "TourianGeneralLevelRedFlashing", "TourianRedFlashingArkanoidBlocksAndRedOrbs"],
+   "escape_music": "escape",
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Encounter": {
+   "kind": "boss_encounter",
+   "boss": "MotherBrain",
+   "size": [1024, 256],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered_as": "mother_brain_defeated"
+  },
+  "Zebetite": {
+   "definition": "enemies/zebetite.json",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "RinkaSource": {
+   "definition": "enemies/rinka_spawner.json",
+   "at": [823, 54],
+   "places": [[999, 38], [999, 166], [823, 54], [823, 166], [631, 28], [631, 182], [439, 54], [439, 166], [247, 28], [247, 182], [128, 168]],
+   "own_place": 2,
+   "spawns": "enemies/rinka.json",
+   "interval_updates": 1,
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "RinkaSource2": {
+   "definition": "enemies/rinka_spawner.json",
+   "at": [823, 166],
+   "places": [[999, 38], [999, 166], [823, 54], [823, 166], [631, 28], [631, 182], [439, 54], [439, 166], [247, 28], [247, 182], [128, 168]],
+   "own_place": 3,
+   "spawns": "enemies/rinka.json",
+   "interval_updates": 1,
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "RinkaSource3": {
+   "definition": "enemies/rinka_spawner.json",
+   "at": [631, 28],
+   "places": [[999, 38], [999, 166], [823, 54], [823, 166], [631, 28], [631, 182], [439, 54], [439, 166], [247, 28], [247, 182], [128, 168]],
+   "own_place": 4,
+   "spawns": "enemies/rinka.json",
+   "interval_updates": 1,
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   },
+   "turns_with_enemies": true
+  },
+  "MotherBrainGlass": {
+   "definition": "bosses/mother_brain_glass.json",
+   "at": [144, 80],
+   "records_fact": "mother_brain_glass_destroyed",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "mother_brain_glass_destroyed"
+     },
+     {
+      "fact_recorded": "mother_brain_defeated"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToRinkaShaft"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToTourianEscape1",
+   "present_when": {
+    "entered_at": "ToTourianEscape1"
+   }
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid_lava.json",
+   "low_surface": 232,
+   "high_surface": 232,
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throws": false,
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "LiquidQuake": {
+   "kind": "rising_liquid_quake",
+   "sound": "enemy_lavaquake",
+   "silent": true,
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Turret1": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [920, 48],
+   "starts_pointing": 3,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret2": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [840, 64],
+   "starts_pointing": 4,
+   "sweep": [2, 4],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret3": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [808, 64],
+   "sweep": [0, 2],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret4": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [728, 48],
+   "starts_pointing": 3,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret5": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [648, 64],
+   "starts_pointing": 4,
+   "sweep": [1, 4],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret6": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [616, 64],
+   "sweep": [0, 3],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret7": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [536, 48],
+   "starts_pointing": 3,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret8": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [456, 64],
+   "starts_pointing": 4,
+   "sweep": [2, 4],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret9": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [424, 64],
+   "sweep": [0, 2],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret10": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [344, 48],
+   "starts_pointing": 3,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret11": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [264, 64],
+   "starts_pointing": 4,
+   "sweep": [1, 4],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Turret12": {
+   "definition": "bosses/mother_brain_turret.json",
+   "at": [232, 64],
+   "starts_pointing": 1,
+   "sweep": [0, 3],
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "MotherBrainScreen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "EscapeWarning": {
+   "kind": "typed_warning",
+   "message": "zebes_time_bomb_warning",
+   "subtitle": "zebes_time_bomb_subtitle",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       },
+       {
+        "fact_recorded": "mother_brain_glass_destroyed"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "TourianBackgroundRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_background_red_flashing.json",
+   "effect_name": "tourian_background_red_flashing",
+   "starts_active": false,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "TourianGeneralLevelRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_general_level_red_flashing.json",
+   "effect_name": "tourian_general_level_red_flashing",
+   "starts_active": false,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "TourianRedFlashingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_red_flashing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_red_flashing_arkanoid_blocks_and_red_orbs",
+   "starts_active": false,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "RedFlash": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianBackgroundRedFlashing", "TourianGeneralLevelRedFlashing", "TourianRedFlashingArkanoidBlocksAndRedOrbs"],
+   "throws": false,
+   "glows_red_as_shown": true,
+   "present_when": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         },
+         {
+          "none": [
+           {
+            "fact_recorded": "mother_brain_defeated"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "mother_brain_defeated"
+         },
+         {
+          "fact_recorded": "mother_brain_glass_destroyed"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "mother_brain_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_pipe_room_dark.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "area": "maridia",
+ "map_cell": [20, 10],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2], [4, 0], [4, 1], [4, 2], [5, 0], [5, 1], [5, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/aqueduct_in_sandy_maridia.json",
+   "music": "east_maridia",
+   "music_set": "maridia",
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+   "scroll_layout": "Aqueduct"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/aqueduct_in_sandy_maridia.json"
+  },
+  "ShownToDisplay1x1": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 256]
+  },
+  "ToAqueductSave": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/aqueduct_save.room",
+   "leads_to_exit": "ToAqueduct",
+   "arrival_offset": [40, 40]
+  },
+  "ToBelowBotwoonEnergyTank": {
+   "kind": "door",
+   "at": [1520, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/below_botwoon_energy_tank.room",
+   "leads_to_exit": "ToAqueduct",
+   "arrival_offset": [-24, 40]
+  },
+  "ToBotwoonHallway": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/botwoon_hallway.room",
+   "leads_to_exit": "ToAqueduct",
+   "arrival_offset": [32, 40]
+  },
+  "ToCrabShaft": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/crab_shaft.room",
+   "leads_to_exit": "ToAqueduct",
+   "arrival_offset": [40, 40]
+  },
+  "ToEastAqueductQuicksand": {
+   "kind": "door",
+   "at": [800, 752],
+   "travel": "down",
+   "size": [192, 16],
+   "leads_to_room": "rooms/maridia/east_aqueduct_quicksand.room",
+   "leads_to_exit": "FromAqueductToEastAqueductQuicksand",
+   "arrival_offset": [96, -24]
+  },
+  "ToWestAqueductQuicksand": {
+   "kind": "door",
+   "at": [288, 752],
+   "travel": "down",
+   "size": [192, 16],
+   "leads_to_room": "rooms/maridia/west_aqueduct_quicksand.room",
+   "leads_to_exit": "FromAqueductToWestAqueductQuicksand",
+   "arrival_offset": [96, -24]
+  },
+  "Yard": {
+   "definition": "enemies/yard.json",
+   "at": [1348, 472],
+   "crawl_speed": 1.25,
+   "always_active": true
+  },
+  "Yard2": {
+   "definition": "enemies/yard.json",
+   "at": [544, 660],
+   "clockwise": false,
+   "crawl_speed": 1,
+   "always_active": true
+  },
+  "Yard3": {
+   "definition": "enemies/yard.json",
+   "at": [1056, 612],
+   "starts_on": "above",
+   "crawl_speed": 1.5,
+   "always_active": true
+  },
+  "Yard4": {
+   "definition": "enemies/yard.json",
+   "at": [472, 304],
+   "starts_on": "right",
+   "clockwise": false,
+   "crawl_speed": 2,
+   "always_active": true
+  },
+  "Yard5": {
+   "definition": "enemies/yard.json",
+   "at": [1360, 696],
+   "starts_on": "above",
+   "crawl_speed": 0.75
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 608],
+   "remembered": "plain",
+   "closes_behind_entry": "ToAqueductSave",
+   "remembered_as": "aqueduct_red_door_facing_right"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [1224, 152],
+   "remembered_as": "aqueduct_exposed_missile_tank"
+  },
+  "SuperMissileTank": {
+   "definition": "items/super_missile_tank.json",
+   "at": [1480, 136],
+   "remembered_as": "aqueduct_exposed_super_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [96, 32],
+   "closes_behind_entry": "ToBotwoonHallway"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToCrabShaft"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 352],
+   "closes_behind_entry": "ToBelowBotwoonEnergyTank"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_purple.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_aqueduct.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

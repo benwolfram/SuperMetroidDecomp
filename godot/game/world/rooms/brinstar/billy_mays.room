@@ -1,0 +1,55 @@
+{
+ "area": "brinstar",
+ "map_cell": [29, 9],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/billy_mays_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/billy_mays_in_green_blue_brinstar.json"
+  },
+  "ToBlueBrinstarBoulders": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/blue_brinstar_boulders.room",
+   "leads_to_exit": "ToBillyMays",
+   "arrival_offset": [-24, 40]
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [120, 152],
+   "remembered_as": "billy_mays_exposed_missile_tank"
+  },
+  "MissileTank2": {
+   "definition": "items/missile_tank.json",
+   "at": [88, 200],
+   "remembered_as": "billy_mays_shot_block_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToBlueBrinstarBoulders"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_varied_small_pattern.png",
+   "scroll_share": [0, 0]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "view_held": true,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "at": [0, -8],
+   "layout_file": "cinematics/intro_discovery_room.json"
+  },
+  "Start": {
+   "kind": "entry_point",
+   "at": [376, 147]
+  },
+  "Egg": {
+   "definition": "cinematics/intro_egg.json",
+   "at": [112, 155]
+  }
+ }
+}

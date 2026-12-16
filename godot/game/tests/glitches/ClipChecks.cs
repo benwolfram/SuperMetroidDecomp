@@ -39,7 +39,7 @@ public sealed class ClipChecks
             // She arrives standing with her feet where the crouch she is put in keeps them, its middle where the
             // cartridge's was.
             int crouchingHalf = 16, standingHalf = 21;
-            using var play = new GlitchPlay("res://game/rooms/maridia/botwoon_hallway.tscn",
+            using var play = new GlitchPlay("rooms/maridia/botwoon_hallway.room",
                 PixelPosition.FromWhole(samusX, samusY + crouchingHalf - standingHalf), Facing.Right);
             Samus samus = play.Samus;
             foreach (string equipment in new[] { Equipment.MorphBall, Equipment.HiJumpBoots, Equipment.IceBeam })

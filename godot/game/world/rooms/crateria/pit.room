@@ -1,0 +1,674 @@
+{
+ "area": "crateria",
+ "map_cell": [20, 18],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [2, 0]],
+ "versions": {
+  "morph_ball_and_missiles": {
+   "when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   },
+   "layout_file": "rooms/crateria/pit_in_lower_crateria.json",
+   "music": "lower_crateria",
+   "music_set": "lower_crateria",
+   "screens": [2, 2, 2, 0, 0, 0],
+   "scroll_layout": "Pit"
+  },
+  "otherwise": {
+   "layout_file": "rooms/crateria/pit_in_old_tourian.json",
+   "music": "crateria_arrival",
+   "music_is_theme": true,
+   "screens": [2, 2, 2, 0, 0, 0],
+   "scroll_layout": "Pit"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/pit_in_old_tourian.json"
+  },
+  "HiddenChamber": {
+   "kind": "hidden_area",
+   "hides": [[0, 224, 176, 288]],
+   "reveals": [[64, 160, 48, 64], [0, 224, 176, 288]],
+   "cover_from": [176, 224, 128, 288],
+   "remembered_as": "pit_hidden_chamber"
+  },
+  "ToClimb": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/climb.room",
+   "leads_to_exit": "ToPit",
+   "arrival_offset": [40, 40]
+  },
+  "ToElevatorToBlueBrinstar": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/elevator_to_blue_brinstar.room",
+   "leads_to_exit": "ToPit",
+   "arrival_offset": [-24, 40]
+  },
+  "Sbug": {
+   "definition": "enemies/sbug.json",
+   "at": [107, 56],
+   "speed": 2,
+   "heading": 40,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug2": {
+   "definition": "enemies/sbug.json",
+   "at": [112, 52],
+   "speed": 3,
+   "heading": 120,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug3": {
+   "definition": "enemies/sbug.json",
+   "at": [90, 45],
+   "speed": 2,
+   "heading": 124,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug4": {
+   "definition": "enemies/sbug.json",
+   "at": [115, 173],
+   "speed": 2,
+   "heading": 148,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug5": {
+   "definition": "enemies/sbug.json",
+   "at": [122, 183],
+   "speed": 3,
+   "heading": 196,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug6": {
+   "definition": "enemies/sbug.json",
+   "at": [108, 195],
+   "speed": 3,
+   "heading": 124,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug7": {
+   "definition": "enemies/sbug.json",
+   "at": [127, 178],
+   "speed": 3,
+   "heading": 194,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug8": {
+   "definition": "enemies/sbug.json",
+   "at": [189, 202],
+   "speed": 3,
+   "heading": 193,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug9": {
+   "definition": "enemies/sbug.json",
+   "at": [713, 166],
+   "speed": 2,
+   "heading": 240,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "Sbug10": {
+   "definition": "enemies/sbug.json",
+   "at": [716, 171],
+   "speed": 4,
+   "heading": 236,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   },
+   "look": "climb_default"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "any": []
+   },
+   "closes_behind_entry": "ToClimb",
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "all": [
+         {
+          "player_collected": "morph_ball"
+         },
+         {
+          "player_carries": "missiles"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "all_items_spawn"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToClimb",
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "all": [
+         {
+          "player_collected": "morph_ball"
+         },
+         {
+          "player_carries": "missiles"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   }
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToElevatorToBlueBrinstar",
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [64, 240],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [64, 240],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [96, 240],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [96, 240],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [80, 144],
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [80, 144],
+   "target": "Screen0x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Fog": {
+   "kind": "real_fog",
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_mechanical.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "PirateGreyWalking": {
+   "definition": "enemies/walking_pirate_grey.json",
+   "at": [616, 112],
+   "patrol_reach": 16,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   },
+   "starts_facing": "right"
+  },
+  "PirateGreyWall": {
+   "definition": "enemies/wall_pirate_grey.json",
+   "at": [717, 63],
+   "wall": "right",
+   "jump_span": 32,
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   }
+  },
+  "PirateGreyWalking2": {
+   "definition": "enemies/walking_pirate_grey.json",
+   "at": [505, 112],
+   "patrol_reach": 16,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   }
+  },
+  "PirateGreyWalking3": {
+   "definition": "enemies/walking_pirate_grey.json",
+   "at": [376, 112],
+   "patrol_reach": 16,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   },
+   "starts_facing": "right"
+  },
+  "PirateGreyWalking4": {
+   "definition": "enemies/walking_pirate_grey.json",
+   "at": [104, 128],
+   "patrol_reach": 32,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   },
+   "starts_facing": "right"
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [736, 96],
+   "held_shut_by": {
+    "enemies_killed": "5"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "enemies_killed": "5"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToElevatorToBlueBrinstar",
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   },
+   "remembered_as": "pit_grey_door_facing_left"
+  },
+  "ZebesWakes": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "5"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   }
+  },
+  "GreyCap3": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "enemies_killed": "5"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "enemies_killed": "5"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToClimb",
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   },
+   "remembered_as": "pit_grey_door_facing_right_until_enemies_killed"
+  },
+  "ZebesWakes2": {
+   "kind": "room_watch",
+   "until": {
+    "enemies_killed": "5"
+   },
+   "records": ["zebes_awake"],
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "all": [
+     {
+      "player_collected": "morph_ball"
+     },
+     {
+      "player_carries": "missiles"
+     }
+    ]
+   }
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [88, 424],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "player_collected": "morph_ball"
+       },
+       {
+        "player_carries": "missiles"
+       }
+      ]
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "pit_exposed_missile_tank"
+  }
+ }
+}

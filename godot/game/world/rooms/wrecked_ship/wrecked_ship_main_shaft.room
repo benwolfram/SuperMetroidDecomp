@@ -1,0 +1,960 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [12, 12],
+ "map_cells": [[0, 5], [1, 5], [2, 5], [3, 5], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [4, 7], [5, 6]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/wrecked_ship_main_shaft_when_area_boss_dead_in_wrecked_ship_power_on.json",
+   "music": "wrecked_ship_powered_up",
+   "music_set": "wrecked_ship",
+   "screens": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 2, 2, 2, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0],
+   "scroll_layout": "WreckedShipMainShaft",
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/wrecked_ship_main_shaft_default_in_wrecked_ship_power_off.json",
+   "music": "wrecked_ship_powered_down",
+   "music_set": "wrecked_ship",
+   "screens": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 2, 2, 2, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0],
+   "scroll_layout": "WreckedShipMainShaft"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/wrecked_ship_main_shaft_default_in_wrecked_ship_power_off.json",
+   "light_passes": ["tiles/wrecked_ship_power_off/350.png", "tiles/wrecked_ship_power_off/351.png", "tiles/wrecked_ship_power_on/382.png", "tiles/wrecked_ship_power_on/383.png"]
+  },
+  "HiddenLeftTunnel": {
+   "kind": "hidden_area",
+   "hides": [[768, 1280, 256, 256]],
+   "reveals": [[992, 1392, 16, 16], [0, 1280, 1008, 256]],
+   "cover": "tiles/{graphics}/1023.png",
+   "remembered_as": "wrecked_ship_main_shaft_hidden_left_tunnel"
+  },
+  "ToAttic": {
+   "kind": "door",
+   "at": [1120, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/wrecked_ship/attic.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [32, 40]
+  },
+  "ToBasement": {
+   "kind": "door",
+   "at": [1120, 2032],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/wrecked_ship/basement.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [32, -24]
+  },
+  "ToSpongeBath": {
+   "kind": "door",
+   "at": [1264, 1120],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/sponge_bath.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWreckedShipEastSuper": {
+   "kind": "door",
+   "at": [1520, 1632],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_east_super.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWreckedShipEntrance": {
+   "kind": "door",
+   "at": [1024, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_entrance.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToWreckedShipSave": {
+   "kind": "door",
+   "at": [1264, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_save.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWreckedShipWestSuper": {
+   "kind": "door",
+   "at": [1024, 1632],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/wrecked_ship_west_super.room",
+   "leads_to_exit": "ToWreckedShipMainShaft",
+   "arrival_offset": [40, 40]
+  },
+  "Coven": {
+   "definition": "enemies/covern.json",
+   "at": [56, 984],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "always_active": true,
+   "respawns_when_killed": true
+  },
+  "Sbug": {
+   "definition": "enemies/sbug.json",
+   "at": [1090, 842],
+   "speed": 2,
+   "heading": 112,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug2": {
+   "definition": "enemies/sbug.json",
+   "at": [1101, 849],
+   "speed": 2,
+   "heading": 124,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug3": {
+   "definition": "enemies/sbug.json",
+   "at": [1224, 972],
+   "speed": 3,
+   "heading": 204,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug4": {
+   "definition": "enemies/sbug.json",
+   "at": [1221, 979],
+   "speed": 4,
+   "heading": 216,
+   "activation_distance": 128,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug5": {
+   "definition": "enemies/sbug.json",
+   "at": [1230, 985],
+   "speed": 3,
+   "heading": 208,
+   "activation_distance": 160,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug6": {
+   "definition": "enemies/sbug.json",
+   "at": [1227, 1227],
+   "speed": 3,
+   "heading": 32,
+   "activation_distance": 160,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug7": {
+   "definition": "enemies/sbug.json",
+   "at": [1228, 1238],
+   "speed": 2,
+   "heading": 255,
+   "activation_distance": 160,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug8": {
+   "definition": "enemies/sbug.json",
+   "at": [1220, 1233],
+   "speed": 3,
+   "heading": 10,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug9": {
+   "definition": "enemies/sbug.json",
+   "at": [1246, 1214],
+   "speed": 3,
+   "heading": 208,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug10": {
+   "definition": "enemies/sbug.json",
+   "at": [935, 1313],
+   "speed": 2,
+   "heading": 122,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug11": {
+   "definition": "enemies/sbug.json",
+   "at": [953, 1324],
+   "speed": 2,
+   "heading": 126,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug12": {
+   "definition": "enemies/sbug.json",
+   "at": [1220, 637],
+   "speed": 2,
+   "heading": 252,
+   "activation_distance": 80,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug13": {
+   "definition": "enemies/sbug.json",
+   "at": [1226, 650],
+   "speed": 3,
+   "heading": 8,
+   "activation_distance": 128,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug14": {
+   "definition": "enemies/sbug.json",
+   "at": [1243, 632],
+   "speed": 3,
+   "heading": 224,
+   "activation_distance": 128,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug15": {
+   "definition": "enemies/sbug.json",
+   "at": [1061, 528],
+   "speed": 2,
+   "heading": 132,
+   "activation_distance": 128,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug16": {
+   "definition": "enemies/sbug.json",
+   "at": [1060, 518],
+   "speed": 2,
+   "heading": 120,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug17": {
+   "definition": "enemies/sbug.json",
+   "at": [325, 698],
+   "speed": 3,
+   "heading": 145,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug18": {
+   "definition": "enemies/sbug.json",
+   "at": [317, 707],
+   "speed": 2,
+   "heading": 140,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug19": {
+   "definition": "enemies/sbug.json",
+   "at": [269, 731],
+   "speed": 3,
+   "heading": 172,
+   "activation_distance": 128,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Sbug20": {
+   "definition": "enemies/sbug.json",
+   "at": [429, 1256],
+   "speed": 4,
+   "heading": 232,
+   "activation_distance": 32,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "parlor_default"
+  },
+  "Kzan": {
+   "definition": "enemies/kzan.json",
+   "at": [608, 1368],
+   "fall_speed": 0,
+   "fall_wait": 0,
+   "fall_distance": 0,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Kzan2": {
+   "definition": "enemies/kzan.json",
+   "at": [448, 1368],
+   "fall_speed": 0,
+   "fall_wait": 0,
+   "fall_distance": 0,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Kzan3": {
+   "definition": "enemies/kzan.json",
+   "at": [288, 1368],
+   "fall_speed": 0,
+   "fall_wait": 0,
+   "fall_distance": 0,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Kzan4": {
+   "definition": "enemies/kzan.json",
+   "at": [128, 1368],
+   "fall_speed": 0,
+   "fall_wait": 0,
+   "fall_distance": 0,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Atomic": {
+   "definition": "enemies/atomic.json",
+   "at": [1072, 2000],
+   "speed": 0,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "attic_default"
+  },
+  "Atomic2": {
+   "definition": "enemies/atomic.json",
+   "at": [1232, 2000],
+   "speed": 0,
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "look": "attic_default"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [40, 1432],
+   "remembered_as": "wrecked_ship_main_shaft_exposed_missile_tank"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [1040, 1632],
+   "held_shut_by": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToWreckedShipWestSuper",
+   "remembered_as": "wrecked_ship_main_shaft_grey_door_facing_right"
+  },
+  "GreyCap2": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [1248, 1120],
+   "held_shut_by": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToSpongeBath",
+   "remembered_as": "wrecked_ship_main_shaft_grey_door_facing_left"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_up.json",
+   "at": [1120, 2000],
+   "remembered": "plain",
+   "closes_behind_entry": "ToBasement",
+   "remembered_as": "wrecked_ship_main_shaft_green_door_facing_up"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [1120, 32],
+   "closes_behind_entry": "ToAttic"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [1040, 864],
+   "closes_behind_entry": "ToWreckedShipEntrance"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1248, 864],
+   "closes_behind_entry": "ToWreckedShipSave"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1504, 1632],
+   "closes_behind_entry": "ToWreckedShipEastSuper"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen5x0": {
+   "kind": "camera_zone",
+   "at": [1280, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512]
+  },
+  "Screen5x2": {
+   "kind": "camera_zone",
+   "at": [1280, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen3x3": {
+   "kind": "camera_zone",
+   "at": [768, 768]
+  },
+  "Screen5x3": {
+   "kind": "camera_zone",
+   "at": [1280, 768]
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen1x4": {
+   "kind": "camera_zone",
+   "at": [256, 1024]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen3x4": {
+   "kind": "camera_zone",
+   "at": [768, 1024]
+  },
+  "Screen5x4": {
+   "kind": "camera_zone",
+   "at": [1280, 1024]
+  },
+  "Screen3x5": {
+   "kind": "camera_zone",
+   "at": [768, 1280],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen5x5": {
+   "kind": "camera_zone",
+   "at": [1280, 1280]
+  },
+  "Screen0x6": {
+   "kind": "camera_zone",
+   "at": [0, 1536]
+  },
+  "Screen1x6": {
+   "kind": "camera_zone",
+   "at": [256, 1536]
+  },
+  "Screen2x6": {
+   "kind": "camera_zone",
+   "at": [512, 1536]
+  },
+  "Screen3x6": {
+   "kind": "camera_zone",
+   "at": [768, 1536]
+  },
+  "Screen4x6": {
+   "kind": "camera_zone",
+   "at": [1024, 1536],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen5x6": {
+   "kind": "camera_zone",
+   "at": [1280, 1536],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x7": {
+   "kind": "camera_zone",
+   "at": [0, 1792]
+  },
+  "Screen1x7": {
+   "kind": "camera_zone",
+   "at": [256, 1792]
+  },
+  "Screen2x7": {
+   "kind": "camera_zone",
+   "at": [512, 1792]
+  },
+  "Screen3x7": {
+   "kind": "camera_zone",
+   "at": [768, 1792]
+  },
+  "Screen4x7": {
+   "kind": "camera_zone",
+   "at": [1024, 1792]
+  },
+  "Screen5x7": {
+   "kind": "camera_zone",
+   "at": [1280, 1792]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [992, 1392],
+   "target": "Screen3x5",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [1296, 1680],
+   "target": "Screen5x6",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [1040, 1392],
+   "target": "Screen3x5",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [1248, 1680],
+   "target": "Screen5x6",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [1136, 1744],
+   "target": "Screen4x6",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [1136, 1744],
+   "target": "Screen4x7",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen4x6",
+   "what": "open_fully",
+   "at_entry": "ToBasement"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen4x7",
+   "what": "open_fully",
+   "at_entry": "ToBasement"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen5x6",
+   "what": "open_to_top",
+   "at_entry": "ToWreckedShipEastSuper"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/wrecked_ship_panels_vents_horizontal.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Spark": {
+   "definition": "enemies/spark.json",
+   "at": [1176, 680],
+   "does": "flickering",
+   "spell_updates": 48,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark2": {
+   "definition": "enemies/spark.json",
+   "at": [1136, 857],
+   "does": "flickering",
+   "spell_updates": 40,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark3": {
+   "definition": "enemies/spark.json",
+   "at": [1056, 1164],
+   "does": "flickering",
+   "spell_updates": 32,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark4": {
+   "definition": "enemies/spark.json",
+   "at": [1224, 1288],
+   "does": "flickering",
+   "spell_updates": 32,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark5": {
+   "definition": "enemies/spark.json",
+   "at": [1160, 1468],
+   "does": "flickering",
+   "spell_updates": 24,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark6": {
+   "definition": "enemies/spark.json",
+   "at": [1129, 1818],
+   "spell_updates": 0,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark7": {
+   "definition": "enemies/spark.json",
+   "at": [1048, 1928],
+   "does": "dripping",
+   "spell_updates": 48,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Atomic3": {
+   "definition": "enemies/atomic.json",
+   "at": [1144, 594],
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "look": "attic_when_area_boss_dead"
+  },
+  "Atomic4": {
+   "definition": "enemies/atomic.json",
+   "at": [1237, 683],
+   "spin": "up_left_turning",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "look": "attic_when_area_boss_dead"
+  },
+  "Atomic5": {
+   "definition": "enemies/atomic.json",
+   "at": [1216, 1287],
+   "spin": "up_right_turning_back",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "look": "attic_when_area_boss_dead"
+  },
+  "Atomic6": {
+   "definition": "enemies/atomic.json",
+   "at": [1062, 1465],
+   "spin": "up_right_turning_back",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "look": "attic_when_area_boss_dead"
+  },
+  "Kzan5": {
+   "definition": "enemies/kzan.json",
+   "at": [608, 1368],
+   "fall_speed": 2,
+   "fall_wait": 48,
+   "fall_distance": 80,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Kzan6": {
+   "definition": "enemies/kzan.json",
+   "at": [448, 1368],
+   "fall_speed": 2,
+   "fall_wait": 48,
+   "fall_distance": 80,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Kzan7": {
+   "definition": "enemies/kzan.json",
+   "at": [288, 1368],
+   "fall_speed": 2,
+   "fall_wait": 48,
+   "fall_distance": 80,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Kzan8": {
+   "definition": "enemies/kzan.json",
+   "at": [128, 1368],
+   "fall_speed": 2,
+   "fall_wait": 48,
+   "fall_distance": 80,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark8": {
+   "definition": "enemies/spark.json",
+   "at": [1232, 1992],
+   "does": "flickering",
+   "spell_updates": 48,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "Spark9": {
+   "definition": "enemies/spark.json",
+   "at": [1072, 1992],
+   "does": "flickering",
+   "spell_updates": 32,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "WreckedShipGreenLights": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/wrecked_ship_green_lights.json",
+   "effect_name": "wrecked_ship_green_lights",
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["WreckedShipGreenLights"],
+   "throws": false,
+   "present_when": {
+    "fact_recorded": "phantoon_defeated"
+   }
+  }
+ }
+}

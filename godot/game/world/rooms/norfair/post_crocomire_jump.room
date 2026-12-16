@@ -1,0 +1,179 @@
+{
+ "area": "norfair",
+ "map_cell": [4, 16],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2], [4, 0], [4, 1], [4, 2], [5, 2], [6, 2], [7, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/post_crocomire_jump_in_unheated_norfair.json",
+   "music": "upper_norfair",
+   "music_is_theme": true,
+   "screens": [1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "PostCrocomireJump"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/post_crocomire_jump_in_unheated_norfair.json"
+  },
+  "ToGrappleBeam": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_beam.room",
+   "leads_to_exit": "ToPostCrocomireJump",
+   "arrival_offset": [40, 40]
+  },
+  "ToPostCrocomireShaft": {
+   "kind": "door",
+   "at": [1632, 512],
+   "travel": "up",
+   "samus_step": 1.25,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/post_crocomire_shaft.room",
+   "leads_to_exit": "ToPostCrocomireJump",
+   "arrival_offset": [32, 40]
+  },
+  "Mella": {
+   "definition": "enemies/mella.json",
+   "at": [1475, 595]
+  },
+  "Mella2": {
+   "definition": "enemies/mella.json",
+   "at": [1433, 616]
+  },
+  "Mella3": {
+   "definition": "enemies/mella.json",
+   "at": [1521, 626]
+  },
+  "Mella4": {
+   "definition": "enemies/mella.json",
+   "at": [1362, 604]
+  },
+  "Mella5": {
+   "definition": "enemies/mella.json",
+   "at": [1403, 637]
+  },
+  "GrappleRipper": {
+   "definition": "enemies/grapple_ripper.json",
+   "at": [209, 155],
+   "speed": 1,
+   "patrol_left": 177,
+   "patrol_right": 273,
+   "starts_facing": "right"
+  },
+  "GrappleRipper2": {
+   "definition": "enemies/grapple_ripper.json",
+   "at": [408, 104],
+   "speed": 2,
+   "patrol_left": 360,
+   "patrol_right": 456,
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "GrappleRipper3": {
+   "definition": "enemies/grapple_ripper.json",
+   "at": [552, 152],
+   "speed": 2,
+   "patrol_left": 528,
+   "patrol_right": 616,
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "GrappleRipper4": {
+   "definition": "enemies/grapple_ripper.json",
+   "at": [864, 88],
+   "speed": 1,
+   "patrol_left": 768,
+   "patrol_right": 960,
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "SuspensorPlatform": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [176, 664],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "SuspensorPlatform2": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [272, 664],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "SuspensorPlatform3": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [368, 664],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "SuspensorPlatform4": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [464, 664],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [1080, 152],
+   "remembered_as": "post_crocomire_jump_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToGrappleBeam"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [1632, 544],
+   "closes_behind_entry": "ToPostCrocomireShaft"
+  },
+  "Screen5x0": {
+   "kind": "camera_zone",
+   "at": [1280, 0]
+  },
+  "Screen6x0": {
+   "kind": "camera_zone",
+   "at": [1536, 0]
+  },
+  "Screen7x0": {
+   "kind": "camera_zone",
+   "at": [1792, 0]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen7x1": {
+   "kind": "camera_zone",
+   "at": [1792, 256]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 692,
+   "high_surface": 692,
+   "tide_reach": 8
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_post_crocomire_jump.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

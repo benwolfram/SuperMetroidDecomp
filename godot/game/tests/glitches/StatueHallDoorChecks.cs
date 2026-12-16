@@ -13,7 +13,7 @@ namespace Game.Tests.Glitches;
 /// </summary>
 public sealed class StatueHallDoorChecks
 {
-    private const string Hall = "res://game/rooms/crateria/statues.tscn";
+    private const string Hall = "rooms/crateria/statues.room";
 
     /// <summary>Long enough for every beaten boss's guardian to be let go and the hall to settle.</summary>
     private const int Updates = 2400;

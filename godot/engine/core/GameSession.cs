@@ -108,6 +108,9 @@ public sealed class GameSession
 
         _text = null;
         _font = null;
+        _worldIndex = null;
+        if (_layout is { IsAuthored: true })
+            _layout = null;
         return true;
     }
 
@@ -166,7 +169,7 @@ public sealed class GameSession
     /// <summary>The game's own settings: the options', one set shared by every game (<see cref="SettingValues"/>).</summary>
     public SettingValues Settings { get; }
 
-    /// <summary>The world as the game's rooms' scenes give it, read from them once when it is first asked for.</summary>
+    /// <summary>The world as the game's rooms give it, read from them once when it is first asked for, and again once other mods are laid.</summary>
     public WorldIndex WorldIndex => _worldIndex ??= WorldIndex.Of(Definition, Content);
 
     private WorldIndex? _worldIndex;

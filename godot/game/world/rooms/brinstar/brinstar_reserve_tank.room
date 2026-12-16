@@ -1,0 +1,93 @@
+{
+ "area": "brinstar",
+ "map_cell": [13, 5],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/brinstar_reserve_tank_in_green_blue_brinstar.json",
+   "music": "elevator",
+   "screens": [2, 0],
+   "scroll_layout": "BrinstarReserveTank"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/brinstar_reserve_tank_in_green_blue_brinstar.json",
+   "lit_through": ["tiles/green_blue_brinstar/100.png", "tiles/green_blue_brinstar/101.png", "tiles/green_blue_brinstar/102.png", "tiles/green_blue_brinstar/69.png", "tiles/green_blue_brinstar/70.png", "tiles/green_blue_brinstar/71.png", "tiles/green_blue_brinstar/72.png", "tiles/green_blue_brinstar/73.png"]
+  },
+  "HiddenRightHalf": {
+   "kind": "hidden_area",
+   "hides": [[256, 0, 256, 256]],
+   "reveals": [[224, 176, 16, 16], [256, 0, 256, 256]],
+   "remembered_as": "brinstar_reserve_tank_hidden_right_half"
+  },
+  "ToEarlySupers": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/early_supers.room",
+   "leads_to_exit": "ToBrinstarReserveTank",
+   "arrival_offset": [40, 40]
+  },
+  "ReserveTank": {
+   "definition": "items/reserve_tank.json",
+   "at": [184, 120],
+   "remembered_as": "brinstar_reserve_tank_chozo_reserve_tank"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [176, 112],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "brinstar_reserve_tank_chozo_reserve_tank"
+     }
+    ]
+   }
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [488, 120],
+   "remembered_as": "brinstar_reserve_tank_shot_block_missile_tank"
+  },
+  "MissileTank2": {
+   "definition": "items/missile_tank.json",
+   "at": [408, 120],
+   "remembered_as": "brinstar_reserve_tank_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToEarlySupers"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [224, 176],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_large_horizontal_pattern.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

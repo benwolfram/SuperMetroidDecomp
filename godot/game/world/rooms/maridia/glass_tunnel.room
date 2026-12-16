@@ -1,0 +1,200 @@
+{
+ "area": "maridia",
+ "map_cell": [11, 18],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "maridia_tube_broken": {
+   "when": {
+    "fact_recorded": "maridia_tube_broken"
+   },
+   "layout_file": "rooms/maridia/glass_tunnel_when_maridia_noob_tube_broken_in_sandless_maridia.json",
+   "music": "red_brinstar",
+   "music_set": "red_brinstar",
+   "screens": [1, 1, 1],
+   "scroll_layout": "GlassTunnel",
+   "hides_blocks_from_sight": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/maridia/glass_tunnel_default_in_sandless_maridia.json",
+   "music": "red_brinstar",
+   "music_set": "red_brinstar",
+   "screens": [1, 1, 1],
+   "scroll_layout": "GlassTunnel",
+   "hides_blocks_from_sight": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/glass_tunnel_default_in_sandless_maridia.json",
+   "light_passes": ["tiles/sandless_maridia/806.png", "tiles/sandless_maridia/806_h.png", "tiles/sandless_maridia/807.png", "tiles/sandless_maridia/807_h.png", "tiles/sandless_maridia/808.png", "tiles/sandless_maridia/808_h.png", "tiles/sandless_maridia/809.png", "tiles/sandless_maridia/809_h.png", "tiles/sandless_maridia/810.png", "tiles/sandless_maridia/810_h.png", "tiles/sandless_maridia/862.png", "tiles/sandless_maridia/862_h.png", "tiles/sandless_maridia/863.png", "tiles/sandless_maridia/863_h.png"]
+  },
+  "ToEastTunnel": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_tunnel.room",
+   "leads_to_exit": "ToGlassTunnel",
+   "arrival_offset": [-24, 40]
+  },
+  "ToGlassTunnelSave": {
+   "kind": "door",
+   "at": [240, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/glass_tunnel_save.room",
+   "leads_to_exit": "ToGlassTunnel",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMainStreet": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.4375,
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/main_street.room",
+   "leads_to_exit": "ToGlassTunnel",
+   "arrival_offset": [32, 40]
+  },
+  "ToWestTunnel": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/west_tunnel.room",
+   "leads_to_exit": "ToGlassTunnel",
+   "arrival_offset": [40, 40]
+  },
+  "GlassTube": {
+   "definition": "objects/glass_tube.json",
+   "at": [32, 336]
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 608],
+   "remembered": "plain",
+   "closes_behind_entry": "ToGlassTunnelSave",
+   "remembered_as": "glass_tunnel_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [96, 32],
+   "closes_behind_entry": "ToMainStreet"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [48, 320],
+   "size": [64, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [144, 320],
+   "size": [64, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [80, 464],
+   "size": [96, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [80, 464],
+   "size": [96, 16],
+   "target": "Screen0x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToWestTunnel"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "close",
+   "at_entry": "ToWestTunnel"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToWestTunnel"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "close",
+   "at_entry": "ToEastTunnel"
+  },
+  "Arriving5": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "close",
+   "at_entry": "ToEastTunnel"
+  },
+  "Arriving6": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToEastTunnel"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_teal.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "held_back": true,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_glass_tunnel_default.png",
+   "scroll_share": [1, 0.75],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "maridia_tube_broken"
+     }
+    ]
+   }
+  },
+  "Backdrop2": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_glass_tunnel_when_maridia_noob_tube_broken.png",
+   "scroll_share": [1, 0.75],
+   "present_when": {
+    "fact_recorded": "maridia_tube_broken"
+   }
+  }
+ }
+}

@@ -9,6 +9,9 @@ namespace Engine.Tests.World;
 public partial class SharedNameDefinition : StandInDefinition
 {
     /// <inheritdoc/>
+    public override IReadOnlyList<string> RoomsIn(ContentLibrary content) => ["first", "second"];
+
+    /// <inheritdoc/>
     public override Room CreateRoom(string scenePath, ContentLibrary content)
     {
         var room = new Room { Name = scenePath };

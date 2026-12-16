@@ -1,0 +1,106 @@
+{
+ "area": "brinstar",
+ "map_cell": [34, 10],
+ "map_cells": [[0, 0], [1, 0], [2, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/hellway_in_red_brinstar_kraid.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/hellway_in_red_brinstar_kraid.json"
+  },
+  "ToCaterpillar": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/caterpillar.room",
+   "leads_to_exit": "ToHellway",
+   "arrival_offset": [-24, 40]
+  },
+  "ToRedTower": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/red_tower.room",
+   "leads_to_exit": "ToHellway",
+   "arrival_offset": [40, 40]
+  },
+  "Zeela": {
+   "definition": "enemies/zeela.json",
+   "at": [160, 152],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Zeela2": {
+   "definition": "enemies/zeela.json",
+   "at": [295, 136],
+   "crawl_speed": 0.75
+  },
+  "Zeela3": {
+   "definition": "enemies/zeela.json",
+   "at": [368, 152],
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Zeela4": {
+   "definition": "enemies/zeela.json",
+   "at": [447, 152],
+   "crawl_speed": 0.75
+  },
+  "Zebbo": {
+   "definition": "enemies/zebbo.json",
+   "at": [416, 216],
+   "always_active": true
+  },
+  "Zebbo2": {
+   "definition": "enemies/zebbo.json",
+   "at": [256, 216],
+   "always_active": true
+  },
+  "Zebbo3": {
+   "definition": "enemies/zebbo.json",
+   "at": [480, 216],
+   "always_active": true
+  },
+  "Zebbo4": {
+   "definition": "enemies/zebbo.json",
+   "at": [128, 216],
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToRedTower"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToCaterpillar"
+  },
+  "BrinstarRedBackgroundGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/brinstar_red_background_glow.json",
+   "effect_name": "brinstar_red_background_glow"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_vertical_tower.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

@@ -1,0 +1,512 @@
+{
+ "area": "crateria",
+ "map_cell": [22, 7],
+ "map_cells": [[0, 0], [1, 0], [2, 0]],
+ "versions": {
+  "escape_started": {
+   "when": {
+    "fact_recorded": "escape_started"
+   },
+   "layout_file": "rooms/crateria/flyway_in_lower_crateria.json",
+   "music": "escape",
+   "music_set": "ridley_and_draygon_battles",
+   "screens": [2, 2, 2]
+  },
+  "bomb_torizo_defeated": {
+   "when": {
+    "fact_recorded": "bomb_torizo_defeated"
+   },
+   "layout_file": "rooms/crateria/flyway_in_lower_crateria.json",
+   "music": "lower_crateria",
+   "music_set": "lower_crateria",
+   "screens": [2, 2, 2]
+  },
+  "otherwise": {
+   "layout_file": "rooms/crateria/flyway_in_lower_crateria.json",
+   "music": "lower_crateria",
+   "music_set": "lower_crateria",
+   "screens": [2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/flyway_in_lower_crateria.json"
+  },
+  "ToBombTorizo": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/bomb_torizo.room",
+   "leads_to_exit": "ToFlyway",
+   "arrival_offset": [-24, 40]
+  },
+  "ToParlor": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/parlor.room",
+   "leads_to_exit": "ToFlyway",
+   "arrival_offset": [40, 40]
+  },
+  "Mellow": {
+   "definition": "enemies/mellow.json",
+   "at": [237, 97],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow2": {
+   "definition": "enemies/mellow.json",
+   "at": [350, 92],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow3": {
+   "definition": "enemies/mellow.json",
+   "at": [283, 96],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow4": {
+   "definition": "enemies/mellow.json",
+   "at": [306, 73],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow5": {
+   "definition": "enemies/mellow.json",
+   "at": [314, 101],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow6": {
+   "definition": "enemies/mellow.json",
+   "at": [234, 66],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow7": {
+   "definition": "enemies/mellow.json",
+   "at": [458, 107],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow8": {
+   "definition": "enemies/mellow.json",
+   "at": [256, 118],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow9": {
+   "definition": "enemies/mellow.json",
+   "at": [410, 88],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow10": {
+   "definition": "enemies/mellow.json",
+   "at": [400, 126],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow11": {
+   "definition": "enemies/mellow.json",
+   "at": [383, 62],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "Mellow12": {
+   "definition": "enemies/mellow.json",
+   "at": [450, 65],
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [736, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToBombTorizo",
+   "present_when": {
+    "any": [
+     {
+      "all": [
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       },
+       {
+        "none": [
+         {
+          "fact_recorded": "escape_started"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "escape_started"
+       },
+       {
+        "fact_recorded": "bomb_torizo_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered_as": "flyway_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToParlor"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_brick_room_wall_art_dark.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToBombTorizo",
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  },
+  "Escape": {
+   "kind": "escape_room",
+   "outdoors": true,
+   "shake_strength": 3,
+   "turns_harder": false,
+   "small_explosion_effect": "effects/small_explosion.json",
+   "dust_puff_effect": "effects/smoke_puff.json",
+   "smoke_effect": "effects/smoke.json",
+   "short_dust_cloud_effect": "effects/short_big_dust_cloud.json",
+   "big_dust_cloud_effect": "effects/big_dust_cloud.json",
+   "small_explosion_sound": "enemy_small_explosion",
+   "smoke_sound": "enemy_big_explosion",
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "fact_recorded": "escape_started"
+   }
+  }
+ }
+}

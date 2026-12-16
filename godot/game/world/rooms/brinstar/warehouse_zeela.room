@@ -1,0 +1,197 @@
+{
+ "area": "brinstar",
+ "map_cell": [44, 19],
+ "map_cells": [[0, 0], [0, 1], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/warehouse_zeela_in_red_brinstar_kraid.json",
+   "music": "red_brinstar",
+   "music_is_theme": true,
+   "screens": [2, 0, 0, 2],
+   "scroll_layout": "WarehouseZeela"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/warehouse_zeela_in_red_brinstar_kraid.json"
+  },
+  "ToWarehouseEnergyTank": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_energy_tank.room",
+   "leads_to_exit": "ToWarehouseZeela",
+   "arrival_offset": [40, 40]
+  },
+  "ToWarehouseEntrance": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/warehouse_entrance.room",
+   "leads_to_exit": "ToWarehouseZeela",
+   "arrival_offset": [40, 40]
+  },
+  "ToWarehouseKihunter": {
+   "kind": "door",
+   "at": [352, 256],
+   "travel": "up",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/brinstar/warehouse_kihunter.room",
+   "leads_to_exit": "ToWarehouseZeela",
+   "arrival_offset": [32, 40]
+  },
+  "Zeela": {
+   "definition": "enemies/zeela.json",
+   "at": [106, 64],
+   "starts_on": "right",
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "always_active": true
+  },
+  "Zeela2": {
+   "definition": "enemies/zeela.json",
+   "at": [106, 104],
+   "starts_on": "right",
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "always_active": true
+  },
+  "Zeela3": {
+   "definition": "enemies/zeela.json",
+   "at": [43, 232],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "always_active": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 352],
+   "held_shut_by": {
+    "fact_recorded": "kraid_defeated"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToWarehouseEnergyTank",
+   "remembered_as": "warehouse_zeela_grey_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWarehouseEntrance"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [352, 304],
+   "closes_behind_entry": "ToWarehouseKihunter"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [32, 176],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [32, 176],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [32, 176],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [32, 400],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [32, 400],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [112, 400],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [336, 400],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [336, 400],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "BeaconFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/beacon_flashing.json",
+   "effect_name": "beacon_flashing"
+  },
+  "ShiningLights": {
+   "kind": "heat_glow",
+   "glows_with": ["BeaconFlashing"],
+   "throws": false
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_warehouse_zeela.png",
+   "scroll_share": [0.75, 1]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

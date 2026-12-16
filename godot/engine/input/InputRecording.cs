@@ -21,7 +21,7 @@ namespace Engine.Input;
 /// { "update": 2, "held": [], "buttons": [], "pointer": [120, 64], "press": true, "back": true, "wheel": -1, "tap": true, "swipe": "Up" }   and what of the pointer changed
 /// { "update": 3, "held": [], "buttons": [], "touches": [[40, 200, 0], [440, 210, 1]] }   and the fingers on a touch screen, each its place and number, as they change
 /// { "update": 1, "screen": [256, 224] }                               the size of the picture, in the game's pixels, as it changes
-/// { "update": 812, "room": "res://game/rooms/crateria/landing_site.tscn", "entry": "AtGunship" }   a room the player comes into, and by what ("" for a place given)
+/// { "update": 812, "room": "rooms/crateria/landing_site.room", "entry": "AtGunship" }   a room the player comes into, and by what ("" for a place given)
 /// </code>
 /// An input line is written before its update is played, so it is kept whatever the update does; a room line after
 /// the update the player came into the room in. Only coming into a room is a room line: a pause, a menu or a message,

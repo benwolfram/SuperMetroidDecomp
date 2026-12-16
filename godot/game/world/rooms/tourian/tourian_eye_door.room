@@ -1,0 +1,79 @@
+{
+ "area": "tourian",
+ "map_cell": [13, 17],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/tourian_eye_door_in_tourian.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "TourianEyeDoor"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/tourian_eye_door_in_tourian.json"
+  },
+  "ToRinkaShaft": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/rinka_shaft.room",
+   "leads_to_exit": "ToTourianEyeDoor",
+   "arrival_offset": [-24, 40]
+  },
+  "ToSeaweed": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/seaweed.room",
+   "leads_to_exit": "ToTourianEyeDoor",
+   "arrival_offset": [40, 40]
+  },
+  "EyeCap": {
+   "definition": "objects/door_cap_eye_left.json",
+   "at": [992, 96],
+   "held_shut_by": {
+    "fact_recorded": "tourian_eye_door_eye_door_facing_left"
+   },
+   "closes_behind_entry": "ToRinkaShaft"
+  },
+  "EyeDoorEye": {
+   "definition": "enemies/eye_door_eye.json",
+   "at": [992, 112],
+   "destroyed_fact": "tourian_eye_door_eye_door_facing_left",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "tourian_eye_door_eye_door_facing_left"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToSeaweed"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_vertical_structures.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

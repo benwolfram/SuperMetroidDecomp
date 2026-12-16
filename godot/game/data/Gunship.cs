@@ -7,7 +7,7 @@ namespace Game.Data;
 public static class Gunship
 {
     /// <summary>The room the gunship stands in.</summary>
-    public const string Room = "res://game/rooms/crateria/landing_site.tscn";
+    public const string Room = "rooms/crateria/landing_site.room";
 
     /// <summary>The entry point of a game in the gunship: Samus comes up out of it.</summary>
     public const string EntryPoint = "AtGunship";

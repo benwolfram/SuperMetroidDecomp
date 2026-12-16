@@ -1,0 +1,121 @@
+{
+ "area": "crateria",
+ "map_cell": [53, 9],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/crab_maze_in_upper_crateria.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 1, 1, 1]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/crab_maze_in_upper_crateria.json"
+  },
+  "ToForgottenHighwayElbow": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/forgotten_highway_elbow.room",
+   "leads_to_exit": "ToCrabMaze",
+   "arrival_offset": [40, 40]
+  },
+  "ToForgottenHighwayKagos": {
+   "kind": "door",
+   "at": [864, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/crateria/forgotten_highway_kagos.room",
+   "leads_to_exit": "ToCrabMaze",
+   "arrival_offset": [32, 40]
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [632, 172],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "crab_maze"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [21, 152],
+   "crawl_speed": 0.75,
+   "look": "crab_maze"
+  },
+  "Sciser3": {
+   "definition": "enemies/sciser.json",
+   "at": [209, 200],
+   "presses_left": true,
+   "crawl_speed": 0.75,
+   "look": "crab_maze"
+  },
+  "Sciser4": {
+   "definition": "enemies/sciser.json",
+   "at": [514, 104],
+   "presses_left": true,
+   "look": "crab_maze"
+  },
+  "Sciser5": {
+   "definition": "enemies/sciser.json",
+   "at": [286, 472],
+   "crawl_speed": 1,
+   "always_active": true,
+   "look": "crab_maze"
+  },
+  "Sciser6": {
+   "definition": "enemies/sciser.json",
+   "at": [280, 344],
+   "look": "crab_maze"
+  },
+  "Sciser7": {
+   "definition": "enemies/sciser.json",
+   "at": [178, 440],
+   "look": "crab_maze"
+  },
+  "Sciser8": {
+   "definition": "enemies/sciser.json",
+   "at": [680, 452],
+   "presses_left": true,
+   "crawl_speed": 1,
+   "always_active": true,
+   "look": "crab_maze"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_down.json",
+   "at": [864, 32],
+   "closes_behind_entry": "ToForgottenHighwayKagos"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToForgottenHighwayElbow"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 432,
+   "high_surface": 432,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_rocks.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

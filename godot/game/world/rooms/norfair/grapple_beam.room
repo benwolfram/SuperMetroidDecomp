@@ -1,0 +1,77 @@
+{
+ "area": "norfair",
+ "map_cell": [3, 15],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/grapple_beam_in_unheated_norfair.json",
+   "music": "elevator",
+   "screens": [1, 1, 2, 0],
+   "scroll_layout": "GrappleBeam"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/grapple_beam_in_unheated_norfair.json",
+   "lit_through": ["tiles/unheated_norfair/100_h.png", "tiles/unheated_norfair/101_h.png", "tiles/unheated_norfair/102_h.png", "tiles/unheated_norfair/69_h.png", "tiles/unheated_norfair/70_h.png", "tiles/unheated_norfair/71_h.png", "tiles/unheated_norfair/72_h.png", "tiles/unheated_norfair/73_h.png"]
+  },
+  "ToGrappleTutorial1": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_tutorial1.room",
+   "leads_to_exit": "ToGrappleBeam",
+   "arrival_offset": [-24, 40]
+  },
+  "ToPostCrocomireJump": {
+   "kind": "door",
+   "at": [240, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/post_crocomire_jump.room",
+   "leads_to_exit": "ToGrappleBeam",
+   "arrival_offset": [-24, 40]
+  },
+  "GrappleBeam": {
+   "definition": "items/grapple_beam.json",
+   "at": [72, 632],
+   "remembered_as": "grapple_beam_chozo_grapple_beam"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [64, 624],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "grapple_beam_chozo_grapple_beam"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToGrappleTutorial1"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 608],
+   "closes_behind_entry": "ToPostCrocomireJump"
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_vertical.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

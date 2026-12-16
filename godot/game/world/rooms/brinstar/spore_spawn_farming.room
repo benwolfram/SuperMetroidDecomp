@@ -1,0 +1,95 @@
+{
+ "area": "brinstar",
+ "map_cell": [20, 10],
+ "map_cells": [[0, 0], [1, 0], [2, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/spore_spawn_farming_in_green_blue_brinstar.json",
+   "music": "green_brinstar",
+   "music_set": "green_brinstar",
+   "screens": [2, 2, 2],
+   "scroll_layout": "SporeSpawnFarming"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/spore_spawn_farming_in_green_blue_brinstar.json"
+  },
+  "ToBigPink": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/big_pink.room",
+   "leads_to_exit": "ToSporeSpawnFarming",
+   "arrival_offset": [40, 40]
+  },
+  "ToSporeSpawnSuper": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/spore_spawn_super.room",
+   "leads_to_exit": "ToSporeSpawnFarming",
+   "arrival_offset": [-24, 40]
+  },
+  "Zeb": {
+   "definition": "enemies/zeb.json",
+   "at": [384, 184],
+   "always_active": true
+  },
+  "Zeb2": {
+   "definition": "enemies/zeb.json",
+   "at": [272, 184],
+   "always_active": true
+  },
+  "Zeb3": {
+   "definition": "enemies/zeb.json",
+   "at": [224, 184],
+   "always_active": true
+  },
+  "Zeela": {
+   "definition": "enemies/zeela.json",
+   "at": [128, 66],
+   "starts_on": "above",
+   "crawl_speed": 0
+  },
+  "Zeela2": {
+   "definition": "enemies/zeela.json",
+   "at": [176, 66],
+   "starts_on": "above",
+   "crawl_speed": 0
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_right.json",
+   "at": [16, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToBigPink",
+   "remembered_as": "spore_spawn_farming_green_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToSporeSpawnSuper"
+  },
+  "Spores": {
+   "kind": "falling_spores",
+   "look_file": "effects/spores.json",
+   "effect_name": "spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_spore_spawn_farming.png",
+   "scroll_share": [0.75, 1]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

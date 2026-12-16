@@ -1,0 +1,255 @@
+{
+ "area": "crateria",
+ "map_cell": [49, 1],
+ "map_cells": [[0, 4], [0, 5], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5], [4, 4], [4, 5], [5, 4], [5, 5], [6, 4], [6, 5]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/east_ocean_in_upper_crateria.json",
+   "music": "samus_theme",
+   "music_set": "upper_crateria",
+   "screens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "EastOcean"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/east_ocean_in_upper_crateria.json"
+  },
+  "ToElectricDeath": {
+   "kind": "door",
+   "at": [0, 1120],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/electric_death.room",
+   "leads_to_exit": "ToEastOcean",
+   "arrival_offset": [40, 40]
+  },
+  "ToForgottenHighwayKagos": {
+   "kind": "door",
+   "at": [1776, 1120],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/forgotten_highway_kagos.room",
+   "leads_to_exit": "ToEastOcean",
+   "arrival_offset": [-24, 40]
+  },
+  "Choot": {
+   "definition": "enemies/choot.json",
+   "at": [336, 1356],
+   "falling_path": "very_wide",
+   "pattern_loops": 3
+  },
+  "Choot2": {
+   "definition": "enemies/choot.json",
+   "at": [400, 1292],
+   "falling_path": "very_wide",
+   "pattern_loops": 3
+  },
+  "Choot3": {
+   "definition": "enemies/choot.json",
+   "at": [532, 1340],
+   "falling_path": "very_wide",
+   "pattern_loops": 3
+  },
+  "Choot4": {
+   "definition": "enemies/choot.json",
+   "at": [1480, 1470],
+   "falling_path": "very_wide",
+   "pattern_loops": 3
+  },
+  "Choot5": {
+   "definition": "enemies/choot.json",
+   "at": [176, 1308],
+   "falling_path": "very_wide",
+   "pattern_loops": 3
+  },
+  "Skultera": {
+   "definition": "enemies/skultera.json",
+   "at": [252, 1379],
+   "look": "west_ocean"
+  },
+  "Skultera2": {
+   "definition": "enemies/skultera.json",
+   "at": [469, 1393],
+   "starts_facing": "right",
+   "look": "west_ocean"
+  },
+  "Skultera3": {
+   "definition": "enemies/skultera.json",
+   "at": [788, 1415],
+   "look": "west_ocean"
+  },
+  "Skultera4": {
+   "definition": "enemies/skultera.json",
+   "at": [964, 1387],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "Skultera5": {
+   "definition": "enemies/skultera.json",
+   "at": [1237, 1399],
+   "starts_facing": "right",
+   "always_active": true,
+   "look": "west_ocean"
+  },
+  "SuspensorPlatform": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [1216, 1264],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "SuspensorPlatform2": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [960, 1264],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "SuspensorPlatform3": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [712, 1264],
+   "speed": 0,
+   "fastest_mark": 40
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1120],
+   "closes_behind_entry": "ToElectricDeath"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1760, 1120],
+   "closes_behind_entry": "ToForgottenHighwayKagos"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen4x0": {
+   "kind": "camera_zone",
+   "at": [1024, 0]
+  },
+  "Screen5x0": {
+   "kind": "camera_zone",
+   "at": [1280, 0]
+  },
+  "Screen6x0": {
+   "kind": "camera_zone",
+   "at": [1536, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512]
+  },
+  "Screen4x2": {
+   "kind": "camera_zone",
+   "at": [1024, 512]
+  },
+  "Screen5x2": {
+   "kind": "camera_zone",
+   "at": [1280, 512]
+  },
+  "Screen6x2": {
+   "kind": "camera_zone",
+   "at": [1536, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen3x3": {
+   "kind": "camera_zone",
+   "at": [768, 768]
+  },
+  "Screen4x3": {
+   "kind": "camera_zone",
+   "at": [1024, 768]
+  },
+  "Screen5x3": {
+   "kind": "camera_zone",
+   "at": [1280, 768]
+  },
+  "Screen6x3": {
+   "kind": "camera_zone",
+   "at": [1536, 768]
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 1264,
+   "high_surface": 1264,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "Backdrop": {
+   "kind": "banded_backdrop",
+   "bands_file": "backdrops/scrolling_sky_bands.json",
+   "picture": "backdrops/{graphics}/scrolling_sky_east_ocean.png",
+   "scroll_share": [0, 1],
+   "moving_file": "backdrops/{graphics}/scrolling_sky_east_ocean_crateria_lake.json"
+  }
+ }
+}

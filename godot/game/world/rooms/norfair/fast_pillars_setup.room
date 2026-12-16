@@ -1,0 +1,213 @@
+{
+ "area": "norfair",
+ "map_cell": [25, 13],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/fast_pillars_setup_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 2, 0],
+   "scroll_layout": "FastPillarsSetup"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/fast_pillars_setup_in_heated_norfair.json"
+  },
+  "ToFastRipper": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/fast_ripper.room",
+   "leads_to_exit": "ToFastPillarsSetup",
+   "arrival_offset": [40, 40]
+  },
+  "ToMainHall": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/main_hall.room",
+   "leads_to_exit": "ToFastPillarsSetup",
+   "arrival_offset": [40, 40]
+  },
+  "ToMickeyMouse": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/mickey_mouse.room",
+   "leads_to_exit": "ToFastPillarsSetup",
+   "arrival_offset": [-24, 40]
+  },
+  "ToPillar": {
+   "kind": "door",
+   "at": [240, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/pillar.room",
+   "leads_to_exit": "ToFastPillarsSetup",
+   "arrival_offset": [-24, 40]
+  },
+  "PirateGoldWall": {
+   "definition": "enemies/wall_pirate_gold.json",
+   "at": [209, 312],
+   "wall": "right",
+   "jump_span": 160
+  },
+  "PirateGoldWall2": {
+   "definition": "enemies/wall_pirate_gold.json",
+   "at": [45, 184],
+   "jump_span": 160
+  },
+  "PirateGoldWalking": {
+   "definition": "enemies/walking_pirate_gold.json",
+   "at": [176, 384],
+   "patrol_reach": 160,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "Viola": {
+   "definition": "enemies/viola.json",
+   "at": [120, 567],
+   "starts_on": "left",
+   "presses_left": true
+  },
+  "Viola2": {
+   "definition": "enemies/viola.json",
+   "at": [136, 567],
+   "starts_on": "right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToMickeyMouse"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToMainHall"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToFastRipper"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 608],
+   "closes_behind_entry": "ToPillar"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 528],
+   "size": [32, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [112, 432],
+   "size": [32, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [112, 432],
+   "size": [32, 16],
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "close",
+   "at_entry": "ToFastRipper"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "at_entry": "ToFastRipper"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "close",
+   "at_entry": "ToPillar"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "open_to_top",
+   "at_entry": "ToPillar"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "lies_below_room": true
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_vertical_pattern_brick.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

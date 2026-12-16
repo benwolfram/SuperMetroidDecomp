@@ -43,7 +43,7 @@ public sealed class SaveFile
         try
         {
             var data = new SaveData();
-            data.Deserialize(File.ReadAllText(file));
+            data.Deserialize(World.EarlierRoomNames.Renamed(File.ReadAllText(file)));
             return data;
         }
         catch (JsonReadException exception)

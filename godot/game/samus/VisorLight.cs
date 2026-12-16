@@ -38,7 +38,7 @@ public partial class VisorLight : Node2D
     private static readonly PerPicture<Vector2?> Visors = new();
 
     /// <summary>The Toilet, the glass tube she goes down through: her visor gives off no light in it (the owner's, #4417).</summary>
-    private const string DarkTube = "res://game/rooms/maridia/toilet.tscn";
+    private const string DarkTube = "rooms/maridia/toilet.room";
 
     /// <summary>The gunship of the room she was last in, looked for once a room; null in a room without one.</summary>
     private (Room Room, Game.Objects.Gunship? Ship)? _gunshipOf;

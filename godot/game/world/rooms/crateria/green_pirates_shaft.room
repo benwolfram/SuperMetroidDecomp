@@ -1,0 +1,165 @@
+{
+ "area": "crateria",
+ "map_cell": [11, 3],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/green_pirates_shaft_in_lower_crateria.json",
+   "music": "lower_crateria",
+   "music_is_theme": true,
+   "screens": [1, 1, 1, 0, 1, 1, 2],
+   "scroll_layout": "GreenPiratesShaft"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/green_pirates_shaft_in_lower_crateria.json"
+  },
+  "ToGauntletEnergyTank": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/gauntlet_energy_tank.room",
+   "leads_to_exit": "ToGreenPiratesShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToLowerMushrooms": {
+   "kind": "door",
+   "at": [0, 1632],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/lower_mushrooms.room",
+   "leads_to_exit": "ToGreenPiratesShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToStatuesHallway": {
+   "kind": "door",
+   "at": [240, 1632],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/statues_hallway.room",
+   "leads_to_exit": "ToGreenPiratesShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "ToTerminator": {
+   "kind": "door",
+   "at": [240, 1120],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/terminator.room",
+   "leads_to_exit": "ToGreenPiratesShaft",
+   "arrival_offset": [-24, 40]
+  },
+  "PirateGreenWalking": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [128, 1232],
+   "patrol_reach": 24,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateGreenWalking2": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [141, 1312],
+   "patrol_reach": 24,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "starts_facing": "right"
+  },
+  "PirateGreenWalking3": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [139, 1392],
+   "patrol_reach": 24,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "PirateGreenWalking4": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [132, 1472],
+   "patrol_reach": 24,
+   "laser_speed": 2,
+   "flinches_from_shots": true,
+   "starts_facing": "right"
+  },
+  "PirateGreenWalking5": {
+   "definition": "enemies/walking_pirate_green.json",
+   "at": [150, 1552],
+   "patrol_reach": 24,
+   "laser_speed": 2,
+   "flinches_from_shots": true
+  },
+  "Beetom": {
+   "definition": "enemies/beetom.json",
+   "at": [184, 984]
+  },
+  "Beetom2": {
+   "definition": "enemies/beetom.json",
+   "at": [72, 984]
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [216, 440],
+   "remembered_as": "green_pirates_shaft_exposed_missile_tank_at13x27"
+  },
+  "MissileTank2": {
+   "definition": "items/missile_tank.json",
+   "at": [40, 440],
+   "remembered_as": "green_pirates_shaft_exposed_missile_tank_at2x27"
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_left.json",
+   "at": [224, 1632],
+   "remembered": "plain",
+   "closes_behind_entry": "ToStatuesHallway",
+   "remembered_as": "green_pirates_shaft_red_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToGauntletEnergyTank"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 1120],
+   "closes_behind_entry": "ToTerminator"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1632],
+   "closes_behind_entry": "ToLowerMushrooms"
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [112, 1072],
+   "size": [32, 16],
+   "target": "Screen0x3",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [144, 1120],
+   "size": [32, 16],
+   "target": "Screen0x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x3",
+   "what": "open_fully",
+   "at_entry": "ToGauntletEnergyTank"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_brick_room.png",
+   "scroll_share": [0, 0.75]
+  }
+ }
+}

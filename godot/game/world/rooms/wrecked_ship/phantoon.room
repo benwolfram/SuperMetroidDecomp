@@ -1,0 +1,127 @@
+{
+ "area": "wrecked_ship",
+ "map_cell": [19, 20],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "phantoon_defeated": {
+   "when": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "layout_file": "rooms/wrecked_ship/phantoon_in_wrecked_ship_power_on.json",
+   "music": "elevator",
+   "screens": [2],
+   "scroll_layout": "Phantoon",
+   "lit": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/wrecked_ship/phantoon_in_wrecked_ship_power_off.json",
+   "music": "boss_room_tension",
+   "music_set": "kraid_and_phantoon_battles",
+   "screens": [2],
+   "scroll_layout": "Phantoon",
+   "hides_blocks_from_sight": true,
+   "has_boss": true
+  }
+ },
+ "player_in_view": [96, 160],
+ "hides_below_view_rest": true,
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/wrecked_ship/phantoon_in_wrecked_ship_power_off.json"
+  },
+  "ToBasement": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/wrecked_ship/basement.room",
+   "leads_to_exit": "ToPhantoon",
+   "arrival_offset": [40, 40]
+  },
+  "Phantoon": {
+   "definition": "bosses/phantoon.json",
+   "at": [128, 96],
+   "fight_music": "kraid_and_phantoon_battle",
+   "victory_music": "elevator",
+   "hidden_in_fight": ["GreyCap"],
+   "present_when": {
+    "all": [
+     {
+      "none": [
+       {
+        "fact_recorded": "phantoon_defeated"
+       }
+      ]
+     },
+     {
+      "none": [
+       {
+        "fact_recorded": "phantoon_defeated"
+       }
+      ]
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Encounter": {
+   "kind": "boss_encounter",
+   "boss": "Phantoon",
+   "size": [256, 256],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   },
+   "remembered_as": "phantoon_defeated"
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_right.json",
+   "at": [16, 96],
+   "held_shut_by": {
+    "fact_recorded": "phantoon_defeated"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "fact_recorded": "phantoon_defeated"
+       },
+       {
+        "enemy_hurt": "Phantoon"
+       }
+      ]
+     }
+    ]
+   },
+   "shuts_once_clear": true,
+   "remembered": "plain",
+   "closes_behind_entry": "ToBasement",
+   "remembered_as": "phantoon_grey_door_facing_right"
+  },
+  "LowHaze": {
+   "kind": "real_fog",
+   "low": true,
+   "look_file": "effects/fog.json",
+   "effect_name": "fog",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "phantoon_defeated"
+     }
+    ]
+   }
+  }
+ }
+}

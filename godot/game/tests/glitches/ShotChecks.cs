@@ -43,7 +43,7 @@ public sealed class ShotChecks
         {
             (int generation, int visible) = group.Key;
             string label = $"generation {generation}, in view {visible}";
-            using var play = new GlitchPlay("res://game/rooms/tourian/mother_brain.tscn", PixelPosition.FromWhole(984, 136), Facing.Left);
+            using var play = new GlitchPlay("rooms/tourian/mother_brain.room", PixelPosition.FromWhole(984, 136), Facing.Left);
             for (int fallen = 0; fallen < generation; fallen++)
                 play.Session.Progress.Record($"zebetite_destroyed_{fallen}");
             play.Restart(PixelPosition.FromWhole(984, 136), Facing.Left);
@@ -100,7 +100,7 @@ public sealed class ShotChecks
         {
             int delay = group.Key;
             string label = $"the second shot on update {delay}";
-            using var play = new GlitchPlay("res://game/rooms/tourian/mother_brain.tscn", PixelPosition.FromWhole(984, 136), Facing.Left);
+            using var play = new GlitchPlay("rooms/tourian/mother_brain.room", PixelPosition.FromWhole(984, 136), Facing.Left);
             play.Session.Progress.Record("zebetite_destroyed_0");
             play.Restart(PixelPosition.FromWhole(984, 136), Facing.Left);
             Samus samus = play.Samus;
@@ -159,7 +159,7 @@ public sealed class ShotChecks
             : throw new CheckFailedException($"The capture has no column \"{name}\".");
         (int frameColumn, int xColumn, int yColumn, int energyColumn, int zebetiteColumn) = (Column("frame"), Column("x"), Column("y"), Column("health"), Column("zebetite"));
         var recorded = new CaptureCase(header, [.. lines.Skip(1).Select(line => line.Split(','))]);
-        using var play = new GlitchPlay("res://game/rooms/tourian/mother_brain.tscn", PixelPosition.FromWhole(900, 100), Facing.Left, viewAt: (768, 0));
+        using var play = new GlitchPlay("rooms/tourian/mother_brain.room", PixelPosition.FromWhole(900, 100), Facing.Left, viewAt: (768, 0));
         // The room is entered again with the probe's random number, 0x61, as its loading began with it: its turrets
         // draw their first waits as it is set up.
         play.Session.Random.Restart(0x61);

@@ -1,0 +1,236 @@
+{
+ "area": "norfair",
+ "map_cell": [25, 9],
+ "map_cells": [[0, 1], [1, 0], [1, 1], [1, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/kronic_boost_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [0, 1, 0, 1, 0, 2],
+   "scroll_layout": "KronicBoost"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/kronic_boost_in_heated_norfair.json"
+  },
+  "ToLavaDive": {
+   "kind": "door",
+   "at": [256, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/lava_dive.room",
+   "leads_to_exit": "ToKronicBoost",
+   "arrival_offset": [40, 40]
+  },
+  "ToMagdolliteTunnel": {
+   "kind": "door",
+   "at": [256, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/magdollite_tunnel.room",
+   "leads_to_exit": "ToKronicBoost",
+   "arrival_offset": [40, 40]
+  },
+  "ToSpikyAcidSnakesTunnel": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/spiky_acid_snakes_tunnel.room",
+   "leads_to_exit": "ToKronicBoost",
+   "arrival_offset": [40, 40]
+  },
+  "ToVolcano": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/volcano.room",
+   "leads_to_exit": "ToKronicBoost",
+   "arrival_offset": [-24, 40]
+  },
+  "Viola": {
+   "definition": "enemies/viola.json",
+   "at": [392, 168],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Viola2": {
+   "definition": "enemies/viola.json",
+   "at": [352, 456],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Viola3": {
+   "definition": "enemies/viola.json",
+   "at": [416, 520],
+   "starts_on": "right",
+   "crawl_speed": 0.75
+  },
+  "Viola4": {
+   "definition": "enemies/viola.json",
+   "at": [384, 600],
+   "starts_on": "left",
+   "presses_left": true,
+   "crawl_speed": 0.75
+  },
+  "Gate": {
+   "definition": "objects/gate.json",
+   "at": [112, 320]
+  },
+  "GateSwitch": {
+   "definition": "objects/gate_switch_blue_left.json",
+   "at": [112, 320],
+   "comes_back": "at_once",
+   "tells_when_opened": ["Gate"],
+   "tells_what": "toggle"
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_right.json",
+   "at": [272, 608],
+   "remembered": "plain",
+   "closes_behind_entry": "ToLavaDive",
+   "remembered_as": "kronic_boost_yellow_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [272, 96],
+   "closes_behind_entry": "ToMagdolliteTunnel"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToVolcano"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToSpikyAcidSnakesTunnel"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [240, 368],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [272, 368],
+   "target": "Screen0x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [272, 368],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [128, 336],
+   "size": [16, 64],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "at_entry": "ToSpikyAcidSnakesTunnel"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "close",
+   "at_entry": "ToSpikyAcidSnakesTunnel"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 724,
+   "high_surface": 724
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_kronic_boost.png"
+  }
+ }
+}

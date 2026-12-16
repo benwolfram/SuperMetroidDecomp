@@ -1,0 +1,72 @@
+{
+ "area": "norfair",
+ "map_cell": [4, 15],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/grapple_tutorial1_in_unheated_norfair.json",
+   "music": "upper_norfair",
+   "music_is_theme": true,
+   "screens": [2, 2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/grapple_tutorial1_in_unheated_norfair.json"
+  },
+  "ToGrappleBeam": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_beam.room",
+   "leads_to_exit": "ToGrappleTutorial1",
+   "arrival_offset": [40, 40]
+  },
+  "ToGrappleTutorial2": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_tutorial2.room",
+   "leads_to_exit": "ToGrappleTutorial1",
+   "arrival_offset": [-24, 40]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToGrappleBeam"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToGrappleTutorial2"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 192,
+   "high_surface": 192,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_stalactites.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

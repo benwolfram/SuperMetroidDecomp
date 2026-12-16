@@ -261,7 +261,7 @@ find newer versions in your repository.
   and the share of the ammunition found that the logic counts on, `ammunition_counted`), and how many layouts and seconds of processor time it may take (`attempts`, `seconds`). Its logic is
   `randomizer/logic.json` beside it, the maps MAP draws from `randomizer/maps.json` (each map: every room's place,
   `places`, as its room and `area|column|row`, and where every exit that leads anywhere leads, `leads`, each as
-  `room|exit`, a room named by its scene's path within `res://game/rooms/` without `.tscn`, as `crateria/landing_site`;
+  `room|exit`, a room named by its file's path within `rooms/` without `.room`, as `crateria/landing_site`;
   an exit it names not leads nowhere and is walled up; beside the maps, `shapes`, the cells a room takes on them where they
   are not its own, as rows of `#` and `.` parted by `/`), and the escape's timings a world of MAP is timed
   by, `randomizer/escape.json` (where it begins, `start`, and ends, `ship`, each a `room`, named as the maps name rooms, and an `exit`, and each room's

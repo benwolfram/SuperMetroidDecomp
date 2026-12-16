@@ -1,0 +1,94 @@
+{
+ "area": "maridia",
+ "map_cell": [23, 13],
+ "map_cells": [[0, 0], [0, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/east_aqueduct_quicksand_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1],
+   "scroll_layout": "EastAqueductQuicksand"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/east_aqueduct_quicksand_in_sandy_maridia.json"
+  },
+  "ToEastSandHole": {
+   "kind": "door",
+   "at": [96, 496],
+   "travel": "down",
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/east_sand_hole.room",
+   "leads_to_exit": "FromEastAqueductQuicksandToEastSandHole",
+   "arrival_offset": [32, -24]
+  },
+  "Bull": {
+   "definition": "enemies/bull.json",
+   "at": [56, 216],
+   "acceleration_interval": 12,
+   "deceleration_interval": 5,
+   "maximum_speed": 4.99609375,
+   "always_active": true
+  },
+  "Bull2": {
+   "definition": "enemies/bull.json",
+   "at": [216, 152],
+   "acceleration_interval": 13,
+   "deceleration_interval": 5,
+   "maximum_speed": 4.99609375,
+   "always_active": true
+  },
+  "Bull3": {
+   "definition": "enemies/bull.json",
+   "at": [88, 376],
+   "acceleration_interval": 10,
+   "deceleration_interval": 4,
+   "maximum_speed": 5.99609375,
+   "always_active": true
+  },
+  "Bull4": {
+   "definition": "enemies/bull.json",
+   "at": [184, 312],
+   "acceleration_interval": 11,
+   "deceleration_interval": 4,
+   "maximum_speed": 5.99609375,
+   "always_active": true
+  },
+  "Bull5": {
+   "definition": "enemies/bull.json",
+   "at": [40, 40],
+   "acceleration_interval": 13,
+   "deceleration_interval": 5,
+   "maximum_speed": 3.99609375,
+   "always_active": true
+  },
+  "Bull6": {
+   "definition": "enemies/bull.json",
+   "at": [152, 456],
+   "acceleration_interval": 10,
+   "deceleration_interval": 4,
+   "maximum_speed": 5.99609375,
+   "always_active": true
+  },
+  "MaridiaSandFalls": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_falls.json",
+   "effect_name": "maridia_sand_falls"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_east_aqueduct_quicksand.png"
+  },
+  "FromAqueductToEastAqueductQuicksand": {
+   "kind": "door",
+   "at": [128, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

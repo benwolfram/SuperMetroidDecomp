@@ -1,0 +1,42 @@
+{
+ "area": "crateria",
+ "map_cell": [23, 8],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/map_station_room_door_on_left_in_map_statues.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/map_station_room_door_on_left_in_map_statues.json"
+  },
+  "ToPreMapFlyway": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/pre_map_flyway.room",
+   "leads_to_exit": "ToCrateriaMap",
+   "arrival_offset": [40, 40]
+  },
+  "MapStation": {
+   "definition": "objects/map_station.json",
+   "at": [144, 160]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToPreMapFlyway"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_map_station_room_door_on_left.png"
+  }
+ }
+}

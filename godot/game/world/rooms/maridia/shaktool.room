@@ -1,0 +1,125 @@
+{
+ "area": "maridia",
+ "map_cell": [28, 16],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "shaktool_cleared_path": {
+   "when": {
+    "fact_recorded": "shaktool_cleared_path"
+   },
+   "layout_file": "rooms/maridia/shaktool_when_shaktool_cleared_path_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2],
+   "scroll_layout": "Shaktool"
+  },
+  "otherwise": {
+   "layout_file": "rooms/maridia/shaktool_default_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [2, 0, 0, 0],
+   "scroll_layout": "Shaktool"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/shaktool_default_in_sandy_maridia.json"
+  },
+  "ShownToDisplay1x0": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 0]
+  },
+  "ToEastPants": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_pants.room",
+   "leads_to_exit": "ToShaktool",
+   "arrival_offset": [40, 40]
+  },
+  "ToSpringball": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/springball.room",
+   "leads_to_exit": "ToShaktool",
+   "arrival_offset": [-24, 40]
+  },
+  "Shaktool": {
+   "definition": "enemies/shaktool.json",
+   "at": [168, 184]
+  },
+  "Yard": {
+   "definition": "enemies/yard.json",
+   "at": [920, 184],
+   "clockwise": false
+  },
+  "Yard2": {
+   "definition": "enemies/yard.json",
+   "at": [984, 80],
+   "starts_on": "right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToEastPants"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToSpringball"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 176,
+   "high_surface": 176,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_shaktool_default.png",
+   "scroll_share": [0.75, 1],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "shaktool_cleared_path"
+     }
+    ]
+   }
+  },
+  "ShaktoolPath": {
+   "kind": "shaktool_path",
+   "cleared_past": 840,
+   "starts_when": {
+    "all": []
+   },
+   "remembered_as": "shaktool_cleared_path",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "shaktool_cleared_path"
+     }
+    ]
+   }
+  },
+  "Backdrop2": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_shaktool_when_shaktool_cleared_path.png",
+   "scroll_share": [0.75, 1],
+   "present_when": {
+    "fact_recorded": "shaktool_cleared_path"
+   }
+  }
+ }
+}

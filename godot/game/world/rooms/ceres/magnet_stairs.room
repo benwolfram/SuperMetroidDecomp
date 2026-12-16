@@ -1,0 +1,154 @@
+{
+ "area": "ceres",
+ "map_cell": [15, 16],
+ "map_cells": [[0, 0], [0, 1]],
+ "versions": {
+  "ceres_ridley_defeated": {
+   "when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "layout_file": "rooms/ceres/magnet_stairs_in_white_ceres.json",
+   "keeps_music": true,
+   "screens": [1, 2]
+  },
+  "otherwise": {
+   "layout_file": "rooms/ceres/magnet_stairs_in_blue_ceres.json",
+   "keeps_music": true,
+   "screens": [1, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/ceres/magnet_stairs_in_blue_ceres.json"
+  },
+  "ToDeadScientist": {
+   "kind": "door",
+   "at": [240, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/ceres/dead_scientist.room",
+   "leads_to_exit": "ToMagnetStairs",
+   "arrival_offset": [-24, 40]
+  },
+  "ToFallingTile": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/ceres/falling_tile.room",
+   "leads_to_exit": "ToMagnetStairs",
+   "arrival_offset": [40, 40]
+  },
+  "CeresDoor": {
+   "definition": "objects/ceres_door_right.json",
+   "at": [32, 127],
+   "turns_with_enemies": true
+  },
+  "CeresDoor2": {
+   "definition": "objects/ceres_door_left.json",
+   "at": [224, 383],
+   "turns_with_enemies": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/ceres_capsule_hall.png",
+   "scroll_share": [0, 0.25],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Shaking": {
+   "kind": "ceres_shaking",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "DoorColours": {
+   "kind": "ceres_door_colours",
+   "colours_file": "objects/ceres_doors_escaping.json",
+   "doors": ["CeresDoor", "CeresDoor2"],
+   "starts_when": {
+    "fact_recorded": "ceres_ridley_escaped"
+   }
+  },
+  "Haze": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "ceres_ridley_defeated"
+     }
+    ]
+   }
+  },
+  "Steam": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [112, 156],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam2": {
+   "definition": "objects/ceres_steam_right.json",
+   "at": [194, 176],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam3": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [120, 278],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam4": {
+   "definition": "objects/ceres_steam_left.json",
+   "at": [62, 304],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Steam5": {
+   "definition": "objects/ceres_steam_up.json",
+   "at": [136, 404],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   },
+   "turns_with_enemies": true,
+   "turns_only_in_view": true
+  },
+  "Backdrop2": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/ceres_capsule_hall.png",
+   "scroll_share": [0, 0.75],
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  },
+  "Haze2": {
+   "kind": "overlay_effect",
+   "look_file": "effects/ceres_haze_escape.json",
+   "effect_name": "ceres_haze",
+   "present_when": {
+    "fact_recorded": "ceres_ridley_defeated"
+   }
+  }
+ }
+}

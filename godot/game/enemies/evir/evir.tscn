@@ -3,11 +3,10 @@
 [ext_resource type="Script" path="res://game/enemies/evir/Evir.cs" id="1"]
 [ext_resource type="Script" path="res://engine/collision/Collider.cs" id="2"]
 [ext_resource type="Script" path="res://engine/actors/components/ActorVisual.cs" id="3"]
-[ext_resource type="PackedScene" path="res://game/enemies/evir/evir_spit.tscn" id="4"]
 
 [node name="Evir" type="Node2D"]
 script = ExtResource("1")
-SpitScene = ExtResource("4")
+Spit = "enemies/evir_spit.json"
 DataFile = "enemies/evir.json"
 
 [node name="Visual" type="Node2D" parent="."]

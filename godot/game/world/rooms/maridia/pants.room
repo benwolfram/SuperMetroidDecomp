@@ -1,0 +1,390 @@
+{
+ "area": "maridia",
+ "map_cell": [26, 14],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/pants_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 1, 2, 2, 0],
+   "scroll_layout": "Pants"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/pants_in_sandy_maridia.json"
+  },
+  "ToEastPants": {
+   "kind": "door",
+   "at": [240, 864],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_pants.room",
+   "leads_to_exit": "ToPants",
+   "arrival_offset": [-24, 40]
+  },
+  "ToEastSandHall": {
+   "kind": "door",
+   "at": [0, 864],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/east_sand_hall.room",
+   "leads_to_exit": "ToPants",
+   "arrival_offset": [40, 40]
+  },
+  "ToPants": {
+   "kind": "door",
+   "at": [256, 864],
+   "travel": "left",
+   "leads_to_room": "rooms/maridia/pants.room",
+   "leads_to_exit": "ToEastPants",
+   "arrival_offset": [40, 40]
+  },
+  "ToShaktool": {
+   "kind": "door",
+   "at": [496, 608],
+   "leads_to_room": "rooms/maridia/shaktool.room",
+   "leads_to_exit": "ToEastPants",
+   "arrival_offset": [-24, 40]
+  },
+  "MaridiaFly": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [80, 80]
+  },
+  "MaridiaFly2": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [48, 120]
+  },
+  "MaridiaFly3": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [184, 80]
+  },
+  "Puyo": {
+   "definition": "enemies/puyo.json",
+   "at": [368, 668],
+   "hop_cooldown": 128,
+   "big_hop_distance": 22,
+   "look": "pants"
+  },
+  "Puyo2": {
+   "definition": "enemies/puyo.json",
+   "at": [352, 508],
+   "hop_cooldown": 128,
+   "big_hop_distance": 22,
+   "look": "pants"
+  },
+  "MaridiaFly4": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [368, 120]
+  },
+  "MaridiaFly5": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [408, 112]
+  },
+  "MaridiaFly6": {
+   "definition": "enemies/maridia_fly.json",
+   "at": [144, 112]
+  },
+  "Puyo3": {
+   "definition": "enemies/puyo.json",
+   "at": [448, 732],
+   "big_hop_distance": 22,
+   "look": "pants"
+  },
+  "Puyo4": {
+   "definition": "enemies/puyo.json",
+   "at": [384, 812],
+   "hop_cooldown": 48,
+   "big_hop_distance": 22,
+   "look": "pants"
+  },
+  "Puyo5": {
+   "definition": "enemies/puyo.json",
+   "at": [416, 412],
+   "hop_cooldown": 64,
+   "big_hop_distance": 22,
+   "look": "pants"
+  },
+  "Puyo6": {
+   "definition": "enemies/puyo.json",
+   "at": [336, 1008],
+   "hop_cooldown": 16,
+   "big_hop_distance": 8,
+   "look": "pants"
+  },
+  "Puyo7": {
+   "definition": "enemies/puyo.json",
+   "at": [432, 1008],
+   "hop_cooldown": 8,
+   "big_hop_distance": 8,
+   "look": "pants"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 608]
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 864],
+   "closes_behind_entry": "ToEastSandHall"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 864],
+   "closes_behind_entry": "ToEastPants"
+  },
+  "BlueCap4": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [272, 864]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [96, 800],
+   "size": [64, 16],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [96, 800],
+   "size": [64, 16],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [96, 800],
+   "size": [64, 16],
+   "target": "Screen0x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [96, 800],
+   "size": [64, 16],
+   "target": "Screen1x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [96, 800],
+   "size": [64, 16],
+   "target": "Screen0x3",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [96, 800],
+   "size": [64, 16],
+   "target": "Screen1x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [208, 64],
+   "size": [16, 144],
+   "target": "Screen0x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [208, 64],
+   "size": [16, 144],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [208, 64],
+   "size": [16, 144],
+   "target": "Screen0x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll10": {
+   "kind": "trigger",
+   "at": [208, 64],
+   "size": [16, 144],
+   "target": "Screen1x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll11": {
+   "kind": "trigger",
+   "at": [208, 64],
+   "size": [16, 144],
+   "target": "Screen0x3",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll12": {
+   "kind": "trigger",
+   "at": [208, 64],
+   "size": [16, 144],
+   "target": "Screen1x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll13": {
+   "kind": "trigger",
+   "at": [288, 112],
+   "size": [16, 128],
+   "target": "Screen0x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll14": {
+   "kind": "trigger",
+   "at": [288, 112],
+   "size": [16, 128],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll15": {
+   "kind": "trigger",
+   "at": [288, 112],
+   "size": [16, 128],
+   "target": "Screen0x2",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll16": {
+   "kind": "trigger",
+   "at": [288, 112],
+   "size": [16, 128],
+   "target": "Screen1x2",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll17": {
+   "kind": "trigger",
+   "at": [288, 112],
+   "size": [16, 128],
+   "target": "Screen0x3",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll18": {
+   "kind": "trigger",
+   "at": [336, 688],
+   "size": [48, 16],
+   "target": "Screen1x2",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll19": {
+   "kind": "trigger",
+   "at": [336, 688],
+   "size": [48, 16],
+   "target": "Screen1x3",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "close",
+   "at_entry": "ToEastSandHall"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "close",
+   "at_entry": "ToEastPants"
+  },
+  "Arriving3": {
+   "kind": "trigger",
+   "target": "Screen1x3",
+   "what": "close",
+   "at_entry": "ToEastPants"
+  },
+  "Arriving4": {
+   "kind": "trigger",
+   "target": "Screen0x2",
+   "what": "close",
+   "at_entry": "ToEastPants"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 688,
+   "high_surface": 688,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_pants.png",
+   "scroll_share": [1, 0.75]
+  }
+ }
+}

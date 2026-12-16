@@ -1,0 +1,25 @@
+{
+ "view_held": true,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "at": [0, -8],
+   "layout_file": "cinematics/intro_mother_brain_room.json"
+  },
+  "Start": {
+   "kind": "entry_point",
+   "at": [155, 115]
+  },
+  "MotherBrain": {
+   "definition": "cinematics/intro_mother_brain.json",
+   "at": [56, 111]
+  },
+  "FightLights": {
+   "kind": "colour_effect",
+   "steps_file": "cinematics/intro_mother_brain_room_lights.json",
+   "on_backdrops": false,
+   "effect_name": "fight_lights",
+   "starts_active": false
+  }
+ }
+}

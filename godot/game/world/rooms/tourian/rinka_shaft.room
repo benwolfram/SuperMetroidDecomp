@@ -1,0 +1,96 @@
+{
+ "area": "tourian",
+ "map_cell": [17, 17],
+ "map_cells": [[0, 0], [0, 1], [0, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/rinka_shaft_in_tourian.json",
+   "music": "tourian",
+   "music_set": "tourian",
+   "screens": [1, 1, 1],
+   "scroll_layout": "RinkaShaft"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/rinka_shaft_in_tourian.json"
+  },
+  "ToMotherBrain": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/mother_brain.room",
+   "leads_to_exit": "ToRinkaShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToMotherBrainSave": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/mother_brain_save.room",
+   "leads_to_exit": "ToRinkaShaft",
+   "arrival_offset": [40, 40]
+  },
+  "ToTourianEyeDoor": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/tourian_eye_door.room",
+   "leads_to_exit": "ToRinkaShaft",
+   "arrival_offset": [40, 40]
+  },
+  "Rinka": {
+   "definition": "enemies/rinka.json",
+   "at": [232, 440],
+   "respawns_when_killed": true
+  },
+  "Rinka2": {
+   "definition": "enemies/rinka.json",
+   "at": [232, 520],
+   "respawns_when_killed": true
+  },
+  "Rinka3": {
+   "definition": "enemies/rinka.json",
+   "at": [8, 584],
+   "respawns_when_killed": true
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 608],
+   "remembered": "plain",
+   "closes_behind_entry": "ToMotherBrain",
+   "remembered_as": "rinka_shaft_red_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToTourianEyeDoor"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToMotherBrainSave"
+  },
+  "TourianGlowingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+  },
+  "ThrobbingLights": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianGlowingArkanoidBlocksAndRedOrbs"],
+   "throw_strength": 60
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/tourian_pipe_room_vertical_separation.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

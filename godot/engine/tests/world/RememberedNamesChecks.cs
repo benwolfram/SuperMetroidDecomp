@@ -86,7 +86,7 @@ public sealed class RememberedNamesChecks
     public void AGameWhoseRoomsShareANameDoesNotStart()
     {
         var loop = new GameLoop();
-        var definition = new SharedNameDefinition { Rooms = ["first", "second"] };
+        var definition = new SharedNameDefinition();
         Expect.Throws<InvalidOperationException>(() => loop.StartStandIn(definition, new ScriptedInputSource()));
         Expect.Throws<InvalidOperationException>(loop.Step);
         loop.Free();

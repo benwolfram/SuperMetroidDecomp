@@ -1,0 +1,76 @@
+{
+ "area": "brinstar",
+ "map_cell": [8, 11],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/green_brinstar_beetoms_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [2],
+   "scroll_layout": "GreenBrinstarBeetoms"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/green_brinstar_beetoms_in_green_blue_brinstar.json"
+  },
+  "ToEtecoonEnergyTank": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/etecoon_energy_tank.room",
+   "leads_to_exit": "ToGreenBrinstarBeetoms",
+   "arrival_offset": [40, 40]
+  },
+  "ToGreenBrinstarMainShaft": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_main_shaft.room",
+   "leads_to_exit": "ToGreenBrinstarBeetoms",
+   "arrival_offset": [-24, 40]
+  },
+  "Beetom": {
+   "definition": "enemies/beetom.json",
+   "at": [80, 184]
+  },
+  "Beetom2": {
+   "definition": "enemies/beetom.json",
+   "at": [112, 184]
+  },
+  "Beetom3": {
+   "definition": "enemies/beetom.json",
+   "at": [144, 184]
+  },
+  "Beetom4": {
+   "definition": "enemies/beetom.json",
+   "at": [176, 184]
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToEtecoonEnergyTank"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [224, 96],
+   "closes_behind_entry": "ToGreenBrinstarMainShaft"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_horizontal_glow_patches.png",
+   "scroll_share": [0, 0]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "area": "norfair",
+ "map_cell": [10, 11],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/post_crocomire_farming_in_heated_norfair.json",
+   "music": "upper_norfair",
+   "music_set": "upper_norfair",
+   "screens": [1, 1, 1, 1],
+   "scroll_layout": "PostCrocomireFarming"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/post_crocomire_farming_in_heated_norfair.json"
+  },
+  "ToCrocomire": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/crocomire.room",
+   "leads_to_exit": "ToPostCrocomireFarming",
+   "arrival_offset": [-24, 40]
+  },
+  "ToPostCrocomirePowerBombs": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/post_crocomire_power_bombs.room",
+   "leads_to_exit": "ToPostCrocomireFarming",
+   "arrival_offset": [40, 40]
+  },
+  "ToPostCrocomireSave": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/post_crocomire_save.room",
+   "leads_to_exit": "ToPostCrocomireFarming",
+   "arrival_offset": [-24, 40]
+  },
+  "ToPostCrocomireShaft": {
+   "kind": "door",
+   "at": [96, 496],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/post_crocomire_shaft.room",
+   "leads_to_exit": "ToPostCrocomireFarming",
+   "arrival_offset": [32, -24]
+  },
+  "Gamet": {
+   "definition": "enemies/gamet.json",
+   "at": [304, 456],
+   "trigger_width": 48,
+   "speed": 3,
+   "always_active": true
+  },
+  "Gamet2": {
+   "definition": "enemies/gamet.json",
+   "at": [304, 456],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": -16,
+   "departure_wait": 96,
+   "always_active": true
+  },
+  "Gamet3": {
+   "definition": "enemies/gamet.json",
+   "at": [304, 456],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": -32,
+   "departure_wait": 88,
+   "always_active": true
+  },
+  "Gamet4": {
+   "definition": "enemies/gamet.json",
+   "at": [304, 456],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": 16,
+   "departure_wait": 112,
+   "always_active": true
+  },
+  "Gamet5": {
+   "definition": "enemies/gamet.json",
+   "at": [304, 456],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": 32,
+   "departure_wait": 120,
+   "always_active": true
+  },
+  "GrappleRipper": {
+   "definition": "enemies/grapple_ripper.json",
+   "at": [256, 80],
+   "speed": 1,
+   "patrol_left": 232,
+   "patrol_right": 304,
+   "starts_facing": "right",
+   "always_active": true
+  },
+  "SuspensorPlatform": {
+   "definition": "enemies/suspensor_platform.json",
+   "at": [344, 328],
+   "speed": 0,
+   "fastest_mark": 40,
+   "always_active": true
+  },
+  "RedCap": {
+   "definition": "objects/door_cap_red_right.json",
+   "at": [16, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToPostCrocomirePowerBombs",
+   "remembered_as": "post_crocomire_farming_red_door_facing_right"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToCrocomire"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 352],
+   "closes_behind_entry": "ToPostCrocomireSave"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 464],
+   "closes_behind_entry": "ToPostCrocomireShaft"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_post_crocomire_farming.png"
+  }
+ }
+}

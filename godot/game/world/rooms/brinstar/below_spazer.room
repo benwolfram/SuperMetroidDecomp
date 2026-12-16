@@ -1,0 +1,287 @@
+{
+ "area": "brinstar",
+ "map_cell": [36, 18],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/below_spazer_in_red_brinstar_kraid.json",
+   "music": "red_brinstar",
+   "music_is_theme": true,
+   "screens": [0, 0, 2, 2],
+   "scroll_layout": "BelowSpazer"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/below_spazer_in_red_brinstar_kraid.json"
+  },
+  "ToSkreeBoost": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/skree_boost.room",
+   "leads_to_exit": "ToBelowSpazer",
+   "arrival_offset": [40, 40]
+  },
+  "ToSpazer": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/spazer.room",
+   "leads_to_exit": "ToBelowSpazer",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWestTunnel": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/west_tunnel.room",
+   "leads_to_exit": "ToBelowSpazer",
+   "arrival_offset": [-24, 40]
+  },
+  "YappingMaw": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [400, 456],
+   "activation_distance": 48
+  },
+  "YappingMaw2": {
+   "definition": "enemies/yapping_maw.json",
+   "at": [128, 456],
+   "activation_distance": 48
+  },
+  "Cacatac": {
+   "definition": "enemies/cacatac.json",
+   "at": [264, 403],
+   "travel_distance": 16,
+   "speed": 0.125,
+   "look": "noob_bridge"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [480, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToSpazer",
+   "remembered_as": "below_spazer_green_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToSkreeBoost"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 352],
+   "closes_behind_entry": "ToWestTunnel"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [256, 272],
+   "size": [64, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [256, 272],
+   "size": [64, 16],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [256, 320],
+   "size": [64, 16],
+   "target": "Screen0x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [256, 320],
+   "size": [64, 16],
+   "target": "Screen1x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [256, 320],
+   "size": [64, 16],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [256, 320],
+   "size": [64, 16],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [128, 272],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [128, 272],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [128, 320],
+   "target": "Screen0x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll10": {
+   "kind": "trigger",
+   "at": [128, 320],
+   "target": "Screen1x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll11": {
+   "kind": "trigger",
+   "at": [128, 320],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll12": {
+   "kind": "trigger",
+   "at": [128, 320],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll13": {
+   "kind": "trigger",
+   "at": [32, 272],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll14": {
+   "kind": "trigger",
+   "at": [32, 272],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll15": {
+   "kind": "trigger",
+   "at": [32, 320],
+   "target": "Screen0x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll16": {
+   "kind": "trigger",
+   "at": [32, 320],
+   "target": "Screen1x0",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll17": {
+   "kind": "trigger",
+   "at": [32, 320],
+   "target": "Screen0x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll18": {
+   "kind": "trigger",
+   "at": [32, 320],
+   "target": "Screen1x1",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "at_entry": "ToSpazer"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "at_entry": "ToSpazer"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 446,
+   "high_surface": 446,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_vertical_brick.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

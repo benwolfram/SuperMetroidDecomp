@@ -4,6 +4,9 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public sealed partial class ItemTypeData
 {
+    /// <summary>The scene a thing placed by this file is made from (<see cref="DefinitionData"/>); none for values no thing is placed by.</summary>
+    public string? Scene { get; set; }
+
     /// <summary>Its name.</summary>
     public string Name { get; set; } = "";
 

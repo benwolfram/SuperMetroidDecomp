@@ -1,0 +1,154 @@
+{
+ "area": "tourian",
+ "map_cell": [11, 19],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/tourian/tourian_escape1_in_tourian.json",
+   "music": "escape",
+   "music_set": "ridley_and_draygon_battles",
+   "screens": [1, 1],
+   "scroll_layout": "TourianEscape1"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/tourian/tourian_escape1_in_tourian.json"
+  },
+  "ToMotherBrain": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/tourian/mother_brain.room",
+   "leads_to_exit": "ToTourianEscape1",
+   "arrival_offset": [-24, 40]
+  },
+  "ToTourianEscape2": {
+   "kind": "door",
+   "at": [96, 240],
+   "travel": "down",
+   "samus_step": 2,
+   "size": [64, 16],
+   "leads_to_room": "rooms/tourian/tourian_escape2.room",
+   "leads_to_exit": "ToTourianEscape1",
+   "arrival_offset": [32, -24]
+  },
+  "ShutterDestroyable": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [440, 64],
+   "trigger_amount": 16,
+   "speed": 0.5,
+   "rest_after_up": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable2": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [440, 192],
+   "trigger_amount": 16,
+   "moves_up_first": true,
+   "speed": 0.5,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable3": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [360, 64],
+   "trigger_amount": 16,
+   "speed": 0.5,
+   "rest_after_up": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable4": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [360, 192],
+   "trigger_amount": 16,
+   "moves_up_first": true,
+   "speed": 0.5,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable5": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [280, 64],
+   "trigger_amount": 24,
+   "speed": 0.5,
+   "rest_after_up": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable6": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [280, 192],
+   "trigger_amount": 24,
+   "moves_up_first": true,
+   "speed": 0.5,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable7": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [200, 64],
+   "trigger_amount": 32,
+   "speed": 0.5,
+   "rest_after_up": 0,
+   "always_active": true
+  },
+  "ShutterDestroyable8": {
+   "definition": "enemies/shutter_destroyable.json",
+   "at": [200, 192],
+   "trigger_amount": 32,
+   "moves_up_first": true,
+   "speed": 0.5,
+   "rest_after_down": 0,
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_up.json",
+   "at": [96, 192],
+   "closes_behind_entry": "ToTourianEscape2"
+  },
+  "TourianBackgroundRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_background_red_flashing.json",
+   "effect_name": "tourian_background_red_flashing"
+  },
+  "TourianGeneralLevelRedFlashing": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_general_level_red_flashing.json",
+   "effect_name": "tourian_general_level_red_flashing"
+  },
+  "TourianRedFlashingArkanoidBlocksAndRedOrbs": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/tourian_red_flashing_arkanoid_blocks_and_red_orbs.json",
+   "effect_name": "tourian_red_flashing_arkanoid_blocks_and_red_orbs"
+  },
+  "RedFlash": {
+   "kind": "heat_glow",
+   "glows_with": ["TourianBackgroundRedFlashing", "TourianGeneralLevelRedFlashing", "TourianRedFlashingArkanoidBlocksAndRedOrbs"],
+   "throws": false,
+   "glows_red_as_shown": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "glows_red_as_shown": true,
+   "picture": "backdrops/{graphics}/tourian_pipe_room_letterbox.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "Escape": {
+   "kind": "escape_room",
+   "turns_harder": false,
+   "small_explosion_effect": "effects/small_explosion.json",
+   "dust_puff_effect": "effects/smoke_puff.json",
+   "smoke_effect": "effects/smoke.json",
+   "short_dust_cloud_effect": "effects/short_big_dust_cloud.json",
+   "big_dust_cloud_effect": "effects/big_dust_cloud.json",
+   "small_explosion_sound": "enemy_small_explosion",
+   "smoke_sound": "enemy_big_explosion",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

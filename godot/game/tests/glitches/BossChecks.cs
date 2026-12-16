@@ -176,7 +176,7 @@ public sealed class BossChecks
     private sealed record BossFight(string Room, PixelPosition At, (int X, int Y) View, Action<Samus> Equip, Func<Room, Enemy> Boss);
 
     /// <summary>Phantoon's room: Samus at 128,187 with the Varia Suit, no beams, 100 missiles and 999 energy.</summary>
-    private static BossFight PhantoonFight { get; } = new("res://game/rooms/wrecked_ship/phantoon.tscn", PixelPosition.FromWhole(128, 187), (32, 21),
+    private static BossFight PhantoonFight { get; } = new("rooms/wrecked_ship/phantoon.room", PixelPosition.FromWhole(128, 187), (32, 21),
         samus =>
         {
             samus.Inventory.Grant(Equipment.VariaSuit);
@@ -186,7 +186,7 @@ public sealed class BossChecks
         room => room.Enemies.OfType<Phantoon>().Single());
 
     /// <summary>Botwoon's room: Samus at 192,187 with the X-ray Scope, the Charge and Plasma Beams, and 999 energy.</summary>
-    private static BossFight BotwoonFight { get; } = new("res://game/rooms/maridia/botwoon.tscn", PixelPosition.FromWhole(192, 187), (96, 21),
+    private static BossFight BotwoonFight { get; } = new("rooms/maridia/botwoon.room", PixelPosition.FromWhole(192, 187), (96, 21),
         samus =>
         {
             foreach (string equipment in new[] { Equipment.XrayScope, Equipment.ChargeBeam, Equipment.PlasmaBeam })
@@ -196,7 +196,7 @@ public sealed class BossChecks
         room => room.Enemies.OfType<Botwoon>().Single());
 
     /// <summary>Draygon's room: Samus at 256,443 with the Gravity Suit, the X-ray Scope, the Charge and Plasma Beams, and 999 energy.</summary>
-    private static BossFight DraygonFight { get; } = new("res://game/rooms/maridia/draygon.tscn", PixelPosition.FromWhole(256, 443), (160, 277),
+    private static BossFight DraygonFight { get; } = new("rooms/maridia/draygon.room", PixelPosition.FromWhole(256, 443), (160, 277),
         samus =>
         {
             foreach (string equipment in new[] { Equipment.GravitySuit, Equipment.XrayScope, Equipment.ChargeBeam, Equipment.PlasmaBeam })
@@ -206,7 +206,7 @@ public sealed class BossChecks
         room => room.Enemies.OfType<Draygon>().Single());
 
     /// <summary>The Metal Pirates' room: Samus at 328,187 with the Varia Suit, the X-ray Scope, the Plasma Beam and 999 energy; the first of its Pirates.</summary>
-    private static BossFight SteelPirateFight { get; } = new("res://game/rooms/norfair/metal_pirates.tscn", PixelPosition.FromWhole(328, 187), (232, 21),
+    private static BossFight SteelPirateFight { get; } = new("rooms/norfair/metal_pirates.room", PixelPosition.FromWhole(328, 187), (232, 21),
         samus =>
         {
             foreach (string equipment in new[] { Equipment.VariaSuit, Equipment.XrayScope, Equipment.PlasmaBeam })

@@ -58,7 +58,7 @@ public sealed class GlitchAssets : IDisposable
     /// the data stand. What is worked out once for a library, the world of its rooms among it, is then worked out once
     /// for a room and not for each of the cases played in it.
     /// </summary>
-    public ContentLibrary Library => _library ??= new ContentLibrary(Root);
+    public ContentLibrary Library => _library ??= new ContentLibrary(Root, OwnFiles.All);
 
     /// <summary>Writes <paramref name="room"/>'s layout, and returns its path within the assets.</summary>
     public string WriteLayout(GlitchRoom room)
@@ -90,7 +90,7 @@ public sealed class GlitchAssets : IDisposable
         if (!_ofLayouts.TryGetValue(path, out (string Layout, ContentLibrary Library) kept) || kept.Layout != text)
         {
             File.WriteAllText(Path.Combine(Root, path), text);
-            _ofLayouts[path] = kept = (text, new ContentLibrary(Root));
+            _ofLayouts[path] = kept = (text, new ContentLibrary(Root, OwnFiles.All));
         }
 
         _library = kept.Library;

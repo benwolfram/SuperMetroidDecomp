@@ -1,0 +1,170 @@
+{
+ "area": "crateria",
+ "map_cell": [33, 5],
+ "map_cells": [[0, 0], [1, 0], [1, 1], [1, 2], [2, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/crateria_kihunter_in_upper_crateria.json",
+   "music": "crateria_arrival",
+   "music_is_theme": true,
+   "screens": [2, 2, 2, 0, 0, 0, 0, 1, 0],
+   "scroll_layout": "CrateriaKihunter"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/crateria_kihunter_in_upper_crateria.json"
+  },
+  "ToCrateriaTube": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/crateria_tube.room",
+   "leads_to_exit": "ToCrateriaKihunter",
+   "arrival_offset": [40, 40]
+  },
+  "ToMoat": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/crateria/moat.room",
+   "leads_to_exit": "ToCrateriaKihunter",
+   "arrival_offset": [-24, 40]
+  },
+  "ToRedBrinstarElevator": {
+   "kind": "door",
+   "at": [352, 752],
+   "travel": "down",
+   "samus_step": 1.75,
+   "size": [64, 16],
+   "leads_to_room": "rooms/crateria/red_brinstar_elevator.room",
+   "leads_to_exit": "ToCrateriaKihunter",
+   "arrival_offset": [32, -24]
+  },
+  "KihunterGreen": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [612, 115],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "KihunterGreen2": {
+   "definition": "enemies/ki_hunter_green.json",
+   "at": [168, 135],
+   "wings_lost_at_health": 32,
+   "always_active": true
+  },
+  "Sciser": {
+   "definition": "enemies/sciser.json",
+   "at": [408, 472],
+   "always_active": true,
+   "look": "crateria_kihunter"
+  },
+  "Sciser2": {
+   "definition": "enemies/sciser.json",
+   "at": [357, 538],
+   "presses_left": true,
+   "look": "crateria_kihunter"
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_left.json",
+   "at": [736, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToMoat",
+   "remembered_as": "crateria_kihunter_yellow_door_facing_left"
+  },
+  "YellowCap2": {
+   "definition": "objects/door_cap_yellow_up.json",
+   "at": [352, 720],
+   "remembered": "plain",
+   "closes_behind_entry": "ToRedBrinstarElevator",
+   "remembered_as": "crateria_kihunter_yellow_door_facing_up"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToCrateriaTube"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [368, 240],
+   "size": [32, 16],
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [368, 240],
+   "size": [32, 16],
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [352, 192],
+   "size": [64, 16],
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [352, 192],
+   "size": [64, 16],
+   "target": "Screen1x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_fully",
+   "at_entry": "ToRedBrinstarElevator"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x1",
+   "what": "open_fully",
+   "at_entry": "ToRedBrinstarElevator"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_rocks.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

@@ -21,7 +21,7 @@ public sealed class RandomizerChecks
     [Check]
     public void TheModGivesTheRandomizerAndTheGameAloneDoesNot()
     {
-        var content = new ContentLibrary(ContentLibrary.ProjectFolder);
+        var content = ContentLibrary.ForProject();
         Expect.False(RandomizerFiles.AreIn(content));
         content.LayOver([ModFolder]);
         Expect.True(RandomizerFiles.AreIn(content));
@@ -130,7 +130,7 @@ public sealed class RandomizerChecks
     [Check]
     public void AWorldOfMapClampsSamusArrivingThroughASandEntry()
     {
-        const string tank = "res://game/rooms/maridia/botwoon_energy_tank.tscn", hole = "res://game/rooms/maridia/east_sand_hole.tscn";
+        const string tank = "rooms/maridia/botwoon_energy_tank.room", hole = "rooms/maridia/east_sand_hole.room";
         using var play = new Glitches.GlitchPlay(tank, PixelPosition.FromWhole(848, 200), Facing.Right);
         WorldIndex index = play.Session.WorldIndex;
         var leads = new Dictionary<ExitRef, ExitRef?>(index.Authored.Leads)
@@ -162,9 +162,9 @@ public sealed class RandomizerChecks
     [Check]
     public void ADoorJoinedAnewCarriesSamusToTheDoorTheLayoutJoinsItTo()
     {
-        using var play = new Glitches.GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
+        using var play = new Glitches.GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
         WorldIndex index = play.Session.WorldIndex;
-        var hall = new ExitRef("res://game/rooms/norfair/main_hall.tscn", "ToAcidStatue");
+        var hall = new ExitRef("rooms/norfair/main_hall.room", "ToAcidStatue");
         ExitRef statue = index.Exit(hall).LeadsTo ?? throw new CheckFailedException("Main Hall's door leads nowhere.");
         AuthoredDoor other = index.Exits.OfType<AuthoredDoor>()
             .Where(door => door.Travel == Door.Way.Right && door.SamusStep > 0 && door.LeadsTo is { } to && index.Exit(to).LeadsTo == door.Ref
@@ -195,7 +195,7 @@ public sealed class RandomizerChecks
     [Check]
     public void SamusComesIntoSporeSpawnsRoomFromAboveWhileHeLivesAndGoesBackOut()
     {
-        const string above = "res://game/rooms/brinstar/spore_spawn_super.tscn", room = "res://game/rooms/brinstar/spore_spawn.tscn";
+        const string above = "rooms/brinstar/spore_spawn_super.room", room = "rooms/brinstar/spore_spawn.room";
         using var play = new Glitches.GlitchPlay(above, PixelPosition.FromWhole(64, 139), Facing.Left);
         play.Session.Progress.Record(Data.StoryEvents.AllItemsSpawn);
         Expect.True(GoesThrough(GameAction.Left, room), "she comes into Spore Spawn's room from above");
@@ -255,7 +255,7 @@ public sealed class RandomizerChecks
     [Check]
     public void AnElevatorWhoseDoorTheLayoutLeadsNowhereStaysAtRest()
     {
-        const string room = "res://game/rooms/brinstar/morph_ball.tscn";
+        const string room = "rooms/brinstar/morph_ball.room";
         using var play = new Glitches.GlitchPlay(room, PixelPosition.FromWhole(1360, 680), Facing.Right);
         WorldIndex index = play.Session.WorldIndex;
         var shaft = new ExitRef(room, "ToElevatorToBlueBrinstar");
@@ -344,7 +344,7 @@ public sealed class RandomizerChecks
     [Check]
     public void EveryMapOfThePoolJoinsIntoOneMapOfTheWorld()
     {
-        using var play = new Glitches.GlitchPlay("res://game/rooms/crateria/landing_site.tscn", PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
+        using var play = new Glitches.GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
         WorldIndex index = play.Session.WorldIndex;
         MapPool pool = RandomizerFiles.Maps(RandomizerContent());
         IReadOnlyList<PoolMap> maps = pool.Maps;
@@ -417,7 +417,7 @@ public sealed class RandomizerChecks
     [Check]
     public void AWorldOfMapDrawsEachRoomsOwnCellsWhereItNowLiesFromItsOwnAreasSheets()
     {
-        using var play = new Glitches.GlitchPlay("res://game/rooms/crateria/landing_site.tscn", PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
+        using var play = new Glitches.GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
         WorldIndex index = play.Session.WorldIndex;
         MapPool pool = RandomizerFiles.Maps(RandomizerContent());
         PoolMap map = pool.Maps[0];
@@ -450,7 +450,7 @@ public sealed class RandomizerChecks
     [Check]
     public void ADoorStandsInItsRoomInTheColourItWasDealt()
     {
-        const string site = "res://game/rooms/crateria/landing_site.tscn";
+        const string site = "rooms/crateria/landing_site.room";
         var door = new ExitRef(site, "ToCrateriaTube");
         using var play = new Glitches.GlitchPlay(site, PixelPosition.FromWhole(1152, 1160), Facing.Right, null);
         WorldIndex index = play.Session.WorldIndex;
@@ -476,7 +476,7 @@ public sealed class RandomizerChecks
     [Check]
     public void ADealtDoorsCapStandsAtItsDoorAndInItsOwnHalfOfTheRoom()
     {
-        const string shaft = "res://game/rooms/brinstar/green_brinstar_main_shaft.tscn", speedway = "res://game/rooms/norfair/crocomire_speedway.tscn";
+        const string shaft = "rooms/brinstar/green_brinstar_main_shaft.room", speedway = "rooms/norfair/crocomire_speedway.room";
         var left = new ExitRef(shaft, "ToItsRightSide");
         var right = new ExitRef(shaft, "ToItsLeftSide");
         var save = new ExitRef(speedway, "ToCrocomireSave");
@@ -511,7 +511,7 @@ public sealed class RandomizerChecks
 
     private static ContentLibrary RandomizerContent()
     {
-        var content = new ContentLibrary(ContentLibrary.ProjectFolder);
+        var content = ContentLibrary.ForProject();
         content.LayOver([ModFolder]);
         return content;
     }

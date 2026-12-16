@@ -8,7 +8,7 @@ namespace Engine.Input;
 /// </summary>
 /// <remarks>
 /// <code>
-/// { "room": "res://game/rooms/demo.tscn", "entry_point": "Start",
+/// { "room": "rooms/crateria/landing_site.room", "entry_point": "Start",
 ///   "inputs": [ { "held": ["right"], "updates": 60 }, { "held": ["right", "jump"], "updates": 20 }, { "held": [], "updates": 30 } ] }
 /// </code>
 /// An action counts as newly pressed on the first update it is held after one it was not. A stretch whose recording

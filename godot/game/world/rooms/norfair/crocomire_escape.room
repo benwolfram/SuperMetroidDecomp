@@ -1,0 +1,163 @@
+{
+ "area": "norfair",
+ "map_cell": [11, 7],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/crocomire_escape_in_heated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 1, 2, 2, 2, 2],
+   "scroll_layout": "CrocomireEscape"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/crocomire_escape_in_heated_norfair.json"
+  },
+  "ToBusinessCenter": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/business_center.room",
+   "leads_to_exit": "ToCrocomireEscape",
+   "arrival_offset": [40, 40]
+  },
+  "ToCrocomireSpeedway": {
+   "kind": "door",
+   "at": [1008, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/crocomire_speedway.room",
+   "leads_to_exit": "ToCrocomireEscape",
+   "arrival_offset": [-24, 40]
+  },
+  "Dragon": {
+   "definition": "enemies/dragon.json",
+   "at": [896, 488],
+   "listed_after_wing": "Geruta",
+   "look": "crocomire_escape"
+  },
+  "Geruta": {
+   "definition": "enemies/geruta.json",
+   "at": [918, 127]
+  },
+  "GerutaFlames": {
+   "definition": "enemies/geruta_flames.json",
+   "at": [918, 127],
+   "leader": "Geruta"
+  },
+  "Dragon2": {
+   "definition": "enemies/dragon.json",
+   "at": [704, 488],
+   "listed_after_wing": "Dragon3",
+   "look": "crocomire_escape"
+  },
+  "Dragon3": {
+   "definition": "enemies/dragon.json",
+   "at": [512, 488],
+   "listed_after_wing": "Dragon4",
+   "look": "crocomire_escape"
+  },
+  "Dragon4": {
+   "definition": "enemies/dragon.json",
+   "at": [320, 488],
+   "listed_after_wing": "Dragon5",
+   "look": "crocomire_escape"
+  },
+  "Dragon5": {
+   "definition": "enemies/dragon.json",
+   "at": [128, 488],
+   "look": "crocomire_escape"
+  },
+  "Gate": {
+   "definition": "objects/gate.json",
+   "at": [96, 80]
+  },
+  "GateSwitch": {
+   "definition": "objects/gate_switch_green_right.json",
+   "at": [96, 80],
+   "comes_back": "at_once",
+   "tells_when_opened": ["Gate"],
+   "tells_what": "toggle"
+  },
+  "MissileTank": {
+   "definition": "items/missile_tank.json",
+   "at": [216, 152],
+   "remembered_as": "crocomire_escape_exposed_missile_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToBusinessCenter"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 352],
+   "closes_behind_entry": "ToCrocomireSpeedway"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 440,
+   "high_surface": 440
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_crocomire_escape.png",
+   "scroll_share": [0.75, 1]
+  }
+ }
+}

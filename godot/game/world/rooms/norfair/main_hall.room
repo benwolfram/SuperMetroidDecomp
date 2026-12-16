@@ -1,0 +1,260 @@
+{
+ "area": "norfair",
+ "map_cell": [17, 12],
+ "map_cells": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 0], [4, 1], [4, 2], [5, 2], [6, 2], [7, 2]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/main_hall_in_heated_norfair.json",
+   "music": "lower_norfair",
+   "music_set": "lower_norfair",
+   "screens": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "MainHall"
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/main_hall_in_heated_norfair.json"
+  },
+  "ToAcidStatue": {
+   "kind": "door",
+   "at": [0, 608],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/acid_statue.room",
+   "leads_to_exit": "ToMainHall",
+   "arrival_offset": [40, 40]
+  },
+  "ToFastPillarsSetup": {
+   "kind": "door",
+   "at": [2032, 608],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/fast_pillars_setup.room",
+   "leads_to_exit": "ToMainHall",
+   "arrival_offset": [-24, 40]
+  },
+  "ToLowerNorfairElevator": {
+   "kind": "door",
+   "at": [1136, 0],
+   "travel": "up",
+   "size": [32, 16],
+   "leads_to_room": "rooms/norfair/lower_norfair_elevator.room",
+   "leads_to_exit": "ToMainHall",
+   "arrival_offset": [16, 40]
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [1152, 674],
+   "arrives_at_y": 24,
+   "rests_on": [1136, 672, 32, 16],
+   "turns_with_enemies": true
+  },
+  "Dragon": {
+   "definition": "enemies/dragon.json",
+   "at": [720, 760],
+   "listed_after_wing": "Dragon2",
+   "look": "main_hall"
+  },
+  "Dragon2": {
+   "definition": "enemies/dragon.json",
+   "at": [816, 760],
+   "listed_after_wing": "Hibashi",
+   "look": "main_hall"
+  },
+  "Hibashi": {
+   "definition": "enemies/hibashi.json",
+   "at": [407, 696],
+   "rest_updates": 80
+  },
+  "Hibashi2": {
+   "definition": "enemies/hibashi.json",
+   "at": [279, 680],
+   "rest_updates": 96
+  },
+  "Hibashi3": {
+   "definition": "enemies/hibashi.json",
+   "at": [151, 648],
+   "rest_updates": 96
+  },
+  "Hibashi4": {
+   "definition": "enemies/hibashi.json",
+   "at": [535, 696],
+   "rest_updates": 80
+  },
+  "Dragon3": {
+   "definition": "enemies/dragon.json",
+   "at": [568, 760],
+   "listed_after_wing": "Dragon4",
+   "look": "main_hall"
+  },
+  "Dragon4": {
+   "definition": "enemies/dragon.json",
+   "at": [312, 760],
+   "listed_after_wing": "Dragon5",
+   "look": "main_hall"
+  },
+  "Dragon5": {
+   "definition": "enemies/dragon.json",
+   "at": [440, 760],
+   "look": "main_hall"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 608],
+   "closes_behind_entry": "ToAcidStatue"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [2016, 608],
+   "closes_behind_entry": "ToFastPillarsSetup"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Screen2x0": {
+   "kind": "camera_zone",
+   "at": [512, 0]
+  },
+  "Screen3x0": {
+   "kind": "camera_zone",
+   "at": [768, 0]
+  },
+  "Screen5x0": {
+   "kind": "camera_zone",
+   "at": [1280, 0]
+  },
+  "Screen6x0": {
+   "kind": "camera_zone",
+   "at": [1536, 0]
+  },
+  "Screen7x0": {
+   "kind": "camera_zone",
+   "at": [1792, 0]
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen7x1": {
+   "kind": "camera_zone",
+   "at": [1792, 256]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [1136, 128],
+   "size": [32, 16],
+   "target": "Screen4x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [1136, 560],
+   "size": [32, 16],
+   "target": "Screen4x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [1136, 656],
+   "size": [32, 16],
+   "target": "Screen4x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid.json",
+   "low_surface": 705,
+   "high_surface": 705,
+   "tide_reach": 8
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_cavern_vertical_ruins.png",
+   "scroll_share": [0.75, 0]
+  },
+  "AtMainHallElevator": {
+   "kind": "entry_point",
+   "at": [1152, 648],
+   "places_view": true,
+   "view_at": [1024, 512]
+  }
+ }
+}

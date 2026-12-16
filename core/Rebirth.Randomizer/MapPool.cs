@@ -38,7 +38,7 @@ public sealed partial class MapPool
 }
 
 /// <summary>
-/// One map of the pool (<see cref="MapPool"/>). Its rooms are named short, by their scenes' paths within
+/// One map of the pool (<see cref="MapPool"/>). Its rooms are named short, by their files' paths within
 /// <see cref="RoomsFolder"/> without <see cref="SceneEnding"/> (<c>crateria/landing_site</c>), so that the pool the mod
 /// carries is the smaller.
 /// </summary>
@@ -46,11 +46,11 @@ public sealed partial class MapPool
 [JsonNaming(JsonCase.Snake)]
 public sealed partial class PoolMap
 {
-    /// <summary>The folder the rooms' scenes are in, which a map's names of rooms are within.</summary>
-    public const string RoomsFolder = "res://game/rooms/";
+    /// <summary>The folder the rooms' files are in, which a map's names of rooms are within.</summary>
+    public const string RoomsFolder = "rooms/";
 
-    /// <summary>The ending of a room's scene, which a map's names of rooms leave out.</summary>
-    public const string SceneEnding = ".tscn";
+    /// <summary>The ending of a room's file, which a map's names of rooms leave out.</summary>
+    public const string SceneEnding = ".room";
 
     /// <summary>Where every room lies, each as the game's <c>RoomPlace.Written</c> writes it, by the room's name.</summary>
     public Dictionary<string, string> Places { get; set; } = [];

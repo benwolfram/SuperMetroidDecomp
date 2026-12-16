@@ -1,0 +1,99 @@
+{
+ "area": "brinstar",
+ "map_cell": [30, 9],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/blue_brinstar_boulders_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/blue_brinstar_boulders_in_green_blue_brinstar.json"
+  },
+  "ToBillyMays": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/billy_mays.room",
+   "leads_to_exit": "ToBlueBrinstarBoulders",
+   "arrival_offset": [40, 40]
+  },
+  "ToBlueBrinstarEnergyTank": {
+   "kind": "door",
+   "at": [496, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/blue_brinstar_energy_tank.room",
+   "leads_to_exit": "ToBlueBrinstarBoulders",
+   "arrival_offset": [-24, 40]
+  },
+  "Boulder": {
+   "definition": "enemies/boulder.json",
+   "at": [344, 192],
+   "trigger_height": 128,
+   "trigger_reach": 80,
+   "drop_height": 160,
+   "breaks_on_landing": true
+  },
+  "Boulder2": {
+   "definition": "enemies/boulder.json",
+   "at": [240, 192],
+   "trigger_height": 128,
+   "trigger_reach": 80,
+   "drop_height": 160,
+   "breaks_on_landing": true
+  },
+  "Boulder3": {
+   "definition": "enemies/boulder.json",
+   "at": [144, 192],
+   "trigger_height": 128,
+   "trigger_reach": 80,
+   "drop_height": 160,
+   "breaks_on_landing": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToBillyMays"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [480, 96],
+   "closes_behind_entry": "ToBlueBrinstarEnergyTank"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 176,
+   "high_surface": 176,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/brinstar_varied_small_pattern.png",
+   "scroll_share": [0.75, 0]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "area": "crateria",
+ "map_cell": [34, 8],
+ "map_cells": [[0, 0], [0, 1], [0, 2], [0, 3]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/crateria/red_brinstar_elevator_in_lower_crateria.json",
+   "music": "elevator",
+   "screens": [2],
+   "scroll_layout": "RedBrinstarElevator"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/crateria/red_brinstar_elevator_in_lower_crateria.json"
+  },
+  "ToCaterpillar": {
+   "kind": "door",
+   "at": [112, 240],
+   "travel": "down",
+   "size": [32, 16],
+   "leads_to_room": "rooms/brinstar/caterpillar.room",
+   "leads_to_exit": "ToRedBrinstarElevator",
+   "arrival_offset": [16, -24]
+  },
+  "ToCrateriaKihunter": {
+   "kind": "door",
+   "at": [96, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [64, 16],
+   "leads_to_room": "rooms/crateria/crateria_kihunter.room",
+   "leads_to_exit": "ToRedBrinstarElevator",
+   "arrival_offset": [32, 40]
+  },
+  "Elevator": {
+   "definition": "objects/elevator.json",
+   "at": [128, 194],
+   "goes_down": true,
+   "arrives_at_y": 320,
+   "rests_on": [112, 192, 32, 16],
+   "turns_with_enemies": true
+  },
+  "YellowCap": {
+   "definition": "objects/door_cap_yellow_down.json",
+   "at": [96, 32],
+   "remembered": "plain",
+   "closes_behind_entry": "ToCrateriaKihunter",
+   "remembered_as": "red_brinstar_elevator_yellow_door_facing_down"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [128, 208],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/crateria_elevator.png",
+   "scroll_share": [0.75, 0.75]
+  },
+  "AtRedBrinstarElevator": {
+   "kind": "entry_point",
+   "at": [128, 168],
+   "places_view": true
+  }
+ }
+}

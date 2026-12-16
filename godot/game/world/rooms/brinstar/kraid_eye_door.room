@@ -1,0 +1,197 @@
+{
+ "area": "brinstar",
+ "map_cell": [53, 19],
+ "map_cells": [[0, 0], [0, 1], [1, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/kraid_eye_door_in_red_brinstar_kraid.json",
+   "keeps_music": true,
+   "screens": [0, 0, 2, 2],
+   "scroll_layout": "KraidEyeDoor"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/kraid_eye_door_in_red_brinstar_kraid.json"
+  },
+  "ToKraid": {
+   "kind": "door",
+   "at": [496, 352],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/kraid.room",
+   "leads_to_exit": "ToKraidEyeDoor",
+   "arrival_offset": [-24, 40]
+  },
+  "ToKraidRefill": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/kraid_refill.room",
+   "leads_to_exit": "ToKraidEyeDoor",
+   "arrival_offset": [-24, 40]
+  },
+  "ToMiniKraid": {
+   "kind": "door",
+   "at": [0, 352],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/mini_kraid.room",
+   "leads_to_exit": "ToKraidEyeDoor",
+   "arrival_offset": [40, 40]
+  },
+  "Zeb": {
+   "definition": "enemies/zeb.json",
+   "at": [144, 456],
+   "always_active": true
+  },
+  "Sbug": {
+   "definition": "enemies/sbug.json",
+   "at": [310, 413],
+   "speed": 3,
+   "heading": 200,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug2": {
+   "definition": "enemies/sbug.json",
+   "at": [311, 420],
+   "speed": 3,
+   "heading": 186,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug3": {
+   "definition": "enemies/sbug.json",
+   "at": [317, 427],
+   "speed": 2,
+   "heading": 168,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug4": {
+   "definition": "enemies/sbug.json",
+   "at": [307, 428],
+   "speed": 3,
+   "heading": 180,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug5": {
+   "definition": "enemies/sbug.json",
+   "at": [315, 414],
+   "speed": 2,
+   "heading": 202,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug6": {
+   "definition": "enemies/sbug.json",
+   "at": [322, 420],
+   "speed": 3,
+   "heading": 201,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug7": {
+   "definition": "enemies/sbug.json",
+   "at": [325, 423],
+   "speed": 2,
+   "heading": 190,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug8": {
+   "definition": "enemies/sbug.json",
+   "at": [323, 431],
+   "speed": 3,
+   "heading": 194,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug9": {
+   "definition": "enemies/sbug.json",
+   "at": [311, 432],
+   "speed": 3,
+   "heading": 144,
+   "activation_distance": 48,
+   "look": "parlor_default"
+  },
+  "Sbug10": {
+   "definition": "enemies/sbug.json",
+   "at": [334, 428],
+   "speed": 2,
+   "heading": 200,
+   "activation_distance": 32,
+   "look": "parlor_default"
+  },
+  "GreenCap": {
+   "definition": "objects/door_cap_green_left.json",
+   "at": [224, 96],
+   "remembered": "plain",
+   "closes_behind_entry": "ToKraidRefill",
+   "remembered_as": "kraid_eye_door_green_door_facing_left"
+  },
+  "EyeCap": {
+   "definition": "objects/door_cap_eye_left.json",
+   "at": [480, 352],
+   "held_shut_by": {
+    "fact_recorded": "kraid_eye_door_eye_door_facing_left"
+   },
+   "closes_behind_entry": "ToKraid"
+  },
+  "EyeDoorEye": {
+   "definition": "enemies/eye_door_eye.json",
+   "at": [480, 368],
+   "destroyed_fact": "kraid_eye_door_eye_door_facing_left",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "kraid_eye_door_eye_door_facing_left"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 352],
+   "closes_behind_entry": "ToMiniKraid"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [48, 288],
+   "size": [48, 16],
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_fully",
+   "at_entry": "ToKraidRefill"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_kraid_eye_door.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

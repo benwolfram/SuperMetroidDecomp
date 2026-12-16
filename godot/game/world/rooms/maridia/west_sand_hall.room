@@ -1,0 +1,98 @@
+{
+ "area": "maridia",
+ "map_cell": [18, 17],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/west_sand_hall_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/west_sand_hall_in_sandy_maridia.json"
+  },
+  "ToOasis": {
+   "kind": "door",
+   "at": [1008, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/oasis.room",
+   "leads_to_exit": "ToWestSandHall",
+   "arrival_offset": [-24, 40]
+  },
+  "ToWestSandHallTunnel": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/west_sand_hall_tunnel.room",
+   "leads_to_exit": "ToWestSandHall",
+   "arrival_offset": [40, 40]
+  },
+  "Evir": {
+   "definition": "enemies/evir.json",
+   "at": [504, 160],
+   "bob_updates": 248,
+   "first_bob_updates": 0
+  },
+  "Evir2": {
+   "definition": "enemies/evir.json",
+   "at": [736, 120],
+   "bob_speed": 0.75,
+   "bob_updates": 208,
+   "first_bob_updates": 1
+  },
+  "Evir3": {
+   "definition": "enemies/evir.json",
+   "at": [832, 160],
+   "bob_updates": 248,
+   "first_bob_updates": 0
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToWestSandHallTunnel"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [992, 96],
+   "closes_behind_entry": "ToOasis"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_green.json",
+   "low_surface": 16,
+   "high_surface": 16,
+   "tide_reach": 8
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/maridia_green_wall.png",
+   "scroll_share": [0.75, 0]
+  },
+  "FromWestSandHoleToWestSandHall": {
+   "kind": "door",
+   "at": [640, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

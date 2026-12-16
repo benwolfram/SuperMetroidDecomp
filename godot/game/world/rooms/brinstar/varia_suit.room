@@ -1,0 +1,61 @@
+{
+ "area": "brinstar",
+ "map_cell": [57, 20],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/varia_suit_in_red_brinstar_kraid.json",
+   "music": "elevator",
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/varia_suit_in_red_brinstar_kraid.json"
+  },
+  "ToKraid": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/kraid.room",
+   "leads_to_exit": "ToVariaSuit",
+   "arrival_offset": [40, 40]
+  },
+  "VariaSuit": {
+   "definition": "items/varia_suit.json",
+   "at": [120, 152],
+   "remembered_as": "varia_suit_chozo_varia_suit"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [112, 144],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "varia_suit_chozo_varia_suit"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToKraid"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_varia_suit.png"
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

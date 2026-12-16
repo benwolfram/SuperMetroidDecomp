@@ -1,0 +1,161 @@
+{
+ "area": "norfair",
+ "map_cell": [7, 13],
+ "map_cells": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/grapple_tutorial3_in_unheated_norfair.json",
+   "keeps_music": true,
+   "screens": [1, 1, 1, 2, 2, 2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "view_above_otherwise": 144,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/grapple_tutorial3_in_unheated_norfair.json"
+  },
+  "ToGrappleTutorial2": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/grapple_tutorial2.room",
+   "leads_to_exit": "ToGrappleTutorial3",
+   "arrival_offset": [40, 40]
+  },
+  "ToPostCrocomireShaft": {
+   "kind": "door",
+   "at": [752, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/post_crocomire_shaft.room",
+   "leads_to_exit": "ToGrappleTutorial3",
+   "arrival_offset": [-24, 40]
+  },
+  "Gamet": {
+   "definition": "enemies/gamet.json",
+   "at": [208, 360],
+   "trigger_width": 48,
+   "speed": 3,
+   "always_active": true
+  },
+  "Gamet2": {
+   "definition": "enemies/gamet.json",
+   "at": [208, 360],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": -16,
+   "departure_wait": 96,
+   "always_active": true
+  },
+  "Gamet3": {
+   "definition": "enemies/gamet.json",
+   "at": [208, 360],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": -32,
+   "departure_wait": 88,
+   "always_active": true
+  },
+  "Gamet4": {
+   "definition": "enemies/gamet.json",
+   "at": [208, 360],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": 16,
+   "departure_wait": 112,
+   "always_active": true
+  },
+  "Gamet5": {
+   "definition": "enemies/gamet.json",
+   "at": [208, 360],
+   "leader": "Gamet",
+   "speed": 3,
+   "spread_down": 32,
+   "departure_wait": 120,
+   "always_active": true
+  },
+  "Puyo": {
+   "definition": "enemies/puyo.json",
+   "at": [461, 332],
+   "hop_cooldown": 0,
+   "big_hop_distance": 0,
+   "look": "crab_maze"
+  },
+  "Puyo2": {
+   "definition": "enemies/puyo.json",
+   "at": [442, 276],
+   "hop_cooldown": 0,
+   "big_hop_distance": 0,
+   "look": "crab_maze"
+  },
+  "Puyo3": {
+   "definition": "enemies/puyo.json",
+   "at": [520, 418],
+   "hop_cooldown": 0,
+   "big_hop_distance": 0,
+   "look": "crab_maze"
+  },
+  "Puyo4": {
+   "definition": "enemies/puyo.json",
+   "at": [572, 423],
+   "hop_cooldown": 0,
+   "big_hop_distance": 0,
+   "look": "crab_maze"
+  },
+  "Puyo5": {
+   "definition": "enemies/puyo.json",
+   "at": [624, 417],
+   "hop_cooldown": 0,
+   "big_hop_distance": 0,
+   "look": "crab_maze"
+  },
+  "Gate": {
+   "definition": "objects/gate.json",
+   "at": [672, 80]
+  },
+  "GateSwitch": {
+   "definition": "objects/gate_switch_green_left.json",
+   "at": [672, 80],
+   "comes_back": "at_once",
+   "tells_when_opened": ["Gate"],
+   "tells_what": "toggle"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToGrappleTutorial2"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [736, 96],
+   "closes_behind_entry": "ToPostCrocomireShaft"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water.json",
+   "low_surface": 184,
+   "high_surface": 184,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_small_pattern_brown_purple.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "area": "norfair",
+ "map_cell": [12, 11],
+ "map_cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]],
+ "versions": {
+  "crocomire_defeated": {
+   "when": {
+    "fact_recorded": "crocomire_defeated"
+   },
+   "layout_file": "rooms/norfair/crocomire_in_crocomire.json",
+   "keeps_music": true,
+   "screens": [0, 0, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "Crocomire",
+   "patches": ["bridge_collapsed", "spike_wall_open"],
+   "hides_blocks_from_sight": true,
+   "has_boss": true
+  },
+  "otherwise": {
+   "layout_file": "rooms/norfair/crocomire_in_crocomire.json",
+   "music": "kraid_and_phantoon_battle",
+   "music_set": "kraid_and_phantoon_battles",
+   "screens": [0, 0, 2, 2, 2, 2, 2, 2],
+   "scroll_layout": "Crocomire",
+   "hides_blocks_from_sight": true,
+   "has_boss": true
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "priority_screens": [[0, 0], [1, 0]],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/crocomire_in_crocomire.json"
+  },
+  "ToCrocomireSpeedway": {
+   "kind": "door",
+   "at": [864, 0],
+   "travel": "up",
+   "samus_step": 1.5,
+   "shows_tiles_through": false,
+   "size": [64, 16],
+   "leads_to_room": "rooms/norfair/crocomire_speedway.room",
+   "leads_to_exit": "ToCrocomire",
+   "arrival_offset": [32, 40]
+  },
+  "ToPostCrocomireFarming": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "shows_tiles_through": false,
+   "leads_to_room": "rooms/norfair/post_crocomire_farming.room",
+   "leads_to_exit": "ToCrocomire",
+   "arrival_offset": [40, 40]
+  },
+  "Crocomire": {
+   "definition": "bosses/crocomire.json",
+   "at": [1152, 120],
+   "bridge_crumble_patches": ["bridge_crumbles_1", "bridge_crumbles_2"],
+   "bridge_collapse_patch": "bridge_collapsed",
+   "spike_wall_patch": "spike_wall_open",
+   "fight_music": "kraid_and_phantoon_battle",
+   "tension_music": "boss_room_tension",
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "crocomire_defeated"
+     }
+    ]
+   },
+   "always_active": true
+  },
+  "Encounter": {
+   "kind": "boss_encounter",
+   "boss": "Crocomire",
+   "size": [2048, 256],
+   "remembered_as": "crocomire_defeated"
+  },
+  "CrocomireSkeleton": {
+   "definition": "bosses/crocomire.json",
+   "at": [576, 144],
+   "corpse": true,
+   "present_when": {
+    "fact_recorded": "crocomire_defeated"
+   }
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_down.json",
+   "at": [864, 32],
+   "held_shut_by": {
+    "fact_recorded": "crocomire_defeated"
+   },
+   "held_open_by": {
+    "all": [
+     {
+      "fact_recorded": "all_items_spawn"
+     },
+     {
+      "none": [
+       {
+        "item_taken": true
+       },
+       {
+        "fact_recorded": "crocomire_defeated"
+       },
+       {
+        "enemy_hurt": "Crocomire"
+       }
+      ]
+     }
+    ]
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToCrocomireSpeedway",
+   "remembered_as": "crocomire_grey_door_facing_down"
+  },
+  "EnergyTank": {
+   "definition": "items/energy_tank.json",
+   "at": [2008, 104],
+   "remembered_as": "crocomire_exposed_energy_tank"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToPostCrocomireFarming"
+  },
+  "Screen0x0": {
+   "kind": "camera_zone",
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen1x0": {
+   "kind": "camera_zone",
+   "at": [256, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen0x0",
+   "what": "open_to_top",
+   "at_entry": "ToPostCrocomireFarming"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen1x0",
+   "what": "open_to_top",
+   "at_entry": "ToPostCrocomireFarming"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/acid_lava.json",
+   "low_surface": 198,
+   "high_surface": 198,
+   "tide_reach": 8
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "WallRattles": {
+   "kind": "crocomire_room_shaking",
+   "crocomire": "Crocomire",
+   "starts_when": {
+    "all": []
+   },
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "crocomire_defeated"
+     }
+    ]
+   }
+  }
+ }
+}

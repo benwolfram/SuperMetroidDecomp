@@ -1,0 +1,367 @@
+{
+ "area": "brinstar",
+ "map_cell": [10, 7],
+ "map_cells": [[0, 0], [0, 1], [0, 6], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [2, 0], [2, 1], [2, 6], [3, 0], [3, 6], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [5, 0], [6, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/brinstar/dachora_in_green_blue_brinstar.json",
+   "keeps_music": true,
+   "screens": [2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0],
+   "scroll_layout": "Dachora"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/brinstar/dachora_in_green_blue_brinstar.json"
+  },
+  "ToBigPink": {
+   "kind": "door",
+   "at": [1776, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/big_pink.room",
+   "leads_to_exit": "ToDachora",
+   "arrival_offset": [-24, 40]
+  },
+  "ToDachoraEnergyRefill": {
+   "kind": "door",
+   "at": [0, 1632],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/dachora_energy_refill.room",
+   "leads_to_exit": "ToDachora",
+   "arrival_offset": [40, 40]
+  },
+  "ToGreenBrinstarMainShaft": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/brinstar/green_brinstar_main_shaft.room",
+   "leads_to_exit": "ToDachora",
+   "arrival_offset": [40, 40]
+  },
+  "Zeela": {
+   "definition": "enemies/zeela.json",
+   "at": [224, 184],
+   "starts_on": "left",
+   "crawl_speed": 0.75,
+   "always_active": true
+  },
+  "Zeela2": {
+   "definition": "enemies/zeela.json",
+   "at": [264, 184],
+   "starts_on": "left",
+   "crawl_speed": 0.75
+  },
+  "Metaree": {
+   "definition": "enemies/metaree.json",
+   "at": [1581, 108]
+  },
+  "Metaree2": {
+   "definition": "enemies/metaree.json",
+   "at": [1624, 76]
+  },
+  "Metaree3": {
+   "definition": "enemies/metaree.json",
+   "at": [1651, 76]
+  },
+  "Rio": {
+   "definition": "enemies/rio.json",
+   "at": [304, 96]
+  },
+  "Rio2": {
+   "definition": "enemies/rio.json",
+   "at": [432, 96]
+  },
+  "Rio3": {
+   "definition": "enemies/rio.json",
+   "at": [744, 96]
+  },
+  "Dachora": {
+   "definition": "objects/dachora.json",
+   "at": [96, 1704],
+   "starts_facing": "right",
+   "turns_with_enemies": true
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToGreenBrinstarMainShaft"
+  },
+  "BlueCap2": {
+   "definition": "objects/door_cap_blue_left.json",
+   "at": [1760, 96],
+   "closes_behind_entry": "ToBigPink"
+  },
+  "BlueCap3": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 1632],
+   "closes_behind_entry": "ToDachoraEnergyRefill"
+  },
+  "Screen4x0": {
+   "kind": "camera_zone",
+   "at": [1024, 0],
+   "opens_to": "open_aligned_to_top"
+  },
+  "Screen0x1": {
+   "kind": "camera_zone",
+   "at": [0, 256]
+  },
+  "Screen1x1": {
+   "kind": "camera_zone",
+   "at": [256, 256]
+  },
+  "Screen2x1": {
+   "kind": "camera_zone",
+   "at": [512, 256]
+  },
+  "Screen3x1": {
+   "kind": "camera_zone",
+   "at": [768, 256]
+  },
+  "Screen4x1": {
+   "kind": "camera_zone",
+   "at": [1024, 256]
+  },
+  "Screen5x1": {
+   "kind": "camera_zone",
+   "at": [1280, 256]
+  },
+  "Screen6x1": {
+   "kind": "camera_zone",
+   "at": [1536, 256]
+  },
+  "Screen0x2": {
+   "kind": "camera_zone",
+   "at": [0, 512]
+  },
+  "Screen1x2": {
+   "kind": "camera_zone",
+   "at": [256, 512]
+  },
+  "Screen2x2": {
+   "kind": "camera_zone",
+   "at": [512, 512]
+  },
+  "Screen3x2": {
+   "kind": "camera_zone",
+   "at": [768, 512]
+  },
+  "Screen5x2": {
+   "kind": "camera_zone",
+   "at": [1280, 512]
+  },
+  "Screen6x2": {
+   "kind": "camera_zone",
+   "at": [1536, 512]
+  },
+  "Screen0x3": {
+   "kind": "camera_zone",
+   "at": [0, 768]
+  },
+  "Screen1x3": {
+   "kind": "camera_zone",
+   "at": [256, 768]
+  },
+  "Screen2x3": {
+   "kind": "camera_zone",
+   "at": [512, 768]
+  },
+  "Screen3x3": {
+   "kind": "camera_zone",
+   "at": [768, 768]
+  },
+  "Screen5x3": {
+   "kind": "camera_zone",
+   "at": [1280, 768]
+  },
+  "Screen6x3": {
+   "kind": "camera_zone",
+   "at": [1536, 768]
+  },
+  "Screen0x4": {
+   "kind": "camera_zone",
+   "at": [0, 1024]
+  },
+  "Screen1x4": {
+   "kind": "camera_zone",
+   "at": [256, 1024]
+  },
+  "Screen2x4": {
+   "kind": "camera_zone",
+   "at": [512, 1024]
+  },
+  "Screen3x4": {
+   "kind": "camera_zone",
+   "at": [768, 1024]
+  },
+  "Screen5x4": {
+   "kind": "camera_zone",
+   "at": [1280, 1024]
+  },
+  "Screen6x4": {
+   "kind": "camera_zone",
+   "at": [1536, 1024]
+  },
+  "Screen0x5": {
+   "kind": "camera_zone",
+   "at": [0, 1280]
+  },
+  "Screen1x5": {
+   "kind": "camera_zone",
+   "at": [256, 1280]
+  },
+  "Screen2x5": {
+   "kind": "camera_zone",
+   "at": [512, 1280]
+  },
+  "Screen3x5": {
+   "kind": "camera_zone",
+   "at": [768, 1280]
+  },
+  "Screen5x5": {
+   "kind": "camera_zone",
+   "at": [1280, 1280]
+  },
+  "Screen6x5": {
+   "kind": "camera_zone",
+   "at": [1536, 1280]
+  },
+  "Screen5x6": {
+   "kind": "camera_zone",
+   "at": [1280, 1536]
+  },
+  "Screen6x6": {
+   "kind": "camera_zone",
+   "at": [1536, 1536]
+  },
+  "Scroll": {
+   "kind": "trigger",
+   "at": [1104, 208],
+   "size": [96, 16],
+   "target": "Screen4x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll2": {
+   "kind": "trigger",
+   "at": [1104, 224],
+   "target": "Screen4x1",
+   "what": "open_fully",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll3": {
+   "kind": "trigger",
+   "at": [1024, 128],
+   "size": [16, 64],
+   "target": "Screen4x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll4": {
+   "kind": "trigger",
+   "at": [1024, 128],
+   "size": [16, 64],
+   "target": "Screen4x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll5": {
+   "kind": "trigger",
+   "at": [1088, 144],
+   "size": [16, 48],
+   "target": "Screen4x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll6": {
+   "kind": "trigger",
+   "at": [1088, 144],
+   "size": [16, 48],
+   "target": "Screen4x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll7": {
+   "kind": "trigger",
+   "at": [1104, 144],
+   "size": [112, 16],
+   "target": "Screen4x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll8": {
+   "kind": "trigger",
+   "at": [1104, 144],
+   "size": [112, 16],
+   "target": "Screen4x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll9": {
+   "kind": "trigger",
+   "at": [1200, 160],
+   "size": [16, 32],
+   "target": "Screen4x0",
+   "what": "open_to_top",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Scroll10": {
+   "kind": "trigger",
+   "at": [1200, 160],
+   "size": [16, 32],
+   "target": "Screen4x1",
+   "what": "close",
+   "while_touched": true,
+   "acts_by_room_object": true
+  },
+  "Arriving": {
+   "kind": "trigger",
+   "target": "Screen4x0",
+   "what": "close",
+   "at_entry": "ToGreenBrinstarMainShaft"
+  },
+  "Arriving2": {
+   "kind": "trigger",
+   "target": "Screen4x1",
+   "what": "open_fully",
+   "at_entry": "ToDachoraEnergyRefill"
+  },
+  "Spores": {
+   "kind": "falling_spores",
+   "look_file": "effects/spores.json",
+   "effect_name": "spores"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_dachora.png",
+   "scroll_share": [0.75, 1]
+  },
+  "Plants": {
+   "kind": "samus_eaters",
+   "data_file": "objects/samus_eater.json",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "ShaftCamera": {
+   "kind": "dachora_shaft_camera",
+   "shaft_top": "Screen4x1",
+   "starts_when": {
+    "all": []
+   }
+  }
+ }
+}

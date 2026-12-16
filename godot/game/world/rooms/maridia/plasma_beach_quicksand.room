@@ -1,0 +1,68 @@
+{
+ "area": "maridia",
+ "map_cell": [26, 7],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/plasma_beach_quicksand_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1],
+   "scroll_layout": "PlasmaBeachQuicksand"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/plasma_beach_quicksand_in_sandy_maridia.json"
+  },
+  "ToButterfly": {
+   "kind": "door",
+   "at": [96, 240],
+   "travel": "down",
+   "size": [64, 16],
+   "leads_to_room": "rooms/maridia/butterfly.room",
+   "leads_to_exit": "FromPlasmaBeachQuicksandToButterfly",
+   "arrival_offset": [32, -24]
+  },
+  "Bull": {
+   "definition": "enemies/bull.json",
+   "at": [32, 56],
+   "acceleration_interval": 4,
+   "maximum_speed": 3.99609375,
+   "always_active": true
+  },
+  "Bull2": {
+   "definition": "enemies/bull.json",
+   "at": [224, 120],
+   "acceleration_interval": 4,
+   "maximum_speed": 4.99609375,
+   "always_active": true
+  },
+  "Bull3": {
+   "definition": "enemies/bull.json",
+   "at": [88, 200],
+   "acceleration_interval": 8,
+   "deceleration_interval": 3,
+   "maximum_speed": 10.99609375,
+   "always_active": true
+  },
+  "MaridiaSandFalls": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_falls.json",
+   "effect_name": "maridia_sand_falls"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_plasma_beach_quicksand.png"
+  },
+  "FromBugSandHoleToPlasmaBeachQuicksand": {
+   "kind": "door",
+   "at": [128, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

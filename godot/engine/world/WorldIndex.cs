@@ -136,14 +136,15 @@ public sealed class WorldIndex
     }
 
     /// <summary>
-    /// The world of <paramref name="definition"/>'s rooms (<see cref="GameDefinition.Rooms"/>), made from
-    /// <paramref name="content"/>: read once for a list of rooms and a library, which does not change while it is loaded.
+    /// The world of <paramref name="definition"/>'s rooms (<see cref="GameDefinition.RoomsIn"/>), made from
+    /// <paramref name="content"/>: read once for a list of rooms and a library, until other mods are laid over it.
     /// </summary>
     public static WorldIndex Of(GameDefinition definition, ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(content);
-        string rooms = string.Join("\n", definition.Rooms);
+        IReadOnlyList<string> all = definition.RoomsIn(content);
+        string rooms = $"{content.Layings}\n{string.Join("\n", all)}";
         Dictionary<string, WorldIndex> made = Made.GetOrCreateValue(content);
         lock (made)
         {
@@ -154,7 +155,7 @@ public sealed class WorldIndex
         var scanned = new List<(string Scene, Room Room)>();
         try
         {
-            foreach (string scene in definition.Rooms)
+            foreach (string scene in all)
                 scanned.Add((scene, definition.CreateRoom(scene, content)));
             WorldIndex index = Of(scanned);
             lock (made)

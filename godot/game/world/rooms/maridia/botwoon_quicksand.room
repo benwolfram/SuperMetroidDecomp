@@ -1,0 +1,130 @@
+{
+ "area": "maridia",
+ "map_cell": [28, 10],
+ "map_cells": [[0, 0], [1, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/botwoon_quicksand_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [1, 1],
+   "scroll_layout": "BotwoonQuicksand"
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/botwoon_quicksand_in_sandy_maridia.json"
+  },
+  "ToBelowBotwoonEnergyTankLeft": {
+   "kind": "door",
+   "at": [96, 240],
+   "travel": "down",
+   "size": [96, 16],
+   "leads_to_room": "rooms/maridia/below_botwoon_energy_tank.room",
+   "leads_to_exit": "FromBotwoonQuicksandToBelowBotwoonEnergyTankLeft",
+   "arrival_offset": [48, -24]
+  },
+  "ToBelowBotwoonEnergyTankRight": {
+   "kind": "door",
+   "at": [320, 240],
+   "travel": "down",
+   "size": [128, 16],
+   "leads_to_room": "rooms/maridia/below_botwoon_energy_tank.room",
+   "leads_to_exit": "FromBotwoonQuicksandToBelowBotwoonEnergyTankRight",
+   "arrival_offset": [64, -24]
+  },
+  "Bull": {
+   "definition": "enemies/bull.json",
+   "at": [72, 32],
+   "acceleration_interval": 4,
+   "maximum_speed": 4.99609375,
+   "always_active": true
+  },
+  "Bull2": {
+   "definition": "enemies/bull.json",
+   "at": [72, 104],
+   "acceleration_interval": 6,
+   "deceleration_interval": 2,
+   "maximum_speed": 5.99609375,
+   "always_active": true
+  },
+  "Bull3": {
+   "definition": "enemies/bull.json",
+   "at": [240, 144],
+   "acceleration_interval": 8,
+   "deceleration_interval": 3,
+   "maximum_speed": 9.99609375,
+   "always_active": true
+  },
+  "Bull4": {
+   "definition": "enemies/bull.json",
+   "at": [72, 208],
+   "acceleration_interval": 4,
+   "maximum_speed": 10.99609375,
+   "always_active": true
+  },
+  "Bull5": {
+   "definition": "enemies/bull.json",
+   "at": [256, 56],
+   "acceleration_interval": 5,
+   "deceleration_interval": 2,
+   "maximum_speed": 5.99609375,
+   "always_active": true
+  },
+  "Bull6": {
+   "definition": "enemies/bull.json",
+   "at": [440, 40],
+   "acceleration_interval": 4,
+   "maximum_speed": 4.99609375,
+   "always_active": true
+  },
+  "Bull7": {
+   "definition": "enemies/bull.json",
+   "at": [456, 104],
+   "acceleration_interval": 6,
+   "deceleration_interval": 2,
+   "maximum_speed": 5.99609375,
+   "always_active": true
+  },
+  "Bull8": {
+   "definition": "enemies/bull.json",
+   "at": [480, 192],
+   "acceleration_interval": 4,
+   "maximum_speed": 10.99609375,
+   "always_active": true
+  },
+  "Bull9": {
+   "definition": "enemies/bull.json",
+   "at": [256, 224],
+   "acceleration_interval": 5,
+   "deceleration_interval": 2,
+   "maximum_speed": 10.99609375,
+   "always_active": true
+  },
+  "MaridiaSandFalls": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_falls.json",
+   "effect_name": "maridia_sand_falls"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_botwoon_quicksand.png"
+  },
+  "FromBotwoonEnergyTankToBotwoonQuicksandLeft": {
+   "kind": "door",
+   "at": [128, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  },
+  "FromBotwoonEnergyTankToBotwoonQuicksandRight": {
+   "kind": "door",
+   "at": [384, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

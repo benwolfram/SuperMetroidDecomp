@@ -71,7 +71,7 @@ public static class RandomizerFiles
         {
             try
             {
-                made = read(text);
+                made = read(EarlierRoomNames.Renamed(text));
             }
             catch (InvalidDataException exception)
             {

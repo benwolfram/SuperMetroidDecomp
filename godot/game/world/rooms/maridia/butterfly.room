@@ -1,0 +1,100 @@
+{
+ "area": "maridia",
+ "map_cell": [26, 8],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/maridia/butterfly_in_sandy_maridia.json",
+   "keeps_music": true,
+   "screens": [2]
+  }
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/maridia/butterfly_in_sandy_maridia.json"
+  },
+  "ToPlasmaSpark": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/plasma_spark.room",
+   "leads_to_exit": "ToButterfly",
+   "arrival_offset": [40, 40]
+  },
+  "ToWestCactusAlley": {
+   "kind": "door",
+   "at": [240, 96],
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/maridia/west_cactus_alley.room",
+   "leads_to_exit": "ToButterfly",
+   "arrival_offset": [-24, 40]
+  },
+  "Zoa": {
+   "definition": "enemies/zoa.json",
+   "at": [152, 216],
+   "respawns_when_killed": true
+  },
+  "Zoa2": {
+   "definition": "enemies/zoa.json",
+   "at": [104, 216],
+   "respawns_when_killed": true
+  },
+  "Zoa3": {
+   "definition": "enemies/zoa.json",
+   "at": [152, 224],
+   "respawns_when_killed": true
+  },
+  "GreyCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "at": [224, 96],
+   "held_shut_by": {
+    "fact_recorded": "draygon_defeated"
+   },
+   "remembered": "plain",
+   "closes_behind_entry": "ToWestCactusAlley",
+   "remembered_as": "butterfly_grey_door_facing_left"
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToPlasmaSpark"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/water_indigo.json",
+   "low_surface": 73,
+   "high_surface": 73,
+   "tide_reach": 8,
+   "drifts": true
+  },
+  "WaterLook": {
+   "kind": "real_water"
+  },
+  "BackdropWave": {
+   "kind": "backdrop_wave_effect",
+   "wave_file": "effects/backdrop_wave_water.json",
+   "effect_name": "backdrop_wave"
+  },
+  "MaridiaSandPits": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/maridia_sand_pits.json",
+   "effect_name": "maridia_sand_pits"
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/level_butterfly.png",
+   "scroll_share": [0.75, 1]
+  },
+  "FromPlasmaBeachQuicksandToButterfly": {
+   "kind": "door",
+   "at": [128, 128],
+   "travel": "up",
+   "samus_step": 1.5,
+   "size": [0, 0]
+  }
+ }
+}

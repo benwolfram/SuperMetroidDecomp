@@ -20,7 +20,7 @@ public partial class RoomExit : Node2D
     public Vector2I Size { get; set; } = new(16, 64);
 
     /// <summary>The scene of the room this exit leads to as authored; empty for a way in alone.</summary>
-    [Export(PropertyHint.File, "*.tscn")]
+    [Export]
     public string LeadsToRoom { get; set; } = "";
 
     /// <summary>The name of the exit in that room the player arrives at, as authored.</summary>

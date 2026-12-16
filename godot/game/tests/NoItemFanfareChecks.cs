@@ -26,7 +26,7 @@ public sealed class NoItemFanfareChecks
     [Check]
     public void WithItEveryItemPlaysItsSoundInPlaceOfTheFanfareAndHolds32Updates()
     {
-        using var play = new GlitchPlay("res://game/rooms/norfair/main_hall.tscn", PixelPosition.FromWhole(8, 648), Facing.Right);
+        using var play = new GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right);
         GameSession session = play.Session;
         PlayerSettings.TasSync.Set(session.Options.Settings, false);
         foreach ((string item, string sound) in Table)

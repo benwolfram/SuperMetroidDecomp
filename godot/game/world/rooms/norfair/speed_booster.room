@@ -1,0 +1,121 @@
+{
+ "area": "norfair",
+ "map_cell": [37, 3],
+ "map_cells": [[0, 0]],
+ "versions": {
+  "otherwise": {
+   "layout_file": "rooms/norfair/speed_booster_in_heated_norfair.json",
+   "music": "elevator",
+   "screens": [2]
+  }
+ },
+ "status_updates": {
+  "frozen": 300
+ },
+ "player_in_view": [96, 160],
+ "view_above_while_rising": 160,
+ "things": {
+  "Terrain": {
+   "kind": "terrain",
+   "layout_file": "rooms/norfair/speed_booster_in_heated_norfair.json",
+   "lit_through": ["tiles/heated_norfair/100.png", "tiles/heated_norfair/101.png", "tiles/heated_norfair/102.png", "tiles/heated_norfair/69.png", "tiles/heated_norfair/70.png", "tiles/heated_norfair/71.png", "tiles/heated_norfair/72.png", "tiles/heated_norfair/73.png"]
+  },
+  "ToSpeedBoosterHall": {
+   "kind": "door",
+   "at": [0, 96],
+   "travel": "left",
+   "samus_step": 0.78125,
+   "leads_to_room": "rooms/norfair/speed_booster_hall.room",
+   "leads_to_exit": "ToSpeedBooster",
+   "arrival_offset": [40, 40]
+  },
+  "SpeedBooster": {
+   "definition": "items/speed_booster.json",
+   "at": [184, 104],
+   "tells": "Liquid",
+   "tells_what": "rise",
+   "remembered_as": "speed_booster_chozo_speed_booster"
+  },
+  "ItemShell": {
+   "definition": "objects/item_shell.json",
+   "at": [176, 96],
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "speed_booster_chozo_speed_booster"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_blue_right.json",
+   "at": [16, 96],
+   "closes_behind_entry": "ToSpeedBoosterHall"
+  },
+  "Liquid": {
+   "kind": "liquid",
+   "type_file": "liquids/lava.json",
+   "low_surface": 218,
+   "move_speed": 0.125,
+   "move_delay": 32
+  },
+  "BoilingLook": {
+   "kind": "boiling_liquid",
+   "liquid": "Liquid"
+  },
+  "HeatShimmer": {
+   "kind": "heat_shimmer",
+   "wave_file": "effects/backdrop_wave_heat.json",
+   "effect_name": "heat_shimmer"
+  },
+  "Heat": {
+   "kind": "overlay_effect",
+   "effect_name": "heat",
+   "damage_hundredths": 25,
+   "among_colours": true
+  },
+  "NorfairForegroundAndHeatPhase": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_foreground_and_heat_phase.json",
+   "effect_name": "norfair_foreground_and_heat_phase"
+  },
+  "NorfairGreenForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_green_foreground_heat_glow.json",
+   "effect_name": "norfair_green_foreground_heat_glow"
+  },
+  "NorfairPurpleForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_purple_foreground_heat_glow.json",
+   "effect_name": "norfair_purple_foreground_heat_glow"
+  },
+  "NorfairDarkForegroundHeatGlow": {
+   "kind": "colour_effect",
+   "steps_file": "colours/{graphics}/norfair_dark_foreground_heat_glow.json",
+   "effect_name": "norfair_dark_foreground_heat_glow"
+  },
+  "HeatGlow": {
+   "kind": "heat_glow",
+   "glows_with": ["NorfairForegroundAndHeatPhase", "NorfairGreenForegroundHeatGlow", "NorfairPurpleForegroundHeatGlow", "NorfairDarkForegroundHeatGlow"]
+  },
+  "LiquidQuake": {
+   "kind": "rising_liquid_quake",
+   "sound": "enemy_lavaquake",
+   "starts_when": {
+    "all": []
+   }
+  },
+  "LavaBubbling": {
+   "kind": "lava_bubbling",
+   "sounds": ["enemy_lava_bubbling_burst", "enemy_lava_bubbling_falling", "enemy_lava_bubbling_rising"],
+   "starts_when": {
+    "all": []
+   }
+  },
+  "Backdrop": {
+   "kind": "backdrop",
+   "picture": "backdrops/{graphics}/norfair_small_pattern_brown_purple_bright.png",
+   "scroll_share": [0.75, 0.75]
+  }
+ }
+}
