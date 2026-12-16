@@ -106,8 +106,8 @@ public sealed class SoundRequests
         Flow.EnterRoom(room);
     }
 
-    /// <summary>Whether everything sounding is to fall silent at once; asking takes the request. The audio director asks.</summary>
-    public bool TakeStop() => Flow.TakeSilence();
+    /// <summary>The channels that are to fall silent at once; asking takes them. The audio director asks.</summary>
+    public IReadOnlyCollection<string> TakeSilenced() => Flow.TakeSilenced();
 
     /// <summary>The sounds that started since they were last taken. The audio director takes them once per update.</summary>
     public IReadOnlyList<AcceptedSound> TakeAccepted() => Flow.TakeStarted();

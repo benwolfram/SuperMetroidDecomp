@@ -145,6 +145,12 @@ public partial class Room : Node2D
     /// <summary>The places of what the enemies launch and leave behind, which decide whether each is made and when it takes its turn.</summary>
     private Places _places = new(0, []);
 
+    /// <summary>The places, as many as are asked for, of the shots that take none of the room's count (<see cref="Projectile.TakesNoPlace"/>): only the order of their turns.</summary>
+    private Places _uncounted = new(0, []);
+
+    /// <summary>Everything the enemies launched and left that takes its turn by a place, in the order of their turns: those of the room's count, then the rest.</summary>
+    private IEnumerable<IRoomEntity> LaunchedInTurn() => _places.Held().Concat(_uncounted.Held());
+
     /// <summary>Things waiting to be added to the room: each once what it waits for has gone, and then after its count of updates.</summary>
     private readonly List<(Node2D Node, List<Node> After, int Updates)> _arriving = [];
     private readonly List<RoomObject> _objects = [];
@@ -372,6 +378,7 @@ public partial class Room : Node2D
         // A room is as dark as the world until something of it darkens it further.
         session.Light.RoomDark = 0;
         _places = new Places(session.Definition.EnemyPlaces, session.PlaceLeftovers);
+        _uncounted = new Places(0, []);
         EnemiesKilled = 0;
         Entry = entry;
         ShownTurn = null;
@@ -501,7 +508,7 @@ public partial class Room : Node2D
                 case global::Engine.World.Liquid:
                     break;
                 case IRoomEntity entity:
-                    if (HoldsPlace(entity) && !_places.TryTake(entity))
+                    if (HoldsPlace(entity) && !PlacesFor(entity).TryTake(entity))
                         throw new InvalidOperationException($"The room \"{Name}\" places more of what enemies launch and leave than it has places for: \"{child.Name}\" has none.");
                     if (entry.EnemiesEnterLater && entity is Enemy or RoomObject { ActsWithEnemies: true })
                         _enemiesToEnter.Add(entity);
@@ -1074,7 +1081,10 @@ public partial class Room : Node2D
         // What took a place over since the last turns were taken has waited its update.
         _takenOver.Clear();
         var turned = new HashSet<IRoomEntity>();
-        _places.TakeTurns(thing =>
+        _places.TakeTurns(TakeTurn);
+        _uncounted.TakeTurns(TakeTurn);
+
+        void TakeTurn(IRoomEntity thing)
         {
             if (_leaving.Contains(thing) || _takenOver.Contains(thing) || !turned.Add(thing))
                 return;
@@ -1093,7 +1103,8 @@ public partial class Room : Node2D
                     effect.Step();
                     break;
             }
-        });
+        }
+
         _takenOver.Clear();
         JoinArrived();
     }
@@ -1114,6 +1125,9 @@ public partial class Room : Node2D
     private static bool HoldsPlace(IRoomEntity entity) =>
         entity is Pickup or Remains or Projectile { Side: not HitSide.Player } or Effect { HoldsPlace: true };
 
+    /// <summary>Where something that holds a place holds it: among the room's count, or uncounted.</summary>
+    private Places PlacesFor(IRoomEntity entity) => entity is Projectile { TakesNoPlace: true } ? _uncounted : _places;
+
     /// <summary>Whether the room has a place free for something more the enemies launch or leave.</summary>
     public bool HasFreePlace => _places.HasFree;
 
@@ -1133,7 +1147,7 @@ public partial class Room : Node2D
 
     /// <summary>The enemies' projectiles in the order they are tried: that of their places.</summary>
     private List<Projectile> EnemyShotsInTurn() =>
-        [.. _places.Held().OfType<Projectile>().Where(projectile => projectile.Side == HitSide.Enemies)];
+        [.. LaunchedInTurn().OfType<Projectile>().Where(projectile => projectile.Side == HitSide.Enemies)];
 
     /// <summary>The room's objects take their turns, all but those that act with the enemies.</summary>
     private void StepObjects()
@@ -1223,7 +1237,7 @@ public partial class Room : Node2D
             throw new ArgumentException($"A {node.GetType().Name} is not something that lives in a room.", nameof(node));
         if (HoldsPlace(entity))
         {
-            if (!_places.TryTake(entity))
+            if (!PlacesFor(entity).TryTake(entity))
             {
                 node.QueueFree();
                 return false;
@@ -1288,7 +1302,7 @@ public partial class Room : Node2D
             _leaving.Add(entity);
 
         // The place it held is free at once, for whatever is made next.
-        _places.Free(entity);
+        PlacesFor(entity).Free(entity);
     }
 
     /// <summary>Whether something has been taken out of the room during this update.</summary>
@@ -1928,7 +1942,7 @@ public partial class Room : Node2D
         _hiddenLaunched.Clear();
         if (!_launchedHidden)
             return;
-        foreach (Node2D held in _places.Held().OfType<Node2D>())
+        foreach (Node2D held in LaunchedInTurn().OfType<Node2D>())
         {
             held.Visible = false;
             _hiddenLaunched.Add(held);
@@ -2018,7 +2032,7 @@ public partial class Room : Node2D
         // shake that reaches it; and while it is held still it is not shown at all.
         if (quake is { ThrowsThings: true })
         {
-            foreach (Node2D held in _places.Held().OfType<Node2D>())
+            foreach (Node2D held in LaunchedInTurn().OfType<Node2D>())
                 held.Position += thrown;
         }
 

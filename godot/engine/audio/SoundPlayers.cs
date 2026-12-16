@@ -32,10 +32,10 @@ public sealed class SoundPlayers(Node parent) : ISoundOutput, IDisposable
     public void SetPan(string channel, float pan) => ChannelOf(channel).Panner.Pan = pan;
 
     /// <inheritdoc/>
-    public void StopChannels()
+    public void StopChannel(string channel)
     {
-        foreach (Channel channel in _channels.Values)
-            channel.Player.Stop();
+        if (_channels.TryGetValue(channel, out Channel? playing))
+            playing.Player.Stop();
     }
 
     /// <inheritdoc/>

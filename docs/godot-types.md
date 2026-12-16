@@ -525,7 +525,8 @@ frozen enemy is one.
   `GameRandom`; if it did any of those it would be a projectile or an enemy.
 - `Remains` play out an enemy's death, then leave its drop.
 - **Places.** A room may keep a count of places for what its enemies launch and leave, and another for its objects, as the
-  cartridge does; with none free the thing is not made.
+  cartridge does; with none free the thing is not made. An enemy may say its shots take none (`Enemy.ShotsTakePlaces`), as a
+  mod's enemies do: the count is the cartridge's, which had none of them.
 
 ### Components
 

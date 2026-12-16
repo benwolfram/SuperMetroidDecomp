@@ -36,7 +36,7 @@ public sealed class MixedSoundOutputChecks
         var both = new short[200];
         output.Mix(100, both);
 
-        output.StopChannels();
+        output.StopChannel("player");
         var music = new short[200];
         output.Mix(100, music);
         output.PlayMusic(null, null);
@@ -73,7 +73,7 @@ public sealed class MixedSoundOutputChecks
         short[] soundEffectsAlone = Mixed(Playing(0, 1));
         short[] musicAlone = Mixed(Playing(1, 0));
         MixedSoundOutput stopped = Playing(0, 1);
-        stopped.StopChannels();
+        stopped.StopChannel("player");
 
         Expect.True(soundEffectsAlone.Any(sample => sample != 0));
         Expect.True(soundEffectsAlone.SequenceEqual(musicAlone));

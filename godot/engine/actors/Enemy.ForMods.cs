@@ -46,6 +46,10 @@ public abstract partial class Enemy
     [ForMods("is_on_ground")]
     private bool StandsOnGround => Room.Mover.IsOnGround(MovingBody(), MoveOptions.AmongBlocks);
 
+    /// <summary>Shows or hides it, as one that blinks is. Only what is seen changes.</summary>
+    [ForMods]
+    private void SetShown(bool shown) => Visible = shown;
+
     /// <summary>Gives it <paramref name="amount"/> of its energy back, up to what it began with.</summary>
     [ForMods]
     private void RestoreEnergy(int amount) => Health.Restore(amount);

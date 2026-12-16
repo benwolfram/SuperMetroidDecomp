@@ -576,6 +576,12 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     public virtual bool ActsWithObjects => false;
 
     /// <summary>
+    /// Whether what it launches takes the room's places for what enemies launch and leave, and is not launched with none
+    /// free, as the cartridge's enemies' is.
+    /// </summary>
+    public virtual bool ShotsTakePlaces => true;
+
+    /// <summary>
     /// Whether its hits are settled at the end of its turn, once it has acted and its timeline has moved on, with the
     /// parts that turn has shaped, in place of before it acts: a kind whose part that touches the cartridge ran as an
     /// enemy of its own, placed after the one that shapes it, which took the player's shots and touched the player in

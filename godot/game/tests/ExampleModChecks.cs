@@ -142,7 +142,7 @@ public sealed class ExampleModChecks
         play.Until(_ => ball.HasEnded || !ball.Visible);
         Expect.False(ball.HasEnded, "it flickers before it is gone");
 
-        hopper.TakeHit(new Hit(30, HitSide.Player, HitKind.Contact), body);
+        hopper.Health.Take(30);
         int left = hopper.Health.Current;
         play.Until(_ => hopper.Playing == "bouncing");
         Expect.Equal(12, body.Size.X);
@@ -152,6 +152,51 @@ public sealed class ExampleModChecks
         Expect.Equal($"{energy - 8} {left + 20}", $"{Energy()} {hopper.Health.Current}");
         play.Until(_ => hopper.Playing == "idle");
         Expect.Equal(16, body.Size.X);
+    }
+
+    /// <summary>
+    /// None of the cartridge's limits hold a mod's enemy (#5072): struck, it is thrown from where the blow came from, blinks,
+    /// and launches more than the room has places for, taking none of them; and its own sounds are heard together, each on
+    /// a channel of its own, and fall silent as the game is paused.
+    /// </summary>
+    [Check]
+    public void AnEnemyThatIsCodeIsHeldByNoneOfTheCartridgesLimits()
+    {
+        using var play = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/example_arena.room", "InExampleArena", [], static _ => { }), "code");
+        play.Until(static session => session.RoomInPlay is not null);
+        GameSession session = play.Session;
+        Room arena = session.RoomInPlay!;
+        arena.Enemies.Single(enemy => enemy.Name == "ExampleBoss").Die();
+        var hopper = (ScriptedEnemy)arena.Enemies.Single(enemy => enemy.Name == "ExampleHopper");
+        Engine.Collision.Collider body = hopper.GetChildren().OfType<Engine.Collision.Collider>().Single(part => part.Name == "Body");
+        play.Until(_ => hopper.Updates > 20 && arena.PlaceHolders.Count == 0);
+        session.Player.BeInvincibleFor(1000);
+        session.Player.Position = PixelPosition.FromWhole(40, 100);
+
+        foreach (int side in new[] { -1, 1 })
+        {
+            Pixels stood = hopper.Position.X;
+            session.Sounds.TakeAccepted();
+            hopper.TakeHit(new Hit(1, HitSide.Player, HitKind.Contact) { At = hopper.Position + PixelOffset.FromWhole(side * 8, 0) }, body);
+            Expect.Equal("20 0", $"{arena.Projectiles.OfType<ScriptedShot>().Count(shot => shot.Age == 0)} {arena.PlaceHolders.Count}");
+            Expect.Equal("example_spit example_spit", string.Join(" ", session.Sounds.TakeAccepted().Select(sound => $"{sound.Sound} {sound.Channel}")));
+            bool hid = false;
+            for (int update = 0; update < 10; update++)
+            {
+                play.Run(1);
+                hid |= !hopper.Visible;
+            }
+
+            Expect.True(hid, "it blinks");
+            Expect.Equal(-side, Math.Sign((hopper.Position.X - stood).ToNumber()));
+            play.Run(80);
+            Expect.True(hopper.Visible, "it is seen once it has blinked");
+        }
+
+        play.Until(_ => session.Sounds.TakeAccepted().Any(sound => sound.Channel == "example_hop"));
+        session.Sounds.StopAll();
+        Expect.Equal("example_hop example_spit", string.Join(" ", session.Sounds.TakeSilenced().Order(StringComparer.Ordinal)));
+        Expect.Equal(0, session.Sounds.TakeSilenced().Count);
     }
 
     /// <summary>A page of a mod's own has the rows its code gives, and does what its code says of the one chosen; BACK leads to the mods.</summary>

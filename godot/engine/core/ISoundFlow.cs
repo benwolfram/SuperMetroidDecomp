@@ -78,6 +78,6 @@ public interface ISoundFlow
     /// <summary>The sounds that started since they were last taken, in order. The audio director takes them once an update.</summary>
     IReadOnlyList<AcceptedSound> TakeStarted();
 
-    /// <summary>Whether everything sounding is to fall silent at once, asked since this was last asked; asking takes it.</summary>
-    bool TakeSilence();
+    /// <summary>The channels that are to fall silent at once, asked since this was last asked; asking takes them.</summary>
+    IReadOnlyCollection<string> TakeSilenced();
 }

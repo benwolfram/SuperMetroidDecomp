@@ -248,6 +248,9 @@ return Boss
 - El toque de un enemigo hace el `contact_damage` de sus datos, salvo que su código dé `on_touching_player`: entonces hace lo que
   este diga, como `self:strike_player(20)` solo mientras salta.
 - `poses` en una definición son formas con nombre, cada una con los `colliders` de esa forma. `self:take_pose("curled")` toma una.
+- Un golpe dice de dónde vino: `on_hurt(self, damage, kinds, from_x, from_y, part)`. Ambos son nil si no vino de ningún lugar.
+- Lo que dispara tu enemigo nunca se rechaza. Los enemigos del juego comparten 18 lugares en una sala para lo que lanzan; los tuyos
+  no ocupan ninguno.
 - Las distancias van en píxeles y los tiempos en actualizaciones, sesenta por segundo. Hacia la derecha y hacia abajo es más.
 
 **[La referencia](mod-api/reference.md)** (en inglés) da cada función que el juego ofrece y cada una que pide. Para un editor que
@@ -272,9 +275,12 @@ código con otros números.
 
 ### Sonidos propios
 
-Un sonido es un archivo Ogg Vorbis, `sounds/<nombre>.ogg`, y el código lo hace sonar por ese nombre: `self:sound("enemy_my_jump")`.
-Su nombre empieza por una de las tres bibliotecas del juego, `samus_`, `enemy_` o `room_`. De cada biblioteca suena un solo sonido
-a la vez, así que uno nuevo corta el anterior de la suya: da a bibliotecas distintas lo que deba oírse a la vez.
+Un sonido es un archivo Ogg Vorbis, `sounds/<nombre>.ogg`, y el código lo hace sonar por ese nombre: `self:sound("my_jump")`. Tus
+sonidos distintos suenan a la vez, y el mismo pedido otra vez empieza de nuevo. Callan al pasar una puerta, al pausar el juego o al
+mostrarse un mensaje.
+
+Un nombre que empieza por `samus_`, `enemy_` o `room_` es de una de las tres bibliotecas del juego, de cada una de las cuales suena
+un solo sonido a la vez, como en el cartucho: uno nuevo corta el anterior.
 
 ### Lo que el código no puede hacer
 

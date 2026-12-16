@@ -4,11 +4,13 @@
   "scene": "res://engine/mods/scripted_enemy.tscn",
   "code": "code/hopper.luau",
   "health": 60,
+  // Its code goes on as it is hurt, to throw it back and blink.
+  "stunned_while_hurt": false,
   "poses": {
     "resting": { "colliders": { "Body": { "left": -8, "top": -8, "width": 16, "height": 16 }, "Hurtbox": { "left": -8, "top": -8, "width": 16, "height": 16 } } },
     "leaping": { "colliders": { "Body": { "left": -6, "top": -8, "width": 12, "height": 16 }, "Hurtbox": { "left": -6, "top": -8, "width": 12, "height": 16 } } },
   },
-  "numbers": { "speed": 0.5, "leap": 4, "leap_damage": 8, "drinks": 20 },
+  "numbers": { "speed": 0.5, "leap": 4, "leap_damage": 8, "drinks": 20, "burst": 20 },
   "shots": {
     "ball": {
       "damage": 5,

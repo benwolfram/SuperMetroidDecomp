@@ -19,13 +19,13 @@ public interface ISoundOutput
     /// </summary>
     void SetPan(string channel, float pan);
 
-    /// <summary>Stops every channel. The music goes on.</summary>
-    void StopChannels();
+    /// <summary>Stops what <paramref name="channel"/> is playing, if anything. The other channels and the music go on.</summary>
+    void StopChannel(string channel);
 
     /// <summary>
     /// Plays <paramref name="music"/> from its start in place of the music playing, or plays none for null, and with it
     /// <paramref name="soundEffects"/>, the sound effects heard in it, or none for null: the music at the music's volume
-    /// and its sound effects at the sounds'. Stopping the channels leaves both.
+    /// and its sound effects at the sounds'. Stopping a channel leaves both.
     /// </summary>
     void PlayMusic(AudioStream? music, AudioStream? soundEffects);
 

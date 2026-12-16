@@ -21,6 +21,7 @@ It has:
 | `move_down(distance)` | boolean, whether it was stopped | Moves it down by `distance`, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it. |
 | `walk(distance)` | boolean, whether it was stopped | Walks it across by `distance`, rightward or, where that is less than nothing, leftward: as move_across does, and where it stood on ground that falls away it is kept on it. Says whether the room's blocks stopped it. |
 | `is_on_ground()` | boolean | Whether it stands on the room's blocks. |
+| `set_shown(shown)` |  | Shows or hides it, as one that blinks is. Only what is seen changes. |
 | `restore_energy(amount)` |  | Gives it `amount` of its energy back, up to what it began with. |
 | `leave_effect(file, at_x, at_y)` |  | Leaves an effect, the timeline `file`, at `at`. |
 | `position()` | x: number, y: number | Where it is, exactly. |
@@ -135,9 +136,9 @@ Its code may give:
 | `behave(self)` |  | This enemy's own behaviour for one update. |
 | `while_hurt(self)` |  | Called in its behaviour's place on each turn a hurt holds the behaviour off: what of the enemy goes on while its body flashes. Nothing, unless the enemy says otherwise. |
 | `on_cue(self, cue)` |  | Called for each cue the enemy's timeline reaches that is the enemy's own. The base acts on three itself: "sound:" and a sound's name asks for that sound, "always_active" makes the enemy go on behaving however far from the view it is, and "not_always_active" ends that. |
-| `stops(self, hit_damage, hit_kinds, part)` | boolean | Whether it stops `hit`, a shot that would go on through it, where the shot met `part` of it. |
-| `dies_at_once(self, hit_damage, hit_kinds)` | boolean | Called when a hit has emptied the enemy's health. An enemy whose death plays out over some updates returns false, takes no more hits, and calls die itself when it is done. |
-| `on_hurt(self, hit_damage, hit_kinds, part)` |  | Called when a hit hurt the enemy without destroying it. |
+| `stops(self, hit_damage, hit_kinds, hit_from_x, hit_from_y, part)` | boolean | Whether it stops `hit`, a shot that would go on through it, where the shot met `part` of it. |
+| `dies_at_once(self, hit_damage, hit_kinds, hit_from_x, hit_from_y)` | boolean | Called when a hit has emptied the enemy's health. An enemy whose death plays out over some updates returns false, takes no more hits, and calls die itself when it is done. |
+| `on_hurt(self, hit_damage, hit_kinds, hit_from_x, hit_from_y, part)` |  | Called when a hit hurt the enemy without destroying it. |
 | `on_died(self)` |  | Called as the enemy is destroyed, before it leaves its room. |
 | `on_status_began(self, status)` |  | Called as the enemy is put in a status. |
 | `on_status_ended(self, status)` |  | Called as a status the enemy was in ends. |

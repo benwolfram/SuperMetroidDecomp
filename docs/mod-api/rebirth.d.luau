@@ -20,6 +20,8 @@ export type Enemy = {
     walk: (self: Enemy, distance: number) -> boolean,
     -- Whether it stands on the room's blocks.
     is_on_ground: (self: Enemy) -> boolean,
+    -- Shows or hides it, as one that blinks is. Only what is seen changes.
+    set_shown: (self: Enemy, shown: boolean) -> (),
     -- Gives it `amount` of its energy back, up to what it began with.
     restore_energy: (self: Enemy, amount: number) -> (),
     -- Leaves an effect, the timeline `file`, at `at`.
@@ -196,11 +198,11 @@ export type ScriptedEnemyCode = {
     -- Called for each cue the enemy's timeline reaches that is the enemy's own. The base acts on three itself: "sound:" and a sound's name asks for that sound, "always_active" makes the enemy go on behaving however far from the view it is, and "not_always_active" ends that.
     on_cue: ((self: ScriptedEnemy, cue: string) -> ())?,
     -- Whether it stops `hit`, a shot that would go on through it, where the shot met `part` of it.
-    stops: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, part: string) -> boolean)?,
+    stops: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, hit_from_x: number?, hit_from_y: number?, part: string) -> boolean)?,
     -- Called when a hit has emptied the enemy's health. An enemy whose death plays out over some updates returns false, takes no more hits, and calls die itself when it is done.
-    dies_at_once: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string) -> boolean)?,
+    dies_at_once: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, hit_from_x: number?, hit_from_y: number?) -> boolean)?,
     -- Called when a hit hurt the enemy without destroying it.
-    on_hurt: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, part: string) -> ())?,
+    on_hurt: ((self: ScriptedEnemy, hit_damage: number, hit_kinds: string, hit_from_x: number?, hit_from_y: number?, part: string) -> ())?,
     -- Called as the enemy is destroyed, before it leaves its room.
     on_died: ((self: ScriptedEnemy) -> ())?,
     -- Called as the enemy is put in a status.

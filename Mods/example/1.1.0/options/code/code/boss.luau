@@ -28,7 +28,7 @@ function Boss.behave(self)
 	end
 end
 
-function Boss.on_hurt(self, _damage, _kinds, _part)
+function Boss.on_hurt(self, _damage, _kinds, _from_x, _from_y, _part)
 	self:room():shake(1, 8, "down", "everything")
 end
 

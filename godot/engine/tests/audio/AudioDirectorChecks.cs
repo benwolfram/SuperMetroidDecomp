@@ -108,7 +108,7 @@ public sealed class AudioDirectorChecks
         public void SetPan(string channel, float pan) => Pans[channel] = pan;
 
         /// <inheritdoc/>
-        public void StopChannels()
+        public void StopChannel(string channel)
         {
         }
 

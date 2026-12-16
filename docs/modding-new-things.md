@@ -243,6 +243,8 @@ return Boss
 - An enemy's touch does the `contact_damage` of its data, unless its code gives `on_touching_player`: then it does what that
   says, as `self:strike_player(20)` only while it leaps.
 - `poses` in a definition are shapes by name, each the `colliders` of that shape. `self:take_pose("curled")` takes one.
+- A hit says where it came from: `on_hurt(self, damage, kinds, from_x, from_y, part)`. Both are nil for one that came from nowhere.
+- What your enemy fires is never refused. The game's own enemies share 18 places in a room for what they launch; yours take none.
 - Distances are in pixels and times in updates, sixty a second. Right and down are more.
 
 **[The reference](mod-api/reference.md)** lists every function the game offers and asks for. For an editor that checks Luau,
@@ -267,9 +269,12 @@ with other numbers.
 
 ### Sounds of your own
 
-A sound is an Ogg Vorbis file, `sounds/<name>.ogg`, and code has it heard by that name: `self:sound("enemy_my_jump")`. Its name
-begins with one of the game's three libraries, `samus_`, `enemy_` or `room_`. One sound of a library is heard at a time, so a
-new one cuts off the last of its library: give what must be heard together to different libraries.
+A sound is an Ogg Vorbis file, `sounds/<name>.ogg`, and code has it heard by that name: `self:sound("my_jump")`. Different sounds
+of yours are heard together, and the same one asked for again starts again. They fall silent as a door is passed, the game is
+paused or a message is shown.
+
+A name that begins with `samus_`, `enemy_` or `room_` is one of the game's three libraries', of each of which one sound is heard at
+a time, as on the cartridge: a new one cuts off the last.
 
 ### What code cannot do
 

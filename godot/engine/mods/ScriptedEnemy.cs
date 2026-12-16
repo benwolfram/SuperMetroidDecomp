@@ -35,6 +35,9 @@ public sealed partial class ScriptedEnemy : Enemy
         _poses = Values.Poses is { } poses ? ColliderPoses.From(poses, this) : null;
     }
 
+    /// <summary>The count of places is the cartridge's, which had none of a mod's enemies (#5072): its shots are never refused, and keep none of the game's from being fired.</summary>
+    public override bool ShotsTakePlaces => false;
+
     private ColliderPoses? _poses;
 
     /// <summary>

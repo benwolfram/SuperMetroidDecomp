@@ -39,7 +39,7 @@ public sealed class MixedSoundOutput : ISoundOutput
     public void SetPan(string channel, float pan) => _pans[channel] = pan;
 
     /// <inheritdoc/>
-    public void StopChannels() => _channels.Clear();
+    public void StopChannel(string channel) => _channels.Remove(channel);
 
     /// <inheritdoc/>
     public void PlayMusic(AudioStream? music, AudioStream? soundEffects) =>

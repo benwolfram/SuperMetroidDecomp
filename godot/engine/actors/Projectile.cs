@@ -112,6 +112,9 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     /// <summary>Whatever launched it.</summary>
     public ICollisionOwner? Launcher => _launcher;
 
+    /// <summary>Whether it takes none of the room's count of places, as what launched it says (<see cref="Enemy.ShotsTakePlaces"/>).</summary>
+    public bool TakesNoPlace => _launcher is Enemy { ShotsTakePlaces: false };
+
     /// <summary>The room it is in.</summary>
     [ForMods]
     protected Room Room => _room ?? throw new InvalidOperationException("The projectile is not in a room.");

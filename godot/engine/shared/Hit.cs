@@ -48,6 +48,9 @@ public sealed record Hit
     /// <summary>Whoever caused the hit, when its target needs to know: the launcher of a shot, not the shot.</summary>
     public object? Source { get; init; }
 
+    /// <summary>Where it came from: the place of what delivered it (<see cref="At"/>) or, for a blow of a body, of whoever struck (<see cref="Source"/>); null where neither has one.</summary>
+    public PixelPosition? From => At ?? (Source as Collision.ICollisionOwner)?.Position;
+
     /// <summary>Whether the hit carries <paramref name="kind"/>.</summary>
     public bool Carries(HitKind kind) => Kinds.Contains(kind);
 

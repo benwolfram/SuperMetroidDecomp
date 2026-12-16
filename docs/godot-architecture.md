@@ -402,6 +402,8 @@ it is remembered.
   once, which lasts minutes and took the most of making the assets on a handheld. A sound that shares layers with
   another is a list of its layers' files in place of its own file (`<name>.layers.json`), so a layer several sounds
   play is kept once: this game's versions of a sound for a set of music list the layers the set leaves as they were.
+- A sound of none of the cartridge's three libraries, which only a mod has, is heard at once on a channel of its own, over
+  whatever else is, and falls silent where the enemies' library is stopped (`CartridgeSounds`, `ISoundFlow.TakeSilenced`).
 - A sound may be asked for from something in the room (`ISoundSource`: an enemy, a shot, an effect, a pickup, remains,
   a room object, a block breaking), which goes with it to the sound started and is read by nothing of play. Where the
   game hears sounds by place (`GameDefinition.PlacesSounds`; this game's STEREO), the `AudioDirector` pans each channel

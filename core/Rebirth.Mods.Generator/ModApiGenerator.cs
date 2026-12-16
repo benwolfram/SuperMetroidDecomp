@@ -692,8 +692,10 @@ public sealed class ModApiGenerator : IIncrementalGenerator
             case "Engine.Shared.PixelOffset":
                 return new Crossing([("x", "number", "number"), ("y", "number", "number")], value => [X(value), Y(value)], from => $"new {Name(type)}({Pixels(from[0])}, {Pixels(from[1])})");
             case "Engine.Shared.Hit":
-                return new Crossing([("damage", "number", "whole number"), ("kinds", "string", "text, the hit's kinds with a space between each")],
-                    value => [$"{of}((double){value}.Damage)", $"{of}(string.Join(' ', {value}.Kinds.Select(static kind => kind.Name)))"], null);
+                return new Crossing([("damage", "number", "whole number"), ("kinds", "string", "text, the hit's kinds with a space between each"),
+                    ("from_x", "number?", "number or nil, where it came from"), ("from_y", "number?", "number or nil, where it came from")],
+                    value => [$"{of}((double){value}.Damage)", $"{of}(string.Join(' ', {value}.Kinds.Select(static kind => kind.Name)))",
+                        $"{value}.From is {{ }} from{value} ? {X("from" + value)} : global::Rebirth.Scripting.ModValue.Nil", $"{value}.From is {{ }} down{value} ? {Y("down" + value)} : global::Rebirth.Scripting.ModValue.Nil"], null);
             case "Engine.Collision.Collider":
                 return One("string", "text, the name of the part", value => $"{of}({value}.Name.ToString())", null);
             case "Engine.Collision.MoveResult":
