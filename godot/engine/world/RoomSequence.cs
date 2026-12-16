@@ -118,6 +118,9 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     /// Plays the update that comes <paramref name="elapsed"/> updates after the sequence started, and returns whether
     /// that was its last.
     /// </summary>
+    /// <param name="room">The room the sequence is of.</param>
+    /// <param name="elapsed">How many updates have gone by since it started: none on its first.</param>
+    /// <returns>True once it is over.</returns>
     [AsksMods]
     protected abstract bool Play(Room room, int elapsed);
 
@@ -133,6 +136,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     /// stops it: the sequence does not move on, and nothing happens. A sequence with something that goes on all the
     /// same, a count kept through held time say, plays that here.
     /// </summary>
+    /// <param name="room">The room the sequence is of.</param>
     [AsksMods]
     protected virtual void WhileRoomHeld(Room room)
     {
@@ -148,6 +152,7 @@ public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRem
     }
 
     /// <summary>Called when the sequence is told anything but "start". A sequence that knows other words acts on them here.</summary>
+    /// <param name="what">The word it is told.</param>
     [AsksMods]
     protected virtual void OnTold(string what) =>
         throw new ArgumentException($"The room sequence \"{Name}\" can be told to \"start\", not \"{what}\".", nameof(what));

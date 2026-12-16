@@ -1,6 +1,7 @@
 namespace Engine.World;
 
 /// <summary>The questions a <see cref="Condition"/> can ask.</summary>
+[Engine.Mods.ModNames("Conditions")]
 public enum ConditionKind
 {
     /// <summary>Has the named fact been recorded in progress?</summary>

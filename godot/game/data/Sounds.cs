@@ -5,6 +5,7 @@ namespace Game.Data;
 /// name for the sound, after which of its three libraries it is in ("samus_", "enemy_" or "room_"). A sound a data
 /// file names (a weapon's shot, an enemy's cry) is named there and not here.
 /// </summary>
+[Engine.Mods.ModNames("Sounds")]
 public static class Sounds
 {
     /// <summary>Stops everything Samus's library is sounding. A stop is asked for like a sound and waits its turn like one.</summary>

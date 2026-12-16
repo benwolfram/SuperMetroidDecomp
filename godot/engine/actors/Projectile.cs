@@ -243,6 +243,7 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
         .Replace("{side}", Velocity.X.IsNegative ? "left" : "right", StringComparison.Ordinal);
 
     /// <summary>Starts the projectile on another timeline, by its data file.</summary>
+    /// <param name="file">The timeline's data file, by its path, as "effects/dud_shot.json".</param>
     [ForMods]
     protected void PlayTimeline(string file)
     {
@@ -258,6 +259,7 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     }
 
     /// <summary>Called once as the projectile enters its room.</summary>
+    /// <param name="room">The room it enters.</param>
     [AsksMods]
     protected virtual void OnLaunched(Room room)
     {
@@ -500,12 +502,15 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     /// Called for each cue the projectile's timeline reaches, but a cue of its size, which the projectile takes itself.
     /// A projectile of its own class acts on its cues here.
     /// </summary>
+    /// <param name="room">The room it is in.</param>
+    /// <param name="cue">The cue, as the timeline's step writes it.</param>
     [AsksMods]
     protected virtual void OnCue(Room room, string cue)
     {
     }
 
     /// <summary>Called each update before the projectile changes speed and travels. A projectile of its own class acts here.</summary>
+    /// <param name="room">The room it is in.</param>
     [AsksMods]
     protected virtual void BeforeTravel(Room room)
     {
@@ -1428,6 +1433,7 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     }
 
     /// <summary>Called as the projectile is stopped by terrain or a solid, before it ends.</summary>
+    /// <param name="room">The room it is in.</param>
     [AsksMods]
     protected virtual void OnMetTerrain(Room room)
     {
@@ -1571,6 +1577,7 @@ public partial class Projectile : Node2D, IRoomEntity, IHittable, Ui.IRecoloured
     }
 
     /// <summary>Called as the projectile ends, after it has left what its settings say it leaves.</summary>
+    /// <param name="room">The room it is in.</param>
     [AsksMods]
     protected virtual void OnEnded(Room room)
     {

@@ -24,10 +24,14 @@ public abstract partial class Enemy
     private void TurnRound() => Facing = Facing.Opposite();
 
     /// <summary>Moves it across by <paramref name="distance"/>, rightward or, where that is less than nothing, leftward, as far as the room's blocks let it, and says whether they stopped it.</summary>
+    /// <param name="distance">How far, in pixels; less than nothing for leftward.</param>
+    /// <returns>Whether the room's blocks stopped it short.</returns>
     [ForMods("move_across")]
     private MoveResult MoveAcrossFor(Pixels distance) => Room.Mover.MoveAcross(MovingBody(), distance, MoveOptions.AmongBlocks);
 
     /// <summary>Moves it down by <paramref name="distance"/>, or up where that is less than nothing, as far as the room's blocks let it, and says whether they stopped it.</summary>
+    /// <param name="distance">How far, in pixels; less than nothing for upward.</param>
+    /// <returns>Whether the room's blocks stopped it short.</returns>
     [ForMods("move_down")]
     private MoveResult MoveDownFor(Pixels distance) => Room.Mover.MoveDown(MovingBody(), distance, MoveOptions.AmongBlocks);
 
@@ -36,6 +40,8 @@ public abstract partial class Enemy
     /// move_across does, and where it stood on ground that falls away it is kept on it. Says whether the room's blocks
     /// stopped it.
     /// </summary>
+    /// <param name="distance">How far, in pixels; less than nothing for leftward.</param>
+    /// <returns>Whether the room's blocks stopped it short.</returns>
     [ForMods("walk")]
     private MoveResult WalkFor(Pixels distance) => Room.Mover.MoveAcross(MovingBody(), distance, Walking);
 
@@ -47,14 +53,18 @@ public abstract partial class Enemy
     private bool StandsOnGround => Room.Mover.IsOnGround(MovingBody(), MoveOptions.AmongBlocks);
 
     /// <summary>Shows or hides it, as one that blinks is. Only what is seen changes.</summary>
+    /// <param name="shown">True to show it, false to hide it.</param>
     [ForMods]
     private void SetShown(bool shown) => Visible = shown;
 
     /// <summary>Gives it <paramref name="amount"/> of its energy back, up to what it began with.</summary>
+    /// <param name="amount">How much energy, a whole number from 0 up.</param>
     [ForMods]
     private void RestoreEnergy(int amount) => Health.Restore(amount);
 
     /// <summary>Leaves an effect, the timeline <paramref name="file"/>, at <paramref name="at"/>.</summary>
+    /// <param name="file">The timeline's data file, by its path, as "effects/dud_shot.json".</param>
+    /// <param name="at">Where in the room it is left.</param>
     [ForMods("leave_effect")]
     private void LeaveEffectAt(string file, PixelPosition at) => LeaveEffect(file, at);
 

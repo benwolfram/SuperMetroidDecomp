@@ -6,6 +6,7 @@ namespace Engine.Input;
 /// game adds its own.
 /// </summary>
 /// <param name="Name">The action's name, which is also its name in the player's bindings.</param>
+[Engine.Mods.ModNames("Actions")]
 public readonly record struct GameAction(string Name)
 {
     /// <summary>Move or aim left.</summary>

@@ -199,6 +199,46 @@ public sealed class ExampleModChecks
         Expect.Equal(0, session.Sounds.TakeSilenced().Count);
     }
 
+    /// <summary>
+    /// The mod the overview of making mods makes step by step (<c>docs/making-mods.md</c>, and in Spanish) is, made of the files
+    /// as the document gives them, the enemy it says (#5074): it walks at Samus, hops, and hurts her only as it hops.
+    /// </summary>
+    [Check]
+    public void TheModTheOverviewMakesIsWhatItSays()
+    {
+        foreach (string document in new[] { "making-mods.md", "making-mods.es.md" })
+        {
+            string text = File.ReadAllText(Path.Combine(Godot.ProjectSettings.GlobalizePath("res://"), "..", "docs", document)).Replace("\r\n", "\n", StringComparison.Ordinal);
+            (string Path, string Text)[] files = [.. System.Text.RegularExpressions.Regex.Matches(text, "```(?:json|lua)\n(?://|--) ([\\w/.]+)\n(.*?)```", System.Text.RegularExpressions.RegexOptions.Singleline)
+                .Select(file => (file.Groups[1].Value, file.Groups[2].Value))];
+            Expect.Equal("mod.json enemies/hopper.json rooms/crateria/landing_site.room code/hopper.luau", string.Join(" ", files.Select(file => file.Path)));
+            using var play = new ModPlaying(static () => GameLoad.OfNewGameIn("rooms/crateria/landing_site.room", "AtGunship", [], static _ => { }), mods => mods.Install(folder =>
+            {
+                foreach ((string path, string held) in files)
+                    File.WriteAllText(InstalledMods.PlaceIn(folder, path), held);
+            }));
+            play.Until(static session => session.RoomInPlay is not null);
+            Room room = play.Session.RoomInPlay!;
+            Player player = play.Session.Player;
+            var hopper = (ScriptedEnemy)room.Enemies.Single(enemy => enemy.Name == "Hopper");
+            int energy = player.Inventory.Amount(Data.Amounts.Energy);
+            // She walks to it from beside her ship, as the view goes with her and it wakes as it is seen.
+            player.Position = PixelPosition.FromWhole(1030, 1180);
+            for (int update = 0; update < 600 && hopper.Updates == 0; update++)
+                play.Session.Step(new GameInput([GameAction.Left], []));
+            Pixels stood = hopper.Position.X;
+            play.Until(_ => hopper.Position.X > stood + Pixels.FromWhole(8));
+            play.Until(_ => hopper.Playing == "idle" && hopper.Updates > 2);
+            player.Position = hopper.Position;
+            play.Run(2);
+            Expect.Equal(energy, player.Inventory.Amount(Data.Amounts.Energy));
+            play.Until(_ => hopper.Playing == "bouncing");
+            player.Position = hopper.Position;
+            play.Until(_ => player.Inventory.Amount(Data.Amounts.Energy) < energy);
+            Expect.Equal(energy - 10, player.Inventory.Amount(Data.Amounts.Energy));
+        }
+    }
+
     /// <summary>A page of a mod's own has the rows its code gives, and does what its code says of the one chosen; BACK leads to the mods.</summary>
     [Check]
     public void APageOfAModsOwnIsCode()

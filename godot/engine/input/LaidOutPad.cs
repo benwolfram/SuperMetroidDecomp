@@ -9,6 +9,7 @@ namespace Engine.Input;
 /// </summary>
 [JsonSerializable]
 [JsonNaming(JsonCase.Pascal)]
+[Rebirth.Shared.NotForMods("The player's options hold it.")]
 public sealed partial record PadSource
 {
     /// <summary>A source read from a file, filled by <c>Deserialize</c>.</summary>

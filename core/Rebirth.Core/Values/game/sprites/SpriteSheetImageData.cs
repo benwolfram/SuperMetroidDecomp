@@ -8,6 +8,7 @@ namespace Rebirth.Values;
 /// </summary>
 [JsonSerializable]
 [JsonTolerant]
+[Rebirth.Shared.NotForMods("How a SpriteSomething sheet is laid out, which the import reads.")]
 public sealed partial class SpriteSheetImageData
 {
     /// <summary>Its box about Samus's middle: left, top, right and bottom.</summary>

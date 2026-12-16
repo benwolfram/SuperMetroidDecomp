@@ -44,12 +44,15 @@ public sealed partial class ScriptedEnemy : Enemy
     /// Takes the pose <paramref name="name"/> of those its data file gives in its <c>poses</c>: each collider the pose
     /// names is put where the pose has it, and every other that any pose names is switched off.
     /// </summary>
+    /// <param name="name">The pose, by its name among the definition's <c>poses</c>.</param>
     /// <exception cref="InvalidOperationException">Its data gives no such pose.</exception>
     [ForMods]
     private void TakePose(string name) =>
         (_poses ?? throw new InvalidOperationException($"{DataFile} gives no poses.")).Take(name);
 
     /// <summary>The number its data file gives under <paramref name="name"/> in its <c>numbers</c>.</summary>
+    /// <param name="name">The number's name among the definition's <c>numbers</c>.</param>
+    /// <returns>The number.</returns>
     /// <exception cref="ArgumentException">It gives none.</exception>
     [ForMods]
     private double Number(string name) => ModData.Number(Values.Numbers, name, DataFile);

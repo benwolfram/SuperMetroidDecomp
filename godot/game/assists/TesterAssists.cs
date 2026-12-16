@@ -18,6 +18,7 @@ namespace Game.Assists;
 [JsonSerializable]
 [JsonNaming(JsonCase.Pascal)]
 [JsonTolerant]
+[Rebirth.Shared.NotForMods("The tester's own settings, kept on the device.")]
 public sealed partial class AssistSettings
 {
     /// <summary>

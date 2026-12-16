@@ -31,11 +31,14 @@ public sealed partial class ScriptedObject : Creature, ITriggerTarget
     }
 
     /// <summary>The number its data file gives under <paramref name="name"/> in its <c>numbers</c>.</summary>
+    /// <param name="name">The number's name among the definition's <c>numbers</c>.</param>
+    /// <returns>The number.</returns>
     /// <exception cref="ArgumentException">It gives none.</exception>
     [ForMods]
     private double Number(string name) => ModData.Number(Values.Numbers, name, DataFile);
 
     /// <summary>It is told <paramref name="what"/> by a trigger of the room, a rule, or other code.</summary>
+    /// <param name="what">The word it is told.</param>
     [AsksMods("on_told")]
     private partial void Told(string what);
 

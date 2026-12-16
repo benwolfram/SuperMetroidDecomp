@@ -8,6 +8,7 @@ namespace Rebirth.Values;
 /// </summary>
 [JsonSerializable]
 [JsonTolerant]
+[Rebirth.Shared.NotForMods("How a SpriteSomething sheet is laid out, which the import reads.")]
 public sealed partial class SpriteSheetLayoutData
 {
     /// <summary>The width of the border about each image, in pixels.</summary>

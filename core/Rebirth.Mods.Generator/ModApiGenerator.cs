@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -33,13 +34,26 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         "RM0002", "A member marked for mods has no summary", "{0}.{1} is marked for mods and has no summary, which is what their makers read",
         "Mods", DiagnosticSeverity.Error, true);
 
+    private static readonly DiagnosticDescriptor UndocumentedParameter = new(
+        "RM0003", "A member marked for mods has a parameter with no comment", "{0}.{1} is marked for mods and says nothing of what it is given as {2}: give it a <param name=\"{2}\">",
+        "Mods", DiagnosticSeverity.Error, true);
+
+    private static readonly DiagnosticDescriptor UndocumentedResult = new(
+        "RM0004", "A member marked for mods has a result with no comment", "{0}.{1} is marked for mods and says nothing of what it gives back: give it a <returns>",
+        "Mods", DiagnosticSeverity.Error, true);
+
     private static readonly SymbolDisplayFormat TypeFormat = SymbolDisplayFormat.FullyQualifiedFormat
         .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
 
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValueProvider<Output> output = context.CompilationProvider.Select(static (compilation, _) => Generate(compilation));
+        // The reference is written for the editor's builds alone, which are given what it is made of beside the source.
+        IncrementalValueProvider<ImmutableArray<(string, string)>> files = context.AdditionalTextsProvider
+            .Select(static (file, cancel) => (file.Path, file.GetText(cancel)?.ToString() ?? "")).Collect();
+        IncrementalValueProvider<bool> documented = context.ParseOptionsProvider.Select(static (options, _) => options.PreprocessorSymbolNames.Contains("TOOLS"));
+        IncrementalValueProvider<Output> output = context.CompilationProvider.Combine(files).Combine(documented)
+            .Select(static (given, _) => Generate(given.Left.Left, given.Left.Right, given.Right));
         context.RegisterSourceOutput(output, static (context, output) =>
         {
             foreach (Diagnostic diagnostic in output.Diagnostics)
@@ -68,11 +82,14 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     }
 
     /// <summary>A function one side has for the other, as it is told of.</summary>
-    private sealed class Function(string name, string summary, List<(string Name, Crossing Type, bool Optional)> parameters, Crossing? result)
+    private sealed class Function(string name, string summary, List<(string Name, Crossing Type, bool Optional, string Says)> parameters, Crossing? result, string resultSays = "")
     {
+        /// <summary>What is said of its result; nothing for a property, whose summary says it.</summary>
+        public string ResultSays { get; } = resultSays;
+
         public string Name { get; } = name;
         public string Summary { get; } = summary;
-        public List<(string Name, Crossing Type, bool Optional)> Parameters { get; } = parameters;
+        public List<(string Name, Crossing Type, bool Optional, string Says)> Parameters { get; } = parameters;
         public Crossing? Result { get; } = result;
     }
 
@@ -90,7 +107,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         public bool Nullable { get; } = nullable;
     }
 
-    private static Output Generate(Compilation compilation)
+    private static Output Generate(Compilation compilation, ImmutableArray<(string, string)> files, bool documented)
     {
         var sources = new List<(string, string)>();
         var diagnostics = new List<Diagnostic>();
@@ -148,7 +165,8 @@ public sealed class ModApiGenerator : IIncrementalGenerator
             KindOf(type, kinds)?.Asked.AddRange(asked);
         }
 
-        sources.Add(("ModApi.g.cs", Api(kinds, offering)));
+        List<(string, string)> pages = documented ? new ModReference(compilation, files, diagnostics).Write() : [];
+        sources.Add(("ModApi.g.cs", Api(kinds, offering, pages)));
         return new Output(sources, diagnostics);
     }
 
@@ -159,7 +177,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         return name is "ModKind" or "ForMods" or "AsksMods" or "ModStandIn";
     }
 
-    private static AttributeData? Mark(ISymbol symbol, string attribute) =>
+    internal static AttributeData? Mark(ISymbol symbol, string attribute) =>
         symbol.GetAttributes().FirstOrDefault(each => each.AttributeClass?.ToDisplayString() == attribute);
 
     private static bool Derives(ITypeSymbol? type, INamedTypeSymbol from)
@@ -228,7 +246,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 
                 var value = new List<(string, Crossing, string?)> { (Snake(property.Name), read, null) };
                 Offer(code, type, "set_" + name, value, null, given => $"self.{property.Name} = {given[0]}");
-                offered.Add(new Function("set_" + name, $"Sets it: {char.ToLowerInvariant(summary[0])}{summary.Substring(1)}", [(read.Parts.Count == 1 ? name : "", read, false)], null));
+                offered.Add(new Function("set_" + name, $"Sets it: {char.ToLowerInvariant(summary[0])}{summary.Substring(1)}", [(read.Parts.Count == 1 ? name : "", read, false, summary)], null));
             }
             else if (member is IMethodSymbol method)
             {
@@ -255,8 +273,9 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 
                 if (!crosses)
                     continue;
+                Comment told = Told(method, diagnostics);
                 Offer(code, type, name, parameters, result, given => $"self.{method.Name}({string.Join(", ", given)})");
-                offered.Add(new Function(name, summary, [.. parameters.Select(parameter => (parameter.Name, parameter.Type, parameter.Default is not null))], result));
+                offered.Add(new Function(name, summary, [.. parameters.Select((parameter, at) => (parameter.Name, parameter.Type, parameter.Default is not null, told.Of(method.Parameters[at].Name)))], result, told.Returns));
             }
         }
 
@@ -335,7 +354,8 @@ public sealed class ModApiGenerator : IIncrementalGenerator
                 }
 
                 var given = new List<string>();
-                var told = new List<(string, Crossing, bool)>();
+                Comment comment = member is IMethodSymbol asks ? Told(asks, diagnostics) : CommentOf(member);
+                var told = new List<(string, Crossing, bool, string)>();
                 bool crosses = true;
                 foreach (IParameterSymbol parameter in parameters)
                 {
@@ -347,12 +367,12 @@ public sealed class ModApiGenerator : IIncrementalGenerator
                     }
 
                     given.AddRange(gives.To!(Escaped(parameter.Name)));
-                    told.Add((Snake(parameter.Name), gives, false));
+                    told.Add((Snake(parameter.Name), gives, false, comment.Of(parameter.Name)));
                 }
 
                 if (!crosses)
                     continue;
-                asked.Add(new Function(name, summary, told, result));
+                asked.Add(new Function(name, summary, told, result, comment.Returns));
                 string arguments = string.Join(", ", parameters.Select(parameter => $"{Name(parameter.Type)} {Escaped(parameter.Name)}"));
                 string passed = string.Join(", ", parameters.Select(parameter => Escaped(parameter.Name)));
                 string otherwise = own ? result is null ? "" : "default"
@@ -417,7 +437,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     private static string Escaped(string name) => SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
     /// <summary>Writes <c>ModApi</c>: every kind offered, which kind a thing is, and, for the editor, what is told of it all.</summary>
-    private static string Api(List<Kind> kinds, HashSet<INamedTypeSymbol> offering)
+    private static string Api(List<Kind> kinds, HashSet<INamedTypeSymbol> offering, List<(string File, string Text)> pages)
     {
         var code = new StringBuilder();
         code.AppendLine("// <auto-generated/> by Rebirth.Mods.Generator from what the game's classes mark for mods.");
@@ -458,6 +478,14 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         code.AppendLine();
         code.AppendLine("    /// <summary>The reference of it, for people.</summary>");
         code.AppendLine($"    public const string Reference = {SymbolDisplay.FormatLiteral(Reference(kinds), quote: true)};");
+        code.AppendLine();
+        code.AppendLine("    /// <summary>Every document of what mods reach (docs/mod-api), by its file's name.</summary>");
+        code.AppendLine("    public static global::System.Collections.Generic.Dictionary<string, string> Documents() => new()");
+        code.AppendLine("    {");
+        code.AppendLine("        [\"reference.md\"] = Reference, [\"rebirth.d.luau\"] = LuauTypes, [\"api.json\"] = Description,");
+        foreach ((string file, string text) in pages)
+            code.AppendLine($"        [{SymbolDisplay.FormatLiteral(file, quote: true)}] = {SymbolDisplay.FormatLiteral(text, quote: true)},");
+        code.AppendLine("    };");
         code.AppendLine("#endif");
         code.AppendLine("}");
         return code.ToString();
@@ -473,6 +501,18 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 
     private static IEnumerable<(string Name, string Luau, string Neutral)> Parts(string name, Crossing type) =>
         type.Parts.Select(part => (type.Parts.Count == 1 ? name : name.Length == 0 ? part.Suffix : $"{name}_{part.Suffix}", part.Luau, part.Neutral));
+
+    /// <summary>What is said of one of the values something crosses as: of a hit, which is four, what each is; of a place or a speed, which way it is.</summary>
+    private static string OfPart(Crossing type, int at, string says) => type.Parts[at].Suffix switch
+    {
+        "damage" => "How much damage the hit brings, before the enemy's reaction to it lessens it or adds to it.",
+        "kinds" => "Every kind the hit carries, with a space between each, as \"beam charged ice\".",
+        "from_x" => "How far across the room the hit came from; nil for one that came from nowhere.",
+        "from_y" => "How far down the room the hit came from; nil for one that came from nowhere.",
+        "x" => $"{says} Across.",
+        "y" => $"{says} Down.",
+        _ => says,
+    };
 
     private static string Description(List<Kind> kinds)
     {
@@ -500,10 +540,10 @@ public sealed class ModApiGenerator : IIncrementalGenerator
                 Function function = functions[at];
                 json.Append($"      {Quoted(function.Name)}: {{ \"summary\": {Quoted(function.Summary)}, \"given\": [");
                 json.Append(string.Join(", ", function.Parameters.SelectMany(parameter => Parts(parameter.Name, parameter.Type)
-                    .Select(part => $"{{ \"name\": {Quoted(part.Name)}, \"type\": {Quoted(part.Neutral)}{(parameter.Optional || parameter.Type.Nullable ? ", \"optional\": true" : "")} }}"))));
+                    .Select((part, at) => $"{{ \"name\": {Quoted(part.Name)}, \"type\": {Quoted(part.Neutral)}{(parameter.Optional || parameter.Type.Nullable ? ", \"optional\": true" : "")}, \"says\": {Quoted(OfPart(parameter.Type, at, parameter.Says))} }}"))));
                 json.Append("], \"gives\": [");
                 json.Append(string.Join(", ", (function.Result is { } result ? Parts("", result) : []).Select(part => Quoted(part.Neutral + (function.Result!.Nullable ? "?" : "")))));
-                json.Append($"] }}{(at + 1 < functions.Count ? "," : "")}\n");
+                json.Append($"]{(function.ResultSays.Length > 0 ? $", \"gives_says\": {Quoted(function.ResultSays)}" : "")} }}{(at + 1 < functions.Count ? "," : "")}\n");
             }
 
             json.Append("    }");
@@ -522,17 +562,21 @@ public sealed class ModApiGenerator : IIncrementalGenerator
                 types.Append($"{Pascal(from.Name)} & ");
             types.Append("{\n");
             foreach (Function function in kind.Offered)
-                types.Append($"    -- {function.Summary}\n    {function.Name}: {Signature(kind, function)},\n");
+                types.Append($"{Commented(function)}    {function.Name}: {Signature(kind, function)},\n");
             types.Append("    [string]: any,\n}\n");
             if (kind.Asked.Count == 0)
                 continue;
             types.Append($"\n-- What code may give for a thing of the kind \"{kind.Name}\"; each left out does as the game does.\nexport type {Pascal(kind.Name)}Code = {{\n");
             foreach (Function function in kind.Asked)
-                types.Append($"    -- {function.Summary}\n    {function.Name}: ({Signature(kind, function)})?,\n");
+                types.Append($"{Commented(function)}    {function.Name}: ({Signature(kind, function)})?,\n");
             types.Append("    [string]: any,\n}\n");
         }
 
         return types.Append("\nreturn nil\n").ToString();
+
+        static string Commented(Function function) => string.Concat(
+            function.Parameters.SelectMany(parameter => Parts(parameter.Name, parameter.Type).Select((part, at) => $"    --   {part.Name}: {OfPart(parameter.Type, at, parameter.Says)}\n"))
+                .Prepend($"    -- {function.Summary}\n").Append(function.ResultSays.Length > 0 ? $"    --   Gives: {function.ResultSays}\n" : ""));
 
         static string Signature(Kind kind, Function function)
         {
@@ -545,34 +589,47 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 
     private static string Reference(List<Kind> kinds)
     {
-        var text = new StringBuilder("# What the game offers mods' code\n\nWritten by `tools/mod-api.ps1` from what the game's classes mark for mods; not to be changed by hand.\n[The guide to mods](../modding.md) says how a mod carries code and what each kind of thing is for.\n\nA place, a speed and a distance are numbers of the game's pixels, held to a 65536th; right and down are more.\n");
+        var text = new StringBuilder("# What the game offers mods' code\n\nWritten by the build from the game's own classes and their comments (`core/Rebirth.Mods.Generator`); not to be changed by hand.\n[All of the reference](README.md) · [How mods are made](../making-mods.md)\n\nA place, a speed and a distance are numbers of the game's pixels, held to a 65536th; right and down are more. Times are in updates, sixty to a second.\n\n| Thing | What it is |\n| --- | --- |\n");
+        foreach (Kind kind in kinds)
+            text.Append($"| [{kind.Name}](#{kind.Name}) | {Cell(kind.Summary)} |\n");
         foreach (Kind kind in kinds)
         {
             text.Append($"\n## {kind.Name}\n\n{kind.Summary}\n");
             if (kind.Base is { } from)
                 text.Append($"\nIt has all a [{from.Name}](#{from.Name}) has.\n");
-            Table("It has", kind.Offered, ":");
-            Table("Its code may give", kind.Asked, ".");
+            Functions("What you can call", kind, kind.Offered, asked: false);
+            Functions("What your code may give", kind, kind.Asked, asked: true);
         }
 
         return text.ToString();
 
-        void Table(string heading, List<Function> functions, string joins)
+        void Functions(string heading, Kind kind, List<Function> functions, bool asked)
         {
             if (functions.Count == 0)
                 return;
-            text.Append($"\n{heading}:\n\n| Function | Gives | What it does |\n| --- | --- | --- |\n");
+            text.Append($"\n### {kind.Name}: {char.ToLowerInvariant(heading[0])}{heading.Substring(1)}\n");
             foreach (Function function in functions)
             {
-                string given = string.Join(", ", function.Parameters.SelectMany(parameter => Parts(parameter.Name, parameter.Type)
-                    .Select(part => part.Name + (parameter.Optional || parameter.Type.Nullable ? "?" : ""))));
-                string call = joins == ":" ? $"{function.Name}({given})" : $"{function.Name}(self{(given.Length > 0 ? ", " + given : "")})";
-                string gives = string.Join(", ", (function.Result is { } result ? Parts("", result) : []).Select(part => (part.Name.Length > 0 ? part.Name + ": " : "") + part.Neutral + (function.Result!.Nullable ? " or nil" : "")));
-                string choices = string.Concat(function.Parameters.SelectMany(parameter => Parts(parameter.Name, parameter.Type)).Where(part => part.Neutral.StartsWith("one of ", StringComparison.Ordinal))
-                    .Select(part => $" `{part.Name}` is {part.Neutral}."));
-                text.Append($"| `{call}` | {gives.Replace("|", "\\|")} | {function.Summary.Replace("|", "\\|")}{choices} |\n");
+                List<(string Name, string Type, bool Optional, string Says)> given = [.. function.Parameters.SelectMany(parameter => Parts(parameter.Name, parameter.Type)
+                    .Select((part, at) => (part.Name, part.Neutral, parameter.Optional || parameter.Type.Nullable, OfPart(parameter.Type, at, parameter.Says))))];
+                string names = string.Join(", ", given.Select(each => each.Name + (each.Optional ? "?" : "")));
+                text.Append(asked ? $"\n#### `{function.Name}(self{(names.Length > 0 ? ", " + names : "")})`\n" : $"\n#### `self:{function.Name}({names})`\n");
+                text.Append($"\n{function.Summary}\n");
+                if (given.Count > 0)
+                {
+                    text.Append("\n| Given | Written as | What it is |\n| --- | --- | --- |\n");
+                    foreach ((string name, string type, bool optional, string says) in given)
+                        text.Append($"| `{name}` | {Cell(type)}{(optional ? "; may be left out" : "")} | {Cell(says)} |\n");
+                }
+
+                if (function.Result is not { } result)
+                    continue;
+                string gives = string.Join(", ", Parts("", result).Select(part => (part.Name.Length > 0 ? part.Name + ": " : "") + part.Neutral + (result.Nullable ? " or nil" : "")));
+                text.Append($"\n**Gives** {gives}{(function.ResultSays.Length > 0 ? ": " + char.ToLowerInvariant(function.ResultSays[0]) + function.ResultSays.Substring(1) : ".")}\n");
             }
         }
+
+        static string Cell(string text) => text.Replace("|", "\\|");
     }
 
     private static string Pascal(string words) => string.Concat(words.Split('_').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
@@ -589,44 +646,86 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         return "-";
     }
 
-    /// <summary>The summary of <paramref name="symbol"/>, as plain text on one line: what its reference in code names by its last name.</summary>
-    private static string Summary(ISymbol symbol)
+    /// <summary>What a member's comment says: its summary, of each thing it is given by its name, and of what it gives back.</summary>
+    private sealed class Comment(string summary, Dictionary<string, string> parameters, string returns)
+    {
+        public static Comment None { get; } = new("", [], "");
+        public string Summary { get; } = summary;
+        public string Returns { get; } = returns;
+        public string Of(string parameter) => parameters.TryGetValue(parameter, out string? says) ? says : "";
+    }
+
+    /// <summary>The comment of <paramref name="method"/>, which leaves out none of what it is given and gives back.</summary>
+    private static Comment Told(IMethodSymbol method, List<Diagnostic> diagnostics)
+    {
+        Comment comment = CommentOf(method);
+        Location at = method.Locations.FirstOrDefault() ?? Location.None;
+        foreach (IParameterSymbol parameter in method.Parameters.Where(parameter => comment.Of(parameter.Name).Length == 0))
+            diagnostics.Add(Diagnostic.Create(UndocumentedParameter, at, method.ContainingType.Name, method.Name, parameter.Name));
+        if (!method.ReturnsVoid && comment.Returns.Length == 0)
+            diagnostics.Add(Diagnostic.Create(UndocumentedResult, at, method.ContainingType.Name, method.Name));
+        return comment;
+    }
+
+    private static string Summary(ISymbol symbol) => CommentOf(symbol).Summary;
+
+    /// <summary>The comment of <paramref name="symbol"/>, read from its source, each part as plain text on one line.</summary>
+    private static Comment CommentOf(ISymbol symbol)
+    {
+        if (SourceOf(symbol) is not { } read)
+            return Comment.None;
+        var parameters = new Dictionary<string, string>();
+        foreach (XElement parameter in read.Elements("param"))
+            parameters[parameter.Attribute("name")!.Value] = Plain(parameter);
+        return new Comment(Plain(read.Element("summary")), parameters, Plain(read.Element("returns")));
+    }
+
+    /// <summary>The comment of <paramref name="symbol"/> as its source has it; null where no part of it has one with a summary.</summary>
+    internal static XElement? SourceOf(ISymbol symbol)
     {
         foreach (SyntaxReference reference in symbol.DeclaringSyntaxReferences)
         {
-            string comment = string.Join("\n", reference.GetSyntax().GetLeadingTrivia().ToFullString().Split('\n').Select(line => line.Trim())
+            // A constant is declared within the statement its comment stands before.
+            SyntaxNode declared = reference.GetSyntax() is VariableDeclaratorSyntax { Parent.Parent: { } field } ? field : reference.GetSyntax();
+            string comment = string.Join("\n", declared.GetLeadingTrivia().ToFullString().Split('\n').Select(line => line.Trim())
                 .Where(line => line.StartsWith("///", StringComparison.Ordinal)).Select(line => line.Substring(3)));
-            int start = comment.IndexOf("<summary>", StringComparison.Ordinal), end = comment.IndexOf("</summary>", StringComparison.Ordinal);
-            if (start < 0 || end < start)
+            if (comment.IndexOf("<summary>", StringComparison.Ordinal) < 0)
                 continue;
-            string summary = comment.Substring(start + 9, end - start - 9);
-            var plain = new StringBuilder();
-            for (int at = 0; at < summary.Length; at++)
-            {
-                if (summary[at] != '<')
-                {
-                    plain.Append(summary[at]);
-                    continue;
-                }
-
-                int close = summary.IndexOf('>', at);
-                string tag = summary.Substring(at, close - at + 1);
-                int quote = tag.IndexOf('"');
-                if (quote >= 0)
-                {
-                    string named = tag.Substring(quote + 1, tag.IndexOf('"', quote + 1) - quote - 1);
-                    plain.Append(tag.StartsWith("<paramref", StringComparison.Ordinal) ? $"`{Snake(named)}`" : Snake(named.Substring(named.LastIndexOf('.') + 1)).Replace('_', ' '));
-                }
-
-                at = close;
-            }
-
-            // A ticket's number says nothing to who reads this.
-            string text = System.Text.RegularExpressions.Regex.Replace(plain.ToString(), @"\s*\((the owner's, [\d-]+, )?#\d+[^)]*\)", "");
-            return string.Join(" ", text.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&amp;", "&").Split([' ', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries));
+            return XElement.Parse($"<comment>{comment}</comment>", LoadOptions.PreserveWhitespace);
         }
 
-        return "";
+        return null;
+    }
+
+    /// <summary>The text of a part of a comment, on one line: code in backticks, and what it names in the source by its last name, as words or as mods call it.</summary>
+    internal static string Plain(XElement? part)
+    {
+        if (part is null)
+            return "";
+        var plain = new StringBuilder();
+        Write(part);
+        // A ticket's number says nothing to who reads this.
+        string text = System.Text.RegularExpressions.Regex.Replace(plain.ToString(), @"\s*\((the owner's, [\d-]+, )?#\d+[^)]*\)", "");
+        return string.Join(" ", text.Split([' ', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries));
+
+        void Write(XElement element)
+        {
+            foreach (XNode node in element.Nodes())
+            {
+                if (node is XText text)
+                    plain.Append(text.Value);
+                else if (node is not XElement inner)
+                    continue;
+                else if (inner.Attribute("name") is { } named)
+                    plain.Append($"`{Snake(named.Value)}`");
+                else if ((inner.Attribute("cref") ?? inner.Attribute("langword")) is { } names && inner.IsEmpty)
+                    plain.Append(Snake(names.Value.Split('(')[0].Split('.', ':').Last()).Replace('_', ' '));
+                else if (inner.Name == "c" || inner.Name == "code")
+                    plain.Append($"`{string.Join(" ", inner.Value.Split([' ', '\n'], StringSplitOptions.RemoveEmptyEntries))}`");
+                else
+                    Write(inner);
+            }
+        }
     }
 
     private static IEnumerable<ISymbol> InOrder(INamedTypeSymbol type) => type.GetMembers()
@@ -737,7 +836,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     }
 
     /// <summary>A name in lower-case words joined by underscores.</summary>
-    private static string Snake(string name)
+    internal static string Snake(string name)
     {
         var snake = new StringBuilder();
         for (int at = 0; at < name.Length; at++)

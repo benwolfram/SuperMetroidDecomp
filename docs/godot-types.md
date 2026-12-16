@@ -680,7 +680,8 @@ and nowhere else: a definition names it, a room places it, a decision or a momen
 
 - **What code is offered** is a member of the thing's own class marked `[ForMods]`, or, where what there is does not cross as
   it stands, a small private member beside it in `<Class>.ForMods.cs`. What it is asked for is a virtual member of the base
-  marked `[AsksMods]`. The summary of each is what the makers of mods read.
+  marked `[AsksMods]`. The comments of each, its summary and what it says of each thing
+  given and given back, are what the makers of mods read, and the build fails where one is missing.
 - Only numbers, true and false, text, places and things cross. A type that does not is not made to: the member is given
   another shape.
 - `ModThings.Api` is one more with every change that code written before would not bear.
@@ -710,7 +711,7 @@ section 2.
 - **A piece of equipment:** its abilities in `game/world/equipment.json`; a new ability is a constant in `Abilities` and is
   asked for where it acts.
 - **A rule that may go another way:** a `Decision`, asked where the rule is.
-- **A data file of a new kind:** its class in the core, and a line in `DataForms`.
+- **A data file of a new kind:** its class in the core, and a line in `DataForms` naming the class, or `[NotForMods]` with the reason.
 - **A Samus state:** a class deriving `PlayerState` in `game/samus/`.
 - **A mechanic any game would want:** in the engine first, as a property, state, setting or component of the type
   it belongs to, switched on by the game.

@@ -17,6 +17,7 @@ namespace Engine.Core;
 [JsonSerializable]
 [JsonNaming(JsonCase.Pascal)]
 [JsonTolerant]
+[Rebirth.Shared.NotForMods("A saved game.")]
 public sealed partial class SaveData
 {
     /// <summary>The facts recorded in progress.</summary>

@@ -6,6 +6,7 @@ namespace Rebirth.Values;
 /// </summary>
 [Rebirth.Json.JsonSerializable]
 [Rebirth.Json.JsonLine]
+[Rebirth.Shared.NotForMods("What the asset maker tells the game as it works.")]
 public sealed partial class RebirthAssetsProgress
 {
     /// <summary>What is being done: the name, among the setup's words, of the words that say it (#4834).</summary>

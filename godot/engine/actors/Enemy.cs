@@ -617,6 +617,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     }
 
     /// <summary>Shows the timeline named <paramref name="name"/> from its start. Naming the one showing changes nothing unless <paramref name="restart"/> is asked for.</summary>
+    /// <param name="name">The timeline, by its name among the definition's <c>timelines</c>.</param>
+    /// <param name="restart">Whether it begins again where it is the one showing already; it goes on when not given.</param>
     [ForMods]
     protected void Play(string name, bool restart = false)
     {
@@ -701,6 +703,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// "sound:" and a sound's name asks for that sound, "always_active" makes the enemy go on behaving however far
     /// from the view it is, and "not_always_active" ends that.
     /// </summary>
+    /// <param name="cue">The cue, as the timeline's step writes it.</param>
     [AsksMods]
     protected virtual void OnCue(string cue)
     {
@@ -717,6 +720,11 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// place lends it, as the cartridge starts nearly everything its enemies launch; with
     /// <paramref name="keepsPartPixel"/> it begins exactly there, part of a pixel and all, as a Cacatac's spike does.
     /// </summary>
+    /// <param name="shot">The shot, by its name among the definition's <c>shots</c>.</param>
+    /// <param name="at">Where in the room it is launched from.</param>
+    /// <param name="velocity">Its speed across and down, in pixels an update.</param>
+    /// <param name="keepsPartPixel">Whether it begins exactly there, and not on the whole pixel; on the whole pixel when not given.</param>
+    /// <returns>The shot launched. One the room had no place for is in no room: it has ended.</returns>
     [ForMods]
     protected Projectile Fire(string shot, PixelPosition at, PixelVelocity velocity, bool keepsPartPixel = false)
     {
@@ -730,6 +738,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     }
 
     /// <summary>Asks for a sound, with a priority for a name that does not say its own.</summary>
+    /// <param name="sound">The sound, by its name: its file is <c>sounds/</c>, the name, and <c>.ogg</c>.</param>
+    /// <param name="priority">How readily it gives way where many of the game's own sounds wait; normal when not given.</param>
     [ForMods]
     protected void Sound(string sound, SoundPriority priority = SoundPriority.Normal)
     {
@@ -744,10 +754,14 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     public virtual bool IsOfTheRoom => false;
 
     /// <summary>Whether it stops <paramref name="hit"/>, a shot that would go on through it, where the shot met <paramref name="part"/> of it.</summary>
+    /// <param name="hit">The hit: the damage it brings, its kinds, and where it came from.</param>
+    /// <param name="part">The collider of the enemy's it met, by its name.</param>
+    /// <returns>True to stop the shot there, false to let it go on.</returns>
     [AsksMods]
     public virtual bool Stops(Hit hit, Collider part) => false;
 
     /// <summary>Makes the enemy flash for <paramref name="updates"/> updates, as a hit that hurt it does.</summary>
+    /// <param name="updates">For how many updates, sixty to a second.</param>
     [ForMods]
     protected void FlashFor(int updates)
     {
@@ -766,6 +780,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     }
 
     /// <summary>Makes it one no hit can land on for <paramref name="updates"/> updates, as after a hit whose reaction says so.</summary>
+    /// <param name="updates">For how many updates, sixty to a second; 0 ends it.</param>
     [ForMods]
     protected void BeUnhittableFor(int updates) => _unhittable = Countdown.Of(updates);
 
@@ -867,6 +882,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// Called when a hit has emptied the enemy's health. An enemy whose death plays out over some updates returns
     /// false, takes no more hits, and calls <see cref="Die"/> itself when it is done.
     /// </summary>
+    /// <param name="hit">The hit that emptied it: the damage it brings, its kinds, and where it came from.</param>
+    /// <returns>True to die now, false to be dead only once <c>die</c> is called.</returns>
     [AsksMods]
     protected virtual bool DiesAtOnce(Hit hit) => true;
 
@@ -906,6 +923,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     }
 
     /// <summary>Called when a hit hurt the enemy without destroying it.</summary>
+    /// <param name="hit">The hit: the damage it brings, its kinds, and where it came from.</param>
+    /// <param name="part">The collider of the enemy's it met, by its name.</param>
     [AsksMods]
     protected virtual void OnHurt(Hit hit, Collider part)
     {
@@ -1099,6 +1118,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// Puts the enemy in a status for a number of updates. Frozen, it stops and blocks and carries: by its solid
     /// collider, or, having none, by one the shape of its body.
     /// </summary>
+    /// <param name="status">The status, by its name, as "frozen".</param>
+    /// <param name="updates">For how many updates, sixty to a second.</param>
     [ForMods]
     public void BeginStatus(string status, int updates)
     {
@@ -1129,12 +1150,14 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     }
 
     /// <summary>Called as the enemy is put in a status.</summary>
+    /// <param name="status">The status, by its name.</param>
     [AsksMods]
     protected virtual void OnStatusBegan(string status)
     {
     }
 
     /// <summary>Called as a status the enemy was in ends.</summary>
+    /// <param name="status">The status, by its name.</param>
     [AsksMods]
     protected virtual void OnStatusEnded(string status)
     {
@@ -1203,6 +1226,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// Shakes the enemy where it is shown: for the next <paramref name="shows"/> updates it is shown a pixel to the
     /// right or to the left by turns, by its own count of turns. Only what is seen moves: it is met where it is.
     /// </summary>
+    /// <param name="shows">For how many updates, sixty to a second.</param>
     [ForMods]
     public void ShakeFor(int shows) => _shake = Countdown.Of(shows);
 
@@ -1566,6 +1590,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// Called each update that a part of the enemy touches the player. The engine's enemy hurts the player with its
     /// contact damage; an enemy that does something else to whoever it touches says so here.
     /// </summary>
+    /// <param name="part">The collider of the enemy's that touches the player, by its name.</param>
     [AsksMods("on_touching_player")]
     protected virtual void Touch(Collider part)
     {
@@ -1578,6 +1603,8 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// from it, unless they are safe from hits or their own body is an attack, which strikes the enemy. Returns whether
     /// it hurt them.
     /// </summary>
+    /// <param name="damage">The energy it takes before the player's suits lessen it, a whole number from 0 up.</param>
+    /// <returns>Whether it hurt the player: false where they were safe from hits, or struck the enemy instead.</returns>
     [ForMods]
     private bool StrikePlayer(int damage)
     {

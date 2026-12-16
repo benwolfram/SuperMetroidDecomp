@@ -5,6 +5,7 @@ namespace Engine.Shared;
 /// its reactions by kind, and barriers and blocks list the kinds they accept.
 /// </summary>
 /// <param name="Name">The kind's name, as data files write it.</param>
+[Engine.Mods.ModNames("Kinds of hit")]
 public readonly record struct HitKind(string Name)
 {
     /// <summary>Touching something that hurts to touch.</summary>

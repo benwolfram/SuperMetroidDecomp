@@ -6,6 +6,7 @@ namespace Rebirth.Values;
 /// game's, however the game changes it after the set was made.
 /// </summary>
 [Rebirth.Json.JsonSerializable]
+[NotForMods("The import of a sprite sheet writes it: a part of SamusColoursData, which tells of the file.")]
 public sealed partial class SamusSpriteColoursData
 {
     /// <summary>Each colouring's colours of her body, by the place it colours, by the colouring.</summary>

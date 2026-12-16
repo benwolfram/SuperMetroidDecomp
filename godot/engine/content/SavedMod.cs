@@ -9,6 +9,7 @@ namespace Engine.Content;
 /// </summary>
 [JsonSerializable]
 [JsonNaming(JsonCase.Pascal)]
+[Rebirth.Shared.NotForMods("A saved game holds it.")]
 public sealed partial class SavedMod
 {
     /// <summary>Its id.</summary>

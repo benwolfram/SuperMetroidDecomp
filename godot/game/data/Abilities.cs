@@ -4,6 +4,7 @@ namespace Game.Data;
 /// The names of what Samus's equipment lets her do, which the game's code asks for (<see cref="Engine.Actors.Inventory.Can"/>).
 /// Which piece grants which is in <c>equipment.json</c>, and data that needs one names it.
 /// </summary>
+[Engine.Mods.ModNames("Abilities")]
 public static class Abilities
 {
     /// <summary>Heat does her no harm.</summary>

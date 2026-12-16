@@ -1,6 +1,7 @@
 namespace Game.Data;
 
 /// <summary>The names of the story events: things that happen once and are remembered as facts in progress.</summary>
+[Engine.Mods.ModNames("Facts")]
 public static class StoryEvents
 {
     /// <summary>

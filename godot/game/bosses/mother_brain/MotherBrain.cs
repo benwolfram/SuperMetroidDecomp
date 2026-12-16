@@ -58,6 +58,7 @@ public partial class MotherBrain : Enemy, IClosingStep, Engine.Actors.Components
     [Export]
     public int PushKnockbackUpdates { get; set; } = 5;
 
+    /// <summary>The music of the fight, by name.</summary>
     [Export]
     public string FightMusic { get; set; } = "";
 

@@ -6,6 +6,7 @@ namespace Engine.Input;
 /// </summary>
 [Rebirth.Json.JsonSerializable]
 [Rebirth.Json.JsonLine]
+[Rebirth.Shared.NotForMods("A recording of the player's input.")]
 public sealed partial class RecordingStart
 {
     /// <summary>The form of the recording: 2, <see cref="InputRecording.Form"/>, or the first form, 1.</summary>
@@ -37,6 +38,7 @@ public sealed partial class RecordingStart
 /// </summary>
 [Rebirth.Json.JsonSerializable]
 [Rebirth.Json.JsonLine]
+[Rebirth.Shared.NotForMods("A recording of the player's input.")]
 public sealed partial class RecordingLine
 {
     /// <summary>The update, counting from 1.</summary>

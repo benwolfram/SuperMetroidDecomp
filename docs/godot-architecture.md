@@ -603,7 +603,8 @@ placed from the `ShownView` and fills the display, not the standard screen.
   exception crosses either way. Each folder laid has its own instance (`ModCode`), with no files, network, clock or
   chance but the game's. What the game offers code and asks of it is marked on the game's own classes (`ModKind`, `ForMods`,
   `AsksMods`), and `core/Rebirth.Mods.Generator` writes the bindings, the stand-ins' forwarding and the documents from the
-  marks (`tools/mod-api.ps1`). Nothing stops code that goes on without end but the player, who is told of it
+  marks. Every build writes the documents (`docs/mod-api`, #5074), of the data a mod gives as of its code, and fails on anything a
+  mod reaches that has no comment, and on a data class or a list of names that is neither told of nor says why not (`[NotForMods]`). Nothing stops code that goes on without end but the player, who is told of it
   (`HungScript`).
 - What a player would take with the game is kept with it: the saves, the mods and the options (`saves`, `mods`,
   `options.json`) lie in the game's own folder, beside `assets` (`ContentLibrary.GameFolder`), each copy of the game with

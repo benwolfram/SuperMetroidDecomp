@@ -2,7 +2,7 @@
 
 **English** · [Español](modding-new-things.es.md)
 
-[Making mods](modding.md) says what a mod is, how its files are laid over the game's and how it is published. This guide is
+[How mods are made](making-mods.md) is where to begin. [Making mods](modding.md) says what a mod is, how its files are laid over the game's and how it is published. This guide is
 for what a mod adds: enemies, items, rooms, rules and code. It needs game version 2.1.0 or later.
 
 The project's own **Example** mod ([`Mods/example/1.1.0`](../Mods/example/1.1.0)) does each thing this guide tells of, with
@@ -50,16 +50,7 @@ An item (`items/<name>.json`) gives Samus a piece of equipment by name. What tha
 The message's words are `my_boots_title` and `my_boots_description`, in `languages/`. A word a mod adds is given in every
 language the game has; the game says so if one is missing.
 
-| Ability | What it does |
-| --- | --- |
-| `morph`, `lay_bombs`, `jump_in_ball` | She curls into the ball, lays bombs in it, jumps in it. |
-| `high_jump`, `space_jump`, `speed_boost`, `screw_attack` | Higher jumps; jumps again in the air; the run builds to the boost and the shinespark; her spin strikes. |
-| `grapple`, `xray` | With what grants it in her hand, she grapples, or sees through the room. |
-| `charge_shots`, `ice_shots`, `wave_shots`, `spazer_shots`, `plasma_shots`, `hyper_shots` | Her beam charges, freezes, goes through walls, is three, goes through what it kills, is the hyper beam. |
-| `heat_protection`, `lava_protection`, `free_in_liquid` | Heat or lava does no harm; liquid and quicksand do not slow her. |
-| `varia_armour`, `gravity_armour`, `drain_protection` | What hurts her hurts less, by each suit's share; what drains her does so at half the rate. |
-| `suited`, `varia_look`, `gravity_look` | She wears a suit over her power suit; whose colours she is seen in. |
-| `auto_reserves` | Her reserves fill her as her energy runs out. |
+[Every ability](mod-api/names.md#abilities), with what it does, is in the reference.
 
 ## Rooms
 
@@ -127,16 +118,8 @@ Conditions say when something holds: when a thing is there, when a rule acts, wh
 { "all": [ { "player_collected": "bombs" }, { "none": [ { "room_has_no_enemies": true } ] } ] }
 ```
 
-| Condition | Holds when |
-| --- | --- |
-| `fact_recorded` | the fact is recorded in the game: a boss beaten, an item taken, anything a rule or code recorded |
-| `player_collected` | Samus has the equipment |
-| `player_carries` | Samus can hold some of the amount, as `power_bombs` |
-| `item_taken` | an item was taken in this room since she came in |
-| `room_has_no_enemies`, `enemies_killed` | no enemy is left in the room; at least so many were killed in it |
-| `placed_thing_gone`, `enemy_hurt` | the thing of that name in the room is dead or opened; the enemy has been hurt |
-| `entered_at`, `player_is_above` | the room was entered there; she is above that height |
-| `all`, `any`, `none` | all, any or none of a list of conditions hold |
+[Every condition](mod-api/names.md#conditions), with when it holds, is in the reference. One about nothing named is given `true`, and `all`, `any` and
+`none` a list of conditions.
 
 ## Decisions: rules of play
 
@@ -150,34 +133,7 @@ The game asks some questions of its rules by name, and answers no unless a mod a
 }
 ```
 
-| Decision | Yes means |
-| --- | --- |
-| `landing_holds_still` | A landing with speed across holds Samus still while she settles. |
-| `fall_keeps_speed_off_floor` | Walking or rolling off a floor keeps the speed up or down she had. |
-| `rolling_builds_dash` | The ball builds the dash as a run does, where it may jump. |
-| `low_form_falls_as_jump` | The ball falls as it moves in a jump of its own, where it may jump. |
-| `jump_gathers_unheard` | A jump gathering itself listens to nothing before its last update. |
-| `wall_jump_steered` | A wall jump is steered as any jump is. |
-| `wall_jump_strikes_at_once` | A wall jump strikes with the screw attack or a charged spin from its first update. |
-| `safety_outlasts_attack` | The safety a hurt left her outlasts an attack of her body. |
-| `heavy_spikes_hurt_unpowered` | The Wrecked Ship's heavy spikes hurt before its power is back. |
-| `boost_paced_by_stage` | The boost's pace is its stage's. |
-| `boost_outlasts_spin_turn` | Her boost outlasts her momentum's end as a spin turns her. |
-| `quick_morph` | The item cancel and down held together curl her into the ball. |
-| `backflip` | Crouched aiming up, the run and the jump carry her off backward. |
-| `damage_boost_lifts` | A damage boost lifts her. |
-| `respin` | A fresh press of jump in a fall spins her. |
-| `jump_adds_half_dash` | A jump with the speed booster adds half her dash. |
-| `spark_launched_as_held` | A shinespark is launched by the way held. |
-| `spark_runs_on_from_slopes` | A shinespark lifted onto a slope the way it flies turns into a run at full boost. |
-| `spark_costs_nothing` | A shinespark costs no energy. |
-| `spark_crash_draws_in` | A shinespark's crash draws its echoes in at once. |
-| `spin_free_in_liquid` | A spin under a liquid jumps again and strikes as out of it. |
-| `grapple_lets_go_spinning` | Let go of a grapple swing, she spins. |
-| `instant_bomb` | A bomb laid on the ground with down held goes off at once. |
-| `super_missile_recoil` | A Super Missile fired straight down in the air sends her up. |
-| `draygon_lets_go_in_damage_boost` | Draygon lets her go in a damage boost. |
-| `passes_frozen_enemies` | Boosting, sparking or with the screw attack, she passes through a frozen enemy. |
+[Every decision](mod-api/names.md#decisions), with what yes means, is in the reference.
 
 ## Moments: what follows something
 
@@ -190,18 +146,8 @@ file holds rules of that room, under `rules`.
 }
 ```
 
-| | |
-| --- | --- |
-| `on` | `room_entered`, `enemy_died`, `item_collected`, `player_hurt` or `cue_reached` |
-| `by` | who or what it is to be by: an enemy by its name in the room or its definition, an item by what its place is remembered as or its definition, an entry point, a cue. Left out, anyone. |
-| `when` | a [condition](#conditions) |
-| `records` | facts to record, which the saved game keeps |
-| `applies_patch` | a patch of the room's layout to put in place |
-| `spawns`, `spawns_at` | an enemy to bring in, by its definition, and where |
-| `tells`, `what` | a thing of the room to tell a word, and the word: a gate to `open`, a sequence to `start` |
-| `plays` | a sound to have heard |
-| `shows` | a message to show |
-| `runs` | a file of code to run |
+A rule gives what it answers, `on`: [a moment](mod-api/names.md#moments); who it is to be `by` and `when`, if it matters; and what
+follows. [Everything a rule may give](mod-api/rooms.md#momentrule) is in the reference.
 
 A rule does each thing it gives, in this order, at once.
 
@@ -247,7 +193,7 @@ return Boss
 - What your enemy fires is never refused. The game's own enemies share 18 places in a room for what they launch; yours take none.
 - Distances are in pixels and times in updates, sixty a second. Right and down are more.
 
-**[The reference](mod-api/reference.md)** lists every function the game offers and asks for. For an editor that checks Luau,
+**[The reference](mod-api/README.md)** has every function the game offers and asks for, every file and value, and every name. For an editor that checks Luau,
 its types are in [`mod-api/rebirth.d.luau`](mod-api/rebirth.d.luau).
 
 ### Where code goes

@@ -4,6 +4,7 @@ namespace Engine.World;
 /// A named point of a room's update at which something has just happened, which rules answer (<see cref="MomentRule"/>,
 /// #4978). Each is called where it happens, at once, and its rules act before anything else is played.
 /// </summary>
+[Engine.Mods.ModNames("Moments")]
 public enum Moment
 {
     /// <summary>The room has been set up and the player stands in it; by the entry point they came in by, or the room's own path.</summary>

@@ -13,7 +13,8 @@ namespace Engine.Content;
 /// </summary>
 public sealed class PictureNames
 {
-    /// <summary>The data file of the pictures' names, at the root of the assets tree.</summary>
+    /// <summary>The data file of the pictures' names, at the root of the assets tree: which stored picture each name shows.</summary>
+    [Mods.ModFile(typeof(PictureNamesData))]
     public const string File = "pictures.json";
 
     /// <summary>How many hexadecimal digits a picture's id is.</summary>

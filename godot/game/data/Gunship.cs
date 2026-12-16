@@ -4,6 +4,7 @@ namespace Game.Data;
 /// Samus's gunship at the Landing Site, as a place a game is in: where a game saved in it resumes, where the save made
 /// at the end resumes, and where a randomizer game begins (#4925).
 /// </summary>
+[NotForMods("The room and the way in are named as any room's are, in its own file.")]
 public static class Gunship
 {
     /// <summary>The room the gunship stands in.</summary>

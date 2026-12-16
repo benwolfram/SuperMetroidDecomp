@@ -1,6 +1,7 @@
 namespace Game.Data;
 
 /// <summary>The names of the bosses and mini-bosses. Each one's defeat is a fact in progress.</summary>
+[Engine.Mods.ModNames("Bosses")]
 public static class Bosses
 {
     /// <summary>The Bomb Torizo, in Crateria.</summary>

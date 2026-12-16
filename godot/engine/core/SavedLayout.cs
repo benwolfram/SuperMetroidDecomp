@@ -10,6 +10,7 @@ namespace Engine.Core;
 /// </summary>
 [JsonSerializable]
 [JsonNaming(JsonCase.Pascal)]
+[Rebirth.Shared.NotForMods("A saved game holds it.")]
 public sealed partial class SavedLayout
 {
     /// <summary>Where every exit leads, each as <see cref="ExitRef.Written"/> writes it: empty for nowhere.</summary>

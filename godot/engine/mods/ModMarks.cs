@@ -45,3 +45,28 @@ public sealed class AsksModsAttribute(string? name = null) : Attribute
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class ModStandInAttribute : Attribute;
+
+/// <summary>
+/// What data and code call things by: a class of named constants, or a choice, told of in the reference under
+/// <paramref name="title"/> (#5074), with whatever else has the same one.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Enum, Inherited = false)]
+public sealed class ModNamesAttribute(string title) : Attribute
+{
+    /// <summary>What the list is headed.</summary>
+    public string Title { get; } = title;
+}
+
+/// <summary>
+/// This names a data file, or with <paramref name="within"/> a folder of them, that mods give (#5074): its summary is what the
+/// reference says of it, and <paramref name="written"/> the class it is written as; null where the summary says that.
+/// </summary>
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public sealed class ModFileAttribute(Type? written, string within = "") : Attribute
+{
+    /// <summary>The class it is written as.</summary>
+    public Type? Written { get; } = written;
+
+    /// <summary>For a folder, what of it the files are, after its name.</summary>
+    public string Within { get; } = within;
+}

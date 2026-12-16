@@ -1,6 +1,7 @@
 namespace Game.Data;
 
 /// <summary>The names of this game's kinds of damage, beside the engine's own two. A hit carries a set of them: an ice-wave beam shot is beam, ice and wave.</summary>
+[Engine.Mods.ModNames("Kinds of hit")]
 public static class HitKinds
 {
     /// <summary>Any shot of the beam.</summary>

@@ -24,7 +24,8 @@ namespace Engine.Content;
 /// </remarks>
 public sealed partial class InstalledMods
 {
-    /// <summary>The manifest's name, at the top of a mod's archive and of its folder.</summary>
+    /// <summary>A mod's manifest, at the top of its folder and of its archive: what the mod is, and what it is made for.</summary>
+    [Mods.ModFile(typeof(ModManifestData))]
     public const string ManifestFile = "mod.json";
 
     /// <summary>The folder of the game's own folder the mods are installed in.</summary>

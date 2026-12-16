@@ -1,6 +1,7 @@
 namespace Game.Data;
 
 /// <summary>The names of Samus's weapons, as her weapon data files name them.</summary>
+[Engine.Mods.ModNames("Weapons")]
 public static class Arsenal
 {
     /// <summary>The beam, with whatever beam equipment is switched on.</summary>

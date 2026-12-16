@@ -1,6 +1,7 @@
 using Engine.Ui;
 using Engine.Actors;
 using Engine.Content;
+using Engine.Mods;
 using Engine.Shared;
 using Engine.World;
 using Engine.World.Objects;
@@ -57,16 +58,23 @@ public abstract partial class GameDefinition : Resource
     [Export]
     public string FirstRoom { get; set; } = "";
 
-    /// <summary>The data file that says what each piece of equipment lets the player do (<see cref="EquipmentAbilities"/>); empty for a game in which each is an ability of its own.</summary>
+    /// <summary>The data file that says what each piece of equipment lets the player do; empty for a game in which each is an ability of its own (<see cref="EquipmentAbilities"/>).</summary>
     [Export]
+    [ModFile(typeof(EquipmentListData))]
     public string EquipmentFile { get; set; } = "";
 
-    /// <summary>The data file in which mods answer the game's decisions (<see cref="DecisionAnswers"/>); empty for a game with none.</summary>
+    /// <summary>
+    /// The data file in which mods answer the game's decisions, each by its name: <c>true</c> or <c>false</c>; an answer that
+    /// holds under a condition, <c>{ "when": { ... }, "answer": true }</c>; or a file of code that answers,
+    /// <c>{ "code": "code/rules.luau" }</c> (<see cref="DecisionAnswers"/>). Empty for a game with none.
+    /// </summary>
     [Export]
+    [ModFile(null)]
     public string DecisionsFile { get; set; } = "";
 
-    /// <summary>The data file in which mods say what follows the moments of every room (<see cref="MomentRule"/>); empty for a game with none.</summary>
+    /// <summary>The data file in which mods say what follows the moments of every room: rules, each by a name of its own. Empty for a game with none.</summary>
     [Export]
+    [ModFile(typeof(MomentRule))]
     public string RulesFile { get; set; } = "";
 
     /// <summary>The decisions of play that are this game's own, beside the engine's of any player's (<see cref="PlayerDecisions"/>).</summary>
@@ -157,6 +165,7 @@ public abstract partial class GameDefinition : Resource
     /// The languages the game offers are the files there (#4834): a language is added by adding its file.
     /// </summary>
     [Export]
+    [ModFile(null, "/*.json")]
     public string LanguagesFolder { get; set; } = "languages";
 
     /// <summary>

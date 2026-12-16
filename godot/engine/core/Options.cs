@@ -19,6 +19,7 @@ namespace Engine.Core;
 [JsonSerializable]
 [JsonNaming(JsonCase.Pascal)]
 [JsonTolerant]
+[Rebirth.Shared.NotForMods("The player's options.")]
 public sealed partial class Options
 {
     /// <summary>The file the options were loaded from; empty when they were not loaded from one.</summary>

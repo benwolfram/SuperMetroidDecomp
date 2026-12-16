@@ -3,6 +3,7 @@ using Engine.World;
 namespace Engine.Actors;
 
 /// <summary>The decisions of how a player moves (<see cref="Decision"/>).</summary>
+[Engine.Mods.ModNames("Decisions")]
 public static class PlayerDecisions
 {
     /// <summary>A landing with speed across holds the player still while they settle: they neither move nor slow, keeping their speed for whatever they do next.</summary>

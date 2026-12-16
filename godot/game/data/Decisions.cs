@@ -7,6 +7,7 @@ namespace Game.Data;
 /// (<see cref="Engine.Actors.PlayerDecisions"/>). Each is answered no by the game itself, which is the cartridge's way;
 /// Super Metroid Redux's physics (#4291), a mod, answer yes to all of them.
 /// </summary>
+[Engine.Mods.ModNames("Decisions")]
 public static class Decisions
 {
     /// <summary>A wall jump strikes with the screw attack or a charged spin from its first update (Redux's $90:A734).</summary>

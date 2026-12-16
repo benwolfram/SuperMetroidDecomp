@@ -18,10 +18,12 @@ public static class ModRepository
     /// <summary>The folder at a repository's top that holds its mods.</summary>
     public const string Folder = "Mods";
 
-    /// <summary>The version manifest's name, in that folder.</summary>
+    /// <summary>A repository's version manifest, in its <c>Mods</c> folder: every mod it holds, with each version of it.</summary>
+    [Engine.Mods.ModFile(typeof(Rebirth.Values.ModRepositoryData))]
     public const string Manifest = "mods.json";
 
     /// <summary>The file of a version's folder that says what the version needs (<see cref="Rebirth.Values.ModNeedsData"/>).</summary>
+    [Engine.Mods.ModFile(typeof(Rebirth.Values.ModNeedsData))]
     public const string NeedsFile = "needs.json";
 
     /// <summary>Where GitHub serves a repository's files as they were at a commit.</summary>

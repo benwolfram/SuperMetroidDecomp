@@ -63,12 +63,15 @@ public abstract partial class Creature : RoomObject, IMoves
     /// Called for each cue its timeline reaches that is its own. The base acts on one itself: "sound:" and a sound's
     /// name asks for that sound.
     /// </summary>
+    /// <param name="cue">The cue, as the timeline's step writes it.</param>
     [AsksMods]
     protected virtual void OnCue(string cue)
     {
     }
 
     /// <summary>Shows the timeline named <paramref name="name"/> from its start. Naming the one showing changes nothing unless <paramref name="restart"/> is asked for.</summary>
+    /// <param name="name">The timeline, by its name among the definition's <c>timelines</c>.</param>
+    /// <param name="restart">Whether it begins again where it is the one showing already; it goes on when not given.</param>
     [ForMods]
     protected void Play(string name, bool restart = false)
     {
@@ -80,6 +83,7 @@ public abstract partial class Creature : RoomObject, IMoves
     }
 
     /// <summary>Asks for a sound; an empty name asks for none.</summary>
+    /// <param name="sound">The sound, by its name: its file is <c>sounds/</c>, the name, and <c>.ogg</c>.</param>
     [ForMods]
     protected void Sound(string sound)
     {

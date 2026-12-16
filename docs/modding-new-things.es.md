@@ -2,7 +2,7 @@
 
 [English](modding-new-things.md) · **Español**
 
-[Crear mods](modding.es.md) explica qué es un mod, cómo se ponen sus archivos sobre los del juego y cómo se publica. Esta guía
+[Cómo se hacen los mods](making-mods.es.md) es por donde se empieza. [Crear mods](modding.es.md) explica qué es un mod, cómo se ponen sus archivos sobre los del juego y cómo se publica. Esta guía
 trata de lo que un mod añade: enemigos, objetos, salas, reglas y código. Necesita la versión 2.1.0 del juego o una posterior.
 
 El mod **Example** del propio proyecto ([`Mods/example/1.1.0`](../Mods/example/1.1.0)) hace cada una de las cosas de esta guía,
@@ -51,16 +51,7 @@ Un objeto (`items/<nombre>.json`) da a Samus una pieza de equipo por su nombre. 
 Las palabras del mensaje son `my_boots_title` y `my_boots_description`, en `languages/`. Una palabra que un mod añade se da en
 todos los idiomas del juego; el juego avisa si falta en alguno.
 
-| Habilidad | Qué hace |
-| --- | --- |
-| `morph`, `lay_bombs`, `jump_in_ball` | Se hace bola, pone bombas en ella, salta en ella. |
-| `high_jump`, `space_jump`, `speed_boost`, `screw_attack` | Salta más alto; vuelve a saltar en el aire; la carrera llega al impulso y al shinespark; su giro golpea. |
-| `grapple`, `xray` | Con lo que la concede en la mano, se engancha, o ve a través de la sala. |
-| `charge_shots`, `ice_shots`, `wave_shots`, `spazer_shots`, `plasma_shots`, `hyper_shots` | Su rayo se carga, congela, atraviesa paredes, es triple, atraviesa lo que mata, es el rayo hiper. |
-| `heat_protection`, `lava_protection`, `free_in_liquid` | El calor o la lava no le hacen daño; los líquidos y las arenas movedizas no la frenan. |
-| `varia_armour`, `gravity_armour`, `drain_protection` | Lo que le hace daño le hace menos, según cada traje; lo que le quita energía se la quita a la mitad de ritmo. |
-| `suited`, `varia_look`, `gravity_look` | Lleva un traje sobre el suyo; con los colores de cuál se la ve. |
-| `auto_reserves` | Las reservas la llenan cuando se queda sin energía. |
+[Cada habilidad](mod-api/names.md#abilities), con lo que hace, está en la referencia (en inglés).
 
 ## Salas
 
@@ -130,16 +121,8 @@ Las condiciones dicen cuándo se cumple algo: cuándo está una cosa, cuándo ac
 { "all": [ { "player_collected": "bombs" }, { "none": [ { "room_has_no_enemies": true } ] } ] }
 ```
 
-| Condición | Se cumple cuando |
-| --- | --- |
-| `fact_recorded` | el hecho está anotado en la partida: un jefe vencido, un objeto cogido, lo que anote una regla o el código |
-| `player_collected` | Samus tiene el equipo |
-| `player_carries` | Samus puede llevar de esa cantidad, como `power_bombs` |
-| `item_taken` | se ha cogido un objeto en esta sala desde que entró |
-| `room_has_no_enemies`, `enemies_killed` | no queda ningún enemigo en la sala; se han matado al menos tantos en ella |
-| `placed_thing_gone`, `enemy_hurt` | la cosa de la sala con ese nombre está muerta o abierta; el enemigo ha sido herido |
-| `entered_at`, `player_is_above` | se entró en la sala por ahí; está por encima de esa altura |
-| `all`, `any`, `none` | se cumplen todas, alguna o ninguna de una lista de condiciones |
+[Cada condición](mod-api/names.md#conditions), con cuándo se cumple, está en la referencia (en inglés). A la que no trata de nada con nombre
+se le da `true`, y a `all`, `any` y `none` una lista de condiciones.
 
 ## Decisiones: reglas del juego
 
@@ -154,34 +137,7 @@ El juego se hace algunas preguntas sobre sus reglas, cada una con su nombre, y r
 }
 ```
 
-| Decisión | Sí quiere decir |
-| --- | --- |
-| `landing_holds_still` | Un aterrizaje con velocidad la deja quieta mientras se asienta. |
-| `fall_keeps_speed_off_floor` | Al salir de un suelo andando o rodando conserva la velocidad vertical que tenía. |
-| `rolling_builds_dash` | La bola acumula la carrera como al correr, donde puede saltar. |
-| `low_form_falls_as_jump` | La bola cae como se mueve en un salto propio, donde puede saltar. |
-| `jump_gathers_unheard` | Un salto que se prepara no atiende a nada hasta su última actualización. |
-| `wall_jump_steered` | Un salto de pared se dirige como cualquier salto. |
-| `wall_jump_strikes_at_once` | Un salto de pared golpea con el ataque espiral o un giro cargado desde el principio. |
-| `safety_outlasts_attack` | La protección que deja una herida dura más que un ataque de su cuerpo. |
-| `heavy_spikes_hurt_unpowered` | Los pinchos pesados de la Nave Abandonada hieren antes de que vuelva la energía. |
-| `boost_paced_by_stage` | El paso del impulso es el de su fase. |
-| `boost_outlasts_spin_turn` | Su impulso dura más que su inercia cuando un giro la hace volverse. |
-| `quick_morph` | Cancelar objeto y abajo, juntos, la hacen bola. |
-| `backflip` | Agachada y apuntando arriba, correr y saltar la lanzan hacia atrás. |
-| `damage_boost_lifts` | Un impulso por daño la eleva. |
-| `respin` | Pulsar salto de nuevo en una caída la hace girar. |
-| `jump_adds_half_dash` | Un salto con el acelerador suma la mitad de su carrera. |
-| `spark_launched_as_held` | Un shinespark sale hacia donde se mantiene la dirección. |
-| `spark_runs_on_from_slopes` | Un shinespark que sube a una cuesta en su dirección pasa a carrera con todo el impulso. |
-| `spark_costs_nothing` | Un shinespark no cuesta energía. |
-| `spark_crash_draws_in` | El choque de un shinespark recoge sus ecos al momento. |
-| `spin_free_in_liquid` | Un giro bajo un líquido vuelve a saltar y golpea como fuera de él. |
-| `grapple_lets_go_spinning` | Al soltarse del gancho sale girando. |
-| `instant_bomb` | Una bomba puesta en el suelo con abajo mantenido estalla al momento. |
-| `super_missile_recoil` | Un Súper Misil disparado hacia abajo en el aire la lanza hacia arriba. |
-| `draygon_lets_go_in_damage_boost` | Draygon la suelta en un impulso por daño. |
-| `passes_frozen_enemies` | Con el impulso, el shinespark o el ataque espiral atraviesa a un enemigo congelado. |
+[Cada decisión](mod-api/names.md#decisions), con lo que quiere decir que sí, está en la referencia (en inglés).
 
 ## Momentos: qué sigue a algo
 
@@ -194,18 +150,8 @@ una sala tiene las de esa sala, en `rules`.
 }
 ```
 
-| | |
-| --- | --- |
-| `on` | `room_entered` (se entra en la sala), `enemy_died` (muere un enemigo), `item_collected` (se coge un objeto), `player_hurt` (hieren a Samus) o `cue_reached` (una animación llega a una señal) |
-| `by` | de quién ha de ser: un enemigo por su nombre en la sala o su definición, un objeto por cómo se recuerda su lugar o su definición, un punto de entrada, una señal. Si falta, de cualquiera. |
-| `when` | una [condición](#condiciones) |
-| `records` | hechos que anotar, que la partida guardada conserva |
-| `applies_patch` | un parche del trazado de la sala que poner |
-| `spawns`, `spawns_at` | un enemigo que traer, por su definición, y dónde |
-| `tells`, `what` | una cosa de la sala a la que decir una palabra, y la palabra: a una compuerta, `open`; a una secuencia, `start` |
-| `plays` | un sonido que hacer oír |
-| `shows` | un mensaje que mostrar |
-| `runs` | un archivo de código que ejecutar |
+Una regla da a qué responde, `on`: [un momento](mod-api/names.md#moments); de quién ha de ser, `by`, y cuándo, `when`, si importa; y lo
+que sigue. [Todo lo que puede dar una regla](mod-api/rooms.md#momentrule) está en la referencia (en inglés).
 
 Una regla hace cada cosa que da, en este orden, al momento.
 
@@ -253,7 +199,7 @@ return Boss
   no ocupan ninguno.
 - Las distancias van en píxeles y los tiempos en actualizaciones, sesenta por segundo. Hacia la derecha y hacia abajo es más.
 
-**[La referencia](mod-api/reference.md)** (en inglés) da cada función que el juego ofrece y cada una que pide. Para un editor que
+**[La referencia](mod-api/README.md)** (en inglés) tiene cada función que el juego ofrece y pide, cada archivo y valor, y cada nombre. Para un editor que
 compruebe Luau, sus tipos están en [`mod-api/rebirth.d.luau`](mod-api/rebirth.d.luau).
 
 ### Dónde va el código

@@ -209,6 +209,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public bool IsPastTop => IsRising && _velocity.Y > Pixels.Zero;
 
     /// <summary>Starts the player rising at <paramref name="speed"/>.</summary>
+    /// <param name="speed">The speed upward, in pixels an update.</param>
     [ForMods]
     public void Rise(Pixels speed)
     {
@@ -1740,6 +1741,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     protected abstract void OnHurt(Hit hit, Facing from);
 
     /// <summary>Makes the player unable to be hurt for <paramref name="updates"/> updates, as after a hit.</summary>
+    /// <param name="updates">For how many updates, sixty to a second; 0 ends it.</param>
     [ForMods]
     public void BeInvincibleFor(int updates) => _invincible = Countdown.Of(updates);
 

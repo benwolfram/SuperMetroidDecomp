@@ -1,6 +1,7 @@
 namespace Game.Data;
 
 /// <summary>The names of the pieces of music, each the name of its file in the music folder.</summary>
+[Engine.Mods.ModNames("Music")]
 public static class Music
 {
     /// <summary>Samus's fanfare.</summary>

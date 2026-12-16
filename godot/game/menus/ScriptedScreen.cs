@@ -79,6 +79,10 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     }
 
     /// <summary>Writes <paramref name="text"/> in the menus' small lettering, each letter 8 pixels wide, on the screen of 256 by 224 pixels, in place of what was last written as <paramref name="name"/>; no text takes it away.</summary>
+    /// <param name="name">What this writing is known by, to write over it or take it away later.</param>
+    /// <param name="text">What is written; empty to take it away.</param>
+    /// <param name="x">Where its left edge is, in pixels from the screen's left.</param>
+    /// <param name="y">Where its top edge is, in pixels from the screen's top.</param>
     [ForMods]
     private void Write(string name, string text, int x, int y)
     {
@@ -91,26 +95,35 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     }
 
     /// <summary>Whether <paramref name="action"/> was pressed on this update: "confirm", "cancel", "menu_up", "menu_down" and the rest.</summary>
+    /// <param name="action">The action, by its name, as "confirm".</param>
+    /// <returns>Whether it was pressed on this update and not before.</returns>
     [ForMods]
     private bool Pressed(string action) => _input.WasPressed(new GameAction(action));
 
     /// <summary>Has the sound <paramref name="name"/> heard.</summary>
+    /// <param name="name">The sound, by its name: its file is <c>sounds/</c>, the name, and <c>.ogg</c>.</param>
     [ForMods]
     private void PlaySound(string name) => Session.Sounds.Request(name, channel: "menu");
 
     /// <summary>Has the game it begins record <paramref name="fact"/> as it begins.</summary>
+    /// <param name="fact">The fact, by its name: the game's own or one of your own.</param>
     [ForMods]
     private void RecordFact(string fact) => _facts.Add(fact);
 
     /// <summary>Has the game it begins begin with <paramref name="equipment"/> hers, switched on.</summary>
+    /// <param name="equipment">The equipment, by its name, as "morph_ball".</param>
     [ForMods]
     private void Grant(string equipment) => _given.Add((equipment, "", 0));
 
     /// <summary>Has the game it begins begin with <paramref name="by"/> more of <paramref name="what"/>, and room for as much.</summary>
+    /// <param name="what">The amount, by its name, as "missiles".</param>
+    /// <param name="by">How many more can be held, and are given.</param>
     [ForMods]
     private void Expand(string what, int by) => _given.Add(("", what, by));
 
     /// <summary>Begins its game, in <paramref name="room"/> at the entry point <paramref name="entry_point"/>, and saves it there.</summary>
+    /// <param name="room">The room's file, by its path, as "rooms/crateria/landing_site.room".</param>
+    /// <param name="entry_point">The way in, by its name in that room.</param>
     [ForMods]
     private void BeginGame(string room, string entry_point)
     {
@@ -172,14 +185,18 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     private partial void Entered();
 
     /// <summary>The row <paramref name="row"/> was chosen, by the number it was added as.</summary>
+    /// <param name="row">The row's number, the first being 1.</param>
     [AsksMods("on_chosen")]
     private partial void Chosen(int row);
 
     /// <summary>The cursor has come to the row <paramref name="row"/>.</summary>
+    /// <param name="row">The row's number, the first being 1.</param>
     [AsksMods("on_moved_to")]
     private partial void MovedTo(int row);
 
     /// <summary>Adds a row named <paramref name="name"/>, and gives its number, from 1. Rows are added as the page is opened.</summary>
+    /// <param name="name">The words of the row.</param>
+    /// <returns>The row's number, the first being 1.</returns>
     [ForMods]
     private int AddRow(string name)
     {
@@ -190,6 +207,8 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     }
 
     /// <summary>Shows <paramref name="value"/> beside the row <paramref name="row"/>.</summary>
+    /// <param name="row">The row's number, as it was given when the row was added.</param>
+    /// <param name="value">What is shown.</param>
     [ForMods]
     private void SetValue(int row, string value)
     {
@@ -200,6 +219,7 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     }
 
     /// <summary>Says <paramref name="words"/> beneath the rows, in place of what it said before.</summary>
+    /// <param name="words">What is said; empty for nothing.</param>
     [ForMods]
     private void Say(string words)
     {
@@ -215,6 +235,7 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     }
 
     /// <summary>Has the sound <paramref name="name"/> heard.</summary>
+    /// <param name="name">The sound, by its name: its file is <c>sounds/</c>, the name, and <c>.ogg</c>.</param>
     [ForMods]
     private void PlaySound(string name) => Session.Sounds.Request(name, channel: "menu");
 

@@ -1439,6 +1439,10 @@ public partial class Room : Node2D
     /// Starts the room shaking: so hard, for so long, thrown which way, and what of it is thrown (its tiles, its
     /// backdrops, what its enemies have launched and left). A room with no earthquake of its own is given one.
     /// </summary>
+    /// <param name="strength">How hard, in pixels it is thrown.</param>
+    /// <param name="updates">For how many updates, sixty to a second.</param>
+    /// <param name="way">Which way it is thrown.</param>
+    /// <param name="reach">What of the room is thrown.</param>
     [ForMods]
     public void Shake(int strength, int updates, ShakeWay way, ShakeReach reach) => OwnEarthquake().Shake(strength, updates, way, reach);
 
@@ -1509,6 +1513,7 @@ public partial class Room : Node2D
     /// (<see cref="TurningFloor"/>) is the picture of the room's rock, the cartridge's first layer, which its X-ray keeps,
     /// not its background: it stays (#4688, where Ceres's whole elevator shaft went, floor and all).
     /// </summary>
+    /// <param name="shown">True to show them, false to hide them.</param>
     [ForMods]
     public void ShowBackdrops(bool shown)
     {
