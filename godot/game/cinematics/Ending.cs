@@ -18,6 +18,7 @@ namespace Game.Cinematics;
 /// Shoot or start held through the credits skips them, as the opening's hold skips it (#4618), to the waiting that
 /// follows them; start on the last screen leaves for the title, the game's save made at her ship, its game completed
 /// (#4619). Neither is the cartridge's.
+/// After Ridley is killed aboard Ceres it begins at the credits (<see cref="StartsAtCredits"/>).
 /// </summary>
 /// <remarks>
 /// It is written across three files: this one is its order of events, its floor and the things it shows; the others
@@ -46,6 +47,29 @@ public partial class Ending : Cinematic
 
     /// <summary>Whether the animals were let out during the escape.</summary>
     public bool AnimalsEscaped { get; set; }
+
+    /// <summary>Whether it begins at the credits, with nothing of Zebes's end before them: after Ridley was killed aboard Ceres (#5052).</summary>
+    public bool StartsAtCredits { get; set; }
+
+    /// <summary>The ending of <paramref name="session"/>'s game, telling of it what it has come to now; from its credits on where <paramref name="startsAtCredits"/> says.</summary>
+    public static Ending Of(GameSession session, bool startsAtCredits = false)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        // The settings may give the ending a clear time of their own; the time played is not changed.
+        int? setTime = Settings.PlayerSettings.EndingTime.In(session.Settings);
+        long minutes = setTime ?? session.Progress.PlayUpdates / 3600;
+        return new Ending
+        {
+            ClearHours = (int)Math.Min(99, minutes / 60),
+            ClearMinutes = (int)(minutes % 60),
+            // ACCURATE TIME shows every update the game was under way, to the second, at sixty updates a second.
+            ShownTime = setTime is null && Settings.PlayerSettings.AccurateTime.In(session.Settings)
+                ? TimeSpan.FromSeconds(session.Progress.GameUpdates / 60) : null,
+            ItemsFound = CountItems(session.Player.Inventory),
+            AnimalsEscaped = session.Progress.Has(StoryEvents.AnimalsEscaped),
+            StartsAtCredits = startsAtCredits,
+        };
+    }
 
     private enum Phase
     {
@@ -286,11 +310,18 @@ public partial class Ending : Cinematic
             }
 
             // The update that sets the clouds up goes on, as the old ending's does, and counts as one of its updates.
-            SetUpSideClouds();
-            Session.Sounds.RequestMusic("");
-            Compatibility.CartridgeSounds.Of(Session).AskMusicSet("zebes_explosion");
-            Session.Sounds.RequestMusic(Music.ZebesExplosion, MusicWait);
-            _phase = Phase.WaitingForEscapeMusic;
+            if (StartsAtCredits)
+            {
+                RequestCreditsMusic();
+            }
+            else
+            {
+                SetUpSideClouds();
+                Session.Sounds.RequestMusic("");
+                Compatibility.CartridgeSounds.Of(Session).AskMusicSet("zebes_explosion");
+                Session.Sounds.RequestMusic(Music.ZebesExplosion, MusicWait);
+                _phase = Phase.WaitingForEscapeMusic;
+            }
         }
         else if (_phase < Phase.Credits)
             StepEscape();

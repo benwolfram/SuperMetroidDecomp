@@ -142,17 +142,21 @@ public partial class Ending
                 StepActors();
                 if (--_wait > 0)
                     break;
-                Session.Sounds.RequestMusic("");
-                Compatibility.CartridgeSounds.Of(Session).AskMusicSet("credits");
-                Session.Sounds.RequestMusic(Music.Credits, MusicWait);
-                _phase = Phase.WaitingForCreditsMusicToCome;
+                RequestCreditsMusic();
                 break;
 
             case Phase.WaitingForCreditsMusicToCome:
-                // The gunship is seen flying away once the music asked for has all been carried out.
+                // The gunship is seen flying away once the music asked for has all been carried out, or the credits
+                // begin where the ending starts at them.
                 StepActors();
                 if (Session.Sounds.HasQueuedMusic)
                     break;
+                if (StartsAtCredits)
+                {
+                    SetUpCredits();
+                    break;
+                }
+
                 SetUpPlanetEscape();
                 _phase = Phase.PlanetEscapeFast;
                 break;
@@ -227,6 +231,15 @@ public partial class Ending
             default:
                 throw new InvalidOperationException($"The ending's escape has no phase {_phase}.");
         }
+    }
+
+    /// <summary>Asks for the credits' music, which is waited for before anything more is seen.</summary>
+    private void RequestCreditsMusic()
+    {
+        Session.Sounds.RequestMusic("");
+        Compatibility.CartridgeSounds.Of(Session).AskMusicSet("credits");
+        Session.Sounds.RequestMusic(Music.Credits, MusicWait);
+        _phase = Phase.WaitingForCreditsMusicToCome;
     }
 
     /// <summary>The cues the ending's timelines give.</summary>

@@ -31,11 +31,14 @@ public sealed partial class EngineAssetWriter
         string fireball = WriteRidleyFire(norfair);
         RidleyFireballShot(norfair, fireball, AreaId.Norfair);
         WriteNorfairRidley(norfair);
+        List<RidleyPieceData> breakup = WriteRidleyBreakup(norfair);
+        RidleyDeath(norfair, breakup);
         norfair.Write();
 
         var ceres = RidleyFight("bosses/ceres_ridley.json", EnemyDefinitionId.RidleyCeres, onCeres: true);
         RidleyFireballShot(ceres, fireball, AreaId.Ceres);
         WriteCeresRidley(ceres);
+        RidleyDeath(ceres, breakup);
         ceres.Write();
     }
 
@@ -185,6 +188,8 @@ public sealed partial class EngineAssetWriter
         Faced("opening_roar", RidleyAnimations.OpeningRoar);
         Faced("fireballing", RidleyAnimations.Fireballing);
         Faced("transition_to_flying", RidleyAnimations.TransitionToFlying);
+        // The cartridge has it die in Norfair alone; the game lets it be killed aboard Ceres too (#5052).
+        Faced("death_roar", RidleyAnimations.DeathRoar);
         if (onCeres)
         {
             Faced("ceres_lunge", RidleyAnimations.CeresLunge);
@@ -193,10 +198,9 @@ public sealed partial class EngineAssetWriter
         }
         else
         {
-            // Only in Norfair does it turn about and die: aboard Ceres it has no picture facing out of the screen.
+            // Only in Norfair does it turn about: aboard Ceres it has no picture facing out of the screen.
             Body("turn_left_to_right", RidleyBodySegment.TurnFromLeftToRight);
             Body("turn_right_to_left", RidleyBodySegment.TurnFromRightToLeft);
-            Faced("death_roar", RidleyAnimations.DeathRoar);
         }
 
         // The parts of it that can be touched and shot, by the picture its body shows.
@@ -389,36 +393,19 @@ public sealed partial class EngineAssetWriter
         return Timeline("fireball", RidleyFireballSegment.Fireball);
     }
 
-    /// <summary>Gives Ridley's fight in Norfair what only it has: its health's bands and colours, its death and its pieces.</summary>
-    private void WriteNorfairRidley(EngineEnemy<RidleyValues> ridley)
+    /// <summary>Gives one of Ridley's fights his death: the blasts over him and the pieces he breaks into, the same in both.</summary>
+    private void RidleyDeath(EngineEnemy<RidleyValues> ridley, List<RidleyPieceData> breakup) => ridley
+        .With(v => v.ExplosionEffect = DustFile(DustExplosionAnimation.SmallExplosion))
+        .With(v => v.PieceEndEffect = DeathFile(EnemyDeathExplosion.Small))
+        // The blasts about him as he dies join only a queue holding at most two.
+        .With(v => v.ExplosionSound = EngineNames.Sound(RidleySoundDefinitions.DeathExplosion, SoundRequestPriority.Low))
+        .With(v => v.DeathExplosions = EngineNames.List(DeathExplosionScatterDefinitions.Offsets.Select(at => new Point { X = (int)at.X, Y = (int)at.Y })))
+        .With(v => v.Breakup = breakup);
+
+    /// <summary>Writes the pieces Ridley breaks into, in the folder of <paramref name="ridley"/>'s pictures, and returns what his data says of them.</summary>
+    private List<RidleyPieceData> WriteRidleyBreakup(EngineEnemy<RidleyValues> ridley)
     {
         const string family = AssetFamilyNames.EnemySheetDirectoryName;
-
-        RidleyBandData Band(NorfairRidleyHealthBand band, int? below)
-        {
-            var written = new RidleyBandData();
-            if (below is { } health)
-                written.Below = health;
-            written.HoverDivisor = band.HoverDivisor;
-            written.GrabDivisor = band.GrabDivisor;
-            // Its own colours, with the band's look of its health laid over them where the band has one.
-            written.Colours = band.HealthShade is { } shade
-                ? RidleyLook(ridley, onCeres: false, [.. RidleyShownShades, RidleyShades.Health(shade).Key])
-                : RidleyLook(ridley, onCeres: false, RidleyShownShades);
-            written.Pogo = EngineNames.List(EngineNames.Each(band.PogoLaunch).Select(pogo => new RidleyPogoData
-            {
-                Across = EngineNames.Distance(pogo.Velocity.X),
-                Up = EngineNames.Distance(-pogo.Velocity.Y),
-                RiseGain = EngineNames.Distance(pogo.UpwardAcceleration),
-                FallGain = EngineNames.Distance(pogo.DownwardAcceleration),
-            }));
-            return written;
-        }
-
-        var bands = new List<RidleyBandData>();
-        foreach (NorfairRidleyWoundBand wound in NorfairRidleyHealthBandDefinitions.WoundedLowestFirst)
-            bands.Add(Band(wound.Band, wound.HealthBelow));
-        bands.Add(Band(NorfairRidleyHealthBandDefinitions.Unhurt, null));
 
         // The pieces it breaks into. Each is one picture, in the colours of a Ridley whose health is gone.
         string breakupFolder = ridley.Folder + "/breakup";
@@ -475,6 +462,38 @@ public sealed partial class EngineAssetWriter
             breakup.Add(piece);
         }
 
+        return breakup;
+    }
+
+    /// <summary>Gives Ridley's fight in Norfair what only it has: its health's bands and colours, its arena, and what it leaves as it dies.</summary>
+    private void WriteNorfairRidley(EngineEnemy<RidleyValues> ridley)
+    {
+        RidleyBandData Band(NorfairRidleyHealthBand band, int? below)
+        {
+            var written = new RidleyBandData();
+            if (below is { } health)
+                written.Below = health;
+            written.HoverDivisor = band.HoverDivisor;
+            written.GrabDivisor = band.GrabDivisor;
+            // Its own colours, with the band's look of its health laid over them where the band has one.
+            written.Colours = band.HealthShade is { } shade
+                ? RidleyLook(ridley, onCeres: false, [.. RidleyShownShades, RidleyShades.Health(shade).Key])
+                : RidleyLook(ridley, onCeres: false, RidleyShownShades);
+            written.Pogo = EngineNames.List(EngineNames.Each(band.PogoLaunch).Select(pogo => new RidleyPogoData
+            {
+                Across = EngineNames.Distance(pogo.Velocity.X),
+                Up = EngineNames.Distance(-pogo.Velocity.Y),
+                RiseGain = EngineNames.Distance(pogo.UpwardAcceleration),
+                FallGain = EngineNames.Distance(pogo.DownwardAcceleration),
+            }));
+            return written;
+        }
+
+        var bands = new List<RidleyBandData>();
+        foreach (NorfairRidleyWoundBand wound in NorfairRidleyHealthBandDefinitions.WoundedLowestFirst)
+            bands.Add(Band(wound.Band, wound.HealthBelow));
+        bands.Add(Band(NorfairRidleyHealthBandDefinitions.Unhurt, null));
+
         static DigitFieldData Field(RandomSampleField field) => new() { From = field.Shift, Digits = field.Width };
         // Its arena's colours: hidden in black as it arrives, and each step of its coming out of the dark laid over that.
         SortedDictionary<string, string> arena = RoomPlacesOf(EnemyDefinitionId.Ridley);
@@ -501,11 +520,7 @@ public sealed partial class EngineAssetWriter
             .With(v => v.WoundedHealth = NorfairRidleyMotionDefinitions.WoundedAttackHealth)
             .With(v => v.DeathLunges = RidleyLungeDefinitions.DeathLungeLimit)
             .With(v => v.DustEffect = DustFile(DustExplosionAnimation.SmallDustCloud))
-            .With(v => v.ExplosionEffect = DustFile(DustExplosionAnimation.SmallExplosion))
-            .With(v => v.PieceEndEffect = DeathFile(EnemyDeathExplosion.Small))
             .With(v => v.BounceSound = EngineNames.Sound(EnemySound.BigExplosion))
-            // The blasts about him as he dies join only a queue holding at most two.
-            .With(v => v.ExplosionSound = EngineNames.Sound(RidleySoundDefinitions.DeathExplosion, SoundRequestPriority.Low))
             .With(v => v.DeathDrops = NorfairRidleyArenaDefinitions.DeathDrops)
             // The window in which he meets Samus, from its margins left of and above the camera's corner.
             .With(v => v.TouchMarginAcross = RidleyCollisionDefinitions.InteractionWindowMargin.X)
@@ -513,8 +528,6 @@ public sealed partial class EngineAssetWriter
             .With(v => v.TouchWindowWidth = RidleyCollisionDefinitions.InteractionWindowSize.X)
             .With(v => v.TouchWindowHeight = RidleyCollisionDefinitions.InteractionWindowSize.Y)
             .With(v => v.HealthBands = bands)
-            .With(v => v.DeathExplosions = EngineNames.List(DeathExplosionScatterDefinitions.Offsets.Select(at => new Point { X = (int)at.X, Y = (int)at.Y })))
-            .With(v => v.Breakup = breakup)
             .With(v => v.ScatteredDrops = Drops(ridley.Definition.Drops) ?? throw new InvalidDataException("Ridley scatters nothing when it is gone."))
             .With(v => v.DropScatter = new ScatterData
             {

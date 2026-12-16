@@ -5,15 +5,18 @@ using Engine.Content;
 using Engine.Shared;
 using Engine.Ui;
 using Engine.World;
+using Game.Data;
 using Godot;
 
 namespace Game.Enemies;
 
 /// <summary>
-/// Ridley's fight aboard Ceres station, the baby Metroid's capsule in its claws. It cannot be killed here: it hovers, then
+/// Ridley's fight aboard Ceres station, the baby Metroid's capsule in its claws. It hovers, then
 /// breathes fire, lunges at Samus or swoops across the room, and hovers again. After enough hits it makes as if to
 /// leave, drops the capsule, snatches it back up and flies off; if Samus's energy runs low it simply goes. Once it is
 /// gone the station's self-destruct begins, which is for others to run: it tells them so.
+/// Where play is not held to the cartridge's (<see cref="Settings.CartridgePlay"/>) those hits kill it instead (#5052):
+/// it blows apart, the capsule falls to the floor and stays there, and the self-destruct begins.
 /// </summary>
 /// <remarks>
 /// As well as what both fights share it plays "ceres_lunge_left", "ceres_lunge_right", "retrieve_baby_left",
@@ -68,6 +71,11 @@ public partial class Ridley
         RetreatDelay,
         HandingOver,
         Gone,
+        DeathRoar,
+        DeathExplosions,
+        DeathBreakup,
+        CapsuleFalling,
+        Dead,
     }
 
     private enum Baby
@@ -78,6 +86,9 @@ public partial class Ridley
         Dropped,
         Lying,
     }
+
+    /// <summary>The name of the visual that is the capsule.</summary>
+    private const string CapsuleVisual = "Baby";
 
     private static readonly PixelPosition HoverPoint = PixelPosition.FromWhole(192, 100);
     private static readonly PixelPosition RetreatPoint = PixelPosition.FromWhole(192, -128);
@@ -102,7 +113,7 @@ public partial class Ridley
         // Norfair, so here a shot passes the tail and may go on to strike him.
         if (IsTailArmour(part))
             return HitResult.Ignored;
-        // Nothing harms it here; each hit only counts toward driving it off.
+        // Its health is not touched here; each hit only counts toward driving it off, or killing it.
         FlashFor(Values.HitFlashUpdates);
         _hits++;
         // The look of its health shows at once.
@@ -167,6 +178,7 @@ public partial class Ridley
     private void BehaveOnCeres()
     {
         Player samus = Room.Player;
+        StepPieces();
         if (!HasLiftedOff)
             StepReveal();
         else
@@ -212,6 +224,14 @@ public partial class Ridley
                 if (_hits >= Values.HitsToDriveOff)
                 {
                     _fighting = false;
+                    if (!Settings.CartridgePlay.Holds(Room.Session))
+                    {
+                        IsIntangible = true;
+                        PlayFacing("death_roar");
+                        (_ceresPhase, _ceresTimer) = (CeresPhase.DeathRoar, DeathRoarUpdates);
+                        goto case CeresPhase.DeathRoar;
+                    }
+
                     _ceresPhase = CeresPhase.FakeRetreatMove;
                     goto case CeresPhase.FakeRetreatMove;
                 }
@@ -359,17 +379,68 @@ public partial class Ridley
             case CeresPhase.HandingOver:
                 // The update after its delay ends it is gone, and says so: what it tells begins on this update.
                 _ceresPhase = CeresPhase.Gone;
-                foreach (NodePath path in ToldWhenGone)
-                    (GetNode(path) as ITriggerTarget ?? throw new InvalidOperationException($"Ridley is to tell \"{path}\" that it has gone, but that is nothing that can be told.")).Triggered(GoneMessage);
+                TellGone();
                 Vanish();
                 break;
 
+            case CeresPhase.DeathRoar:
+                FlyPlainlyToward(HoverPoint, 16);
+                if (--_ceresTimer > 0)
+                    break;
+                Velocity = PixelVelocity.Zero;
+                BeginExploding();
+                (_ceresPhase, _ceresTimer) = (CeresPhase.DeathExplosions, DeathExplosionsUpdates);
+                goto case CeresPhase.DeathExplosions;
+
+            case CeresPhase.DeathExplosions:
+                Explode();
+                if (--_ceresTimer > 0)
+                    break;
+                BreakUp();
+                _ceresPhase = CeresPhase.DeathBreakup;
+                break;
+
+            case CeresPhase.DeathBreakup:
+                // Its pieces show from this update on, in its place, and the capsule falls from where it held it.
+                // It is left on a whole pixel, so that the capsule, which is shown from its place, lies where it lands.
+                Explode();
+                IsInMotion = false;
+                Position = PixelPosition.FromWhole(Position.X.Whole, Position.Y.Whole);
+                HideAllButCapsule();
+                _baby = Baby.Dropping;
+                _ceresPhase = CeresPhase.CapsuleFalling;
+                break;
+
+            case CeresPhase.CapsuleFalling:
+                if (_baby != Baby.Lying || _pieces.Count > 0)
+                    break;
+                // It stays in the room for the capsule's sake, which is one of its visuals.
+                _ceresPhase = CeresPhase.Dead;
+                Room.Session.Progress.Record(StoryEvents.CeresRidleyKilled);
+                TellGone();
+                break;
+
             case CeresPhase.Gone:
+            case CeresPhase.Dead:
                 break;
 
             default:
                 throw new InvalidOperationException($"Ridley on Ceres has no phase {_ceresPhase}.");
         }
+    }
+
+    /// <summary>Tells those that wait for it that it is gone.</summary>
+    private void TellGone()
+    {
+        foreach (NodePath path in ToldWhenGone)
+            (GetNode(path) as ITriggerTarget ?? throw new InvalidOperationException($"Ridley is to tell \"{path}\" that it has gone, but that is nothing that can be told.")).Triggered(GoneMessage);
+    }
+
+    /// <summary>Hides all of it but the capsule, as it breaks up.</summary>
+    private void HideAllButCapsule()
+    {
+        foreach (ActorVisual visual in GetChildren().OfType<ActorVisual>().Where(visual => visual.Name != CapsuleVisual))
+            visual.SetShown(false);
     }
 
     /// <summary>One update of a leg of its swoop, turning leftward toward a heading. Moves on to the next leg when its time is up.</summary>
@@ -452,7 +523,7 @@ public partial class Ridley
             Sound(Values.BabyCrySound);
         }
 
-        if (GetNodeOrNull<ActorVisual>("Baby") is not { } visual)
+        if (GetNodeOrNull<ActorVisual>(CapsuleVisual) is not { } visual)
             return;
         PixelOffset from = _babyPosition - Position;
         visual.Position = new Vector2(from.X.Whole, from.Y.Whole);

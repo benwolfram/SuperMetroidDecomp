@@ -15,8 +15,9 @@ namespace Game.Enemies;
 /// <summary>
 /// Ridley. It fights twice, aboard Ceres station and in its lair in Norfair, and is one enemy set up for one or the
 /// other. Both fights share what is here: a body that flies with a weight of its own, wings that beat faster the
-/// faster it goes, a tail that sways and lashes, fireballs from its mouth, and the way it first shows itself, eyes
-/// in the dark and then the rest. What it does with them in each fight is told beside this, a file for each.
+/// faster it goes, a tail that sways and lashes, fireballs from its mouth, the way it first shows itself, eyes
+/// in the dark and then the rest, and the way it dies, which has a file of its own. What it does with them in each fight
+/// is told beside this, a file for each.
 /// </summary>
 /// <remarks>
 /// <para>Its body plays "standing_left", "standing_right", "opening_roar_left", "opening_roar_right",
@@ -177,6 +178,7 @@ public partial class Ridley : Enemy
         _bodyColours.AddRange(colours.Body.Select(ColourChange.From));
         if (_eyeColours.Count != Values.FadeSteps || _bodyColours.Count != Values.FadeSteps - 1)
             throw new InvalidDataException("Ridley must be given his eyes' colours for each step of their showing, and his body's for each step of its showing but the last.");
+        ReadDeathValues();
         if (OnCeres)
         {
             _ownColours = ColourChange.From(colours.Own ?? throw new InvalidDataException("Ridley aboard Ceres must be given his own colours."));

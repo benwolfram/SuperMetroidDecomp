@@ -12,6 +12,7 @@ namespace Game.Rooms.Ceres;
 /// off over the turning floor toward the screen, throws Samus aside as he passes, and then begins the station's
 /// self-destruct: the warning comes up, the escape music starts, the words are typed out, and the countdown begins.
 /// The warning stays up, flashing, for as long as the room is there.
+/// Where he was killed instead (<see cref="StoryEvents.CeresRidleyKilled"/>) nobody flies off, and it begins with the self-destruct.
 /// </summary>
 /// <remarks>
 /// The floor it turns is hidden until the getaway and after it; its parts "Capsule" and "Wings" are the visuals that
@@ -220,6 +221,12 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         room.Session.Progress.Record(StoryEvents.CeresRidleyEscaped);
         (_stage, _flown, _angle, _scroll) = (Stage.Flying, 0, 1, new Vector2I(-128, 32));
         (_capsule, _wings, _alarm, _typedFor) = (0, 0, -1, 0);
+        if (room.Session.Progress.Has(StoryEvents.CeresRidleyKilled))
+        {
+            BeginLastMoments();
+            return;
+        }
+
         _wingStrideUpdates = WingLeftoversFile.Length == 0
             ? []
             : [.. ReadWingLeftovers(room.Content).StrideUpdates.Select(wing => wing.ToArray())];
@@ -239,6 +246,9 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         ShowFloor(floor, SizeCurve[0].From);
     }
 
+    /// <summary>He is gone: the station's last moments begin, the warning a little after.</summary>
+    private void BeginLastMoments() => (_stage, _wait) = (Stage.BeforeWarning, 7);
+
     /// <summary>Plays one update of the flight, or ends it.</summary>
     private void Fly(Room room)
     {
@@ -247,7 +257,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         {
             // He is gone: the floor is put away and the station's last moments begin.
             floor.Visible = false;
-            (_stage, _wait) = (Stage.BeforeWarning, 7);
+            BeginLastMoments();
             return;
         }
 

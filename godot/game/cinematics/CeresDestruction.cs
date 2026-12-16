@@ -14,7 +14,8 @@ namespace Game.Cinematics;
 /// Ceres blowing up. The station is seen from space, blasts breaking out over it as the view draws near, until one
 /// great blast takes it. If Samus got away her gunship flies out of the blast, the view cuts to Zebes, coming clear
 /// out of coarse blocks, its name comes up, and the gunship flies down to it; play then goes on where she lands. If
-/// she was still aboard, the blast is the end of her.
+/// she was still aboard, the blast is the end of her. If she killed Ridley aboard (#5052) there is nothing to follow him
+/// to Zebes for: the blast is followed by the ending's credits.
 /// </summary>
 /// <remarks>
 /// Its data names the timelines of what it shows ("large_asteroids", "small_asteroids", "vortex", "small_explosion",
@@ -213,8 +214,17 @@ public partial class CeresDestruction : Cinematic
     }
 
     /// <inheritdoc/>
-    protected override GameMode Next() =>
-        SamusAboard ? new Menus.DeathBlackOut() : Menus.GameLoad.OfLanding(LandingRoom, LandingEntry);
+    protected override GameMode Next()
+    {
+        if (SamusAboard)
+            return new Menus.DeathBlackOut();
+        if (RidleyKilled)
+            return Ending.Of(Session, startsAtCredits: true);
+        return Menus.GameLoad.OfLanding(LandingRoom, LandingEntry);
+    }
+
+    /// <summary>Whether she killed Ridley aboard.</summary>
+    private bool RidleyKilled => Session.Progress.Has(StoryEvents.CeresRidleyKilled);
 
     /// <summary>The blinking of the station's navigation lights on the floor, from the station's setup until the planet's.</summary>
     private ColourSteps? _navigationLights;
@@ -304,6 +314,12 @@ public partial class CeresDestruction : Cinematic
                 if (SamusAboard)
                 {
                     Session.Sounds.RequestMusic("");
+                    _phase = Phase.Finished;
+                    break;
+                }
+
+                if (RidleyKilled)
+                {
                     _phase = Phase.Finished;
                     break;
                 }

@@ -66,8 +66,11 @@ public static class StoryEvents
     /// <summary>Samus outran the rising lava after the speed booster.</summary>
     public const string OutranLavaQuake = "outran_lava_quake";
 
-    /// <summary>Ridley has left Ceres with the capsule.</summary>
+    /// <summary>Ridley is gone from Ceres: he has left with the capsule, or was killed there (<see cref="CeresRidleyKilled"/>).</summary>
     public const string CeresRidleyEscaped = "ceres_ridley_escaped";
+
+    /// <summary>Ridley was killed aboard Ceres, as he can be where play is not held to the cartridge's (#5052): the game ends as the station blows up.</summary>
+    public const string CeresRidleyKilled = "ceres_ridley_killed";
 
     /// <summary>Ceres's self-destruct has begun.</summary>
     public const string CeresSelfDestructStarted = "ceres_self_destruct_started";
@@ -84,5 +87,5 @@ public static class StoryEvents
     public const string AllItemsSpawn = "all_items_spawn";
 
     /// <summary>Every one of them.</summary>
-    public static IReadOnlyList<string> All { get; } = [AllItemsSpawn, ZebesAwake, BabyMetroidAteSidehopper, MotherBrainGlassDestroyed, PhantoonStatueGrey, RidleyStatueGrey, DraygonStatueGrey, KraidStatueGrey, TourianUnlocked, MaridiaTubeBroken, LowerNorfairAcidLowered, ShaktoolClearedPath, EscapeStarted, AnimalsEscaped, FirstMetroidHallCleared, FirstMetroidShaftCleared, SecondMetroidHallCleared, SecondMetroidShaftCleared, BabyMetroidMusicSkipped, OutranLavaQuake, CeresRidleyEscaped, CeresSelfDestructStarted, CeresElevatorDoorDestroyed];
+    public static IReadOnlyList<string> All { get; } = [AllItemsSpawn, ZebesAwake, BabyMetroidAteSidehopper, MotherBrainGlassDestroyed, PhantoonStatueGrey, RidleyStatueGrey, DraygonStatueGrey, KraidStatueGrey, TourianUnlocked, MaridiaTubeBroken, LowerNorfairAcidLowered, ShaktoolClearedPath, EscapeStarted, AnimalsEscaped, FirstMetroidHallCleared, FirstMetroidShaftCleared, SecondMetroidHallCleared, SecondMetroidShaftCleared, BabyMetroidMusicSkipped, OutranLavaQuake, CeresRidleyEscaped, CeresRidleyKilled, CeresSelfDestructStarted, CeresElevatorDoorDestroyed];
 }
