@@ -113,6 +113,11 @@ internal static partial class BuildProfile
         ["module_msdfgen_enabled"] = [("gui/theme/default_font_multichannel_signed_distance_field", [true])],
     };
 
+    // The options no setting of the project's keeps, since the player chooses in play what needs them (#4898): the
+    // renderers RENDERER offers on Android besides OpenGL (Engine.Core.Renderer.Offered), Vulkan by Godot's Mobile
+    // renderer and by Forward+.
+    private static readonly string[] ChosenInPlay = ["rendering_device", "forward_plus_renderer", "forward_mobile_renderer", "vulkan"];
+
     // ADD_CLASS_DEPENDENCY in Godot's classes: a class needs these besides its parents.
     private static readonly Dictionary<string, string[]> ClassDependencies = new()
     {
@@ -274,6 +279,9 @@ internal static partial class BuildProfile
             var off = Options.ToDictionary(option => option.Id, option => option.OffByDefault);
             foreach ((string id, _, _, bool explicitUse) in Options)
             {
+                if (ChosenInPlay.Contains(id))
+                    continue;
+
                 if (OptionDependencies.TryGetValue(id, out string[]? dependencies) && dependencies.All(dependency => off[dependency]))
                 {
                     off[id] = true;
@@ -492,6 +500,9 @@ internal static partial class BuildProfile
     private static void Imported(string import, HashSet<string> used, HashSet<string> buildDeps)
     {
         string text = File.ReadAllText(import);
+        // A file marked to be skipped is no resource of Godot's, and needs nothing of the engine.
+        if (text.Contains("importer=\"skip\"", StringComparison.Ordinal))
+            return;
         Match type = TypeField().Match(text);
         if (!type.Success)
             throw new InvalidDataException($"{import} names no type it is imported as.");

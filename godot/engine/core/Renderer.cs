@@ -4,7 +4,7 @@ using Godot;
 namespace Engine.Core;
 
 /// <summary>
-/// A way Godot can draw the game on a computer: a rendering method and the graphics driver it runs on. Godot picks
+/// A way Godot can draw the game: a rendering method and the graphics driver it runs on. Godot picks
 /// them as it starts, before any of the game runs, from its project settings; a renderer the game chooses is written
 /// where Godot reads them then (<see cref="StartWith"/>), and the game is drawn with it from its next start.
 /// </summary>
@@ -19,25 +19,33 @@ public sealed record Renderer(string Method, string Driver)
     /// <summary>Godot's Forward+ renderer on Vulkan.</summary>
     public static readonly Renderer Vulkan = new("forward_plus", "vulkan");
 
+    /// <summary>Godot's Mobile renderer on Vulkan, made for a handheld's graphics card.</summary>
+    public static readonly Renderer VulkanMobile = new("mobile", "vulkan");
+
     /// <summary>Godot's Forward+ renderer on Direct3D 12.</summary>
     public static readonly Renderer Direct3D12 = new("forward_plus", "d3d12");
 
     /// <summary>
     /// The file Godot reads its renderer from as it starts, before the game runs: the settings it lays over the exported
     /// game's own from beside the program, which move with the game (#4791). It is Godot's, and may hold settings of
-    /// another's making, which are left as they are; the player's choice is kept with the options.
+    /// another's making, which are left as they are; the player's choice is kept with the options. An Android app writes
+    /// nothing beside its program: there it is the file in the app's own storage that the project has Godot read besides
+    /// (<c>application/config/project_settings_override.android</c>, #4898).
     /// </summary>
-    private static string StartupFile =>
-        Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? throw new InvalidOperationException("The game's executable has no folder."), "override.cfg");
+    private static string StartupFile => IsAndroid
+        ? ProjectSettings.GlobalizePath(ProjectSettings.GetSettingWithOverride("application/config/project_settings_override").AsString())
+        : Path.Combine(Path.GetDirectoryName(OS.GetExecutablePath()) ?? throw new InvalidOperationException("The game's executable has no folder."), "override.cfg");
 
     /// <summary>The section of Godot's settings the file holds: the rendering settings.</summary>
     private const string Section = "rendering";
 
     /// <summary>The platform's name in the names of Godot's settings that differ by platform.</summary>
-    private static string Platform => OS.HasFeature("windows") ? "windows" : "linuxbsd";
+    private static string Platform => OS.HasFeature("windows") ? "windows" : IsAndroid ? "android" : "linuxbsd";
 
-    /// <summary>Whether the renderer is chosen in the game: on a computer, drawn in a window. A handheld draws as the project says.</summary>
-    public static bool AreChosen => OS.HasFeature("pc") && DisplayServer.GetName() != "headless";
+    private static bool IsAndroid => OS.HasFeature("android");
+
+    /// <summary>Whether the renderer is chosen in the game: on a computer or an Android device, where the game is drawn.</summary>
+    public static bool AreChosen => (OS.HasFeature("pc") || IsAndroid) && DisplayServer.GetName() != "headless";
 
     /// <summary>
     /// Whether anything is drawn: not where Godot runs headless, as the checks and the movies' replays do, on its dummy
@@ -45,14 +53,16 @@ public sealed record Renderer(string Method, string Driver)
     /// </summary>
     public static bool Draws => DisplayServer.GetName() != "headless";
 
-    /// <summary>Whether Godot reads the renderer chosen as it starts: in an exported game, whose program the file lies beside.</summary>
+    /// <summary>Whether Godot reads the renderer chosen as it starts: in an exported game.</summary>
     public static bool StartsAsChosen => OS.HasFeature("template");
 
     /// <summary>
-    /// The renderers this computer's game can start with: on Windows, OpenGL, Direct3D 11, Vulkan and Direct3D 12; on
-    /// Linux, OpenGL and Vulkan.
+    /// The renderers this machine's game can start with: on Windows, OpenGL, Direct3D 11, Vulkan and Direct3D 12; on
+    /// Linux, OpenGL and Vulkan; on Android, every one Godot has there: OpenGL, and Vulkan by its Mobile renderer and by
+    /// Forward+. A device with no Vulkan to start with is drawn with OpenGL, by Godot's own choice (<see cref="Running"/>).
     /// </summary>
-    public static IReadOnlyList<Renderer> Offered { get; } = OS.HasFeature("windows") ? [OpenGl, Direct3D11, Vulkan, Direct3D12] : [OpenGl, Vulkan];
+    public static IReadOnlyList<Renderer> Offered { get; } = OS.HasFeature("windows") ? [OpenGl, Direct3D11, Vulkan, Direct3D12]
+        : IsAndroid ? [OpenGl, VulkanMobile, Vulkan] : [OpenGl, Vulkan];
 
     /// <summary>
     /// The renderer the game's own start had Godot start with as this run began, none for Godot's own choice
@@ -179,8 +189,13 @@ public sealed record Renderer(string Method, string Driver)
         return changed;
     }
 
-    /// <summary>Godot's settings a renderer is chosen by: the method, the driver of each of its two kinds on this platform, and the graphics cards it swaps OpenGL for Direct3D 11 on.</summary>
-    private const string MethodSetting = "renderer/rendering_method", AngleSwap = "gl_compatibility/force_angle_on_devices";
+    /// <summary>
+    /// Godot's settings a renderer is chosen by: the method, the driver of each of its two kinds on this platform, and the
+    /// graphics cards it swaps OpenGL for Direct3D 11 on. A handheld's method is a setting of its own, read in place of
+    /// the other there.
+    /// </summary>
+    private const string AngleSwap = "gl_compatibility/force_angle_on_devices";
+    private static string MethodSetting => IsAndroid ? "renderer/rendering_method.mobile" : "renderer/rendering_method";
     private static string CompatibilityDriver => $"gl_compatibility/driver.{Platform}";
     private static string DeviceDriver => $"rendering_device/driver.{Platform}";
 

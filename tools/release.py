@@ -280,7 +280,7 @@ def package_symbols(build, source, output):
 # with the build profile the game's repository writes (tools/android-engine/BuildProfile.cs), its files checked
 # against tools/android-engine/engine.sha256. See docs/releases.md.
 ANDROID_ENGINE_REPO = "MrJackSpade/godot"
-ANDROID_ENGINE_RELEASE = "rebirth-4.7.2-android-engine-8"
+ANDROID_ENGINE_RELEASE = "rebirth-4.7.2-android-engine-9"
 ANDROID_ENGINE_FOLDER = Path(__file__).resolve().parent / "android-engine"
 ANDROID_ENGINE_PROFILE = "rebirth.gdbuild"
 ANDROID_ENGINE_PACKAGE = "libs/release/godot-lib.template_release.aar"

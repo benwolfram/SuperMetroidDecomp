@@ -581,7 +581,8 @@ placed from the `ShownView` and fills the display, not the standard screen.
   nothing beside itself (#4971). The renderer's file is not the player's but Godot's, made from the player's RENDERER,
   which is kept with the options: Godot reads its renderer as it starts, before the game runs, from the settings beside
   the program (`override.cfg`), where the game writes the ones that choose it and leaves any others as they are
-  (`Renderer.StartWith`).
+  (`Renderer.StartWith`). An Android app can write nothing beside its program: there Godot reads them from the file the
+  project setting `application/config/project_settings_override.android` names, in the app's own storage.
   What the launcher needs from a release is in `godot/recomplauncher.json`, which the release puts at the top of
   the Windows zip: how it starts the game, the ROM it asks the player for and the setup step it runs with it, and
   the settings of the options file it shows on the game's page (#4672). A setting there writes its key in the options
@@ -610,11 +611,12 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   what the game writes beside itself when run (saves, mods, options, diagnostics) are git-ignored. Everything else in
   `godot/` is committed.
 - The project was created on Godot 4.7.2 (.NET build) and targets .NET 10, the newest of each when it was made. It
-  uses Godot's Compatibility renderer, which is all a pixel game of flat images needs. On a computer the game may be
+  uses Godot's Compatibility renderer, which is all a pixel game of flat images needs. The game may be
   drawn with another (`Engine.Core.Renderer`): the player's RENDERER chooses OpenGL, Direct3D 11 through ANGLE, Vulkan
-  or Direct3D 12 on Windows, OpenGL or Vulkan on Linux, or AUTO, the computer's own, which is Vulkan on Windows with an
+  or Direct3D 12 on Windows, OpenGL or Vulkan on Linux, OpenGL, Vulkan Mobile or Vulkan on Android, where a graphics
+  driver may draw one of them wrong (#4898), or AUTO, the machine's own, which is Vulkan on Windows with an
   AMD graphics card, whose OpenGL driver stalls as it compiles, and Godot's choice elsewhere. Vulkan and Direct3D 12 run
-  Godot's Forward+ renderer; what the game draws looks the same on each, and a look made for one is made for all: a
+  Godot's Forward+ renderer, and Vulkan Mobile its Mobile one; what the game draws looks the same on each, and a look made for one is made for all: a
   colour given to a 3D material by its vertices is given as sRGB (`VertexColorIsSrgb`), as the Compatibility renderer
   takes it, where Forward+ would take it as linear and draw it paler. Godot picks its renderer as it starts, before any
   of the game runs, so the choice is written in a file of Godot's settings that it reads then, and the game started

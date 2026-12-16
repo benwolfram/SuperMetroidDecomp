@@ -53,6 +53,9 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>The page TAS SYNC asks on before it is switched on (#4828), headed as the row is.</summary>
     private const string TasSyncPage = "menu_tas_sync";
 
+    /// <summary>The page RESTART tells on that the game is about to start again, so that it is not taken for a fault (#4898), headed as the row is.</summary>
+    private const string RestartPage = "menu_restart";
+
     /// <summary>
     /// The groups of the first page as a page of the pause screen, in order: the tall GAMEPLAY last, so that on a wide
     /// screen the others stand in one column and it in the next.
@@ -311,12 +314,12 @@ public partial class OptionsMenuMode : GameMode
         return
         [
             // The graphics' settings are kept on pages of their own, each opened from GRAPHICS: the lighting's, the
-            // filter's, and on a computer the display's.
+            // filter's, and the display's, where it has anything to set.
             Page(GraphicsPage,
             [
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
-                .. (OptionsRow[])(GameLoop.WindowIsSettable ? [Opener(DisplayPage)] : []),
+                .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
             ]),
             Page(LightingPage,
             [
@@ -331,6 +334,7 @@ public partial class OptionsMenuMode : GameMode
             ], within: GraphicsPage, previews: true),
             Page(DisplayPage, [.. WindowRows(), .. RendererRows()], within: GraphicsPage,
                 notice: RendererAwaitsStart() ? Words("menu_renderer_next_start") : null),
+            Page(RestartPage, [new(Words("menu_ok"), () => "", OnConfirm: StartAgain)], within: DisplayPage, notice: Words("menu_restart_notice")) with { OnlyTells = true },
             Page(ControlsPage,
             [
                 // The Mapping page's rows go by the style, so MAPPING is the style's sub-item (#4454).
@@ -458,7 +462,7 @@ public partial class OptionsMenuMode : GameMode
     }
 
     /// <summary>
-    /// In an exported game on a computer, the rows of its renderer: RENDERER, what the game is drawn with from its
+    /// Where the renderer is chosen in the game (<see cref="Renderer.AreChosen"/>), its rows: RENDERER, what the game is drawn with from its
     /// next start, and under it IN USE, what it is drawn with now, Godot's own fallbacks taken. The machine's, as the
     /// window's rows are.
     /// </summary>
@@ -469,8 +473,8 @@ public partial class OptionsMenuMode : GameMode
         SettingValues settings = Session.Settings;
 
         // A renderer chosen other than the one the game started with is drawn with from its next start: while one is,
-        // the page says so, and RESTART starts the game again with it.
-        OptionsRow[] restart = RendererAwaitsStart() ? [new(Words("menu_restart"), () => "", OnConfirm: StartAgain, Sub: true)] : [];
+        // the page says so, and RESTART tells that the game starts again, and then starts it with it.
+        OptionsRow[] restart = RendererAwaitsStart() ? [new(Words(RestartPage), () => "", OnConfirm: () => ShowPage(PageNamed(RestartPage)), Sub: true)] : [];
         return
         [
             new(Words("menu_renderer"), () => ChoiceWords(PlayerSettings.RendererChoice, PlayerSettings.RendererChoice.In(settings)),
@@ -775,14 +779,15 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>
     /// The rows of the page shown, and under them the row it is left by where it has one: every page but the first over
     /// play, which leaves by the pause screen's bar or its own QUIT TO TITLE instead (#4464); EXIT on the first page at
-    /// home, BACK on the others and on the debug page shown alone. It goes in the group of the row above it.
+    /// home, BACK on the others and on the debug page shown alone. It goes in the group of the row above it. A page that
+    /// only tells has none.
     /// </summary>
     private OptionsRow[] Rows
     {
         get
         {
             OptionsRow[] rows = _pages[_page].Rows;
-            if (!AtHomeScreen && _page == 0 && !_debugOnly)
+            if (_pages[_page].OnlyTells || (!AtHomeScreen && _page == 0 && !_debugOnly))
                 return rows;
             string leave = _pages[_page].LeftBy ?? Words(_page == 0 && !_debugOnly ? "menu_exit" : "menu_back");
             return [.. rows, new OptionsRow(leave, () => "", Group: rows.Length > 0 ? rows[^1].Group : null, Leaves: true)];
@@ -855,38 +860,8 @@ public partial class OptionsMenuMode : GameMode
             return this;
         }
 
-        // Laid over a screen it is a page of, Start fades it out and goes on to play, not back to that screen (#4571).
-        if (_over is IPageRing leaving && (input.WasPressed(GameAction.Pause) || leaving.LeavesFromOptions(input)))
-        {
-            Keep();
-            FadeOutAsOptions();
-            _afterFade = leaving.ResumesPlayFromOptions;
-            return this;
-        }
-        // As a page of the pause screen, item select leaves nothing, as it turns no other page of the ring. It turned back
-        // to the map, and with item select mapped to the confirm button, confirming a row did too.
-        if (!AtHomeScreen && Ring is null && (input.WasPressed(GameAction.Pause) || Actions.AsksItemSelectInMenu(input)))
-            return Leave();
-
-        // Laid over a screen it is a page of, that screen's own buttons turn from it to its other pages.
-        if (Ring is { } ring && ring.TurnsFromOptions(input) is { } forward)
-        {
-            Keep();
-            return TurnAway(ring, forward);
-        }
-        // Cancel goes back a page; on the first, it leaves, but for a page of the pause screen, which cancel does not
-        // leave while the game is paused (the owner's, 2026-12-08: "B doesn't leave menus when in the pause state", #4752).
-        if (input.AsksBack && (_page != 0 || Ring is null))
-        {
-            Sound(menu => menu.SelectSound);
-            if (_page != 0)
-            {
-                Back();
-                return this;
-            }
-
-            return Leave();
-        }
+        if (!_pages[_page].OnlyTells && LeftBy(input) is { } left)
+            return left;
 
         // The pointer marks the row it moves onto, and the setting its wheel turns over; a press there confirms it too.
         int? over = look.RowAt(input.Pointer);
@@ -978,6 +953,48 @@ public partial class OptionsMenuMode : GameMode
         Sound(menu => menu.SelectSound);
         look.ShowValues();
         return this;
+    }
+
+    /// <summary>
+    /// What the menu hands over to as <paramref name="input"/> leaves the page shown, by Start, by the buttons of the screen
+    /// it is a page of, or by cancel: itself where it goes on, a page back or fading out; none for a press that leaves nothing.
+    /// </summary>
+    private GameMode? LeftBy(GameInput input)
+    {
+        // Laid over a screen it is a page of, Start fades it out and goes on to play, not back to that screen (#4571).
+        if (_over is IPageRing leaving && (input.WasPressed(GameAction.Pause) || leaving.LeavesFromOptions(input)))
+        {
+            Keep();
+            FadeOutAsOptions();
+            _afterFade = leaving.ResumesPlayFromOptions;
+            return this;
+        }
+        // As a page of the pause screen, item select leaves nothing, as it turns no other page of the ring. It turned back
+        // to the map, and with item select mapped to the confirm button, confirming a row did too.
+        if (!AtHomeScreen && Ring is null && (input.WasPressed(GameAction.Pause) || Actions.AsksItemSelectInMenu(input)))
+            return Leave();
+
+        // Laid over a screen it is a page of, that screen's own buttons turn from it to its other pages.
+        if (Ring is { } ring && ring.TurnsFromOptions(input) is { } forward)
+        {
+            Keep();
+            return TurnAway(ring, forward);
+        }
+        // Cancel goes back a page; on the first, it leaves, but for a page of the pause screen, which cancel does not
+        // leave while the game is paused (the owner's, 2026-12-08: "B doesn't leave menus when in the pause state", #4752).
+        if (input.AsksBack && (_page != 0 || Ring is null))
+        {
+            Sound(menu => menu.SelectSound);
+            if (_page != 0)
+            {
+                Back();
+                return this;
+            }
+
+            return Leave();
+        }
+
+        return null;
     }
 
     /// <summary>
