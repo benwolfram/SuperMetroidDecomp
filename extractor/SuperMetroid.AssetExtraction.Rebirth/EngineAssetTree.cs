@@ -112,6 +112,14 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// <summary>Told how many files have been written, after each; null when nobody watches.</summary>
     private readonly Action<int>? _onWritten;
 
+    /// <summary>
+    /// The buffers the pictures' pixels and their turns are held in, lent again and again while the tree is written, and
+    /// gone with it: .NET's shared pool keeps hundreds of megabytes of them for the process, which on a handheld is the game
+    /// that plays on afterwards (#4898).
+    /// </summary>
+    private readonly ArrayPool<RgbaPixel> _colourBuffers = ArrayPool<RgbaPixel>.Create();
+    private readonly ArrayPool<byte> _greyBuffers = ArrayPool<byte>.Create();
+
     /// <summary>The buffers every picture is encoded with on this thread.</summary>
     [ThreadStatic]
     private static RgbaPngBuffers? t_buffers;
@@ -344,10 +352,10 @@ internal sealed partial class EngineAssetTree : IDisposable
         }
 
         int count = pixels.Length;
-        RgbaPixel[] copy = ArrayPool<RgbaPixel>.Shared.Rent(count);
+        RgbaPixel[] copy = _colourBuffers.Rent(count);
         pixels.CopyTo(copy);
-        GiveStored(path, width, height, grey: false, copy, count, (turnedSize, turned) => RgbaPng.Encode(turnedSize, turned, Buffers),
-            () => ArrayPool<RgbaPixel>.Shared.Return(copy));
+        GiveStored(path, width, height, grey: false, copy, count, _colourBuffers, (turnedSize, turned) => RgbaPng.Encode(turnedSize, turned, Buffers),
+            () => _colourBuffers.Return(copy));
     }
 
     /// <summary>
@@ -358,12 +366,12 @@ internal sealed partial class EngineAssetTree : IDisposable
     /// (<see cref="PictureTurn"/>), whatever order they come in; it is kept the way round most of its names show it,
     /// encoded (<paramref name="encode"/>) from the pixels of whichever name makes that way round the most shown, and
     /// written once every name is given (<see cref="WritePictureNames"/>). A picture no other flips or rotates is kept as
-    /// it is drawn. A name given again must show the same. <paramref name="done"/> is called once it is dealt with,
-    /// whatever happened.
+    /// it is drawn. A name given again must show the same. Its turns are held in a buffer of <paramref name="buffers"/>.
+    /// <paramref name="done"/> is called once it is dealt with, whatever happened.
     /// </summary>
     private void GiveStored<TPixel>(
-        string path, int width, int height, bool grey, TPixel[] pixels, int count, Func<Extent16<ImagePixels>, ReadOnlySpan<TPixel>, byte[]> encode,
-        Action done)
+        string path, int width, int height, bool grey, TPixel[] pixels, int count, ArrayPool<TPixel> buffers,
+        Func<Extent16<ImagePixels>, ReadOnlySpan<TPixel>, byte[]> encode, Action done)
         where TPixel : unmanaged
     {
         ThrowIfFailed();
@@ -382,7 +390,7 @@ internal sealed partial class EngineAssetTree : IDisposable
 
         _waiting.Add(() =>
         {
-            TPixel[] turned = ArrayPool<TPixel>.Shared.Rent(count);
+            TPixel[] turned = buffers.Rent(count);
             try
             {
                 ReadOnlySpan<TPixel> given = pixels.AsSpan(0, count);
@@ -438,7 +446,7 @@ internal sealed partial class EngineAssetTree : IDisposable
             }
             finally
             {
-                ArrayPool<TPixel>.Shared.Return(turned);
+                buffers.Return(turned);
                 done();
             }
         });
@@ -571,7 +579,7 @@ internal sealed partial class EngineAssetTree : IDisposable
 
         NoteKind(path, PictureKind.Regions, source);
 
-        GiveStored(path, width, height, grey: true, greys, greys.Length, (turnedSize, turned) => RgbaPng.EncodeGrey(turnedSize, turned, Buffers), static () => { });
+        GiveStored(path, width, height, grey: true, greys, greys.Length, _greyBuffers, (turnedSize, turned) => RgbaPng.EncodeGrey(turnedSize, turned, Buffers), static () => { });
     }
 
     /// <summary>Writes a data file: <paramref name="json"/>, the class the Godot game reads it as, serialized.</summary>
