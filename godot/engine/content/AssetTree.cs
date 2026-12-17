@@ -242,9 +242,13 @@ internal sealed class AssetTree
         return best.Depth == names.Length || !(_tree ?? this)._given.ContainsKey(path) ? best.Place : null;
     }
 
-    /// <summary>Whether the file at <paramref name="path"/> is a data file: one written as JSON, but the pictures' names, which are the pictures' own form.</summary>
+    /// <summary>
+    /// Whether the file at <paramref name="path"/> is a data file: one written as JSON, but the pictures' names, which are
+    /// the pictures' own form, and the pictures' tags, which are for tools and never read (<see cref="PictureNames.TagsFile"/>).
+    /// </summary>
     internal static bool IsData(string path) =>
-        (path.EndsWith(".json", StringComparison.Ordinal) && path != PictureNames.File) || path.EndsWith(World.RoomBuilder.Ending, StringComparison.Ordinal);
+        (path.EndsWith(".json", StringComparison.Ordinal) && path is not (PictureNames.File or PictureNames.TagsFile))
+        || path.EndsWith(World.RoomBuilder.Ending, StringComparison.Ordinal);
 
     /// <summary>Every file under <paramref name="folder"/>, by its path below the folder, its folders parted by "/", with its absolute path.</summary>
     private static IEnumerable<(string Path, string File)> FilesOf(string folder) =>

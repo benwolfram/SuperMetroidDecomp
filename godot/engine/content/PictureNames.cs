@@ -20,6 +20,12 @@ public sealed class PictureNames
     [Mods.ModFile(typeof(PictureNamesData))]
     public const string File = "pictures.json";
 
+    /// <summary>
+    /// The pictures' tags the extractor writes beside their names, for a tool to edit sprites with (#4755): the game never
+    /// reads it, and nothing of it is read as the assets are flattened (<see cref="AssetTree"/>).
+    /// </summary>
+    public const string TagsFile = "pictures.tags.json";
+
     /// <summary>How many hexadecimal digits a picture's id is.</summary>
     private const int IdDigits = 16;
 
