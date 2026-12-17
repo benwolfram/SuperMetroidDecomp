@@ -220,6 +220,12 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting Haptics = new("haptics", fallback: true);
 
+    /// <summary>
+    /// REDUCED MOTION: the title's flickering lights hold steady and its REBIRTH lands without a shake; and the pause screen
+    /// fades in and out and from page to page, in place of breaking into blocks and sliding. Off by default.
+    /// </summary>
+    public static readonly FlagSetting ReducedMotion = new("reduced_motion", fallback: false);
+
     /// <summary>BACKGROUND INPUT (#4720): the controller is read while the game's window is not in focus. Off by default (the owner's, 2026-12-08).</summary>
     public static readonly FlagSetting BackgroundInput = new("background_input", fallback: false);
 

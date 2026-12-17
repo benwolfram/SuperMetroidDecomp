@@ -38,7 +38,7 @@ public interface IPageRing
 
     /// <summary>
     /// Holds the options as they show, to slide away to the side they are turned toward (<paramref name="forward"/>) as
-    /// the page turned to is put in place, and says whether it does: at the cartridge's pace it does not, and they darken as the screen's pages do.
+    /// the page turned to is put in place, and says whether it does: where it fades from page to page it does not, and they darken as the screen's pages do.
     /// </summary>
     bool HoldsForSlide(bool forward);
 

@@ -43,6 +43,42 @@ public sealed class AudioDirectorChecks
     }
 
     [Check]
+    public void SoundsMadeWithNothingToTakeThemKeepOnlyTheLastForEachChannel()
+    {
+        using var game = new StandInGame();
+        game.Assets.WithBytes("sounds/beep.ogg", LayeredSoundChecks.Fixture("tone.ogg"));
+        AudioStream beep = game.Session.Content.LoadSound("sounds/beep.ogg");
+        for (int i = 0; i < 100; i++)
+            game.Session.Sounds.PlayMade("buzz", beep);
+        game.Session.Sounds.PlayMade("cry", beep, gain: 2);
+        game.Session.Sounds.StopMade("buzz");
+
+        var made = game.Session.Sounds.TakeMade();
+        Expect.Equal(2, made.Count);
+        Expect.Equal(("cry", 2f), (made[0].Channel, made[0].Gain));
+        Expect.Equal("buzz", made[1].Channel);
+        Expect.True(made[1].Sound is null);
+    }
+
+    [Check]
+    public void AMadeChannelsGainChangeIsHeardAndASoundPlayedAfterItKeepsItsOwn()
+    {
+        using var game = new StandInGame();
+        game.Assets.WithBytes("sounds/beep.ogg", LayeredSoundChecks.Fixture("tone.ogg"));
+        AudioStream beep = game.Session.Content.LoadSound("sounds/beep.ogg");
+        var output = new HeardPans();
+        var director = new AudioDirector(game.Session, output);
+        game.Session.Sounds.PlayMade("theme", beep, gain: 2);
+        game.Session.Sounds.ChangeMadeGain("theme", 0.5f);
+        game.Session.Sounds.ChangeMadeGain("cry", 3);
+        game.Session.Sounds.PlayMade("cry", beep, gain: 4);
+        director.Step();
+        Expect.Equal(0.5f, output.Gains["theme"]);
+        Expect.False(output.Gains.ContainsKey("cry"));
+        Expect.Equal(0, game.Session.Sounds.TakeMadeGains().Count);
+    }
+
+    [Check]
     public void WithoutStereoEveryChannelIsHeardAsItIs()
     {
         using var game = new StandInGame();
@@ -100,9 +136,15 @@ public sealed class AudioDirectorChecks
         public Dictionary<string, float> Pans { get; } = [];
 
         /// <inheritdoc/>
-        public void Play(string channel, AudioStream sound)
+        public void Play(string channel, AudioStream sound, bool music = false, float gain = 1, double from = 0)
         {
         }
+
+        /// <inheritdoc/>
+        public void SetGain(string channel, float gain) => Gains[channel] = gain;
+
+        /// <summary>Each channel's gain, as last changed.</summary>
+        public Dictionary<string, float> Gains { get; } = [];
 
         /// <inheritdoc/>
         public void SetPan(string channel, float pan) => Pans[channel] = pan;

@@ -39,7 +39,7 @@ files it names: import the zip of its pack.
 
 ## 3. Choose a preset
 
-Open **Options → GRAPHICS → FILTER**:
+Open **SETTINGS → GRAPHICS → FILTER**:
 
 - Every preset the mods give is listed, in order of its folder. Where two presets have the same name, each shows its
   folder's name before it (`crt/crt-geom`). The list shows `NONE` while no mod gives a preset.

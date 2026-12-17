@@ -6,7 +6,7 @@ control.
 
 ## Making a layout
 
-1. Open **Options → Controls → Gamepad → Advanced** from the title screen, or **Gamepad → Advanced** on the pause
+1. Open **Settings → Controls → Gamepad → Advanced** from the title screen, or **Gamepad → Advanced** on the pause
    screen's **Config** page.
 2. Choose **Continue**.
 3. Press any button on the controller you want to map. This only picks the controller and does not count as an answer.
@@ -23,6 +23,6 @@ The layout is saved when the last control has been asked for, and is used straig
 - A layout belongs to that kind of controller. Every controller of the same make and model uses it; other controllers
   are not affected.
 - Controls you skipped do nothing on that controller.
-- Your button bindings under **Options → Controls** still apply on top of the layout.
+- Your button bindings under **Settings → Controls** still apply on top of the layout.
 - To redo a layout, run the setup again; the new one replaces the old.
 - Windows only for now.
