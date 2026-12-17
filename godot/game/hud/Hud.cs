@@ -149,9 +149,6 @@ public partial class Hud : GameHud
         return _timer;
     }
 
-    /// <summary><paramref name="value"/> in two figures.</summary>
-    private static string TwoFigures(int value) => (value % 100).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
-
     /// <summary>Takes what it shows from its values, once they are read.</summary>
     private void ReadValues()
     {
@@ -368,22 +365,46 @@ public partial class Hud : GameHud
         ShowMinimap(session, room, _minimapAt + right);
 
         Escape escape = session.Service<Escape>();
+        Rect2I countdownArea = default;
+        long frame = session.Clock.Updates;
         if (escape.IsShown)
         {
-            // On a display larger than the standard screen it waits in the display's middle and settles under the map,
-            // which keeps to the display's right edge: each way, it moves as far on the display as it moves between the
-            // two on the standard screen.
-            (int x, int y) = escape.ScreenPlace;
-            var at = new Vector2I(
-                x + right.X * (x - Escape.CentreX) / (Escape.SettledX - Escape.CentreX),
-                y + display.Margin.Y * (y - Escape.SettledY) / (Escape.CentreY - Escape.SettledY));
+            Vector2I at;
+            if (classic)
+            {
+                // On a display larger than the standard screen it waits in the display's middle and settles under the map,
+                // which keeps to the display's right edge: each way, it moves as far on the display as it moves between the
+                // two on the standard screen.
+                (int x, int y) = escape.ScreenPlace;
+                at = new Vector2I(
+                    x + right.X * (x - Escape.CentreX) / (Escape.SettledX - Escape.CentreX),
+                    y + display.Margin.Y * (y - Escape.SettledY) / (Escape.CentreY - Escape.SettledY));
+            }
+            else
+            {
+                // On the visor it is a part of the HUD from the start: at the top of the display, in its middle, where
+                // the strip's icons were before the weapon readout took them. With WEAPON OFF the icons are there, and it
+                // is under the map, where the cartridge settles it, a little lower so that its light is clear of the map's.
+                at = readout
+                    ? new Vector2I(display.Size.X / 2 - display.Margin.X, CountdownTop)
+                    : new Vector2I(Escape.SettledX, CountdownUnderMapY) + right;
+                countdownArea = new Rect2I(at + CountdownCorner, CountdownSize);
+            }
+
+            _countdownFrom ??= frame;
+            int shown = (int)(frame - _countdownFrom.Value);
             Draw(_timerLabel, at + _timerLabelAt);
             Node2D timer = Timer(session);
             timer.Position = at;
-            (_minutes ?? throw new InvalidOperationException("The timer has no minutes.")).Text = TwoFigures(escape.Minutes);
-            (_seconds ?? throw new InvalidOperationException("The timer has no seconds.")).Text = TwoFigures(escape.Seconds);
-            (_hundredths ?? throw new InvalidOperationException("The timer has no hundredths.")).Text = TwoFigures(escape.Hundredths);
+            // On the visor its figures decode as it powers on, left to right, before they show the time.
+            int[] figures = VisorLook.CountdownFigures(escape.Remaining, style == PlayerSettings.VisorHud ? shown : int.MaxValue);
+
+            (_minutes ?? throw new InvalidOperationException("The timer has no minutes.")).Text = $"{figures[0]}{figures[1]}";
+            (_seconds ?? throw new InvalidOperationException("The timer has no seconds.")).Text = $"{figures[2]}{figures[3]}";
+            (_hundredths ?? throw new InvalidOperationException("The timer has no hundredths.")).Text = $"{figures[4]}{figures[5]}";
         }
+        else
+            _countdownFrom = null;
 
         if (_timer is not null)
             _timer.Visible = escape.IsShown;
@@ -391,8 +412,9 @@ public partial class Hud : GameHud
         if (!classic)
         {
             // The visor lights its three parts in turn: her energy, the weapon readout or the strip's items, and the map.
-            Rect2I[] areas = [new(new Vector2I(parts[0].From, 0) + sides[0], (Vector2I)parts[0].Picture.GetSize()), itemsArea, new(new Vector2I(parts[2].From, 0) + sides[2], (Vector2I)parts[2].Picture.GetSize())];
-            DressVisor(session, style, samus, areas, readout ? null : selected, marks);
+            // The escape's countdown is a fourth, lit when it first shows.
+            Rect2I[] areas = [new(new Vector2I(parts[0].From, 0) + sides[0], (Vector2I)parts[0].Picture.GetSize()), itemsArea, new(new Vector2I(parts[2].From, 0) + sides[2], (Vector2I)parts[2].Picture.GetSize()), countdownArea];
+            DressVisor(session, style, samus, areas, readout ? null : selected, marks, escape, _countdownFrom is { } from ? (frame - from) / 60f : 0f);
         }
         HudCanvasNode.Show(pictures, marks);
         (_overlay ?? throw new InvalidOperationException("The HUD has not been presented.")).Refresh(session, ShowsControls);
@@ -495,6 +517,26 @@ public partial class Hud : GameHud
     private string _style = PlayerSettings.ClassicHud;
     private int _styleUpdates;
     private long _seenHurt = long.MinValue / 2;
+
+    /// <summary>
+    /// In the styles other than CLASSIC, the top of the escape countdown's words, level with the tops of the map and of
+    /// her energy's first row of tanks, and the
+    /// top of the slot under it at the top of the display's middle, 3 pixels under its figures, for what else shows
+    /// there. That slot is under the countdown whether or not it shows, so that nothing moves as it shows or hides.
+    /// </summary>
+    public const int VisorCountdownTop = 16, VisorSlotUnderCountdown = VisorCountdownTop + CountdownInk + 3;
+
+    // The escape's countdown on the visor: how far its words lie above its place and how tall its words and figures
+    // are, where its place lies from the top of the display, its corner and size from there, the update it first showed
+    // on, and from how many hundredths it is red.
+    private const int CountdownInkAbove = 10, CountdownInk = 19;
+    private const int CountdownTop = VisorCountdownTop + CountdownInkAbove;
+    private static readonly Vector2I CountdownCorner = new(-34, -20), CountdownSize = new(68, 34);
+    private long? _countdownFrom;
+    private const int CountdownLastHundredths = 1000;
+    // With WEAPON OFF, where its place lies from the top of the display: its area's top (20 above it) 12 pixels under
+    // the strip's bottom (32), so that its light and the map's, each 6 pixels larger than its area, do not overlap.
+    private const int CountdownUnderMapY = 32 + 12 + 20;
     private VisorMotion _motion = new();
     private Vector2 _markFrom, _markTo, _markAt;
     private int _markUpdates = -1;
@@ -555,20 +597,15 @@ public partial class Hud : GameHud
     }
 
     // The visor's light over the parts in areas; with the strip's items shown (WEAPON OFF), the one selected is marked.
-    private void DressVisor(GameSession session, string style, Player samus, Rect2I[] areas, string? selected, List<(Rect2I, Color)> marks)
+    // During the escape the countdown's light and the glass's edges sound its alarm.
+    private void DressVisor(GameSession session, string style, Player samus, Rect2I[] areas, string? selected, List<(Rect2I, Color)> marks, Escape escape, float countdownSeconds)
     {
         if (!IsInsideTree())
             return;
         _styleUpdates++;
         Vector2 screen = GetViewport().GetVisibleRect().Size;
         Transform2D toScreen = HudCanvasNode.GetGlobalTransformWithCanvas();
-        var rects = new Vector4[areas.Length];
-        for (int part = 0; part < areas.Length; part++)
-        {
-            Vector2 from = toScreen * (areas[part].Position - new Vector2(6, 6));
-            Vector2 to = toScreen * (areas[part].End + new Vector2(6, 6));
-            rects[part] = new Vector4(from.X / screen.X, from.Y / screen.Y, to.X / screen.X, to.Y / screen.Y);
-        }
+        Vector4[] rects = VisorLook.ScreenParts(areas, toScreen, screen);
 
         // FLOATING is the HUD's pictures over the room with only a dark edge round them; VISOR is them as the visor's
         // light, moving with Samus.
@@ -585,6 +622,20 @@ public partial class Hud : GameHud
         material.SetShaderParameter("motion", (Vector2)moved);
         material.SetShaderParameter("lit", lit ? 1f : 0f);
         material.SetShaderParameter("t_on", lit ? _styleUpdates / 60f : 10f);
+        material.SetShaderParameter("t_countdown", lit ? countdownSeconds : 10f);
+
+        // The escape's alarm on the visor: the countdown's light turns red and breathes in its last ten seconds, and the
+        // glass's edges glow red the whole escape, breathing slowly and then as fast.
+        bool last = escape.IsShown && escape.Remaining <= CountdownLastHundredths;
+        material.SetShaderParameter("alarm", lit && last ? 1f : 0f);
+        material.SetShaderParameter("alarm_t", countdownSeconds);
+        if (_glass?.GetChild<ColorRect>(0).Material is ShaderMaterial glass)
+        {
+            glass.SetShaderParameter("alarm", escape.IsShown ? Math.Min(1f, countdownSeconds / 0.5f) : 0f);
+            glass.SetShaderParameter("alarm_t", countdownSeconds);
+            glass.SetShaderParameter("alarm_rate", last ? 2f : 0.7f);
+        }
+
         if (!lit || selected is null)
         {
             _markUpdates = -1;

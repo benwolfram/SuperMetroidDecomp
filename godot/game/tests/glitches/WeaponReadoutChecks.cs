@@ -220,4 +220,41 @@ public sealed class WeaponReadoutChecks
         hit.Paint(80, 1, hit: true);
         Expect.False(still.AsSpan().SequenceEqual(hit.Sheet.Picture().GetData()), "a hit flashes the figures");
     }
+
+    /// <summary>
+    /// In FLOATING the escape's countdown is in place from its first frame: at the top of the display's middle with the
+    /// readout shown, at either size, and with WEAPON OFF, whose items lie there, clear of them and under the map.
+    /// </summary>
+    [Check]
+    public void TheCountdownIsClearOfTheStripsItemsWhateverWeaponIsSet()
+    {
+        using var play = new GlitchPlay(GlitchRoom.Open("countdown", 32, 16, (_, row) => row == 12), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
+        play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
+        GameHud hud = (play.Session.Mode as PlayingMode ?? throw new CheckFailedException("The game is not in play.")).Hud
+            ?? throw new CheckFailedException("Play shows no HUD.");
+        Dictionary<string, string> layer = play.Session.Options.Settings;
+        play.Session.Service<Escape>().Begin(18000);
+
+        Vector2 Placed(string weapon)
+        {
+            PlayerSettings.HudStyle.Set(layer, PlayerSettings.FloatingHud);
+            PlayerSettings.Weapon.Set(layer, weapon);
+            play.Steps(2);
+            Node2D timer = hud.FindChild("Timer", true, false) as Node2D ?? throw new CheckFailedException("The HUD shows no countdown.");
+            Expect.True(timer.IsVisibleInTree(), $"the countdown shows with WEAPON {weapon}");
+            return timer.Position;
+        }
+
+        float middle = play.Session.Shown.Size.X / 2f - play.Session.Shown.Margin.X;
+        Vector2 small = Placed(PlayerSettings.SmallReadout);
+        Expect.Equal(middle, small.X);
+        Expect.Equal(small, Placed(PlayerSettings.LargeReadout));
+        // With WEAPON OFF its area, from 20 pixels above its place, lies under the strip's items and the map, its light
+        // (6 pixels larger) clear of theirs.
+        Vector2 off = Placed(PlayerSettings.NoReadout);
+        Control missiles = hud.GetNode<Control>($"{Amounts.Missiles}Control");
+        Expect.True(missiles.Visible, "WEAPON OFF shows the strip's items");
+        Expect.True(off.Y - 20 - 6 >= 32 + 6, $"the countdown at {off} lies under the strip");
+        Expect.True(off.X > middle, $"the countdown at {off} lies toward the map");
+    }
 }
