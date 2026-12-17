@@ -185,6 +185,12 @@ public static class PlayerSettings
     public static int ReadoutScaleOf(string size) => size == LargeReadout ? 2 : 1;
 
     /// <summary>
+    /// DARK CORNERS: with the VISOR HUD, whether the glass darkens the room toward its corners, as a curved lens does. On
+    /// by default.
+    /// </summary>
+    public static readonly FlagSetting DarkCorners = new("dark_corners", fallback: true);
+
+    /// <summary>
     /// Whether the game's own light is on the glass of Samus's visor: with the VISOR HUD all of it is, its countdown,
     /// warnings, game over page and written messages with the HUD; with the others each keeps the cartridge's look.
     /// </summary>

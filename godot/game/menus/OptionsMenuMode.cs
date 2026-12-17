@@ -400,6 +400,9 @@ public partial class OptionsMenuMode : GameMode
                 new(Words("menu_weapon_readout"), () => ChoiceWords(PlayerSettings.Weapon, PlayerSettings.Weapon.In(settings)),
                     by => PlayerSettings.Weapon.Step(settings, Session.Options.Settings, by),
                     () => PlayerSettings.HudStyle.In(settings) == PlayerSettings.ClassicHud, Sub: true, HeldWhy: WordsIfHad("menu_held_hud_classic"), About: About("menu_weapon_readout")),
+                // The glass's dark corners, the VISOR HUD's alone: on the other styles it is held, and shows OFF.
+                Toggle("menu_dark_corners", () => PlayerSettings.HudStyle.In(settings) == PlayerSettings.VisorHud && PlayerSettings.DarkCorners.In(settings), on => PlayerSettings.DarkCorners.Set(Session.Options.Settings, on))
+                    with { Locked = () => PlayerSettings.HudStyle.In(settings) != PlayerSettings.VisorHud, Sub = true },
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
                 Flag("menu_reduced_motion", PlayerSettings.ReducedMotion),
                 Flag("menu_flashing", PlayerSettings.Flashing),

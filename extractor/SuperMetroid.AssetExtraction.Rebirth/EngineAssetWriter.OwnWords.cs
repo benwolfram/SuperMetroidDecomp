@@ -98,6 +98,7 @@ public sealed partial class EngineAssetWriter
         ["menu_filter"] = "FILTER",
         ["menu_hud_style"] = "HUD",
         ["menu_weapon_readout"] = "WEAPON",
+        ["menu_dark_corners"] = "DARK CORNERS",
         ["menu_touch_mapping"] = "TOUCH MAPPING",
         ["menu_gamepad"] = "GAMEPAD",
         ["menu_touch"] = "TOUCH",

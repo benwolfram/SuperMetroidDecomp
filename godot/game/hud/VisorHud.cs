@@ -1,6 +1,7 @@
 using Engine.Actors;
 using Engine.Core;
 using Game.Data;
+using Game.Settings;
 using Godot;
 
 namespace Game;
@@ -8,7 +9,8 @@ namespace Game;
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
 /// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
-/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; and it marks the strip's item selected.
+/// under the HUD (with DARK CORNERS on), red in an escape; its energy beats red while low and flashes red as she is hit; the
+/// glass's edges warn of low energy, a hit and heat, heat that burns her fogging the glass; and it marks the strip's item selected.
 /// </summary>
 public sealed partial class VisorHud : VisorGlass
 {
@@ -22,8 +24,14 @@ public sealed partial class VisorHud : VisorGlass
     private int _updates;
     private Vector2I _moved;
 
-    // How lit a hit's flash on her energy still is.
-    private float _hurt;
+    // How lit a hit's flash and each warning on the glass still is, and the Samus they follow: a new one starts with none lit.
+    private float _hurt, _heat, _shield;
+    private Player? _warnedFor;
+    private readonly ColorRect _fog = new()
+    {
+        Name = "Fog", Visible = false, Size = new Vector2(4000, 4000), Position = new Vector2(-2000, -2000), MouseFilter = Control.MouseFilterEnum.Ignore,
+        Material = new ShaderMaterial { Shader = KeptShaders.Of(FogShader) },
+    };
     private (Vector2 From, Vector2 To, Vector2 At)? _mark;
     private int _markUpdates;
 
@@ -32,6 +40,7 @@ public sealed partial class VisorHud : VisorGlass
     {
         _glass = new CanvasLayer { Name = "Glass", Layer = layer - 1 };
         _glass.AddChild(_corners);
+        _glass.AddChild(_fog);
         AddChild(_glass);
     }
 
@@ -61,7 +70,18 @@ public sealed partial class VisorHud : VisorGlass
             _hurtAt = samus.HurtAt;
             Vector2I moved = _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit);
             _moved = moves ? moved : Vector2I.Zero;
+            if (samus != _warnedFor)
+                (_warnedFor, _hurt, _heat, _shield) = (samus, 0, 0, 0);
             _hurt = hit ? 1 : Math.Max(0, _hurt - 1f / 14);
+            // Heat that burns her, and heat her suit keeps out, each in the last update: a liquid's burning is no heat. While
+            // the room is held still, as through a door, it neither burns her nor is kept out, and each warning holds as it is.
+            if (!samus.Stops.HasFlag(Engine.World.Stopped.Surroundings))
+            {
+                bool heated = samus is Samus hot && session.UpdateNumber - hot.HeatedAt <= 1;
+                bool shielded = samus is Samus cool && session.UpdateNumber - cool.ShieldedAt <= 1;
+                _heat = VisorCues.Eased(_heat, heated, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates);
+                _shield = VisorCues.Eased(_shield, shielded, VisorCues.ShieldUpdates, VisorCues.ShieldUpdates);
+            }
         }
 
         float on = moves ? _updates / 60f : LongOn;
@@ -78,8 +98,35 @@ public sealed partial class VisorHud : VisorGlass
 
         // The glass's edges glow red through an escape, breathing slowly, and twice a second as the time runs out.
         float breath = moves ? 0.5f + 0.5f * MathF.Cos(seconds * MathF.Tau * (last ? 2 : 0.7f)) : 0.5f;
-        _corners.Show(1, escapeSeconds is null ? 0 : Math.Min(1, seconds / 0.5f) * (0.2f + 0.22f * breath));
+        _corners.Show(PlayerSettings.DarkCorners.In(session.Settings) ? 1 : 0,
+            escapeSeconds is null ? 0 : Math.Min(1, seconds / 0.5f) * (0.2f + 0.22f * breath));
+
+        // The glass's warnings: heat's amber and its fog pulse slowly, and are steady with REDUCED MOTION.
+        float Pulse(int period) => moves ? 0.5f - 0.5f * MathF.Cos(MathF.Tau * (session.UpdateNumber % period) / period) : 0.5f;
+        _corners.Warn(beat, _hurt, _heat * (0.75f + 0.25f * Pulse(48)), _shield);
+        float fog = _heat * (0.35f + 0.35f * Pulse(96));
+        // Reading the screen costs a copy of it each frame the fog is drawn: it is drawn only while there is some.
+        _fog.Visible = fog > 0.001f;
+        ((ShaderMaterial)_fog.Material).SetShaderParameter("fog", fog);
     }
+
+    /// <summary>
+    /// The shader of the fog on the glass, drawn over the corners only while there is fog (<c>fog</c>, from nought): it lies
+    /// over the room from the glass's edge in, the room under it blurred and paled.
+    /// </summary>
+    public const string FogShader = """
+shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+uniform float fog = 0.0;
+
+void fragment() {
+	// The screen in the units of a 720-row one, as wide as it is.
+	vec2 size = vec2(720.0 * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 720.0);
+	float mist = fog * smoothstep(300.0, 820.0, length(SCREEN_UV * size - size * 0.5));
+	vec3 seen = texture(screen, SCREEN_UV).rgb;
+	COLOR = vec4(mix(seen, mix(textureLod(screen, SCREEN_UV, 3.0).rgb, vec3(0.8, 0.84, 0.87), 0.45), mist), 1.0);
+}
+""";
 
     /// <summary>
     /// Marks the item selected by four corners about it, from <paramref name="left"/> to <paramref name="right"/> and
