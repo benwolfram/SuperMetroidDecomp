@@ -279,6 +279,13 @@ public sealed class SchemeChecks
         Expect.Equal(at, play.Samus.Position.X.Whole, "pulled a quarter of its reach, its code does nothing");
         play.TouchAt(stick, stick.Size / 2 + new Godot.Vector2(30, 0), 30);
         Expect.True(play.Samus.Position.X.Whole > at + 20, "pulled three quarters, she walks");
+
+        // The player's layout is laid over the mod's as over the game's own (#5084).
+        new TouchPlaceSetting("one", "leap").Set(session.Options.Settings, new Godot.Vector2I(100, 90), 80);
+        play.Step();
+        var leap = hud.GetNode<Godot.Control>("TouchOverlay/leap");
+        Expect.Equal(new Godot.Vector2(80, 80), leap.Size, "as large as the player made it");
+        Expect.Equal(session.Shown.Size - new Godot.Vector2(100, 90), leap.Position + leap.Size / 2, "and where they moved it");
     }
 
     [Check]

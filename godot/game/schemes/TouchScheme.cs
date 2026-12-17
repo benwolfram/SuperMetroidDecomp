@@ -23,7 +23,7 @@ public enum TouchShape
     Stick,
 }
 
-/// <summary>Where a control laid over play stands until the player moves it, and what it is.</summary>
+/// <summary>Where a control laid over play stands until the player moves it (<see cref="TouchLayout"/>), and what it is.</summary>
 /// <param name="Name">The control's name: the input it gives, but for a pad and CLASSIC's buttons, which are mapped.</param>
 /// <param name="Words">The words on it: the name of some of the game's words, or the words themselves; empty for none.</param>
 /// <param name="Shape">What it is shaped as.</param>

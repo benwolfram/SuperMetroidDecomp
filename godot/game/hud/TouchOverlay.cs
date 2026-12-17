@@ -4,24 +4,22 @@ using Game.Menus;
 using Game.Schemes;
 using Game.Settings;
 using Godot;
-using Rebirth.Shared;
 
 namespace Game;
 
 /// <summary>
 /// The controls laid over play on a touch screen (#4814), while they are shown (<see cref="PlayerSettings.TouchControlsShown"/>):
-/// those of the touch scheme chosen (<see cref="TouchScheme.Screen"/>), each where it stands. It knows which finger is on
+/// those of the touch scheme chosen, each where it stands (<see cref="TouchLayout"/>). It knows which finger is on
 /// which, and gives the scheme what each is doing (<see cref="WithFingers"/>). They are laid out in the display's own pixels,
-/// again as the display or the scheme changes; they are drawn by the game, over play and under the screens laid over it, and
+/// again as the display, the scheme or the player's layout of them changes; they are drawn by the game, over play and under the screens laid over it, and
 /// are not the game's picture's.
 /// </summary>
 public partial class TouchOverlay : CanvasLayer
 {
     private readonly GameSession _session;
-    private readonly List<TouchControl> _controls = [];
 
-    /// <summary>The scheme, the display's size and the language of their words the controls were last laid out for.</summary>
-    private (TouchScheme Scheme, Vector2I Display, string Language)? _laidFor;
+    /// <summary>The controls as they were last laid out; none until they are first shown.</summary>
+    private TouchLayout? _layout;
 
     /// <summary>The scheme's inputs the fingers held in the update before.</summary>
     private HashSet<string> _heldBefore = [];
@@ -41,10 +39,10 @@ public partial class TouchOverlay : CanvasLayer
     public GameInput WithFingers(GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        if (!Visible || _laidFor is not var (scheme, _, _))
+        if (!Visible || _layout is not { Scheme: var scheme } layout)
             return input;
         var states = new Dictionary<string, InputState>(StringComparer.Ordinal);
-        foreach (TouchControl control in _controls)
+        foreach (TouchControl control in layout.Controls)
         {
             foreach ((string given, InputState state) in control.Read([.. input.Touches.Select(touch => (touch.Finger, Pointer.OnItem(control, touch.At)))]))
             {
@@ -64,7 +62,7 @@ public partial class TouchOverlay : CanvasLayer
 
     /// <summary>
     /// Shows the controls or not, as the settings now say, and over play the player plays alone
-    /// (<paramref name="playerPlays"/>, #4835), laid out again for another scheme, display or language.
+    /// (<paramref name="playerPlays"/>, #4835), laid out again for another scheme, display, language or layout of the player's.
     /// </summary>
     public void Refresh(GameSession session, bool playerPlays)
     {
@@ -72,50 +70,22 @@ public partial class TouchOverlay : CanvasLayer
         Visible = playerPlays && PlayerSettings.TouchControlsShown(session.Settings);
         if (!Visible)
             return;
-        (TouchScheme, Vector2I, string) asked = (InstalledSchemes.Of(session).Touch(session), session.Shown.Size, PlayerSettings.Language.In(session.Settings));
-        if (_laidFor != asked)
-            Lay(asked);
+        if (_layout?.IsCurrent != true)
+            Lay(session);
     }
 
-    /// <summary>Lays the controls of <paramref name="laid"/>'s scheme out on a display of its size.</summary>
-    private void Lay((TouchScheme Scheme, Vector2I Display, string Language) laid)
+    /// <summary>Lays the controls out as they now stand, in place of those there were.</summary>
+    private void Lay(GameSession session)
     {
-        foreach (TouchControl control in _controls)
+        foreach (TouchControl control in _layout?.Controls ?? [])
         {
             RemoveChild(control);
             control.QueueFree();
         }
 
-        _controls.Clear();
         _heldBefore = [];
-        _laidFor = laid;
-        int strip = (GetParent() as Hud)?.StripHeight ?? 0;
-        foreach (TouchPlace place in laid.Scheme.Screen)
-        {
-            TouchControl control = Made(place, _session.Text.Find(place.Words) ?? place.Words);
-            control.Name = place.Name;
-            control.Position = (MiddleOf(place, laid.Display, strip) - control.Size / 2).Round();
+        _layout = new TouchLayout(session, (GetParent() as Hud)?.StripHeight ?? 0);
+        foreach (TouchControl control in _layout.Controls)
             AddChild(control);
-            _controls.Add(control);
-        }
     }
-
-    /// <summary>The control <paramref name="place"/> says, with <paramref name="words"/> on it.</summary>
-    private static TouchControl Made(TouchPlace place, string words) => place.Shape switch
-    {
-        TouchShape.Pad => new TouchPad(place.Size),
-        TouchShape.Stick => new TouchStick(place.Name, place.Size, place.Rings ?? []),
-        TouchShape.Long => new TouchButton(place.Name, words, new Vector2(Math.Max(place.Size, words.Length * OptionsMenuLook.CellWidth + 8), TouchButton.LongHeight), round: false),
-        _ => new TouchButton(place.Name, words, new Vector2(place.Size, place.Size), round: true),
-    };
-
-    /// <summary>Where the middle of <paramref name="place"/> is on a display of <paramref name="display"/>, whose top <paramref name="strip"/> pixels are the HUD's.</summary>
-    private static Vector2 MiddleOf(TouchPlace place, Vector2I display, int strip) => place.Corner switch
-    {
-        ScreenCorner.TopLeft => new Vector2(place.At.X, strip + place.At.Y),
-        ScreenCorner.TopRight => new Vector2(display.X - place.At.X, strip + place.At.Y),
-        ScreenCorner.BottomLeft => new Vector2(place.At.X, display.Y - place.At.Y),
-        ScreenCorner.BottomRight => new Vector2(display.X - place.At.X, display.Y - place.At.Y),
-        _ => new Vector2(display.X / 2 + place.At.X, display.Y - place.At.Y),
-    };
 }

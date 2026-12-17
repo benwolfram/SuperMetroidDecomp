@@ -343,7 +343,7 @@ What the player does becomes what they want in five layers, each of which knows 
 | Layer | What it is | Where |
 | --- | --- | --- |
 | Hardware | Which keys, buttons, axes and fingers are down, and which went down since the last update. | `DeviceInputSource`, Godot's own state of a controller (`GodotPad`) |
-| Layout | Those as named buttons, whatever the controller: the layout the player made for it, its face buttons where they lie, its sticks as one push each. For a touch screen, where each control laid over play stands. | `ControllerInput`, `TouchOverlay` |
+| Layout | Those as named buttons, whatever the controller: the layout the player made for it, its face buttons where they lie, its sticks as one push each. For a touch screen, where each control laid over play stands, and its size, as the player has them. | `ControllerInput`, `TouchLayout` |
 | Mapping | The player's buttons for each input of the control scheme. | `InputMapping`, `TouchScheme.InputsOf` |
 | Scheme | What those inputs ask for: the intents. | `ControlScheme`, run by `ControlSchemes` |
 | Consumer | Whatever reads the intents: play, the menus, the pause screen, messages. | `GameInput` |
@@ -363,6 +363,10 @@ What the player does becomes what they want in five layers, each of which knows 
 - **The menus have a scheme of their own** (`GameDefinition.MenuScheme`), read beside the one of play. It answers each intent of
   the menus the other has no input for, so a mod's may take its place. The screen a mod's failure is told on goes by the game's
   own alone (`GameMode.IsOnGameControls`), and a scheme whose code fails is set aside with its mod.
+- The player moves and resizes the touch controls on a screen of their own (`TouchLayoutMode`, #5084), opened from the TOUCH
+  page's LAYOUT. It knows no scheme: whatever controls the one chosen lays, a mod's too, are moved there, and each the player
+  changed is kept as a setting of that scheme's (`TouchPlaceSetting`), from the corner its scheme places it from. One not changed
+  stands where its scheme says. What a control gives is a share of its size, so a stick's zones grow and shrink with it.
 - The touch controls' scheme is read beside the player's buttons' one, as play is played (`GameHud.WithTouchControls`), and
   what both want is wanted.
 - A recording is of the schemes' inputs, so that one played again goes through the scheme again, and it carries the mods that

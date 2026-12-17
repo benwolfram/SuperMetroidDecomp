@@ -158,6 +158,9 @@ public partial class OptionsMenuMode : GameMode
     private ScreenLayer? _searchLayer;
     private bool _grantedAtEntry;
 
+    /// <summary>The screen the row just confirmed opens, laid over the menu, which hands back to it; null for a row that opens none.</summary>
+    private GameMode? _opening;
+
 
     /// <summary>A take a tap asked for, waiting out its flash (#4838).</summary>
     private readonly TapTake _tapTake = new();
@@ -608,8 +611,8 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// On Android, the Touch page (#4814, #4841): the controls laid over play on a touch screen, TOUCH CONTROLS, on or off
-    /// as they are now, their SCHEME, and the MAPPING of CLASSIC's buttons, held while the scheme is another, which has none
-    /// to map (#4840); and the page that maps them. They are the machine's, as the window's rows are.
+    /// as they are now, their SCHEME, the LAYOUT the player gives that scheme's controls (#5084), and the MAPPING of CLASSIC's
+    /// buttons, held while the scheme is another, which has none to map (#4840); and the page that maps them. They are the machine's, as the window's rows are.
     /// </summary>
     private OptionsPage[] TouchPages()
     {
@@ -623,6 +626,7 @@ public partial class OptionsMenuMode : GameMode
                 Toggle("menu_touch_controls", () => PlayerSettings.TouchControlsShown(settings),
                     on => PlayerSettings.TouchControls.Set(Session.Options.Settings, on)),
                 SchemeRow("menu_scheme", SchemeFor.Touch, () => InstalledSchemes.Of(Session).Touch(Session).Name) with { About = About("menu_scheme") },
+                new(Words("menu_touch_layout"), () => "", OnConfirm: () => _opening = new TouchLayoutMode(this), About: About("menu_touch_layout")),
                 Opener(TouchMappingPage, MappingPage) with
                 {
                     Locked = () => !InstalledSchemes.Of(Session).Touch(Session).IsMapped, HeldWhy = WordsIfHad("menu_held_unmapped"),
@@ -1228,7 +1232,9 @@ public partial class OptionsMenuMode : GameMode
             Sound(menu => menu.SelectSound);
             act();
             look.ShowValues();
-            return this;
+            GameMode opened = _opening ?? this;
+            _opening = null;
+            return opened;
         }
 
         if (row.Locked?.Invoke() == true || row.Changes is not { } changes)
