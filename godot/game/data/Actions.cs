@@ -68,14 +68,45 @@ public static class Actions
     /// <summary>Use whatever is in her hand: the shot, or, for the X-ray scope, looking through it.</summary>
     public static GameAction UseInHand { get; } = new("use_in_hand");
 
-    /// <summary>Have the chosen item out while this is held. Under a scheme that answers it, held or not, the item is put away but while it is held.</summary>
-    public static GameAction ReadyItem { get; } = new("ready_item");
+    /// <summary>
+    /// Have ammunition out while this is held, with nothing to choose first: the Power Bombs rolled up in the ball, and otherwise the
+    /// Missiles or the Super Missiles. Under a scheme that answers it, held or not, the next item is the other of those two, and
+    /// asked for with a full charge it lets loose the beam's special attack.
+    /// </summary>
+    public static GameAction ReadyAmmunition { get; } = new("ready_ammunition");
+
+    /// <summary>
+    /// Keep to the diagonal asked for with this: up and down do not aim her away from it, but crouch her and stand her up once she
+    /// aims that way already, and a spin jump goes on spinning. Rolled up in the ball it is both diagonals, as a crystal flash asks for.
+    /// </summary>
+    public static GameAction KeepAngle { get; } = new("keep_angle");
+
+    /// <summary>
+    /// With a way held down only aims: pressed, it does not crouch her out of a run or as she sets off. Running at full boost, she
+    /// crouches and stores a shinespark as the way is let go with down held, pressed afresh then or not.
+    /// </summary>
+    public static GameAction AimRunning { get; } = new("aim_running");
+
+    /// <summary>A shot out of a spin jump leaves the way she is asked to aim, and not always level.</summary>
+    public static GameAction ShootAsAimed { get; } = new("shoot_as_aimed");
+
+    /// <summary>Run wherever she moves, with no run held. Under a scheme that answers it, held or not, the player's AUTO RUN is not asked.</summary>
+    public static GameAction AutoRun { get; } = new("auto_run");
+
+    /// <summary>Turn round when the way behind her is asked for, whatever is held: she never moonwalks, though the player's MOONWALK is on.</summary>
+    public static GameAction NoMoonwalk { get; } = new("no_moonwalk");
 
     /// <summary>On the ground, stand and not walk: the directions turn her and aim. In the air she steers as ever.</summary>
     public static GameAction StandStill { get; } = new("stand_still");
 
     /// <summary>With the jump, jump off a wall within reach that she spins toward, with no turn away from it first.</summary>
     public static GameAction EasyWallJump { get; } = new("easy_wall_jump");
+
+    /// <summary>
+    /// The intents that say how she is played and ask her for nothing themselves. She takes note of them, and they are not among what
+    /// is held: a code of actions held together and nothing else, as a crystal flash is, goes by the rest.
+    /// </summary>
+    public static IReadOnlyList<GameAction> Manners { get; } = [ReadyAmmunition, KeepAngle, AimRunning, ShootAsAimed, AutoRun, NoMoonwalk, EasyWallJump];
 
     /// <summary>With the pause, pause on the equipment page and not the map.</summary>
     public static GameAction PauseOnEquipment { get; } = new("pause_on_equipment");
@@ -96,7 +127,7 @@ public static class Actions
     public static IReadOnlyList<GameAction> All { get; } =
     [
         Run, ItemSelect, ItemCancel, AngleUp, AngleDown, .. ItemChoices.Select(choice => choice.Action), .. ItemUses.Select(use => use.Action),
-        UseInHand, ReadyItem, StandStill, EasyWallJump, PauseOnEquipment, MenuPageLeft, MenuPageRight, MenuOther,
+        UseInHand, StandStill, .. Manners, PauseOnEquipment, MenuPageLeft, MenuPageRight, MenuOther,
     ];
 
     /// <summary>

@@ -285,6 +285,8 @@ return Scheme
 - `inputs.left.held` is whether it is down, and `inputs.left.pressed` whether it went down on this update. Pass an input on as it
   is, or give `true` or `false`. An intent you leave out is not asked for.
 - You are not told what Samus has or where she is: say what the player wants, and the game does what can be done.
+- Some intents say how she is played and ask for nothing themselves, as `auto_run`, which has her run with no button held, and
+  `no_moonwalk`. Give `true` for as long as it is to be so.
 - An input named as one of the game's own (`left`, `jump`, `missile`) starts on the buttons the player has for that. A `name` may
   be the name of some of the game's words, which are in every language, or the words themselves.
 - For a touch screen, `"for": "touch"`, give no `buttons` but where each input is laid, under `screen`:

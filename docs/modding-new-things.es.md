@@ -291,6 +291,8 @@ return Scheme
 - `inputs.left.held` dice si está pulsada, e `inputs.left.pressed` si se pulsó en esta actualización. Pasa una entrada tal cual, o
   da `true` o `false`. Una intención que no das no se pide.
 - No se te dice qué tiene Samus ni dónde está: di lo que el jugador quiere, y el juego hace lo que se pueda.
+- Algunas intenciones dicen cómo se juega y no piden nada por sí mismas, como `auto_run`, con la que corre sin pulsar ningún botón,
+  y `no_moonwalk`. Da `true` mientras deba ser así.
 - Una entrada con el nombre de una del juego (`left`, `jump`, `missile`) empieza en los botones que el jugador tiene para ella. Un
   `name` puede ser el nombre de unas palabras del juego, que están en todos los idiomas, o las palabras mismas.
 - Para una pantalla táctil, `"for": "touch"`, no des `buttons`, sino dónde va cada entrada, en `screen`:

@@ -84,8 +84,10 @@ All optional, except the map tiles.
 - **Classic:** the original controls. Item select cycles through Missiles, Super Missiles, Power Bombs, Grapple and
   X-Ray; each item can also have a button of its own that selects it.
 - **Modern:** no item select. Each item has its own button that uses it at once.
-- **GBA:** Classic, except the selected item is only readied while ARM is held, as in Zero Mission and Fusion. From 2.1.0 it is
-  a mod: install GBA Controls on the MODS page, then choose it as the STYLE.
+- **GBA:** as in Metroid Fusion and Zero Mission. Hold ARM for missiles, or Power Bombs in the Morph Ball, with nothing to select
+  first; item select swaps Missiles and Super Missiles. Hold AIM to aim diagonally, and tap up or down to change which way.
+  Samus always runs, unless WALK is held. The X-Ray Scope and the Grapple Beam have a button each. From 2.1.0 it is a mod:
+  install GBA Controls on the MODS page, then choose it as the STYLE.
 - **Others:** from 2.1.0 a mod can give a style of its own, for buttons or for a touch screen
   ([how](docs/modding-new-things.md#controls)).
 

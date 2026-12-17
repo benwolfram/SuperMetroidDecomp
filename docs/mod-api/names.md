@@ -256,7 +256,12 @@ The intents this game adds to the engine's own: what play and the menus read, ne
 | `use_xray` | Look through the X-ray scope while this is held, whatever is chosen. |
 | `use_grapple` | Fire the grapple beam, and keep it out while this is held, whatever is chosen. |
 | `use_in_hand` | Use whatever is in her hand: the shot, or, for the X-ray scope, looking through it. |
-| `ready_item` | Have the chosen item out while this is held. Under a scheme that answers it, held or not, the item is put away but while it is held. |
+| `ready_ammunition` | Have ammunition out while this is held, with nothing to choose first: the Power Bombs rolled up in the ball, and otherwise the Missiles or the Super Missiles. Under a scheme that answers it, held or not, the next item is the other of those two, and asked for with a full charge it lets loose the beam's special attack. |
+| `keep_angle` | Keep to the diagonal asked for with this: up and down do not aim her away from it, but crouch her and stand her up once she aims that way already, and a spin jump goes on spinning. Rolled up in the ball it is both diagonals, as a crystal flash asks for. |
+| `aim_running` | With a way held down only aims: pressed, it does not crouch her out of a run or as she sets off. Running at full boost, she crouches and stores a shinespark as the way is let go with down held, pressed afresh then or not. |
+| `shoot_as_aimed` | A shot out of a spin jump leaves the way she is asked to aim, and not always level. |
+| `auto_run` | Run wherever she moves, with no run held. Under a scheme that answers it, held or not, the player's AUTO RUN is not asked. |
+| `no_moonwalk` | Turn round when the way behind her is asked for, whatever is held: she never moonwalks, though the player's MOONWALK is on. |
 | `stand_still` | On the ground, stand and not walk: the directions turn her and aim. In the air she steers as ever. |
 | `easy_wall_jump` | With the jump, jump off a wall within reach that she spins toward, with no turn away from it first. |
 | `pause_on_equipment` | With the pause, pause on the equipment page and not the map. |

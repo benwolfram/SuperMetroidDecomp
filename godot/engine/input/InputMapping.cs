@@ -8,7 +8,8 @@ namespace Engine.Input;
 /// (<see cref="ControlSchemes"/>). A scheme on the controls of the game's own controller has the buttons the options keep for
 /// those (<see cref="Options.Bindings"/>); each other scheme has buttons of its own, kept by its name
 /// (<see cref="Options.SchemeBindings"/>). A scheme first used has, for each input the game's own controls have too, the
-/// buttons the player has on that, and for the rest its own standard ones, but for a button another of its inputs has.
+/// buttons the player has on that, and for the rest its own standard ones, but for a button another of its inputs has. What is
+/// kept for an input it no longer has, as an earlier version of a mod's may have had, holds no button back.
 /// </summary>
 public sealed class InputMapping(Options options)
 {
@@ -48,7 +49,7 @@ public sealed class InputMapping(Options options)
         foreach (SchemeInput input in missing.Where(input => options.Binds(input.Name)))
             kept[input.Name] = [.. OnGameControls(input.Name)];
         foreach (SchemeInput input in missing.Where(input => !options.Binds(input.Name)))
-            kept[input.Name] = [.. input.Buttons.Where(button => !kept.Values.Any(taken => taken.Contains(button)))];
+            kept[input.Name] = [.. input.Buttons.Where(button => !kept.Any(taken => scheme.Has(taken.Key) && taken.Value.Contains(button)))];
         return kept;
     }
 
