@@ -1,3 +1,4 @@
+using Engine.Core;
 using Engine.Editor;
 using Godot;
 
@@ -20,6 +21,8 @@ public partial class RoomPlugin : EditorPlugin
     /// <inheritdoc/>
     public override void _EnterTree()
     {
+        // The editor, which makes every import and export too, would crash now and then as it closes without this.
+        GodotValuesLetGo.KeepUntilShutdown();
         _folder = new EditorFileDialog { FileMode = FileDialog.FileModeEnum.OpenDir, Access = FileDialog.AccessEnum.Filesystem };
         _folder.DirSelected += Edit;
         _path = new LineEdit { PlaceholderText = "rooms/crateria/landing_site.room", CustomMinimumSize = new Vector2(480, 0) };

@@ -13,7 +13,7 @@ namespace Engine.Core;
 /// </summary>
 internal sealed partial class GodotValuesLetGo : RefCounted
 {
-    /// <summary>The one kept, from the first game loop started until Godot shuts down.</summary>
+    /// <summary>The one kept, from the first game loop started, or from the editor's opening the project, until Godot shuts down.</summary>
     private static GodotValuesLetGo? _kept;
 
     /// <summary>Keeps it until Godot shuts down, if it is not kept already.</summary>
