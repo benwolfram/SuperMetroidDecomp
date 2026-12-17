@@ -113,7 +113,7 @@ public static class WeaponReadoutRules
 
 /// <summary>
 /// A small picture drawn a pixel at a time and shown <see cref="Scale"/> times its size, each of its pixels a square of
-/// the screen's, with a dark edge a screen pixel wide round everything drawn on it.
+/// the screen's. Its dark edge is the HUD light's, as the rest of the HUD's is.
 /// </summary>
 public sealed class PixelSheet
 {
@@ -177,7 +177,7 @@ public sealed class PixelSheet
         return Texture;
     }
 
-    /// <summary>The picture of what is drawn, at its shown size, with its edge.</summary>
+    /// <summary>The picture of what is drawn, at its shown size.</summary>
     public Image Picture()
     {
         Array.Clear(_bytes);
@@ -191,8 +191,6 @@ public sealed class PixelSheet
                 {
                     (_bytes[at], _bytes[at + 1], _bytes[at + 2], _bytes[at + 3]) = ((byte)colour.R8, (byte)colour.G8, (byte)colour.B8, 255);
                 }
-                else if (Edges(x, y))
-                    _bytes[at + 3] = 255;
             }
         }
         _image.SetData(width, height, false, Image.Format.Rgba8, _bytes);
@@ -201,19 +199,6 @@ public sealed class PixelSheet
 
     // The colour at a screen pixel of the shown picture.
     private Color? Shown(int x, int y) => x < 0 || y < 0 ? null : At(x / Scale, y / Scale);
-
-    private bool Edges(int x, int y)
-    {
-        for (int down = -1; down <= 1; down++)
-        {
-            for (int across = -1; across <= 1; across++)
-            {
-                if ((across != 0 || down != 0) && Shown(x + across, y + down) is not null)
-                    return true;
-            }
-        }
-        return false;
-    }
 }
 
 /// <summary>What the weapon readout reads from play each update.</summary>
@@ -256,7 +241,7 @@ public enum ReadoutCues
 /// </remarks>
 public sealed class WeaponReadout
 {
-    /// <summary>How far the sheet reaches past the column each way, for the dark edge, the shake and the kick.</summary>
+    /// <summary>How far the sheet reaches past the column each way, for the light's edge, the shake and the kick.</summary>
     public const int Margin = 4;
 
     /// <summary>A readout shown <paramref name="scale"/> screen pixels each way for each of its pixels (<see cref="Game.Settings.PlayerSettings.Weapon"/>).</summary>

@@ -130,16 +130,17 @@ public sealed class WeaponReadoutChecks
     }
 
     [Check]
-    public void ItIsShownAtTwiceItsSizeWithAnEdgeOneScreenPixelWide()
+    public void ItIsShownAtTwiceItsSizeWithNoEdgeOfItsOwn()
     {
+        // Its edge is the HUD light's, as the rest of the HUD's: drawn on its own it would be a black plate.
         var sheet = new PixelSheet(5, 5, 2);
         sheet.Fill(2, 2, 1, 1, Colors.White);
         Image shown = sheet.Picture();
         Expect.Equal(new Vector2I(10, 10), shown.GetSize());
         Expect.Equal(Colors.White, shown.GetPixel(4, 4));
         Expect.Equal(Colors.White, shown.GetPixel(5, 5));
-        Expect.Equal(1f, shown.GetPixel(3, 4).A);
-        Expect.Equal(0f, shown.GetPixel(2, 4).A);
+        Expect.Equal(0f, shown.GetPixel(3, 4).A);
+        Expect.Equal(0f, shown.GetPixel(6, 5).A);
     }
 
     [Check]
