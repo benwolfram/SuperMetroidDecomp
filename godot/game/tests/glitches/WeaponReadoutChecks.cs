@@ -257,4 +257,31 @@ public sealed class WeaponReadoutChecks
         Expect.True(off.Y - 20 - 6 >= 32 + 6, $"the countdown at {off} lies under the strip");
         Expect.True(off.X > middle, $"the countdown at {off} lies toward the map");
     }
+
+    [Check]
+    public void TheReservesStandBesideTheEnergyFillingFromTheBottomWithAutoWhileTheyRefill()
+    {
+        var readout = new EnergyReadout();
+        PixelSheet sheet = readout.Sheet;
+        int x = EnergyReadout.ReservesFrom - EnergyReadout.Corner.X, bottom = 30 - EnergyReadout.Corner.Y - 1;
+        // 250 of 300: two squares full, the third half full, from its bottom, hollow above.
+        readout.Paint(99, 2, reserve: 250, reserveTanks: 3, auto: true);
+        Color amber = sheet.At(x + 2, bottom - 2) ?? throw new InvalidOperationException("The first reserve square is not drawn.");
+        Expect.Equal(amber, sheet.At(x + 6 + 2, bottom - 2));
+        Expect.Equal(amber, sheet.At(x + 12 + 2, bottom));
+        Expect.Equal(amber, sheet.At(x + 12 + 2, bottom - 2));
+        Expect.True(sheet.At(x + 12 + 2, bottom - 3) is null);
+        Expect.True(sheet.At(x + 12 + 2, bottom - 4) is not null);
+        // AUTO follows the last square while they refill by themselves, and is gone while they do not.
+        int auto = x + 18 + 1;
+        Expect.Equal(amber, sheet.At(auto + 1, bottom - 4));
+        // Empty, AUTO is dimmed: they will not save her.
+        readout.Paint(99, 2, reserve: 0, reserveTanks: 3, auto: true);
+        Expect.True(sheet.At(auto + 1, bottom - 4) is { } dim && dim != amber);
+        readout.Paint(99, 2, reserve: 250, reserveTanks: 3, auto: false);
+        Expect.True(sheet.At(auto + 1, bottom - 4) is null);
+        // With no reserve tanks nothing stands there.
+        readout.Paint(99, 2);
+        Expect.True(sheet.At(x + 2, bottom - 2) is null);
+    }
 }

@@ -554,7 +554,9 @@ public sealed class WeaponReadout
 
 /// <summary>
 /// Her energy at the top left, in the readout's figures: a square for each tank, full or hollow, and what is left over
-/// in two figures, a leading nought dimmed, flashing white to red as she is hit.
+/// in two figures, a leading nought dimmed, flashing white to red as she is hit. Her reserves stand beside the figures
+/// in amber, a square for each reserve tank filling from its bottom with what it holds, and AUTO after them while they
+/// refill her energy by themselves, dimmed while they hold nothing, as the cartridge's sign is.
 /// </summary>
 public sealed class EnergyReadout
 {
@@ -563,17 +565,28 @@ public sealed class EnergyReadout
 
     private const int HitFlash = 20, TanksInARow = 7;
     private static readonly Color Tank = Color.FromHtml("#f070b0"), Hollow = Color.FromHtml("#5a2a44"), Red = Color.FromHtml("#ff4a3a");
+    private static readonly Color Reserve = Color.FromHtml("#ffb500"), ReserveHollow = Color.FromHtml("#5a4010");
 
-    public PixelSheet Sheet { get; } = new(56, 30);
+    /// <summary>Where the reserves' first square lies on the HUD, after the figures; each next is a square and a gap on.</summary>
+    public const int ReservesFrom = 25;
+
+    /// <summary>The most reserve tanks there are, and so the most squares drawn.</summary>
+    public const int MostReserves = 4;
+
+    /// <summary>AUTO, in letters three by five.</summary>
+    public static readonly string[] Auto = [".#..#.#.###.###", "#.#.#.#..#..#.#", "###.#.#..#..#.#", "#.#.#.#..#..#.#", "#.#.###..#..###"];
+
+    public PixelSheet Sheet { get; } = new(74, 30);
 
     private int _updates, _hitAt = -99;
 
     /// <summary>
     /// Draws <paramref name="energy"/> of <paramref name="tanks"/> tanks' worth (each a hundred) and shows it; where
     /// <paramref name="stepped"/>, as a new update, which a hit on it flashes (<paramref name="hit"/>): energy lost any
-    /// other way (the room's heat, a drain, a shinespark) does not.
+    /// other way (the room's heat, a drain, a shinespark) does not. Beside it go <paramref name="reserve"/> of
+    /// <paramref name="reserveTanks"/> reserve tanks' worth, AUTO after them where <paramref name="auto"/>.
     /// </summary>
-    public ImageTexture Paint(int energy, int tanks, bool stepped = true, bool hit = false)
+    public ImageTexture Paint(int energy, int tanks, bool stepped = true, bool hit = false, int reserve = 0, int reserveTanks = 0, bool auto = false)
     {
         if (stepped)
         {
@@ -591,12 +604,7 @@ public sealed class EnergyReadout
             if (tank < energy / 100)
                 sheet.Fill(x, y, 5, 5, Tank);
             else
-            {
-                sheet.Fill(x, y, 5, 1, Hollow);
-                sheet.Fill(x, y + 4, 5, 1, Hollow);
-                sheet.Fill(x, y + 1, 1, 3, Hollow);
-                sheet.Fill(x + 4, y + 1, 1, 3, Hollow);
-            }
+                Edge(sheet, x, y, Hollow);
         }
         int left = Math.Max(0, energy) % 100;
         for (int place = 0; place < 2; place++)
@@ -605,7 +613,29 @@ public sealed class EnergyReadout
             Color colour = place == 0 && left < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures;
             sheet.Rows(WeaponReadout.Figures[figure], 8 + 6 * place - Corner.X, 24 - Corner.Y, c => c == '#' ? colour : null);
         }
+
+        // Each reserve square stands on the figures' bottom row and fills from its bottom, a row for each fifth it holds.
+        int shown = Math.Min(reserveTanks, MostReserves), bottom = 30 - Corner.Y;
+        for (int square = 0; square < shown; square++)
+        {
+            int x = ReservesFrom + 6 * square - Corner.X, y = bottom - 5;
+            int rows = (int)Math.Ceiling(Math.Clamp(reserve - 100 * square, 0, 100) / 20f);
+            // What it does not hold is hollow, as an empty tank is: its edge alone.
+            Edge(sheet, x, y, ReserveHollow);
+            sheet.Fill(x, y + 5 - rows, 5, rows, Reserve);
+        }
+        if (shown > 0 && auto)
+            sheet.Rows(Auto, ReservesFrom + 6 * shown + 1 - Corner.X, bottom - 5, c => c == '#' ? reserve > 0 ? Reserve : ReserveHollow : null);
         return sheet.Show();
+    }
+
+    /// <summary>The edge of a square five by five at (<paramref name="x"/>, <paramref name="y"/>): a tank that holds nothing.</summary>
+    private static void Edge(PixelSheet sheet, int x, int y, Color colour)
+    {
+        sheet.Fill(x, y, 5, 1, colour);
+        sheet.Fill(x, y + 4, 5, 1, colour);
+        sheet.Fill(x, y + 1, 1, 3, colour);
+        sheet.Fill(x + 4, y + 1, 1, 3, colour);
     }
 }
 

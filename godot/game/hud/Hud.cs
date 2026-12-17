@@ -27,8 +27,8 @@ namespace Game;
 /// carry of each, VARIA's max ammo display (#3031), drawn in "max_digits" or, while it is what she has selected,
 /// "selected_max_digits", ten pictures each. "icons" gives, for each of those three, "grapple_beam" and
 /// "xray_scope", where it goes and its "picture" and "selected_picture".
-/// "auto_reserve" gives where the reserves' sign goes and its "full" and "empty" pictures, and "cleared", shown
-/// when she has reserves that do not refill by themselves. "minimap_at" is the top-left of the map, whose areas'
+/// "auto_reserve" gives where the reserves' sign goes and its "full" and "empty" pictures, and "cleared", shown when
+/// she has reserves that do not refill by themselves; with the weapon readout shown the energy readout shows them. "minimap_at" is the top-left of the map, whose areas'
 /// files are in "area_folder"; "minimap_backing" is the picture of a cell of it that shows nothing, which lies under
 /// every cell, and is all that shows of the map in a room whose map is hidden. "timer" gives the countdown: its "label", the words written over it ("label_words"), the lettering of
 /// its "figures", and where each lies from the countdown's place ("label_at", "minutes_at", "seconds_at",
@@ -323,7 +323,8 @@ public partial class Hud : GameHud
             bool hit = _readoutStepped && samus.HurtAt != _readoutHurt && session.Clock.Updates - samus.HurtAt <= 1;
             if (_readoutStepped)
                 _readoutHurt = samus.HurtAt;
-            pictures.Add((_energyReadout.Paint(energy, tanks, _readoutStepped, hit), EnergyReadout.Corner + left, Colors.White));
+            pictures.Add((_energyReadout.Paint(energy, tanks, _readoutStepped, hit, inventory.Amount(Amounts.ReserveEnergy),
+                inventory.Capacity(Amounts.ReserveEnergy) / EnergyPerTank, inventory.Can(Abilities.AutoReserves)), EnergyReadout.Corner + left, Colors.White));
         }
         else
         {
@@ -349,10 +350,14 @@ public partial class Hud : GameHud
         }
 
         // Reserves that refill by themselves show their sign, full or empty; reserves that do not show its place cleared.
-        if (inventory.Can(Abilities.AutoReserves))
-            Draw(inventory.Amount(Amounts.ReserveEnergy) > 0 ? _reserveFull : _reserveEmpty, _reserveAt + left);
-        else if (inventory.Capacity(Amounts.ReserveEnergy) > 0)
-            Draw(_reserveCleared, _reserveAt + left);
+        // With the weapon readout shown, the energy readout shows them instead.
+        if (!readout)
+        {
+            if (inventory.Can(Abilities.AutoReserves))
+                Draw(inventory.Amount(Amounts.ReserveEnergy) > 0 ? _reserveFull : _reserveEmpty, _reserveAt + left);
+            else if (inventory.Capacity(Amounts.ReserveEnergy) > 0)
+                Draw(_reserveCleared, _reserveAt + left);
+        }
 
         // Under the map lies a cell that shows nothing, in every place of it.
         Texture2D backing = content.LoadTexture(_minimapBacking);
