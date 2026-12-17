@@ -45,7 +45,7 @@ public sealed class RoomFileChecks
 
         static string Written(RoomOutline outline) => string.Join("\n",
             [$"{outline.Scene} {outline.Place.Written} {string.Join(" ", outline.MapCells)} {outline.MapCellSize} {string.Join(" ", outline.EntryPoints)}",
-                .. outline.Exits.Select(exit => $"{exit} {string.Join(" ", ((AuthoredDoor)exit).Caps)}"), .. outline.Items.Select(item => $"{item}")]);
+                .. outline.Exits.Select(exit => $"{exit} {string.Join(" ", ((AuthoredDoor)exit).Caps)}"), .. outline.Items.Select(item => $"{item with { At = "" }}")]);
     }
 
     /// <summary>

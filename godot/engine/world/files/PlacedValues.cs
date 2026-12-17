@@ -55,5 +55,8 @@ public sealed class PlacedValues(JsonObject values, string at)
         }
     }
 
+    /// <summary>The failure of the thing, or the room, as a whole: that it <paramref name="what"/>.</summary>
+    public JsonReadException Wrong(string what) => new(at, values.Line, what);
+
     private string At(string name) => at.Length == 0 ? name : $"{at}.{name}";
 }

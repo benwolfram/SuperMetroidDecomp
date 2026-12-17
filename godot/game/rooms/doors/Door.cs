@@ -60,7 +60,7 @@ public partial class Door : RoomExit
     private const int TileSize = 16;
 
     /// <summary>The door <paramref name="door"/> as authored, apart from its room, whose file gives it <paramref name="values"/> and which has <paramref name="barriers"/>.</summary>
-    /// <exception cref="InvalidOperationException">It names a room to lead to and no exit there, or an exit and no room.</exception>
+    /// <exception cref="Rebirth.Json.JsonReadException">It names a room to lead to and no exit there, or an exit and no room.</exception>
     public static AuthoredDoor Authored(ExitRef door, PlacedValues values, IReadOnlyList<PlacedBarrier> barriers)
     {
         AuthoredExit exit = Authored(door, values);

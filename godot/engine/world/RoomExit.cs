@@ -89,13 +89,13 @@ public partial class RoomExit : Node2D
     }
 
     /// <summary>The exit <paramref name="exit"/> as authored, apart from its room, whose file gives it <paramref name="values"/>.</summary>
-    /// <exception cref="InvalidOperationException">It names a room to lead to and no exit there, or an exit and no room.</exception>
+    /// <exception cref="Rebirth.Json.JsonReadException">It names a room to lead to and no exit there, or an exit and no room.</exception>
     protected static AuthoredExit Authored(ExitRef exit, PlacedValues values)
     {
         ArgumentNullException.ThrowIfNull(values);
         string room = values.Text("leads_to_room"), there = values.Text("leads_to_exit");
         if ((room.Length == 0) != (there.Length == 0))
-            throw new InvalidOperationException($"The exit \"{exit.Exit}\" in the room \"{exit.Room}\" says only half of where it leads: room \"{room}\", exit \"{there}\".");
+            throw values.Wrong(there.Length == 0 ? $"leads to the room \"{room}\" but names no exit there" : $"leads to the exit \"{there}\" but names no room");
         return new AuthoredExit(exit, room.Length == 0 ? null : new ExitRef(room, there), ArrivalAt(AreaOf(values), values.Cell("arrival_offset", Vector2I.Zero)));
     }
 

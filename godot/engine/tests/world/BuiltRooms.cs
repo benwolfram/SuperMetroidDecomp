@@ -15,7 +15,7 @@ public static class BuiltRooms
     public static RoomOutline OutlineOf(string scene, Room room, Func<RoomExit, AuthoredExit, AuthoredExit>? authored = null) => new(
         scene, new RoomPlace(room.Area, room.MapCell), [.. room.MapCells], room.MapCellSize,
         [.. room.GetChildren().OfType<RoomExit>().Select(exit => authored?.Invoke(exit, Authored(scene, exit)) ?? Authored(scene, exit))],
-        [.. Descendants(room).OfType<Item>().Select(item => new RoomOutline.OutlinedItem(item.Name, item.RememberedAs, item.TypeFile))],
+        [.. Descendants(room).OfType<Item>().Select(item => new RoomOutline.OutlinedItem(item.Name, item.RememberedAs, item.TypeFile, At: ""))],
         [.. room.GetChildren().OfType<EntryPoint>().Select(entry => entry.Name.ToString())]);
 
     private static AuthoredExit Authored(string scene, RoomExit exit) => new(

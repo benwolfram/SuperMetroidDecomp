@@ -343,6 +343,9 @@ public sealed class ContentLibrary
         return _textures.Code.Load(path, LaidFolderOf(path)!, Path.GetFullPath(file));
     }
 
+    /// <summary>The failure of the value at <paramref name="at"/> of the data file <paramref name="path"/>, which says where a mod gives it (<see cref="AssetTree.Wrong"/>).</summary>
+    internal ContentException Wrong(string path, string at, string problem, Exception cause) => _textures.Assets.Wrong(ForSet(path), at, problem, cause);
+
     /// <summary>The folder laid over the tree that <paramref name="path"/>'s file is read from, an absolute path; null where it is the tree's own, or there is none.</summary>
     internal string? LaidFolderOf(string path) => Replacement(path) is { } file
         ? _textures.Layers.First(layer => Path.GetFullPath(file).StartsWith(layer + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) : null;

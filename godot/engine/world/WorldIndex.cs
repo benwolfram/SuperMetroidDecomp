@@ -151,26 +151,32 @@ public sealed class WorldIndex
                 return known;
         }
 
-        WorldIndex index = Of(all.Select(scene => definition.OutlineOf(scene, content)));
+        WorldIndex index = Of(all.Select(scene => definition.OutlineOf(scene, content)), content);
         lock (made)
             made[rooms] = index;
         return index;
     }
 
-    /// <summary>The world of <paramref name="rooms"/>.</summary>
+    /// <summary>What keeps the rooms from fitting together, and the places in their files that may be wrong, the likeliest first.</summary>
+    private sealed record Mistake(string Problem, params (string File, string At)[] Places);
+
+    /// <summary>The world of <paramref name="rooms"/>, whose files <paramref name="content"/> gives.</summary>
+    /// <exception cref="ContentException">The rooms do not fit together, and it is of what a mod gives, as it says.</exception>
     /// <exception cref="InvalidOperationException">
     /// An exit leads to an exit the rooms have not, an item has no type or no name to be remembered by, or shares it,
-    /// or two rooms have an entry point of one name.
+    /// or two rooms have an entry point of one name; and it is of no mod's.
     /// </exception>
-    public static WorldIndex Of(IEnumerable<RoomOutline> rooms)
+    public static WorldIndex Of(IEnumerable<RoomOutline> rooms, ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(rooms);
+        ArgumentNullException.ThrowIfNull(content);
         var exits = new Dictionary<ExitRef, AuthoredExit>();
         var itemTypes = new Dictionary<string, string>(StringComparer.Ordinal);
         var places = new Dictionary<string, RoomPlace>(StringComparer.Ordinal);
         var shapes = new Dictionary<string, (IReadOnlyList<Vector2I> Cells, Vector2I CellSize)>(StringComparer.Ordinal);
         var entryRooms = new Dictionary<string, string>(StringComparer.Ordinal);
-        var mistakes = new List<string>();
+        var itemsAt = new Dictionary<string, (string Room, string At)>(StringComparer.Ordinal);
+        var mistakes = new List<Mistake>();
         foreach (RoomOutline room in rooms)
         {
             places.Add(room.Scene, room.Place);
@@ -180,24 +186,53 @@ public sealed class WorldIndex
             foreach (string entry in room.EntryPoints)
             {
                 if (!entryRooms.TryAdd(entry, room.Scene))
-                    mistakes.Add($"The rooms \"{entryRooms[entry]}\" and \"{room.Scene}\" both have an entry point named \"{entry}\".");
+                {
+                    mistakes.Add(new($"The rooms {entryRooms[entry]} and {room.Scene} both have an entry point named {entry}.",
+                        (room.Scene, ThingNamed(entry)), (entryRooms[entry], ThingNamed(entry))));
+                }
             }
 
             foreach (RoomOutline.OutlinedItem item in room.Items)
             {
                 if (item.RememberedAs.Length == 0 || item.TypeFile.Length == 0)
-                    mistakes.Add($"The item \"{item.Name}\" in the room \"{room.Scene}\" has no name to be remembered by or no item type.");
-                else if (!itemTypes.TryAdd(item.RememberedAs, item.TypeFile))
-                    mistakes.Add($"The item \"{item.Name}\" in the room \"{room.Scene}\" is remembered as \"{item.RememberedAs}\", as another item is.");
+                    mistakes.Add(new($"The item {item.Name} in the room {room.Scene} has no name to be remembered by or no item type.", (room.Scene, item.At)));
+                else if (itemTypes.TryAdd(item.RememberedAs, item.TypeFile))
+                    itemsAt.Add(item.RememberedAs, (room.Scene, item.At));
+                else
+                {
+                    (string otherRoom, string otherAt) = itemsAt[item.RememberedAs];
+                    mistakes.Add(new($"The item {item.Name} in the room {room.Scene} is remembered as {item.RememberedAs}, as another item is.",
+                        (room.Scene, $"{item.At}.remembered_as"), (otherRoom, $"{otherAt}.remembered_as")));
+                }
             }
         }
 
-        mistakes.AddRange(exits.Values
-            .Where(exit => exit.LeadsTo is { } to && !exits.ContainsKey(to))
-            .Select(exit => $"The exit {exit.Ref} leads to {exit.LeadsTo}, which is no exit of the world."));
+        // An exit that leads nowhere is of who says where it leads, or of who took away the exit it led to.
+        foreach (AuthoredExit exit in exits.Values)
+        {
+            if (exit.LeadsTo is not { } to || exits.ContainsKey(to))
+                continue;
+            string at = ThingNamed(exit.Ref.Exit);
+            mistakes.Add(new(
+                places.ContainsKey(to.Room) ? $"The exit {exit.Ref.Exit} in the room {exit.Ref.Room} leads to the exit {to.Exit} in the room {to.Room}, which has no such exit."
+                    : $"The exit {exit.Ref.Exit} in the room {exit.Ref.Room} leads to the room {to.Room}, which does not exist.",
+                (exit.Ref.Room, $"{at}.leads_to_room"), (exit.Ref.Room, $"{at}.leads_to_exit"), (to.Room, ThingNamed(to.Exit))));
+        }
+
         if (mistakes.Count > 0)
-            throw new InvalidOperationException("The world's rooms do not fit together:\n" + string.Join("\n", mistakes));
+            throw Unfit(mistakes, content);
         return new WorldIndex(exits, itemTypes, places, shapes, entryRooms);
+    }
+
+    /// <summary>Where a room's file writes the thing named <paramref name="name"/>.</summary>
+    private static string ThingNamed(string name) => $"{RoomBuilder.Things}.{name}";
+
+    /// <summary>The failure <paramref name="mistakes"/> are: the first that is of what a mod gives, for the player to be told of it, with all of them behind it; or else all of them.</summary>
+    private static Exception Unfit(List<Mistake> mistakes, ContentLibrary content)
+    {
+        var all = new InvalidOperationException("The world's rooms do not fit together:\n" + string.Join("\n", mistakes.Select(mistake => mistake.Problem)));
+        return mistakes.SelectMany(mistake => mistake.Places.Select(place => content.Wrong(place.File, place.At, mistake.Problem, all)))
+            .FirstOrDefault(wrong => wrong.InMod is not null) as Exception ?? all;
     }
 
     private (IReadOnlyList<Vector2I> Cells, Vector2I CellSize) Shape(string room) =>

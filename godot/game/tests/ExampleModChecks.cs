@@ -344,19 +344,50 @@ public sealed class ExampleModChecks
 
     private static IEnumerable<Godot.Node> Everything(Godot.Node node) => node.GetChildren().SelectMany(child => Everything(child).Prepend(child));
 
-    /// <summary>A mod's room that cannot be read is told of as the world is read at the game's start, and the game goes on to its title from there.</summary>
+    /// <summary>
+    /// A mod whose rooms cannot be read, or do not fit the world, is told of as the world is read at the game's start, by its
+    /// file and the line, and the game goes on to its title from there: a value of the wrong form, a door that leads to a
+    /// room or a door there is none of, a door taken away that another leads to, a thing defined by no file, and an item
+    /// remembered as another is.
+    /// </summary>
     [Check]
-    public void ARoomOfAModsThatCannotBeReadIsToldOfAsTheGameStarts()
+    public void ARoomOfAModsThatDoesNotFitIsToldOfAsTheGameStarts()
     {
-        using var play = new ModPlaying(static () => new TitleMode(TitleMode.Beginning.AtRest), mods => mods.Install(folder =>
+        const string landing = "rooms/crateria/landing_site.room", tube = "rooms/crateria/crateria_tube.room";
+        foreach ((string file, string room, string says) in new[]
         {
-            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\", \"version\": \"1\", \"game_versions\": \"0\" }");
-            File.WriteAllText(InstalledMods.PlaceIn(folder, "rooms/crateria/landing_site.room"), "{ \"map_cell\": \"here\" }");
-        }));
-        play.Session.ReadWorld();
-        Expect.True(play.Session.Mode is ModFailureMode, $"{play.Session.Mode.GetType().Name} is in control");
-        play.Press(GameAction.Confirm);
-        Expect.True(play.Session.Mode is TitleMode, $"{play.Session.Mode.GetType().Name} is in control");
+            (landing, "{ \"map_cell\": \"here\" }", "is not a list"),
+            (landing, "{ \"things\": { \"ToCrateriaTube\": { \"leads_to_room\": \"rooms/crateria/no_such.room\" } } }", "rooms/crateria/no_such.room, which does not exist"),
+            (landing, "{ \"things\": { \"ToCrateriaTube\": { \"leads_to_exit\": \"NoSuch\" } } }", "which has no such exit"),
+            (landing, "{ \"things\": { \"ToCrateriaTube\": { \"leads_to_exit\": \"\" } } }", "but names no exit there"),
+            (tube, "{ \"things\": { \"ToLandingSite\": null } }", "which has no such exit"),
+            (landing, "{ \"things\": { \"New\": { \"definition\": \"enemies/no_such.json\", \"at\": [0, 0] } } }", "enemies/no_such.json\", a file that does not exist"),
+            (landing, "{ \"things\": { \"New\": { \"definition\": \"items/bombs.json\", \"at\": [0, 0], \"remembered_as\": \"alpha_power_bomb_chozo_power_bomb_tank\" } } }", "as another item is"),
+        })
+        {
+            using var play = new ModPlaying(static () => new TitleMode(TitleMode.Beginning.AtRest), mods => mods.Install(folder =>
+            {
+                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\", \"version\": \"1\", \"game_versions\": \"0\" }");
+                File.WriteAllText(InstalledMods.PlaceIn(folder, file), room);
+            }));
+            GameSession session = play.Session;
+            ModFailure? failure = null;
+            try
+            {
+                _ = session.WorldIndex;
+            }
+            catch (ContentException wrong)
+            {
+                failure = ModFailure.Of(wrong, session.Mods, session.Content);
+            }
+
+            Expect.Equal($"wrong {file} 1", $"{failure?.Mod} {failure?.File} {failure?.Line}");
+            Expect.True(failure!.Problem!.Contains(says, StringComparison.Ordinal), failure.Problem);
+            session.ReadWorld();
+            Expect.True(session.Mode is ModFailureMode, $"{says}: {session.Mode.GetType().Name} is in control");
+            play.Press(GameAction.Confirm);
+            Expect.True(session.Mode is TitleMode, $"{says}: {session.Mode.GetType().Name} is in control");
+        }
     }
 
     private sealed class ModPlaying : IDisposable

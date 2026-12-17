@@ -26,7 +26,8 @@ public sealed record RoomOutline(
     /// <param name="Name">Its name in the room.</param>
     /// <param name="RememberedAs">The name the place it lies is remembered by.</param>
     /// <param name="TypeFile">The item type file authored there.</param>
-    public sealed record OutlinedItem(string Name, string RememberedAs, string TypeFile);
+    /// <param name="At">Where it is written in the room's file.</param>
+    public sealed record OutlinedItem(string Name, string RememberedAs, string TypeFile, string At);
 
     private static readonly string EntryPointKind = PlacedKind.SnakeCase(nameof(EntryPoint));
 
@@ -54,7 +55,7 @@ public sealed record RoomOutline(
             foreach ((string name, JsonObject thing, string at) in Things(file[RoomBuilder.Things], RoomBuilder.Things))
             {
                 var values = new PlacedValues(thing, at);
-                string kind = values.Text(RoomBuilder.Kind), defined = values.Text(RoomBuilder.Definition);
+                string kind = values.Text(RoomBuilder.Kind), defined = DefinitionOf(values);
                 if (kind == EntryPointKind)
                     entryPoints.Add(name);
                 else if (kind.Length > 0 && kinds.FirstOrDefault(each => each.Name == kind) is { Exit: not null } exit)
@@ -72,11 +73,18 @@ public sealed record RoomOutline(
             void AddItems(string name, JsonObject thing, string at)
             {
                 var values = new PlacedValues(thing, at);
-                string defined = values.Text(RoomBuilder.Definition);
+                string defined = DefinitionOf(values);
                 if (defined.Length > 0 && definition.ItemScenes.Contains(content.SceneOf(defined)))
-                    items.Add(new OutlinedItem(name, values.Text("remembered_as"), defined));
+                    items.Add(new OutlinedItem(name, values.Text("remembered_as"), defined, at));
                 foreach ((string part, JsonObject of, string place) in Things(thing[RoomBuilder.Parts], $"{at}.{RoomBuilder.Parts}"))
                     AddItems(part, of, place);
+            }
+
+            // A definition there is no file of is the room's mistake, which names it.
+            string DefinitionOf(PlacedValues values)
+            {
+                string defined = values.Text(RoomBuilder.Definition);
+                return defined.Length == 0 || content.Has(defined) ? defined : throw values.Wrong($"is defined by \"{defined}\", a file that does not exist");
             }
         });
         return read!;
