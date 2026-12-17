@@ -16,10 +16,10 @@ public sealed class OptionsWindowChecks
     private const int Most = 400;
 
     /// <summary>
-    /// How many presses down reach RESOLUTION on the GRAPHICS tab: past the LIGHTING group's four rows, the FILTER group's
-    /// FOLDER and PRESET (its STATUS only reports, and the cursor passes over it) and ASPECT RATIO.
+    /// How many presses down reach RESOLUTION on the GRAPHICS tab from its first row, FILTER: past the LIGHTING group's four
+    /// rows and ASPECT RATIO.
     /// </summary>
-    private const int ResolutionRow = 7;
+    private const int ResolutionRow = 6;
 
     /// <summary>
     /// Over play, RESOLUTION steps the window's size and FULL SCREEN fills the screen, both set in the home layer, as the

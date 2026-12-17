@@ -63,10 +63,10 @@ public partial class PauseScreen
         Texture2D picture = Session.Content.LoadTexture(backdrop.Picture);
         int width = (int)picture.GetWidth(), height = Data().Frame.Min(bar => bar.Y) - backdrop.Y;
         int column = Data().Map.Cell;
-        wide.AddChild(WidePiece("LeftEnd", picture, Backdrop, new Rect2I(0, 0, WideEnd, height), backdrop.X - by, backdrop.Y, WideEnd));
-        wide.AddChild(WidePiece("LeftGrid", picture, Backdrop, new Rect2I(WideEnd, 0, column, height), backdrop.X - by + WideEnd, backdrop.Y, by));
-        wide.AddChild(WidePiece("RightGrid", picture, Backdrop, new Rect2I(width - WideEnd - column, 0, column, height), backdrop.X + width - WideEnd, backdrop.Y, by));
-        wide.AddChild(WidePiece("RightEnd", picture, Backdrop, new Rect2I(width - WideEnd, 0, WideEnd, height), backdrop.X + width - WideEnd + by, backdrop.Y, WideEnd));
+        wide.AddChild(new WidePiece("LeftEnd", picture, Backdrop, new Rect2I(0, 0, WideEnd, height), backdrop.X - by, backdrop.Y, WideEnd));
+        wide.AddChild(new WidePiece("LeftGrid", picture, Backdrop, new Rect2I(WideEnd, 0, column, height), backdrop.X - by + WideEnd, backdrop.Y, by));
+        wide.AddChild(new WidePiece("RightGrid", picture, Backdrop, new Rect2I(width - WideEnd - column, 0, column, height), backdrop.X + width - WideEnd, backdrop.Y, by));
+        wide.AddChild(new WidePiece("RightEnd", picture, Backdrop, new Rect2I(width - WideEnd, 0, WideEnd, height), backdrop.X + width - WideEnd + by, backdrop.Y, WideEnd));
     }
 
     /// <summary>How far past the standard screen the display reaches either side, in whole cells.</summary>
@@ -77,21 +77,32 @@ public partial class PauseScreen
         return Math.Max(0, (int)((middle - ScreenLayer.WholeDisplayAround(around).Position.X) / cell) * cell - middle);
     }
 
-    /// <summary>The part <paramref name="region"/> of <paramref name="picture"/>, on <paramref name="under"/>, at (<paramref name="x"/>, <paramref name="y"/>), drawn again across <paramref name="across"/>.</summary>
-    private static Sprite2D WidePiece(string name, Texture2D picture, Color under, Rect2I region, int x, int y, int across)
+    /// <summary>
+    /// The part <paramref name="region"/> of <paramref name="picture"/>, at (<paramref name="x"/>, <paramref name="y"/>),
+    /// drawn again and again across <paramref name="across"/>, on <paramref name="under"/>, so that the standard frame's
+    /// sides under it, which would show through where the picture shows nothing, are hidden.
+    /// </summary>
+    private sealed partial class WidePiece : Node2D
     {
-        // Drawn again into one picture laid on the backdrop's colour, so that the standard frame's sides under it, which
-        // would show through where the picture shows nothing, are hidden.
-        Image part = picture.GetImage().GetRegion(region);
-        part.Convert(Image.Format.Rgba8);
-        Image piece = Image.CreateEmpty(across, region.Size.Y, false, Image.Format.Rgba8);
-        piece.Fill(under);
-        for (int at = 0; at < across; at += region.Size.X)
-            piece.BlendRect(part, new Rect2I(0, 0, Math.Min(region.Size.X, across - at), region.Size.Y), new Vector2I(at, 0));
-        return new Sprite2D
+        private readonly Texture2D _picture;
+        private readonly Color _under;
+        private readonly Rect2I _region;
+        private readonly int _across;
+
+        public WidePiece(string name, Texture2D picture, Color under, Rect2I region, int x, int y, int across)
         {
-            Name = name, Texture = ImageTexture.CreateFromImage(piece), Centered = false, Position = new Vector2(x, y),
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        };
+            (Name, Position, TextureFilter) = (name, new Vector2(x, y), TextureFilterEnum.Nearest);
+            (_picture, _under, _region, _across) = (picture, under, region, across);
+        }
+
+        public override void _Draw()
+        {
+            DrawRect(new Rect2(0, 0, _across, _region.Size.Y), _under);
+            for (int at = 0; at < _across; at += _region.Size.X)
+            {
+                var size = new Vector2(Math.Min(_region.Size.X, _across - at), _region.Size.Y);
+                DrawTextureRectRegion(_picture, new Rect2(new Vector2(at, 0), size), new Rect2(_region.Position, size));
+            }
+        }
     }
 }

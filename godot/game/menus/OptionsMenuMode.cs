@@ -64,9 +64,10 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// The pages a kind opens that are groups of its tab as a page of the pause screen, under their headings, rather than
-    /// pages of their own: the lighting's, the filter's and the display's, under GRAPHICS, and the gamepad's, under CONTROLS.
+    /// pages of their own: the lighting's and the display's, under GRAPHICS, and the gamepad's, under CONTROLS. The filter's
+    /// is a page of its own, as it lists every preset the mods give.
     /// </summary>
-    private static readonly string[] GroupedPages = [LightingPage, FilterPage, DisplayPage, GamepadPage];
+    private static readonly string[] GroupedPages = [LightingPage, DisplayPage, GamepadPage];
 
     /// <summary>The tab the CONFIGURATION page was last left on in each game played, which it comes back to, the cursor on the row of tabs.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameSession, System.Runtime.CompilerServices.StrongBox<int>> LastTabs = [];
@@ -464,7 +465,7 @@ public partial class OptionsMenuMode : GameMode
             Page(TextPage,
             [
                 // The language of the game's words, the cartridge's ENGLISH TEXT and JAPANESE TEXT (#4460), shown by its
-                // own name; left and right step through the languages (the owner's, 2026-12-13: "just an arrow to cycle it").
+                // own name; left and right step through the languages.
                 new(Words("menu_language"), () => $"{Words("language")} {Words("language_flag")}", StepLanguage, About: About("menu_language")),
                 // The item messages' descriptions, or the cartridge's words (#4787).
                 Flag("menu_item_descriptions", PlayerSettings.ItemDescriptions),

@@ -537,8 +537,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
     /// <summary>
     /// Whether the screen fades at the cartridge's pace: while play is held to the cartridge's, whose updates of the pause
-    /// each draw a random number. Otherwise it fades quicker, so that pausing and turning a page feel quick (the owner's,
-    /// 2026-12-13: "pausing feels too slow and needs a snappier animation").
+    /// each draw a random number. Otherwise it fades quicker, so that pausing and turning a page feel quick.
     /// </summary>
     private bool AtCartridgePace => Settings.CartridgePlay.Holds(Session);
 
@@ -896,8 +895,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
     /// <summary>
     /// Shows the shoulder button of the side of the bar pressed sunk and lit (<see cref="PressedShoulder"/>), until the
-    /// bar is drawn again with the page turned to (the owner's, 2026-12-13: "show a visual feedback of the button
-    /// press"). The screen is held to slide away only once it has been drawn so, an update later.
+    /// bar is drawn again with the page turned to. The screen is held to slide away only once it has been drawn so, an update later.
     /// </summary>
     private static void ShowPressed(Control? side)
     {
@@ -907,7 +905,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
     /// <summary>
     /// The colours a shoulder button lights to as it is pressed, its body and its lower edge: the orange and dark orange
-    /// of the bar's lit page names (the owner's, 2026-12-13). The cartridge shows no press.
+    /// of the bar's lit page names. The cartridge shows no press.
     /// </summary>
     private static readonly Color PressedLit = Color.Color8(255, 181, 0), PressedLitEdge = Color.Color8(181, 82, 0);
 
@@ -917,22 +915,20 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>
     /// Holds the screen as it shows, to slide away to the side the page is turned toward as the page turned to is put in
     /// place, the bar along the bottom changing with it. The strip across the top of play stays put where it is on both
-    /// pages (the owner's, 2026-12-13): <paramref name="keepsTop"/>. Says whether it could.
+    /// pages: <paramref name="keepsTop"/>.
     /// </summary>
-    private bool HoldForSlide(bool forward, bool keepsTop)
+    private void HoldForSlide(bool forward, bool keepsTop)
     {
         ScreenMotion motion = _motion ?? throw NotShown();
         float line = (_sides?.Exit ?? _optionsSides?.Exit) is { } bar ? bar.GetGlobalTransformWithCanvas().Origin.Y : float.MaxValue;
         float top = keepsTop ? StripBottom() : 0;
-        if (!motion.Hold(line, top))
-            return false;
+        motion.Hold(line, top);
         _slide = (true, forward);
-        return true;
     }
 
     /// <summary>
     /// Where the strip across the top of play ends, in the picture's pixels from its top: none where play shows none. It
-    /// shows on the pause screen as in play, and is kept still as the screen moves (the owner's, 2026-12-13).
+    /// shows on the pause screen as in play, and is kept still as the screen moves.
     /// </summary>
     private float StripBottom() =>
         _playing.Hud is Hud { Visible: true } hud ? (hud.GetFinalTransform() * new Vector2(0, hud.StripHeight)).Y : 0;
@@ -987,7 +983,13 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     }
 
     /// <inheritdoc/>
-    public bool HoldsForSlide(bool forward) => !AtCartridgePace && HoldForSlide(forward, keepsTop: false);
+    public bool HoldsForSlide(bool forward)
+    {
+        if (AtCartridgePace)
+            return false;
+        HoldForSlide(forward, keepsTop: false);
+        return true;
+    }
 
     /// <inheritdoc/>
     public bool Slides => _slide.Held || (_motion?.Slides ?? false);
@@ -1033,13 +1035,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 return InUse.Stays;
 
             case PageTurn.Pressed:
-                // The screen as drawn last, the pressed side lit, slides away; where it cannot be held, it darkens.
-                if (!HoldForSlide(_slide.Forward, keepsTop: _lit != Lit.OnOptionsPage))
-                {
-                    BeginPageFadeOut();
-                    return InUse.Stays;
-                }
-
+                // The screen as drawn last, the pressed side lit, slides away.
+                HoldForSlide(_slide.Forward, keepsTop: _lit != Lit.OnOptionsPage);
                 goto case PageTurn.Loading;
 
             case PageTurn.FadingOut:

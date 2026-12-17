@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Engine.Ui;
@@ -61,7 +62,14 @@ public sealed partial class ScreenMotion : CanvasLayer
 
     private readonly ColorRect _cover;
     private readonly ShaderMaterial _look;
-    private ImageTexture? _held;
+
+    /// <summary>
+    /// The picture held: the picture all is drawn in, copied on the graphics card by being drawn once into this one, which
+    /// Godot draws before the picture it lies in, and so from that picture as it was last drawn.
+    /// </summary>
+    private readonly SubViewport _held;
+    private readonly TextureRect _copied;
+    private bool _holds;
     private int _block = 1;
     private float _blockTop;
     private int _slideUpdates;
@@ -73,20 +81,18 @@ public sealed partial class ScreenMotion : CanvasLayer
     {
         Name = "ScreenMotion";
         Layer = MotionLayer;
-        _look = new ShaderMaterial { Shader = new Shader { Code = Code } };
+        _look = new ShaderMaterial { Shader = KeptShaders.Of(Code) };
         _cover = new ColorRect { Name = "Motion", MouseFilter = Control.MouseFilterEnum.Ignore, Material = _look, Visible = false };
         _cover.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_cover);
+        _held = new SubViewport { Name = "Held", Disable3D = true, GuiDisableInput = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled };
+        _copied = new TextureRect { Name = "Copied", ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        _held.AddChild(_copied);
+        AddChild(_held);
     }
 
-    /// <summary>
-    /// Reads back the picture as last drawn; checks stand in a picture of their own, where the runner draws none. It is
-    /// a read from the graphics card, as the compatibility renderer has no copy of the screen kept there.
-    /// </summary>
-    internal static Func<Viewport, Image?> ReadBack { get; set; } = picture => picture.GetTexture()?.GetImage();
-
     /// <summary>Whether a picture is held, or sliding away.</summary>
-    public bool Slides => _held is not null;
+    public bool Slides => _holds;
 
     /// <summary>
     /// Shows the picture in blocks <paramref name="block"/> pixels of the game each way, each the colour of its middle;
@@ -108,29 +114,24 @@ public sealed partial class ScreenMotion : CanvasLayer
 
     /// <summary>
     /// Holds the picture as last drawn, shown as it is over whatever comes beneath until it slides away, with everything
-    /// from <paramref name="line"/> (in the game's pixels from the top of the picture) down. Says whether it could:
-    /// where the picture cannot be read back, nothing is held. What is above <paramref name="top"/> is not held: it is
+    /// from <paramref name="line"/> (in the game's pixels from the top of the picture) down. What is above <paramref name="top"/> is not held: it is
     /// shown as it is drawn beneath, for what stays the same on both pictures, such as the strip across the top of play.
     /// </summary>
-    public bool Hold(float line, float top = 0)
+    public void Hold(float line, float top = 0)
     {
         Viewport picture = GetViewport();
-        Image? image = ReadBack(picture);
-        if (image is null || image.IsEmpty())
-            return false;
-        if (_held is { } kept && kept.GetSize() == image.GetSize())
-            kept.Update(image);
-        else
-            _held = ImageTexture.CreateFromImage(image);
+        _held.Size = GamePicture.PixelsAround(_cover);
+        (_copied.Texture, _copied.Size) = (picture.GetTexture(), _held.Size);
+        _held.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        _holds = true;
         (_slideUpdates, _slid, _way) = (0, 0, 1);
         _look.SetShaderParameter(ModeUniform, 2);
-        _look.SetShaderParameter(HeldUniform, _held);
+        _look.SetShaderParameter(HeldUniform, _held.GetTexture());
         float height = picture.GetVisibleRect().Size.Y;
         _look.SetShaderParameter(LineUniform, line / height);
         _look.SetShaderParameter(TopUniform, top / height);
         ShowSlid();
         _cover.Visible = true;
-        return true;
     }
 
     /// <summary>
@@ -162,8 +163,7 @@ public sealed partial class ScreenMotion : CanvasLayer
             return;
         }
 
-        _held = null;
-        _look.SetShaderParameter(HeldUniform, default(Variant));
+        _holds = false;
         Mosaic(_block, _blockTop);
     }
 

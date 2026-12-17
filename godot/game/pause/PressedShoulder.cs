@@ -3,7 +3,7 @@ using Godot;
 namespace Game;
 
 /// <summary>
-/// A shoulder button of the pause screen's bar drawn pressed (the owner's, 2026-12-13: "pressed and lit", in orange): it
+/// A shoulder button of the pause screen's bar drawn pressed: it
 /// sinks a pixel into its well and lights up, its body in <c>lit</c> and its lower edge in <c>litEdge</c>, which the
 /// pause screen's data gives as the orange and dark orange of the bar's lit page names, its shine and letter as they
 /// are. It is made from the bar's picture, its body the colour found there, so it follows whatever art the

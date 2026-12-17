@@ -116,7 +116,7 @@ public sealed class EquipmentPageChecks
 
             // R, held as the pause screen takes it, turns to the equipment page; right enters the suits at the Morph
             // Ball, and down goes on into the boots.
-            Hold(20, Key.D);
+            Hold(10, Key.D);
             for (int update = 0; update < 120; update++)
                 play.Session.Step(sampler.Sample(play.Session.Schemes));
             Hold(1, Key.Right);

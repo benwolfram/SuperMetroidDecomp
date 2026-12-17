@@ -179,9 +179,16 @@ public sealed class PauseRingChecks
         play.Steps(fadeIn);
         var options = (OptionsMenuMode)play.Session.Mode;
 
-        play.PointAt(Shown(play, options, "menu_controls"), press: true);
+        play.Step(GameAction.MenuRight);
         play.Step();
-        play.PointAt(Shown(play, options, "menu_advanced"), press: true);
+        for (int row = 0; !Shows(play, options, "menu_advanced") || !Banded(play, options, "menu_advanced"); row++)
+        {
+            Expect.True(row < 30, "the cursor comes to ADVANCED");
+            play.Step(GameAction.MenuDown);
+            play.Step();
+        }
+
+        play.Step(GameAction.Confirm);
         play.Step();
         Expect.True(Shows(play, options, "menu_continue"), "ADVANCED is open");
         play.Step(GameAction.Cancel);
@@ -232,7 +239,7 @@ public sealed class PauseRingChecks
         Expect.True(Shows(play, options, "menu_moonwalk"), "cancel went back up to the row of tabs, and right turned to GAMEPLAY");
     }
 
-    /// <summary>On the TEXT tab, right on LANGUAGE steps to the next language, the tab staying open, and left steps back (the owner's, 2026-12-13).</summary>
+    /// <summary>On the TEXT tab, right on LANGUAGE steps to the next language, the tab staying open, and left steps back.</summary>
     [Check]
     public void LeftAndRightOnLanguageStepThroughTheLanguages()
     {
@@ -287,34 +294,32 @@ public sealed class PauseRingChecks
         Expect.False(Banded(play, options, "menu_haptics"), "HAPTICS, where the tab was left, is no longer banded");
     }
 
-    /// <summary>A row that only reports, the filter's STATUS, pressed, does nothing: not even to the row the cursor is on.</summary>
+    /// <summary>A row that only reports, the Filter page's NONE, pressed, does nothing: not even to the row the cursor is on, SEARCH, which a press asks words for.</summary>
     [Check]
     public void PressingARowThatOnlyReportsChangesNothing()
     {
         GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
         OptionsMenuMode options = OpenOptions(play);
-
-        // GRAPHICS: down onto ENABLE LIGHTS, a setting a press always changes, in the same tab as STATUS.
-        play.Step(GameAction.MenuDown);
+        play.PointAt(Shown(play, options, "menu_filter"), press: true);
         play.Step();
-        Expect.True(Banded(play, options, "menu_enable_lights"), "the cursor is on ENABLE LIGHTS");
-        bool before = Game.Settings.PlayerSettings.Lights.In(play.Session.Settings);
-        play.PointAt(Shown(play, options, "menu_status"), press: true);
+        Expect.True(Banded(play, options, "menu_search"), "the cursor is on SEARCH");
+        play.PointAt(Shown(play, options, "menu_none"), press: true);
         play.Steps(60);
-        Expect.Equal(before, Game.Settings.PlayerSettings.Lights.In(play.Session.Settings), "pressing STATUS changed ENABLE LIGHTS");
-        Expect.True(Banded(play, options, "menu_enable_lights"), "the cursor stays on ENABLE LIGHTS");
+        Expect.Equal(0, options.FindChildren("*", "LineEdit", true, false).Count, "pressing NONE asked for a search");
+        Expect.True(Shows(play, options, "menu_search"), "the Filter page stays");
     }
 
     /// <summary>
-    /// R held on the map turns to the equipment: the bar keeps the map's button lit while the map darkens, and lights the
-    /// equipment's as the equipment is put in place under the black, so that the bar changes with the page.
+    /// R held on the map turns to the equipment: at the cartridge's pace the bar keeps the map's button lit while the map
+    /// darkens, and lights the equipment's as the equipment is put in place under the black; otherwise it keeps it until the
+    /// map slides away, nothing darkening. So the bar changes with the page.
     /// </summary>
     [Check]
     public void TheBarChangesWithThePageNotBeforeIt()
     {
         GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
-        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right, tasSync: true);
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         var pause = (PauseScreen)play.Session.Mode;
@@ -326,11 +331,22 @@ public sealed class PauseRingChecks
         Expect.True(ReferenceEquals(bar, BarShown(pause)), "the bar changed before the map was black");
         StepUntil(play, () => !ReferenceEquals(bar, BarShown(pause)), [], "the bar changes once the page is black");
         Expect.True(pause.Covering >= 1, $"the bar changed with the page {pause.Covering:0.00} covered, not black");
+
+        using var sliding = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right, tasSync: false);
+        sliding.Step(GameAction.Pause);
+        StepUntil(sliding, () => sliding.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
+        pause = (PauseScreen)sliding.Session.Mode;
+        bar = BarShown(pause);
+        StepUntil(sliding, () => Pressed(pause).Count > 0, [Actions.MenuPageRight], "R held begins to turn the page");
+        Expect.True(ReferenceEquals(bar, BarShown(pause)), "the bar changed before the map slid away");
+        Expect.False(pause.Slides, "the map slides before the button pressed has been shown");
+        sliding.Step();
+        Expect.True(pause.Slides && !ReferenceEquals(bar, BarShown(pause)), "the map slides away, and the bar has changed with it");
+        Expect.Equal(0f, pause.Covering);
     }
 
     /// <summary>
-    /// R pressed shows its shoulder button on the bar sunk and lit orange, and L its own, as the page begins to turn (the
-    /// owner's, 2026-12-13: "pressed and lit", orange).
+    /// R pressed shows its shoulder button on the bar sunk and lit orange, and L its own, as the page begins to turn.
     /// </summary>
     [Check]
     public void TheShoulderButtonPressedShowsSunkAndLit()
@@ -361,7 +377,7 @@ public sealed class PauseRingChecks
 
     /// <summary>
     /// Pausing takes half the cartridge's time, and less, where play is not held to the cartridge's; held to it, as under
-    /// TAS SYNC, it takes the cartridge's (the owner's, 2026-12-13: "pausing feels too slow").
+    /// TAS SYNC, it takes the cartridge's.
     /// </summary>
     [Check]
     public void PausingIsQuickButAtTheCartridgesPaceUnderTasSync()
