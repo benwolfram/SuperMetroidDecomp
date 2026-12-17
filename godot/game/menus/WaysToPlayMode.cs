@@ -8,12 +8,13 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The page a new game opens on after its difficulty while a mod gives a way to play (#4979): the game itself, and each way
-/// the mods laid give (<see cref="ScriptedMode"/>), what the one the cursor is on is said beneath. Going back, by cancel or
-/// BACK, goes to the difficulty again.
+/// The page a new game opens on after NEW GAME's START, with nothing randomized, while a mod gives a way to play (#4979):
+/// the game itself, and each way the mods laid give (<see cref="ScriptedMode"/>), what the one the cursor is on is said beneath. Going back, by cancel or
+/// BACK, goes to NEW GAME again, as it was left.
 /// </summary>
-/// <param name="newGameFacts">The facts the game begun records as it begins: its difficulty.</param>
-public partial class WaysToPlayMode(IReadOnlyList<string> newGameFacts) : GameMode
+/// <param name="newGameFacts">The facts the game begun records as it begins: its difficulty (<see cref="NewGameMode"/>).</param>
+/// <param name="back">NEW GAME as it was left, which going back goes to.</param>
+public partial class WaysToPlayMode(IReadOnlyList<string> newGameFacts, Func<GameMode> back) : GameMode
 {
     /// <summary>Where the description's first line stands, and how far apart its lines are.</summary>
     private const int DescriptionX = 8, DescriptionY = 168, DescriptionStep = 9,
@@ -55,7 +56,7 @@ public partial class WaysToPlayMode(IReadOnlyList<string> newGameFacts) : GameMo
     {
         (_cursor ?? throw NotShown()).Step();
         if (input.AsksBack)
-            return new DifficultyMode();
+            return back();
         (int? pointed, bool taken) = input.Pointer.Asks((_rows ?? throw NotShown()).RowAt(input.Pointer));
         if (pointed is { } row && row != _row)
         {
@@ -75,8 +76,8 @@ public partial class WaysToPlayMode(IReadOnlyList<string> newGameFacts) : GameMo
         if (!taken && !input.WasPressed(GameAction.Confirm) && !input.WasPressed(GameAction.Pause))
             return this;
         Sound(menu => menu.SelectSound);
-        return _row == 0 ? DifficultyMode.AsTheGameBegins(Session, newGameFacts)
-            : _row > _ways.Length ? new DifficultyMode()
+        return _row == 0 ? GameLoad.OfNewGameBegun(Session, newGameFacts)
+            : _row > _ways.Length ? back()
             : new ScriptedMode(_ways[_row - 1].Path, newGameFacts);
     }
 

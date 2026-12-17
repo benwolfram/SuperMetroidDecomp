@@ -11,7 +11,7 @@ namespace Game.Tests.Glitches;
 
 /// <summary>
 /// Hard mode (#3038): what VARIA's hard mode does to the damage she takes and deals, to drops and to save stations;
-/// none of it on Normal, nor on Hard under TAS SYNC; and the page of difficulties a new game opens on.
+/// none of it on Normal, nor on Hard under TAS SYNC; and NEW GAME, the page a new game opens on.
 /// </summary>
 public sealed class HardModeChecks
 {
@@ -122,7 +122,7 @@ public sealed class HardModeChecks
     }
 
     /// <summary>
-    /// A new game opens on the page of difficulties, but under TAS SYNC on the opening; a game saved on Hard is read as
+    /// A new game opens on NEW GAME, but under TAS SYNC on the opening; a game saved on Hard is read as
     /// on Hard, and one saved without it as on Normal.
     /// </summary>
     [Check]
@@ -131,7 +131,7 @@ public sealed class HardModeChecks
         using var play = Play("hard_new_game");
         GameSession session = play.Session;
         GameMode first = session.Definition.CreateModeForNewGame(session);
-        Expect.True(first is Menus.DifficultyMode, $"a new game opens on the page of difficulties, not {first.GetType().Name}");
+        Expect.True(first is Menus.NewGameMode, $"a new game opens on NEW GAME, not {first.GetType().Name}");
         first.Free();
         PlayerSettings.TasSync.Set(session.Options.Settings, true);
         first = session.Definition.CreateModeForNewGame(session);

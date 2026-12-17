@@ -311,22 +311,24 @@ public sealed partial class EngineAssetWriter
         ["setup_left_face"] = "PRESS LEFT FACE BUTTON {seconds}",
         ["setup_top_face"] = "PRESS TOP FACE BUTTON {seconds}",
 
-        // The page of difficulties (#3038), and what each is, a line at a time (#4649).
+        // The page of a new game (#3038), and what each difficulty is, a line at a time (#4649), in two lines at most.
+        ["new_game_heading"] = "NEW GAME",
         ["difficulty_heading"] = "DIFFICULTY",
         ["difficulty_normal"] = "NORMAL",
         ["difficulty_hard"] = "HARD",
         ["difficulty_normal_description"] = "THE ORIGINAL DIFFICULTY",
-        ["difficulty_hard_description"] = "DOUBLE DAMAGE TO SAMUS\nLAVA AND ACID HURT MORE\nHALF DAMAGE FROM HER WEAPONS\nNO ENERGY DROPS\nHALF MISSILE DROPS\nSAVE STATIONS REFILL ALL",
+        ["difficulty_hard_description"] = "DOUBLE DAMAGE AND FEWER DROPS\nSAVE STATIONS REFILL ALL",
 
-        // The page of the randomizer's features, which follows the difficulty while the Randomizer mod is switched on,
-        // what each feature does, and what it says as it makes a world and when it cannot.
+        // The randomizer's features, under the difficulty while the Randomizer mod is switched on, what OFF is, and what
+        // the page says as it makes a world and when it cannot.
         ["randomizer_heading"] = "RANDOMIZER",
+        ["randomizer_off_description"] = "THE GAME AS IT IS",
         ["randomizer_items"] = "ITEMS",
-        // ROOM RANDOMIZE is one choice of NONE, MAP and AREAS, each saying what it does as it is chosen (#4930).
+        // ROOM RANDOMIZE is one choice of NONE, MAP and AREAS (#4930).
         ["randomizer_rooms"] = "ROOM RANDOMIZE",
         ["randomizer_areas"] = "AREAS",
         ["randomizer_map"] = "MAP",
-        // DIFFICULTY is one choice of three, each saying which of Map Rando's techniques it counts on (#5011).
+        // SKILL is one choice of three, by which of Map Rando's techniques it counts on (#5011).
         ["randomizer_objectives"] = "OBJECTIVES",
         ["randomizer_bosses"] = "BOSSES",
         ["randomizer_minibosses"] = "MINIBOSS",
@@ -334,13 +336,6 @@ public sealed partial class EngineAssetWriter
         ["randomizer_chozos"] = "CHOZOS",
         ["randomizer_pirates"] = "PIRATES",
         ["randomizer_random"] = "RANDOM",
-        ["randomizer_objectives_none_description"] = "THE WAY TO MOTHER BRAIN\nIS OPEN FROM THE START",
-        ["randomizer_bosses_description"] = "BEAT KRAID, PHANTOON,\nDRAYGON AND RIDLEY TO\nREACH MOTHER BRAIN",
-        ["randomizer_minibosses_description"] = "BEAT SPORE SPAWN, CROCOMIRE,\nBOTWOON AND GOLDEN TORIZO\nTO REACH MOTHER BRAIN",
-        ["randomizer_metroids_description"] = "KILL THE METROIDS OF THE\nFOUR METROID ROOMS TO\nREACH MOTHER BRAIN",
-        ["randomizer_chozos_description"] = "BEAT BOTH TORIZOS AND USE\nBOTH CHOZO STATUES TO\nREACH MOTHER BRAIN",
-        ["randomizer_pirates_description"] = "CLEAR THE PIT, MINI-KRAID,\nPLASMA AND METAL PIRATE\nROOMS FOR MOTHER BRAIN",
-        ["randomizer_random_description"] = "FOUR OBJECTIVES OF THEM ALL,\nMARKED X ON THE MAP, TO\nREACH MOTHER BRAIN",
         ["objective_kraid"] = "KRAID",
         ["objective_phantoon"] = "PHANTOON",
         ["objective_draygon"] = "DRAYGON",
@@ -367,18 +362,11 @@ public sealed partial class EngineAssetWriter
         ["objectives_metroids"] = "METROIDS",
         ["pause_objectives"] = "OBJECTIVES",
         ["pause_objectives_button"] = "OBJ",
-        ["randomizer_difficulty"] = "DIFFICULTY",
+        ["randomizer_difficulty"] = "SKILL",
         ["randomizer_easy"] = "EASY",
         ["randomizer_medium"] = "MEDIUM",
         ["randomizer_hard"] = "HARD",
-        ["randomizer_easy_description"] = "COUNTS ON MAP RANDO'S\nBASIC TECHNIQUES",
-        ["randomizer_medium_description"] = "COUNTS ON MAP RANDO'S\nMEDIUM TECHNIQUES",
-        ["randomizer_hard_description"] = "COUNTS ON MAP RANDO'S\nHARD TECHNIQUES",
         ["randomizer_start"] = "START",
-        ["randomizer_items_description"] = "THE ITEMS LIE\nIN NEW PLACES",
-        ["randomizer_areas_description"] = "THE DOORS BETWEEN AREAS\nLEAD TO NEW PLACES",
-        ["randomizer_map_description"] = "THE ROOMS LIE\nON A NEW MAP",
-        ["randomizer_rooms_none_description"] = "THE ROOMS AND DOORS\nLIE AS THEY ALWAYS DO",
         ["randomizer_making"] = "MAKING THE GAME...",
         ["randomizer_failed"] = "NO GAME COULD BE MADE\nWITH THESE FEATURES",
 

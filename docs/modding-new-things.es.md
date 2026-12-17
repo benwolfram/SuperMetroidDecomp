@@ -242,7 +242,7 @@ compruebe Luau, sus tipos están en [`mod-api/rebirth.d.luau`](mod-api/rebirth.d
 | un estado de Samus | un archivo de código, en el que otro código la pone: `player:enter_state("code/lifted.luau")` |
 | una respuesta a una decisión | `{ "code": "..." }` en `decisions.json`: la función con el nombre de la decisión recibe la sala y la respuesta que habría tenido, y devuelve true o false |
 | una respuesta a un momento | `"runs"` en una regla: la función `on_` y el nombre del momento recibe la sala y de quién fue |
-| una forma de jugar | `modes/<nombre>.json`, `{ "name", "description", "code" }`: se ofrece al empezar una partida, tras la dificultad |
+| una forma de jugar | `modes/<nombre>.json`, `{ "name", "description", "code" }`: se ofrece al empezar una partida, tras el START de NEW GAME sin nada aleatorizado |
 | una página propia | `pages/<nombre>.json`, `{ "name", "code" }`: se abre desde la página de tu mod |
 | una forma de usar los controles | `controls/<nombre>.json` y su código al lado: [Controles](#controles) |
 

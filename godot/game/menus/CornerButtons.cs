@@ -15,13 +15,16 @@ namespace Game.Menus;
 public sealed partial class CornerButtons : Node2D
 {
     /// <summary>
-    /// How far the buttons stand in from the display's edges, the room between two of them and between a button's glyph
-    /// and its words, and how far round one a tap takes it.
+    /// How far the buttons stand in from the display's edges, the room between two of them, between a button's glyph
+    /// and its words and between the two glyphs of a button of two, and how far round one a tap takes it.
     /// </summary>
-    public const int Inset = 6, Gap = 12, MarkGap = 4, Reach = 3;
+    public const int Inset = 6, Gap = 12, MarkGap = 4, PairGap = 1, Reach = 3;
 
-    /// <summary>A button: the game's own control it is marked with and pressed by, and the words it is named by.</summary>
-    public readonly record struct Button(string Control, string Words);
+    /// <summary>
+    /// A button: the game's own control it is marked with and pressed by, and the words it is named by; and a second
+    /// control marked beside the first, for a button of two, as left and right are to change a value.
+    /// </summary>
+    public readonly record struct Button(string Control, string Words, string? Paired = null);
 
     private static readonly int SmallHeight = OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small);
 
@@ -84,7 +87,7 @@ public sealed partial class CornerButtons : Node2D
         int edge = Mathf.FloorToInt(display.End.X) - Inset, y = FootWordsY(display);
         foreach (Button button in buttons)
         {
-            (Node2D laidButton, Rect2 area) = Lay(_session, _lettering, _font, button.Control, _session.Text.Get(button.Words), mark, edge, y);
+            (Node2D laidButton, Rect2 area) = Lay(_session, _lettering, _font, button.Control, _session.Text.Get(button.Words), mark, edge, y, paired: button.Paired);
             AddChild(laidButton);
             _areas.Add((button.Control, area));
             edge = (int)area.Position.X - Gap;
@@ -129,9 +132,10 @@ public sealed partial class CornerButtons : Node2D
     /// <summary>
     /// One button, its glyph and <paramref name="words"/>, ending at <paramref name="edge"/>, its words
     /// <paramref name="y"/> down, in <paramref name="font"/> or the menus' small lettering; and where its glyph and words lie.
+    /// A button of two controls, as left and right are to change a value, has the glyph of each, side by side.
     /// </summary>
     public static (Node2D Button, Rect2 Area) Lay(GameSession session, MessageLettering? lettering, PixelFont? font, string control, string words,
-        TitleMark mark, int edge, int y, (int Top, int End)? wordsInk = null)
+        TitleMark mark, int edge, int y, (int Top, int End)? wordsInk = null, string? paired = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         var holder = new Node2D { Name = control };
@@ -139,12 +143,13 @@ public sealed partial class CornerButtons : Node2D
             ? TitleRestLook.Tight("Words", words, font, 0, y)
             : TitleRestLook.Tight("Words", words, OptionsMenuLook.Lettering.Small, 0, y);
         (int top, int end) = wordsInk ?? WordsInk(font);
-        Texture2D? glyph = mark == TitleMark.Glyph && lettering?.GlyphOf(session.Options.ControlOf(control)) is { } picture
-            ? TitleRestLook.Keycap(TitleRestLook.Fitted(TitleRestLook.White(session.Content.LoadTexture(picture)), end - top))
-            : null;
-        int markWidth = glyph is null ? 0 : glyph.GetWidth() + MarkGap;
-        int left = edge - wordsWidth - markWidth;
-        if (glyph is not null)
+        Texture2D[] glyphs = mark == TitleMark.Glyph && lettering is not null
+            ? [.. new[] { control, paired }.OfType<string>().Select(each => lettering.GlyphOf(session.Options.ControlOf(each))).OfType<string>()
+                .Select(picture => TitleRestLook.Keycap(TitleRestLook.Fitted(TitleRestLook.White(session.Content.LoadTexture(picture)), end - top)))]
+            : [];
+        int markWidth = glyphs.Length == 0 ? 0 : glyphs.Sum(glyph => glyph.GetWidth()) + (glyphs.Length - 1) * PairGap + MarkGap;
+        int left = edge - wordsWidth - markWidth, pen = left;
+        foreach (Texture2D glyph in glyphs)
         {
             var marked = new Node2D { Name = "Glyph" };
             Rect2I ink = glyph.GetImage().GetUsedRect();
@@ -152,9 +157,10 @@ public sealed partial class CornerButtons : Node2D
             {
                 Name = "Glyph", Texture = glyph, MouseFilter = Control.MouseFilterEnum.Ignore,
                 // The glyph stands in the middle of the words' letters, from their tops to the line they sit on.
-                Position = new Vector2(left, y + (top + end - ink.Position.Y - ink.End.Y) / 2),
+                Position = new Vector2(pen, y + (top + end - ink.Position.Y - ink.End.Y) / 2),
             });
             holder.AddChild(marked);
+            pen += glyph.GetWidth() + PairGap;
         }
 
         laid.Position = laid.Position with { X = left + markWidth };

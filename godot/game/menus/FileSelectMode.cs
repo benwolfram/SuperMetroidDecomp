@@ -763,9 +763,6 @@ public partial class FileSelectMode : GameMode
 
     private const string TimeWords = "file_select_time";
 
-    /// <summary>Where the own look's heading stands down, and the short rule under it, as wide as it is.</summary>
-    private const int HeadingY = 14, HeadingRuleY = 34, HeadingRuleWidth = 48;
-
     /// <summary>
     /// Where the own look's first saved game stands down and how far apart they stand; how far above what is under them
     /// the rule over it stands; and where the line under that rule stands down.
@@ -843,10 +840,7 @@ public partial class FileSelectMode : GameMode
             Asking.ClearConfirm => Session.Text.Get("file_clear_ask", ("slot", SlotName(_from))),
             _ => Session.Text.Get(samusData),
         };
-        (Node2D headed, int width) = TitleRestLook.Tight("Heading", heading, OptionsMenuLook.Lettering.Large, 0, HeadingY);
-        headed.Position = headed.Position with { X = (OptionsMenuLook.ScreenWidth - width) / 2 };
-        fields.AddChild(headed);
-        fields.AddChild(OptionsPieces.Rect("HeadingRule", new Rect2I((OptionsMenuLook.ScreenWidth - HeadingRuleWidth) / 2, HeadingRuleY, HeadingRuleWidth, 1), OptionsPieces.GroupWords));
+        OptionsPieces.AddPageHeading(fields, heading);
 
         int left = RowLeft, rowWidth = NameWidth + RowRest;
         void Said(string name, string words, int y) => Outlined(fields, name, pieces.Written(name, words, pieces.Rows, pieces.Dim, left, y));

@@ -260,8 +260,8 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
-- El aleatorizador: el `randomizer/randomizer.json` de un mod enciende la página de las funciones del aleatorizador tras
-  la dificultad, y da con qué se aleatorizan las partidas nuevas: con qué funciones empieza la página (`items`, `areas`, `map`)
+- El aleatorizador: el `randomizer/randomizer.json` de un mod añade RANDOMIZER a NEW GAME, con sus funciones abiertas debajo
+  mientras está en ON, y da con qué se aleatorizan las partidas nuevas: con qué funciones empieza la página (`items`, `areas`, `map`)
   y en qué dificultad (`difficulty`: `easy`, `medium` o `hard`), las áreas cuyas puertas quedan como están
   (`kept_areas`), con qué cuenta cada una de las tres dificultades (`difficulties`, con las tres: las técnicas y las
   estrategias con nombre, `techniques` y `notables`, la pista más corta en que cargar el Speed Booster, `runway`, en una sala

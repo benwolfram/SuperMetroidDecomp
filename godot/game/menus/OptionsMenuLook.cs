@@ -8,8 +8,8 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The look of the Godot game's own menus, the options menu (<see cref="OptionsMenuMode"/>) and the page of
-/// difficulties (<see cref="DifficultyMode"/>): the options' backdrop, background and cursor, a heading wrapped in the
+/// The look of the Godot game's own menus, the options menu (<see cref="OptionsMenuMode"/>) and the page of a
+/// new game (<see cref="NewGameMode"/>): the options' backdrop, background and cursor, a heading wrapped in the
 /// cartridge's heading frame, and words in the cartridge's white lettering, large and small, drawn as text in fonts made of
 /// it (<c>game/fonts/</c>, credited in <c>CREDITS.md</c>), with its shadow.
 /// </summary>

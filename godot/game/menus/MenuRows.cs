@@ -154,6 +154,13 @@ public partial class MenuRows : Control
             value.Modulate = shown;
     }
 
+    /// <summary>Shows what row <paramref name="row"/> is set to greyed out, or not, its name as it is.</summary>
+    public void GreyValue(int row, bool greyed)
+    {
+        if (_values[row] is { } value)
+            value.Modulate = greyed ? GreyedOut : Colors.White;
+    }
+
     /// <summary>
     /// Brings row <paramref name="row"/> onto the screen, moving the rows shown no further than that takes, and says where
     /// the cursor stands beside it: in the middle of its slot, a character left of its name.

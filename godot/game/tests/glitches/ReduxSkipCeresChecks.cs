@@ -17,7 +17,7 @@ public sealed class ReduxSkipCeresChecks
     private const int Most = 1200;
 
     /// <summary>
-    /// With Skip Ceres on, HARD chosen on the page of difficulties leads to a new game saved in the gunship before
+    /// With Skip Ceres on, HARD chosen on NEW GAME leads to a new game saved in the gunship before
     /// anything is played, as Redux's START GAME (<c>$82:EEB7</c>) sets Crateria's first load station and saves by the
     /// cartridge's debug path, and on to the map of where it was saved; the game remembers its difficulty and being
     /// saved there. Confirmed on the map, it is taken up from the slot as any game saved in the gunship is: Samus
@@ -76,21 +76,21 @@ public sealed class ReduxSkipCeresChecks
     }
 
     /// <summary>
-    /// Lets the page of difficulties fade in, moves down onto HARD and confirms it, then plays on until the page has
+    /// Lets NEW GAME fade in, steps DIFFICULTY to HARD and begins with Start, then plays on until the page has
     /// faded out and what it led to has loaded; gives the mode the game is then in.
     /// </summary>
     private static GameMode ChooseHard(GlitchPlay play)
     {
         GameSession session = play.Session;
-        Expect.True(session.Mode is Menus.DifficultyMode,
-            $"play begins on the difficulties, not {session.Mode.GetType().Name}");
+        Expect.True(session.Mode is Menus.NewGameMode,
+            $"play begins on NEW GAME, not {session.Mode.GetType().Name}");
         play.Steps(60);
-        play.Step(GameAction.MenuDown);
+        play.Step(GameAction.MenuRight);
         play.Steps(2);
-        play.Step(GameAction.Confirm);
+        play.Step(GameAction.Pause);
         for (int update = 1; update <= Most; update++)
         {
-            if (session.Mode is not (Menus.DifficultyMode or Menus.GameLoad))
+            if (session.Mode is not (Menus.NewGameMode or Menus.GameLoad))
                 return session.Mode;
             play.Step();
         }
@@ -98,9 +98,9 @@ public sealed class ReduxSkipCeresChecks
         throw new CheckFailedException($"The difficulty chosen led nowhere within {Most} updates.");
     }
 
-    /// <summary>The game begun on the page of difficulties with <paramref name="mod"/> laid, out of TAS SYNC, where a
+    /// <summary>The game begun on NEW GAME with <paramref name="mod"/> laid, out of TAS SYNC, where a
     /// mod is set aside.</summary>
     private static GlitchPlay Play(ProjectMod mod) =>
         new("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Facing.Right,
-            projectMods: [mod], tasSync: false, first: static () => new Menus.DifficultyMode());
+            projectMods: [mod], tasSync: false, first: static () => new Menus.NewGameMode());
 }

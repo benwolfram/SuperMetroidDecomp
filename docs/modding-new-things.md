@@ -236,7 +236,7 @@ its types are in [`mod-api/rebirth.d.luau`](mod-api/rebirth.d.luau).
 | a state of Samus's | a file of code, which other code puts her in: `player:enter_state("code/lifted.luau")` |
 | an answer to a decision | `{ "code": "..." }` in `decisions.json`: the function of the decision's name is given the room and the answer it would have had, and returns true or false |
 | an answer to a moment | `"runs"` in a rule: the function `on_` and the moment's name is given the room and who it was by |
-| a way to play | `modes/<name>.json`, `{ "name", "description", "code" }`: it is offered as a new game begins, after the difficulty |
+| a way to play | `modes/<name>.json`, `{ "name", "description", "code" }`: it is offered as a new game begins, after NEW GAME's START with nothing randomized |
 | a page of your own | `pages/<name>.json`, `{ "name", "code" }`: it is opened from your mod's page among the mods |
 | a way to play with the controls | `controls/<name>.json` and its code beside it: [Controls](#controls) |
 

@@ -465,14 +465,12 @@ public partial class FxShots : Node
                     return new Game.Menus.TitleMode(Game.Menus.TitleMode.Beginning.AtRest);
                 if (room.Name.StartsWith("fileselect", StringComparison.Ordinal))
                     return new Game.Menus.FileSelectMode();
-                if (room.Name.StartsWith("difficulty", StringComparison.Ordinal))
-                    return new Game.Menus.DifficultyMode();
-                // A row "randomizer" opens the Randomizer mod's page of features, the mod laid (its row names "_randomizer").
+                // A row "newgame" opens NEW GAME, the Randomizer mod laid where its row names "_randomizer".
+                if (room.Name.StartsWith("newgame", StringComparison.Ordinal))
+                    return new Game.Menus.NewGameMode();
                 // A row "importsave" opens IMPORT's page (#4944).
                 if (room.Name.StartsWith("importsave", StringComparison.Ordinal))
                     return new Game.Menus.ImportSaveMode();
-                if (room.Name.StartsWith("randomizer", StringComparison.Ordinal))
-                    return new Game.Menus.RandomizerMode([]);
                 if (room.Name.StartsWith("options", StringComparison.Ordinal))
                     return new Game.Menus.OptionsMode();
                 if (room.Name.StartsWith("gameover", StringComparison.Ordinal))
@@ -1821,14 +1819,21 @@ public partial class FxShots : Node
                 typeof(Game.Menus.OptionsMenuMode).GetMethod("ShowPage", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(menu, [int.Parse(page.Groups[2].Value), row]);
             }
 
-            // A row "randomizer..._rooms<N>" puts the cursor on ROOM RANDOMIZE on its 30th update and steps its choice N times
-            // (#4930); "_difficulty<N>" does so on DIFFICULTY (#5011).
-            if (System.Text.RegularExpressions.Regex.Match(name, "^randomizer.*_(rooms|difficulty)([0-9]+)") is { Success: true } choice && _frames == 30)
+            // A row "newgame..._on" turns RANDOMIZER on on its 30th update, its features opening under it; "_rooms<N>" then
+            // puts the cursor on ROOM RANDOMIZE and steps its choice N times (#4930), "_skill<N>" does so on SKILL (#5011).
+            if (System.Text.RegularExpressions.Regex.Match(name, "^newgame.*_on(?:_(rooms|skill)([0-9]+))?") is { Success: true } choice && _frames == 30)
             {
-                Game.Menus.RandomizerMode features = Everything(_loop).OfType<Game.Menus.RandomizerMode>().First();
-                typeof(Game.Menus.RandomizerMode).GetMethod("MoveTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(features, [choice.Groups[1].Value == "rooms" ? 1 : 2]);
-                for (int step = 0; step < int.Parse(choice.Groups[2].Value); step++)
-                    typeof(Game.Menus.RandomizerMode).GetMethod("StepChoice", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(features, [1]);
+                Game.Menus.NewGameMode newGame = Everything(_loop).OfType<Game.Menus.NewGameMode>().First();
+                MethodInfo moveTo = typeof(Game.Menus.NewGameMode).GetMethod("MoveTo", BindingFlags.NonPublic | BindingFlags.Instance)!;
+                MethodInfo stepChoice = typeof(Game.Menus.NewGameMode).GetMethod("StepChoice", BindingFlags.NonPublic | BindingFlags.Instance)!;
+                moveTo.Invoke(newGame, [1]);
+                stepChoice.Invoke(newGame, [1]);
+                if (choice.Groups[1].Success)
+                {
+                    moveTo.Invoke(newGame, [choice.Groups[1].Value == "rooms" ? 3 : 5]);
+                    for (int step = 0; step < int.Parse(choice.Groups[2].Value); step++)
+                        stepChoice.Invoke(newGame, [1]);
+                }
             }
 
             // A row "optionsmenu..._pagenamed-<page>" opens the options menu's page of that name on its first update (#4927).

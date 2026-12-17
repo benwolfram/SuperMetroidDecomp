@@ -134,6 +134,22 @@ public sealed class OptionsPieces
         Name = name, Color = colour, Position = place.Position, Size = place.Size, MouseFilter = Control.MouseFilterEnum.Ignore,
     };
 
+    /// <summary>Where a page's heading in the large lettering stands down, and the short rule under it, as wide as it is.</summary>
+    public const int HeadingY = 14, HeadingRuleY = 34, HeadingRuleWidth = 48;
+
+    /// <summary>
+    /// Lays <paramref name="words"/> in <paramref name="parent"/> as a page's heading where the menus have no frame about
+    /// it: in the large lettering, outlined, across the middle of the standard screen, over a short lilac rule.
+    /// </summary>
+    public static void AddPageHeading(Node parent, string words)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        (Node2D headed, int width) = TitleRestLook.Tight("Heading", words, OptionsMenuLook.Lettering.Large, 0, HeadingY);
+        headed.Position = headed.Position with { X = (OptionsMenuLook.ScreenWidth - width) / 2 };
+        parent.AddChild(headed);
+        parent.AddChild(Rect("HeadingRule", new Rect2I((OptionsMenuLook.ScreenWidth - HeadingRuleWidth) / 2, HeadingRuleY, HeadingRuleWidth, 1), GroupWords));
+    }
+
     /// <summary>A group's heading in <paramref name="parent"/>: its name, its left at <paramref name="x"/>, and a line after it to <paramref name="end"/>.</summary>
     public void AddGroupHeading(Control parent, string heading, int x, int y, int end)
     {

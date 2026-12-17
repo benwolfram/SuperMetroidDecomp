@@ -60,7 +60,7 @@ public sealed class ShowcasePlay : UnattendedPlay
             static bool TitleAtRest(GameSession session) => session.Mode is Menus.TitleMode { IsAtRest: true };
             static bool InOptions(GameSession session) => session.Mode is Menus.OptionsMenuMode;
             static bool InSavedGames(GameSession session) => session.Mode is Menus.FileSelectMode;
-            static bool InDifficulty(GameSession session) => session.Mode is Menus.DifficultyMode;
+            static bool InNewGame(GameSession session) => session.Mode is Menus.NewGameMode;
             const int Pause = 40, Enter = 60, Notch = 12, Look = 150, Read = 240;
             const int Started = Settings.PlayerSettings.DefaultDarkness / Settings.PlayerSettings.DarknessStep;
             const int Most = Settings.PlayerSettings.FullLevel / Settings.PlayerSettings.DarknessStep;
@@ -93,10 +93,10 @@ public sealed class ShowcasePlay : UnattendedPlay
                 new(GameAction.Cancel, Pause, Any),
                 new(GameAction.Confirm, Pause, TitleAtRest),
                 new(GameAction.Confirm, Enter, InSavedGames),
-                // The difficulty: HARD looked at, what it is read, and NORMAL taken.
-                new(GameAction.MenuDown, Enter, InDifficulty),
-                new(GameAction.MenuUp, Read, Any),
-                new(GameAction.Confirm, Look, Any),
+                // The difficulty: HARD looked at, what it is read, and NORMAL begun.
+                new(GameAction.MenuRight, Enter, InNewGame),
+                new(GameAction.MenuLeft, Read, Any),
+                new(GameAction.Pause, Look, Any),
             ]);
             _presses = new Queue<Press>(presses);
         }

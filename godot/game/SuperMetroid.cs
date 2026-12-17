@@ -96,11 +96,11 @@ public partial class SuperMetroid : GameDefinition
         (room.Place.Area != Data.Areas.Ceres || !Settings.CartridgePlay.Holds(session)) && !Compatibility.CartridgeSounds.Of(session).PowerBombExploding;
 
     /// <summary>
-    /// A new game begins with its page of difficulties and then the opening; under TAS SYNC with the opening alone, on
+    /// A new game begins with its page, NEW GAME, and then the opening; under TAS SYNC with the opening alone, on
     /// Normal, as on the cartridge (#3038).
     /// </summary>
     public override GameMode CreateModeForNewGame(GameSession session) =>
-        Settings.CartridgePlay.Holds(session) ? new Intro([]) : new Menus.DifficultyMode();
+        Settings.CartridgePlay.Holds(session) ? new Intro([]) : new Menus.NewGameMode();
 
     /// <summary>The game's words are in the language set (<see cref="Settings.PlayerSettings.Language"/>).</summary>
     public override string Language(SettingValues settings) => Settings.PlayerSettings.Language.In(settings);

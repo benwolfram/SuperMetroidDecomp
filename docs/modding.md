@@ -260,8 +260,8 @@ find newer versions in your repository.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
-- The randomizer: a mod's `randomizer/randomizer.json` switches on the page of the randomizer's features after the
-  difficulty, and gives what new files are randomized by: which features the page begins with (`items`, `areas`,
+- The randomizer: a mod's `randomizer/randomizer.json` adds RANDOMIZER to NEW GAME, its features opening under it
+  while it is ON, and gives what new files are randomized by: which features the page begins with (`items`, `areas`,
   `map`) and on which difficulty (`difficulty`: `easy`, `medium` or `hard`), the areas whose doors stay as they are
   (`kept_areas`), what each of the three difficulties counts on (`difficulties`, all three given: the techniques and named
   strats, `techniques` and `notables`, the shortest runway to charge the speed booster on, `runway`, in a heated room,
