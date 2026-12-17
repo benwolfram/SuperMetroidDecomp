@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -867,16 +866,23 @@ public sealed record InstalledMod(string Id, Rebirth.Values.ModManifestData Mani
     /// <summary>One number for what the files of the folder at <paramref name="folder"/> that <paramref name="counts"/> takes, by their paths in it, hold.</summary>
     internal static string HashOf(string folder, Func<string, bool> counts)
     {
-        using var all = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        // Godot's SHA-256, not .NET's: on Android .NET's crypto loads OpenSSL, which the phone lacks, and aborts the game (#5090).
+        using var all = new Godot.HashingContext();
+        all.Start(Godot.HashingContext.HashType.Sha256);
+        byte[] part = new byte[1 << 20];
         foreach ((string path, string file) in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
             .Select(file => (Path: Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'), file)).Where(file => counts(file.Path)).OrderBy(file => file.Path, StringComparer.Ordinal))
         {
-            all.AppendData(Encoding.UTF8.GetBytes(path + "\n"));
+            all.Update(Encoding.UTF8.GetBytes(path + "\n"));
+            using var one = new Godot.HashingContext();
+            one.Start(Godot.HashingContext.HashType.Sha256);
             using FileStream held = File.OpenRead(file);
-            all.AppendData(SHA256.HashData(held));
+            while (held.Read(part) is > 0 and int length)
+                one.Update(part.AsSpan(0, length));
+            all.Update(one.Finish());
         }
 
-        return Convert.ToHexStringLower(all.GetHashAndReset());
+        return Convert.ToHexStringLower(all.Finish());
     }
 }
 

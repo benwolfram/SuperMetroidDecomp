@@ -219,6 +219,24 @@ public sealed class ModChecks
         Expect.Equal(folder, new InstalledMods(store.Folder, static _ => true, static () => []).Find("old").Folder);
     }
 
+    /// <summary>
+    /// The number for a mod's files is the SHA-256 saved games hold of it, whatever works it out (#5090): of each file's
+    /// path and its own SHA-256, in order, an empty file's and one longer than is read at a time among them.
+    /// </summary>
+    [Check]
+    public void AModsFilesHaveTheHashSavedGamesHoldOfThem()
+    {
+        using ModFolder mod = new ModFolder().With("b/long.txt", new string('x', (1 << 20) + 7)).With("a.txt", "1").With("empty.txt", "").With("left.txt", "out");
+        using var all = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (string path in (string[])["a.txt", "b/long.txt", "empty.txt"])
+        {
+            all.AppendData(System.Text.Encoding.UTF8.GetBytes(path + "\n"));
+            all.AppendData(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(mod.Folder, path))));
+        }
+
+        Expect.Equal(Convert.ToHexStringLower(all.GetHashAndReset()), InstalledMod.HashOf(mod.Folder, static path => path != "left.txt"));
+    }
+
     /// <summary>A mod installed again takes the place of the one of its id: its place in the order and its switch are kept.</summary>
     [Check]
     public void AModInstalledAgainKeepsItsPlaceAndItsSwitch()
