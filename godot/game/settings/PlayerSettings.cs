@@ -191,6 +191,12 @@ public static class PlayerSettings
     public static bool MessagesOnVisor(SettingValues settings) => HudStyle.In(settings) == VisorHud;
 
     /// <summary>
+    /// Whether the visor's own effects show, beyond the HUD itself: with the HUD on the visor, all of them; on the other
+    /// styles none, and each is as the cartridge has it.
+    /// </summary>
+    public static bool ShowsVisorEffects(SettingValues settings) => MessagesOnVisor(settings);
+
+    /// <summary>
     /// The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; CLASSIC, the
     /// cartridge's controller; or a mod's (<see cref="Schemes.InstalledSchemes"/>).
     /// </summary>
