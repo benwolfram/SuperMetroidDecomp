@@ -12,21 +12,32 @@ namespace Engine.World;
 /// as it breaks) is packed then, its page sent to the graphics card again once, before the next frame is drawn.
 /// </summary>
 /// <remarks>
+/// A page has a density: the pixels of a picture's file to one of the game's. A picture redrawn larger is packed on a
+/// page of its own density, with its file's every pixel (#5100), and those as extracted on pages of density one. A page's
+/// textures are given its size in the game's pixels, as any picture's are (#4759), so whatever draws from one, or finds
+/// a picture's cell in it, does so in the game's pixels whatever its density.
+/// <para>
 /// Each picture lies in a cell of its own, with a border of one pixel of its own edge pixels around it, so that a
 /// tile drawn at a place between pixels never reads its neighbour's. Whatever reads past a picture's edge on purpose
 /// finds where its cell lies (<see cref="Cell"/>, <see cref="Inset"/>) rather than reading the border.
+/// </para>
 /// </remarks>
 public sealed class TileAtlas
 {
-    /// <summary>The pixels across a page, and down it.</summary>
+    /// <summary>The most of the game's pixels across a page, and down it.</summary>
     private const int PageSize = 512;
 
-    /// <summary>The pixels of border about each picture.</summary>
+    /// <summary>
+    /// The most pixels across a page's textures, and down them, unless one picture alone takes more: a dense page holds
+    /// fewer pictures, as the whole of it is sent to the graphics card again for each picture packed in play.
+    /// </summary>
+    private const int MostTexels = 1024;
+
+    /// <summary>The game's pixels of border about each picture.</summary>
     public const int Inset = 1;
 
     private readonly ContentLibrary _content;
     private readonly int _pictureSize;
-    private readonly int _cellsAcross;
     private readonly List<Page> _pages = [];
     private readonly Dictionary<string, (Page Page, Rect2 Region)> _placed = new(StringComparer.Ordinal);
     private bool _sending;
@@ -39,17 +50,16 @@ public sealed class TileAtlas
         _content = content;
         _pictureSize = pictureSize;
         Cell = pictureSize + 2 * Inset;
-        _cellsAcross = PageSize / Cell;
-        if (_cellsAcross == 0)
+        if (Cell > PageSize)
             throw new ArgumentOutOfRangeException(nameof(pictureSize), $"Pictures {pictureSize} pixels square do not fit a page of {PageSize}.");
     }
 
-    /// <summary>The pixels across each picture's cell, its border included: the cells lie in a grid of them from each page's corner.</summary>
+    /// <summary>The game's pixels across each picture's cell, its border included: the cells lie in a grid of them from each page's corner.</summary>
     public int Cell { get; }
 
     /// <summary>
     /// The page the picture at <paramref name="path"/> lies on, as a texture to draw with, and the part of it the
-    /// picture is; packed now if it never was.
+    /// picture is, in the game's pixels; packed now if it never was.
     /// </summary>
     /// <exception cref="ContentException">The picture is not the atlas's size.</exception>
     public (Texture2D Page, Rect2 Region) Get(string path)
@@ -60,15 +70,21 @@ public sealed class TileAtlas
         if (surfaces.Picture.GetWidth() != _pictureSize || surfaces.Picture.GetHeight() != _pictureSize)
             throw new ContentException(path, $"is {surfaces.Picture.GetWidth()} by {surfaces.Picture.GetHeight()}, not a tile's {_pictureSize} square.");
 
-        if (_pages.Count == 0 || _pages[^1].Used == _cellsAcross * _cellsAcross)
-            _pages.Add(new Page());
-        Page page = _pages[^1];
+        ContentLibrary.PictureSurfaces drawn = _content.TileSurfacesDrawn(path);
+        int density = Mathf.CeilToInt(Math.Max(drawn.Picture.GetWidth(), drawn.Picture.GetHeight()) / (float)_pictureSize);
+        Page? page = _pages.Find(each => each.Density == density && each.Used < each.CellsAcross * each.CellsAcross);
+        if (page is null)
+        {
+            page = new Page(density, Math.Clamp(MostTexels / density, Cell, PageSize), Cell);
+            _pages.Add(page);
+        }
+
         int cell = page.Used++;
-        var at = new Vector2I(cell % _cellsAcross * Cell, cell / _cellsAcross * Cell);
-        Put(page.Picture, surfaces.Picture, at);
-        Put(page.Surface, surfaces.Surface, at);
-        if (surfaces.Regions is { } regions)
-            Put(page.Regions, regions, at);
+        var at = new Vector2I(cell % page.CellsAcross * Cell, cell / page.CellsAcross * Cell);
+        Put(page.Picture, drawn.Picture, at, density);
+        Put(page.Surface, drawn.Surface, at, density);
+        if (drawn.Regions is { } regions)
+            Put(page.Regions, regions, at, density);
         page.Changed = true;
         Send();
 
@@ -87,22 +103,34 @@ public sealed class TileAtlas
 
     /// <summary>
     /// Puts <paramref name="picture"/>, four bytes a pixel as every picture of a tile is read
-    /// (<see cref="ContentLibrary.TileSurfaces"/>), on <paramref name="page"/> at <paramref name="at"/>, its cell's border
-    /// its own edge pixels.
+    /// (<see cref="ContentLibrary.TileSurfacesDrawn"/>), on <paramref name="page"/>, of <paramref name="density"/> pixels to
+    /// one of the game's, in the cell at <paramref name="at"/> in the game's pixels, its cell's border its own edge
+    /// pixels. A picture that is not as many pixels across and down as its place there is stretched to it.
     /// </summary>
-    private void Put(Image page, Image picture, Vector2I at)
+    private void Put(Image page, Image picture, Vector2I at, int density)
     {
-        int size = _pictureSize, last = size - 1;
-        var inside = new Vector2I(at.X + Inset, at.Y + Inset);
+        int size = _pictureSize * density, last = size - 1, border = Inset * density;
+        if (picture.GetWidth() != size || picture.GetHeight() != size)
+        {
+            picture = (Image)picture.Duplicate();
+            picture.Resize(size, size, Image.Interpolation.Nearest);
+        }
+
+        Vector2I corner = at * density, inside = corner + new Vector2I(border, border);
         page.BlitRect(picture, new Rect2I(0, 0, size, size), inside);
-        page.BlitRect(picture, new Rect2I(0, 0, size, 1), new Vector2I(inside.X, at.Y));
-        page.BlitRect(picture, new Rect2I(0, last, size, 1), new Vector2I(inside.X, inside.Y + size));
-        page.BlitRect(picture, new Rect2I(0, 0, 1, size), new Vector2I(at.X, inside.Y));
-        page.BlitRect(picture, new Rect2I(last, 0, 1, size), new Vector2I(inside.X + size, inside.Y));
-        page.SetPixel(at.X, at.Y, picture.GetPixel(0, 0));
-        page.SetPixel(inside.X + size, at.Y, picture.GetPixel(last, 0));
-        page.SetPixel(at.X, inside.Y + size, picture.GetPixel(0, last));
-        page.SetPixel(inside.X + size, inside.Y + size, picture.GetPixel(last, last));
+        for (int line = 0; line < border; line++)
+        {
+            page.BlitRect(picture, new Rect2I(0, 0, size, 1), new Vector2I(inside.X, corner.Y + line));
+            page.BlitRect(picture, new Rect2I(0, last, size, 1), new Vector2I(inside.X, inside.Y + size + line));
+            page.BlitRect(picture, new Rect2I(0, 0, 1, size), new Vector2I(corner.X + line, inside.Y));
+            page.BlitRect(picture, new Rect2I(last, 0, 1, size), new Vector2I(inside.X + size + line, inside.Y));
+        }
+
+        var square = new Vector2I(border, border);
+        page.FillRect(new Rect2I(corner, square), picture.GetPixel(0, 0));
+        page.FillRect(new Rect2I(new Vector2I(inside.X + size, corner.Y), square), picture.GetPixel(last, 0));
+        page.FillRect(new Rect2I(new Vector2I(corner.X, inside.Y + size), square), picture.GetPixel(0, last));
+        page.FillRect(new Rect2I(new Vector2I(inside.X + size, inside.Y + size), square), picture.GetPixel(last, last));
     }
 
     /// <summary>Has the pages changed since they were last sent sent to the graphics card before the next frame is drawn, once.</summary>
@@ -124,32 +152,53 @@ public sealed class TileAtlas
             if (!page.Changed)
                 continue;
             page.Changed = false;
-            page.PictureTexture.Update(page.Picture);
-            page.SurfaceTexture.Update(page.Surface);
-            page.RegionsTexture.Update(page.Regions);
+            page.Show();
         }
     }
 
     /// <summary>One page: its three images, the textures made of them, and how many of its cells are taken.</summary>
     private sealed class Page
     {
-        public Page()
+        private readonly int _size;
+        private readonly ImageTexture _pictureTexture = new(), _surfaceTexture = new(), _regionsTexture = new();
+
+        /// <summary>A page of <paramref name="density"/> pixels to one of the game's, <paramref name="size"/> of the game's across, in cells of <paramref name="cell"/> of them.</summary>
+        public Page(int density, int size, int cell)
         {
-            Picture = Image.CreateEmpty(PageSize, PageSize, false, Image.Format.Rgba8);
-            Surface = Image.CreateEmpty(PageSize, PageSize, false, Image.Format.Rgba8);
-            Regions = Image.CreateEmpty(PageSize, PageSize, false, Image.Format.Rgba8);
+            (Density, _size, CellsAcross) = (density, size, size / cell);
+            int texels = size * density;
+            Picture = Image.CreateEmpty(texels, texels, false, Image.Format.Rgba8);
+            Surface = Image.CreateEmpty(texels, texels, false, Image.Format.Rgba8);
+            Regions = Image.CreateEmpty(texels, texels, false, Image.Format.Rgba8);
             // A picture without a map of regions lies all in the first, which a map shows as white.
             Regions.Fill(Colors.White);
-            PictureTexture = ImageTexture.CreateFromImage(Picture);
-            SurfaceTexture = ImageTexture.CreateFromImage(Surface);
-            RegionsTexture = ImageTexture.CreateFromImage(Regions);
+            Show();
             Texture = new CanvasTexture
             {
-                DiffuseTexture = PictureTexture,
-                NormalTexture = SurfaceTexture,
-                SpecularTexture = RegionsTexture,
+                DiffuseTexture = _pictureTexture,
+                NormalTexture = _surfaceTexture,
+                SpecularTexture = _regionsTexture,
                 SpecularColor = Colors.Black,
             };
+        }
+
+        /// <summary>How many pixels of its images are one of the game's, across and down.</summary>
+        public int Density { get; }
+
+        /// <summary>How many cells lie across it, and down it.</summary>
+        public int CellsAcross { get; }
+
+        /// <summary>
+        /// Sends its images as they are now to the graphics card, each drawn at the page's size in the game's pixels. An
+        /// image is set whole: one drawn at a size not its own takes no update of its own size.
+        /// </summary>
+        public void Show()
+        {
+            foreach ((ImageTexture texture, Image image) in ((ImageTexture, Image)[])[(_pictureTexture, Picture), (_surfaceTexture, Surface), (_regionsTexture, Regions)])
+            {
+                texture.SetImage(image);
+                texture.SetSizeOverride(new Vector2I(_size, _size));
+            }
         }
 
         public Image Picture { get; }
@@ -157,12 +206,6 @@ public sealed class TileAtlas
         public Image Surface { get; }
 
         public Image Regions { get; }
-
-        public ImageTexture PictureTexture { get; }
-
-        public ImageTexture SurfaceTexture { get; }
-
-        public ImageTexture RegionsTexture { get; }
 
         public CanvasTexture Texture { get; }
 

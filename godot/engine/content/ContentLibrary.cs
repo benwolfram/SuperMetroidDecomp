@@ -576,7 +576,8 @@ public sealed class ContentLibrary
     /// packs many pictures into one texture (<see cref="World.TileAtlas"/>) and reads where a tile is drawn. Each is read
     /// once and kept for as long as the library, by it and those made from it, in memory and never on the graphics
     /// card: every room read each of its tiles' pictures from its file as it was entered, twice, most of the time
-    /// entering it took (#4439). Whoever asks reads them and changes nothing of them.
+    /// entering it took (#4439). Whoever asks reads them and changes nothing of them. One redrawn larger is read here a
+    /// game pixel to a pixel; what draws it asks for <see cref="TileSurfacesDrawn"/>.
     /// </summary>
     public PictureSurfaces TileSurfaces(string path)
     {
@@ -590,13 +591,31 @@ public sealed class ContentLibrary
     }
 
     /// <summary>
+    /// A picture of a room's tiles as images, as <see cref="TileSurfaces"/> reads it, but for drawing: one redrawn larger
+    /// than its size in the game's pixels has its file's every pixel (#5100). Such a one is read from its file each time
+    /// it is asked for, and whoever asks keeps it: kept here, every tile of a long session would stay in memory at its
+    /// larger size.
+    /// </summary>
+    public PictureSurfaces TileSurfacesDrawn(string path)
+    {
+        PictureSurfaces read = TileSurfaces(path);
+        if (!read.Resized)
+            return read;
+        PictureSurfaces whole = ReadSurfaces(ForSet(path));
+        whole.Picture.Convert(Image.Format.Rgba8);
+        return whole;
+    }
+
+    /// <summary>
     /// A picture as images, read from its files: the picture, the map of how its surface faces, and its map of regions
     /// where it has one beside it; each at <paramref name="atSize"/>, the picture's size in the game's pixels, where one
     /// is given (<see cref="AtGameSize"/>), or else as its files are.
     /// </summary>
     private PictureSurfaces ReadSurfaces(string path, Vector2I? atSize = null)
     {
-        Image image = AtGameSize(ReadImage(path), atSize);
+        Image image = ReadImage(path);
+        bool resized = atSize is { } size && size != image.GetSize();
+        image = AtGameSize(image, atSize);
         string? regions = RegionsOf(path);
 
         // A map of regions is written in greys, one value a pixel; it is read as every picture is, four bytes a pixel, its
@@ -606,7 +625,7 @@ public sealed class ContentLibrary
 
         // Every picture carries a map of how its surface faces, worked out from its own shape and shading, so that a
         // light falling on it picks out its edges and bevels (the experiment of #3999).
-        return new PictureSurfaces(image, SurfaceOf(image), regionImage);
+        return new PictureSurfaces(image, SurfaceOf(image), regionImage, resized);
     }
 
     /// <summary>
@@ -624,8 +643,11 @@ public sealed class ContentLibrary
         return regions;
     }
 
-    /// <summary>A picture as images: the picture, the map of how its surface faces, and its map of regions or none.</summary>
-    public sealed record PictureSurfaces(Image Picture, Image Surface, Image? Regions);
+    /// <summary>
+    /// A picture as images: the picture, the map of how its surface faces, and its map of regions or none; and whether the
+    /// picture's file is of another size than the one it was read at.
+    /// </summary>
+    public sealed record PictureSurfaces(Image Picture, Image Surface, Image? Regions, bool Resized);
 
     /// <summary>
     /// The picture at <paramref name="path"/>, read as a plain image with nothing beside it, four bytes a pixel: for a
