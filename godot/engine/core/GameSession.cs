@@ -101,8 +101,8 @@ public sealed class GameSession
     public IReadOnlyList<SavedMod> GameMods => _gameMods ?? Mods.InPlay(Definition.HoldsPlayToItsOwn(this));
 
     /// <summary>
-    /// The game in the save slot is to be played: it has the mods it was begun with from now on, whatever the player
-    /// switches (#4974). A game saved before mods were kept with it has those it is now played with, and is saved with
+    /// The game in the save slot is to be played: it has the mods it was begun with from now on, as they are
+    /// installed now, whatever the player switches (#4974). A game saved before mods were kept with it has those it is now played with, and is saved with
     /// them at once; with nothing in the slot, so does the new game.
     /// </summary>
     /// <exception cref="ModException">
@@ -127,7 +127,7 @@ public sealed class GameSession
             Saves.Write(Slot, save);
         }
 
-        _gameMods = save.Mods;
+        _gameMods = [.. save.Mods.Select(Mods.AsItIsNow)];
         LayMods();
     }
 

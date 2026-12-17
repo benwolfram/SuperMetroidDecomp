@@ -329,9 +329,9 @@ your mod's files as they are now, and one begun so is not played without the mod
 
 ## Saved games
 
-A saved game is played with exactly the mods that change play it was begun with: the same versions, with the same options. If
-the player updates, switches off or uninstalls one, the game keeps the old version for the files that need it. So **an update
-of your mod reaches new files only**. A version's files are the player's to edit, and their saved games go on with them. Mods of look and sound alone follow the MODS page.
+A saved game is played with the mods that change play it was begun with, and the options they had, whether the player has since
+switched them off or uninstalled them. It plays with the version installed now, so **an update of your mod reaches games already
+begun**. Mods of look and sound alone follow the MODS page.
 
 ## Mods that need each other
 

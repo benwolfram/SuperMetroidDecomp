@@ -10,8 +10,8 @@ namespace Engine.Content;
 /// order with each switched on or off, in <c>installed.json</c> beside them, with the places the player added to find
 /// mods in. They are installed, switched, ordered and taken
 /// away only through the game, and nothing else writes where they lie, so the assets made again with an update leave
-/// them as they are. The versions of a mod are kept side by side (#4974), each in a folder of the mod's own: the one
-/// installed, and those a saved game was begun with and needs. The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
+/// them as they are. A mod's files lie in a folder of their version's within the mod's own, and stay there when the mod is
+/// taken away while a saved game needs it (#4974). The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
 /// the rest.
 /// </summary>
 /// <remarks>
@@ -68,8 +68,8 @@ public sealed partial class InstalledMods
     private readonly List<InstalledMod> _mods = [];
     private readonly List<string> _sources = [];
 
-    /// <summary>The versions kept for saved games that were looked for so far, by what each saved game keeps of it.</summary>
-    private readonly Dictionary<(string Id, string Version), InstalledMod> _found = [];
+    /// <summary>The mods taken away and kept for saved games that were looked for so far, by their ids.</summary>
+    private readonly Dictionary<string, InstalledMod> _found = [];
 
     /// <summary>
     /// How many times anything of the mods has changed, so that what is made of them is made again only where it is another:
@@ -93,7 +93,7 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// The mods installed in <paramref name="folder"/>, made if it is not there, each judged as changing play or not by
-    /// <paramref name="isLookOrSound"/>, the versions <paramref name="neededBySaves"/> gives kept beside those installed.
+    /// <paramref name="isLookOrSound"/>, the files of those <paramref name="neededBySaves"/> gives kept when they are taken away.
     /// </summary>
     /// <exception cref="ContentException">The list or a mod's manifest cannot be read, or a mod listed has no folder.</exception>
     public InstalledMods(string folder, Func<string, bool> isLookOrSound, Func<IEnumerable<SavedMod>> neededBySaves)
@@ -180,7 +180,7 @@ public sealed partial class InstalledMods
     /// them now. Where a mod of both is the player's too, each stands where the player's does, so that a game begun with
     /// the mods as they now are is laid just as they are.
     /// </summary>
-    /// <exception cref="ModException">A mod of them is not here at that version.</exception>
+    /// <exception cref="ModException">A mod of them is not here.</exception>
     public IReadOnlyList<string> LayersFor(IReadOnlyList<SavedMod> play)
     {
         ArgumentNullException.ThrowIfNull(play);
@@ -235,25 +235,30 @@ public sealed partial class InstalledMods
 
     private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
 
-    /// <summary>The version of a mod <paramref name="saved"/> is, installed or kept.</summary>
+    /// <summary>
+    /// The mod <paramref name="saved"/> is, at the version there is now: the one installed, whatever version the game was
+    /// begun with, so that a mod updated is updated in every game (#5096); or the files kept of one taken away.
+    /// </summary>
     /// <exception cref="ModException">It is not here.</exception>
     private InstalledMod VersionOf(SavedMod saved)
     {
-        bool IsIt(InstalledMod mod) => mod.Manifest.Version == saved.Version;
-        if (_mods.FirstOrDefault(mod => mod.Id == saved.Id) is { } installed && IsIt(installed))
-            return installed;
-        (string, string) asked = (saved.Id, saved.Version);
-        if (_found.TryGetValue(asked, out InstalledMod? found))
-            return found;
+        if ((_mods.FirstOrDefault(mod => mod.Id == saved.Id) ?? _found.GetValueOrDefault(saved.Id)) is { } here)
+            return here;
         string versions = Path.Combine(_folder, saved.Id);
-        foreach (string version in Directory.Exists(versions) ? Directory.GetDirectories(versions).Order(StringComparer.Ordinal) : Enumerable.Empty<string>())
-        {
-            InstalledMod kept = Load(saved.Id, Path.GetFileName(version), on: true, new Dictionary<string, bool>());
-            if (IsIt(kept))
-                return _found[asked] = kept;
-        }
+        if (!Directory.Exists(versions) || Directory.GetDirectories(versions).FirstOrDefault() is not { } kept)
+            throw Missing(saved);
+        return _found[saved.Id] = Load(saved.Id, Path.GetFileName(kept), on: true, new Dictionary<string, bool>());
+    }
 
-        throw new ModException(new ModFailure(saved.Id, saved.Name, saved.Version, null, 0, null, ("mod_missing", [("name", saved.Name), ("version", saved.Version)])));
+    private static ModException Missing(SavedMod saved) =>
+        new(new ModFailure(saved.Id, saved.Name, saved.Version, null, 0, null, ("mod_missing", [("name", saved.Name), ("version", saved.Version)])));
+
+    /// <summary><paramref name="saved"/> at the version a game is played with now (<see cref="VersionOf"/>), its options as they were.</summary>
+    /// <exception cref="ModException">It is not here.</exception>
+    internal SavedMod AsItIsNow(SavedMod saved)
+    {
+        Rebirth.Values.ModManifestData now = VersionOf(saved).Manifest;
+        return new SavedMod { Id = saved.Id, Name = now.Name, Version = now.Version, Options = saved.Options };
     }
 
     /// <summary>Takes the mods' files as they are in their folders now, whatever was known of them: for one whose maker changes them there as the game runs.</summary>
@@ -327,17 +332,19 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// Another folder of mods, at <paramref name="folder"/>, with <paramref name="play"/> installed there and switched on,
-    /// and nothing else, and the versions <paramref name="kept"/> names beside them, all copied from here: what a recording
-    /// is played with.
+    /// and nothing else, and the others <paramref name="kept"/> names beside them, all copied from here: what a recording
+    /// is played with, which plays as it was made only with the versions it was made with.
     /// </summary>
-    /// <exception cref="ModException">A mod of them is not here.</exception>
+    /// <exception cref="ModException">A mod of them is not here, or one of <paramref name="play"/> is at another version.</exception>
     public void CopyTo(string folder, IReadOnlyList<SavedMod> play, IEnumerable<SavedMod> kept)
     {
         ArgumentNullException.ThrowIfNull(play);
         ArgumentNullException.ThrowIfNull(kept);
+        if (play.FirstOrDefault(saved => VersionOf(saved).Manifest.Version != saved.Version) is { } other)
+            throw Missing(other);
         string to = Path.GetFullPath(folder);
         Directory.CreateDirectory(to);
-        foreach (SavedMod saved in play.Concat(kept))
+        foreach (SavedMod saved in play.Concat(kept).DistinctBy(saved => saved.Id))
         {
             InstalledMod version = VersionOf(saved);
             foreach (string file in Directory.EnumerateFiles(version.Folder, "*", SearchOption.AllDirectories))
@@ -427,7 +434,7 @@ public sealed partial class InstalledMods
     }
 
     /// <summary>
-    /// Takes the mod <paramref name="id"/> away, its files with it, but for a version a saved game was begun with. One played
+    /// Takes the mod <paramref name="id"/> away, its files with it unless a saved game was begun with it. One played
     /// with where it lies (<see cref="PlayWith"/>) is only played with no more, and what was installed in its place is there again.
     /// </summary>
     public void Uninstall(string id)
@@ -445,30 +452,19 @@ public sealed partial class InstalledMods
         }
 
         _mods.Remove(mod);
-        FilesChanged(id);
+        FilesChanged(id, _neededBySaves().Any(saved => saved.Id == id) ? mod.Folder : null);
     }
 
     /// <summary>
-    /// The files of the mod <paramref name="id"/> are others now, or gone: the list is written, and the versions of it
-    /// neither installed nor needed by a saved game are taken away.
+    /// The files of the mod <paramref name="id"/> are others now, or gone: the list is written, and every version of it but
+    /// the one in <paramref name="kept"/> is taken away; null to keep none.
     /// </summary>
-    private void FilesChanged(string id)
+    private void FilesChanged(string id, string? kept)
     {
         Changed();
-        InstalledMod? installed = _mods.FirstOrDefault(mod => mod.Id == id);
-        HashSet<string> needed = [.. _neededBySaves().Where(saved => saved.Id == id).Select(saved => saved.Version)];
-        if (installed is not null)
-            needed.Remove(installed.Manifest.Version);
         string versions = Path.Combine(_folder, id);
-        foreach (string version in Directory.GetDirectories(versions))
-        {
-            if (version == installed?.Folder)
-                continue;
-            InstalledMod kept = Load(id, Path.GetFileName(version), on: true, new Dictionary<string, bool>());
-            if (!needed.Contains(kept.Manifest.Version))
-                Directory.Delete(version, recursive: true);
-        }
-
+        foreach (string version in Directory.GetDirectories(versions).Where(version => version != kept))
+            Directory.Delete(version, recursive: true);
         if (!Directory.EnumerateFileSystemEntries(versions).Any())
             Directory.Delete(versions);
     }
@@ -583,7 +579,7 @@ public sealed partial class InstalledMods
             _mods.Add(placed);
         else
             _mods[at] = placed;
-        FilesChanged(manifest.Id);
+        FilesChanged(manifest.Id, folder);
         return placed;
     }
 

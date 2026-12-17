@@ -294,7 +294,7 @@ public partial class GameLoop : Node
     /// <summary>The saved games kept with the game.</summary>
     private static SaveFile SavesOf(GameDefinition definition) => new(PlayerFiles.PathOfPlay(InputRecording.SavesFolder), definition.SaveSlots);
 
-    /// <summary>The mods installed with the game, the versions <paramref name="saves"/> were begun with kept among them, and the one the command line names.</summary>
+    /// <summary>The mods installed with the game, the files of those <paramref name="saves"/> were begun with kept when they are taken away, and the one the command line names.</summary>
     private static InstalledMods ModsOf(GameDefinition definition, SaveFile saves)
     {
         var mods = new InstalledMods(PlayerFiles.PathOfPlay(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);

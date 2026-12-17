@@ -4,8 +4,8 @@ namespace Engine.Content;
 
 /// <summary>
 /// A mod a game is played with, as its save keeps it and a recording of a session does (#4974): the parts of it that
-/// change play, by its version: the files of that version are whatever they are now, the player's to change. Those that are only look or sound are no part of it: they follow the MODS page, whatever game is
-/// played.
+/// change play. A saved game goes on with the mod as it is installed now, updated or edited. The parts that are only look or
+/// sound are no part of it: they follow the MODS page, whatever game is played.
 /// </summary>
 [JsonSerializable]
 [JsonTolerant]
@@ -19,7 +19,7 @@ public sealed partial class SavedMod
     /// <summary>Its name, for telling the player which mod is missing.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Its version.</summary>
+    /// <summary>Its version: the one a saved game was last played with, or a recording was made with.</summary>
     public string Version { get; set; } = "";
 
     /// <summary>The options of it that change play and are switched on, in its manifest's order.</summary>

@@ -145,7 +145,7 @@ Start the game with your folder. Nothing is installed:
 SuperMetroidRebirth.exe --mod="C:\path\to\hopper"
 ```
 
-Begin a **new** game, as a saved game is played with exactly the mods it was begun with, and it is there at the Landing Site.
+Begin a **new** game, as a saved game is played with the mods it was begun with, and it is there at the Landing Site.
 
 ## As you work
 

@@ -38,8 +38,8 @@ public sealed class GameModsChecks
     }
 
     /// <summary>
-    /// A game has the mods that change play it was begun with, at the versions they were, whatever the player has since
-    /// updated, switched off or taken away, and one saved before they were kept has those it is first loaded with; the
+    /// A game has the mods that change play it was begun with, whatever the player has since switched off or taken away, and
+    /// each at the version installed now, updated or edited; and one saved before they were kept has those it is first loaded with; the
     /// mods of look and sound alone are the player's.
     /// </summary>
     [Check]
@@ -55,14 +55,16 @@ public sealed class GameModsChecks
         session.Saves.Write(1, SaveData.Capture(session, begins.Room, begins.EntryPoint));
         session.LeaveGameMods();
 
-        // Updated: the title has the new version, the game the old.
+        // Updated: the title has the new version, and so has the game.
         play.Install("physics", "2", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{}"));
         session.LayMods();
         Expect.Equal("physics 2", Playing(session));
         Expect.False(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}1-", StringComparison.Ordinal), "the title has the new version's file");
         session.TakeUpGameMods();
-        Expect.Equal("physics 1", Playing(session));
-        Expect.True(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}1-", StringComparison.Ordinal), session.Content.FileOf("decisions.json"));
+        Expect.Equal("physics 2", Playing(session));
+        Expect.True(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}2-", StringComparison.Ordinal), session.Content.FileOf("decisions.json"));
+        Expect.Equal("physics 2", string.Join(" ", SaveData.Capture(session, begins.Room, begins.EntryPoint).Mods!.Select(mod => $"{mod.Id} {mod.Version}")), "it is saved with the version it is played with");
+        Expect.Equal(1, Directory.GetDirectories(Path.Combine(play.Folder, InstalledMods.Folder, "physics")).Length, "the old version's files are gone");
 
         // Its files are the player's to change: the game, started again, is played with them as they are now, and what a
         // saved game once held of them is passed over.
@@ -84,7 +86,7 @@ public sealed class GameModsChecks
         session.LayMods();
         Expect.False(session.Content.Has("decisions.json"), "the title has none");
         session.TakeUpGameMods();
-        Expect.Equal("physics 1", Playing(session));
+        Expect.Equal("physics 2", Playing(session));
         Expect.True(session.Content.Has("decisions.json"), "the game has it");
         session.Slot = 2;
         session.LeaveGameMods();
@@ -100,15 +102,20 @@ public sealed class GameModsChecks
         session.TakeUpGameMods();
         Expect.Equal(0, session.Saves.Read(3).Mods?.Count ?? -1, "it is saved with them at once");
 
-        // No longer needed by a game, the version goes with the next change of the mod's; and a game that needs it then is not played.
+        // Needed by no game, its files go as it is taken away; and a game that needs it then is not played until it is installed, at any version.
         SaveData needing = session.Saves.Read(1);
         session.Saves.Clear(1);
         session.LeaveGameMods();
         play.Install("physics", "2", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{}"));
+        session.Mods.Uninstall("physics");
+        session.LayMods();
         session.Saves.Write(1, needing);
         session.Slot = 1;
         Expect.Throws<ModException>(session.TakeUpGameMods);
-        Expect.Equal("physics 2", Playing(session));
+        Expect.Equal("", Playing(session));
+        play.Install("physics", "3", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{}"));
+        session.TakeUpGameMods();
+        Expect.Equal("physics 3", Playing(session));
 
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
     }
@@ -219,7 +226,7 @@ public sealed class GameModsChecks
         var with = new InstalledMods(Path.Combine(unpacked, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
         Expect.Equal("physics 1", string.Join(" ", with.InPlay(playHeld: false).Select(mod => $"{mod.Id} {mod.Version}")));
         Expect.Equal("controls physics", string.Join(" ", with.All.Select(mod => mod.Id).Order(StringComparer.Ordinal)), "a recording has it beside the ones that change play");
-        mods.Uninstall("physics");
+        play.Install("physics", "2", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics));
         Expect.Throws<ModException>(() => InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "again"), mods, slots: 3));
     }
 

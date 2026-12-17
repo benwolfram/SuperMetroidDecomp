@@ -101,7 +101,7 @@ filters and values, and it adds to it ([Adding to the game](modding-new-things.m
 - **A mod's code is kept apart** from the player's files, the network, the system and other mods, and reaches the game only
   through what the game offers it.
 - **An error in a mod** says which mod, file and line.
-- **A saved game keeps the mods it was begun with.**
+- **A saved game keeps the mods it was begun with,** and has their updates.
 - With no mod on, none of this changes the game or slows it down.
 
 A room is a data file too, which Godot opens and saves as a scene, for the game's own rooms and a mod's alike.
