@@ -5,7 +5,7 @@ namespace Game.Tests.Glitches;
 
 /// <summary>
 /// The HUD's counts: VARIA's max ammo display (#3031) widens a two-digit count to three from a hundred. Off the strip
-/// its pictures lose the strip's black.
+/// its pictures are copies of their own.
 /// </summary>
 public sealed class HudChecks
 {
@@ -19,17 +19,14 @@ public sealed class HudChecks
         Expect.Equal(3, Hud.DigitsShown(1000, 2, 3));
     }
 
+    /// <summary>Every picture of the strip's that the HUD draws has its copy for where there is no strip.</summary>
     [Check]
-    public void OffTheStripAPictureLosesItsBlackAndKeepsItsColours()
+    public void EveryPictureOfTheStripsHasItsCopyOffIt()
     {
-        Image image = Image.CreateEmpty(3, 1, false, Image.Format.Rgba8);
-        image.SetPixel(0, 0, Colors.Black);
-        image.SetPixel(1, 0, new Color(0.03f, 0.01f, 0.01f));
-        image.SetPixel(2, 0, new Color(0.3f, 0.2f, 0.4f));
-        Image shown = Hud.WithoutBlack(ImageTexture.CreateFromImage(image)).GetImage();
-        Expect.Equal(0f, shown.GetPixel(0, 0).A);
-        Expect.Equal(0f, shown.GetPixel(1, 0).A);
-        Expect.Equal(1f, shown.GetPixel(2, 0).A);
-        Expect.True(Mathf.IsEqualApprox(0.4f, shown.GetPixel(2, 0).B, 0.01f));
+        Engine.Content.ContentLibrary content = Engine.Content.ContentLibrary.ForProject();
+        HudStylesData styles = Hud.StylesOf(content);
+        Expect.True(styles.Pictures.Count > 0, "there are copies");
+        foreach ((string strip, string copy) in styles.Pictures)
+            Expect.Equal(content.LoadTexture(strip).GetSize() + new Vector2(2, 2), content.LoadTexture(copy).GetSize(), $"{copy} is {strip} with an edge");
     }
 }

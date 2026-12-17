@@ -1,0 +1,82 @@
+{
+ "items": {
+  "missiles": {
+   "picture": "hud/readout/missiles.png",
+   "lit_picture": "hud/readout/missiles_lit.png",
+   "colour": "ff5a6b"
+  },
+  "super_missiles": {
+   "picture": "hud/readout/super_missiles.png",
+   "lit_picture": "hud/readout/super_missiles_lit.png",
+   "colour": "5ade4a"
+  },
+  "power_bombs": {
+   "picture": "hud/readout/power_bombs.png",
+   "lit_picture": "hud/readout/power_bombs_lit.png",
+   "colour": "ffce39"
+  },
+  "grapple_beam": {
+   "picture": "hud/readout/grapple_beam.png",
+   "lit_picture": "hud/readout/grapple_beam_lit.png",
+   "colour": "5ac6ff"
+  },
+  "xray_scope": {
+   "picture": "hud/readout/xray_scope.png",
+   "lit_picture": "hud/readout/xray_scope_lit.png",
+   "colour": "c69cff"
+  }
+ },
+ "beam_colour": "ceefff",
+ "beams": [
+  {
+   "ability": "plasma_shots",
+   "picture": "hud/readout/beam_plasma.png",
+   "lit_picture": "hud/readout/beam_plasma_lit.png"
+  },
+  {
+   "ability": "ice_shots",
+   "picture": "hud/readout/beam_ice.png",
+   "lit_picture": "hud/readout/beam_ice_lit.png"
+  },
+  {
+   "ability": "wave_shots",
+   "picture": "hud/readout/beam_wave.png",
+   "lit_picture": "hud/readout/beam_wave_lit.png"
+  },
+  {
+   "ability": "spazer_shots",
+   "picture": "hud/readout/beam_spazer.png",
+   "lit_picture": "hud/readout/beam_spazer_lit.png"
+  },
+  {
+   "ability": "",
+   "picture": "hud/readout/beam_power.png",
+   "lit_picture": "hud/readout/beam_power_lit.png"
+  }
+ ],
+ "figures": [
+  "hud/readout/figure_0.png",
+  "hud/readout/figure_1.png",
+  "hud/readout/figure_2.png",
+  "hud/readout/figure_3.png",
+  "hud/readout/figure_4.png",
+  "hud/readout/figure_5.png",
+  "hud/readout/figure_6.png",
+  "hud/readout/figure_7.png",
+  "hud/readout/figure_8.png",
+  "hud/readout/figure_9.png"
+ ],
+ "unlimited": "hud/readout/unlimited.png",
+ "auto": "hud/readout/auto.png",
+ "low": "ffb500",
+ "empty": "ff4a39",
+ "dot": "4a4a5a",
+ "empty_dot": "8c3931",
+ "tank": "f773b5",
+ "empty_tank": "5a2942",
+ "hurt": "ff4a39",
+ "reserve": "ffb500",
+ "empty_reserve": "5a4210",
+ "tick_sound": "sounds/hud_count_tick.ogg",
+ "emptied_sound": "sounds/hud_count_emptied.ogg"
+}

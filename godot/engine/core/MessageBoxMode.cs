@@ -6,8 +6,9 @@ namespace Engine.Core;
 /// <summary>
 /// A message being shown. The mode it was asked for in is kept beneath it and does not run. The game names how its
 /// messages are shown (<see cref="GameDefinition.MessageBoxFile"/>): each is seen through a window that opens and
-/// closes, as its <see cref="MessageBoxStyle"/> says, written out where the game writes it
-/// (<see cref="GameDefinition.WritesMessage"/>) and otherwise a picture of it. The answer is given to whoever asked as
+/// closes, as its <see cref="MessageBoxStyle"/> says: something of the game's own where it has it
+/// (<see cref="GameDefinition.ShowsMessage"/>), and otherwise a box, its message written out where the game writes it
+/// (<see cref="GameDefinition.WritesMessage"/>) or a picture of it. The answer is given to whoever asked as
 /// the mode beneath comes back.
 /// </summary>
 /// <remarks>
@@ -163,24 +164,23 @@ public partial class MessageBoxMode : GameMode
             Session.Sounds.RequestFanfare(Fanfare);
     }
 
-    /// <summary>
-    /// Shows the message as it now stands, written out or its picture, of the answer chosen, through the window as far
-    /// as it is open.
-    /// </summary>
+    /// <summary>Shows the message as it now stands, of the answer chosen, as far open as the window is.</summary>
     private void ShowMessage()
     {
         MessageBox box = _box ?? throw NotShown();
         MessageBoxStyle style = _style ?? throw NotShown();
-        (string, bool?) showing = (_shown, _asks ? _yes : null);
-        if (_showing != showing)
+        (string Message, bool? Answer) showing = (_shown, _asks ? _yes : null);
+        if (_showing?.Message != showing.Message)
         {
-            _showing = showing;
-            box.Show(Session.Definition.WritesMessage(Session, _shown, style.Lettering) is { } written
-                ? style.Lettering.Lay(written, Session.Content)
-                : style.Notice(_shown, _asks ? _yes : null, Session.Content, Session.Text));
+            box.Show(Session.Definition.ShowsMessage(Session, _shown, _asks, style)
+                ?? new BoxedMessage(_shown, _asks, Session.Definition.WritesMessage(Session, _shown, style.Lettering), style, Session.Content, Session.Text));
         }
 
-        box.Open(style.CentreY, _radius, style.FullRadius);
+        ShownMessage shown = box.Shown ?? throw NotShown();
+        if (_showing != showing && showing.Answer is { } yes)
+            shown.Choose(yes);
+        _showing = showing;
+        shown.Open(style.CentreY, _radius, style.FullRadius);
     }
 
     private static InvalidOperationException NotShown() => new("The message has not been shown.");
@@ -216,6 +216,7 @@ public partial class MessageBoxMode : GameMode
     private GameMode StepWindow(GameInput input, MessageBoxStyle style)
     {
         _closing = new ClosingSoundWork(MusicTurn: true, SoundTurns: 1);
+        _box?.Shown?.Step();
         switch (_phase)
         {
             case Phase.BeforeOpening:
@@ -323,8 +324,8 @@ public partial class MessageBoxMode : GameMode
         // A pointer at rest asks nothing.
         if (!pointer.Moved && !pointer.Pressed)
             return null;
-        Godot.Control shown = (_box ?? throw NotShown()).Shown ?? throw NotShown();
-        (int? pointed, bool taken) = pointer.Asks(style.AnswerAt(pointer, _shown, shown) is { } yes ? (yes ? 0 : 1) : null);
+        ShownMessage shown = (_box ?? throw NotShown()).Shown ?? throw NotShown();
+        (int? pointed, bool taken) = pointer.Asks(shown.AnswerAt(pointer) is { } yes ? (yes ? 0 : 1) : null);
         if (pointed is not { } answer)
             return null;
         if (taken)
@@ -332,7 +333,7 @@ public partial class MessageBoxMode : GameMode
             _answer = _yes = answer == 0;
 
             // A tap flashes what it takes (#4838).
-            if (pointer.Tapped && style.AnswerArea(_shown, shown, _answer) is { } area)
+            if (pointer.Tapped && shown.AnswerArea(_answer) is { } area)
                 TapFlash.Over(shown, area);
             return BeginClosing(style);
         }

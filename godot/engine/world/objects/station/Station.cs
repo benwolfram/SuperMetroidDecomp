@@ -16,7 +16,7 @@ namespace Engine.World.Objects;
 /// <remarks>
 /// A station the player runs against is solid: the solid collider of its scene is given the station's own area.
 /// </remarks>
-public partial class Station : RoomObject
+public partial class Station : RoomObject, IShowsWork
 {
     /// <summary>What a station does when it has finished working.</summary>
     public enum Does
@@ -120,6 +120,13 @@ public partial class Station : RoomObject
     [Export]
     public bool PausesAfter { get; set; }
 
+    /// <summary>
+    /// For one that pauses the game, how many updates it waits before it does where its message is not shown
+    /// (<see cref="Engine.Core.GameDefinition.ShowsDoneMessage"/>), keeping hold of the player meanwhile.
+    /// </summary>
+    [Export]
+    public int PauseWaitUpdates { get; set; }
+
     /// <summary>The data file of the timeline its visuals show at rest; empty for none.</summary>
     [Export(PropertyHint.File)]
     public string RestTimeline { get; set; } = "";
@@ -183,6 +190,12 @@ public partial class Station : RoomObject
 
     /// <summary>The updates left before it takes anyone again.</summary>
     private Countdown _resting = Countdown.Over;
+
+    /// <summary>The updates left before it pauses the game, its message not shown; over when it is not to.</summary>
+    private Countdown _pauseWait = Countdown.Over;
+
+    /// <summary>Whether its work was finished on its last update.</summary>
+    private bool _finished;
     private bool _busy;
     private bool _asking;
     private bool _usedThisVisit;
@@ -209,6 +222,9 @@ public partial class Station : RoomObject
     /// <summary>Whether its first update in the room is still to come: what it showed as the room was set up stands through that one.</summary>
     private bool _beforeFirstUpdate;
 
+    /// <inheritdoc/>
+    public float? WorkDone => _finished ? 1 : _busy ? 1 - _working.Remaining / (float)WorkUpdates : null;
+
     /// <summary>The fact recorded when an area's map is revealed, for <paramref name="area"/>.</summary>
     public static string MapRevealedFact(string area) => $"map revealed: {area}";
 
@@ -218,8 +234,8 @@ public partial class Station : RoomObject
     /// <inheritdoc/>
     protected override void OnEnterRoom()
     {
-        (_busy, _asking, _prelude) = (false, false, null);
-        (_doneSoundWait, _resting) = (Countdown.Over, Countdown.Over);
+        (_busy, _asking, _finished, _prelude) = (false, false, false, null);
+        (_doneSoundWait, _resting, _pauseWait) = (Countdown.Over, Countdown.Over, Countdown.Over);
         // A game that resumes at a station begins with the player standing in it.
         _usedThisVisit = HowUsed == Use.StandingIn && Room.Entry is { } entry && entry.EntryPoint == (ResumesAt.Length > 0 ? ResumesAt : Name);
         if (HowUsed == Use.RunningAgainst)
@@ -237,6 +253,7 @@ public partial class Station : RoomObject
     protected override void OnStep()
     {
         Player player = Room.Player;
+        _finished = false;
 
         // Its first picture is the one its first update shows; its display moves on from the update after.
         if (_beforeFirstUpdate)
@@ -258,6 +275,14 @@ public partial class Station : RoomObject
         if (_asking)
             return;
 
+        if (_pauseWait.IsRunning)
+        {
+            _pauseWait = _pauseWait.Stepped();
+            if (_pauseWait.IsOver)
+                Room.Session.RequestPause(Engine.Core.PauseAsker.Room, whenOver: player.Release);
+            return;
+        }
+
         // What it does with the player before it asks goes on until it is done, and then it asks.
         if (_prelude is { } prelude)
         {
@@ -275,8 +300,7 @@ public partial class Station : RoomObject
             _working = _working.Stepped();
             if (_working.IsRunning)
                 return;
-            _busy = false;
-            _usedThisVisit = true;
+            (_busy, _finished, _usedThisVisit) = (false, true, true);
             Finish(player);
             ShowAtRest();
             if (DoneSoundAfter > 0)
@@ -284,11 +308,14 @@ public partial class Station : RoomObject
             else
                 Sound(DoneSound);
             _resting = Countdown.Of(RestUpdates);
-            if (DoneMessage.Length > 0)
+            bool told = DoneMessage.Length > 0 && Room.Session.Definition.ShowsDoneMessage(Room.Session, DoneMessage);
+            if (told)
                 Room.Session.RequestMessage(DoneMessage, holdUpdates: MessageHoldUpdates);
             // A station that pauses the game keeps hold of the player through the pause, and lets them go as it ends.
             // One a pause has let go of meanwhile is not taken from what they now do.
-            if (PausesAfter)
+            if (PausesAfter && !told && PauseWaitUpdates > 0)
+                _pauseWait = Countdown.Of(PauseWaitUpdates);
+            else if (PausesAfter)
                 Room.Session.RequestPause(Engine.Core.PauseAsker.Room, whenOver: player.Release);
             else if (player.State is UsingStationState)
                 player.Release();

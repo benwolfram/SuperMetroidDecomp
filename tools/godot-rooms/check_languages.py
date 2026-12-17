@@ -26,6 +26,8 @@ MENU_FALLBACKS = ['godot/game/fonts/noto-color-emoji-flags/noto-color-emoji-flag
 
 # The letterings the words the game's code draws are drawn in, by what their names begin or end with.
 KINDS = [
+    (re.compile(r'^station_'), ['lettering/cut_4.json', 'lettering/cut_7.json']),
+    (re.compile(r'^word_'), ['messages/lettering/text_font.json']),
     (re.compile(r'_title$'), ['messages/lettering/title_font.json']),
     (re.compile(r'_(description|controls.*|cartridge)$|_completed$|_confirmation$|^message_'), ['messages/lettering/text_font.json']),
     (re.compile(r'^intro_(?!first_card|space_colony)'), ['cinematics/intro/narration_font.json']),

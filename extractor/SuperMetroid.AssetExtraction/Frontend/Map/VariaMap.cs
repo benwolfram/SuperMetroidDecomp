@@ -1,3 +1,5 @@
+using SuperMetroid.AssetExtraction.Artwork;
+using SuperMetroid.Core.Assets;
 using SuperMetroid.AssetExtraction.Video;
 using SuperMetroid.Core.Progression;
 using SuperMetroid.Core.Spatial;
@@ -76,12 +78,6 @@ internal static partial class VariaMap
 
     internal static readonly ushort[] UnexploredColours =
         [0x2003, 0x318C, 0x6B5A, 0x4E73, 0x0000, 0x7FFF, 0x0156, 0x001F, 0x2413, 0x559D, 0x0000, 0x02DF, 0x4408, 0x7FFF, 0x5EF7, 0x318C];
-
-    /// <summary>VARIA's circle, which marks a major item: here, the mark of items still to be taken.</summary>
-    private static readonly string[] RemainingMark = ["........", "........", "...##...", "..#..#..", "..#..#..", "...##...", "........", "........"];
-
-    /// <summary>VARIA's dot, which marks a minor item: here, the mark of items all taken.</summary>
-    private static readonly string[] FoundMark = ["........", "........", "........", "...##...", "...##...", "........", "........", "........"];
 
     internal static readonly Lazy<byte[]> PauseCharacters = new(() => Resource("pause.gfx"));
     internal static readonly Lazy<byte[]> MinimapCharacters = new(() => Resource("minimap.gfx"));
@@ -174,14 +170,18 @@ internal static partial class VariaMap
     /// <summary>Where along a wall of VARIA's tiles the gap for a way through begins, and how long it is, in pixels.</summary>
     private const int GapStart = 3, GapLength = 2;
 
-    /// <summary>The pixels of <paramref name="mark"/>, where VARIA draws it within a tile.</summary>
+    /// <summary>
+    /// The pixels of <paramref name="mark"/>, where VARIA draws it within a tile: its circle, which marks a major item and here
+    /// items still to be taken, or its dot, which marks a minor item and here items all taken. Each is a shape kept with
+    /// VARIA's files, white on clear (#5135).
+    /// </summary>
     internal static bool[,] MarkPixels(VariaMapMark mark)
     {
-        string[] rows = mark == VariaMapMark.Remaining ? RemainingMark : FoundMark;
+        (RgbaPixel[] shape, _, _) = RgbaPng.Decode(Resource(mark == VariaMapMark.Remaining ? "mark_remaining.png" : "mark_found.png"));
         var pixels = new bool[TilePixels, TilePixels];
         for (int y = 0; y < TilePixels; y++)
         for (int x = 0; x < TilePixels; x++)
-            pixels[x, y] = rows[y][x] == '#';
+            pixels[x, y] = shape[y * TilePixels + x].A != 0;
         return pixels;
     }
 

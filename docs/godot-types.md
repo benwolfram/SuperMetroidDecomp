@@ -391,7 +391,7 @@ kind any game would use, `game/objects/<name>/` for one only this game has.
 | --- | --- |
 | `Barrier` | A solid object with health that only certain damage wears down, or that opens when told to. |
 | `Item` | Granting its `ItemType` when the player touches it. |
-| `Station` | Holding the player while it works, then granting or recording the result. |
+| `Station` | Holding the player while it works, then granting or recording the result. Tells how far along it is (`IShowsWork`, which anything that works for the player a while may be). |
 | `Spawner` | Producing enemies at a place by a rule. |
 | `Hazard` | Hitting the player on contact, without being killable. |
 | `BossEncounter` | Starting the boss and recording the defeat. |
@@ -575,7 +575,8 @@ Nothing in this section affects play. A look reads gameplay state and is never r
 | `ScreenLayer`, `ScreenCover`, `ScreenFrame` | What is laid out on the standard screen wherever the display places it; a colour over the whole display; black about the standard screen. |
 | `ScreenFade`, `ScreenDarkness` | Fading the whole screen; how dark the screen beneath play is. |
 | `PixelFont`, `PixelText`, `TypedText` | Words in a font of pictures; typed a character at a time. |
-| `MessageBox`, `MessageLettering`, `WrittenMessage` | Showing a message; how it is laid out; the words the game writes. |
+| `ShownMessage` (base), `BoxedMessage`, `MessageBox` | What shows a message while its mode runs; the engine's own, in a box; the box. |
+| `MessageLettering`, `WrittenMessage` | How a message is laid out; the words the game writes. |
 | `MapView` | Drawing an `Area`'s map from what `Progress` says. |
 | `GameHud` (base), `ScreenControl` | What is shown over play; a control on the screen that holds actions while touched. |
 | `ChoiceList` | A list of lines with one marked. Does not act on a choice. |

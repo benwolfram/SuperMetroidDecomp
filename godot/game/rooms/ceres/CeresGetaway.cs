@@ -404,13 +404,38 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
     /// </summary>
     private void DressVisor()
     {
+        FollowStyle();
         if (_visor is null || _visorUpdates < 0 || !_visor.IsInsideTree())
             return;
         static Rect2I Area(Control written, Vector2 from) => new((Vector2I)(from + written.Position), (Vector2I)written.GetCombinedMinimumSize());
         List<Rect2I> parts = VisorParts(
             _visor.GetChildren().OfType<Control>().Select(written => Area(written, Vector2.Zero)),
             _subtitle?.GetChildren().OfType<Control>().Select(line => Area(line, _subtitle.Position)) ?? []);
-        VisorLook.LightPage(_visor, parts, _visorUpdates++ / 60f, HeadingHeld / 60f);
+        bool moves = VisorOptics.Moves(Room.Session.Settings);
+        VisorLook.Light(_visor, VisorLook.Page(parts, moves ? _visorUpdates / 60f : VisorLook.LongOn, moves ? HeadingHeld / 60f : 0), LightMargin);
+        _visorUpdates++;
+    }
+
+    /// <summary>How far past each line of the warning its light reaches.</summary>
+    private const int LightMargin = 6;
+
+    /// <summary>Moves the warning's words onto the visor or off it, as the player changes the HUD's style while they show (#5127).</summary>
+    private void FollowStyle()
+    {
+        if (_warning is null || Settings.PlayerSettings.MessagesOnVisor(Room.Session.Settings) == _visor is not null)
+            return;
+        Node from = Written();
+        CanvasGroup? gone = _visor;
+        Node[] words = [.. from.GetChildren()];
+        _visor = gone is null ? VisorLook.Group() : null;
+        if (_visor is not null)
+            _warning.AddChild(_visor);
+        foreach (Node word in words)
+            word.Reparent(Written(), keepGlobalTransform: false);
+        gone?.QueueFree();
+        // They have been up a while, and do not power on again.
+        if (_visor is not null && _visorUpdates >= 0)
+            _visorUpdates = Math.Max(_visorUpdates, HeadingHeld + 60);
     }
 
     /// <summary>

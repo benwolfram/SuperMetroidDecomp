@@ -19,7 +19,20 @@ public sealed class WeaponReadoutChecks
 
     private static ReadoutInput Input(string selected, int missiles, int capacity = 50, int firings = 0, int powerBombs = 0) => new(
         selected, Ring, new Dictionary<string, (int, int)> { [Amounts.Missiles] = (missiles, capacity), [Amounts.SuperMissiles] = (5, 10), [Amounts.PowerBombs] = (powerBombs, 5) },
-        "power", (firings, Arsenal.Missile), -1, false, false);
+        new Dictionary<string, string> { [Amounts.Missiles] = Arsenal.Missile }, (firings, Arsenal.Missile), -1, false, false);
+
+    /// <summary>What <paramref name="draw"/> draws, with the look the game's assets give the readouts.</summary>
+    private static List<HudDrawing.Drawn> DrawnBy(Action<HudDrawing, ReadoutLook> draw)
+    {
+        var drawing = new HudDrawing { Edge = Colors.Black };
+        draw(drawing, Look());
+        return drawing.All;
+    }
+
+    private static ReadoutLook Look() => ReadoutLook.Read(Engine.Content.ContentLibrary.ForProject());
+
+    private static bool Fills(List<HudDrawing.Drawn> drawn, int x, int y, Color colour) =>
+        drawn.FindLast(each => each.Picture is null && each.Area.HasPoint(new Vector2I(x, y))).Colour == WeaponReadoutRules.Snap(colour);
 
     [Check]
     public void EveryCountCentresInTheColumn()
@@ -110,60 +123,28 @@ public sealed class WeaponReadoutChecks
     }
 
     [Check]
-    public void TheBeamsColumnIsDrawnSymmetrically()
-    {
-        var readout = new WeaponReadout();
-        readout.Step(Input("", 20, powerBombs: 3));
-        readout.Step(Input("", 20, powerBombs: 3));
-        readout.Paint();
-        PixelSheet sheet = readout.Sheet;
-        int drawn = 0;
-        for (int y = 0; y < sheet.Height; y++)
-        {
-            for (int x = 0; x < sheet.Width; x++)
-            {
-                Expect.Equal(sheet.At(x, y) is null, sheet.At(sheet.Width - 1 - x, y) is null);
-                drawn += sheet.At(x, y) is null ? 0 : 1;
-            }
-        }
-        Expect.True(drawn > 100);
-    }
-
-    [Check]
-    public void ItIsShownAtTwiceItsSizeWithNoEdgeOfItsOwn()
-    {
-        // Its edge is the HUD light's, as the rest of the HUD's: drawn on its own it would be a black plate.
-        var sheet = new PixelSheet(5, 5, 2);
-        sheet.Fill(2, 2, 1, 1, Colors.White);
-        Image shown = sheet.Picture();
-        Expect.Equal(new Vector2I(10, 10), shown.GetSize());
-        Expect.Equal(Colors.White, shown.GetPixel(4, 4));
-        Expect.Equal(Colors.White, shown.GetPixel(5, 5));
-        Expect.Equal(0f, shown.GetPixel(3, 4).A);
-        Expect.Equal(0f, shown.GetPixel(6, 5).A);
-    }
-
-    [Check]
     public void AnEmptyItemsDotIsHollowAndTheShownOneLit()
     {
         var readout = new WeaponReadout();
         readout.Step(Input(Amounts.Missiles, 20));
-        readout.Paint();
-        PixelSheet sheet = readout.Sheet;
-        int left = WeaponReadout.Margin + WeaponReadoutRules.DotsFrom(Ring.Length), bottom = WeaponReadout.Margin + WeaponReadoutRules.Height;
-        Expect.Equal(WeaponReadoutRules.Snap(WeaponReadout.ItemColours[Amounts.Missiles]), sheet.At(left + 3, bottom - 1));
+        ReadoutLook look = Look();
+        List<HudDrawing.Drawn> drawn = DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 1, _ => false));
+        int left = WeaponReadoutRules.DotsFrom(Ring.Length), bottom = WeaponReadoutRules.Height;
+        Expect.True(Fills(drawn, left + 3, bottom - 1, look.ColourOf(Amounts.Missiles)), "the missiles' dot is lit");
         // Power bombs, the fourth, have none: their dot is hollow at its bottom right.
-        Expect.True(sheet.At(left + 9, bottom - 2) is not null);
-        Expect.True(sheet.At(left + 10, bottom - 1) is null);
+        Expect.True(Fills(drawn, left + 9, bottom - 2, new Color(look.Data.EmptyDot)), "the power bombs' dot is an empty one's");
+        Expect.False(drawn.Exists(each => each.Area.HasPoint(new Vector2I(left + 10, bottom - 1))), "and hollow");
     }
 
     [Check]
     public void LargeIsDrawnTwiceTheSizeOfSmall()
     {
-        Vector2I small = new WeaponReadout(PlayerSettings.ReadoutScaleOf(PlayerSettings.SmallReadout)).Sheet.Picture().GetSize();
-        Vector2I large = new WeaponReadout(PlayerSettings.ReadoutScaleOf(PlayerSettings.LargeReadout)).Sheet.Picture().GetSize();
-        Expect.Equal(new Vector2I(WeaponReadoutRules.Column + 2 * WeaponReadout.Margin, WeaponReadoutRules.Height + 2 * WeaponReadout.Margin), small);
-        Expect.Equal(small * 2, large);
+        var readout = new WeaponReadout();
+        readout.Step(Input(Amounts.Missiles, 20));
+        List<HudDrawing.Drawn> Sized(string weapon) => DrawnBy((on, look) => readout.Draw(on, look, Vector2I.Zero, PlayerSettings.ReadoutScaleOf(weapon), _ => false));
+        List<HudDrawing.Drawn> small = Sized(PlayerSettings.SmallReadout), large = Sized(PlayerSettings.LargeReadout);
+        Expect.Equal(small.Count, large.Count);
+        Expect.True(small.Zip(large).All(pair => pair.Second.Area == new Rect2I(pair.First.Area.Position * 2, pair.First.Area.Size * 2)), "each thing drawn is twice as large and twice as far");
     }
 
     /// <summary>
@@ -204,25 +185,31 @@ public sealed class WeaponReadoutChecks
     }
 
     [Check]
-    public void TheEnergyFiguresFlashAtAHitAloneNotAtEnergyLostAnyOtherWay()
+    public void TheEnergyFiguresFlashAtAHitAlone()
     {
-        var steady = new EnergyReadout();
-        steady.Paint(80, 1);
-        byte[] still = steady.Sheet.Picture().GetData();
+        ReadoutLook look = Look();
+        var readout = new EnergyReadout();
+        readout.Step(hit: false);
+        Expect.Equal(Colors.White, readout.FiguresColour(look));
+        readout.Step(hit: true);
+        Expect.True(readout.FiguresColour(look) != Colors.White, "a hit flashes the figures");
+        for (int update = 0; update < 30; update++)
+            readout.Step(hit: false);
+        Expect.Equal(Colors.White, readout.FiguresColour(look));
+    }
 
-        var drained = new EnergyReadout();
-        drained.Paint(99, 1);
-        drained.Paint(80, 1);
-        Expect.True(still.AsSpan().SequenceEqual(drained.Sheet.Picture().GetData()), "energy drained shows no flash");
-
-        var hit = new EnergyReadout();
-        hit.Paint(99, 1);
-        hit.Paint(80, 1, hit: true);
-        Expect.False(still.AsSpan().SequenceEqual(hit.Sheet.Picture().GetData()), "a hit flashes the figures");
+    /// <summary>The readout steps through what Select does, in the game's own order, and draws every one of them.</summary>
+    [Check]
+    public void EverythingSelectStepsThroughHasALook()
+    {
+        using var play = new GlitchPlay(GlitchRoom.Open("looks", 32, 16, (_, row) => row == 12), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
+        ReadoutLook look = Look();
+        foreach (string item in ((IHoldsItems)play.Samus).HandItems.Keys)
+            Expect.True(look.PictureOf(item, true, _ => false).GetWidth() > 0 && look.ColourOf(item).A == 1, $"{item} has its pictures and colour");
     }
 
     /// <summary>
-    /// In FLOATING the escape's countdown is in place from its first frame: at the top of the display's middle with the
+    /// In VISOR the escape's countdown is in place from its first frame: at the top of the display's middle with the
     /// readout shown, at either size, and with WEAPON OFF, whose items lie there, clear of them and under the map.
     /// </summary>
     [Check]
@@ -237,7 +224,7 @@ public sealed class WeaponReadoutChecks
 
         Vector2 Placed(string weapon)
         {
-            PlayerSettings.HudStyle.Set(layer, PlayerSettings.FloatingHud);
+            PlayerSettings.HudStyle.Set(layer, PlayerSettings.VisorHud);
             PlayerSettings.Weapon.Set(layer, weapon);
             play.Steps(2);
             Node2D timer = hud.FindChild("Timer", true, false) as Node2D ?? throw new CheckFailedException("The HUD shows no countdown.");
@@ -262,26 +249,19 @@ public sealed class WeaponReadoutChecks
     public void TheReservesStandBesideTheEnergyFillingFromTheBottomWithAutoWhileTheyRefill()
     {
         var readout = new EnergyReadout();
-        PixelSheet sheet = readout.Sheet;
-        int x = EnergyReadout.ReservesFrom - EnergyReadout.Corner.X, bottom = 30 - EnergyReadout.Corner.Y - 1;
+        ReadoutLook look = Look();
+        Color amber = new(look.Data.Reserve);
+        Texture2D auto = look.Picture(look.Data.Auto);
+        List<HudDrawing.Drawn> Drawn(int reserve, int tanks, bool refills) => DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 99, 2, reserve, tanks, refills));
+        int x = EnergyReadout.ReservesX + 2, foot = EnergyReadout.ReservesY + 4;
         // 250 of 300: two squares full, the third half full, from its bottom, hollow above.
-        readout.Paint(99, 2, reserve: 250, reserveTanks: 3, auto: true);
-        Color amber = sheet.At(x + 2, bottom - 2) ?? throw new InvalidOperationException("The first reserve square is not drawn.");
-        Expect.Equal(amber, sheet.At(x + 6 + 2, bottom - 2));
-        Expect.Equal(amber, sheet.At(x + 12 + 2, bottom));
-        Expect.Equal(amber, sheet.At(x + 12 + 2, bottom - 2));
-        Expect.True(sheet.At(x + 12 + 2, bottom - 3) is null);
-        Expect.True(sheet.At(x + 12 + 2, bottom - 4) is not null);
-        // AUTO follows the last square while they refill by themselves, and is gone while they do not.
-        int auto = x + 18 + 1;
-        Expect.Equal(amber, sheet.At(auto + 1, bottom - 4));
-        // Empty, AUTO is dimmed: they will not save her.
-        readout.Paint(99, 2, reserve: 0, reserveTanks: 3, auto: true);
-        Expect.True(sheet.At(auto + 1, bottom - 4) is { } dim && dim != amber);
-        readout.Paint(99, 2, reserve: 250, reserveTanks: 3, auto: false);
-        Expect.True(sheet.At(auto + 1, bottom - 4) is null);
-        // With no reserve tanks nothing stands there.
-        readout.Paint(99, 2);
-        Expect.True(sheet.At(x + 2, bottom - 2) is null);
+        List<HudDrawing.Drawn> drawn = Drawn(250, 3, refills: true);
+        Expect.True(Fills(drawn, x, foot - 2, amber) && Fills(drawn, x + EnergyReadout.Pitch, foot - 2, amber), "two squares are full");
+        Expect.True(Fills(drawn, x + 2 * EnergyReadout.Pitch, foot - 2, amber) && !Fills(drawn, x + 2 * EnergyReadout.Pitch, foot - 3, amber), "the third is half full from its foot");
+        // AUTO follows the last square while they refill by themselves, dimmed while they are empty, and is gone while they do not.
+        Expect.Equal(WeaponReadoutRules.Snap(amber), drawn.Find(each => each.Picture == auto).Colour);
+        Expect.True(Drawn(0, 3, refills: true).Find(each => each.Picture == auto).Colour != WeaponReadoutRules.Snap(amber), "empty, AUTO is dimmed");
+        Expect.False(Drawn(250, 3, refills: false).Exists(each => each.Picture == auto), "AUTO is gone while they do not refill");
+        Expect.False(Drawn(0, 0, refills: false).Exists(each => each.Area.HasPoint(new Vector2I(x, EnergyReadout.ReservesY))), "with no reserve tanks nothing stands there");
     }
 }

@@ -13,6 +13,7 @@ HowUsed = 1
 Size = Vector2i(64, 16)
 WorkUpdates = 102
 DoneMessage = "map_data_access_completed"
+PauseWaitUpdates = 154
 MessageHoldUpdates = 10
 PausesAfter = true
 DoneTimeline = "objects/map_station_done.json"

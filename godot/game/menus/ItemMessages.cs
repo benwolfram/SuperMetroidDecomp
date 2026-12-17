@@ -36,34 +36,73 @@ public static class ItemMessages
         ["reserve_tank"] = "items/reserve_tank.json",
     };
 
+    /// <summary>What an item's message says: its title, the lines that describe it, and how it is used now.</summary>
+    private sealed record Said(string Title, IReadOnlyList<string> Description, IReadOnlyList<string> Use);
+
     /// <summary>
-    /// The message named <paramref name="message"/> written out, or null for a message that is no item's. With ITEM
-    /// DESCRIPTIONS off, and for a tank after the first of its kind, it is the cartridge's: its line,
+    /// What the message named <paramref name="message"/> says, or null for one that is no item's. With ITEM DESCRIPTIONS
+    /// off, and for a tank after the first of its kind, it is the cartridge's: its line,
     /// <c>&lt;message&gt;_cartridge</c>, under its title, or the title alone for one whose cartridge message has no line.
     /// </summary>
+    private static Said? SaidBy(GameSession session, string message)
+    {
+        GameText text = session.Text;
+        if (!text.Has(message + "_description"))
+            return null;
+        string title = text.Get(message + "_title");
+        if (!PlayerSettings.ItemDescriptions.In(session.Settings)
+            || (FirstOnly.TryGetValue(message, out string? typeFile) && !FirstOfItsKind(session, typeFile)))
+        {
+            return new Said(title, [], text.Has(message + "_cartridge") ? [text.Get(message + "_cartridge")] : []);
+        }
+
+        return new Said(title, text.Get(message + "_description").Split('\n'), ControlsOf(session, message) is { } controls ? [text.Get(controls)] : []);
+    }
+
+    /// <summary>The message named <paramref name="message"/> written out for the cartridge's box, or null for a message that is no item's.</summary>
     public static WrittenMessage? Write(GameSession session, string message, MessageLettering lettering)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(lettering);
-        GameText text = session.Text;
-        if (!text.Has(message + "_description"))
-            return null;
-        // Only the visor draws the item's picture: the cartridge's box shows none.
-        bool onVisor = PlayerSettings.MessagesOnVisor(session.Settings);
-        Godot.Texture2D? picture = onVisor ? PictureOf(session, message) : null;
-        if (!PlayerSettings.ItemDescriptions.In(session.Settings)
-            || (FirstOnly.TryGetValue(message, out string? typeFile) && !FirstOfItsKind(session, typeFile)))
+        return SaidBy(session, message) is { } said ? new WrittenMessage(said.Title, [.. said.Description.Concat(said.Use).Select(Line)]) : null;
+
+        // A direction is its word, as the cartridge writes it.
+        IReadOnlyList<WrittenPiece> Line(string line) =>
+        [
+            .. Parts(message, line).Select(part => part.Named.Length == 0 ? WrittenPiece.Of(part.Words)
+                : part.Named == IconName ? WrittenPiece.PictureAt(lettering.IconOf(message))
+                : Directions.Contains(part.Named) ? WrittenPiece.Of(session.Text.Get($"word_{part.Named}"))
+                : Glyph(session, lettering, part.Named) is { } glyph ? WrittenPiece.PictureAt(glyph)
+                : NamedButton(session, part.Named) is { } button ? WrittenPiece.Of(button.Drawn, button.Size) : null).OfType<WrittenPiece>(),
+        ];
+    }
+
+    /// <summary>
+    /// The message named <paramref name="message"/> for the visor's band, or null for a message that is no item's: the item's
+    /// picture with it, each button as the key <paramref name="look"/> gives its glyph, and a direction as its arrow's.
+    /// </summary>
+    public static BandMessage? ForBand(GameSession session, string message, MessageLettering lettering, VisorMessagesData look)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(lettering);
+        ArgumentNullException.ThrowIfNull(look);
+        return SaidBy(session, message) is { } said
+            ? new BandMessage(said.Title, [.. said.Use.Select(Line)], [.. said.Description.Select(Line)], PictureOf(session, message)) : null;
+
+        IReadOnlyList<BandPiece> Line(string line) =>
+        [
+            .. Parts(message, line).Select(part => part.Named.Length == 0 ? new BandPiece(part.Words)
+                : part.Named == IconName ? Picture(lettering.IconOf(message))
+                : Glyph(session, lettering, part.Named) is { } glyph ? Picture(look.Keys.TryGetValue(glyph, out string? key) ? key
+                    : throw new Engine.Content.ContentException(VisorBand.DataFile, $"has no key for the button {glyph}."))
+                : NamedButton(session, part.Named) is { } button ? new BandPiece("", button.Drawn, button.Size) : new BandPiece("")),
+        ];
+
+        BandPiece Picture(string path)
         {
-            return new WrittenMessage(text.Get(message + "_title"),
-                text.Has(message + "_cartridge") ? [Pieces(session, message, lettering, onVisor, text.Get(message + "_cartridge"))] : []) { Picture = picture, OnVisor = onVisor };
+            Godot.Texture2D picture = session.Content.LoadTexture(path);
+            return new BandPiece("", new Godot.TextureRect { Texture = picture, MouseFilter = Godot.Control.MouseFilterEnum.Ignore }, (Godot.Vector2I)picture.GetSize());
         }
-        var lines = new List<IReadOnlyList<WrittenPiece>>();
-        foreach (string line in text.Get(message + "_description").Split('\n'))
-            lines.Add(Pieces(session, message, lettering, onVisor, line));
-        int described = lines.Count;
-        if (ControlsOf(session, message) is { } controls)
-            lines.Add(Pieces(session, message, lettering, onVisor, text.Get(controls)));
-        return new WrittenMessage(text.Get(message + "_title"), lines) { Picture = picture, Described = described, OnVisor = onVisor };
     }
 
     /// <summary>
@@ -81,8 +120,8 @@ public static class ItemMessages
             return null;
         ItemType type = ItemType.Read(content, typeFile);
         string picture = type.Picture.Length > 0 ? type.Picture
-            : type.Timeline.Length > 0 && content.Has(type.Timeline) && Engine.Shared.FrameTimeline.Read(content, type.Timeline).Steps is [var first, ..] ? first.Picture : "";
-        return picture.Length > 0 && content.Has(picture) ? content.LoadTexture(picture) : null;
+            : type.Timeline.Length > 0 && FrameTimeline.Read(content, type.Timeline).Steps is [var first, ..] ? first.Picture : "";
+        return picture.Length > 0 ? content.LoadTexture(picture) : null;
     }
 
     /// <summary>
@@ -123,50 +162,38 @@ public static class ItemMessages
         return schemes.Play.Has(input) ? schemes.Mapping.ButtonsOf(schemes.Play, input) : schemes.Mapping.MenuButtonsOf(schemes.Play, schemes.Menus, input);
     }
 
-    /// <summary>The pieces of a line of <paramref name="message"/>'s words: the words, and what is drawn for each thing in braces, in the cartridge's box or, <paramref name="onVisor"/>, on the visor.</summary>
+    /// <summary>The ways a direction may be, by name.</summary>
+    private static readonly string[] Directions = ["up", "down", "left", "right"];
+
+    /// <summary>The parts of a line of <paramref name="message"/>'s words: words, and the name of each thing in braces.</summary>
     /// <exception cref="InvalidOperationException">A brace is not closed.</exception>
-    private static List<WrittenPiece> Pieces(GameSession session, string message, MessageLettering lettering, bool onVisor, string line)
+    private static List<(string Words, string Named)> Parts(string message, string line)
     {
-        var pieces = new List<WrittenPiece>();
-        int at = 0;
-        while (at < line.Length)
+        var parts = new List<(string, string)>();
+        for (int at = 0; at < line.Length;)
         {
             int open = line.IndexOf('{', at);
+            if (open != at)
+                parts.Add((open < 0 ? line[at..] : line[at..open], ""));
             if (open < 0)
-            {
-                pieces.Add(WrittenPiece.Of(line[at..]));
                 break;
-            }
-
-            if (open > at)
-                pieces.Add(WrittenPiece.Of(line[at..open]));
             int close = line.IndexOf('}', open);
             if (close < 0)
                 throw new InvalidOperationException($"The words of the message \"{message}\" open a brace they do not close: \"{line}\".");
-            string named = line[(open + 1)..close];
-            if (named == IconName)
-                pieces.Add(WrittenPiece.PictureAt(lettering.IconOf(message)));
-            // A direction is its word in the cartridge's box, as the cartridge writes it, and its arrow on the visor.
-            else if (named is "up" or "down" or "left" or "right" && !onVisor)
-                pieces.Add(WrittenPiece.Of(session.Text.Get("word_" + named)));
-            else if (Glyph(session, lettering, named) is { } glyph)
-                pieces.Add(WrittenPiece.PictureAt(glyph));
-            else
-            {
-                string button = ButtonMapping.NameOf(session.Options, session.Text, ButtonsOf(session, named), onController: Controllers.Played is not null);
-
-                // A face button bound before #4896 is named nothing, and nothing is drawn for it (#5046).
-                if (button.Length > 0)
-                {
-                    pieces.Add(WrittenPiece.Of(
-                        OptionsMenuLook.Words("Button", button, OptionsMenuLook.Lettering.Small, 0, 0),
-                        new Godot.Vector2I(button.Length * OptionsMenuLook.CellWidth, OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small))));
-                }
-            }
+            parts.Add(("", line[(open + 1)..close]));
             at = close + 1;
         }
 
-        return pieces;
+        return parts;
+    }
+
+    /// <summary>The button the input named <paramref name="named"/> is on, named as the options name it; none for a face button bound before #4896, which is named nothing (#5046).</summary>
+    private static (Godot.Control Drawn, Godot.Vector2I Size)? NamedButton(GameSession session, string named)
+    {
+        string button = ButtonMapping.NameOf(session.Options, session.Text, ButtonsOf(session, named), onController: Controllers.Played is not null);
+        return button.Length == 0 ? null
+            : (OptionsMenuLook.Words("Button", button, OptionsMenuLook.Lettering.Small, 0, 0),
+                new Godot.Vector2I(button.Length * OptionsMenuLook.CellWidth, OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small)));
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
+using Game.Settings;
 using Godot;
 
 namespace Game.Tests.Glitches;
@@ -76,20 +77,6 @@ public sealed class VisorMotionChecks
     }
 
     [Check]
-    public void TheCountdownsFiguresDecodeLeftToRightAndThenShowTheTime()
-    {
-        // 1 minute 23.45 seconds left.
-        int[] time = [0, 1, 2, 3, 4, 5];
-        Expect.True(Enumerable.Range(0, 14).Any(shown => !VisorLook.CountdownFigures(8345, shown).SequenceEqual(time)));
-        int[] partway = VisorLook.CountdownFigures(8345, 20);
-        Expect.True(partway.Take(3).SequenceEqual(time.Take(3)));
-        Expect.False(Enumerable.Range(20, 10).All(shown => VisorLook.CountdownFigures(8345, shown)[5] == 5));
-        for (int shown = 29; shown < 60; shown++)
-            Expect.True(VisorLook.CountdownFigures(8345, shown).SequenceEqual(time));
-        Expect.True(VisorLook.CountdownFigures(8345, int.MaxValue).SequenceEqual(time));
-    }
-
-    [Check]
     public void TheGameOverPageLightsByRowsWithTheEggAndCursorsInPlace()
     {
         // The cartridge's page: title, find the larva, try again, yes and its words, no and its words.
@@ -108,28 +95,10 @@ public sealed class VisorMotionChecks
     }
 
     [Check]
-    public void AnAreaThatIsNotThereLightsNothingOnTheVisor()
-    {
-        Vector4[] parts = VisorLook.ScreenParts([new Rect2I(20, 20, 40, 10), default], Transform2D.Identity, new Vector2(426, 240));
-        Expect.Equal(VisorLook.MostParts, parts.Length);
-        Expect.True(parts[0].X < 20 / 426f && parts[0].Z > 60 / 426f);
-        Expect.Equal(Vector4.Zero, parts[1]);
-    }
-
-    [Check]
-    public void AreasPastTheMostTheVisorLightsAreLeftDark()
-    {
-        Rect2I[] areas = [.. Enumerable.Range(0, VisorLook.MostParts + 2).Select(part => new Rect2I(20, 20 + 12 * part, 40, 10))];
-        Vector4[] parts = VisorLook.ScreenParts(areas, Transform2D.Identity, new Vector2(426, 240));
-        Expect.Equal(VisorLook.MostParts, parts.Length);
-        Expect.True(parts[^1] != Vector4.Zero, "the last part the visor lights is lit");
-    }
-
-    [Check]
     public void TheGameOverPageShowsNothingOnTheVisorUntilItsLinesBeginToPowerOn()
     {
         using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Rebirth.Shared.Facing.Right,
-            first: static () => new VisorGameOver());
+            first: static () => new GameOverWithHud { Style = PlayerSettings.VisorHud });
         bool shown = false;
         for (int update = 0; update < 120 && !shown; update++)
         {
@@ -148,12 +117,41 @@ public sealed class VisorMotionChecks
         Expect.True(shown, "the page powers on within two seconds");
     }
 
+    /// <summary>
+    /// While play is held to the cartridge's the game over page takes its answer on the same update with every HUD; else on the
+    /// visor it waits until its last line has lit, unless the player asked for less motion.
+    /// </summary>
     [Check]
-    public void TheGameOverPageTakesNoAnswerUntilItsLastLineHasLit()
+    public void TheGameOverPageTakesItsAnswerWhenTheCartridgesDoesInHeldPlay()
     {
-        // Its lines power on 0.09 s apart, each taking 0.4 s to open and settle: six take over a second, past its fade.
-        Expect.Equal(51, Menus.GameOverMode.VisorLitUpdates(6));
-        Expect.True(Menus.GameOverMode.VisorLitUpdates(7) > Menus.GameOverMode.VisorLitUpdates(6));
+        int classic = Answered(PlayerSettings.ClassicHud, held: true);
+        Expect.Equal(classic, Answered(PlayerSettings.FloatingHud, held: true), "with the FLOATING HUD");
+        Expect.Equal(classic, Answered(PlayerSettings.VisorHud, held: true), "with the VISOR HUD");
+        Expect.True(Answered(PlayerSettings.VisorHud, held: false) > Answered(PlayerSettings.ClassicHud, held: false), "the visor's page lights at its own pace in play of its own");
+        Expect.Equal(Answered(PlayerSettings.ClassicHud, held: false), Answered(PlayerSettings.VisorHud, held: false, PlayerSettings.ReducedMotion), "with REDUCED MOTION it fades in as the cartridge's does");
+    }
+
+    /// <summary>On which update of the page its cursor first moves, down pressed on every other one.</summary>
+    private static int Answered(string style, bool held, params FlagSetting[] on)
+    {
+        using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Rebirth.Shared.Facing.Right,
+            tasSync: held, settingsOn: on, first: () => new GameOverWithHud { Style = style });
+        play.Step();
+        var over = play.Session.Mode as Menus.GameOverMode ?? throw new CheckFailedException("The game is not over.");
+        int? at = null;
+        for (int update = 1; update < 600; update++)
+        {
+            if (update % 2 == 0)
+                play.Step(GameAction.MenuDown);
+            else
+                play.Step();
+            int y = (int)over.FindChild("Page", recursive: true, owned: false).GetParent().GetChildren().OfType<Node2D>().Last().Position.Y;
+            if (at is { } before && before != y)
+                return update;
+            at = y;
+        }
+
+        throw new CheckFailedException($"The page with the {style} HUD takes no answer.");
     }
 
     [Check]
@@ -170,13 +168,16 @@ public sealed class VisorMotionChecks
     }
 }
 
-/// <summary>The game over page with the VISOR HUD.</summary>
-public partial class VisorGameOver : GameMode
+/// <summary>The game over page, come to with a style of the HUD.</summary>
+public partial class GameOverWithHud : GameMode
 {
+    /// <summary>The HUD's style.</summary>
+    public required string Style { get; init; }
+
     /// <inheritdoc/>
     public override GameMode Step(GameInput input)
     {
-        Game.Settings.PlayerSettings.HudStyle.Set(Session.Options.Settings, Game.Settings.PlayerSettings.VisorHud);
+        PlayerSettings.HudStyle.Set(Session.Options.Settings, Style);
         return new Menus.GameOverMode();
     }
 }

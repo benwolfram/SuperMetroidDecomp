@@ -17,7 +17,9 @@ namespace Game.Menus;
 /// saved as Ceres was left fades out and takes it up with Ceres blowing up. Its fades go a level of brightness an update.
 /// With the HUD on the visor (the VISOR style) the page is the visor's light too, in its own colours:
 /// where it would fade in, its lines power on in turn, as the HUD's parts do, and it takes no answer until the last is
-/// lit; where an answer would fade it out, its lines power off in turn, last first, within the fade's updates.
+/// lit; where an answer would fade it out, its lines power off in turn, last first, within the fade's updates. While play
+/// is held to the cartridge's its lines power on within the cartridge's fade, so that it takes an answer when the
+/// cartridge does; and with REDUCED MOTION on it fades in and out as the cartridge's page does, all its lines lit.
 /// </summary>
 /// <remarks>
 /// Its data names its "music", its "backdrop" colour, its "page" picture, the sound of the cursor moving
@@ -86,7 +88,8 @@ public partial class GameOverMode : GameMode
         shown.AddChild(_cursor);
         // On the visor the page powers on in place of fading in: the fade still counts its updates, unseen, until an
         // answer fades the screen out.
-        _fade = new ScreenFade { Name = "Fade", Layer = 20, Visible = _visor is null };
+        _powersOn = _visor is not null && VisorOptics.Moves(Session.Settings);
+        _fade = new ScreenFade { Name = "Fade", Layer = 20, Visible = !_powersOn };
         AddChild(_fade);
         // Its fades go a level of brightness an update, by the engine's own stepped fade.
         _levels = _data.FadeLevels;
@@ -168,8 +171,8 @@ public partial class GameOverMode : GameMode
             return this;
         }
 
-        // On the visor an answer waits until the page's last line has lit.
-        if (_visor is not null && _visorUpdates < _litUpdates)
+        // Powering on, the page takes no answer until its last line has lit.
+        if (_powersOn && _visorUpdates < _litUpdates)
             return this;
 
         // The pointer marks the answer it moves onto, yes above no, and a press there gives it (#4627).
@@ -212,11 +215,15 @@ public partial class GameOverMode : GameMode
     /// </summary>
     private bool WaitsOutDisplayFrame => _blackUpdates == Data().EntryBlackUpdates - 1 || (_setUp && !_setUpWaitedOut);
 
-    // On the visor: the group the page is lit through, the page, and how many updates its lines have been powering on.
+    // On the visor: the group the page is lit through, whether its lines power on and off, the page, its lines, how many
+    // updates they have been powering on of how many, how many apart, and how many they have been powering off.
     private CanvasGroup? _visor;
+    private bool _powersOn;
     private Sprite2D? _page;
+    private List<Rect2I>? _lines;
     private int _visorUpdates;
     private int _litUpdates;
+    private float _apart;
     private int _offUpdates = -1;
 
     /// <summary>
@@ -227,6 +234,26 @@ public partial class GameOverMode : GameMode
     {
         if (_visor is null || !_visor.IsInsideTree())
             return;
+        List<Rect2I> lines = _lines ??= LinesOfPage();
+        if (!_powersOn)
+        {
+            VisorLook.Light(_visor, VisorLook.Page(lines, VisorLook.LongOn, 0), LightMargin);
+            return;
+        }
+
+        // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
+        if (_continues is not null)
+            _offUpdates++;
+        VisorLook.Light(_visor, VisorLook.Page(lines, _musicAsked ? _visorUpdates++ / 60f : -1f, _apart / 60, _offUpdates < 0 ? -1f : _offUpdates / 60f, 1 / 60f), LightMargin);
+    }
+
+    /// <summary>
+    /// The lines of the page as the visor lights them, laid once; and with them how many updates apart they power on, and by
+    /// which the last is lit: at the visor's own pace, or, while play is held to the cartridge's, by the end of its fade.
+    /// </summary>
+    /// <exception cref="ContentException">They are more than the visor lights.</exception>
+    private List<Rect2I> LinesOfPage()
+    {
         Sprite2D page = _page ?? throw NotShown();
         var lines = new List<Rect2I>();
         foreach (Node word in page.GetNode(Engine.Ui.PlacedWords.WordsNode).GetChildren())
@@ -241,13 +268,12 @@ public partial class GameOverMode : GameMode
         Rect2I yesCursor = new(Place("cursor_yes").X.Whole - CursorReach, Place("cursor_yes").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
         Rect2I noCursor = new(Place("cursor_no").X.Whole - CursorReach, Place("cursor_no").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
         List<Rect2I> parts = VisorLines(lines, egg, [yesCursor, noCursor]);
-
-        _litUpdates = VisorLitUpdates(parts.Count);
-        // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
-        if (_continues is not null)
-            _offUpdates++;
-        VisorLook.LightPage(_visor, parts, _musicAsked ? _visorUpdates++ / 60f : -1f, _offUpdates < 0 ? VisorStagger : VisorOffStagger,
-            _offUpdates < 0 ? -1f : _offUpdates / 60f);
+        if (parts.Count > VisorLook.MostParts)
+            throw new ContentException(DataFile, $"lays the game over page in {parts.Count} lines, and the visor lights {VisorLook.MostParts}.");
+        (_apart, _litUpdates) = Settings.CartridgePlay.Holds(Session)
+            ? (Math.Max(0, (_levels - VisorOptics.OpenSeconds * 60) / (parts.Count - 1)), _levels)
+            : (OwnApart, (int)Math.Ceiling((parts.Count - 1) * OwnApart + SettledUpdates));
+        return parts;
     }
 
     /// <summary>
@@ -278,19 +304,12 @@ public partial class GameOverMode : GameMode
         return [.. rows.Append(egg).OrderBy(row => row.Position.Y)];
     }
 
-    // Where the larva's egg lies from its place, how far the cursor's picture reaches from its place, and how far apart
-    // the lines power on, in seconds.
-    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10;
-    private const float VisorStagger = 0.09f, VisorOffStagger = 1 / 60f;
+    // Where the larva's egg lies from its place, how far the cursor's picture reaches from its place, and how far past each
+    // line its light reaches.
+    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10, LightMargin = 6;
 
-    /// <summary>
-    /// The updates from its first until a page of <paramref name="parts"/> lines on the visor has lit: the last line
-    /// begins to light that many staggers in, and takes as long as any to open and settle.
-    /// </summary>
-    public static int VisorLitUpdates(int parts) => (int)Math.Ceiling(((parts - 1) * VisorStagger + VisorOpenSeconds) * 60);
-
-    // How long a line of the visor takes to open, from its first light until its overshoot has all but settled.
-    private const float VisorOpenSeconds = 0.4f;
+    // At the visor's own pace: how many updates apart its lines power on, and how many one takes until its flare has all but settled.
+    private const float OwnApart = 5.4f, SettledUpdates = 24;
 
     /// <summary>Plays one update of the larva, its egg and the cursor.</summary>
     private void StepSprites()

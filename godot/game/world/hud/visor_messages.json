@@ -1,0 +1,27 @@
+{
+ "keys": {
+  "messages/lettering/button_a.png": "messages/lettering/key_a.png",
+  "messages/lettering/button_b.png": "messages/lettering/key_b.png",
+  "messages/lettering/button_x.png": "messages/lettering/key_x.png",
+  "messages/lettering/button_y.png": "messages/lettering/key_y.png",
+  "messages/lettering/button_select.png": "messages/lettering/key_select.png",
+  "messages/lettering/button_l.png": "messages/lettering/key_l.png",
+  "messages/lettering/button_r.png": "messages/lettering/key_r.png",
+  "messages/lettering/button_cross.png": "messages/lettering/key_cross.png",
+  "messages/lettering/button_circle.png": "messages/lettering/key_circle.png",
+  "messages/lettering/button_square.png": "messages/lettering/key_square.png",
+  "messages/lettering/button_triangle.png": "messages/lettering/key_triangle.png",
+  "messages/lettering/button_up.png": "messages/lettering/key_up.png",
+  "messages/lettering/button_down.png": "messages/lettering/key_down.png",
+  "messages/lettering/button_left.png": "messages/lettering/key_left.png",
+  "messages/lettering/button_right.png": "messages/lettering/key_right.png",
+  "messages/lettering/button_xbox_a.png": "messages/lettering/key_xbox_a.png",
+  "messages/lettering/button_xbox_b.png": "messages/lettering/key_xbox_b.png",
+  "messages/lettering/button_xbox_x.png": "messages/lettering/key_xbox_x.png",
+  "messages/lettering/button_xbox_y.png": "messages/lettering/key_xbox_y.png"
+ },
+ "frame": "pause/options_box.png",
+ "small_letters": "lettering/cut_7.json",
+ "small_marks": "hud/visor_marks.json",
+ "close_sound": "sounds/hud_message_close.ogg"
+}

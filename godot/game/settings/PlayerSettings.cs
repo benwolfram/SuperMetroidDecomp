@@ -260,14 +260,16 @@ public static class PlayerSettings
 
     /// <summary>
     /// REDUCED MOTION: the title's flickering lights hold steady and its REBIRTH lands without a shake; and the pause screen
-    /// fades in and out and from page to page, in place of breaking into blocks and sliding. Off by default.
+    /// fades in and out and from page to page, in place of breaking into blocks and sliding; and what is on Samus's visor
+    /// neither moves with her, powers on and off nor flickers (<see cref="VisorOptics.Moves"/>). Off by default.
     /// </summary>
     public static readonly FlagSetting ReducedMotion = new("reduced_motion", fallback: false);
 
     /// <summary>
     /// FLASHING (#5082): what the cartridge shows by turns flashes, as it does there. Off, Samus is drawn steadily, seen
     /// through while she cannot be hurt again, whole as she rides an elevator, and held in the colouring of a hurt or a drain;
-    /// and an elevator's pad stays lit. Only what is seen changes. On by default.
+    /// and an elevator's pad stays lit; and the visor's light and its alarm are steady (<see cref="VisorOptics.Flickers"/>).
+    /// Only what is seen changes. On by default.
     /// </summary>
     public static readonly FlagSetting Flashing = new("flashing", fallback: true);
 

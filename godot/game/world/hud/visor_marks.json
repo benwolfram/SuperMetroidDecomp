@@ -1,0 +1,14 @@
+{
+ "picture": "hud/visor_marks.png",
+ "cell": {
+  "width": 6,
+  "height": 8
+ },
+ "characters": ".,'9",
+ "widths": [
+  2,
+  2,
+  2,
+  5
+ ]
+}

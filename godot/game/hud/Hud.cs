@@ -14,9 +14,10 @@ namespace Game;
 /// The strip across the top of the screen during play: Samus's energy tanks and energy, her missiles, super missiles
 /// and power bombs, which of her selectable things is selected, whether her reserves refill by themselves, the map
 /// around where she is, and, during an escape, the countdown. It shows; it changes none of them. In the other styles
-/// than CLASSIC her energy is drawn in the weapon readout's figures and what she carries in the weapon readout at the
-/// bottom right (<see cref="WeaponReadout"/>), in place of the strip's icons and counts, unless WEAPON is OFF
-/// (<see cref="PlayerSettings.Weapon"/>).
+/// than CLASSIC (<see cref="PlayerSettings.HudStyle"/>) there is no strip: it is drawn over the room, or with VISOR as light
+/// on Samus's visor (<see cref="VisorHud"/>), her energy in the weapon readout's figures and what she carries in the weapon
+/// readout at the bottom right (<see cref="WeaponReadout"/>), in place of the strip's icons and counts, unless WEAPON is OFF
+/// (<see cref="PlayerSettings.Weapon"/>). With VISOR it shows a station's work too (<see cref="StationBar"/>).
 /// </summary>
 /// <remarks>
 /// Its data names its pictures and places. "template" is its background. "digits" and "ammo_digits" are ten pictures
@@ -34,6 +35,8 @@ namespace Game;
 /// its "figures", and where each lies from the countdown's place ("label_at", "minutes_at", "seconds_at",
 /// "hundredths_at": the first of each pair of figures). Its child "Canvas" draws the pictures, its child "Timer" the
 /// countdown's words and figures (#4829); its child "Minimap" is the map.
+/// What the other styles draw is in a data file of their own (<see cref="StylesFile"/>, <see cref="HudStylesData"/>), and the
+/// readouts' in another (<see cref="ReadoutLook"/>).
 /// Its controls, which the pointer presses (#4627), are its parts: her energy's part of the strip pauses on the equipment
 /// page, the map's part pauses as the pause button does, and each of her items' icons chooses that item.
 /// </remarks>
@@ -75,27 +78,23 @@ public partial class Hud : GameHud
     private string _template = "";
 
     /// <summary>How tall the HUD's strip at the top of the screen is, in pixels: its background's height.</summary>
-    public override int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
+    public int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
+
+    /// <summary>How tall the strip of the HUD over <paramref name="session"/>'s play is, whatever lies over play now; nought while there is no play.</summary>
+    public static int HeightOf(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        for (GameMode? mode = session.Mode; mode is not null; mode = mode.Keeps)
+        {
+            if (mode is PlayingMode { Hud: Hud hud })
+                return hud.StripHeight;
+        }
+
+        return 0;
+    }
 
     /// <summary>How many rows at the top of the screen the strip covers: all of it in the CLASSIC style, none in the others, where the room shows there.</summary>
     public int CoveredRows => _style == PlayerSettings.ClassicHud ? StripHeight : 0;
-
-    /// <inheritdoc/>
-    /// <remarks>
-    /// In the styles other than CLASSIC it takes the escape countdown's place, the countdown resting while it shows: at
-    /// the top of the display's middle, the top of its letters level with the countdown's words, or with WEAPON OFF,
-    /// whose items lie there, under the map, its right edge at the countdown's, which keeps to the display's right edge.
-    /// </remarks>
-    public override Vector2I TopReadoutAt(ShownView display)
-    {
-        ArgumentNullException.ThrowIfNull(display);
-        if (_style == PlayerSettings.ClassicHud)
-            return base.TopReadoutAt(display);
-        if (_weapon != PlayerSettings.NoReadout)
-            return new Vector2I(display.Size.X / 2 - display.Margin.X, VisorCountdownTop);
-        int countdownRight = Escape.SettledX + display.Size.X - display.Standard.X - display.Margin.X + CountdownCorner.X + CountdownSize.X;
-        return new Vector2I(countdownRight - (int)StationReadout.Shown.End.X, CountdownUnderMapY - CountdownInkAbove);
-    }
 
     private string _tankFull = "";
     private string _tankEmpty = "";
@@ -117,6 +116,21 @@ public partial class Hud : GameHud
     private readonly AreaControl _energyControl = new() { Name = "EnergyControl", Presses = new HashSet<GameAction> { GameAction.Pause, Actions.PauseOnEquipment } };
     private readonly AreaControl _mapControl = new() { Name = "MapControl", Presses = new HashSet<GameAction> { GameAction.Pause } };
     private readonly Dictionary<string, AreaControl> _iconControls = new(StringComparer.Ordinal);
+
+    /// <summary>The data file of what the styles other than CLASSIC draw.</summary>
+    public const string StylesFile = "hud/styles.json";
+
+    private HudStylesData? _styles;
+    private ReadoutLook? _look;
+
+    /// <summary>What the styles other than CLASSIC draw, as <paramref name="content"/> holds it.</summary>
+    public static HudStylesData StylesOf(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var styles = new HudStylesData();
+        content.ReadData(StylesFile, styles.Deserialize);
+        return styles;
+    }
 
     /// <summary>The controls laid over play on a touch screen (#4814).</summary>
     private TouchOverlay? _overlay;
@@ -172,8 +186,8 @@ public partial class Hud : GameHud
     {
         HudValues data = Values;
         _template = data.Template;
-        // The strip's parts and the energy label are cut from its picture again, which may now be another.
-        (_templateParts, _energyLabel) = (null, null);
+        // The strip's parts are cut from its picture again, which may now be another.
+        (_templateParts, _styles, _look) = (null, null, null);
         Fill(_digits, data.Digits, "digits");
         Fill(_ammoDigits, data.AmmoDigits, "ammo_digits");
         _tankFull = data.TankFull;
@@ -231,7 +245,7 @@ public partial class Hud : GameHud
         _band = new ScreenCover { Name = "StripBand", Color = Colors.Black, RowsOnly = true, Size = new Vector2(0, StripHeight) };
         AddChild(_band);
         MoveChild(_band, 0);
-        MakeVisor();
+        VisibilityChanged += () => _visor?.ShowGlass(Visible);
 
         AddChild(_energyControl);
         AddChild(_mapControl);
@@ -265,11 +279,11 @@ public partial class Hud : GameHud
         Offset = new Vector2(0, -session.Shown.Margin.Y);
         Player samus = room.Player;
         Inventory inventory = samus.Inventory;
-        var pictures = new List<(Texture2D, Vector2I, Color)>();
-        var marks = new List<(Rect2I, Color)>();
-        string style = PlayerSettings.HudStyle.In(session.Settings);
-        // Off the strip its pictures lie over the room without the strip's black behind them.
-        void Draw(string picture, Vector2I at) => pictures.Add((style == PlayerSettings.ClassicHud ? content.LoadTexture(picture) : WithoutBlack(content.LoadTexture(picture)), at, Colors.White));
+        string style = PlayerSettings.HudStyle.In(session.Settings), weapon = PlayerSettings.Weapon.In(session.Settings);
+        bool classic = style == PlayerSettings.ClassicHud, readout = !classic && weapon != PlayerSettings.NoReadout;
+        HudStylesData styles = _styles ??= StylesOf(content);
+        ReadoutLook look = _look ??= ReadoutLook.Read(content);
+        var drawing = new HudDrawing { Edge = new Color(styles.Edge) };
 
         // On a display wider than the standard screen her energy keeps to its left edge and the map to its right;
         // what she carries stays in the middle. Each part of the strip moves with what lies on it.
@@ -278,23 +292,21 @@ public partial class Hud : GameHud
         var right = new Vector2I(display.Size.X - display.Standard.X - display.Margin.X, 0);
         Vector2I[] sides = [left, Vector2I.Zero, right];
         (Texture2D Picture, int From)[] parts = _templateParts ??= CutTemplate(content);
+        Rect2I PartArea(int part) => new(new Vector2I(parts[part].From, 0) + sides[part], (Vector2I)parts[part].Picture.GetSize());
         ShowStyle(style);
-        if (style == PlayerSettings.ClassicHud)
+        if (classic)
         {
             for (int part = 0; part < parts.Length; part++)
-                pictures.Add((parts[part].Picture, new Vector2I(parts[part].From, 0) + sides[part], Colors.White));
+                drawing.Picture(parts[part].Picture, PartArea(part).Position);
         }
 
         // Her energy's part of the strip and the map's are controls, where they lie on the display.
-        (_energyControl.Position, _energyControl.Size) = (new Vector2I(parts[0].From, 0) + sides[0], parts[0].Picture.GetSize());
-        (_mapControl.Position, _mapControl.Size) = (new Vector2I(parts[2].From, 0) + sides[2], parts[2].Picture.GetSize());
+        (_energyControl.Position, _energyControl.Size) = (PartArea(0).Position, PartArea(0).Size);
+        (_mapControl.Position, _mapControl.Size) = (PartArea(2).Position, PartArea(2).Size);
 
         // Her selectable things: each she has shows, and the one selected shows lit. In the other styles than CLASSIC
         // the weapon readout at the bottom right shows them instead, unless WEAPON is OFF, and her energy is drawn in its
         // figures.
-        bool classic = style == PlayerSettings.ClassicHud;
-        string weapon = PlayerSettings.Weapon.In(session.Settings);
-        bool readout = !classic && weapon != PlayerSettings.NoReadout;
         string selected = ((IHoldsItems)samus).ShownSelected;
         foreach (Icon icon in _icons)
         {
@@ -306,49 +318,27 @@ public partial class Hud : GameHud
             _iconControls[icon.Selects].Visible = has && !readout;
         }
 
-        // The readouts start afresh when WEAPON changes, so what changed while they were not shown is not played over as
-        // they are shown.
-        if (weapon != _weapon)
-            (_weapon, _readout, _energyReadout, _readoutFrame) = (weapon, new WeaponReadout(PlayerSettings.ReadoutScaleOf(weapon)), new EnergyReadout(), long.MinValue);
-        _readoutControl.Visible = readout;
-        Rect2I itemsArea = new(new Vector2I(parts[1].From, 0) + sides[1], (Vector2I)parts[1].Picture.GetSize());
-        if (readout)
-        {
-            // It is drawn at the size the player has set, each of its pixels one screen pixel or two, and it steps at
-            // once, so it is never shown before it has been told what to show.
-            int scale = _readout.Scale;
-            var size = new Vector2I(WeaponReadoutRules.Column, WeaponReadoutRules.Height) * scale;
-            // With the touch controls shown it sits above those in its way.
-            Rect2I place = new(new Vector2I(display.Size.X - display.Margin.X - 8, display.Size.Y - 8) - size, size);
-            Vector2I corner = (_overlay?.Clear(place) ?? place).Position;
-            itemsArea = new Rect2I(corner, size);
-            // Refresh may run more than once in an update (a room set up, the pause screen's changes): the readouts
-            // step once an update.
-            _readoutStepped = session.Clock.Updates != _readoutFrame;
-            _readoutFrame = session.Clock.Updates;
-            // The readout is a control too: pressing it steps what she has selected, as Select does.
-            (_readoutControl.Position, _readoutControl.Size) = (corner, size);
-            pictures.Add((StepReadout(session, samus, selected), corner - new Vector2I(WeaponReadout.Margin, WeaponReadout.Margin) * scale, Colors.White));
-        }
-
+        // The readouts start afresh when WEAPON or the style changes, so what changed while they were not shown is not
+        // played over as they are shown. They step once an update, however often the HUD is shown in it.
+        if ((style, weapon) != _readoutsFor)
+            (_readoutsFor, _readout, _energyReadout, _readoutFrame) = ((style, weapon), new WeaponReadout(), new EnergyReadout(), long.MinValue);
+        bool steps = session.Clock.Updates != _readoutFrame;
+        _readoutFrame = session.Clock.Updates;
 
         // Her energy: a tank for each hundred she can hold beyond the first, and what is left over as two digits.
         int energy = inventory.Amount(Inventory.Energy);
         int tanks = Math.Min(inventory.Capacity(Inventory.Energy) / EnergyPerTank, MostTanks);
+        Rect2I itemsArea = PartArea(1);
+        _readoutControl.Visible = readout;
         if (readout)
         {
-            // A hit flashes it, once; energy lost any other way does not.
-            bool hit = _readoutStepped && samus.HurtAt != _readoutHurt && session.Clock.Updates - samus.HurtAt <= 1;
-            if (_readoutStepped)
-                _readoutHurt = samus.HurtAt;
-            pictures.Add((_energyReadout.Paint(energy, tanks, _readoutStepped, hit, inventory.Amount(Amounts.ReserveEnergy),
-                inventory.Capacity(Amounts.ReserveEnergy) / EnergyPerTank, inventory.Can(Abilities.AutoReserves)), EnergyReadout.Corner + left, Colors.White));
+            itemsArea = DrawReadouts(session, samus, drawing, look, left, (energy, tanks), selected, weapon, steps);
         }
         else
         {
-            // Off the strip its energy label is cut from the strip's picture, over the room as the rest is.
+            // Off the strip, her energy's word is a picture of its own.
             if (!classic)
-                pictures.Add((_energyLabel ??= Unblack(ContentLibrary.PixelsOf(content.LoadTexture(_template)).GetRegion(new Rect2I(0, 24, 48, 8))), new Vector2I(0, 24) + left, Colors.White));
+                drawing.EdgedPicture(content.LoadTexture(styles.EnergyLabel.Picture), new Vector2I(styles.EnergyLabel.X, styles.EnergyLabel.Y) + left, Colors.White);
             for (int tank = 0; tank < tanks; tank++)
                 Draw(tank < energy / EnergyPerTank ? _tankFull : _tankEmpty, _tankPlaces[tank] + left);
             DrawNumber(energy % EnergyPerTank, _energyAt + left, 2, _digits, DigitWidth);
@@ -365,38 +355,59 @@ public partial class Hud : GameHud
                 if (inventory.Capacity(counter.Amount) > 0)
                     DrawCount(inventory.Capacity(counter.Amount), counter, counter.Amount == selected ? _selectedMaxDigits : _maxDigits);
             }
-        }
 
-        // Reserves that refill by themselves show their sign, full or empty; reserves that do not show its place cleared.
-        // With the weapon readout shown, the energy readout shows them instead.
-        if (!readout)
-        {
+            // Reserves that refill by themselves show their sign, full or empty; on the strip, those that do not show its
+            // place cleared.
             if (inventory.Can(Abilities.AutoReserves))
                 Draw(inventory.Amount(Amounts.ReserveEnergy) > 0 ? _reserveFull : _reserveEmpty, _reserveAt + left);
-            else if (inventory.Capacity(Amounts.ReserveEnergy) > 0)
+            else if (classic && inventory.Capacity(Amounts.ReserveEnergy) > 0)
                 Draw(_reserveCleared, _reserveAt + left);
         }
 
-        // Under the map lies a cell that shows nothing, in every place of it.
+        // Under the map lies a cell that shows nothing, in every place of it; off the strip, the edges of the map the strip
+        // draws, its top and its right, lie about them.
         Texture2D backing = content.LoadTexture(_minimapBacking);
+        if (!classic)
+        {
+            Texture2D border = content.LoadTexture(styles.MapBorder.Picture);
+            Vector2I at = new Vector2I(styles.MapBorder.X, styles.MapBorder.Y) + right;
+            drawing.Fill(new Rect2I(at, (Vector2I)border.GetSize()), Colors.Black, edge: 1);
+            drawing.Picture(border, at);
+        }
+
         for (int row = 0; row < MinimapCells.Y; row++)
         {
             for (int column = 0; column < MinimapCells.X; column++)
-                pictures.Add((backing, _minimapAt + right + new Vector2I(column * backing.GetWidth(), row * backing.GetHeight()), Colors.White));
+                drawing.Picture(backing, _minimapAt + right + new Vector2I(column * backing.GetWidth(), row * backing.GetHeight()));
         }
 
         ShowMinimap(session, room, _minimapAt + right);
 
         Escape escape = session.Service<Escape>();
-        Rect2I countdownArea = default;
-        long frame = session.Clock.Updates;
-        // A readout of play's own at the top, as a station's, takes the countdown's place while it shows: never the two
-        // at once. The countdown powers on again as it goes.
-        bool countdownShows = escape.IsShown && !TopReadoutShows;
+        bool onVisor = style == PlayerSettings.VisorHud;
+        // What the visor shows at the top of the display, in its middle, where the weapon readout leaves the strip's items'
+        // place free, and else under the map, which the cartridge's countdown settles under: a station's work, or while there
+        // is none the escape's countdown, which powers on again as that goes.
+        var top = new Vector2I(readout ? display.Size.X / 2 - display.Margin.X : Escape.SettledX + right.X, 0);
+        Vector2I countdownAt = top + new Vector2I(0, readout ? styles.Countdown.Top : styles.Countdown.UnderMap);
+        Rect2I countdownArea = new(countdownAt + new Vector2I(styles.Countdown.Corner.X, styles.Countdown.Corner.Y), new Vector2I(styles.Countdown.Width, styles.Countdown.Height));
+        VisorPart? centre = null;
+        if (onVisor)
+        {
+            StepStationBar(session, room, styles, steps);
+            if (_stationBar is { } bar)
+            {
+                var barAt = new Vector2I(readout ? top.X : countdownArea.End.X - StationBar.Half, readout ? styles.Station.Top : styles.Station.UnderMap);
+                bar.DrawOn(drawing, barAt);
+                centre = new VisorPart(new Rect2I(StationBar.Covers.Position + barAt, StationBar.Covers.Size), bar.Clock.Updates / 60f, bar.Clock.OffSince / 60f);
+            }
+        }
+
+        bool countdownShows = escape.IsShown && _stationBar is null;
         if (countdownShows)
         {
-            Vector2I at;
-            if (classic)
+            Vector2I at = countdownAt;
+            if (!onVisor)
             {
                 // On a display larger than the standard screen it waits in the display's middle and settles under the map,
                 // which keeps to the display's right edge: each way, it moves as far on the display as it moves between the
@@ -406,45 +417,49 @@ public partial class Hud : GameHud
                     x + right.X * (x - Escape.CentreX) / (Escape.SettledX - Escape.CentreX),
                     y + display.Margin.Y * (y - Escape.SettledY) / (Escape.CentreY - Escape.SettledY));
             }
-            else
-            {
-                // On the visor it is a part of the HUD from the start: at the top of the display, in its middle, where
-                // the strip's icons were before the weapon readout took them. With WEAPON OFF the icons are there, and it
-                // is under the map, where the cartridge settles it, a little lower so that its light is clear of the map's.
-                at = readout
-                    ? new Vector2I(display.Size.X / 2 - display.Margin.X, CountdownTop)
-                    : new Vector2I(Escape.SettledX, CountdownUnderMapY) + right;
-                countdownArea = new Rect2I(at + CountdownCorner, CountdownSize);
-            }
 
-            _countdownFrom ??= frame;
-            int shown = (int)(frame - _countdownFrom.Value);
-            Draw(_timerLabel, at + _timerLabelAt);
+            _countdownFrom ??= session.Clock.Updates;
+            drawing.Picture(content.LoadTexture(_timerLabel), at + _timerLabelAt);
             Node2D timer = Timer(session);
             timer.Position = at;
-            // On the visor its figures decode as it powers on, left to right, before they show the time.
-            int[] figures = VisorLook.CountdownFigures(escape.Remaining, style == PlayerSettings.VisorHud ? shown : int.MaxValue);
-
-            (_minutes ?? throw new InvalidOperationException("The timer has no minutes.")).Text = $"{figures[0]}{figures[1]}";
-            (_seconds ?? throw new InvalidOperationException("The timer has no seconds.")).Text = $"{figures[2]}{figures[3]}";
-            (_hundredths ?? throw new InvalidOperationException("The timer has no hundredths.")).Text = $"{figures[4]}{figures[5]}";
+            int hundredths = escape.Remaining;
+            Write(_minutes, hundredths / 6000);
+            Write(_seconds, hundredths / 100 % 60);
+            Write(_hundredths, hundredths % 100);
+            centre = new VisorPart(countdownArea, (session.Clock.Updates - _countdownFrom.Value) / 60f);
         }
         else
+        {
             _countdownFrom = null;
+        }
 
         if (_timer is not null)
             _timer.Visible = countdownShows;
 
-        if (!classic)
+        if (_visor is { } visor)
         {
-            // The visor lights its three parts in turn: her energy, the weapon readout or the strip's items, and the map.
-            // The escape's countdown is a fourth, lit when it first shows.
-            Rect2I[] areas = [new(new Vector2I(parts[0].From, 0) + sides[0], (Vector2I)parts[0].Picture.GetSize()), itemsArea, new(new Vector2I(parts[2].From, 0) + sides[2], (Vector2I)parts[2].Picture.GetSize()), countdownArea];
-            DressVisor(session, style, samus, areas, readout ? null : selected, marks, escape, _countdownFrom is { } from ? (frame - from) / 60f : 0f);
+            visor.Mark(drawing, readout ? null : MarkAbout(content, styles, selected), new Color(styles.Selection), VisorOptics.Moves(session.Settings));
+            // It lights its parts in turn: her energy, the weapon readout or the strip's items, and the map; and what is at the top as that comes.
+            visor.Light(session, samus, [PartArea(0), itemsArea, PartArea(2)], centre, countdownShows ? centre?.On : null,
+                countdownShows && escape.Remaining <= styles.Countdown.RedFromHundredths, styles.LightMargin);
         }
-        HudCanvasNode.Show(pictures, marks);
+
+        HudCanvasNode.Show(drawing);
         (_overlay ?? throw new InvalidOperationException("The HUD has not been presented.")).Refresh(session, ShowsControls);
         ShowWhiteOut(escape.Whitened);
+
+        // A picture of the strip's: on the strip as it is, and off it the copy of it made for that.
+        void Draw(string picture, Vector2I at)
+        {
+            if (classic)
+                drawing.Picture(content.LoadTexture(picture), at);
+            else
+                drawing.EdgedPicture(content.LoadTexture(styles.Pictures.TryGetValue(picture, out string? copy) ? copy
+                    : throw new ContentException(StylesFile, $"has no copy of the strip's picture {picture}.")), at, Colors.White);
+        }
+
+        static void Write(Engine.Ui.PixelText? figures, int value) =>
+            (figures ?? throw new InvalidOperationException("The countdown has not been made.")).Text = value.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
 
         // A count is drawn in its digits, or in more, as far as its most, a digit further left for each it needs.
         void DrawCount(int value, Counter counter, List<string> numerals)
@@ -509,271 +524,163 @@ public partial class Hud : GameHud
 
     private MapView? MinimapNode => GetNodeOrNull<MapView>("Minimap") ?? GetNodeOrNull<MapView>("Visor/Minimap");
 
-    // The other styles than CLASSIC (PlayerSettings.HudStyle): the black strip, the group the pictures and map are drawn
-    // through over the room, its own layer's glass that darkens the room's corners under the visor, the energy label cut
-    // from the strip's picture, the style shown, how many updates it has shown, how the HUD moves with Samus, and, with
-    // WEAPON OFF, the selection marker's place as it glides.
+    /// <summary>The strip's black, shown in the CLASSIC style alone; the style shown; and the visor, while that is VISOR.</summary>
     private ScreenCover? _band;
-    private CanvasGroup? _visor;
-    private CanvasLayer? _glass;
-    private Texture2D? _energyLabel;
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Texture2D, Texture2D> Unblacked = [];
-
-    /// <summary>
-    /// <paramref name="picture"/> with its black clear: the strip's pictures are drawn on its black, which off the strip
-    /// would be a dark plate over the room. The light's own edge lies round them instead.
-    /// </summary>
-    internal static Texture2D WithoutBlack(Texture2D picture) => Unblacked.GetValue(picture, static picture => Unblack(ContentLibrary.PixelsOf(picture)));
-
-    // The pixels of image, read at the game's size, with its black clear.
-    private static ImageTexture Unblack(Image image)
-    {
-        image.Convert(Image.Format.Rgba8);
-        for (int y = 0; y < image.GetHeight(); y++)
-        {
-            for (int x = 0; x < image.GetWidth(); x++)
-            {
-                Color colour = image.GetPixel(x, y);
-                if (colour.R + colour.G + colour.B < 0.06f)
-                    image.SetPixel(x, y, Colors.Transparent);
-            }
-        }
-        return ImageTexture.CreateFromImage(image);
-    }
     private string _style = PlayerSettings.ClassicHud;
-    private int _styleUpdates;
-    private long _seenHurt = long.MinValue / 2;
+    private VisorHud? _visor;
+
+    /// <summary>The update the escape's countdown was first shown on, since it last was not; none while it is not.</summary>
+    private long? _countdownFrom;
 
     /// <summary>
-    /// In the styles other than CLASSIC, the top of the escape countdown's words, level with the tops of the map and of
-    /// her energy's first row of tanks, and the
-    /// top of the slot under it at the top of the display's middle, 3 pixels under its figures, for what else shows
-    /// there. That slot is under the countdown whether or not it shows, so that nothing moves as it shows or hides.
+    /// Shows <paramref name="style"/>: the strip's black with CLASSIC alone, and the visor, made for it, with VISOR alone, the
+    /// pictures, the map and the countdown laid in it or taken out as it comes and goes.
     /// </summary>
-    public const int VisorCountdownTop = 16, VisorSlotUnderCountdown = VisorCountdownTop + CountdownInk + 3;
-
-    // The escape's countdown on the visor: how far its words lie above its place and how tall its words and figures
-    // are, where its place lies from the top of the display, its corner and size from there, the update it first showed
-    // on, and from how many hundredths it is red.
-    internal const int CountdownInkAbove = 10, CountdownInk = 19;
-    private const int CountdownTop = VisorCountdownTop + CountdownInkAbove;
-    internal static readonly Vector2I CountdownCorner = new(-34, -20), CountdownSize = new(68, 34);
-    private long? _countdownFrom;
-    private const int CountdownLastHundredths = 1000;
-    // With WEAPON OFF, where its place lies from the top of the display: its area's top (20 above it) 12 pixels under
-    // the strip's bottom (32), so that its light and the map's, each 6 pixels larger than its area, do not overlap.
-    private const int CountdownUnderMapY = 32 + 12 + 20;
-    private VisorMotion _motion = new();
-    private Vector2 _markFrom, _markTo, _markAt;
-    private int _markUpdates = -1;
-    private Color? _selectionGreen;
-
-    private void MakeVisor()
-    {
-        _visor = new CanvasGroup
-        {
-            Name = "Visor", FitMargin = 30, ClearMargin = 30,
-            Material = new ShaderMaterial { Shader = new Shader { Code = VisorLook.GroupShader } },
-        };
-        AddChild(_visor);
-        MoveChild(_visor, 1);
-
-        // The glass lies on a layer of its own just under the HUD's, over the room and under the HUD, which the pause
-        // screen covers when it raises the HUD over it. A hidden layer hides no layer within it: the glass hides with it.
-        _glass = new CanvasLayer { Name = "Glass", Layer = Layer - 1, Visible = false };
-        VisibilityChanged += ShowGlass;
-        _glass.AddChild(new ColorRect
-        {
-            Size = new Vector2(4000, 4000), Position = new Vector2(-2000, -2000), MouseFilter = Control.MouseFilterEnum.Ignore,
-            Material = new ShaderMaterial { Shader = new Shader { Code = VisorLook.GlassShader } },
-        });
-        AddChild(_glass);
-    }
-
-    // Shows the style set, moving the pictures and map into the group or out of it as it changes.
     private void ShowStyle(string style)
     {
         if (style == _style)
             return;
-        bool classic = style == PlayerSettings.ClassicHud;
-        Node parent = classic ? this : _visor!;
-        foreach (Node? child in new Node?[] { HudCanvasNode, MinimapNode, _timer })
+        _style = style;
+        ScreenCover band = _band ?? throw new InvalidOperationException("The HUD has not been presented.");
+        band.Visible = style == PlayerSettings.ClassicHud;
+        _stationBar?.QueueFree();
+        _stationBar = null;
+        bool onVisor = style == PlayerSettings.VisorHud;
+        if (onVisor == _visor is not null)
+            return;
+        Node?[] laid = [HudCanvasNode, MinimapNode, _timer];
+        VisorHud? gone = _visor;
+        if (onVisor)
         {
-            if (child is not null && child.GetParent() != parent)
-                child.Reparent(parent, false);
+            _visor = new VisorHud(Layer);
+            AddChild(_visor);
+            _visor.ShowGlass(Visible);
+            MoveChild(_visor, band.GetIndex() + 1);
         }
-        // Back on the strip, the pictures and map lie where the scene has them: under the controls and the countdown.
-        if (classic)
+        else
         {
-            MoveChild(HudCanvasNode, _band!.GetIndex() + 1);
-            if (MinimapNode is { } minimap)
-                MoveChild(minimap, HudCanvasNode.GetIndex() + 1);
+            _visor = null;
         }
-        _band!.Visible = classic;
-        (_style, _styleUpdates, _motion, _markUpdates) = (style, 0, new VisorMotion(), -1);
-        // The readouts start afresh, so what changed while they were not shown is not played over as it is shown.
-        (_readout, _energyReadout, _readoutFrame) = (new WeaponReadout(_readout.Scale), new EnergyReadout(), long.MinValue);
-        ShowGlass();
+
+        // Out of the visor they lie where the scene has them: the pictures and the map under the controls and the countdown.
+        int at = band.GetIndex() + 1;
+        foreach (Node child in laid.OfType<Node>())
+        {
+            // What is laid in the visor is no longer the scene's own.
+            child.Owner = null;
+            child.Reparent(_visor ?? (Node)this, keepGlobalTransform: false);
+            if (_visor is null && child != _timer)
+                MoveChild(child, at++);
+        }
+
+        gone?.QueueFree();
     }
 
-    private void ShowGlass()
+    /// <summary>What marks the strip's item <paramref name="selected"/> on the visor goes about: its icon, and its count under it where it has one.</summary>
+    private (int Left, int Right, int Top, int Bottom)? MarkAbout(ContentLibrary content, HudStylesData styles, string selected) =>
+        _icons.Find(icon => icon.Selects == selected) is { } icon
+            ? (icon.At.X - 2, icon.At.X + content.LoadTexture(icon.Picture).GetWidth() + 1, styles.Marker.Top,
+                _counters.Exists(counter => counter.Amount == icon.Selects) ? styles.Marker.CountedBottom : styles.Marker.Bottom)
+            : null;
+
+    /// <summary>The bar of a station's work, while the visor shows one.</summary>
+    private StationBar? _stationBar;
+
+    /// <summary>
+    /// Follows the stations of <paramref name="room"/> for an update: one at work has a bar, a new one in place of another's
+    /// that is done; and the bar goes once it has powered off.
+    /// </summary>
+    private void StepStationBar(GameSession session, Room room, HudStylesData styles, bool steps)
     {
-        if (_glass is not null)
-            _glass.Visible = Visible && _style == PlayerSettings.VisorHud;
-    }
-
-    // The visor's light over the parts in areas; with the strip's items shown (WEAPON OFF), the one selected is marked.
-    // During the escape the countdown's light and the glass's edges sound its alarm.
-    private void DressVisor(GameSession session, string style, Player samus, Rect2I[] areas, string? selected, List<(Rect2I, Color)> marks, Escape escape, float countdownSeconds)
-    {
-        if (!IsInsideTree())
+        if (!steps)
             return;
-        _styleUpdates++;
-        Vector2 screen = GetViewport().GetVisibleRect().Size;
-        Transform2D toScreen = HudCanvasNode.GetGlobalTransformWithCanvas();
-        Vector4[] rects = VisorLook.ScreenParts(areas, toScreen, screen);
-
-        // FLOATING is the HUD's pictures over the room with only a dark edge round them; VISOR is them as the visor's
-        // light, moving with Samus.
-        bool lit = style != PlayerSettings.FloatingHud;
-        // A hit shakes the visor, once; energy lost any other way (the room's heat, a liquid, a shinespark) does not.
-        bool hit = samus.HurtAt != _seenHurt && session.Clock.Updates - samus.HurtAt <= 1;
-        _seenHurt = samus.HurtAt;
-        Vector2I moved = style == PlayerSettings.VisorHud
-            ? _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit)
-            : Vector2I.Zero;
-        var material = (ShaderMaterial)_visor!.Material;
-        material.SetShaderParameter("parts", rects);
-        material.SetShaderParameter("screen_px", screen);
-        material.SetShaderParameter("motion", (Vector2)moved);
-        material.SetShaderParameter("lit", lit ? 1f : 0f);
-        material.SetShaderParameter("t_on", lit ? _styleUpdates / 60f : 10f);
-        material.SetShaderParameter("t_countdown", lit ? countdownSeconds : 10f);
-
-        // The escape's alarm on the visor: the countdown's light turns red and breathes in its last ten seconds, and the
-        // glass's edges glow red the whole escape, breathing slowly and then as fast. Both rest while a readout at the top
-        // takes the countdown's place, and come back with it.
-        bool countdownShows = escape.IsShown && !TopReadoutShows;
-        bool last = countdownShows && escape.Remaining <= CountdownLastHundredths;
-        material.SetShaderParameter("alarm", lit && last ? 1f : 0f);
-        material.SetShaderParameter("alarm_t", countdownSeconds);
-        if (_glass?.GetChild<ColorRect>(0).Material is ShaderMaterial glass)
+        Engine.World.Objects.IShowsWork? working = room.Objects.OfType<Engine.World.Objects.IShowsWork>().FirstOrDefault(thing => thing.WorkDone is not null && thing.DoneMessage.Length > 0);
+        if (working is { WorkDone: < 1 } && _stationBar is { Clock.Ending: true })
+            End();
+        if (_stationBar is null)
         {
-            glass.SetShaderParameter("alarm", countdownShows ? Math.Min(1f, countdownSeconds / 0.5f) : 0f);
-            glass.SetShaderParameter("alarm_t", countdownSeconds);
-            glass.SetShaderParameter("alarm_rate", last ? 2f : 0.7f);
+            if (working is null)
+                return;
+            _stationBar = new StationBar(session, styles.Station, working.DoneMessage);
+            (_visor ?? throw new InvalidOperationException("A station's bar is shown on the visor alone.")).AddChild(_stationBar);
+            _barTells = Menus.StationMessages.BarReplacesMessage(session, working.DoneMessage);
         }
 
-        if (!lit || selected is null)
-        {
-            _markUpdates = -1;
-            return;
-        }
+        _stationBar.Step(working?.WorkDone, _barTells, VisorOptics.Moves(session.Settings), VisorOptics.Flickers(session.Settings));
+        if (_stationBar.Clock.Gone)
+            End();
 
-        // The selected column is marked by four corners in the selection green, a pixel clear of its max, icon and count,
-        // gliding to the next in whole pixels.
-        Icon? icon = _icons.FirstOrDefault(each => each.Selects == selected);
-        if (icon is null)
+        void End()
         {
-            _markUpdates = -1;
-            return;
-        }
-        int width = (int)session.Content.LoadTexture(icon.Picture).GetWidth();
-        bool counted = _counters.Any(counter => counter.Amount == icon.Selects);
-        var box = new Vector2(icon.At.X - 2, icon.At.X + width + 1);
-        if (_markUpdates < 0 || box != _markTo)
-        {
-            _markFrom = _markUpdates < 0 ? box : _markAt;
-            _markTo = box;
-            _markUpdates = 0;
-        }
-        float k = Math.Min(1f, ++_markUpdates / 10f);
-        k = 1 - (1 - k) * (1 - k) * (1 - k);
-        _markAt = _markFrom.Lerp(_markTo, k);
-        int x0 = Mathf.RoundToInt(_markAt.X), x1 = Mathf.RoundToInt(_markAt.Y), y0 = 6, y1 = counted ? 33 : 25;
-        Color green = _selectionGreen ??= GreenOf(session.Content.LoadTexture(icon.SelectedPicture));
-        foreach (Rect2I r in new Rect2I[]
-        {
-            new(x0, y0, 4, 1), new(x0, y0, 1, 4), new(x1 - 3, y0, 4, 1), new(x1, y0, 1, 4),
-            new(x0, y1, 4, 1), new(x0, y1 - 3, 1, 4), new(x1 - 3, y1, 4, 1), new(x1, y1 - 3, 1, 4),
-        })
-            marks.Add((r, green));
-
-        // The brightest green of the selected icon; a set green where its picture cannot be read.
-        static Color GreenOf(Texture2D picture)
-        {
-            Color best = new(0.3f, 0.9f, 0.3f);
-            Image image = ContentLibrary.PixelsOf(picture);
-            if (image.IsCompressed())
-                return best;
-            float most = 0;
-            for (int y = 0; y < image.GetHeight(); y++)
-            {
-                for (int x = 0; x < image.GetWidth(); x++)
-                {
-                    Color c = image.GetPixel(x, y);
-                    float g = c.A * (c.G - Math.Max(c.R, c.B)) * c.G;
-                    if (g > most)
-                        (most, best) = (g, c);
-                }
-            }
-            return best;
+            _stationBar?.QueueFree();
+            _stationBar = null;
         }
     }
 
-    // The weapon readout and her energy in its figures, for the other styles than CLASSIC, and the player of the
-    // readout's own sounds: a count's climb ticking, and a count reaching nought.
-    private string _weapon = "";
+    /// <summary>Whether the bar shown tells that its station is done, in place of the station's message.</summary>
+    private bool _barTells;
+
+    // The weapon readout and her energy in its figures, for the other styles than CLASSIC; the style and the WEAPON they were
+    // begun for; and the update they were last stepped on.
     private WeaponReadout _readout = new();
     private EnergyReadout _energyReadout = new();
+    private (string Style, string Weapon) _readoutsFor;
     private long _readoutFrame = long.MinValue, _readoutHurt = long.MinValue / 2;
-    private bool _readoutStepped;
-    private AudioStreamPlayer? _tickSound, _emptiedSound;
     private readonly AreaControl _readoutControl = new() { Name = "ReadoutControl", Presses = new HashSet<GameAction> { Actions.ItemSelect }, Visible = false };
-    private static readonly AudioStreamWav TickSound = ReadoutSounds.Tick(), EmptiedSound = ReadoutSounds.Emptied();
 
-    /// <summary>The ring Select steps through: her beam, then each item she has, in the HUD's order.</summary>
-    private static readonly string[] RingOrder = ["", Amounts.Missiles, Amounts.SuperMissiles, Amounts.PowerBombs, Equipment.GrappleBeam, Equipment.XrayScope];
+    /// <summary>The channels of the readout's own sounds, one each, so that a tick does not cut off a count coming to nought.</summary>
+    private const string TickChannel = "hud_count_tick", EmptiedChannel = "hud_count_emptied";
 
-    /// <summary>Reads play into the weapon readout for this update, sounds what it asks for, and gives its picture.</summary>
-    private ImageTexture StepReadout(GameSession session, Player samus, string selected)
+    /// <summary>How far the readout's column lies from the display's right edge and its foot, in pixels.</summary>
+    private const int ReadoutInset = 8;
+
+    /// <summary>
+    /// Has the readouts read play, where it <paramref name="steps"/>, and draws them: her energy at the top left, and what
+    /// she has selected at the bottom right, at the size <paramref name="weapon"/> sets, clear of the touch controls. Gives the
+    /// column's place.
+    /// </summary>
+    private Rect2I DrawReadouts(
+        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, (int Energy, int Tanks) energy, string selected, string weapon, bool steps)
     {
         Inventory inventory = samus.Inventory;
-        var ammo = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
-        foreach (string item in new[] { Amounts.Missiles, Amounts.SuperMissiles, Amounts.PowerBombs })
+        int scale = PlayerSettings.ReadoutScaleOf(weapon);
+        Vector2I size = new Vector2I(WeaponReadoutRules.Column, WeaponReadoutRules.Height) * scale;
+        Rect2I place = new(new Vector2I(session.Shown.Size.X - session.Shown.Margin.X - ReadoutInset, session.Shown.Size.Y - ReadoutInset) - size, size);
+        place = _overlay?.Clear(place) ?? place;
+        // The readout is a control too: pressing it steps what she has selected, as Select does.
+        (_readoutControl.Position, _readoutControl.Size) = (place.Position, place.Size);
+        if (steps)
         {
-            if (inventory.Capacity(item) > 0)
-                ammo[item] = (inventory.Amount(item), inventory.Capacity(item));
+            // A hit flashes her figures, once; energy lost any other way does not.
+            _energyReadout.Step(samus.HurtAt != _readoutHurt && session.Clock.Updates - samus.HurtAt <= 1);
+            _readoutHurt = samus.HurtAt;
+            ReadoutCues cues = _readout.Step(ReadingOf(samus, selected));
+            if (cues.HasFlag(ReadoutCues.Emptied))
+                session.Sounds.PlayMade(EmptiedChannel, session.Content.LoadSound(look.Data.EmptiedSound));
+            if (cues.HasFlag(ReadoutCues.Tick))
+                session.Sounds.PlayMade(TickChannel, session.Content.LoadSound(look.Data.TickSound));
         }
-        string[] ring = [.. RingOrder.Where(item => item == "" || ammo.ContainsKey(item) || (!Amounts.All.Contains(item) && inventory.Owns(item)))];
-        string beam = inventory.IsOn(Equipment.PlasmaBeam) ? "plasma" : inventory.IsOn(Equipment.IceBeam) ? "ice"
-            : inventory.IsOn(Equipment.WaveBeam) ? "wave" : inventory.IsOn(Equipment.Spazer) ? "spazer" : "power";
+
+        _readout.Draw(drawing, look, place.Position, scale, inventory.Can);
+        _energyReadout.Draw(drawing, look, left, energy.Energy, energy.Tanks, inventory.Amount(Amounts.ReserveEnergy),
+            inventory.Capacity(Amounts.ReserveEnergy) / EnergyPerTank, inventory.Can(Abilities.AutoReserves));
+        return place;
+    }
+
+    /// <summary>What the weapon readout reads of <paramref name="samus"/>: the things Select steps through are the game's own list of them, in its order.</summary>
+    private static ReadoutInput ReadingOf(Player samus, string selected)
+    {
+        Inventory inventory = samus.Inventory;
+        IReadOnlyDictionary<string, HandItemData> items = ((IHoldsItems)samus).HandItems;
+        Dictionary<string, (int, int)> ammo = items.Keys.Where(item => inventory.Capacity(item) > 0)
+            .ToDictionary(item => item, item => (inventory.Amount(item), inventory.Capacity(item)), StringComparer.Ordinal);
+        Dictionary<string, string> fires = items.Where(item => (item.Value.FiresInBall ?? item.Value.Fires) is { Length: > 0 })
+            .ToDictionary(item => item.Key, item => item.Value.FiresInBall ?? item.Value.Fires!, StringComparer.Ordinal);
         int chargeUpdates = samus.Weapons.All.FirstOrDefault(weapon => weapon.Name == Arsenal.Beam)?.ChargeUpdates ?? 0;
         float charge = chargeUpdates > 0 && samus.Weapons.ChargedFor > 0 ? Math.Min(1f, samus.Weapons.ChargedFor / (float)chargeUpdates) : -1;
-        if (!_readoutStepped)
-            return _readout.Paint();
-        var hers = samus as Samus;
-        ReadoutCues cues = _readout.Step(new ReadoutInput(
-            selected, ring, ammo, beam, samus.Weapons.Firings, charge,
-            hers?.Grapple is { IsOut: true }, hers?.Xray is { IsOpen: true }));
-
-        // Each sound has a player of its own, so a tick does not cut off a count reaching nought.
-        if (cues.HasFlag(ReadoutCues.Emptied))
-            Sound(ref _emptiedSound, EmptiedSound, "EmptiedSound");
-        if (cues.HasFlag(ReadoutCues.Tick))
-            Sound(ref _tickSound, TickSound, "TickSound");
-        return _readout.Paint();
-
-        void Sound(ref AudioStreamPlayer? player, AudioStreamWav sound, string name)
-        {
-            if (player is null)
-            {
-                player = new AudioStreamPlayer { Name = name, Stream = sound };
-                AddChild(player);
-            }
-            player.VolumeLinear = session.Definition.Volumes(session).Sounds;
-            player.Play();
-        }
+        return new ReadoutInput(
+            selected, ["", .. items.Keys.Where(item => ammo.ContainsKey(item) || inventory.Owns(item))], ammo, fires, samus.Weapons.Firings, charge,
+            samus is IGrapples { LineIsOut: true }, samus is ILooksByXray { XrayIsOpen: true });
     }
 
     /// <summary>Shows the map around the cell Samus is in, that cell shown as hers every other while.</summary>

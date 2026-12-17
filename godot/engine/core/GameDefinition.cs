@@ -168,6 +168,19 @@ public abstract partial class GameDefinition : Resource
     /// </summary>
     public abstract Ui.WrittenMessage? WritesMessage(GameSession session, string message, Ui.MessageLettering lettering);
 
+    /// <summary>
+    /// What shows the message named <paramref name="message"/>, a question where it <paramref name="asks"/>, where that is
+    /// something of the game's own, as <paramref name="session"/> shows it now; null for a message shown in a box as
+    /// <paramref name="style"/> says.
+    /// </summary>
+    public abstract Ui.ShownMessage? ShowsMessage(GameSession session, string message, bool asks, Ui.MessageBoxStyle style);
+
+    /// <summary>
+    /// Whether a station whose work is done shows <paramref name="message"/>, its message that says so, as
+    /// <paramref name="session"/> stands now: not where the game tells of it some other way.
+    /// </summary>
+    public abstract bool ShowsDoneMessage(GameSession session, string message);
+
     /// <summary>The folder, within the assets tree, of the game's sounds: one file per sound, named for it.</summary>
     [Export]
     public string SoundFolder { get; set; } = "sounds";
