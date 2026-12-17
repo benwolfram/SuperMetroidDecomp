@@ -29,17 +29,34 @@ public sealed class MixedSoundOutput : ISoundOutput
     private readonly float _speed = (float)(AudioServer.GetMixRate() / SampleRate * (1 + 1.0 / (1 << 20)));
 
     /// <inheritdoc/>
-    public void Play(string channel, AudioStream sound)
+    public void Play(string channel, AudioStream sound, bool music = false, float gain = 1, double from = 0)
     {
         ArgumentNullException.ThrowIfNull(sound);
-        _channels[channel] = Started(sound);
+        _channels[channel] = Started(sound, from);
+        _gains[channel] = gain;
+        if (music)
+            _musical.Add(channel);
+        else
+            _musical.Remove(channel);
     }
+
+    /// <summary>The channels playing music the game made itself, mixed at the music's volume.</summary>
+    private readonly HashSet<string> _musical = new(StringComparer.Ordinal);
+
+    /// <summary>How much louder than it is each channel plays what it was last given.</summary>
+    private readonly Dictionary<string, float> _gains = new(StringComparer.Ordinal);
+
+    /// <inheritdoc/>
+    public void SetGain(string channel, float gain) => _gains[channel] = gain;
 
     /// <inheritdoc/>
     public void SetPan(string channel, float pan) => _pans[channel] = pan;
 
     /// <inheritdoc/>
     public void StopChannel(string channel) => _channels.Remove(channel);
+
+    /// <inheritdoc/>
+    public void Stop(string channel) => _channels.Remove(channel);
 
     /// <inheritdoc/>
     public void PlayMusic(AudioStream? music, AudioStream? soundEffects) =>
@@ -61,7 +78,7 @@ public sealed class MixedSoundOutput : ISoundOutput
         sum.Clear();
         foreach (string channel in _channels.Keys.ToArray())
         {
-            if (!AddInto(_channels[channel], frames, sum, _soundVolume, _pans.GetValueOrDefault(channel)))
+            if (!AddInto(_channels[channel], frames, sum, (_musical.Contains(channel) ? _musicVolume : _soundVolume) * _gains.GetValueOrDefault(channel, 1), _pans.GetValueOrDefault(channel)))
                 _channels.Remove(channel);
         }
 
@@ -73,11 +90,11 @@ public sealed class MixedSoundOutput : ISoundOutput
             into[sample] = (short)Math.Clamp(Math.Round(sum[sample] * 32768f), short.MinValue, short.MaxValue);
     }
 
-    /// <summary>A playback of <paramref name="sound"/> from its start.</summary>
-    private static AudioStreamPlayback Started(AudioStream sound)
+    /// <summary>A playback of <paramref name="sound"/> from <paramref name="from"/> seconds into it.</summary>
+    private static AudioStreamPlayback Started(AudioStream sound, double from = 0)
     {
         AudioStreamPlayback playback = sound.InstantiatePlayback();
-        playback.Start(0);
+        playback.Start(from);
         return playback;
     }
 
