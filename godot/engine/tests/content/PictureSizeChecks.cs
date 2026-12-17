@@ -60,6 +60,36 @@ public sealed class PictureSizeChecks
         }
     }
 
+    /// <summary>
+    /// A room's tile redrawn at four times the resolution is read for drawing with its file's every pixel, and packed on a
+    /// page of as many pixels to one of the game's, drawn at the tile's size; one as extracted, packed with it, is packed
+    /// as it is (#5100).
+    /// </summary>
+    [Check]
+    public void ATileRedrawnLargerIsDrawnWithItsFilesEveryPixel()
+    {
+        const int tile = 16, larger = 4;
+        using TempAssets assets = new TempAssets().WithBytes("tiles/set/edited.png", Picture(tile, tile, Colors.Red))
+            .WithBytes("tiles/set/extracted.png", Picture(tile, tile, Colors.Yellow));
+        Image redrawn = Image.CreateEmpty(tile * larger, tile * larger, false, Image.Format.Rgba8);
+        redrawn.Fill(Colors.Blue);
+        redrawn.SetPixel(1, 0, Colors.Green);
+        System.IO.File.WriteAllBytes(assets.FileOf("tiles/set/edited.png"), redrawn.SavePngToBuffer());
+
+        Image read = assets.Library.TileSurfacesDrawn("tiles/set/edited.png").Picture;
+        Expect.Equal(redrawn.GetSize(), read.GetSize());
+        Expect.Equal(Colors.Green, read.GetPixel(1, 0));
+        Expect.Equal(Colors.Blue, read.GetPixel(2, 0));
+
+        var atlas = new Engine.World.TileAtlas(assets.Library, tile);
+        foreach ((string path, int density) in ((string, int)[])[("tiles/set/extracted.png", 1), ("tiles/set/edited.png", larger)])
+        {
+            (Texture2D page, Rect2 region) = atlas.Get(path);
+            Expect.Equal(new Vector2(tile, tile), region.Size);
+            Expect.Equal((Vector2I)page.GetSize() * density, ((CanvasTexture)page).DiffuseTexture.GetImage().GetSize());
+        }
+    }
+
     /// <summary>A picture whose file is the size its name gives is drawn at that size, as extracted.</summary>
     [Check]
     public void APictureAsExtractedIsDrawnAtItsOwnSize()
