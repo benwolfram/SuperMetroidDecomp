@@ -215,6 +215,35 @@ public sealed class ModChecks
         Expect.Equal("a/b", string.Join(" ", store.Mods.Sources));
     }
 
+    /// <summary>
+    /// A mod listed whose folder or manifest is gone or wrong keeps no other from being read (#5113): it stays in its place,
+    /// is not laid, says what is wrong, and is as it was once installed again, or goes as it is uninstalled.
+    /// </summary>
+    [Check]
+    public void AModThatCannotBeReadStaysInTheListAndIsNotLaid()
+    {
+        using var store = new ModStore();
+        foreach (string id in (string[])["gone", "bare", "wrong", "other"])
+            store.Mods.Install(folder => InstalledMods.Unpack(Archive(OptionsManifest(id, ("part", false)), ("options/part/x.txt", [1])), folder));
+        InstalledMod fine = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("fine")), folder));
+        store.Mods.SwitchOption("bare", "part", on: true);
+        string ManifestIn(string id) => Path.Combine(store.Mods.Find(id).Folder, InstalledMods.ManifestFile);
+        Directory.Delete(store.Mods.Find("gone").Folder, recursive: true);
+        File.Delete(ManifestIn("bare"));
+        File.WriteAllText(ManifestIn("wrong"), "{");
+        File.WriteAllBytes(ManifestIn("other"), Manifest("fine").Bytes);
+
+        var again = new InstalledMods(store.Folder, static _ => true);
+        Expect.Equal("gone bare wrong other fine", Ids(again));
+        Expect.Equal("mod_no_folder mod_no_manifest mod.json mod.json ", string.Join(" ", again.All.Select(mod => mod.Unread?.Words?.Name ?? mod.Unread?.File)));
+        Expect.Equal(fine.Folder, again.Layers(playHeld: false).Single());
+
+        again.Uninstall("gone");
+        InstalledMod mended = again.Install(folder => InstalledMods.Unpack(Archive(OptionsManifest("bare", ("part", false)), ("options/part/x.txt", [1])), folder));
+        Expect.Equal("bare wrong other fine", Ids(again));
+        Expect.True(mended.Unread is null && mended.Options.Single().On, "it is read again, its option as the player had it");
+    }
+
     /// <summary>A mod installed again takes the place of the one of its id: its place in the order and its switch are kept.</summary>
     [Check]
     public void AModInstalledAgainKeepsItsPlaceAndItsSwitch()

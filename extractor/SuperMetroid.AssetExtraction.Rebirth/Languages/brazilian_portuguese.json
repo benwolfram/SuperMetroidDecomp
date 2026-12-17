@@ -484,6 +484,8 @@
   "mod_failure_title": "TÍTULO",
   "mod_hung": "ELE CONTINUA E NÃO RESPONDE. PARA PARAR: ESC, START OU UM TOQUE.",
   "mod_needs": "PRECISA DE {mod} {versions} LIGADO.",
+  "mod_no_folder": "A PASTA DELE, MODS/{folder}, NÃO FOI ENCONTRADA. VOCÊ PODE JOGAR SEM ELE OU INSTALÁ-LO DE NOVO.",
+  "mod_no_manifest": "NÃO HÁ MOD.JSON NA PASTA DELE, MODS/{folder}. VOCÊ PODE JOGAR SEM ELE OU INSTALÁ-LO DE NOVO.",
   "mod_other_api": "SEU CÓDIGO É PARA A VERSÃO {api} DO QUE O JOGO OFERECE AOS MODS. ESTE JOGO TEM A VERSÃO {offered}.",
   "modes_game": "O JOGO",
   "modes_game_description": "O JOGO COMO ELE É,\nDESDE O COMEÇO.",

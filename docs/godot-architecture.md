@@ -607,7 +607,10 @@ placed from the `ShownView` and fills the display, not the standard screen.
   (`Game.Menus.ModsMode`): from a file, or from a GitHub repository's `Mods` folder, the project's own always among them
   and the player's added (`Game.Menus.ModRepository`,
   `GitHub`); a repository's version manifest gives each version of a mod the game versions it is made for, a range as
-  NuGet writes one (`NuGetVersion`, `VersionRange`), and a mod is offered at its newest version for the running game. The
+  NuGet writes one (`NuGetVersion`, `VersionRange`), and a mod is offered at its newest version for the running game. One
+  installed whose folder or manifest is missing or wrong is kept in the list unread, with why (`InstalledMod.Unread`,
+  #5113): the game starts without it and tells of it on the screen of a mod's failure, as of one that lacks what it
+  needs. The
   folders of the mods switched on are laid over the assets, the first over the rest (`ContentLibrary.LayOver`): a file
   is read from the first that holds it; a data file key by key, the first to give a key giving its value, a key none
   gives the assets', and a key given as `null` null (`Rebirth.Json.JsonLayers`: a missing key cascades, and an

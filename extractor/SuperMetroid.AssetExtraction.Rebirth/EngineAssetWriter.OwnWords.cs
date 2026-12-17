@@ -361,6 +361,8 @@ public sealed partial class EngineAssetWriter
         ["mod_other_api"] = "ITS CODE IS WRITTEN FOR VERSION {api} OF WHAT THE GAME OFFERS MODS. THIS GAME HAS VERSION {offered}.",
         ["mod_needs"] = "IT NEEDS {mod} {versions} SWITCHED ON.",
         ["mod_conflicts"] = "IT CANNOT BE SWITCHED ON BESIDE {mod}.",
+        ["mod_no_folder"] = "ITS FOLDER, MODS/{folder}, IS MISSING. YOU CAN PLAY WITHOUT IT, OR INSTALL IT AGAIN.",
+        ["mod_no_manifest"] = "THERE'S NO MOD.JSON IN ITS FOLDER, MODS/{folder}. YOU CAN PLAY WITHOUT IT, OR INSTALL IT AGAIN.",
         ["mods_set_aside"] = "LEFT OUT: IT IS WRONG",
         ["mod_hung"] = "IT GOES ON AND DOES NOT ANSWER. TO STOP IT: ESC, START, OR A TOUCH.",
         ["modes_heading"] = "PLAY",

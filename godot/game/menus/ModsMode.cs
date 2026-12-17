@@ -762,7 +762,8 @@ public partial class ModsMode(string? opens = null) : GameMode
         Page.Top => [new(Act.Installed), new(Act.Browse), new(Act.OpenSearch), new(Act.Repositories), new(Act.Import), new(Act.Back)],
         Page.Installed => [.. Mods.All.Select(mod => new Row(Act.OpenInstalled, mod.Id)), new(Act.Back)],
         Page.InstalledMod => key is { } id && Mods.Find(id) is var mod
-            ? [new(Act.Switch), .. mod.Options.Select(option => new Row(Act.SwitchOption, option.Id)), .. PagesOf(mod).Select(page => new Row(Act.OpenPage, page)), .. AboutRows(mod.Manifest), new(Act.MoveUp), new(Act.MoveDown), new(mod.Manifest.Source is null ? Act.Reload : Act.Update), new(Act.Uninstall), new(Act.Back)]
+            ? mod.Unread is not null ? [new(Act.Switch), new(Act.MoveUp), new(Act.MoveDown), new(Act.Reload), new(Act.Uninstall), new(Act.Back)]
+            : [new(Act.Switch), .. mod.Options.Select(option => new Row(Act.SwitchOption, option.Id)), .. PagesOf(mod).Select(page => new Row(Act.OpenPage, page)), .. AboutRows(mod.Manifest), new(Act.MoveUp), new(Act.MoveDown), new(mod.Manifest.Source is null ? Act.Reload : Act.Update), new(Act.Uninstall), new(Act.Back)]
             : throw new InvalidOperationException("A mod's page is of no mod."),
         Page.Browse => [.. (_offered ?? []).Select(mod => new Row(Act.OpenOffered, KeyOf(mod))), new(Act.Back)],
         Page.Search => [new(Act.Search), .. TagsOffered().Count > 0 ? [new Row(Act.Tag)] : Array.Empty<Row>(),
@@ -776,10 +777,10 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// The rows of a mod offered: DETAILS, and PREVIEWS where it has them; INSTALL where none of its id is installed;
-    /// else UPDATE where it is newer, and UNINSTALL.
+    /// else INSTALL where the one installed cannot be read (#5113), UPDATE where it is newer, and UNINSTALL.
     /// </summary>
     private Row[] OfferedRows(RepositoryMod offered) => InstalledAs(offered.Id) is { } installed
-        ? [.. AboutRows(offered.Manifest), .. NewerThan(offered, installed) ? [new Row(Act.Update)] : Array.Empty<Row>(), new(Act.Uninstall), new(Act.Back)]
+        ? [.. AboutRows(offered.Manifest), .. installed.Unread is not null ? [new Row(Act.Install)] : NewerThan(offered, installed) ? [new Row(Act.Update)] : Array.Empty<Row>(), new(Act.Uninstall), new(Act.Back)]
         : [.. AboutRows(offered.Manifest), new(Act.Install), new(Act.Back)];
 
     /// <summary>The pages of its own <paramref name="mod"/> gives, while it is on, by their data files (#4979).</summary>
@@ -918,7 +919,7 @@ public partial class ModsMode(string? opens = null) : GameMode
     }
 
     /// <summary>A mod installed's version and maker, and that it changes play, where it does; or that it is wrong and so is not laid, though it is on.</summary>
-    private string Described(InstalledMod mod) => Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id) ? Session.Text.Get("mods_set_aside") : mod.ChangesPlay ? $"{About(mod.Manifest)} {Session.Text.Get("mods_changes_play")}" : About(mod.Manifest);
+    private string Described(InstalledMod mod) => mod.Unread is not null || Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id) ? Session.Text.Get("mods_set_aside") : mod.ChangesPlay ? $"{About(mod.Manifest)} {Session.Text.Get("mods_changes_play")}" : About(mod.Manifest);
 
     /// <summary>A mod's version, and its maker where it names one.</summary>
     private string About(Rebirth.Values.ModManifestData manifest)

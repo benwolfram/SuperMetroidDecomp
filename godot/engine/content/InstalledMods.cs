@@ -84,9 +84,9 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// The mods installed in <paramref name="folder"/>, made if it is not there, each judged as changing play or not by
-    /// <paramref name="isLookOrSound"/>.
+    /// <paramref name="isLookOrSound"/>. One whose manifest cannot be read is among them, unread (<see cref="InstalledMod.Unread"/>).
     /// </summary>
-    /// <exception cref="ContentException">The list or a mod's manifest cannot be read, or a mod listed has no folder.</exception>
+    /// <exception cref="ContentException">The list cannot be read.</exception>
     public InstalledMods(string folder, Func<string, bool> isLookOrSound)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
@@ -100,7 +100,7 @@ public sealed partial class InstalledMods
         var installed = new Rebirth.Values.InstalledModsData();
         Read(list, installed.Deserialize);
         foreach (Rebirth.Values.InstalledModData mod in installed.Mods)
-            _mods.Add(Load(mod.Id, mod.On, mod.Options ?? []));
+            _mods.Add(LoadFrom(Path.Combine(_folder, mod.Id), mod.Id, mod.On, mod.Options ?? []));
         _sources.AddRange(installed.Sources);
     }
 
@@ -141,8 +141,11 @@ public sealed partial class InstalledMods
     /// own.
     /// </summary>
     public IReadOnlyList<string> Layers(bool playHeld) =>
-        [.. _mods.Where(mod => mod.On && !_setAside.ContainsKey(mod.Id))
+        [.. _mods.Where(IsPlayedWith)
             .SelectMany(mod => mod.Parts(option => option.On && !(playHeld && option.ChangesPlay), own: !(playHeld && mod.OwnFilesChangePlay)))];
+
+    /// <summary>Whether <paramref name="mod"/> is switched on and nothing found wrong with it keeps it out.</summary>
+    private bool IsPlayedWith(InstalledMod mod) => mod.On && mod.Unread is null && !_setAside.ContainsKey(mod.Id);
 
     /// <summary>
     /// The mods a recording made now is played again with, first first: the parts that change play of those switched on, and
@@ -151,7 +154,7 @@ public sealed partial class InstalledMods
     public IReadOnlyList<RecordedMod> ForRecording() =>
     [
         .. from mod in _mods
-           where mod.On && !_setAside.ContainsKey(mod.Id)
+           where IsPlayedWith(mod)
            let options = mod.Options.Where(option => option.On && (option.ChangesPlay || GivesControls(option.Folder))).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || GivesControls(mod.Folder) || options.Count > 0
            select new RecordedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
@@ -160,7 +163,6 @@ public sealed partial class InstalledMods
     private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
 
     /// <summary>Takes the mods' files as they are in their folders now, whatever was known of them: for one whose maker changes them there as the game runs.</summary>
-    /// <exception cref="ContentException">A mod's manifest cannot be read any more.</exception>
     internal void ReadAgain()
     {
         for (int at = 0; at < _mods.Count; at++)
@@ -196,13 +198,15 @@ public sealed partial class InstalledMods
     public IReadOnlyCollection<ModFailure> AllSetAside => _setAside.Values;
 
     /// <summary>
-    /// What keeps a mod switched on from being played with whatever its files hold: that its code is written for another
-    /// version than <paramref name="api"/> of what the game offers code, or that a mod it needs is not on, or that one it
-    /// cannot be beside is. Null where nothing does.
+    /// What keeps a mod switched on from being played with whatever its other files hold: that its manifest cannot be read,
+    /// that its code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod
+    /// it needs is not on, or that one it cannot be beside is. Null where nothing does.
     /// </summary>
     internal ModFailure? Unfit(int api)
     {
         InstalledMod[] on = [.. _mods.Where(mod => mod.On && !_setAside.ContainsKey(mod.Id))];
+        if (on.FirstOrDefault(mod => mod.Unread is not null) is { } unread)
+            return unread.Unread;
         foreach (InstalledMod mod in on)
         {
             ModFailure Wrong(string words, params (string, string)[] given) => new(mod.Id, mod.Manifest.Name, mod.Manifest.Version, null, 0, null, (words, given));
@@ -323,7 +327,7 @@ public sealed partial class InstalledMods
     }
 
     /// <summary>
-    /// Takes the mod <paramref name="id"/> away, its files with it. One played
+    /// Takes the mod <paramref name="id"/> away, its files with it where it still has any. One played
     /// with where it lies (<see cref="PlayWith"/>) is only played with no more, and what was installed in its place is there again.
     /// </summary>
     public void Uninstall(string id)
@@ -342,7 +346,8 @@ public sealed partial class InstalledMods
 
         _mods.Remove(mod);
         Changed();
-        Directory.Delete(mod.Folder, recursive: true);
+        if (Directory.Exists(mod.Folder))
+            Directory.Delete(mod.Folder, recursive: true);
     }
 
     /// <summary>Switches the mod <paramref name="id"/> on or off.</summary>
@@ -448,7 +453,7 @@ public sealed partial class InstalledMods
         if (Directory.Exists(folder))
             Directory.Delete(folder, recursive: true);
         Directory.Move(staging, folder);
-        InstalledMod placed = Load(manifest.Id, on, choices);
+        InstalledMod placed = LoadFrom(folder, manifest.Id, on, choices);
         if (at < 0)
             _mods.Add(placed);
         else
@@ -457,31 +462,29 @@ public sealed partial class InstalledMods
         return placed;
     }
 
-    /// <summary>The mod in its folder, as the list has it, its options switched as <paramref name="choices"/> says where it says.</summary>
-    /// <exception cref="ContentException">It has no folder, or its manifest cannot be read.</exception>
-    private InstalledMod Load(string id, bool on, IReadOnlyDictionary<string, bool> choices)
-    {
-        string folder = Path.Combine(_folder, id);
-        return Directory.Exists(folder) ? LoadFrom(folder, id, on, choices)
-            : throw new ContentException(Path.Combine(_folder, ListFile), $"lists the mod \"{id}\", which has no folder.");
-    }
-
-    /// <summary>The mod <paramref name="id"/> whose files lie in <paramref name="folder"/>, its options switched as <paramref name="choices"/> says where it says.</summary>
-    /// <exception cref="ContentException">Its manifest cannot be read.</exception>
+    /// <summary>
+    /// The mod <paramref name="id"/> whose files lie in <paramref name="folder"/>, its options switched as <paramref name="choices"/>
+    /// says where it says; unread where the folder or the manifest is not there, or the manifest is wrong or another mod's (#5113).
+    /// </summary>
     private InstalledMod LoadFrom(string folder, string id, bool on, IReadOnlyDictionary<string, bool> choices)
     {
+        if (!Directory.Exists(folder))
+            return Unread(new ModFailure(id, id, "", null, 0, null, ("mod_no_folder", [("folder", id)])));
+        string file = Path.Combine(folder, ManifestFile);
+        if (!File.Exists(file))
+            return Unread(new ModFailure(id, id, "", null, 0, null, ("mod_no_manifest", [("folder", id)])));
         Rebirth.Values.ModManifestData manifest;
         try
         {
-            manifest = ReadManifest(Path.Combine(folder, ManifestFile));
+            manifest = ManifestOf(File.ReadAllText(file));
         }
         catch (InvalidDataException wrong)
         {
-            throw new ContentException(Path.Combine(folder, ManifestFile), wrong.Message, wrong);
+            return Unread(new ModFailure(id, id, "", ManifestFile, 0, wrong.Message));
         }
 
         if (manifest.Id != id)
-            throw new ContentException(Path.Combine(folder, ManifestFile), $"names the mod \"{manifest.Id}\", in the folder of \"{id}\".");
+            return Unread(new ModFailure(id, id, "", ManifestFile, 0, $"It is for the mod \"{manifest.Id}\", but is in the folder of \"{id}\"."));
         bool ownFilesChangePlay = ChangesPlay(folder, path => path != ManifestFile && !path.StartsWith(OptionsFolder + "/", StringComparison.Ordinal));
 
         // An option whose folder is not there has no files to lay, and is not offered.
@@ -492,6 +495,13 @@ public sealed partial class InstalledMods
                 within, ChangesPlay(within, static _ => true));
         })];
         return new InstalledMod(id, manifest, on, folder, ownFilesChangePlay, options);
+
+        // The choices the player made of its options stay in the list, for when it is installed again.
+        InstalledMod Unread(ModFailure why) => new(id, new Rebirth.Values.ModManifestData { Id = id, Name = id, Version = "", GameVersions = "" }, on, folder, OwnFilesChangePlay: false,
+            [.. choices.Select(choice => new InstalledOption(choice.Key, choice.Key, null, choice.Value, Path.Combine(folder, OptionsFolder, choice.Key), ChangesPlay: false))])
+        {
+            Unread = why,
+        };
     }
 
     /// <summary>Whether a file in <paramref name="folder"/> whose path there <paramref name="counts"/> is not only look or sound.</summary>
@@ -642,6 +652,12 @@ public sealed record InstalledMod(string Id, Rebirth.Values.ModManifestData Mani
 
     /// <summary>Whether it is played with where it lies for as long as the program runs, and is not installed (<see cref="InstalledMods.PlayWith"/>).</summary>
     public bool IsTemporary { get; init; }
+
+    /// <summary>
+    /// Why its manifest could not be read; null where it was. One unread is never played with: its manifest is only its id, and
+    /// its options are only the player's choices of them.
+    /// </summary>
+    public ModFailure? Unread { get; init; }
 
     /// <summary>For one played with so, the mod installed under its id, which it stands in the place of; null where none is.</summary>
     internal InstalledMod? InPlaceOf { get; init; }

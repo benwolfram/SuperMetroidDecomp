@@ -484,6 +484,8 @@
   "mod_failure_title": "TITOLO",
   "mod_hung": "CONTINUA A GIRARE E NON RISPONDE. PER FERMARLA: ESC, START O UN TOCCO.",
   "mod_needs": "RICHIEDE {mod} {versions} ATTIVA.",
+  "mod_no_folder": "LA SUA CARTELLA, MODS/{folder}, NON È STATA TROVATA. PUOI GIOCARE SENZA O REINSTALLARLA.",
+  "mod_no_manifest": "NELLA SUA CARTELLA, MODS/{folder}, MANCA MOD.JSON. PUOI GIOCARE SENZA O REINSTALLARLA.",
   "mod_other_api": "IL SUO CODICE È SCRITTO PER LA VERSIONE {api} DI CIÒ CHE IL GIOCO OFFRE ALLE MOD. QUESTO GIOCO HA LA VERSIONE {offered}.",
   "modes_game": "IL GIOCO",
   "modes_game_description": "IL GIOCO COSÌ COM'È,\nDALL'INIZIO.",

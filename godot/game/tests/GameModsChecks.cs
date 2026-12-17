@@ -37,6 +37,26 @@ public sealed class GameModsChecks
         static string Told(ModPlay play) => string.Join(" ", play.Session.Mods.AllSetAside.Select(wrong => $"{wrong.Mod} {wrong.Words?.Name}"));
     }
 
+    /// <summary>The game started with a mod whose manifest is gone says so before its title, and goes on without the mod, which can be uninstalled (#5113).</summary>
+    [Check]
+    public void TheGameStartsWithoutAModThatCannotBeRead()
+    {
+        using var play = new ModPlay();
+        play.Install("needs", "1", static _ => { }, "\"requires\": { \"bare\": \"[1.0, 2.0)\" }");
+        play.Install("bare", "1", static _ => { });
+        File.Delete(Path.Combine(play.Mods.Find("bare").Folder, InstalledMods.ManifestFile));
+        play.Mods.ReadAgain();
+        play.Start();
+        Expect.Equal("bare mod_no_manifest, needs mod_needs", string.Join(", ", play.Session.Mods.AllSetAside.Select(wrong => $"{wrong.Mod} {wrong.Words?.Name}").Order()));
+        Expect.True(play.Session.Mode is ModFailureMode, $"{play.Session.Mode.GetType().Name} is in control");
+        play.Press(GameAction.Confirm);
+        Expect.True(play.Session.Mode is TitleMode, $"{play.Session.Mode.GetType().Name} is in control");
+        play.Session.Mods.Uninstall("needs");
+        play.Session.Mods.Uninstall("bare");
+        play.Session.LayMods();
+        Expect.Equal(0, play.Session.Mods.AllSetAside.Count);
+    }
+
     /// <summary>
     /// A saved game holds nothing of mods, and is played with them as they are now: updated, switched, its options switched
     /// and taken away; and what a save of an earlier build holds of them is passed over.

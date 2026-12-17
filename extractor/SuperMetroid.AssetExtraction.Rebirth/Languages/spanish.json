@@ -484,6 +484,8 @@
   "mod_failure_title": "TÍTULO",
   "mod_hung": "SIGUE EN MARCHA Y NO RESPONDE. PARA DETENERLO: ESC, START O UN TOQUE.",
   "mod_needs": "NECESITA {mod} {versions} ACTIVADO.",
+  "mod_no_folder": "NO SE ENCUENTRA SU CARPETA, MODS/{folder}. PUEDES JUGAR SIN ÉL O VOLVER A INSTALARLO.",
+  "mod_no_manifest": "FALTA MOD.JSON EN SU CARPETA, MODS/{folder}. PUEDES JUGAR SIN ÉL O VOLVER A INSTALARLO.",
   "mod_other_api": "SU CÓDIGO ES PARA LA VERSIÓN {api} DE LO QUE EL JUEGO OFRECE A LOS MODS. ESTE JUEGO TIENE LA VERSIÓN {offered}.",
   "modes_game": "EL JUEGO",
   "modes_game_description": "EL JUEGO TAL COMO ES,\nDESDE EL PRINCIPIO.",

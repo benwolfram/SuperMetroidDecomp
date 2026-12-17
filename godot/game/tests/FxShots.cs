@@ -329,17 +329,11 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The screen the touch controls are moved and resized on (#5084): as it opens; JUMP dragged left and made larger by its
-        // handle; and then left by a tap on BACK, the controls so over play; CLASSIC's; and as it lies over the options, at home
-        // and over the paused game, and left for them. "reset" drags and resizes JUMP as "dragged" does and taps RESET TO DEFAULT.
-        ("touchlayout_opens", Landing, "AtGunship", -1, -1, Facing.Right, false, 30),
-        ("touchlayout_dragged_swipe20to40x446y218left60_swipe50to70x347y179up20", Landing, "AtGunship", -1, -1, Facing.Right, false, 90),
-        ("touchlayout_left_swipe20to40x446y218left60_swipe50to70x347y179up20_touch100to103x240y135_set-touch_controls=true", Landing, "AtGunship", -1, -1, Facing.Right, false, 180),
-        ("touchlayout_reset_swipe20to40x446y218left60_swipe50to70x347y179up20_touch100to103x240y163", Landing, "AtGunship", -1, -1, Facing.Right, false, 180),
-        ("touchlayout_classic_set-touch_scheme=CLASSIC", Landing, "AtGunship", -1, -1, Facing.Right, false, 30),
-        ("touchlayout_home", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
-        ("touchlayout_overgame", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
-        ("touchlayout_overgame_left_touch40to43x240y135", Landing, "AtGunship", -1, -1, Facing.Right, false, 120),
+        // The game started with a mod whose manifest is gone (#5113): the screen that says so, in English and in French, and the mod's
+        // page, come to from it by MODS.
+        ("titlemods_unreadmod", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("titlemods_unreadmod_lang-french", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("titlemods_unreadmod_then_dc", Landing, "AtGunship", -1, -1, Facing.Right, false, 320),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
@@ -2096,7 +2090,8 @@ public partial class FxShots : Node
     /// repository; for a row "_modwords", the example mod, whose English words give the title's PRESS START as
     /// PRESS START TO BEGIN and nothing else; for a row "_redux", the project's Super Metroid Redux, its options as it is installed
     /// (#4859), or ending "_redux-&lt;option&gt;+&lt;option&gt;", with those options alone; for a row "_previews", a mod with tags, a long description and two preview pictures made here, one half the
-    /// screen and one the whole (#4859); for a row "_randomizer", the project's Randomizer (#4882); for every other, none.
+    /// screen and one the whole (#4859); for a row "_randomizer", the project's Randomizer (#4882); for a row "_unreadmod", a
+    /// mod whose manifest is gone (#5113); for every other, none.
     /// </summary>
     private static InstalledMods ShotMods(string row, string temp)
     {
@@ -2128,6 +2123,16 @@ public partial class FxShots : Node
             }
 
             return imported;
+        }
+
+        if (row.Contains("_unreadmod", StringComparison.Ordinal))
+        {
+            var unread = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
+            InstalledMod bare = unread.Install(folder => File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                InstalledMods.MadeManifest("music", "Randomizer").Serialize()));
+            File.Delete(Path.Combine(bare.Folder, InstalledMods.ManifestFile));
+            unread.ReadAgain();
+            return unread;
         }
 
         // A row "_gbamod" has the project's GBA controls installed (#5088).
