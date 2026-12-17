@@ -17,6 +17,11 @@ public partial class FxShotsDefinition : SuperMetroid
     /// <summary>The language a row's words are in from its first update, where it names one ("_lang-&lt;language&gt;").</summary>
     public string? Words { get; set; }
 
+    /// <summary>Whether a row is shown as in a movie, where it names one ("_movie").</summary>
+    public bool Movie { get; set; }
+
+    public override bool PlaysMovie => Movie;
+
     public override GameMode CreateFirstMode() => (First ?? throw new InvalidOperationException("No first mode."))();
 
     public override string Language(SettingValues settings) => Words ?? base.Language(settings);
@@ -327,6 +332,7 @@ public partial class FxShots : Node
         ("start_5088_gbabefore_lang-french", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
         ("touch_5088_set-touch_controls=true", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 140),
         ("touch_5088_set-touch_controls=true+touch_scheme=CLASSIC", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 140),
+        ("title_t5102_movie", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
         ("title_t5099_tassync", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
     ];
 
@@ -423,6 +429,7 @@ public partial class FxShots : Node
 
         var probe = new FxShotsDefinition
         {
+            Movie = room.Name.Contains("_movie", StringComparison.Ordinal),
             First = () =>
             {
                 Func<GameMode> play = () => room.X == -2 ? new PlayingMode(room.Scene, new RoomEntry(entry, PixelVelocity.Zero, room.Facing))
@@ -581,7 +588,7 @@ public partial class FxShots : Node
         if (room.Name.Contains("_gbabefore", StringComparison.Ordinal))
             options.Settings[Game.Settings.PlayerSettings.ControlStyle.Name] = "GBA";
 
-        // A row "_tassync" plays with TAS SYNC on, as a recording does.
+        // A row "_tassync" plays with the player's TAS SYNC on.
         if (room.Name.Contains("_tassync", StringComparison.Ordinal))
             Game.Settings.PlayerSettings.TasSync.Set(options.Settings, true);
 

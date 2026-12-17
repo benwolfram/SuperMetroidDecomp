@@ -4,6 +4,7 @@ using Engine.Input;
 using Engine.Tests;
 using Game.Menus;
 using Game.Settings;
+using Game.Tools;
 
 namespace Game.Tests.Glitches;
 
@@ -17,18 +18,25 @@ public sealed class TitleMenuChecks
     [Check]
     public void TheTitleOffersItsMenuWithTasSyncOn()
     {
-        Expect.Equal(typeof(OptionsMenuMode), LeftFor(GameAction.MenuDown, GameAction.Confirm));
-        Expect.Equal(typeof(FileSelectMode), LeftFor(GameAction.Confirm));
+        Expect.Equal(typeof(OptionsMenuMode), LeftFor(ProjectDefinition.Loaded, tasSync: true, GameAction.MenuDown, GameAction.Confirm));
+        Expect.Equal(typeof(FileSelectMode), LeftFor(ProjectDefinition.Loaded, tasSync: true, GameAction.Confirm));
     }
 
-    /// <summary>What the title, its opening cut short, is left for by <paramref name="presses"/> in turn at its rest, with TAS SYNC on.</summary>
-    private static Type LeftFor(params GameAction[] presses)
+    /// <summary>In a movie the title offers no menu, the player's TAS SYNC off: down does nothing, and a press goes to the choice of saved game, as on the cartridge (#5102).</summary>
+    [Check]
+    public void TheTitleOffersNoMenuInAMovie()
+    {
+        using AttractMovieGame movie = AttractMovieGame.Of(ProjectDefinition.Loaded, int.MaxValue);
+        Expect.Equal(typeof(FileSelectMode), LeftFor(movie, tasSync: false, GameAction.MenuDown, GameAction.Confirm));
+    }
+
+    /// <summary>What <paramref name="definition"/>'s title, its opening cut short, is left for by <paramref name="presses"/> in turn at its rest, the player's TAS SYNC as <paramref name="tasSync"/> has it.</summary>
+    private static Type LeftFor(GameDefinition definition, bool tasSync, params GameAction[] presses)
     {
         string saves = Path.Combine(Path.GetTempPath(), "title-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(saves);
-        GameDefinition definition = ProjectDefinition.Loaded;
         Options options = Options.Load(Path.Combine(saves, "options.json"), definition.StandardBindings);
-        PlayerSettings.TasSync.Set(options.Settings, true);
+        PlayerSettings.TasSync.Set(options.Settings, tasSync);
         var loop = new GameLoop { Name = "TitleLoop" };
         loop.Start(definition, new NothingPressed(), ContentLibrary.ForProject(), InstalledMods.None, new SaveFile(saves, definition.SaveSlots), options);
         TestRunner.Stage.AddChild(loop);

@@ -190,8 +190,9 @@ public static class PlayerSettings
     public static readonly PresetSetting Filter = new("filter");
 
     /// <summary>
-    /// Play held to the cartridge's frame for frame, for recorded movies (#4375): play goes by the cartridge's own view,
-    /// and the options that change what happens in play are set aside (<see cref="CartridgePlay"/>). Off by default.
+    /// The player's choice of play held to the cartridge's frame for frame (#4375): play goes by the cartridge's own view,
+    /// and the options that change what happens in play are set aside (<see cref="CartridgePlay"/>). Off by default. A
+    /// movie is held to it by a flag of its own (<see cref="SuperMetroid.PlaysMovie"/>, #5102).
     /// </summary>
     public static readonly FlagSetting TasSync = new("tas_sync", fallback: false);
 

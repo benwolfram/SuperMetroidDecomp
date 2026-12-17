@@ -67,6 +67,13 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.Content.AssetsMaker AssetsMaker => new ExtractorProgramAssets();
 #endif
 
+    /// <summary>
+    /// Whether the game is played as a movie (#5102): begun by what plays a recording of the cartridge or renders one,
+    /// never by a player. Play is then held to the cartridge's whatever the player's TAS SYNC is, and the title offers no
+    /// menu, as the cartridge's has none (<see cref="Settings.CartridgePlay"/>).
+    /// </summary>
+    public virtual bool PlaysMovie => false;
+
     /// <summary>The game starts on its title screen.</summary>
     public override GameMode CreateFirstMode() => new Menus.TitleMode();
 
@@ -98,7 +105,7 @@ public partial class SuperMetroid : GameDefinition
     /// </summary>
     public override string LayoutLanguage(GameText words) => Settings.LanguageSetting.CartridgeLanguageOf(words);
 
-    /// <summary>Play goes by the display unless it is held to the cartridge's (TAS SYNC, a demo, the opening).</summary>
+    /// <summary>Play goes by the display unless it is held to the cartridge's (TAS SYNC, a movie, a demo, the opening).</summary>
     public override bool PlaysByDisplay(GameSession session) => !Settings.CartridgePlay.Holds(session);
 
     /// <summary>
@@ -143,7 +150,7 @@ public partial class SuperMetroid : GameDefinition
             || path == Engine.Content.PictureNames.File;
     }
 
-    /// <summary>Play is held to the game's own while it is held to the cartridge's (<see cref="Settings.CartridgePlay"/>): TAS SYNC, or a recording played.</summary>
+    /// <summary>Play is held to the game's own while it is held to the cartridge's (<see cref="Settings.CartridgePlay"/>): TAS SYNC, a movie, or a recording played.</summary>
     public override bool HoldsPlayToItsOwn(GameSession session) => Settings.CartridgePlay.Holds(session);
 
     /// <summary>

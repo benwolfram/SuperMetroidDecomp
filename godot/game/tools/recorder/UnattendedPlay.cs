@@ -22,9 +22,9 @@ public abstract class UnattendedPlay : IRecordedPlay
     /// <summary>
     /// Begins <paramref name="definition"/> under <paramref name="host"/>, its sound played into <paramref name="sound"/>,
     /// its saves in a folder of its own named for <paramref name="kind"/>, drawn in <paramref name="look"/>, pressed by
-    /// <paramref name="input"/>, held to the cartridge's play (TAS SYNC) when <paramref name="asCartridge"/>.
+    /// <paramref name="input"/>.
     /// </summary>
-    protected UnattendedPlay(Node host, ISoundOutput sound, SuperMetroid definition, string kind, RecordedLook look, IInputSource input, bool asCartridge)
+    protected UnattendedPlay(Node host, ISoundOutput sound, SuperMetroid definition, string kind, RecordedLook look, IInputSource input)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(sound);
@@ -37,8 +37,6 @@ public abstract class UnattendedPlay : IRecordedPlay
         _saves = Path.Combine(Path.GetTempPath(), $"{kind}-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_saves);
         Options options = Options.Load(Path.Combine(_saves, "options.json"), definition.StandardBindings);
-        // Recordings of the cartridge play as the cartridge does (#4375).
-        Game.Settings.PlayerSettings.TasSync.Set(options.Settings, asCartridge);
         look.Apply(options.Settings);
         options.AddMissingControls(definition.StandardControls);
 

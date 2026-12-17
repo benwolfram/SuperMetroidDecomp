@@ -353,9 +353,9 @@ public partial class Ending : Cinematic
         Session.Saves.Write(Session.Slot, saved);
     }
 
-    /// <summary>Whether shoot or start is held to skip: never under TAS SYNC, where the ending plays through as on the cartridge.</summary>
+    /// <summary>Whether shoot or start is held to skip: never under TAS SYNC or in a movie, where the ending plays through as on the cartridge.</summary>
     private bool HoldsToSkip() =>
-        !Settings.PlayerSettings.TasSync.In(Session.Settings)
+        !Settings.CartridgePlay.HoldsThroughout(Session)
         && (Input.IsHeld(Engine.Input.GameAction.Attack) || Input.IsHeld(Engine.Input.GameAction.Pause));
 
     /// <summary>

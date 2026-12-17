@@ -20,6 +20,9 @@ public partial class MovieGame : SuperMetroid
     internal CapturedMusicLoadTime MusicLoads { get; } = new();
 
     /// <inheritdoc/>
+    public override bool PlaysMovie => true;
+
+    /// <inheritdoc/>
     protected override IRoomLoadPace RoomLoadPace => Loads;
 
     /// <summary>A recording plays as the cartridge played it: with none of the tester's assists, whatever they last kept.</summary>

@@ -235,9 +235,9 @@ public partial class Intro : Cinematic, Filters.IShownOnCrt
     protected override bool Play(int elapsed)
     {
         // Shoot or start held for five seconds skips the opening (#3034), and the new game begins, and so does a finger
-        // held on a touch screen, a long press (#4842); under TAS SYNC the hold does nothing, and the opening plays through
-        // as on the cartridge.
-        bool holding = !Settings.PlayerSettings.TasSync.In(Session.Settings) &&
+        // held on a touch screen, a long press (#4842); under TAS SYNC and in a movie the hold does nothing, and the
+        // opening plays through as on the cartridge.
+        bool holding = !Settings.CartridgePlay.HoldsThroughout(Session) &&
             (Input.IsHeld(Engine.Input.GameAction.Attack) || Input.IsHeld(Engine.Input.GameAction.Pause) || Input.Touches.Count > 0);
         if ((_skip ?? throw NotEntered()).Step(holding))
             return true;

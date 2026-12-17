@@ -22,8 +22,8 @@ public sealed class PlayViewChecks
         session.Shown.Resize(new Vector2I(400, 224));
         PixelRect view = session.Camera.View;
 
-        // The harness plays as the cartridge does, TAS SYNC on.
-        Expect.True(PlayerSettings.TasSync.In(session.Settings), "recordings are played with TAS SYNC on");
+        // The harness plays as the cartridge does, the player's TAS SYNC on.
+        Expect.True(PlayerSettings.TasSync.In(session.Settings), "the harness plays with TAS SYNC on");
         Expect.True(session.PlayView == view, "with TAS SYNC on, play goes by the camera's view");
 
         PlayerSettings.TasSync.Set(session.Options.Settings, false);

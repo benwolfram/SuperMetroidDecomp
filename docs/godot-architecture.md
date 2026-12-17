@@ -785,7 +785,8 @@ the engine part; do not work around it in the game.
 ## Checking parity
 
 The recorded movies are played through the game from their inputs (`godot/movie.ps1`) and compared with the cartridge on
-observable results, update by update ([SMV gameplay parity](smv-gameplay-parity.md)). Each must agree
+observable results, update by update ([SMV gameplay parity](smv-gameplay-parity.md)). What plays or renders one begins the
+game as a movie (`SuperMetroid.PlaysMovie`), held to the cartridge's play by that and not by the player's TAS SYNC. Each must agree
 to its end: they are what parity is judged by. A mismatch is investigated from the observable that differs; the fix is
 in the new design, not a step back toward the original's structure.
 
