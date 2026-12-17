@@ -15,8 +15,11 @@ public sealed class OptionsWindowChecks
     /// <summary>The most updates any one step of the check may take before it is taken to have failed.</summary>
     private const int Most = 400;
 
-    /// <summary>Where DISPLAY stands in the Graphics group, after LIGHTING and FILTER; and RESOLUTION on the Display page, after ASPECT RATIO.</summary>
-    private const int DisplayRow = 2, ResolutionRow = 1;
+    /// <summary>
+    /// How many presses down reach RESOLUTION on the GRAPHICS tab: past the LIGHTING group's four rows, the FILTER group's
+    /// FOLDER and PRESET (its STATUS only reports, and the cursor passes over it) and ASPECT RATIO.
+    /// </summary>
+    private const int ResolutionRow = 7;
 
     /// <summary>
     /// Over play, RESOLUTION steps the window's size and FULL SCREEN fills the screen, both set in the home layer, as the
@@ -38,11 +41,9 @@ public sealed class OptionsWindowChecks
         StepUntil(play, () => play.Session.Mode is OptionsMenuMode, "L held turns to the options", Actions.MenuPageLeft);
         play.Steps(fadeIn);
 
-        // GRAPHICS is the first group of the pause screen's options page (#4692); its window rows are on the Display
-        // page it opens, ASPECT RATIO first.
-        for (int row = 0; row < DisplayRow; row++)
-            Press(play, GameAction.MenuDown);
-        Press(play, GameAction.Confirm);
+        // GRAPHICS is the first tab of the pause screen's CONFIGURATION page, which opens on the row of tabs; its window
+        // rows are its DISPLAY group, ASPECT RATIO first.
+        Press(play, GameAction.MenuDown);
         for (int row = 0; row < ResolutionRow; row++)
             Press(play, GameAction.MenuDown);
         Press(play, GameAction.MenuRight);

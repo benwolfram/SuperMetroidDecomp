@@ -8,13 +8,15 @@ namespace Game.Menus;
 /// alone, the input of the control scheme whose button it takes, on the Mapping page, whether it is a sub-item of the row above it, whether the
 /// picture of the game shows blasts going off while it is chosen (#4452); whether it is on, for a row that is on or off;
 /// how full it is, from none to one, for a row that is a level; the group it stands in on a page of groups (#4692);
-/// whether it is the row a page is left by; and the glyphs of the message lettering shown in a line under its setting
-/// where it has them, in the room before the next row.
+/// whether it is the row a page is left by; the glyphs of the message lettering shown in a line under its setting where
+/// it has them, in the room before the next row; the words saying why it is held, while it is, where a look says so; and
+/// the words saying what it does, where a look says so.
 /// </summary>
 public sealed record OptionsRow(
     string Name, Func<string> Shows, Action<int>? Changes = null, Func<bool>? Locked = null, string? Opens = null,
     Action? OnConfirm = null, string? Binds = null, bool Sub = false, bool Blasts = false, Func<bool>? IsOn = null,
-    Func<float>? Level = null, string? Group = null, bool Leaves = false, Func<IReadOnlyList<string>>? Glyphs = null)
+    Func<float>? Level = null, string? Group = null, bool Leaves = false, Func<IReadOnlyList<string>>? Glyphs = null,
+    string? HeldWhy = null, string? About = null)
 {
     /// <summary>The mark after the name of a row that opens a page of its own, so that it reads as one: a glyph the game's fonts have for it.</summary>
     public const string OpensMark = ">";
@@ -24,6 +26,9 @@ public sealed record OptionsRow(
 
     /// <summary>Whether the row is a setting stepped one way or the other, as left and right step it, and the wheel (#4627).</summary>
     public bool Steps => Changes is not null && Binds is null && !Leaves && Opens is null && OnConfirm is null;
+
+    /// <summary>Whether the row only reports how something stands, as a filter's STATUS: nothing is set or done from it.</summary>
+    public bool Reports => Changes is null && Binds is null && !Leaves && Opens is null && OnConfirm is null;
 }
 
 /// <summary>

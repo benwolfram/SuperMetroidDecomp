@@ -25,6 +25,62 @@ public sealed partial class EngineAssetWriter
         // The options menu's pages, by their headings.
         ["menu_options"] = "OPTIONS",
         ["menu_configuration"] = "CONFIGURATION",
+
+        // The line at the foot of the pause screen's CONFIGURATION page, saying what the buttons do there: on the row of its
+        // tabs, and on a setting.
+        ["menu_hint_tab"] = "TAB",
+        ["menu_hint_settings"] = "SETTINGS",
+        ["menu_hint_change"] = "CHANGE",
+        ["menu_hint_choose"] = "CHOOSE",
+        ["menu_hint_tabs"] = "TABS",
+
+        // What that line says instead on a setting that is held, why it is.
+        ["menu_held_lights"] = "LOCKED WHILE ENABLE LIGHTS IS OFF",
+        ["menu_held_tas_sync"] = "LOCKED WHILE TAS SYNC IS ON",
+        ["menu_held_full_screen"] = "LOCKED WHILE FULL SCREEN IS ON",
+        ["menu_held_unmapped"] = "LOCKED FOR THIS SCHEME",
+
+        // The groups of the GAMEPLAY tab: the cartridge's own settings, and the options that change play.
+        ["menu_group_cartridge"] = "CARTRIDGE",
+        ["menu_group_quality_of_life"] = "QUALITY OF LIFE",
+
+        // The line at the foot of the pause screen's CONFIGURATION page saying what the setting chosen does.
+        ["menu_about_enable_lights"] = "LIGHT AND SHADOW IN EVERY ROOM.",
+        ["menu_about_darkness"] = "HOW DARK ROOMS ARE AWAY FROM LIGHTS.",
+        ["menu_about_visor_light"] = "HOW MUCH LIGHT THE VISOR CASTS AROUND SAMUS.",
+        ["menu_about_3d_effects"] = "BLASTS AND GLOWS LIGHT THE ROOM IN DEPTH.",
+        ["menu_about_aspect_ratio"] = "THE SHAPE OF THE PICTURE.",
+        ["menu_about_resolution"] = "THE SIZE OF THE WINDOW.",
+        ["menu_about_full_screen"] = "FILL THE WHOLE SCREEN.",
+        ["menu_about_renderer"] = "WHAT DRAWS THE GAME FROM ITS NEXT START.",
+        ["menu_about_in_use"] = "WHAT DRAWS THE GAME NOW.",
+        ["menu_about_restart"] = "START THE GAME AGAIN WITH THE NEW RENDERER.",
+        ["menu_about_style"] = "THE SET OF CONTROLS TO PLAY WITH.",
+        ["menu_about_mapping"] = "CHOOSE WHICH BUTTON DOES WHAT.",
+        ["menu_about_auto_run"] = "RUN WITHOUT HOLDING THE RUN BUTTON.",
+        ["menu_about_haptics"] = "FEEL THE BIG EXPLOSIONS AS A RUMBLE.",
+        ["menu_about_touch"] = "THE CONTROLS SHOWN ON THE TOUCH SCREEN.",
+        ["menu_about_touch_controls"] = "SHOW BUTTONS ON THE TOUCH SCREEN.",
+        ["menu_about_scheme"] = "HOW THE TOUCH BUTTONS ARE LAID OUT.",
+        ["menu_about_deadzone"] = "HOW FAR A STICK MOVES BEFORE IT COUNTS.",
+        ["menu_about_diagonal"] = "HOW FAR A STICK LEANS BEFORE IT READS AS A DIAGONAL.",
+        ["menu_about_background_input"] = "READ THE CONTROLLER WHILE THE WINDOW IS NOT IN FRONT.",
+        ["menu_about_icon_cancel"] = "A NEW ROOM PUTS AWAY THE ITEM CHOSEN AND LEAVES THE BEAM.",
+        ["menu_about_moonwalk"] = "WALK BACKWARDS WHILE AIMING.",
+        ["menu_about_tas_sync"] = "PLAY EXACTLY AS THE CARTRIDGE. LOCKS THE OPTIONS THAT CHANGE PLAY.",
+        ["menu_about_accurate_time"] = "THE CLEAR TIME COUNTS EVERY SECOND WITH DOORS AND PAUSES.",
+        ["menu_about_fast_doors"] = "DOORS OPEN AND ROOMS SCROLL IN FASTER.",
+        ["menu_about_fast_elevators"] = "ELEVATORS RIDE FASTER.",
+        ["menu_about_no_item_fanfare"] = "A SHORT SOUND IN PLACE OF THE ITEM FANFARE.",
+        ["menu_about_respin"] = "START A SPIN JUMP AGAIN IN THE AIR.",
+        ["menu_about_speedkeep"] = "KEEP DASH SPEED THROUGH A LANDING.",
+        ["menu_about_infinite_space_jump"] = "SPACE JUMP AT ANY SPEED OF FALL.",
+        ["menu_about_charge_saw"] = "A CHARGED BEAM CUTS WHAT IT TOUCHES AS THE SPIN DOES.",
+        ["menu_about_bgm"] = "HOW LOUD THE MUSIC IS.",
+        ["menu_about_sfx"] = "HOW LOUD THE SOUND EFFECTS ARE.",
+        ["menu_about_stereo"] = "HEAR A SOUND FROM ITS SIDE OF THE SCREEN.",
+        ["menu_about_language"] = "THE LANGUAGE OF THE WORDS IN THE GAME.",
+        ["menu_about_item_descriptions"] = "AN ITEM MESSAGE SAYS WHAT THE ITEM DOES.",
         ["menu_debug"] = "DEBUG",
         ["menu_graphics"] = "GRAPHICS",
         ["menu_controls"] = "CONTROLS",
@@ -138,7 +194,7 @@ public sealed partial class EngineAssetWriter
         ["menu_charge_saw"] = "CHARGE SAW",
 
         // Audio and text.
-        ["menu_bgm"] = "BGM",
+        ["menu_bgm"] = "MUSIC",
         ["menu_sfx"] = "SFX",
         ["menu_stereo"] = "STEREO",
         ["menu_language"] = "LANGUAGE",

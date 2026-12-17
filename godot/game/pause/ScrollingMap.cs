@@ -50,6 +50,12 @@ public partial class ScrollingMap : Node2D
     private Node2D? _signsUnder, _signsOver;
     private Vector2I _plane;
     private int _cell;
+
+    /// <summary>The frame's opening as its data gives it, on the screen: what <see cref="Widen"/> widens from.</summary>
+    private Rect2 _opening;
+
+    /// <summary>The cells the opening reaches past its own either side (<see cref="Widen"/>).</summary>
+    private int _widened;
     private Rect2I _bounds;
 
     /// <summary>How many pixels an update the map is moving each way.</summary>
@@ -87,6 +93,7 @@ public partial class ScrollingMap : Node2D
             Position = new Vector2(frameAt.X + opening.X, frameAt.Y + opening.Y), Size = new Vector2(opening.Width, opening.Height),
         };
         map.AddChild(window);
+        map._opening = new Rect2(window.Position, window.Size);
 
         // Enough cells to cover the screen wherever the map lies under it, and one more each way for a part cell.
         var cells = new Vector2I(data.ScreenWidth / cell + 1, data.ScreenHeight / cell + 1);
@@ -267,12 +274,37 @@ public partial class ScrollingMap : Node2D
         return bumped;
     }
 
+    /// <summary>
+    /// Has the opening reach <paramref name="cells"/> cells past its own either side, for a display wider than the
+    /// standard screen: more of the map shows beside it. Only what shows changes: where the map lies, how far it moves
+    /// and where it stops are as the standard screen has them.
+    /// </summary>
+    public void Widen(int cells)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(cells);
+        if (cells == _widened)
+            return;
+        ScrollingMapData data = Data();
+        int baseAcross = data.ScreenWidth / _cell + 1;
+        foreach (Control opening in new[] { Cells().GetParent<Control>(), MarkersOpening() })
+        {
+            opening.Position = new Vector2(_opening.Position.X - cells * _cell, _opening.Position.Y);
+            opening.Size = new Vector2(_opening.Size.X + 2 * cells * _cell, _opening.Size.Y);
+        }
+
+        foreach (MapView view in new[] { Cells(), Labels(), Markers() })
+            view.Window = new Vector2I(baseAcross + 2 * cells, view.Window.Y);
+        _widened = cells;
+        Place();
+    }
+
     /// <summary>Puts the map where it has been moved to.</summary>
     private void Place()
     {
         MapView cells = Cells(), labels = Labels(), markers = Markers();
         var first = new Vector2I(Mathf.FloorToInt((float)Scroll.X / _cell), Mathf.FloorToInt((float)Scroll.Y / _cell));
-        Vector2I at = first * _cell - Scroll + _plane;
+        // A widened opening's cells begin as many cells before the screen's first as it reaches past either side.
+        Vector2I at = (first - new Vector2I(_widened, 0)) * _cell - Scroll + _plane;
 
         // Both are drawn within the opening, whose corner their own place is measured from.
         cells.Position = at - (Vector2I)cells.GetParent<Control>().Position;
@@ -280,7 +312,7 @@ public partial class ScrollingMap : Node2D
         markers.Position = cells.Position;
         foreach (MapView view in new[] { cells, labels, markers })
         {
-            view.Centre = first + view.Window / 2;
+            view.Centre = first - new Vector2I(_widened, 0) + view.Window / 2;
             view.QueueRedraw();
         }
     }

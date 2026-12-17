@@ -43,6 +43,9 @@ public static class OptionsMenuLook
     private static readonly LabelSettings LargeLettering = GD.Load<LabelSettings>("res://game/menus/lettering_large.tres");
     private static readonly LabelSettings SmallLettering = GD.Load<LabelSettings>("res://game/menus/lettering_small.tres");
 
+    /// <summary>The font of the menus' small lettering, which another lettering may fall back on for the characters it lacks.</summary>
+    public static Font SmallFont => SmallLettering.Font;
+
     /// <summary>
     /// <paramref name="words"/> broken into lines of no more than <paramref name="most"/> characters, between words; a
     /// word longer than a line has a line to itself.
