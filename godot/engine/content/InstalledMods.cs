@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Engine.Content;
@@ -10,7 +9,7 @@ namespace Engine.Content;
 /// order with each switched on or off, in <c>installed.json</c> beside them, with the places the player added to find
 /// mods in. They are installed, switched, ordered and taken
 /// away only through the game, and nothing else writes where they lie, so the assets made again with an update leave
-/// them as they are. A mod's files lie in a folder of their version's within the mod's own. The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
+/// them as they are. The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
 /// the rest.
 /// </summary>
 /// <remarks>
@@ -70,6 +69,13 @@ public sealed partial class InstalledMods
     /// </summary>
     internal int Changes { get; private set; }
 
+    /// <summary>
+    /// How many times the files in the mods' folders have been made others: by a mod installed, in place of another of its
+    /// id or not, and by the files read again (<see cref="ReadAgain"/>). A mod's folder stays where it was through an update,
+    /// so what is laid is read again where this has changed (<see cref="Core.GameSession.LayMods"/>).
+    /// </summary>
+    internal int Revision { get; private set; }
+
     /// <summary>The mods switched on that cannot be played with as they are, each by its id with what is wrong (<see cref="SetAside"/>).</summary>
     private readonly Dictionary<string, ModFailure> _setAside = new(StringComparer.Ordinal);
 
@@ -101,28 +107,8 @@ public sealed partial class InstalledMods
         var installed = new Rebirth.Values.InstalledModsData();
         Read(list, installed.Deserialize);
         foreach (Rebirth.Values.InstalledModData mod in installed.Mods)
-            _mods.Add(Load(mod.Id, mod.Folder ?? KeptByVersion(mod.Id), mod.On, mod.Options ?? []));
+            _mods.Add(Load(mod.Id, mod.On, mod.Options ?? []));
         _sources.AddRange(installed.Sources);
-        if (installed.Mods.Any(mod => mod.Folder is null))
-            Save();
-    }
-
-    /// <summary>
-    /// Puts the files of the mod <paramref name="id"/>, which lie in the mod's own folder as they did before versions were
-    /// kept side by side, in a folder of their version's, and says which.
-    /// </summary>
-    private string KeptByVersion(string id)
-    {
-        string files = Path.Combine(_folder, id);
-        if (!Directory.Exists(files))
-            throw new ContentException(Path.Combine(_folder, ListFile), $"lists the mod \"{id}\", which has no folder.");
-        string moving = Path.Combine(_folder, Staging), version = VersionFolder(files);
-        if (Directory.Exists(moving))
-            Directory.Delete(moving, recursive: true);
-        Directory.Move(files, moving);
-        Directory.CreateDirectory(files);
-        Directory.Move(moving, Path.Combine(files, version));
-        return version;
     }
 
     /// <summary>
@@ -186,6 +172,7 @@ public sealed partial class InstalledMods
     {
         for (int at = 0; at < _mods.Count; at++)
             _mods[at] = LoadFrom(_mods[at].Folder, _mods[at].Id, _mods[at].On, _mods[at].Options.ToDictionary(option => option.Id, option => option.On)) with { IsTemporary = _mods[at].IsTemporary, InPlaceOf = _mods[at].InPlaceOf };
+        Revision++;
         Changed();
     }
 
@@ -198,16 +185,9 @@ public sealed partial class InstalledMods
     /// <summary>The mod the folder laid at <paramref name="folder"/> is of, and the path within it of the folder, its own or an option's; null where it is none of these mods'.</summary>
     internal (InstalledMod Mod, string Within)? HolderOf(string folder)
     {
-        if (!Installs)
+        if (_mods.FirstOrDefault(mod => folder == mod.Folder || folder.StartsWith(mod.Folder + Path.DirectorySeparatorChar, StringComparison.Ordinal)) is not { } holder)
             return null;
-        if (_mods.FirstOrDefault(mod => mod.IsTemporary && (folder == mod.Folder || folder.StartsWith(mod.Folder + Path.DirectorySeparatorChar, StringComparison.Ordinal))) is { } temporary)
-            return (temporary, folder == temporary.Folder ? "" : Path.GetRelativePath(temporary.Folder, folder).Replace(Path.DirectorySeparatorChar, '/') + "/");
-        string[] names = Path.GetRelativePath(_folder, folder).Split(Path.DirectorySeparatorChar);
-        if (names.Length < 2 || names[0] == "..")
-            return null;
-        InstalledMod mod = _mods.FirstOrDefault(mod => mod.Folder == Path.Combine(_folder, names[0], names[1]))
-            ?? Load(names[0], names[1], on: true, new Dictionary<string, bool>());
-        return (mod, string.Concat(names[2..].Select(name => name + "/")));
+        return (holder, folder == holder.Folder ? "" : Path.GetRelativePath(holder.Folder, folder).Replace(Path.DirectorySeparatorChar, '/') + "/");
     }
 
     /// <summary>
@@ -267,7 +247,7 @@ public sealed partial class InstalledMods
         {
             foreach (string file in Directory.EnumerateFiles(here.Folder, "*", SearchOption.AllDirectories))
             {
-                string copy = Path.Combine(to, here.Id, KeptAs(here), Path.GetRelativePath(here.Folder, file));
+                string copy = Path.Combine(to, here.Id, Path.GetRelativePath(here.Folder, file));
                 Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                 File.Copy(file, copy, overwrite: true);
             }
@@ -278,7 +258,6 @@ public sealed partial class InstalledMods
             Mods = [.. mods.Select(mod => new Rebirth.Values.InstalledModData
             {
                 Id = mod.Here.Id,
-                Folder = KeptAs(mod.Here),
                 On = true,
                 Options = mod.Here.Options.ToDictionary(option => option.Id, option => mod.Recorded.Options.Contains(option.Id)),
             })],
@@ -370,21 +349,8 @@ public sealed partial class InstalledMods
         }
 
         _mods.Remove(mod);
-        FilesChanged(id, kept: null);
-    }
-
-    /// <summary>
-    /// The files of the mod <paramref name="id"/> are others now, or gone: the list is written, and every version of it but
-    /// the one in <paramref name="kept"/> is taken away; null to keep none.
-    /// </summary>
-    private void FilesChanged(string id, string? kept)
-    {
         Changed();
-        string versions = Path.Combine(_folder, id);
-        foreach (string version in Directory.GetDirectories(versions).Where(version => version != kept))
-            Directory.Delete(version, recursive: true);
-        if (!Directory.EnumerateFileSystemEntries(versions).Any())
-            Directory.Delete(versions);
+        Directory.Delete(mod.Folder, recursive: true);
     }
 
     /// <summary>Switches the mod <paramref name="id"/> on or off.</summary>
@@ -483,45 +449,31 @@ public sealed partial class InstalledMods
     private InstalledMod Place(string staging)
     {
         Rebirth.Values.ModManifestData manifest = ReadManifest(Path.Combine(staging, ManifestFile));
-        string version = VersionFolder(staging), folder = Path.Combine(_folder, manifest.Id, version);
+        string folder = Path.Combine(_folder, manifest.Id);
         int at = _mods.FindIndex(mod => mod.Id == manifest.Id);
         bool on = at < 0 || _mods[at].On;
         Dictionary<string, bool> choices = at < 0 ? [] : _mods[at].Options.ToDictionary(option => option.Id, option => option.On);
         if (Directory.Exists(folder))
             Directory.Delete(folder, recursive: true);
-        Directory.CreateDirectory(Path.Combine(_folder, manifest.Id));
         Directory.Move(staging, folder);
-        InstalledMod placed = Load(manifest.Id, version, on, choices);
+        InstalledMod placed = Load(manifest.Id, on, choices);
         if (at < 0)
             _mods.Add(placed);
         else
             _mods[at] = placed;
-        FilesChanged(manifest.Id, folder);
+        Revision++;
+        Changed();
         return placed;
-    }
-
-    /// <summary>
-    /// What the folder of the version of a mod whose files lie in <paramref name="folder"/> is named: the version, with
-    /// whatever a folder's name may not hold made '-', and the first figures of what its files hold, so that a version
-    /// made again with other files has a folder of its own.
-    /// </summary>
-    private static string VersionFolder(string folder)
-    {
-        string version = ReadManifest(Path.Combine(folder, ManifestFile)).Version;
-        return $"{new string([.. version.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '+' ? c : '-')])}-{InstalledMod.HashOf(folder)[..8]}";
     }
 
     /// <summary>The mod in its folder, as the list has it, its options switched as <paramref name="choices"/> says where it says.</summary>
     /// <exception cref="ContentException">It has no folder, or its manifest cannot be read.</exception>
-    private InstalledMod Load(string id, string version, bool on, IReadOnlyDictionary<string, bool> choices)
+    private InstalledMod Load(string id, bool on, IReadOnlyDictionary<string, bool> choices)
     {
-        string folder = Path.Combine(_folder, id, version);
+        string folder = Path.Combine(_folder, id);
         return Directory.Exists(folder) ? LoadFrom(folder, id, on, choices)
-            : throw new ContentException(Path.Combine(_folder, ListFile), $"lists the mod \"{id}\", which has no folder {version}.");
+            : throw new ContentException(Path.Combine(_folder, ListFile), $"lists the mod \"{id}\", which has no folder.");
     }
-
-    /// <summary>What the folder of <paramref name="mod"/> is named where it is kept by its version: as it is, or as it would be installed.</summary>
-    private static string KeptAs(InstalledMod mod) => mod.IsTemporary ? VersionFolder(mod.Folder) : Path.GetFileName(mod.Folder);
 
     /// <summary>The mod <paramref name="id"/> whose files lie in <paramref name="folder"/>, its options switched as <paramref name="choices"/> says where it says.</summary>
     /// <exception cref="ContentException">Its manifest cannot be read.</exception>
@@ -639,7 +591,6 @@ public sealed partial class InstalledMods
             Mods = [.. _mods.Select(mod => mod.IsTemporary ? mod.InPlaceOf : mod).OfType<InstalledMod>().Select(mod => new Rebirth.Values.InstalledModData
             {
                 Id = mod.Id,
-                Folder = Path.GetFileName(mod.Folder),
                 On = mod.On,
                 Options = mod.Options.Count == 0 ? null : mod.Options.ToDictionary(option => option.Id, option => option.On),
             })],
@@ -706,28 +657,6 @@ public sealed record InstalledMod(string Id, Rebirth.Values.ModManifestData Mani
 
     /// <summary>The folders of it to lay, first first: those of its options <paramref name="option"/> takes, and its own where <paramref name="own"/>.</summary>
     internal IEnumerable<string> Parts(Func<InstalledOption, bool> option, bool own) => Options.Where(option).Select(each => each.Folder).Concat(own ? [Folder] : []);
-
-    /// <summary>One number for what the files of the folder at <paramref name="folder"/> hold, by their paths in it: what names a version's folder as it is installed, and nothing else.</summary>
-    internal static string HashOf(string folder)
-    {
-        // Godot's SHA-256, not .NET's: on Android .NET's crypto loads OpenSSL, which the phone lacks, and aborts the game (#5090).
-        using var all = new Godot.HashingContext();
-        all.Start(Godot.HashingContext.HashType.Sha256);
-        byte[] part = new byte[1 << 20];
-        foreach ((string path, string file) in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-            .Select(file => (Path: Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'), file)).OrderBy(file => file.Path, StringComparer.Ordinal))
-        {
-            all.Update(Encoding.UTF8.GetBytes(path + "\n"));
-            using var one = new Godot.HashingContext();
-            one.Start(Godot.HashingContext.HashType.Sha256);
-            using FileStream held = File.OpenRead(file);
-            while (held.Read(part) is > 0 and int length)
-                one.Update(part.AsSpan(0, length));
-            all.Update(one.Finish());
-        }
-
-        return Convert.ToHexStringLower(all.Finish());
-    }
 }
 
 /// <summary>An option of a mod installed (<see cref="InstalledMods"/>), a part of it the player switches on its own.</summary>

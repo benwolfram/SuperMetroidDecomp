@@ -155,23 +155,25 @@ public sealed class ModChecks
     }
 
     /// <summary>
-    /// A mod updated has a folder of the new version's own, so it is laid afresh: its data is the new version's, not what was
-    /// read of the old one when it was first laid. The same version made again with other files is another too.
+    /// A mod updated in place, its folder where it was, is read again where the mods' files have changed: its data is the
+    /// new version's, not what was read of the old one when it was first laid.
     /// </summary>
     [Check]
-    public void AModUpdatedIsReadAgain()
+    public void AModUpdatedInItsFolderIsReadAgain()
     {
         using var assets = new TempAssets().With("data/thing.json", "{\"value\": 0}");
         using var store = new ModStore();
-        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack"), ("data/thing.json", "{\"value\": 1}"u8.ToArray())), folder));
+        InstalledMod first = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack"), ("data/thing.json", "{\"value\": 1}"u8.ToArray())), folder));
+        Expect.Equal(Path.Combine(store.Folder, "pack"), first.Folder);
+        int laid = store.Mods.Revision;
         assets.Library.LayOver(store.Mods.Layers(playHeld: false));
-        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
-        Expect.True(assets.Library.LayOver(store.Mods.Layers(playHeld: false)), "another folder is laid");
+        InstalledMod second = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
+        Expect.Equal(first.Folder, second.Folder);
+        Expect.True(store.Mods.Revision != laid, "the update changes the mods' files");
+        assets.Library.LayOverChanged(store.Mods.Layers(playHeld: false));
         string read = "";
         assets.Library.ReadData("data/thing.json", text => read = text);
         Expect.True(read.Contains('2', StringComparison.Ordinal), $"the new version's data is read, not {read}");
-        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 3}"u8.ToArray())), folder));
-        Expect.True(assets.Library.LayOver(store.Mods.Layers(playHeld: false)), "made again, it is another");
     }
 
     [Check]
@@ -201,34 +203,16 @@ public sealed class ModChecks
         Expect.False(Directory.Exists(first.Folder));
     }
 
-    /// <summary>The mods installed before versions were kept side by side, each its files in its own folder, are found and put in a folder of their version's.</summary>
-    [Check]
-    public void AModInstalledBeforeVersionsWereKeptIsKept()
-    {
-        using var store = new ModStore();
-        string old = Path.Combine(store.Folder, "old");
-        Directory.CreateDirectory(Path.Combine(old, "data"));
-        (string name, byte[] manifest) = Manifest("old", "1.2 beta");
-        File.WriteAllBytes(Path.Combine(old, name), manifest);
-        File.WriteAllText(Path.Combine(old, "data", "a.txt"), "1");
-        File.WriteAllText(Path.Combine(store.Folder, "installed.json"), "{ \"mods\": [ { \"id\": \"old\", \"on\": true } ], \"sources\": [] }");
-        string folder = store.Mods.Find("old").Folder;
-        Expect.Equal(old, Path.GetDirectoryName(folder));
-        Expect.True(Path.GetFileName(folder).StartsWith("1.2-beta-", StringComparison.Ordinal), folder);
-        Expect.Equal("1", File.ReadAllText(Path.Combine(folder, "data", "a.txt")));
-        Expect.Equal(folder, new InstalledMods(store.Folder, static _ => true).Find("old").Folder);
-    }
-
     /// <summary>A name in the list of the mods installed that the game does not know is passed over, its own and a mod's (#5096).</summary>
     [Check]
     public void WhatTheListOfModsSaysThatIsNotKnownIsPassedOver()
     {
         using var store = new ModStore();
-        Directory.CreateDirectory(Path.Combine(store.Folder, "old", "1"));
+        Directory.CreateDirectory(Path.Combine(store.Folder, "old"));
         (string name, byte[] manifest) = Manifest("old", "1");
-        File.WriteAllBytes(Path.Combine(store.Folder, "old", "1", name), manifest);
+        File.WriteAllBytes(Path.Combine(store.Folder, "old", name), manifest);
         File.WriteAllText(Path.Combine(store.Folder, "installed.json"),
-            "{ \"mods\": [ { \"id\": \"old\", \"folder\": \"1\", \"on\": true, \"later\": 1 } ], \"sources\": [ \"a/b\" ], \"checked\": [ \"2.1.0|old/1\" ] }");
+            "{ \"mods\": [ { \"id\": \"old\", \"on\": true, \"later\": 1 } ], \"sources\": [ \"a/b\" ], \"checked\": [ \"2.1.0|old/1\" ] }");
         Expect.True(store.Mods.Find("old").On);
         Expect.Equal("a/b", string.Join(" ", store.Mods.Sources));
     }

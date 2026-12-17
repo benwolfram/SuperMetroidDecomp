@@ -47,7 +47,7 @@ public sealed class GameModsChecks
         using var play = new ModPlay();
         void Install(string version) => play.Install("mod", version, folder =>
         {
-            File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics);
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "made.json"), $"{{\"version\":{version}}}");
             File.WriteAllText(InstalledMods.PlaceIn(folder, "options/part/rules.json"), "{}");
         }, "\"options\": [{ \"id\": \"part\", \"name\": \"Part\", \"on\": false }]");
         Install("1");
@@ -77,7 +77,11 @@ public sealed class GameModsChecks
         {
             session.LayMods();
             Expect.True(session.LoadSlot() is not null, "the game is loaded");
-            return session.Content.Has("decisions.json") ? $"{Path.GetFileName(Path.GetDirectoryName(session.Content.FileOf("decisions.json")))![..1]} {session.Content.Has("rules.json")}" : "none";
+            if (!session.Content.Has("made.json"))
+                return "none";
+            string made = "";
+            session.Content.ReadData("made.json", text => made = text);
+            return $"{made.Single(char.IsAsciiDigit)} {session.Content.Has("rules.json")}";
         }
     }
 

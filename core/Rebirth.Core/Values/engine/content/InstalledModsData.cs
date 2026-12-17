@@ -25,12 +25,6 @@ public sealed partial class InstalledModData
     /// <summary>Its id, which names its folder.</summary>
     public string Id { get; set; } = "";
 
-    /// <summary>
-    /// The folder within the mod's own that holds the version installed, as versions are kept side by side (#4974); null in
-    /// a list written before they were, when the mod's own folder held its files.
-    /// </summary>
-    public string? Folder { get; set; }
-
     /// <summary>Whether it is switched on: laid over the assets.</summary>
     public bool On { get; set; }
 

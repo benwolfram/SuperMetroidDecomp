@@ -88,6 +88,9 @@ public sealed class GameSession
     /// <summary>What the mods were last laid for: their changes till then, and whether play was held. Null before they were.</summary>
     private (int Changes, bool Held)? _laidFor;
 
+    /// <summary>The mods' files as last laid over the assets (<see cref="InstalledMods.Revision"/>).</summary>
+    private int _laidRevision;
+
     /// <summary>Whether the session has been made, so that mods laid now are laid in place of others.</summary>
     private bool _begun;
 
@@ -116,7 +119,7 @@ public sealed class GameSession
                 if (Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
                     throw new ModException(unfit);
                 changed |= Lay(Mods.Layers(held));
-                _laidFor = (Mods.Changes, held);
+                (_laidFor, _laidRevision) = ((Mods.Changes, held), Mods.Revision);
                 return changed;
             }
             catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
@@ -135,14 +138,15 @@ public sealed class GameSession
     public void ReadModsAgain()
     {
         Mods.ReadAgain();
-        Content.LayOverChanged([]);
         LayMods();
     }
 
-    /// <summary>Lays the folders <paramref name="layers"/> over the assets.</summary>
+    /// <summary>Lays the folders <paramref name="layers"/> over the assets, read again where the mods' files are others than were laid, as a mod updated keeps its folder.</summary>
     private bool Lay(IReadOnlyList<string> layers)
     {
-        if (!Content.LayOver(layers))
+        if (Mods.Revision != _laidRevision)
+            Content.LayOverChanged(layers);
+        else if (!Content.LayOver(layers))
             return false;
         _text = null;
         _font = null;

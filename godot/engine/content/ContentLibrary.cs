@@ -287,7 +287,8 @@ public sealed class ContentLibrary
 
     /// <summary>
     /// Lays the folders at <paramref name="folders"/> over the tree as <see cref="LayOver"/> does, their files read again
-    /// though the folders are those laid already: a mod's being written, its files saved from an editor.
+    /// though the folders are those laid already: a mod's updated in its folder, or being written, its files saved from an
+    /// editor.
     /// </summary>
     /// <exception cref="DirectoryNotFoundException">A folder is not there.</exception>
     internal void LayOverChanged(IReadOnlyList<string> folders) => Lay(folders, filesChanged: true);
