@@ -36,6 +36,7 @@ public sealed partial class EngineAssetWriter
 
         // What that line says instead on a setting that is held, why it is.
         ["menu_held_lights"] = "LOCKED WHILE ENABLE LIGHTS IS OFF",
+        ["menu_held_hud_classic"] = "LOCKED WHILE HUD IS CLASSIC",
         ["menu_held_tas_sync"] = "LOCKED WHILE TAS SYNC IS ON",
         ["menu_held_full_screen"] = "LOCKED WHILE FULL SCREEN IS ON",
         ["menu_held_unmapped"] = "LOCKED FOR THIS SCHEME",
@@ -93,6 +94,8 @@ public sealed partial class EngineAssetWriter
         ["menu_mapping"] = "MAPPING",
         ["menu_advanced"] = "ADVANCED",
         ["menu_filter"] = "FILTER",
+        ["menu_hud_style"] = "HUD",
+        ["menu_weapon_readout"] = "WEAPON",
         ["menu_touch_mapping"] = "TOUCH MAPPING",
         ["menu_gamepad"] = "GAMEPAD",
         ["menu_touch"] = "TOUCH",
@@ -111,6 +114,12 @@ public sealed partial class EngineAssetWriter
         ["menu_control_style_modern"] = "MODERN",
         ["menu_touch_scheme_classic"] = "CLASSIC",
         ["menu_touch_scheme_modern"] = "MODERN",
+        ["menu_hud_style_classic"] = "CLASSIC",
+        ["menu_hud_style_floating"] = "FLOATING",
+        ["menu_hud_style_visor"] = "VISOR",
+        ["menu_weapon_readout_small"] = "SMALL",
+        ["menu_weapon_readout_large"] = "LARGE",
+        ["menu_weapon_readout_off"] = "OFF",
         ["menu_reveal_public"] = "PUBLIC",
         ["menu_reveal_secret"] = "SECRET",
 
@@ -205,6 +214,22 @@ public sealed partial class EngineAssetWriter
         ["menu_stereo"] = "STEREO",
         ["menu_language"] = "LANGUAGE",
         ["menu_item_descriptions"] = "ITEM DESCRIPTIONS",
+
+        // The directions as an item's message writes them in the cartridge's box ({down}).
+        ["word_up"] = "UP",
+        ["word_down"] = "DOWN",
+        ["word_left"] = "LEFT",
+        ["word_right"] = "RIGHT",
+
+        // A station's work as the visor reads it out, at work and done, in place of its done message: fourteen letters at most.
+        ["station_saving"] = "SAVING",
+        ["station_save_complete"] = "SAVE COMPLETE",
+        ["station_recharging"] = "RECHARGING",
+        ["station_energy_full"] = "ENERGY FULL",
+        ["station_reloading"] = "RELOADING",
+        ["station_missiles_full"] = "MISSILES FULL",
+        ["station_downloading"] = "DOWNLOADING",
+        ["station_map_updated"] = "MAP UPDATED",
 
         // The tester's debug page, and its glitch beams (#4585).
         ["menu_invincibility"] = "INVINCIBILITY",

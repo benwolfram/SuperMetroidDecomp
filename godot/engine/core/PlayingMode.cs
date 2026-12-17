@@ -223,6 +223,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
         if (terms.MayPause && Session.TakePauseRequest() is { } askedBy)
             return Session.Definition.CreatePauseMode(this, askedBy);
         Room.Step(input, WhatIsStopped(), this, opensStill);
+        Ui.StationReadout.Follow(this, Session);
 
         // A message asked for by the time the room's objects have played is shown at once: the rest of the update,
         // the room's and play's own, is played on the update the message hands back.

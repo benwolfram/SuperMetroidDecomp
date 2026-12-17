@@ -16,6 +16,22 @@ public abstract partial class GameHud : ScreenLayer
     {
     }
 
+    /// <summary>How tall the HUD's strip along the top of the screen is, in pixels; nought for a HUD with none.</summary>
+    public virtual int StripHeight => 0;
+
+    /// <summary>
+    /// Where a readout of play's own, as a station's (<see cref="StationReadout"/>), stands on <paramref name="display"/>:
+    /// the middle of the top of its letters, in the HUD's pixels, the standard screen's with the display's middle at its
+    /// middle. By default at the top centre, as high as the HUD leaves room, under its strip where it has one.
+    /// </summary>
+    public virtual Vector2I TopReadoutAt(ShownView display) => new(GameSession.StandardScreen.X / 2, StripHeight + 12);
+
+    /// <summary>
+    /// Whether a readout of play's own shows now: it takes the place of what the HUD shows where it stands, as
+    /// the escape's countdown, which shows again as the readout goes. Set by the readout.
+    /// </summary>
+    public bool TopReadoutShows { get; set; }
+
     /// <summary>Called as each room is set up and after each update of play, to show things as they now are.</summary>
     public abstract void Refresh(GameSession session, Room room);
 

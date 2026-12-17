@@ -168,6 +168,13 @@ public abstract partial class GameDefinition : Resource
     /// </summary>
     public abstract Ui.WrittenMessage? WritesMessage(GameSession session, string message, Ui.MessageLettering lettering);
 
+    /// <summary>
+    /// What a station whose done message is <paramref name="doneMessage"/> reads out while it works and once it is done,
+    /// as <paramref name="session"/> shows it now (<see cref="Ui.StationReadout"/>), in place of that message; null for a
+    /// station that shows its done message, as every one does unless a game says otherwise.
+    /// </summary>
+    public virtual (string Working, string Finished)? ReadsOutStationWork(GameSession session, string doneMessage) => null;
+
     /// <summary>The folder, within the assets tree, of the game's sounds: one file per sound, named for it.</summary>
     [Export]
     public string SoundFolder { get; set; } = "sounds";

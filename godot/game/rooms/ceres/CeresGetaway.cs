@@ -11,7 +11,8 @@ namespace Game.Rooms.Ceres;
 /// Ridley's getaway from Ceres and what follows it. Told to start as he leaves with the capsule, it shows him flying
 /// off over the turning floor toward the screen, throws Samus aside as he passes, and then begins the station's
 /// self-destruct: the warning comes up, the escape music starts, the words are typed out, and the countdown begins.
-/// The warning stays up, flashing, for as long as the room is there.
+/// The warning stays up, flashing, for as long as the room is there. In the VISOR HUD style the warning is light on
+/// Samus's visor, as the HUD is: the heading powers on as it comes up, and the words power on as they begin to be typed.
 /// Where he was killed instead (<see cref="StoryEvents.CeresRidleyKilled"/>) nobody flies off, and it begins with the self-destruct.
 /// </summary>
 /// <remarks>
@@ -131,6 +132,9 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
     private int _alarm = -1;
     private int _typedFor;
     private CanvasLayer? _warning;
+    // On the visor: the group the warning is lit through, and the updates since its heading came up.
+    private CanvasGroup? _visor;
+    private int _visorUpdates;
     private TypedText? _words;
     private Node2D? _subtitle;
     private IReadOnlyList<int[]> _wingStrideUpdates = [];
@@ -152,6 +156,11 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
                 // The warning's layer comes up, with nothing on it yet.
                 _warning = new ScreenLayer { Name = "Warning", Layer = 5 };
                 AddChild(_warning);
+                if (Game.Settings.PlayerSettings.MessagesOnVisor(room.Session.Settings))
+                {
+                    _visor = VisorLook.Group();
+                    _warning.AddChild(_visor);
+                }
                 (_stage, _wait) = (Stage.BeforeHeading, 8);
                 goto case Stage.BeforeHeading;
 
@@ -159,8 +168,9 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
                 if (--_wait > 0)
                     break;
                 ShowHeading(room);
+                _visorUpdates = 0;
                 room.Session.Sounds.RequestMusic(EscapeMusic);
-                (_stage, _wait) = (Stage.HoldingHeading, 128);
+                (_stage, _wait) = (Stage.HoldingHeading, HeadingHeld);
                 break;
 
             case Stage.HoldingHeading:
@@ -191,6 +201,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
                 throw new InvalidOperationException($"Ridley's getaway has no stage {_stage}.");
         }
 
+        DressVisor();
         return false;
     }
 
@@ -221,6 +232,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         room.Session.Progress.Record(StoryEvents.CeresRidleyEscaped);
         (_stage, _flown, _angle, _scroll) = (Stage.Flying, 0, 1, new Vector2I(-128, 32));
         (_capsule, _wings, _alarm, _typedFor) = (0, 0, -1, 0);
+        (_visor, _visorUpdates) = (null, -1);
         if (room.Session.Progress.Has(StoryEvents.CeresRidleyKilled))
         {
             BeginLastMoments();
@@ -331,7 +343,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         room.Content.ReadData(HeadingWords, words.Deserialize);
         PixelText heading = PlacedWords.Of(words, Vector2.Zero, room.Content, room.Session.Text);
         heading.Name = "Heading";
-        Warning().AddChild(heading);
+        Written().AddChild(heading);
     }
 
     private WingLeftoversData ReadWingLeftovers(ContentLibrary content)
@@ -352,7 +364,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
             UndelayedCharacters = layout.UndelayedLetters, Sound = layout.LetterSound, LettersPerSound = layout.LettersPerSound,
             Position = new Vector2(layout.X, layout.Y),
         };
-        Warning().AddChild(_words);
+        Written().AddChild(_words);
         _words.Type(room.Session.Text.Get(Message));
         _typedFor = 0;
         if (Subtitle.Length == 0)
@@ -365,7 +377,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
             return;
         _subtitle = new Node2D { Name = "Subtitle", Visible = false };
         PlacedWords.Lay(_subtitle, second.Words, room.Content, room.Session.Text);
-        Warning().AddChild(_subtitle);
+        Written().AddChild(_subtitle);
     }
 
     /// <summary>Moves the warning's flashing on, every fourth update.</summary>
@@ -374,11 +386,44 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         if (elapsed % 4 != 0 || AlarmColours.Count == 0)
             return;
         _alarm = (_alarm + 1) % AlarmColours.Count;
-        foreach (CanvasItem written in Warning().GetChildren().OfType<CanvasItem>())
+        foreach (CanvasItem written in Written().GetChildren().OfType<CanvasItem>())
             written.Modulate = AlarmColours[_alarm];
     }
 
     private CanvasLayer Warning() => _warning ?? throw new InvalidOperationException("The warning has not come up.");
+
+    /// <summary>What the warning's words are drawn in: the visor's group on the visor, else the warning's layer.</summary>
+    private Node Written() => _visor ?? (Node)Warning();
+
+    // The updates the heading is held before the words begin to be typed.
+    private const int HeadingHeld = 128;
+
+    /// <summary>
+    /// Lights the warning on the visor, from the update its heading came up: the heading, then the words, which begin
+    /// to power on as their typing begins.
+    /// </summary>
+    private void DressVisor()
+    {
+        if (_visor is null || _visorUpdates < 0 || !_visor.IsInsideTree())
+            return;
+        static Rect2I Area(Control written, Vector2 from) => new((Vector2I)(from + written.Position), (Vector2I)written.GetCombinedMinimumSize());
+        List<Rect2I> parts = VisorParts(
+            _visor.GetChildren().OfType<Control>().Select(written => Area(written, Vector2.Zero)),
+            _subtitle?.GetChildren().OfType<Control>().Select(line => Area(line, _subtitle.Position)) ?? []);
+        VisorLook.LightPage(_visor, parts, _visorUpdates++ / 60f, HeadingHeld / 60f);
+    }
+
+    /// <summary>
+    /// The parts the visor lights the warning in, in the order they power on: each of <paramref name="written"/>, as the
+    /// heading and then the words, and <paramref name="subtitle"/>'s lines joined to the last, as they show with it.
+    /// </summary>
+    public static List<Rect2I> VisorParts(IEnumerable<Rect2I> written, IEnumerable<Rect2I> subtitle)
+    {
+        List<Rect2I> parts = [.. written];
+        if (parts.Count > 0)
+            parts[^1] = subtitle.Aggregate(parts[^1], (part, line) => part.Merge(line));
+        return parts;
+    }
 
     private TurningFloor FloorOf() => GetNode(Floor) as TurningFloor
         ?? throw new InvalidOperationException($"Ridley's getaway \"{Name}\" is to turn \"{Floor}\", but that is no turning floor.");

@@ -87,4 +87,47 @@ public sealed class PlayerSettingsChecks
         PlayerSettings.EndingTime.Set(values, null);
         Expect.True(PlayerSettings.EndingTime.In(settings) is null);
     }
+
+    [Check]
+    public void TheHudIsClassicUntilSet()
+    {
+        var values = new Dictionary<string, string>();
+        var settings = new SettingValues(values);
+        Expect.Equal(PlayerSettings.ClassicHud, PlayerSettings.HudStyle.In(settings));
+        Expect.True(PlayerSettings.HudStyle.Choices.SequenceEqual([PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud]),
+            $"the HUD's choices are {string.Join(", ", PlayerSettings.HudStyle.Choices)}");
+    }
+
+    [Check]
+    public void TheWeaponReadoutIsSmallUntilSetAndEachChoiceIsKeptInTheOptionsFile()
+    {
+        Expect.Equal(PlayerSettings.SmallReadout, PlayerSettings.Weapon.In(new SettingValues(new Dictionary<string, string>())));
+        Expect.True(PlayerSettings.Weapon.Choices.Order(StringComparer.Ordinal).SequenceEqual([PlayerSettings.LargeReadout, PlayerSettings.NoReadout, PlayerSettings.SmallReadout]),
+            $"WEAPON's choices are {string.Join(", ", PlayerSettings.Weapon.Choices)}");
+
+        using var assets = new Engine.Tests.Content.TempAssets();
+        string file = Path.Combine(assets.Folder, "options.json");
+        foreach (string choice in new[] { PlayerSettings.NoReadout, PlayerSettings.LargeReadout, PlayerSettings.SmallReadout })
+        {
+            Options options = Options.Load(file, new Dictionary<string, List<string>>());
+            PlayerSettings.Weapon.Set(options.Settings, choice);
+            options.Save();
+            Options read = Options.Load(file, new Dictionary<string, List<string>>());
+            Expect.Equal(choice, PlayerSettings.Weapon.In(new SettingValues(read.Settings)));
+        }
+    }
+
+    /// <summary>The item messages are in the cartridge's box with the CLASSIC and FLOATING HUDs and on Samus's visor with VISOR's.</summary>
+    [Check]
+    public void MessagesAreOnTheVisorOnlyWithTheVisorHud()
+    {
+        var layer = new Dictionary<string, string>();
+        var settings = new SettingValues(layer);
+        Expect.False(PlayerSettings.MessagesOnVisor(settings), "in the cartridge's box by default");
+        foreach ((string style, bool onVisor) in new[] { (PlayerSettings.ClassicHud, false), (PlayerSettings.FloatingHud, false), (PlayerSettings.VisorHud, true) })
+        {
+            PlayerSettings.HudStyle.Set(layer, style);
+            Expect.Equal(onVisor, PlayerSettings.MessagesOnVisor(settings), $"with the {style} HUD");
+        }
+    }
 }

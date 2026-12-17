@@ -393,6 +393,13 @@ public partial class OptionsMenuMode : GameMode
             [
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
+                new(Words("menu_hud_style"), () => ChoiceWords(PlayerSettings.HudStyle, PlayerSettings.HudStyle.In(settings)),
+                    by => PlayerSettings.HudStyle.Step(settings, Session.Options.Settings, by)),
+                // The weapon readout, a sub-item of the HUD's: CLASSIC shows the strip whatever it is set to, so the row
+                // is held while CLASSIC is set.
+                new(Words("menu_weapon_readout"), () => ChoiceWords(PlayerSettings.Weapon, PlayerSettings.Weapon.In(settings)),
+                    by => PlayerSettings.Weapon.Step(settings, Session.Options.Settings, by),
+                    () => PlayerSettings.HudStyle.In(settings) == PlayerSettings.ClassicHud, Sub: true, HeldWhy: WordsIfHad("menu_held_hud_classic")),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
                 Flag("menu_reduced_motion", PlayerSettings.ReducedMotion),
                 Flag("menu_flashing", PlayerSettings.Flashing),

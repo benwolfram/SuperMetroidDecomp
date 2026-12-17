@@ -231,6 +231,32 @@ public sealed class TouchChecks
         Expect.True(play.Samus.State is XrayState, $"held, it opened the scope, in {play.Samus.State.GetType().Name}");
     }
 
+    /// <summary>
+    /// What would lie under a touch control, as the weapon readout in the bottom right does under SHOT, is raised clear
+    /// of every control; what lies under none is left where it is, and so is everything while the controls are hidden.
+    /// </summary>
+    [Check]
+    public void WhatWouldLieUnderAControlIsRaisedClearOfThem()
+    {
+        using GlitchPlay play = Play();
+        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
+        play.Steps(5);
+        Control shot = Overlay(play, "shot");
+        var overlay = (TouchOverlay)shot.GetParent();
+        var under = new Rect2I((Vector2I)shot.Position.Floor(), new Vector2I(20, 20));
+        Rect2I raised = overlay.Clear(under);
+        Expect.Equal(under.Position.X, raised.Position.X);
+        Expect.True(raised.Position.Y < under.Position.Y, $"raised from {under.Position.Y}, to {raised.Position.Y}");
+        foreach (Control control in overlay.GetChildren().OfType<Control>())
+            Expect.False(raised.Intersects(new Rect2I((Vector2I)control.Position.Floor(), (Vector2I)control.Size.Ceil())), $"clear of {control.Name}");
+
+        var free = new Rect2I(-10, -10, 4, 4);
+        Expect.Equal(free, overlay.Clear(free));
+        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "false";
+        play.Steps(2);
+        Expect.Equal(under, overlay.Clear(under));
+    }
+
     /// <summary>Until the player sets the scheme, the touch controls are MODERN (#4839).</summary>
     [Check]
     public void ModernIsTheSchemeUntilSet() =>

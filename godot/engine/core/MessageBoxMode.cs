@@ -7,7 +7,7 @@ namespace Engine.Core;
 /// A message being shown. The mode it was asked for in is kept beneath it and does not run. The game names how its
 /// messages are shown (<see cref="GameDefinition.MessageBoxFile"/>): each is seen through a window that opens and
 /// closes, as its <see cref="MessageBoxStyle"/> says, written out where the game writes it
-/// (<see cref="GameDefinition.WritesMessage"/>) and otherwise a picture of it. The answer is given to whoever asked as
+/// (<see cref="GameDefinition.WritesMessage"/>), in a band of the visor's where the message asks for one (<see cref="WrittenMessage.OnVisor"/>), and otherwise a picture of it. The answer is given to whoever asked as
 /// the mode beneath comes back.
 /// </summary>
 /// <remarks>
@@ -171,16 +171,36 @@ public partial class MessageBoxMode : GameMode
     {
         MessageBox box = _box ?? throw NotShown();
         MessageBoxStyle style = _style ?? throw NotShown();
-        (string, bool?) showing = (_shown, _asks ? _yes : null);
+        (string Message, bool? Answer) showing = (_shown, _asks ? _yes : null);
+
+        // A band that chooses its answer in place chooses the other, not laid again.
+        if (_showing is { } was && was != showing && was.Message == showing.Message && box.Shown is VisorBand { Chooses: true } chooser)
+        {
+            _showing = showing;
+            chooser.Choose(_yes);
+        }
+
         if (_showing != showing)
         {
             _showing = showing;
-            box.Show(Session.Definition.WritesMessage(Session, _shown, style.Lettering) is { } written
-                ? style.Lettering.Lay(written, Session.Content)
-                : style.Notice(_shown, _asks ? _yes : null, Session.Content, Session.Text));
+            box.Show(Session.Definition.WritesMessage(Session, _shown, style.Lettering) is { } written ? Laid(written) : style.Notice(_shown, _asks ? _yes : null, Session.Content, Session.Text));
+            if (_asks && box.Shown is VisorBand { Chooses: true } laid)
+                laid.Choose(_yes);
         }
 
         box.Open(style.CentreY, _radius, style.FullRadius);
+
+        // A written message in the style's lettering, or on the visor: a notice as one, an item's as its band.
+        Godot.Control Laid(WrittenMessage written)
+        {
+            if (!written.OnVisor)
+                return style.Lettering.Lay(written, Session.Content);
+            int dimTop = (_returnsTo as PlayingMode)?.Hud?.StripHeight ?? 0;
+            float loudness = Session.Definition.Volumes(Session).Sounds;
+            return written.Notice
+                ? VisorBand.LayNotice(written, style.Lettering, Session.Content, style.CentreY, dimTop, loudness)
+                : VisorBand.Lay(written, style.Lettering, Session.Content, style.CentreY, dimTop, loudness);
+        }
     }
 
     private static InvalidOperationException NotShown() => new("The message has not been shown.");
@@ -216,6 +236,7 @@ public partial class MessageBoxMode : GameMode
     private GameMode StepWindow(GameInput input, MessageBoxStyle style)
     {
         _closing = new ClosingSoundWork(MusicTurn: true, SoundTurns: 1);
+        _box?.Step();
         switch (_phase)
         {
             case Phase.BeforeOpening:

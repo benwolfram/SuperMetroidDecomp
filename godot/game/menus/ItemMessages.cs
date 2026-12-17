@@ -48,18 +48,41 @@ public static class ItemMessages
         GameText text = session.Text;
         if (!text.Has(message + "_description"))
             return null;
+        // Only the visor draws the item's picture: the cartridge's box shows none.
+        bool onVisor = PlayerSettings.MessagesOnVisor(session.Settings);
+        Godot.Texture2D? picture = onVisor ? PictureOf(session, message) : null;
         if (!PlayerSettings.ItemDescriptions.In(session.Settings)
             || (FirstOnly.TryGetValue(message, out string? typeFile) && !FirstOfItsKind(session, typeFile)))
         {
             return new WrittenMessage(text.Get(message + "_title"),
-                text.Has(message + "_cartridge") ? [Pieces(session, message, lettering, text.Get(message + "_cartridge"))] : []);
+                text.Has(message + "_cartridge") ? [Pieces(session, message, lettering, onVisor, text.Get(message + "_cartridge"))] : []) { Picture = picture, OnVisor = onVisor };
         }
         var lines = new List<IReadOnlyList<WrittenPiece>>();
         foreach (string line in text.Get(message + "_description").Split('\n'))
-            lines.Add(Pieces(session, message, lettering, line));
+            lines.Add(Pieces(session, message, lettering, onVisor, line));
+        int described = lines.Count;
         if (ControlsOf(session, message) is { } controls)
-            lines.Add(Pieces(session, message, lettering, text.Get(controls)));
-        return new WrittenMessage(text.Get(message + "_title"), lines);
+            lines.Add(Pieces(session, message, lettering, onVisor, text.Get(controls)));
+        return new WrittenMessage(text.Get(message + "_title"), lines) { Picture = picture, Described = described, OnVisor = onVisor };
+    }
+
+    /// <summary>
+    /// The picture of the item <paramref name="message"/> announces as it lay in the room, in the room's set of
+    /// graphics: its type's one picture, or the first of the timeline that shows it. None for a message no item's type
+    /// names (its type's file is <c>items/&lt;message&gt;.json</c>) or for an item with no picture.
+    /// </summary>
+    private static Godot.Texture2D? PictureOf(GameSession session, string message)
+    {
+        // An item's pictures are named for the graphics of the room it lies in: with no room in play there are none to name.
+        if (session.RoomInPlay?.Content is not { } content)
+            return null;
+        string typeFile = $"items/{message}.json";
+        if (!content.Has(typeFile))
+            return null;
+        ItemType type = ItemType.Read(content, typeFile);
+        string picture = type.Picture.Length > 0 ? type.Picture
+            : type.Timeline.Length > 0 && content.Has(type.Timeline) && Engine.Shared.FrameTimeline.Read(content, type.Timeline).Steps is [var first, ..] ? first.Picture : "";
+        return picture.Length > 0 && content.Has(picture) ? content.LoadTexture(picture) : null;
     }
 
     /// <summary>
@@ -100,9 +123,9 @@ public static class ItemMessages
         return schemes.Play.Has(input) ? schemes.Mapping.ButtonsOf(schemes.Play, input) : schemes.Mapping.MenuButtonsOf(schemes.Play, schemes.Menus, input);
     }
 
-    /// <summary>The pieces of a line of <paramref name="message"/>'s words: the words, and what is drawn for each thing in braces.</summary>
+    /// <summary>The pieces of a line of <paramref name="message"/>'s words: the words, and what is drawn for each thing in braces, in the cartridge's box or, <paramref name="onVisor"/>, on the visor.</summary>
     /// <exception cref="InvalidOperationException">A brace is not closed.</exception>
-    private static List<WrittenPiece> Pieces(GameSession session, string message, MessageLettering lettering, string line)
+    private static List<WrittenPiece> Pieces(GameSession session, string message, MessageLettering lettering, bool onVisor, string line)
     {
         var pieces = new List<WrittenPiece>();
         int at = 0;
@@ -123,6 +146,9 @@ public static class ItemMessages
             string named = line[(open + 1)..close];
             if (named == IconName)
                 pieces.Add(WrittenPiece.PictureAt(lettering.IconOf(message)));
+            // A direction is its word in the cartridge's box, as the cartridge writes it, and its arrow on the visor.
+            else if (named is "up" or "down" or "left" or "right" && !onVisor)
+                pieces.Add(WrittenPiece.Of(session.Text.Get("word_" + named)));
             else if (Glyph(session, lettering, named) is { } glyph)
                 pieces.Add(WrittenPiece.PictureAt(glyph));
             else
@@ -150,10 +176,14 @@ public static class ItemMessages
     /// (<see cref="Options.IsOldFaceButton"/>) and none since, the cartridge's glyph of the control the action is on, as long as
     /// the scheme played with has it on the same buttons as the cartridge's controls do.
     /// Confirming is not bound to a controller's button: its glyph is of the button the menus confirm on
-    /// (<see cref="FaceButtons.MenuButton"/>), whatever an options file from before #4896 binds it to.
+    /// (<see cref="FaceButtons.MenuButton"/>), whatever an options file from before #4896 binds it to. A direction is
+    /// always its arrow.
     /// </summary>
     private static string? Glyph(GameSession session, MessageLettering lettering, string action)
     {
+        // A direction is its arrow however it is given: a pad's way, a stick's, or a key.
+        if (action is "up" or "down" or "left" or "right")
+            return lettering.GlyphOf(action);
         IReadOnlyList<string> bound = ButtonsOf(session, action);
         string? cartridges = !session.Schemes.Play.Has(action) || bound.SequenceEqual(session.Schemes.Mapping.ButtonsOf(session.Definition.FirstScheme, action))
             ? lettering.GlyphOf(session.Options.ControlOf(action)) : null;
