@@ -336,6 +336,7 @@ public partial class FxShots : Node
         ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_gameplay", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
         ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_controls", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
         ("optionsmenuhome_t5075_lang-italian_pagenamed-menu_tas_sync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 40),
+        ("title_t5099_tassync", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
         ("title_t5075_lang-italian", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 60),
         ("titlemods_t5075_mods_lang-italian", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 300),
         ("landing_t5075_lang-italian_msg-gravity_suit", "res://game/rooms/crateria/landing_site.tscn", "-", -1, -1, Facing.Right, false, 90),

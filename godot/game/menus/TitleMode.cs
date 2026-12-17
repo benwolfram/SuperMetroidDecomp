@@ -4,7 +4,6 @@ using Engine.Input;
 using Engine.Shared;
 using Engine.Ui;
 using Engine.World;
-using Game.Settings;
 using Godot;
 
 namespace Game.Menus;
@@ -16,8 +15,8 @@ namespace Game.Menus;
 /// (#4860) and QUIT (#4461), with UPDATE above QUIT once a newer full release is known, which opens its page in the web
 /// browser (#4586), in the white lettering of the Godot game's own menus with their cursor and sounds: up and down
 /// choose, confirm or Start takes the choice, to the choice of saved game, to the options or the page of mods (each of
-/// which comes back to it at rest) or out of the game. Where play is held to the cartridge's (TAS SYNC) it offers nothing, as the cartridge's does: a press goes
-/// to the choice of saved game. Left alone for a while it shows its demos, a set of them at a time, and comes back from
+/// which comes back to it at rest) or out of the game. It offers them with TAS SYNC on too, which is switched off among the
+/// options. Left alone for a while it shows its demos, a set of them at a time, and comes back from
 /// its opening once a set has played through, or straight to its rest when a demo is cut short. The larva in its tube
 /// on the backdrop pulses throughout. Not the cartridge's: the Wrecked Ship's low haze lies over the lab's floor (#4536)
 /// and its green screens give off a flickering light (#4537).
@@ -173,7 +172,7 @@ public partial class TitleMode : GameMode
     private int _idle;
     private bool _starting;
 
-    /// <summary>The menu at rest and its cursor, where play is not held to the cartridge's; the options' data, whose cursor and sounds it has.</summary>
+    /// <summary>The menu at rest and its cursor; the options' data, whose cursor and sounds it has.</summary>
     private MenuRows? _menu;
     private readonly TapTake _tapTake = new();
     private ScreenLayer? _menuLayer;
@@ -228,8 +227,7 @@ public partial class TitleMode : GameMode
         layer.AddChild(_copyright);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);
-        if (!CartridgePlay.Holds(Session))
-            LayMenu(layer);
+        LayMenu(layer);
         if (_beginning is Beginning.AtRest or Beginning.FromOptions or Beginning.FromMods)
         {
             Rest(rebuilt: true);
@@ -323,14 +321,8 @@ public partial class TitleMode : GameMode
                 // Being left alone long enough wins over a press on the same update.
                 if (DemoSets(data).Count > 0 && ++_idle >= data.DemoAfterUpdates)
                     (_doing, pressed) = (Doing.ToDemo, false);
-                else if (_menu is not null)
-                {
-                    if (StepMenu(input) is not { } doing)
-                        return this;
+                else if (StepMenu(input) is { } doing)
                     _doing = doing;
-                }
-                else if (pressed)
-                    _doing = Doing.ToSavedGames;
                 else
                     return this;
 
@@ -644,8 +636,7 @@ public partial class TitleMode : GameMode
             ShowFaded(copyright, _copyrightFade, data.Opening.Copyright);
 
         // The menu shows as the title rests.
-        if (_menu is { } menu)
-            menu.Visible = (_cursor ?? throw NotShown()).Visible = true;
+        (_menu ?? throw NotShown()).Visible = (_cursor ?? throw NotShown()).Visible = true;
     }
 
     /// <summary>Takes the letters of a card away.</summary>
