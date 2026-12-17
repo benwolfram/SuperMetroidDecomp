@@ -12,4 +12,7 @@ public sealed partial class ReadoutBeamData
 
     /// <summary>Its picture fully charged.</summary>
     public string LitPicture { get; set; } = "";
+
+    /// <summary>The colour of its bar and its dot.</summary>
+    public string Colour { get; set; } = "";
 }

@@ -131,21 +131,66 @@ public sealed class StationMessagesChecks
     {
         var clock = new StationBarClock();
         for (int update = 0; update < 60; update++)
-            clock = clock.Step(update / 60f, tells: true);
+            clock = clock.Step(update / 60f, tells: true, moves: true);
         Expect.True(clock.Percent is > 80 and < 100 && !clock.Ending, $"nearly done it shows {clock.Percent}%");
-        clock = clock.Step(1, tells: true);
+        clock = clock.Step(1, tells: true, moves: true);
         Expect.True(clock.Flashing && clock.Percent == 100, "it flashes as the work is done");
         for (int update = 0; update < StationBarClock.Flash; update++)
-            clock = clock.Step(null, tells: true);
+            clock = clock.Step(null, tells: true, moves: true);
         Expect.True(clock.Finished && !clock.Gone, "it says the work is done after its flash");
         for (int update = 0; update < StationBarClock.Hold + StationBarClock.Off; update++)
-            clock = clock.Step(null, tells: true);
+            clock = clock.Step(null, tells: true, moves: true);
         Expect.True(clock.Gone, "it is gone once it has held and powered off");
 
-        var untold = new StationBarClock().Step(0.9f, tells: false).Step(1, tells: false);
-        Expect.False(untold.Ending, "where the message tells, the bar does not");
-        untold = untold.Step(null, tells: false);
-        Expect.True(untold.Ending && !untold.Finished, "it powers off as the work ends");
+        var untold = new StationBarClock().Step(0.9f, tells: false, moves: true);
+        Expect.False(untold.Ending, "it shows the work while it goes on");
+        untold = untold.Step(1, tells: false, moves: true);
+        Expect.True(untold.Ending && !untold.Finished, "where the message tells, the bar powers off as the work is done, telling nothing itself");
+    }
+
+    /// <summary>For a player who asked for less motion the bar has all its cells from its first update, and is gone as it ends (#5152).</summary>
+    [Check]
+    public void WithReducedMotionTheBarIsWholeAtOnceAndGoneAsItEnds()
+    {
+        StationBarClock still = new StationBarClock().Step(0.1f, tells: true, moves: false), moving = new StationBarClock().Step(0.1f, tells: true, moves: true);
+        Expect.Equal(StationBarClock.Cells, still.CellsShown, "every cell shows on its first update");
+        Expect.Equal(0, moving.CellsShown, "where it moves, its cells come on after it powers on");
+        for (int update = 0; update <= StationBarClock.Flash + StationBarClock.Hold; update++)
+            (still, moving) = (still.Step(update == 0 ? 1 : null, tells: true, moves: false), moving.Step(update == 0 ? 1 : null, tells: true, moves: true));
+        Expect.True(still.Ending && still.Gone, "it is gone as it ends");
+        Expect.True(moving.Ending && !moving.Gone, "where it moves, it powers off first");
+    }
+
+    /// <summary>
+    /// A station whose done message the bar has no words for, as a mod's may be, shows its message and lets Samus go with
+    /// every HUD: with VISOR it has no bar (#5162).
+    /// </summary>
+    [Check]
+    public void AStationTheBarHasNoWordsForShowsItsMessageWithEveryHud()
+    {
+        foreach (string style in Styles)
+        {
+            using var play = new GlitchPlay("rooms/brinstar/green_brinstar_missile_refill.room", PixelPosition.FromWhole(130, 150), Facing.Left, tasSync: false);
+            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
+            play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
+            play.Samus.Inventory.Restore(Amounts.Missiles, 2);
+            Engine.World.Objects.Station station = play.Room.Objects.OfType<Engine.World.Objects.Station>().Single();
+            station.DoneMessage = "charge_beam";
+            play.Steps(30);
+            bool shown = false;
+            for (int update = 0; update < 1200 && (update < 60 || play.Samus.State is UsingStationState || play.Session.Mode is not PlayingMode); update++)
+            {
+                shown |= play.Session.Mode is MessageBoxMode;
+                Expect.False(PlayingHud(play).FindChild("StationBar", true, false) is not null, $"with the {style} HUD the station has no bar");
+                if (update % 2 == 0)
+                    play.Step(GameAction.Left, GameAction.Confirm, GameAction.Jump);
+                else
+                    play.Step(GameAction.Left);
+            }
+
+            Expect.True(shown, $"with the {style} HUD the station shows its message");
+            Expect.True(play.Session.Mode is PlayingMode && play.Samus.State is not UsingStationState, $"with the {style} HUD she is let go");
+        }
     }
 
     /// <summary>
@@ -155,24 +200,34 @@ public sealed class StationMessagesChecks
     [Check]
     public void AStationTakesTheSameUpdatesWithEveryHudInHeldPlay()
     {
+        // Confirm is pressed on every other update, beginning with the first and then with the second, so that a style an
+        // update slower than another is seen whichever update the cartridge takes it on (#5164).
         foreach ((string room, int x, GameAction toward) in new[]
                  {
                      ("rooms/brinstar/green_brinstar_missile_refill.room", 130, GameAction.Left), ("rooms/crateria/crateria_map.room", 110, GameAction.Right),
                  })
         {
-            int classic = Took(room, x, toward, PlayerSettings.ClassicHud, movie: false);
-            foreach (bool movie in new[] { false, true })
+            foreach (bool odd in new[] { false, true })
             {
-                Expect.Equal(classic, Took(room, x, toward, PlayerSettings.FloatingHud, movie), $"{room} with the FLOATING HUD, as a movie {movie}");
-                Expect.Equal(classic, Took(room, x, toward, PlayerSettings.VisorHud, movie), $"{room} with the VISOR HUD, as a movie {movie}");
+                int classic = Took(room, x, toward, PlayerSettings.ClassicHud, movie: false, odd);
+                foreach (bool movie in new[] { false, true })
+                {
+                    Expect.Equal(classic, Took(room, x, toward, PlayerSettings.FloatingHud, movie, odd), $"{room} with the FLOATING HUD, as a movie {movie}, pressed on {(odd ? "odd" : "even")} updates");
+                    Expect.Equal(classic, Took(room, x, toward, PlayerSettings.VisorHud, movie, odd), $"{room} with the VISOR HUD, as a movie {movie}, pressed on {(odd ? "odd" : "even")} updates");
+                }
             }
         }
     }
 
-    /// <summary>How many updates pass from a station in <paramref name="room"/> taking Samus until it lets her go or the game pauses, every message dismissed as soon as it can be.</summary>
-    private static int Took(string room, int x, GameAction toward, string style, bool movie)
+    /// <summary>
+    /// How many updates pass from a station in <paramref name="room"/> taking Samus until it lets her go or the game pauses,
+    /// every message dismissed as soon as it can be: confirm pressed on every other update, beginning with the first, or the
+    /// second where <paramref name="odd"/>. Play is held to the cartridge's by TAS SYNC unless it is a <paramref name="movie"/>,
+    /// or, where <paramref name="held"/> is false, by neither. <paramref name="atEnd"/> is told of the play as it ends.
+    /// </summary>
+    private static int Took(string room, int x, GameAction toward, string style, bool movie, bool odd = false, bool held = true, Action<GlitchPlay>? atEnd = null)
     {
-        using var play = new GlitchPlay(room, PixelPosition.FromWhole(x, 150), toward == GameAction.Left ? Facing.Left : Facing.Right, tasSync: !movie);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(x, 150), toward == GameAction.Left ? Facing.Left : Facing.Right, tasSync: held && !movie);
         ((GlitchGame)play.Session.Definition).Movie = movie;
         PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
@@ -190,13 +245,47 @@ public sealed class StationMessagesChecks
         {
             if (updates == 1200)
                 throw new CheckFailedException($"{room} with the {style} HUD: the station is not done with her after 1200 updates, in {play.Session.Mode.GetType().Name}.");
-            if (updates % 2 == 0)
+            if (updates % 2 == (odd ? 1 : 0))
                 play.Step(GameAction.Confirm, GameAction.Jump);
             else
                 play.Step();
         }
 
+        atEnd?.Invoke(play);
         return updates;
+    }
+
+    /// <summary>
+    /// Once the map screen has opened after a map station, no bar of its work is left up over it (#5151): with the VISOR HUD,
+    /// play held to the cartridge's by TAS SYNC, as a movie, and not held.
+    /// </summary>
+    [Check]
+    public void NoBarIsUpOverTheMapScreen()
+    {
+        foreach ((bool held, bool movie) in new[] { (true, false), (false, true), (false, false) })
+        {
+            Took("rooms/crateria/crateria_map.room", 110, GameAction.Right, PlayerSettings.VisorHud, movie, held: held, atEnd: play =>
+            {
+                Expect.True(play.Session.Mode is PauseScreen, "the map screen is open");
+                play.Steps(3);
+                Expect.False(play.Session.Mode.FindChild("StationBar", true, false) is StationBar { } bar && bar.IsVisibleInTree() && !bar.IsQueuedForDeletion(),
+                    $"no bar is up over the map screen, TAS SYNC {held}, as a movie {movie}");
+                Expect.False(PlayingHud(play).FindChild("StationBar", true, false) is StationBar { } left && left.IsVisibleInTree() && !left.IsQueuedForDeletion(),
+                    $"the HUD over the map screen shows no bar, TAS SYNC {held}, as a movie {movie}");
+            });
+        }
+    }
+
+    /// <summary>The HUD of the play under whatever is shown now.</summary>
+    private static GameHud PlayingHud(GlitchPlay play)
+    {
+        for (GameMode? mode = play.Session.Mode; mode is not null; mode = mode.Keeps)
+        {
+            if (mode is PlayingMode { Hud: { } hud })
+                return hud;
+        }
+
+        throw new CheckFailedException("No play is under what is shown.");
     }
 
     /// <summary>

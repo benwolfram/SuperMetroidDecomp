@@ -118,30 +118,45 @@ public sealed class VisorMotionChecks
     }
 
     /// <summary>
-    /// While play is held to the cartridge's the game over page takes its answer on the same update with every HUD; else on the
-    /// visor it waits until its last line has lit, unless the player asked for less motion.
+    /// While play is held to the cartridge's, by TAS SYNC or as a movie's game (#5156), the game over page takes its answer on
+    /// the same update with every HUD; else on the visor it waits until its last line has lit, unless the player asked for less
+    /// motion. Down is pressed on every other update, beginning with the first and then with the second, so that a style an
+    /// update slower than another is seen whichever update the cartridge takes it on (#5164).
     /// </summary>
     [Check]
     public void TheGameOverPageTakesItsAnswerWhenTheCartridgesDoesInHeldPlay()
     {
-        int classic = Answered(PlayerSettings.ClassicHud, held: true);
-        Expect.Equal(classic, Answered(PlayerSettings.FloatingHud, held: true), "with the FLOATING HUD");
-        Expect.Equal(classic, Answered(PlayerSettings.VisorHud, held: true), "with the VISOR HUD");
-        Expect.True(Answered(PlayerSettings.VisorHud, held: false) > Answered(PlayerSettings.ClassicHud, held: false), "the visor's page lights at its own pace in play of its own");
-        Expect.Equal(Answered(PlayerSettings.ClassicHud, held: false), Answered(PlayerSettings.VisorHud, held: false, PlayerSettings.ReducedMotion), "with REDUCED MOTION it fades in as the cartridge's does");
+        foreach (bool odd in new[] { false, true })
+        {
+            string pressed = odd ? "pressed on odd updates" : "pressed on even updates";
+            int classic = Answered(PlayerSettings.ClassicHud, Held.TasSync, odd);
+            foreach (Held held in new[] { Held.TasSync, Held.Movie })
+            {
+                foreach (string style in new[] { PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud })
+                    Expect.Equal(classic, Answered(style, held, odd), $"with the {style} HUD, held by {held}, {pressed}");
+            }
+
+            Expect.True(Answered(PlayerSettings.VisorHud, Held.No, odd) > Answered(PlayerSettings.ClassicHud, Held.No, odd), $"the visor's page lights at its own pace in play of its own, {pressed}");
+            Expect.Equal(Answered(PlayerSettings.ClassicHud, Held.No, odd), Answered(PlayerSettings.VisorHud, Held.No, odd, PlayerSettings.ReducedMotion),
+                $"with REDUCED MOTION it fades in as the cartridge's does, {pressed}");
+        }
     }
 
-    /// <summary>On which update of the page its cursor first moves, down pressed on every other one.</summary>
-    private static int Answered(string style, bool held, params FlagSetting[] on)
+    /// <summary>What holds play to the cartridge's: nothing, the player's TAS SYNC, or a movie being played.</summary>
+    private enum Held { No, TasSync, Movie }
+
+    /// <summary>On which update of the page its cursor first moves, down pressed on every other one, the first or the second.</summary>
+    private static int Answered(string style, Held held, bool odd, params FlagSetting[] on)
     {
         using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Rebirth.Shared.Facing.Right,
-            tasSync: held, settingsOn: on, first: () => new GameOverWithHud { Style = style });
+            tasSync: held == Held.TasSync, settingsOn: on, first: () => new GameOverWithHud { Style = style });
+        ((GlitchGame)play.Session.Definition).Movie = held == Held.Movie;
         play.Step();
         var over = play.Session.Mode as Menus.GameOverMode ?? throw new CheckFailedException("The game is not over.");
         int? at = null;
         for (int update = 1; update < 600; update++)
         {
-            if (update % 2 == 0)
+            if (update % 2 == (odd ? 1 : 0))
                 play.Step(GameAction.MenuDown);
             else
                 play.Step();
@@ -152,6 +167,54 @@ public sealed class VisorMotionChecks
         }
 
         throw new CheckFailedException($"The page with the {style} HUD takes no answer.");
+    }
+
+    /// <summary>
+    /// Changing the HUD's style while the Ceres warning is up, in a language whose warning has a second line, moves that line
+    /// with the rest (#5161): onto the visor and off it, before it has come up and after, and it comes up and stays.
+    /// </summary>
+    [Check]
+    public void TheCeresWarningsSecondLineFollowsTheHudStyle()
+    {
+        foreach (bool afterItShows in new[] { true, false })
+        {
+            using var play = new GlitchPlay("rooms/ceres/ceres_ridley.room", PixelPosition.FromWhole(60, 171), Rebirth.Shared.Facing.Right);
+            PlayerSettings.Language.Set(play.Session.Options.Settings, "japanese");
+            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.VisorHud);
+            play.Step();
+            (play.Room.FindChild("Getaway", true, false) as Engine.World.RoomSequence ?? throw new CheckFailedException("The room has no getaway.")).Start();
+            Node? subtitle = null;
+            Until(() => afterItShows ? (subtitle = play.Room.FindChild("Subtitle", true, false)) is Node2D { Visible: true } : play.Room.FindChild("Heading", true, false) is not null);
+            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.ClassicHud);
+            Until(() => (subtitle = play.Room.FindChild("Subtitle", true, false)) is Node2D { Visible: true });
+            play.Steps(5);
+            Expect.True(GodotObject.IsInstanceValid(subtitle) && subtitle!.IsInsideTree() && OnVisor(subtitle) is false, $"the second line is off the visor with CLASSIC, changed {(afterItShows ? "after" : "before")} it showed");
+            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.VisorHud);
+            play.Steps(5);
+            Expect.True(GodotObject.IsInstanceValid(subtitle) && subtitle!.IsInsideTree() && OnVisor(subtitle) is true, "the second line is back on the visor with VISOR");
+
+            void Until(Func<bool> reached)
+            {
+                for (int update = 0; !reached(); update++)
+                {
+                    if (update == 3000)
+                        throw new CheckFailedException("What was waited for in the getaway did not come within 3000 updates.");
+                    play.Samus.Inventory.Fill(Engine.Actors.Inventory.Energy);
+                    play.Step();
+                }
+            }
+        }
+
+        static bool OnVisor(Node line)
+        {
+            for (Node? up = line.GetParent(); up is not null; up = up.GetParent())
+            {
+                if (up is VisorGlass)
+                    return true;
+            }
+
+            return false;
+        }
     }
 
     [Check]

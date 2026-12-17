@@ -50,7 +50,7 @@ public sealed partial class EngineAssetWriter
         ["menu_about_darkness"] = "HOW DARK ROOMS ARE AWAY FROM LIGHTS.",
         ["menu_about_visor_light"] = "HOW MUCH LIGHT THE VISOR CASTS AROUND SAMUS.",
         ["menu_about_3d_effects"] = "BLASTS AND GLOWS LIGHT THE ROOM IN DEPTH.",
-        ["menu_about_reduced_motion"] = "LESS FLICKER, SHAKE AND SLIDING ON THE TITLE, THE PAUSE SCREEN AND THE VISOR.",
+        ["menu_about_reduced_motion"] = "LESS FLICKER, SHAKE AND SLIDING ON THE TITLE, THE PAUSE SCREEN AND THE HUD.",
         ["menu_about_flashing"] = "SAMUS BLINKS WHEN HURT AND ON ELEVATORS.",
         ["menu_about_hud_style"] = "HOW THE HUD LOOKS. VISOR ALSO CHANGES HOW LONG STATIONS AND GAME OVER TAKE, UNLESS TAS SYNC IS ON.",
         ["menu_about_weapon_readout"] = "THE SIZE OF THE WEAPON READOUT. OFF SHOWS THE ICONS INSTEAD.",

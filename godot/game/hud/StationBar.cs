@@ -86,9 +86,9 @@ public sealed partial class StationBar : Node2D
     /// </summary>
     public void Step(float? done, bool tells, bool moves)
     {
-        Clock = Clock.Step(done, tells);
+        Clock = Clock.Step(done, tells, moves);
         Write(_words, Clock.Finished ? _finished : moves ? Typed(_working, Clock.Updates - 6, 3) : _working);
-        Write(_percent, Clock.Updates < StationBarClock.PowerOn + 2 ? "" : $"{Clock.Percent}");
+        Write(_percent, moves && Clock.Updates < StationBarClock.PowerOn + 2 ? "" : $"{Clock.Percent}");
         _flashes = moves && Clock.Flashing;
 
         void Write(PixelText on, string text)
@@ -168,20 +168,26 @@ public readonly record struct StationBarClock
     /// <summary>Updates since it began to power off, or -1 before.</summary>
     public int OffSince { get; init; } = -1;
 
+    /// <summary>Whether it moves: it comes on cell by cell and powers off, unless the player asked for less motion, when it is whole at once and gone as it ends.</summary>
+    public bool Moves { get; init; } = true;
+
     /// <summary>
-    /// One update on: the station is <paramref name="done"/> so far, 1 as it finishes, or none at no work now. Where the bar
-    /// <paramref name="tells"/> that the work is done it flashes and holds before it powers off; else it powers off as the work is gone.
+    /// One update on: the station is <paramref name="done"/> so far, 1 as it finishes, or none at no work now; the bar
+    /// <paramref name="moves"/> or not. Where the bar <paramref name="tells"/> that the work is done it flashes and holds
+    /// before it powers off; else it powers off as the work is done, the station's own message telling of it (#5151).
     /// </summary>
-    public StationBarClock Step(float? done, bool tells)
+    public StationBarClock Step(float? done, bool tells, bool moves)
     {
-        StationBarClock next = this with { Updates = Updates + 1 };
+        StationBarClock next = this with { Updates = Updates + 1, Moves = moves };
         if (OffSince >= 0)
             return next with { OffSince = OffSince + 1 };
         if (DoneSince >= 0)
             return DoneSince + 1 >= Flash + Hold ? next with { DoneSince = DoneSince + 1, OffSince = 0 } : next with { DoneSince = DoneSince + 1 };
         if (done is not { } going)
             return next with { OffSince = 0 };
-        return going >= 1 && tells ? next with { Done = 1, DoneSince = 0 } : next with { Done = going };
+        if (going < 1)
+            return next with { Done = going };
+        return tells ? next with { Done = 1, DoneSince = 0 } : next with { Done = 1, OffSince = 0 };
     }
 
     /// <summary>Whether it tells that its work is done, or powers off: work that begins now has a new bar in its place.</summary>
@@ -193,14 +199,14 @@ public readonly record struct StationBarClock
     /// <summary>Whether it says the work is done, after the flash.</summary>
     public bool Finished => DoneSince >= Flash;
 
-    /// <summary>Whether it has powered off, and is gone.</summary>
-    public bool Gone => OffSince >= Off;
+    /// <summary>Whether it has powered off, and is gone: at once where it does not move.</summary>
+    public bool Gone => OffSince >= (Moves ? Off : 0);
 
     /// <summary>The percentage it shows: of whole cells done.</summary>
     public int Percent => CellsLit * 100 / Cells;
 
-    /// <summary>The cells of the bar shown, three more each update from powering on, and those lit.</summary>
-    public int CellsShown => Math.Clamp((Updates - PowerOn) * 3, 0, Cells);
+    /// <summary>The cells of the bar shown, three more each update from powering on, or all of them where it does not move; and those lit.</summary>
+    public int CellsShown => Moves ? Math.Clamp((Updates - PowerOn) * 3, 0, Cells) : Cells;
 
     /// <inheritdoc cref="CellsShown"/>
     public int CellsLit => (int)(Done * Cells);

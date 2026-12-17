@@ -412,12 +412,9 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
             _visor.Drawn.GetChildren().OfType<Control>().Select(written => Area(written, Vector2.Zero)),
             _subtitle?.GetChildren().OfType<Control>().Select(line => Area(line, _subtitle.Position)) ?? []);
         bool moves = VisorOptics.Moves(Room.Session.Settings);
-        _visor.Light(VisorGlass.Page(parts, moves ? _visorUpdates / 60f : VisorGlass.LongOn, moves ? HeadingHeld / 60f : 0), LightMargin);
+        _visor.Light(VisorGlass.Page(parts, moves ? _visorUpdates / 60f : VisorGlass.LongOn, moves ? HeadingHeld / 60f : 0), Hud.StylesOf(Room.Content).LightMargin);
         _visorUpdates++;
     }
-
-    /// <summary>How far past each line of the warning its light reaches.</summary>
-    private const int LightMargin = 6;
 
     /// <summary>Moves the warning's words onto the visor or off it, as the player changes the HUD's style while they show (#5127).</summary>
     private void FollowStyle()
@@ -426,7 +423,8 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
             return;
         Node from = Written();
         VisorGlass? gone = _visor;
-        Node[] words = [.. from.GetChildren().OfType<Control>()];
+        // Every line of it moves, the second line too, which is laid as a group of its own (#5161).
+        Node[] words = [.. from.GetChildren().OfType<CanvasItem>()];
         _visor = gone is null ? new VisorGlass() : null;
         if (_visor is not null)
             _warning.AddChild(_visor);

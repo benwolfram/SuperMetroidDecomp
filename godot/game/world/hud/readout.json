@@ -18,40 +18,52 @@
   "grapple_beam": {
    "picture": "hud/readout/grapple_beam.png",
    "lit_picture": "hud/readout/grapple_beam_lit.png",
-   "colour": "5ac6ff"
+   "colour": "5ac6ff",
+   "meter": {
+    "from": "left",
+    "updates": 10
+   }
   },
   "xray_scope": {
    "picture": "hud/readout/xray_scope.png",
    "lit_picture": "hud/readout/xray_scope_lit.png",
-   "colour": "c69cff"
+   "colour": "c69cff",
+   "meter": {
+    "from": "middle",
+    "updates": 16
+   }
   }
  },
- "beam_colour": "ceefff",
  "beams": [
   {
    "ability": "plasma_shots",
    "picture": "hud/readout/beam_plasma.png",
-   "lit_picture": "hud/readout/beam_plasma_lit.png"
+   "lit_picture": "hud/readout/beam_plasma_lit.png",
+   "colour": "ceefff"
   },
   {
    "ability": "ice_shots",
    "picture": "hud/readout/beam_ice.png",
-   "lit_picture": "hud/readout/beam_ice_lit.png"
+   "lit_picture": "hud/readout/beam_ice_lit.png",
+   "colour": "ceefff"
   },
   {
    "ability": "wave_shots",
    "picture": "hud/readout/beam_wave.png",
-   "lit_picture": "hud/readout/beam_wave_lit.png"
+   "lit_picture": "hud/readout/beam_wave_lit.png",
+   "colour": "ceefff"
   },
   {
    "ability": "spazer_shots",
    "picture": "hud/readout/beam_spazer.png",
-   "lit_picture": "hud/readout/beam_spazer_lit.png"
+   "lit_picture": "hud/readout/beam_spazer_lit.png",
+   "colour": "ceefff"
   },
   {
    "ability": "",
    "picture": "hud/readout/beam_power.png",
-   "lit_picture": "hud/readout/beam_power_lit.png"
+   "lit_picture": "hud/readout/beam_power_lit.png",
+   "colour": "ceefff"
   }
  ],
  "figures": [

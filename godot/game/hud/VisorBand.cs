@@ -44,6 +44,9 @@ public sealed partial class VisorBand : ShownMessage
     private readonly int _top, _height;
     private readonly Rect2I? _frame;
     private readonly List<Rect2> _rows = [];
+
+    /// <summary>For each of its lines, the row under the lowest its ink can reach.</summary>
+    private readonly List<float> _feet = [];
     private readonly (BandWord Yes, BandWord No, Control Arrow)? _answers;
 
     // The words as drawn off screen, and what the band's shader is given: the same in the visor's colours, with their glow.
@@ -75,9 +78,9 @@ public sealed partial class VisorBand : ShownMessage
         var lines = new List<Rect2I>();
         int bottom = 0;
         if (!message.IsNotice)
-            Add(words.Lay(column, [[new BandPiece(message.Title)]], Vector2I.Zero, WordsWidth, 0, Amber));
+            Add(words.Lay(column, [[new BandPiece(message.Title)]], Vector2I.Zero, WordsWidth, 0, Amber), words);
         if (message.Use.Count > 0)
-            Add(words.Lay(column, message.Use, new Vector2I(0, message.IsNotice ? 0 : bottom + TitleGap), WordsWidth, 0, message.IsNotice ? Amber : Colors.White));
+            Add(words.Lay(column, message.Use, new Vector2I(0, message.IsNotice ? 0 : bottom + TitleGap), WordsWidth, 0, message.IsNotice ? Amber : Colors.White), words);
         if (message.Answers is { } answers)
         {
             // The arrow, then the answers three cells apart.
@@ -89,7 +92,7 @@ public sealed partial class VisorBand : ShownMessage
             foreach (Control part in new[] { arrow, yes, no })
                 column.AddChild(part);
             _answers = (yes, no, arrow);
-            Add([new Rect2I(0, at, noAt + words.WidthOf(answers.No), words.InkHeight)]);
+            Add([new Rect2I(0, at, noAt + words.WidthOf(answers.No), words.InkHeight)], words);
             Choose(yes: true);
         }
 
@@ -100,7 +103,8 @@ public sealed partial class VisorBand : ShownMessage
             List<Rect2I> described = small.Lay(column, message.Description, new Vector2I(0, rule + RuleGap), WordsWidth, DescriptionGap, Colors.White);
             int across = lines.Concat(described).Max(line => line.Size.X);
             column.Draw += () => column.DrawRect(new Rect2(0, rule, across, 1), Rim);
-            Add([new Rect2I(0, rule, across, 1), .. described]);
+            Add([new Rect2I(0, rule, across, 1)], null);
+            Add(described, small);
         }
 
         int width = lines.Max(line => line.Size.X), framed = message.Picture is null ? 0 : FrameSize + FrameGap, inner = Math.Max(message.Picture is null ? 0 : FrameSize, bottom);
@@ -124,6 +128,8 @@ public sealed partial class VisorBand : ShownMessage
         }
 
         _rows.AddRange(lines.Select(line => new Rect2(line.Position + columnAt, line.Size)));
+        for (int line = 0; line < _feet.Count; line++)
+            _feet[line] += columnAt.Y;
         _drawn.AddChild(_content);
         _lit.AddChild(_drawn);
         _lighting.SetShaderParameter("drawn", _drawn.GetTexture());
@@ -134,9 +140,11 @@ public sealed partial class VisorBand : ShownMessage
         AddChild(_band);
         AddChild(_corners);
 
-        void Add(List<Rect2I> laid)
+        // Lines laid in letters, whose ink may reach below them, or a rule, whose does not.
+        void Add(List<Rect2I> laid, BandLetters? letters)
         {
             lines.AddRange(laid);
+            _feet.AddRange(laid.Select(line => (float)(letters?.InkFoot(line) ?? line.End.Y)));
             bottom = laid[^1].End.Y;
         }
     }
@@ -205,6 +213,29 @@ public sealed partial class VisorBand : ShownMessage
     /// <summary>Has the words drawn again, once: first, as the answer chosen changes, and as the display's size does.</summary>
     private void DrawWords() => (_drawn.RenderTargetUpdateMode, _lit.RenderTargetUpdateMode) = (SubViewport.UpdateMode.Once, SubViewport.UpdateMode.Once);
 
+    /// <summary>
+    /// What of the standard screen each line is revealed in, as it is typed: from where the line above's ends, or the band's
+    /// top, to as low as its letters' ink can reach, so that its accents and the tails of its commas are revealed with its
+    /// letters; a rule as it lies.
+    /// </summary>
+    internal List<Rect2> Revealed
+    {
+        get
+        {
+            var revealed = new List<Rect2>();
+            float from = _top;
+            for (int row = 0; row < Math.Min(_rows.Count, VisorBandGlass.MostRows); row++)
+            {
+                Rect2 line = _rows[row];
+                float foot = Math.Max(line.End.Y + 1, _feet[row]);
+                revealed.Add(line.Size.Y < 3 ? line : new Rect2(line.Position.X, from, line.Size.X, foot - from));
+                from = line.Size.Y < 3 ? line.End.Y + 1 : foot;
+            }
+
+            return revealed;
+        }
+    }
+
     /// <summary>What of the standard screen the words are drawn in, off screen: the band, and what its glow reaches past it.</summary>
     private Rect2 Words => new(0, _top - Reach, GameSession.StandardScreen.X, _height + 2 * Reach);
 
@@ -244,16 +275,12 @@ public sealed partial class VisorBand : ShownMessage
         }
         Vector2 pixel = At(Vector2.One) - At(Vector2.Zero);
 
-        // Each line is revealed with all that lies over it from the foot of the one above, its accents with its letters.
-        int count = Math.Min(_rows.Count, VisorBandGlass.MostRows);
+        List<Rect2> revealed = Revealed;
+        int count = revealed.Count;
         var rows = new Vector4[VisorBandGlass.MostRows];
         var typed = new float[VisorBandGlass.MostRows];
         for (int row = 0; row < count; row++)
-        {
-            float from = row == 0 ? _top : _rows[row - 1].End.Y + 1;
-            Rect2 line = _rows[row];
-            (rows[row], typed[row]) = (Span(line.Size.Y < 3 ? line : new Rect2(line.Position.X, from, line.Size.X, line.End.Y + 1 - from)), state.Typed[row]);
-        }
+            (rows[row], typed[row]) = (Span(revealed[row]), state.Typed[row]);
 
         float middle = _top + _height / 2f, half = _height / 2f + EdgeOut;
         foreach ((string name, Variant value) in new (string, Variant)[]

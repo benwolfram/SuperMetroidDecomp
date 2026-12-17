@@ -464,6 +464,9 @@ public sealed class GameSession
         whenOver?.Invoke();
     }
 
+    /// <summary>Whether a pause has been asked for and waits to be taken: it opens before play goes on.</summary>
+    public bool PauseIsAsked => _pauseAskedBy is not null;
+
     /// <summary>Who asked for a pause, or null when none was asked for; asking takes the request.</summary>
     public PauseAsker? TakePauseRequest()
     {

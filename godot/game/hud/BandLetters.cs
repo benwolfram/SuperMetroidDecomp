@@ -70,6 +70,13 @@ public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int InkTop, i
 
     private int WidthOf(BandPiece piece) => piece.Drawn is null ? WidthOf(piece.Words) : piece.Size.X;
 
+    /// <summary>
+    /// The row under the lowest its letters' ink can reach on <paramref name="line"/>, a line <see cref="Lay"/> gave: the foot
+    /// of their cells, which a comma's tail reaches below the letters; or the line's own foot, where that is lower.
+    /// </summary>
+    public int InkFoot(Rect2I line) =>
+        Math.Max(line.End.Y, line.Position.Y + (line.Size.Y - InkHeight) / 2 - InkTop + Math.Max(Font.Cell.Y, Marks?.Cell.Y ?? 0));
+
     /// <summary><paramref name="paragraph"/>'s words, broken at its spaces, each its pieces: what is drawn is joined to the words beside it with none between.</summary>
     private static List<List<BandPiece>> Words(IReadOnlyList<BandPiece> paragraph)
     {
@@ -125,6 +132,24 @@ public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int InkTop, i
         return lines;
     }
 
+    /// <summary>Where the ink of each letter of <paramref name="word"/> lies, from its first letter's cell's corner, accents and all.</summary>
+    internal IEnumerable<Rect2I> Inked(string word)
+    {
+        int x = 0;
+        foreach (char character in word)
+        {
+            PixelFont font = FontOf(character);
+            if (font.RegionOf(character) is { } region)
+            {
+                Rect2I used = font.Picture.GetImage().GetRegion((Rect2I)region).GetUsedRect();
+                if (used.Size != Vector2I.Zero)
+                    yield return new Rect2I(used.Position + new Vector2I(x, 0), used.Size);
+            }
+
+            x += font.Advance(character);
+        }
+    }
+
     /// <summary>Draws <paramref name="word"/> on <paramref name="on"/>, its first letter's cell at its corner.</summary>
     internal void Draw(CanvasItem on, string word)
     {
@@ -167,6 +192,9 @@ public sealed partial class BandWord : Control
         get => _look.GetShaderParameter("ink").AsColor();
         set => _look.SetShaderParameter("ink", value);
     }
+
+    /// <summary>Where the ink of each of its letters lies, from its corner.</summary>
+    internal IEnumerable<Rect2I> Inked => _letters.Inked(_word);
 
     /// <inheritdoc/>
     public override void _Draw() => _letters.Draw(this, _word);

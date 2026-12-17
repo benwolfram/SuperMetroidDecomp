@@ -237,14 +237,15 @@ public partial class GameOverMode : GameMode
         List<Rect2I> lines = _lines ??= LinesOfPage();
         if (!_powersOn)
         {
-            _visor.Light(VisorGlass.Page(lines, VisorGlass.LongOn, 0), LightMargin);
+            _visor.Light(VisorGlass.Page(lines, VisorGlass.LongOn, 0), Hud.StylesOf(Session.Content).LightMargin);
             return;
         }
 
         // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
         if (_continues is not null)
             _offUpdates++;
-        _visor.Light(VisorGlass.Page(lines, _musicAsked ? _visorUpdates++ / 60f : -1f, _apart / 60, _offUpdates < 0 ? -1f : _offUpdates / 60f, 1 / 60f), LightMargin);
+        _visor.Light(VisorGlass.Page(lines, _musicAsked ? _visorUpdates++ / 60f : -1f, _apart / 60, _offUpdates < 0 ? -1f : _offUpdates / 60f, 1 / 60f),
+            Hud.StylesOf(Session.Content).LightMargin);
     }
 
     /// <summary>
@@ -304,9 +305,8 @@ public partial class GameOverMode : GameMode
         return [.. rows.Append(egg).OrderBy(row => row.Position.Y)];
     }
 
-    // Where the larva's egg lies from its place, how far the cursor's picture reaches from its place, and how far past each
-    // line its light reaches.
-    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10, LightMargin = 6;
+    // Where the larva's egg lies from its place, and how far the cursor's picture reaches from its place.
+    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10;
 
     // At the visor's own pace: how many updates apart its lines power on, and how many one takes until its flare has all but settled.
     private const float OwnApart = 5.4f, SettledUpdates = 24;

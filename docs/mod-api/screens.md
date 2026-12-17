@@ -773,6 +773,7 @@ How the weapon readout shows her beam while she has an ability.
 | `ability` | text | The ability; empty for a beam with none of those before it. |
 | `picture` | text | Its picture. |
 | `lit_picture` | text | Its picture fully charged. |
+| `colour` | text | The colour of its bar and its dot. |
 
 ## ReadoutItemData
 
@@ -783,6 +784,16 @@ How the weapon readout shows a thing Samus can take in her hand.
 | `picture` | text | Its picture. |
 | `lit_picture` | text | Its picture as it is taken in hand or used. |
 | `colour` | text | The colour of its bar and its dot. |
+| `meter` | a [ReadoutMeterData](#readoutmeterdata); may be left out | How its meter shows it in use, for one that needs no count; none where its meter shows nothing of its use. |
+
+## ReadoutMeterData
+
+How the weapon readout's meter shows a thing in use that needs no count: lit from one side or from its middle, over so many updates.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `from` | text | Where the meter lights from: "left" or "middle". |
+| `updates` | a whole number | How many updates of use it takes to light the whole meter. |
 
 ## RearViewData
 
@@ -1194,7 +1205,6 @@ What the weapon readout and the energy display are drawn with, in the HUD styles
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `items` | an object, each name with a [ReadoutItemData](#readoutitemdata) | How each thing she can take in her hand is shown, by its name. |
-| `beam_colour` | text | The colour of her beam's bar and dot. |
 | `beams` | a list, each a [ReadoutBeamData](#readoutbeamdata) | Her beam's pictures: the first whose ability she has is shown, so the last is for a beam with none. |
 | `figures` | a list, each text | The pictures of its ten figures, white. |
 | `unlimited` | text | The sign of what needs no count, white. |

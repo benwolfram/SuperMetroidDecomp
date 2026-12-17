@@ -85,7 +85,14 @@ public partial class Hud : GameHud
 
     /// <summary>Whether the HUD over <paramref name="session"/>'s play has words for the work of a station whose message that it is done is <paramref name="doneMessage"/> (<see cref="StationBar"/>).</summary>
     public static bool TellsOfWork(GameSession session, string doneMessage) =>
-        Over(session) is { } hud && (hud._styles ??= StylesOf(session.Content)).Station.Works.ContainsKey(doneMessage);
+        Over(session) is { } hud && HasWordsFor((hud._styles ??= StylesOf(session.Content)).Station, doneMessage);
+
+    /// <summary>
+    /// Whether <paramref name="station"/> gives the bar words for the work of a station whose message that it is done is
+    /// <paramref name="doneMessage"/>: the one test of whether a station has a bar, and so whether the bar may tell in place
+    /// of its message (#5162). Any other station shows its message in every style.
+    /// </summary>
+    private static bool HasWordsFor(HudStationData station, string doneMessage) => station.Works.ContainsKey(doneMessage);
 
     /// <summary>The HUD over <paramref name="session"/>'s play, whatever lies over play now; none while there is no play.</summary>
     private static Hud? Over(GameSession session)
@@ -600,14 +607,16 @@ public partial class Hud : GameHud
     private StationBar? _stationBar;
 
     /// <summary>
-    /// Follows the stations of <paramref name="room"/> for an update: one at work has a bar, a new one in place of another's
-    /// that is done; and the bar goes once it has powered off.
+    /// Follows the stations of <paramref name="room"/> for an update: one at work that the bar has words for has a bar, a new
+    /// one in place of another's that is done; and the bar goes once it has powered off, or at once where it is ending as a
+    /// pause takes over play, which would hold it as it is under the pause's screen (#5151).
     /// </summary>
     private void StepStationBar(GameSession session, Room room, StationBarLook look, bool steps)
     {
         if (!steps)
             return;
-        Engine.World.Objects.IShowsWork? working = room.Objects.OfType<Engine.World.Objects.IShowsWork>().FirstOrDefault(thing => thing.WorkDone is not null && thing.DoneMessage.Length > 0);
+        Engine.World.Objects.IShowsWork? working = room.Objects.OfType<Engine.World.Objects.IShowsWork>()
+            .FirstOrDefault(thing => thing.WorkDone is not null && HasWordsFor(look.Data, thing.DoneMessage));
         if (working is { WorkDone: < 1 } && _stationBar is { Clock.Ending: true })
             End();
         if (_stationBar is null)
@@ -620,7 +629,7 @@ public partial class Hud : GameHud
         }
 
         _stationBar.Step(working?.WorkDone, _barTells, VisorOptics.Moves(session.Settings));
-        if (_stationBar.Clock.Gone)
+        if (_stationBar.Clock.Gone || (_stationBar.Clock.Ending && session.PauseIsAsked))
             End();
 
         void End()
@@ -674,7 +683,7 @@ public partial class Hud : GameHud
                 session.Sounds.PlayMade(TickChannel, session.Content.LoadSound(look.Data.TickSound));
         }
 
-        _readout.Draw(drawing, look, place.Position, scale, inventory.Can);
+        _readout.Draw(drawing, look, place.Position, scale, inventory.Can, VisorOptics.Moves(session.Settings));
         _energyReadout.Draw(drawing, look, left, energy.Energy, energy.Tanks, inventory.Amount(Amounts.ReserveEnergy),
             inventory.Capacity(Amounts.ReserveEnergy) / EnergyPerTank, inventory.Can(Abilities.AutoReserves));
         return place;
@@ -693,7 +702,7 @@ public partial class Hud : GameHud
         float charge = chargeUpdates > 0 && samus.Weapons.ChargedFor > 0 ? Math.Min(1f, samus.Weapons.ChargedFor / (float)chargeUpdates) : -1;
         return new ReadoutInput(
             selected, ["", .. items.Keys.Where(item => ammo.ContainsKey(item) || inventory.Owns(item))], ammo, fires, samus.Weapons.Firings, charge,
-            samus is IGrapples { LineIsOut: true }, samus is ILooksByXray { XrayIsOpen: true });
+            samus is IGrapples { LineIsOut: true } || samus is ILooksByXray { XrayIsOpen: true });
     }
 
     /// <summary>Shows the map around the cell Samus is in, that cell shown as hers every other while.</summary>

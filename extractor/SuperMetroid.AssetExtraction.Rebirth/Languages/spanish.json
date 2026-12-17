@@ -333,7 +333,7 @@
   "menu_about_mapping": "ELIGE QUÉ HACE CADA BOTÓN.",
   "menu_about_moonwalk": "ANDAR HACIA ATRÁS MIENTRAS APUNTAS.",
   "menu_about_no_item_fanfare": "UN SONIDO CORTO EN LUGAR DE LA FANFARRIA DEL OBJETO.",
-  "menu_about_reduced_motion": "MENOS PARPADEOS, TEMBLORES Y DESLIZAMIENTOS EN EL TÍTULO, LA PAUSA Y EL VISOR.",
+  "menu_about_reduced_motion": "MENOS PARPADEOS, TEMBLORES Y DESLIZAMIENTOS EN EL TÍTULO, LA PAUSA Y EL HUD.",
   "menu_about_renderer": "LO QUE DIBUJA EL JUEGO DESDE SU PRÓXIMO INICIO.",
   "menu_about_resolution": "EL TAMAÑO DE LA VENTANA.",
   "menu_about_respin": "VOLVER A EMPEZAR UN SALTO GIRATORIO EN EL AIRE.",

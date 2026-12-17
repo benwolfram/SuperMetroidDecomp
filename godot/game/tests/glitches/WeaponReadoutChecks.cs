@@ -19,7 +19,7 @@ public sealed class WeaponReadoutChecks
 
     private static ReadoutInput Input(string selected, int missiles, int capacity = 50, int firings = 0, int powerBombs = 0) => new(
         selected, Ring, new Dictionary<string, (int, int)> { [Amounts.Missiles] = (missiles, capacity), [Amounts.SuperMissiles] = (5, 10), [Amounts.PowerBombs] = (powerBombs, 5) },
-        new Dictionary<string, string> { [Amounts.Missiles] = Arsenal.Missile }, (firings, Arsenal.Missile), -1, false, false);
+        new Dictionary<string, string> { [Amounts.Missiles] = Arsenal.Missile }, (firings, Arsenal.Missile), -1, false);
 
     /// <summary>What <paramref name="draw"/> draws, with the look the game's assets give the readouts.</summary>
     private static List<HudDrawing.Drawn> DrawnBy(Action<HudDrawing, ReadoutLook> draw)
@@ -33,6 +33,48 @@ public sealed class WeaponReadoutChecks
 
     private static bool Fills(List<HudDrawing.Drawn> drawn, int x, int y, Color colour) =>
         drawn.FindLast(each => each.Picture is null && each.Area.HasPoint(new Vector2I(x, y))).Colour == WeaponReadoutRules.Snap(colour);
+
+    /// <summary>
+    /// For a player who asked for less motion a count neither kicks at a shot nor shakes as it reaches nought: everything is
+    /// drawn where it is at rest (#5152). Where the HUD moves it does.
+    /// </summary>
+    [Check]
+    public void WithReducedMotionACountNeitherKicksNorShakes()
+    {
+        ReadoutLook look = Look();
+        var calm = new WeaponReadout();
+        calm.Step(Input(Amounts.Missiles, 0));
+        calm.Step(Input(Amounts.Missiles, 0));
+        var emptied = new WeaponReadout();
+        emptied.Step(Input(Amounts.Missiles, 1));
+        emptied.Step(Input(Amounts.Missiles, 0, firings: 1));
+        Expect.Equal(Places(calm, moves: false), Places(emptied, moves: false), "drawn where it rests");
+        Expect.False(Places(calm, moves: true).SequenceEqual(Places(emptied, moves: true)), "where the HUD moves, it kicks and shakes");
+
+        string Places(WeaponReadout readout, bool moves) =>
+            string.Join(" ", DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 1, _ => false, moves)).Where(drawn => drawn.Picture is not null).Select(drawn => drawn.Area));
+    }
+
+    /// <summary>An item's meter shows it in use as its data says: from the left as the grapple beam's line runs out, from the middle as the X-ray's cone opens (#5160).</summary>
+    [Check]
+    public void AnItemsMeterLightsAsItsDataSays()
+    {
+        ReadoutLook look = Look();
+        Expect.Equal(ReadoutMeterData.Left, look.MeterOf(Equipment.GrappleBeam)?.From, "the grapple beam's meter lights from the left");
+        Expect.Equal(ReadoutMeterData.Middle, look.MeterOf(Equipment.XrayScope)?.From, "the X-ray scope's meter lights from the middle");
+        foreach ((string item, int lit) in new[] { (Equipment.GrappleBeam, 0), (Equipment.XrayScope, WeaponReadoutRules.Column / 2) })
+        {
+            var readout = new WeaponReadout();
+            ReadoutInput resting = Input(item, 10) with { InUse = false };
+            readout.Step(resting);
+            readout.Step(resting with { InUse = true });
+            readout.Step(resting with { InUse = true });
+            List<HudDrawing.Drawn> drawn = DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 1, _ => false, moves: true));
+            int top = WeaponReadoutRules.Height - 8;
+            Expect.True(Fills(drawn, lit, top, WeaponReadoutRules.Mix(look.ColourOf(item, _ => false), Colors.White, 0.45f)), $"{item}'s meter is lit from where its data says");
+            Expect.False(Fills(drawn, WeaponReadoutRules.Column - 1, top, WeaponReadoutRules.Mix(look.ColourOf(item, _ => false), Colors.White, 0.45f)), $"{item}'s meter is not yet lit to its right edge");
+        }
+    }
 
     [Check]
     public void EveryCountCentresInTheColumn()
@@ -128,9 +170,9 @@ public sealed class WeaponReadoutChecks
         var readout = new WeaponReadout();
         readout.Step(Input(Amounts.Missiles, 20));
         ReadoutLook look = Look();
-        List<HudDrawing.Drawn> drawn = DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 1, _ => false));
+        List<HudDrawing.Drawn> drawn = DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 1, _ => false, moves: true));
         int left = WeaponReadoutRules.DotsFrom(Ring.Length), bottom = WeaponReadoutRules.Height;
-        Expect.True(Fills(drawn, left + 3, bottom - 1, look.ColourOf(Amounts.Missiles)), "the missiles' dot is lit");
+        Expect.True(Fills(drawn, left + 3, bottom - 1, look.ColourOf(Amounts.Missiles, _ => false)), "the missiles' dot is lit");
         // Power bombs, the fourth, have none: their dot is hollow at its bottom right.
         Expect.True(Fills(drawn, left + 9, bottom - 2, new Color(look.Data.EmptyDot)), "the power bombs' dot is an empty one's");
         Expect.False(drawn.Exists(each => each.Area.HasPoint(new Vector2I(left + 10, bottom - 1))), "and hollow");
@@ -141,7 +183,7 @@ public sealed class WeaponReadoutChecks
     {
         var readout = new WeaponReadout();
         readout.Step(Input(Amounts.Missiles, 20));
-        List<HudDrawing.Drawn> Sized(string weapon) => DrawnBy((on, look) => readout.Draw(on, look, Vector2I.Zero, PlayerSettings.ReadoutScaleOf(weapon), _ => false));
+        List<HudDrawing.Drawn> Sized(string weapon) => DrawnBy((on, look) => readout.Draw(on, look, Vector2I.Zero, PlayerSettings.ReadoutScaleOf(weapon), _ => false, moves: true));
         List<HudDrawing.Drawn> small = Sized(PlayerSettings.SmallReadout), large = Sized(PlayerSettings.LargeReadout);
         Expect.Equal(small.Count, large.Count);
         Expect.True(small.Zip(large).All(pair => pair.Second.Area == new Rect2I(pair.First.Area.Position * 2, pair.First.Area.Size * 2)), "each thing drawn is twice as large and twice as far");
@@ -205,7 +247,7 @@ public sealed class WeaponReadoutChecks
         using var play = new GlitchPlay(GlitchRoom.Open("looks", 32, 16, (_, row) => row == 12), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
         ReadoutLook look = Look();
         foreach (string item in ((IHoldsItems)play.Samus).HandItems.Keys)
-            Expect.True(look.PictureOf(item, true, _ => false).GetWidth() > 0 && look.ColourOf(item).A == 1, $"{item} has its pictures and colour");
+            Expect.True(look.PictureOf(item, true, _ => false).GetWidth() > 0 && look.ColourOf(item, _ => false).A == 1, $"{item} has its pictures and colour");
     }
 
     /// <summary>

@@ -144,18 +144,26 @@ public sealed class ReadoutLook
     /// <summary>The picture of a figure.</summary>
     public Texture2D Figure(int figure) => Picture(Data.Figures[figure]);
 
-    /// <summary>The colour of the bar and the dot of <paramref name="item"/>; empty for her beam.</summary>
-    public Color ColourOf(string item) => new(item.Length == 0 ? Data.BeamColour : Of(item).Colour);
+    /// <summary>The colour of the bar and the dot of <paramref name="item"/>; empty for her beam, whose colour is that of the first beam whose ability she has, as <paramref name="can"/> says.</summary>
+    public Color ColourOf(string item, Func<string, bool> can) => new(item.Length == 0 ? BeamOf(can).Colour : Of(item).Colour);
 
     /// <summary>The picture of <paramref name="item"/>, lit or not; empty for her beam, which shows the first of its pictures whose ability she has, as <paramref name="can"/> says.</summary>
     public Texture2D PictureOf(string item, bool lit, Func<string, bool> can)
     {
-        ArgumentNullException.ThrowIfNull(can);
         if (item.Length > 0)
             return Picture(lit ? Of(item).LitPicture : Of(item).Picture);
-        ReadoutBeamData beam = Data.Beams.Find(beam => beam.Ability.Length == 0 || can(beam.Ability))
-            ?? throw new ContentException(DataFile, "has no picture of a beam with none of its abilities.");
+        ReadoutBeamData beam = BeamOf(can);
         return Picture(lit ? beam.LitPicture : beam.Picture);
+    }
+
+    /// <summary>How the meter of <paramref name="item"/> shows it in use; none for an item whose meter shows nothing of its use.</summary>
+    public ReadoutMeterData? MeterOf(string item) => Of(item).Meter;
+
+    private ReadoutBeamData BeamOf(Func<string, bool> can)
+    {
+        ArgumentNullException.ThrowIfNull(can);
+        return Data.Beams.Find(beam => beam.Ability.Length == 0 || can(beam.Ability))
+            ?? throw new ContentException(DataFile, "has no beam for one with none of its abilities.");
     }
 
     private ReadoutItemData Of(string item) =>
@@ -169,11 +177,10 @@ public sealed class ReadoutLook
 /// <param name="Fires">The weapon each item fires, for those that fire one.</param>
 /// <param name="Firings">How many times a weapon has fired, and the last that did.</param>
 /// <param name="Charge">How far her beam is charged, nought to one; below nought while it is not charging.</param>
-/// <param name="GrappleOut">Whether her grapple beam is out.</param>
-/// <param name="XrayOpen">Whether her X-ray scope is open.</param>
+/// <param name="InUse">Whether what she has selected is in use, as her grapple beam is while it is out and her X-ray scope while it is open.</param>
 public readonly record struct ReadoutInput(
     string Selected, IReadOnlyList<string> Ring, IReadOnlyDictionary<string, (int Amount, int Capacity)> Ammo, IReadOnlyDictionary<string, string> Fires,
-    (int Count, string Last) Firings, float Charge, bool GrappleOut, bool XrayOpen);
+    (int Count, string Last) Firings, float Charge, bool InUse);
 
 /// <summary>The sounds the readout asks for in an update.</summary>
 [Flags]
@@ -197,8 +204,9 @@ public enum ReadoutCues
 /// <remarks>
 /// It answers what happens: a count climbs to a new one as a station counts, a shot kicks the count down a pixel, a
 /// count reaching nought flashes white to red and shakes, and the last shot's nought shows for a while before the beam
-/// does. Her beam's meter is its charge, the grapple beam's runs out along its meter, the X-ray's opens from the middle.
-/// Every colour is one the console could show, every move a whole pixel, and every fade a step of a third.
+/// does. For a player who asked for less motion nothing kicks or shakes. Her beam's meter is its charge; an item's in use
+/// is as its data says (<see cref="ReadoutMeterData"/>): the grapple beam's runs out along its meter, the X-ray's opens
+/// from the middle. Every colour is one the console could show, every move a whole pixel, and every fade a step of a third.
 /// </remarks>
 public sealed class WeaponReadout
 {
@@ -215,7 +223,7 @@ public sealed class WeaponReadout
     private int _updates;
     private ReadoutInput? _last;
     private string _shown = "";
-    private int _selectedAt = -99, _firedAt = -99, _releasedAt = -99, _grappleAt = -1, _xrayAt = -1;
+    private int _selectedAt = -99, _firedAt = -99, _releasedAt = -99, _usedAt = -1;
     private bool _releasedCharged;
     private (string Item, int At) _emptied = ("", -99), _picked = ("", -99);
     private int _awayUntil = -1;
@@ -289,8 +297,7 @@ public sealed class WeaponReadout
             if (input.Firings.Last == Arsenal.Beam)
                 (_releasedAt, _releasedCharged) = (_updates, last.Charge >= 1);
         }
-        _grappleAt = input.GrappleOut ? _grappleAt < 0 ? _updates : _grappleAt : -1;
-        _xrayAt = input.XrayOpen ? _xrayAt < 0 ? _updates : _xrayAt : -1;
+        _usedAt = input.InUse ? _usedAt < 0 ? _updates : _usedAt : -1;
         _last = input;
         return cues;
 
@@ -300,9 +307,10 @@ public sealed class WeaponReadout
 
     /// <summary>
     /// Draws the column as it stands after the last update read: its top left corner at <paramref name="corner"/>, each pixel of
-    /// it <paramref name="scale"/> of the HUD's, its beam's picture by what she <paramref name="can"/> do.
+    /// it <paramref name="scale"/> of the HUD's, its beam's picture and colour by what she <paramref name="can"/> do; kicked and
+    /// shaken where the HUD <paramref name="moves"/>.
     /// </summary>
-    public void Draw(HudDrawing on, ReadoutLook look, Vector2I corner, int scale, Func<string, bool> can)
+    public void Draw(HudDrawing on, ReadoutLook look, Vector2I corner, int scale, Func<string, bool> can, bool moves)
     {
         ArgumentNullException.ThrowIfNull(on);
         ArgumentNullException.ThrowIfNull(look);
@@ -311,7 +319,7 @@ public sealed class WeaponReadout
         var pen = new ReadoutPen(on, corner, scale);
         int left = 0, bottom = WeaponReadoutRules.Height;
         string item = _shown;
-        Color colour = look.ColourOf(item), low = new(look.Data.Low), empty = new(look.Data.Empty);
+        Color colour = look.ColourOf(item, can), low = new(look.Data.Low), empty = new(look.Data.Empty);
         bool counted = input.Ammo.TryGetValue(item, out var ammo);
 
         // The dots: one for each thing Select steps through, the shown one lit, an item with none left hollow.
@@ -321,7 +329,7 @@ public sealed class WeaponReadout
             string each = input.Ring[index];
             int x = dotsFrom + index * 3;
             if (each == item)
-                pen.Fill(x, bottom - 2, 2, 2, look.ColourOf(each));
+                pen.Fill(x, bottom - 2, 2, 2, look.ColourOf(each, can));
             else if (input.Ammo.TryGetValue(each, out var other) && other.Amount <= 0)
             {
                 pen.Fill(x, bottom - 2, 2, 1, new Color(look.Data.EmptyDot));
@@ -331,19 +339,15 @@ public sealed class WeaponReadout
                 pen.Fill(x, bottom - 2, 2, 2, new Color(look.Data.Dot));
         }
 
-        // A count reaching nought flashes white to red and shakes; the dots keep still.
+        // A count reaching nought flashes white to red and, where the HUD moves, shakes; the dots keep still.
         int sinceEmptied = _emptied.Item == item ? _updates - _emptied.At : 99;
-        int shake = sinceEmptied < Shake.Length ? Shake[sinceEmptied] : 0;
-        int kick = _updates - _firedAt < KickUpdates ? 1 : 0;
+        int shake = moves && sinceEmptied < Shake.Length ? Shake[sinceEmptied] : 0;
+        int kick = moves && _updates - _firedAt < KickUpdates ? 1 : 0;
         left += shake;
         int meterTop = bottom - 8, valueTop = bottom - 17, pictureBottom = valueTop - 3;
-        int held = item switch
-        {
-            "" => input.Charge >= 0 ? (int)Math.Round(input.Charge * 60) : -1,
-            Equipment.GrappleBeam => _grappleAt < 0 ? -1 : _updates - _grappleAt,
-            Equipment.XrayScope => _xrayAt < 0 ? -1 : _updates - _xrayAt,
-            _ => -1,
-        };
+        ReadoutMeterData? use = item.Length == 0 ? null : look.MeterOf(item);
+        int held = item.Length == 0 ? input.Charge >= 0 ? (int)Math.Round(input.Charge * 60) : -1
+            : use is not null && _usedAt >= 0 ? _updates - _usedAt : -1;
 
         if (counted)
         {
@@ -360,7 +364,7 @@ public sealed class WeaponReadout
         {
             bool bright = held >= 0 || _updates - _releasedAt < ReleaseLight;
             pen.Picture(look.Picture(look.Data.Unlimited), left + PictureIn, valueTop + 2 + kick, WeaponReadoutRules.Mix(colour, White, bright ? 0.7f : 0.35f));
-            DrawUse(pen, item, held, left, meterTop, colour);
+            DrawUse(pen, item, use, held, left, meterTop, colour);
         }
 
         bool lit = _updates - _selectedAt < PictureLit || (held >= 0 && (item.Length > 0 || input.Charge >= 1));
@@ -399,9 +403,9 @@ public sealed class WeaponReadout
         }
     }
 
-    // An item that needs no count shows its use along its meter: her beam its charge, the grapple beam its line running
-    // out, the X-ray its cone opening from the middle; at rest a full bar.
-    private void DrawUse(ReadoutPen pen, string item, int held, int left, int top, Color colour)
+    // An item that needs no count shows its use along its meter: her beam its charge, an item as its data says, as the
+    // grapple beam its line running out and the X-ray its cone opening from the middle; at rest a full bar.
+    private void DrawUse(ReadoutPen pen, string item, ReadoutMeterData? use, int held, int left, int top, Color colour)
     {
         const int width = WeaponReadoutRules.Column;
         Color rest = WeaponReadoutRules.Mix(colour, Black, 0.25f), lit = WeaponReadoutRules.Mix(colour, White, 0.45f), hot = WeaponReadoutRules.Mix(colour, White, 0.8f);
@@ -416,12 +420,22 @@ public sealed class WeaponReadout
         int released = _updates - _releasedAt;
         if (item.Length == 0 && released < ChargeLight)
             pen.FillWithin(left, top, width, 3, WeaponReadoutRules.Mix(_releasedCharged ? hot : lit, rest, WeaponReadoutRules.Thirds(released / (float)ChargeLight)));
-        else if (item == Equipment.GrappleBeam && held >= 0)
-            pen.FillWithin(left, top, (int)Math.Round(width * Math.Min(1, held / 10f)), 3, lit);
-        else if (item == Equipment.XrayScope && held >= 0)
+        else if (use is { } meter && held >= 0)
         {
-            int half = (int)Math.Round((width - 1) / 2 * Math.Min(1, held / 16f));
-            pen.FillWithin(left + (width - 1) / 2 - half, top, 2 * half + 1, 3, lit);
+            float share = Math.Min(1, held / (float)meter.Updates);
+            if (meter.From == ReadoutMeterData.Middle)
+            {
+                int half = (int)Math.Round((width - 1) / 2 * share);
+                pen.FillWithin(left + (width - 1) / 2 - half, top, 2 * half + 1, 3, lit);
+            }
+            else if (meter.From == ReadoutMeterData.Left)
+            {
+                pen.FillWithin(left, top, (int)Math.Round(width * share), 3, lit);
+            }
+            else
+            {
+                throw new ContentException(ReadoutLook.DataFile, $"says the meter of \"{item}\" fills from \"{meter.From}\", which is neither \"{ReadoutMeterData.Left}\" nor \"{ReadoutMeterData.Middle}\".");
+            }
         }
     }
 }
