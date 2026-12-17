@@ -213,6 +213,10 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>
         Menus.ItemMessages.Write(session, message, lettering) ?? Menus.StationMessages.Notice(session, message);
 
+    /// <summary>With the VISOR HUD a station's work is read out on the visor, in place of its done message (<see cref="Menus.StationMessages"/>).</summary>
+    public override (string Working, string Finished)? ReadsOutStationWork(GameSession session, string doneMessage) =>
+        Menus.StationMessages.Readout(session, doneMessage);
+
     /// <summary>Samus's death is played by its own mode, and the game over screen comes after it.</summary>
     public override GameMode CreateDeathMode(PlayingMode playing) => new DeathMode(playing);
 

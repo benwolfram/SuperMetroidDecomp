@@ -1738,9 +1738,9 @@ It has all a [RoomObject](#roomobject) has, and:
 | `work_updates` | a whole number | How many updates the station works for. |
 | `resumes_at` | text | For a station that saves: the entry point of its room a game saved here resumes at. Empty for the station itself. |
 | `asks_first` | text | The message that asks whether to use it, by name, answered yes or no; empty when it does not ask. |
-| `done_message` | text | The message shown once it has finished, by name; empty for none. |
+| `done_message` | text | The message shown once it has finished, by name; empty for none. With the VISOR HUD the four stock ones (save completed, energy and missiles recharged, map data accessed) give way to a readout of the work on the visor, and no message shows. |
 | `message_hold_updates` | a whole number | How many updates that message stays up before it can be dismissed. |
-| `pauses_after` | true or false | Whether the game pauses, on its pause screen, once that message has been dismissed. The station then keeps hold of the player until that pause has ended. |
+| `pauses_after` | true or false | Whether the game pauses, on its pause screen, once that message has been dismissed, or where the work is read out instead, once its readout has flashed done and held. The station then keeps hold of the player until that pause has ended. |
 | `rest_timeline` | text | The data file of the timeline its visuals show at rest; empty for none. |
 | `working_timeline` | text | The data file of the timeline its visuals show while it works; empty for a station whose display at rest runs on unbroken through its work. |
 | `done_timeline` | text | The data file of the timeline its visuals show at rest once it has nothing more to do: a map station whose area's map is revealed. Empty for the one it shows at rest. |

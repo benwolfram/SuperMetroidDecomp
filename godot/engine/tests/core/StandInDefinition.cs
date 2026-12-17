@@ -101,6 +101,12 @@ public partial class StandInDefinition : GameDefinition
     /// <summary>Every message is shown as its picture.</summary>
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) => null;
 
+    /// <summary>What every station's work is read out as, in place of its done message; null, as by default, for none.</summary>
+    public (string Working, string Finished)? ReadsOut { get; set; }
+
+    /// <inheritdoc/>
+    public override (string Working, string Finished)? ReadsOutStationWork(GameSession session, string doneMessage) => ReadsOut;
+
     /// <summary>The language the stand-in game's words are in.</summary>
     public string Words { get; set; } = "english";
 

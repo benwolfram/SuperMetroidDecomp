@@ -215,6 +215,16 @@ public sealed partial class EngineAssetWriter
         ["word_left"] = "LEFT",
         ["word_right"] = "RIGHT",
 
+        // A station's work as the visor reads it out, at work and done, in place of its done message: fourteen letters at most.
+        ["station_saving"] = "SAVING",
+        ["station_save_complete"] = "SAVE COMPLETE",
+        ["station_recharging"] = "RECHARGING",
+        ["station_energy_full"] = "ENERGY FULL",
+        ["station_reloading"] = "RELOADING",
+        ["station_missiles_full"] = "MISSILES FULL",
+        ["station_downloading"] = "DOWNLOADING",
+        ["station_map_updated"] = "MAP UPDATED",
+
         // The tester's debug page, and its glitch beams (#4585).
         ["menu_invincibility"] = "INVINCIBILITY",
         ["menu_infinite_ammo"] = "INFINITE AMMO",
