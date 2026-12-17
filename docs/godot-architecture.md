@@ -63,7 +63,8 @@ a person describing the game to someone would never mention it. Add it here when
   code, built on the engine, including its compatibility layer) and `assets/` (Super Metroid's art, audio and room
   layouts as plain, neutral, editable files). `engine/` never references `game/`. What is the project's own and yet data,
   the rooms and what the definitions and equipment say, is in `game/world/`, laid out as the assets are, beneath them
-  (`OwnFiles`).
+  (`OwnFiles`). The project's own pictures and sounds, those that are no part of the cartridge's, are kept with the asset
+  extractor (`Own/`, and `Shapes/` for the shapes it draws symbols from), which writes them into the assets with the rest.
 - [The type system](godot-types.md) gives the folder tree, every kind of type the game is made of, what each owns
   and manages, the rules for access and inheritance, and the questions that decide where a thing belongs. Work
   extends that system.
@@ -169,6 +170,15 @@ those updates (`PlayingMode.PlayBeneath`), on terms that say what it holds off m
 player's death, a save from it, the pause, a session service's taking over, the count of the play time), and hands over at once to whatever
 play names instead; on its own last update it may take that as its game has it (this game's pause, on the last
 update of each of its fades, as the cartridge's does).
+The game may show a message its own way (`GameDefinition.ShowsMessage`): it gives what shows it, a `ShownMessage`, which
+the message's mode opens, steps and closes by the same clock as the cartridge's box, so a message takes the same updates
+however it is shown. Where the game gives none the engine's own box shows it.
+
+A station asks the game whether the message that its work is done is shown (`GameDefinition.ShowsDoneMessage`), as the
+HUD may tell of it instead. Where it is not, a station that pauses the game afterwards waits a number of updates of its
+own first. What shows a station's work looks for the things at work in the room (`IShowsWork`); a station knows nothing
+of what shows it.
+
 A state that stops only some things while play goes on is the playing mode's answer to "what is stopped this
 update", which the room is given with the update's input.
 
@@ -462,6 +472,14 @@ What the player does becomes what they want in five layers, each of which knows 
   Godot shaders and layers that implement what the effect needs. Plain sprite stacking is used only where it gives
   the right picture.
 - **Pixels.** Textures are sampled unfiltered, with atlas padding where needed. Nothing is scaled down.
+- **The HUD's styles.** CLASSIC is the cartridge's strip, as the cartridge draws it. FLOATING and VISOR have no strip and
+  draw the HUD over the room, from copies of the strip's pictures made for that, so that what changes CLASSIC's pictures
+  changes CLASSIC alone. With VISOR the HUD is light on Samus's visor: the visor (`VisorHud`) is a part the HUD makes as
+  the style is chosen and lets go as it is left, and what is drawn on it, with the item messages' band, the game over page
+  and the warning at Ceres, shares one set of rules for the glass (`VisorOptics`). With REDUCED MOTION on nothing of it
+  moves or flickers, and with FLASHING off nothing of it flickers. While play is held to the cartridge's
+  (`CartridgePlay.Holds`) every style takes the same updates. Extending it: a new thing shown on the visor is lit by a
+  `VisorGlass` as a list of parts; what a style draws, and where, is in `hud/styles.json`, not in code.
 - **Shaders before play.** Godot compiles a shader, in each of the ways it is drawn, the first time it is drawn,
   and a frame that compiled one was held up. So the game draws every shader it uses once, out of sight, before play
   (`ShaderSetup`, #4951), showing how far it has come as a bar, once the renderer is settled and before the session

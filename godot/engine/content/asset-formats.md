@@ -96,7 +96,7 @@ the tree the game reads whole as it starts (`AssetTree`, #4883) does not hold it
 | `size` | `[width, height]`, the size the game draws it at, in its pixels. |
 | `turn` | How the name shows the stored file: `flip_x`, `flip_y` and `swap_axes`, in that order; none for the file as it is. An edit of the file changes every name of it. |
 | `category`, `owner` | Whose picture it is: its name's first folder (`samus`, `enemies`, `bosses`, `tiles`, `backdrops`, `menus`, ...), and its folder whole. |
-| `source` | Where it comes from: `{ "family", "sheet", "frame", "shades" }`, the frame of a sheet of the cartridge's graphics it is cut from, in the shades its colours are shown in (none for the sheet's own); or `{ "made" }`, how the extractor made it, laid from others, turned, recoloured or drawn, so that an edit of it is not one of the cartridge's graphics. |
+| `source` | Where it comes from: `{ "family", "sheet", "frame", "shades" }`, the frame of a sheet of the cartridge's graphics it is cut from, in the shades its colours are shown in (none for the sheet's own); or `{ "made" }`, how the extractor made it, laid from others, turned, recoloured, or drawn from a shape the project keeps, so that an edit of it is not one of the cartridge's graphics. |
 | `kind` | `picture`, a picture drawn; `map`, one that goes with a picture, beside it or over a layout (its front part, what of it gives off light, what glows, ...); or `regions`, a picture's map of regions. |
 | `map`, `of` | For a map, which it is (`front`, `emission`, `glow`, `regions`, ...), and the picture it lies beside, `null` for one over a layout. |
 | `maps` | For a picture, its maps by which, which an edit of it keeps in step. |

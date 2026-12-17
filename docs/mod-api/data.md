@@ -52,6 +52,9 @@ Every data file the game reads, by its path, a `*` standing for any part of one,
 | `samus/death.json` | [DeathData](samus.md#deathdata) | How Samus's death plays: its fades, its music, her pose, the flash and the whiteout. |
 | `samus/power_bomb.json` | [PowerBombValues](samus.md#powerbombvalues) | What the data file of a power bomb gives it. |
 | `hud/hud.json` | [HudValues](screens.md#hudvalues) | What the data file of a hud gives it. |
+| `hud/styles.json` | [HudStylesData](screens.md#hudstylesdata) | What the HUD styles other than CLASSIC show the HUD by: FLOATING over the room, and VISOR on Samus's visor. |
+| `hud/readout.json` | [WeaponReadoutData](screens.md#weaponreadoutdata) | What the weapon readout and the energy display are drawn with, in the HUD styles other than CLASSIC. |
+| `hud/visor_messages.json` | [VisorMessagesData](screens.md#visormessagesdata) | What the messages shown on Samus's visor are drawn with. |
 | `pause/pause.json` | [PauseData](screens.md#pausedata) | The pause screen: its backdrops, its bar, its pages, its fades and its sounds. |
 | `menus/new_game.json` | [NewGameData](screens.md#newgamedata) | Where a new game begins, once its difficulty is chosen. |
 | `menus/title.json` | [TitleData](screens.md#titledata) | The title: its floor, its opening, its haze and screens, and its demos. |

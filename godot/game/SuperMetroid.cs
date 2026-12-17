@@ -223,6 +223,19 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>
         Menus.ItemMessages.Write(session, message, lettering);
 
+    /// <summary>With the VISOR HUD the item messages and the stations' notices are on the visor's band (<see cref="VisorBand"/>), under the HUD.</summary>
+    public override Engine.Ui.ShownMessage? ShowsMessage(GameSession session, string message, bool asks, Engine.Ui.MessageBoxStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        if (!Settings.PlayerSettings.MessagesOnVisor(session.Settings))
+            return null;
+        BandMessage? shown = Menus.ItemMessages.ForBand(session, message, style.Lettering, VisorBand.DataOf(session.Content)) ?? Menus.StationMessages.ForBand(session, message, asks);
+        return shown is null ? null : new VisorBand(session, shown, style.Lettering.TextFont, style.CentreY, Game.Hud.HeightOf(session));
+    }
+
+    /// <summary>A station says that its work is done but where the visor's bar does (<see cref="Menus.StationMessages.BarReplacesMessage"/>).</summary>
+    public override bool ShowsDoneMessage(GameSession session, string message) => !Menus.StationMessages.BarReplacesMessage(session, message);
+
     /// <summary>Samus's death is played by its own mode, and the game over screen comes after it.</summary>
     public override GameMode CreateDeathMode(PlayingMode playing) => new DeathMode(playing);
 

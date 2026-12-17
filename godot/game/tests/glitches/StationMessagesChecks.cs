@@ -1,0 +1,263 @@
+using Engine.Actors;
+using Engine.Content;
+using Engine.Core;
+using Engine.Input;
+using Engine.Shared;
+using Engine.Tests;
+using Engine.Ui;
+using Game.Data;
+using Game.Menus;
+using Game.Settings;
+using Godot;
+
+namespace Game.Tests.Glitches;
+
+/// <summary>
+/// The stations with the VISOR HUD: their notices are on the visor's orange band and, while play is not held to the
+/// cartridge's, the bar of a station's work at the top of the visor tells that it is done in place of its message
+/// (<see cref="StationMessages"/>, <see cref="StationBar"/>). While play is held to it every style takes the same updates.
+/// </summary>
+public sealed class StationMessagesChecks
+{
+    private static readonly string[] Styles = [PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud];
+
+    /// <summary>The notices a station or the gunship shows, and whether each asks.</summary>
+    private static readonly (string Message, bool Asks)[] Notices =
+    [
+        ("save_confirmation", true), ("gunship_save_confirmation", true), ("save_completed", false),
+        ("energy_recharge_completed", false), ("missile_recharge_completed", false), ("map_data_access_completed", false),
+    ];
+
+    /// <summary>A play on a floor, with the HUD style <paramref name="style"/>.</summary>
+    private static GlitchPlay Standing(string style)
+    {
+        var play = new GlitchPlay(GlitchRoom.Open("station_floor", 32, 16, (_, row) => row >= 14), PixelPosition.FromWhole(256, 176), Facing.Right, tasSync: false);
+        PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
+        play.Step();
+        return play;
+    }
+
+    /// <summary>
+    /// With the CLASSIC and FLOATING HUDs every station's notice is the cartridge's box; with VISOR's each is on the visor's
+    /// band, a question with both its answers, the one chosen lit in place.
+    /// </summary>
+    [Check]
+    public void AStationsNoticeIsOnTheVisorWithTheVisorHudAlone()
+    {
+        using GlitchPlay play = Standing(PlayerSettings.ClassicHud);
+        GameSession session = play.Session;
+        MessageBoxStyle look = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile);
+        foreach (string style in Styles)
+        {
+            PlayerSettings.HudStyle.Set(session.Options.Settings, style);
+            foreach ((string message, bool asks) in Notices)
+            {
+                ShownMessage? shown = session.Definition.ShowsMessage(session, message, asks, look);
+                Expect.Equal(style == PlayerSettings.VisorHud, shown is VisorBand, $"with the {style} HUD \"{message}\" is on the visor");
+                if (shown is not null)
+                    Expect.Equal(asks, shown.AnswerArea(true) is not null, $"\"{message}\" has answers where it asks");
+                shown?.Free();
+            }
+        }
+
+        ShownMessage question = session.Definition.ShowsMessage(session, "save_confirmation", asks: true, look)!;
+        try
+        {
+            var (yes, no) = (question.FindChild("Yes", true, false) as BandWord, question.FindChild("No", true, false) as BandWord);
+            if (yes is null || no is null)
+                throw new CheckFailedException("The question's band writes no answers.");
+            Expect.True(yes.Ink == Colors.White && no.Ink != Colors.White, "YES is chosen at first");
+            question.Choose(false);
+            Expect.True(no.Ink == Colors.White && yes.Ink != Colors.White, "NO is chosen in place");
+        }
+        finally
+        {
+            question.Free();
+        }
+    }
+
+    /// <summary>The done messages of the stations whose work the bar tells of.</summary>
+    private static readonly string[] Told = ["save_completed", "energy_recharge_completed", "missile_recharge_completed", "map_data_access_completed"];
+
+    /// <summary>The bar tells that work is done with the VISOR HUD alone, and never while play is held to the cartridge's.</summary>
+    [Check]
+    public void TheBarReplacesTheDoneMessageWithTheVisorHudAloneAndNeverInHeldPlay()
+    {
+        using GlitchPlay play = Standing(PlayerSettings.ClassicHud);
+        GameSession session = play.Session;
+        foreach (bool held in new[] { false, true })
+        {
+            PlayerSettings.TasSync.Set(session.Options.Settings, held);
+            foreach (string style in Styles)
+            {
+                PlayerSettings.HudStyle.Set(session.Options.Settings, style);
+                foreach (string done in Told)
+                    Expect.Equal(held || style != PlayerSettings.VisorHud, session.Definition.ShowsDoneMessage(session, done), $"with the {style} HUD, TAS SYNC {held}, \"{done}\" shows as its message");
+                Expect.True(session.Definition.ShowsDoneMessage(session, "bombs"), "another message shows as it is");
+            }
+        }
+    }
+
+    /// <summary>In every language the bar's words, at work and done, fit across it, English in the HUD's large letters; and its percentage at 100 ends within it.</summary>
+    [Check]
+    public void EveryLanguagesWordsFitTheBar()
+    {
+        using GlitchPlay play = Standing(PlayerSettings.VisorHud);
+        ContentLibrary content = play.Session.Content;
+        HudStationData data = Hud.StylesOf(content).Station;
+        StationBarLook look = StationBarLook.Read(content, data);
+        Expect.True(StationBar.FiguresEnd(look.Figures) <= StationBar.Half, "100% ends within the bar");
+        foreach (string language in new[] { "english", "spanish", "brazilian_portuguese", "french", "italian" })
+        {
+            GameText text = GameText.Read(content, $"{play.Session.Definition.LanguagesFolder}/{language}.json");
+            foreach (HudStationWordsData words in data.Works.Values)
+            {
+                (string working, string finished) = (text.Get(words.Working), text.Get(words.Finished));
+                PixelFont letters = look.LettersFor(working, finished);
+                foreach (string said in new[] { working, finished })
+                {
+                    Expect.True(said.All(letters.Has), $"{language} \"{said}\" is written in the bar's letters");
+                    Expect.True(letters.WidthOf(said) <= 2 * StationBar.Half, $"{language} \"{said}\" is {letters.WidthOf(said)} pixels wide, in {2 * StationBar.Half}");
+                    if (language == "english")
+                        Expect.True(look.Large.WidthOf(said) <= 2 * StationBar.Half, $"English \"{said}\" is in the large letters");
+                }
+            }
+        }
+    }
+
+    /// <summary>The bar fills as the work goes on, flashes and tells that it is done, holds, powers off and is gone; where it does not tell, it powers off as the work ends.</summary>
+    [Check]
+    public void TheBarFillsTellsAndPowersOff()
+    {
+        var clock = new StationBarClock();
+        for (int update = 0; update < 60; update++)
+            clock = clock.Step(update / 60f, tells: true);
+        Expect.True(clock.Percent is > 80 and < 100 && !clock.Ending, $"nearly done it shows {clock.Percent}%");
+        clock = clock.Step(1, tells: true);
+        Expect.True(clock.Flashing && clock.Percent == 100, "it flashes as the work is done");
+        for (int update = 0; update < StationBarClock.Flash; update++)
+            clock = clock.Step(null, tells: true);
+        Expect.True(clock.Finished && !clock.Gone, "it says the work is done after its flash");
+        for (int update = 0; update < StationBarClock.Hold + StationBarClock.Off; update++)
+            clock = clock.Step(null, tells: true);
+        Expect.True(clock.Gone, "it is gone once it has held and powered off");
+
+        var untold = new StationBarClock().Step(0.9f, tells: false).Step(1, tells: false);
+        Expect.False(untold.Ending, "where the message tells, the bar does not");
+        untold = untold.Step(null, tells: false);
+        Expect.True(untold.Ending && !untold.Finished, "it powers off as the work ends");
+    }
+
+    /// <summary>
+    /// With TAS SYNC on, and in a movie, a missile station holds Samus, and a map station works until the pause screen opens, the same number
+    /// of updates with every HUD: the visor's bar and band take no update of play.
+    /// </summary>
+    [Check]
+    public void AStationTakesTheSameUpdatesWithEveryHudInHeldPlay()
+    {
+        foreach ((string room, int x, GameAction toward) in new[]
+                 {
+                     ("rooms/brinstar/green_brinstar_missile_refill.room", 130, GameAction.Left), ("rooms/crateria/crateria_map.room", 110, GameAction.Right),
+                 })
+        {
+            int classic = Took(room, x, toward, PlayerSettings.ClassicHud, movie: false);
+            foreach (bool movie in new[] { false, true })
+            {
+                Expect.Equal(classic, Took(room, x, toward, PlayerSettings.FloatingHud, movie), $"{room} with the FLOATING HUD, as a movie {movie}");
+                Expect.Equal(classic, Took(room, x, toward, PlayerSettings.VisorHud, movie), $"{room} with the VISOR HUD, as a movie {movie}");
+            }
+        }
+    }
+
+    /// <summary>How many updates pass from a station in <paramref name="room"/> taking Samus until it lets her go or the game pauses, every message dismissed as soon as it can be.</summary>
+    private static int Took(string room, int x, GameAction toward, string style, bool movie)
+    {
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(x, 150), toward == GameAction.Left ? Facing.Left : Facing.Right, tasSync: !movie);
+        ((GlitchGame)play.Session.Definition).Movie = movie;
+        PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
+        play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
+        play.Samus.Inventory.Restore(Amounts.Missiles, 2);
+        play.Steps(30);
+        for (int update = 0; play.Samus.State is not UsingStationState; update++)
+        {
+            if (update == 60)
+                throw new CheckFailedException($"{room}: the station does not take her.");
+            play.Step(toward);
+        }
+
+        int updates = 0;
+        for (; play.Samus.State is UsingStationState && play.Session.Mode is not PauseScreen; updates++)
+        {
+            if (updates == 1200)
+                throw new CheckFailedException($"{room} with the {style} HUD: the station is not done with her after 1200 updates, in {play.Session.Mode.GetType().Name}.");
+            if (updates % 2 == 0)
+                play.Step(GameAction.Confirm, GameAction.Jump);
+            else
+                play.Step();
+        }
+
+        return updates;
+    }
+
+    /// <summary>
+    /// With the VISOR HUD and TAS SYNC off, a missile station lets her go as its work is done, no message shown, and the bar
+    /// stands in the escape countdown's place, the countdown resting meanwhile and back as it goes.
+    /// </summary>
+    [Check]
+    public void TheBarStandsInTheCountdownsPlaceAndGivesItBack()
+    {
+        using var play = new GlitchPlay("rooms/brinstar/green_brinstar_missile_refill.room", PixelPosition.FromWhole(130, 150), Facing.Left, tasSync: false);
+        PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.VisorHud);
+        play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
+        play.Samus.Inventory.Restore(Amounts.Missiles, 2);
+        play.Session.Service<Escape>().Begin(18000);
+        play.Steps(30);
+        GameHud hud = ((PlayingMode)play.Session.Mode).Hud ?? throw new CheckFailedException("Play shows no HUD.");
+        Node2D timer = hud.FindChild("Timer", true, false) as Node2D ?? throw new CheckFailedException("The HUD shows no countdown.");
+        Expect.True(timer.IsVisibleInTree(), "the countdown shows before the work");
+        for (int update = 0; update < 60 && play.Samus.State is not UsingStationState; update++)
+            play.Step(GameAction.Left);
+        play.Steps(10);
+        StationBar bar = hud.FindChild("StationBar", true, false) as StationBar ?? throw new CheckFailedException("The work has no bar.");
+        Expect.False(timer.IsVisibleInTree(), "the countdown rests while the bar shows");
+        Expect.Equal(timer.Position.X, bar.Position.X, "the bar stands where the countdown does");
+        for (int update = 0; update < 600 && !bar.Clock.Finished; update++)
+        {
+            Expect.True(play.Session.Mode is PlayingMode, "no message stops play");
+            play.Step();
+        }
+
+        Expect.True(bar.Clock.Finished && play.Samus.State is not UsingStationState, "the bar tells that it is done, and she is free");
+        play.Steps(StationBarClock.Hold + StationBarClock.Off + 2);
+        Expect.True(bar.IsQueuedForDeletion(), "the bar is gone");
+        Expect.True(timer.IsVisibleInTree(), "the countdown shows again");
+    }
+
+    /// <summary>An item's message is up for the same updates with every HUD, TAS SYNC on or off: the band keeps the cartridge's window's time.</summary>
+    [Check]
+    public void AMessageOnTheBandIsDismissedOnTheSameUpdateAsInTheBox()
+    {
+        int classic = Shown(PlayerSettings.ClassicHud);
+        Expect.Equal(classic, Shown(PlayerSettings.FloatingHud), "with the FLOATING HUD");
+        Expect.Equal(classic, Shown(PlayerSettings.VisorHud), "with the VISOR HUD");
+
+        static int Shown(string style)
+        {
+            using GlitchPlay play = Standing(style);
+            play.Session.RequestMessage("charge_beam", holdUpdates: 20);
+            play.Step();
+            int updates = 0;
+            for (; play.Session.Mode is not PlayingMode; updates++)
+            {
+                if (updates == 600)
+                    throw new CheckFailedException($"with the {style} HUD the message is still up after 600 updates.");
+                if (updates % 2 == 0)
+                    play.Step(GameAction.Confirm, GameAction.Jump);
+                else
+                    play.Step();
+            }
+
+            return updates;
+        }
+    }
+}

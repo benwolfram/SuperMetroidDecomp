@@ -63,17 +63,18 @@ public sealed partial class EngineAssetWriter
         };
 
     /// <summary>
-    /// PlayStation's face-button shapes, by the name a message's glyph is kept under: the cartridge letter whose colour
-    /// is drawn with (cross blue as X, circle orange as B, its nearest to red, square pink as A, triangle green as Y),
-    /// and each row of a character's cell, <c>#</c> inked, mostly two pixels thick, in the top six rows and seven columns as
-    /// the cartridge draws its letters.
+    /// The shapes the cartridge has no letter for, each kept with the extractor (<see cref="Shape"/>) on the grid of its
+    /// letters, under the name a message's glyph is kept under, with the cartridge letter whose ink and ground it is drawn in:
+    /// PlayStation's face buttons, each in the letter's nearest its own colour (cross blue as X, circle orange as B, square
+    /// pink as A, triangle green as Y); and the directional pad's ways (<c>{down}</c>), which the cartridge writes as words, an
+    /// arrow each, as Select's, the cartridge's buttons that are not face buttons.
     /// </summary>
-    private static readonly (string Shape, ControllerButton InkOf, string[] Rows)[] PlayStationGlyphs =
+    private static readonly (string Name, ControllerButton InkOf, string Made)[] DrawnGlyphs =
     [
-        ("cross", ControllerButton.X, ["##...##", ".##.##.", "..###..", "..###..", ".##.##.", "##...##"]),
-        ("circle", ControllerButton.B, [".#####.", "##...##", "##...##", "##...##", "##...##", ".#####."]),
-        ("square", ControllerButton.A, ["#######", "##...##", "##...##", "##...##", "##...##", "#######"]),
-        ("triangle", ControllerButton.Y, ["...#...", "..###..", ".##.##.", ".#...#.", "##...##", "#######"]),
+        ("cross", ControllerButton.X, "PlayStation's cross"), ("circle", ControllerButton.B, "PlayStation's circle"),
+        ("square", ControllerButton.A, "PlayStation's square"), ("triangle", ControllerButton.Y, "PlayStation's triangle"),
+        ("up", ControllerButton.Select, "the directional pad's up, an arrow"), ("down", ControllerButton.Select, "the directional pad's down, an arrow"),
+        ("left", ControllerButton.Select, "the directional pad's left, an arrow"), ("right", ControllerButton.Select, "the directional pad's right, an arrow"),
     ];
 
     /// <summary>
@@ -146,6 +147,8 @@ public sealed partial class EngineAssetWriter
         {
             glyphs[ControlName(button)] = Cut(
                 "button_" + ButtonPictureName(button), Picture(first, new ShownMessage(GameplayMessageId.MissileTank, button, null)), ButtonColumn, 1, ButtonRow, 1);
+            (RgbaPixel[] cell, _, RgbaPixel ink) = LetterCell(button);
+            Key("button_" + ButtonPictureName(button), [.. cell.Select(pixel => pixel == ink)]);
         }
 
         // A letter's cell, its ground (its bottom row, all ground) and its ink (the cell's one other colour).
@@ -157,6 +160,28 @@ public sealed partial class EngineAssetWriter
             return (cell, ground, OnlyOtherColour(cell, ground, $"the {button} glyph"));
         }
 
+        // A button's glyph as the visor shows it (#5121): a white key, the glyph's ink cut out of it, with two pixels of key
+        // either side of the ink, one above and one below, and its corners cut.
+        void Key(string glyph, bool[] inked)
+        {
+            int[] across = [.. Enumerable.Range(0, Cell).Where(x => Enumerable.Range(0, Cell).Any(y => inked[y * Cell + x]))];
+            int[] down = [.. Enumerable.Range(0, Cell).Where(y => Enumerable.Range(0, Cell).Any(x => inked[y * Cell + x]))];
+            int width = across[^1] - across[0] + 5, height = down[^1] - down[0] + 3;
+            var pixels = new RgbaPixel[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int atX = across[0] + x - 2, atY = down[0] + y - 1;
+                    bool cut = (x == 0 || x == width - 1) && (y == 0 || y == height - 1);
+                    if (!cut && !(atX >= 0 && atX < Cell && atY >= 0 && atY < Cell && inked[atY * Cell + atX]))
+                        pixels[y * width + x] = new RgbaPixel(255, 255, 255, 255);
+                }
+            }
+
+            _tree.WritePicture($"{LetteringFolder}/{glyph.Replace("button_", "key_", StringComparison.Ordinal)}.png", width, height, pixels, PictureSource.Made($"a white key with the ink of {glyph} cut out of it"));
+        }
+
         void Drawn(string name, RgbaPixel[] pixels, string source)
         {
             string path = $"{LetteringFolder}/button_{name}.png";
@@ -164,19 +189,12 @@ public sealed partial class EngineAssetWriter
             glyphs[name] = path;
         }
 
-        // PlayStation's shapes, which the cartridge has none of, drawn on the grid of its letters, each in the ink and
-        // ground of the letter whose colour is nearest the shape's own.
-        foreach ((string shape, ControllerButton inkOf, string[] rows) in PlayStationGlyphs)
+        foreach ((string name, ControllerButton inkOf, string made) in DrawnGlyphs)
         {
-            (_, RgbaPixel glyphGround, RgbaPixel glyphInk) = LetterCell(inkOf);
-            var pixels = new RgbaPixel[Cell * Cell];
-            for (int y = 0; y < Cell; y++)
-            {
-                for (int x = 0; x < Cell; x++)
-                    pixels[y * Cell + x] = y < rows.Length && x < rows[y].Length && rows[y][x] == '#' ? glyphInk : glyphGround;
-            }
-
-            Drawn(shape, pixels, $"PlayStation's {shape}, drawn on the grid of the cartridge's button letters");
+            (_, RgbaPixel ground, RgbaPixel ink) = LetterCell(inkOf);
+            bool[] shape = Shape(name).Ink;
+            Drawn(name, [.. shape.Select(inked => inked ? ink : ground)], $"{made}, drawn on the grid of the cartridge's button letters");
+            Key($"button_{name}", shape);
         }
 
         // The cartridge's letters in Xbox's colours: each letter's ink made the colour of its button on an Xbox pad.
@@ -184,6 +202,7 @@ public sealed partial class EngineAssetWriter
         {
             (RgbaPixel[] cell, _, RgbaPixel ink) = LetterCell(letter);
             Drawn("xbox_" + name, [.. cell.Select(pixel => pixel == ink ? colour : pixel)], $"the cartridge's {name}, in Xbox's colour for it");
+            Key($"button_xbox_{name}", [.. cell.Select(pixel => pixel == ink)]);
         }
 
         var icons = new Dictionary<string, string>(StringComparer.Ordinal);

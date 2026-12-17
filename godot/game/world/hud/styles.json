@@ -1,0 +1,117 @@
+{
+ "pictures": {
+  "hud/hud_energy_digit_0.png": "hud/floating/energy_digit_0.png",
+  "hud/hud_energy_digit_1.png": "hud/floating/energy_digit_1.png",
+  "hud/hud_energy_digit_2.png": "hud/floating/energy_digit_2.png",
+  "hud/hud_energy_digit_3.png": "hud/floating/energy_digit_3.png",
+  "hud/hud_energy_digit_4.png": "hud/floating/energy_digit_4.png",
+  "hud/hud_energy_digit_5.png": "hud/floating/energy_digit_5.png",
+  "hud/hud_energy_digit_6.png": "hud/floating/energy_digit_6.png",
+  "hud/hud_energy_digit_7.png": "hud/floating/energy_digit_7.png",
+  "hud/hud_energy_digit_8.png": "hud/floating/energy_digit_8.png",
+  "hud/hud_energy_digit_9.png": "hud/floating/energy_digit_9.png",
+  "hud/hud_ammo_digit_0.png": "hud/floating/ammo_digit_0.png",
+  "hud/hud_ammo_digit_1.png": "hud/floating/ammo_digit_1.png",
+  "hud/hud_ammo_digit_2.png": "hud/floating/ammo_digit_2.png",
+  "hud/hud_ammo_digit_3.png": "hud/floating/ammo_digit_3.png",
+  "hud/hud_ammo_digit_4.png": "hud/floating/ammo_digit_4.png",
+  "hud/hud_ammo_digit_5.png": "hud/floating/ammo_digit_5.png",
+  "hud/hud_ammo_digit_6.png": "hud/floating/ammo_digit_6.png",
+  "hud/hud_ammo_digit_7.png": "hud/floating/ammo_digit_7.png",
+  "hud/hud_ammo_digit_8.png": "hud/floating/ammo_digit_8.png",
+  "hud/hud_ammo_digit_9.png": "hud/floating/ammo_digit_9.png",
+  "hud/hud_energy_tank_full.png": "hud/floating/energy_tank_full.png",
+  "hud/hud_energy_tank_empty.png": "hud/floating/energy_tank_empty.png",
+  "hud/hud_max_ammo_digit0_deselected.png": "hud/floating/max_ammo_digit0_deselected.png",
+  "hud/hud_max_ammo_digit1_deselected.png": "hud/floating/max_ammo_digit1_deselected.png",
+  "hud/hud_max_ammo_digit2_deselected.png": "hud/floating/max_ammo_digit2_deselected.png",
+  "hud/hud_max_ammo_digit3_deselected.png": "hud/floating/max_ammo_digit3_deselected.png",
+  "hud/hud_max_ammo_digit4_deselected.png": "hud/floating/max_ammo_digit4_deselected.png",
+  "hud/hud_max_ammo_digit5_deselected.png": "hud/floating/max_ammo_digit5_deselected.png",
+  "hud/hud_max_ammo_digit6_deselected.png": "hud/floating/max_ammo_digit6_deselected.png",
+  "hud/hud_max_ammo_digit7_deselected.png": "hud/floating/max_ammo_digit7_deselected.png",
+  "hud/hud_max_ammo_digit8_deselected.png": "hud/floating/max_ammo_digit8_deselected.png",
+  "hud/hud_max_ammo_digit9_deselected.png": "hud/floating/max_ammo_digit9_deselected.png",
+  "hud/hud_max_ammo_digit0_selected.png": "hud/floating/max_ammo_digit0_selected.png",
+  "hud/hud_max_ammo_digit1_selected.png": "hud/floating/max_ammo_digit1_selected.png",
+  "hud/hud_max_ammo_digit2_selected.png": "hud/floating/max_ammo_digit2_selected.png",
+  "hud/hud_max_ammo_digit3_selected.png": "hud/floating/max_ammo_digit3_selected.png",
+  "hud/hud_max_ammo_digit4_selected.png": "hud/floating/max_ammo_digit4_selected.png",
+  "hud/hud_max_ammo_digit5_selected.png": "hud/floating/max_ammo_digit5_selected.png",
+  "hud/hud_max_ammo_digit6_selected.png": "hud/floating/max_ammo_digit6_selected.png",
+  "hud/hud_max_ammo_digit7_selected.png": "hud/floating/max_ammo_digit7_selected.png",
+  "hud/hud_max_ammo_digit8_selected.png": "hud/floating/max_ammo_digit8_selected.png",
+  "hud/hud_max_ammo_digit9_selected.png": "hud/floating/max_ammo_digit9_selected.png",
+  "hud/hud_max_ammo_missile_deselected.png": "hud/floating/max_ammo_missile_deselected.png",
+  "hud/hud_max_ammo_missile_selected.png": "hud/floating/max_ammo_missile_selected.png",
+  "hud/hud_max_ammo_super_missile_deselected.png": "hud/floating/max_ammo_super_missile_deselected.png",
+  "hud/hud_max_ammo_super_missile_selected.png": "hud/floating/max_ammo_super_missile_selected.png",
+  "hud/hud_max_ammo_power_bomb_deselected.png": "hud/floating/max_ammo_power_bomb_deselected.png",
+  "hud/hud_max_ammo_power_bomb_selected.png": "hud/floating/max_ammo_power_bomb_selected.png",
+  "hud/hud_grapple_icon_deselected.png": "hud/floating/grapple_icon_deselected.png",
+  "hud/hud_grapple_icon_selected.png": "hud/floating/grapple_icon_selected.png",
+  "hud/hud_x_ray_icon_deselected.png": "hud/floating/x_ray_icon_deselected.png",
+  "hud/hud_x_ray_icon_selected.png": "hud/floating/x_ray_icon_selected.png",
+  "hud/hud_auto_filled.png": "hud/floating/auto_filled.png",
+  "hud/hud_auto_empty.png": "hud/floating/auto_empty.png"
+ },
+ "energy_label": {
+  "picture": "hud/floating/energy_label.png",
+  "x": 0,
+  "y": 24,
+  "words": []
+ },
+ "map_border": {
+  "picture": "hud/floating/map_border.png",
+  "x": 208,
+  "y": 7,
+  "words": []
+ },
+ "edge": "00000099",
+ "light_margin": 6,
+ "selection": "8cef10",
+ "marker": {
+  "top": 6,
+  "bottom": 25,
+  "counted_bottom": 33
+ },
+ "countdown": {
+  "top": 26,
+  "under_map": 64,
+  "corner": {
+   "x": -34,
+   "y": -20
+  },
+  "width": 68,
+  "height": 34,
+  "red_from_hundredths": 1000
+ },
+ "station": {
+  "works": {
+   "save_completed": {
+    "working": "station_saving",
+    "finished": "station_save_complete"
+   },
+   "energy_recharge_completed": {
+    "working": "station_recharging",
+    "finished": "station_energy_full"
+   },
+   "missile_recharge_completed": {
+    "working": "station_reloading",
+    "finished": "station_missiles_full"
+   },
+   "map_data_access_completed": {
+    "working": "station_downloading",
+    "finished": "station_map_updated"
+   }
+  },
+  "letters": "lettering/cut_4.json",
+  "small_letters": "lettering/cut_7.json",
+  "figures": "messages/lettering/text_font.json",
+  "percent": "hud/readout/percent.png",
+  "colour": "ffb500",
+  "bright": "ffe2a0",
+  "top": 16,
+  "under_map": 54
+ }
+}

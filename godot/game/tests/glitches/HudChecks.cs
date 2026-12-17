@@ -1,8 +1,12 @@
 using Engine.Tests;
+using Godot;
 
 namespace Game.Tests.Glitches;
 
-/// <summary>The HUD's counts: VARIA's max ammo display (#3031) widens a two-digit count to three from a hundred.</summary>
+/// <summary>
+/// The HUD's counts: VARIA's max ammo display (#3031) widens a two-digit count to three from a hundred. Off the strip
+/// its pictures are copies of their own.
+/// </summary>
 public sealed class HudChecks
 {
     [Check]
@@ -13,5 +17,16 @@ public sealed class HudChecks
         Expect.Equal(3, Hud.DigitsShown(100, 2, 3));
         Expect.Equal(3, Hud.DigitsShown(230, 3, 3));
         Expect.Equal(3, Hud.DigitsShown(1000, 2, 3));
+    }
+
+    /// <summary>Every picture of the strip's that the HUD draws has its copy for where there is no strip.</summary>
+    [Check]
+    public void EveryPictureOfTheStripsHasItsCopyOffIt()
+    {
+        Engine.Content.ContentLibrary content = Engine.Content.ContentLibrary.ForProject();
+        HudStylesData styles = Hud.StylesOf(content);
+        Expect.True(styles.Pictures.Count > 0, "there are copies");
+        foreach ((string strip, string copy) in styles.Pictures)
+            Expect.Equal(content.LoadTexture(strip).GetSize() + new Vector2(2, 2), content.LoadTexture(copy).GetSize(), $"{copy} is {strip} with an edge");
     }
 }

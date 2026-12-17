@@ -18,7 +18,7 @@ namespace Game;
 /// engine's, switched on for her in her scene. Hers alone are the item she has selected, her suits and reserve tanks,
 /// the speed booster's boost and stored shine, and her own states.
 /// </summary>
-public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsItems, IMovesAsAirborne, ISettlesForARide, IShoots, IShownByScenes, ITakesHitsRegardless, IWarnsOfLowEnergy, IWearsASprite
+public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsItems, ILooksByXray, IMovesAsAirborne, ISettlesForARide, IShoots, IShownByScenes, ITakesHitsRegardless, IWarnsOfLowEnergy, IWearsASprite
 {
     /// <inheritdoc/>
     public override SamusValues Values => (SamusValues)base.Values;
@@ -1834,6 +1834,9 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     public bool LineIsOut => Grapple is { IsOut: true };
 
     /// <inheritdoc/>
+    public bool XrayIsOpen => Xray is { IsOpen: true };
+
+    /// <inheritdoc/>
     public bool LineHolds => Grapple is { IsLatched: true };
 
     /// <inheritdoc/>
@@ -2218,7 +2221,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     }
 
     /// <summary>What she can take in her hand, in the order the choice goes round them, with what each fires.</summary>
-    private Dictionary<string, HandItemData> HandItems => Values.HandItems ?? [];
+    public IReadOnlyDictionary<string, HandItemData> HandItems => Values.HandItems ?? [];
 
     /// <summary>Whether what she has selected is what lets her do what <paramref name="ability"/> names, as the grapple beam in her hand lets her grapple.</summary>
     internal bool InHand(string ability) => Selected.Length > 0 && Inventory.Grants(Selected, ability);

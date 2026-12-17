@@ -18,6 +18,11 @@
     <!-- The styles of lettering the cartridge's letterings are completed from (#4834): written from Patrick H. Lauke's
          FontStruct collection by tools/fonts/write_styles.py, and drawn for the game (thin, narrow). -->
     <EmbeddedResource Include="Styles/*.txt" LogicalName="Styles.%(Filename)%(Extension)" />
+    <!-- The project's own pictures and sounds, laid out as the assets are and written into them as they stand, so that a
+         mod replaces them as it does any other (#5129); and the shapes it draws in the cartridge's colours, white on
+         clear (#5135). -->
+    <EmbeddedResource Include="Own/**/*.*" LogicalName="Own/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Shapes/*.png" LogicalName="Shapes.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Rebirth.Shared" />

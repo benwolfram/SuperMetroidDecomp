@@ -135,6 +135,30 @@ public sealed class ControlsChecks
         }
     }
 
+    /// <summary>
+    /// The Morph Ball's message names the way to press as a word in the cartridge's box, as the cartridge writes it, and
+    /// draws it as an arrow on the visor.
+    /// </summary>
+    [Check]
+    public void TheMorphBallsDirectionIsAWordInTheBoxAndAnArrowOnTheVisor()
+    {
+        GlitchRoom room = Floor();
+        using GlitchPlay play = Standing(room, "CLASSIC");
+        GameSession session = play.Session;
+        MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
+        WrittenMessage written = ItemMessages.Write(session, "morph_ball", lettering) ?? throw new InvalidOperationException("The Morph Ball has no written message.");
+        Expect.Equal("PRESS DOWN TWICE TO ROLL UP.", string.Concat(written.Lines[^1].Select(piece => piece.Words)), "in the cartridge's box");
+        Expect.True(written.Lines[^1].All(piece => piece.Picture.Length == 0), "in the box no arrow is drawn");
+        lettering.Lay(written, session.Content).Free();
+
+        BandMessage onVisor = ItemMessages.ForBand(session, "morph_ball", lettering, VisorBand.DataOf(session.Content))
+            ?? throw new InvalidOperationException("The Morph Ball has no message on the visor.");
+        Expect.Equal("PRESS  TWICE TO ROLL UP.", string.Concat(onVisor.Use[^1].Select(piece => piece.Words)), "on the visor");
+        Godot.Control arrow = onVisor.Use[^1].Single(piece => piece.Drawn is not null).Drawn!;
+        Expect.True(arrow is Godot.TextureRect, "on the visor the way is its arrow");
+        arrow.Free();
+    }
+
     [Check]
     public void TheReserveTanksMessageDrawsTheButtonTheMenusConfirmOn()
     {

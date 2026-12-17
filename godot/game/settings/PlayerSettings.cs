@@ -152,6 +152,44 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting TouchControls = new("touch_controls", fallback: false);
 
+    /// <summary>The HUD as the cartridge has it, on its black strip; the default.</summary>
+    public const string ClassicHud = "CLASSIC";
+
+    /// <summary>The HUD's pictures over the room, which fills the top of the screen, each part with a dark edge.</summary>
+    public const string FloatingHud = "FLOATING";
+
+    /// <summary>The HUD as light on Samus's visor over the room, moving with her.</summary>
+    public const string VisorHud = "VISOR";
+
+    /// <summary>
+    /// How the HUD is shown: on its strip (CLASSIC), over the room (FLOATING), or on the visor (VISOR).
+    /// </summary>
+    public static readonly ChoiceSetting HudStyle = new("hud_style", [ClassicHud, FloatingHud, VisorHud]);
+
+    /// <summary>The weapon readout drawn a screen pixel for each of its pixels.</summary>
+    public const string SmallReadout = "SMALL";
+
+    /// <summary>The weapon readout drawn twice that size, for a small screen held in the hand.</summary>
+    public const string LargeReadout = "LARGE";
+
+    /// <summary>No weapon readout: the strip's own icons and counts show, as the HUD style shows them.</summary>
+    public const string NoReadout = "OFF";
+
+    /// <summary>
+    /// The weapon readout in the HUD styles other than CLASSIC (WEAPON on the Graphics page): SMALL, the default, LARGE,
+    /// or OFF. CLASSIC shows the strip whatever it is set to, and the menu holds the row while CLASSIC is set.
+    /// </summary>
+    public static readonly ChoiceSetting Weapon = new("weapon_readout", [SmallReadout, LargeReadout, NoReadout]);
+
+    /// <summary>How many screen pixels each way each of the weapon readout's pixels is drawn as, at <paramref name="size"/>.</summary>
+    public static int ReadoutScaleOf(string size) => size == LargeReadout ? 2 : 1;
+
+    /// <summary>
+    /// Whether the game's own light is on the glass of Samus's visor: with the VISOR HUD all of it is, its countdown,
+    /// warnings, game over page and written messages with the HUD; with the others each keeps the cartridge's look.
+    /// </summary>
+    public static bool MessagesOnVisor(SettingValues settings) => HudStyle.In(settings) == VisorHud;
+
     /// <summary>
     /// The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; CLASSIC, the
     /// cartridge's controller; or a mod's (<see cref="Schemes.InstalledSchemes"/>).
@@ -222,14 +260,16 @@ public static class PlayerSettings
 
     /// <summary>
     /// REDUCED MOTION: the title's flickering lights hold steady and its REBIRTH lands without a shake; and the pause screen
-    /// fades in and out and from page to page, in place of breaking into blocks and sliding. Off by default.
+    /// fades in and out and from page to page, in place of breaking into blocks and sliding; and what is on Samus's visor
+    /// neither moves with her, powers on and off nor flickers (<see cref="VisorOptics.Moves"/>). Off by default.
     /// </summary>
     public static readonly FlagSetting ReducedMotion = new("reduced_motion", fallback: false);
 
     /// <summary>
     /// FLASHING (#5082): what the cartridge shows by turns flashes, as it does there. Off, Samus is drawn steadily, seen
     /// through while she cannot be hurt again, whole as she rides an elevator, and held in the colouring of a hurt or a drain;
-    /// and an elevator's pad stays lit. Only what is seen changes. On by default.
+    /// and an elevator's pad stays lit; and the visor's light and its alarm are steady (<see cref="VisorOptics.Flickers"/>).
+    /// Only what is seen changes. On by default.
     /// </summary>
     public static readonly FlagSetting Flashing = new("flashing", fallback: true);
 

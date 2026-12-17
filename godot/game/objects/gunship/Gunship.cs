@@ -5,6 +5,7 @@ using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Engine.World;
+using Engine.World.Objects;
 using Game.Data;
 using Godot;
 
@@ -32,7 +33,7 @@ namespace Game.Objects;
 /// picture of it made once from the band's pixels in its glow's map). Presentation alone: nothing of play reads it.
 /// </para>
 /// </remarks>
-public partial class Gunship : RoomObject, ITriggerTarget
+public partial class Gunship : RoomObject, IShowsWork, ITriggerTarget
 {
     /// <inheritdoc/>
     public override GunshipValues Values => (GunshipValues)base.Values;
@@ -119,6 +120,7 @@ public partial class Gunship : RoomObject, ITriggerTarget
         WaitForHatchToClose,
         RefillOrLeave,
         AskToSave,
+        Saving,
         WaitForExitHatch,
         RaiseSamus,
         FinishExit,
@@ -150,6 +152,12 @@ public partial class Gunship : RoomObject, ITriggerTarget
     /// again, or leaving the planet. Her visor gives off no light while she is (#4381): it showed through the hull.
     /// </summary>
     public bool HasHerAboard => _phase is not (Phase.Idle or Phase.FinishLanding or Phase.FinishExit or Phase.WaitForHatchToOpen);
+
+    /// <inheritdoc/>
+    public float? WorkDone => _phase != Phase.Saving ? null : _timer == 0 ? 1 : 1 - _timer / (float)Values.SavingUpdates;
+
+    /// <inheritdoc/>
+    public string DoneMessage => SavedMessage;
 
     private int _timer;
     private int _restY;
@@ -428,12 +436,22 @@ public partial class Gunship : RoomObject, ITriggerTarget
 
             case Phase.AskToSave:
                 // The saving is heard and told of before the answer comes back: play stays stopped through both,
-                // and the answer is back before the ship's next turn.
-                if (SaveQuestion.Length > 0)
+                // and the answer is back before the ship's next turn. Where the HUD tells that the game is saved in place of
+                // the message, the question alone stops play, and the ship saves in a step of its own.
+                if (SaveQuestion.Length == 0)
+                    Answered(yes: false);
+                else if (SavedMessage.Length > 0 && !Room.Session.Definition.ShowsDoneMessage(Room.Session, SavedMessage))
+                    Room.Session.RequestQuestion(SaveQuestion, BeginSaving);
+                else
                     Room.Session.RequestQuestion(SaveQuestion, Answered, SavedMessage.Length == 0 ? null
                         : new MessageAfterYes(Values.SavingSound, Values.SavingUpdates, SavedMessage, Values.SavedMessageHoldUpdates, Values.SavedMessageBeforeOpeningUpdates));
+                break;
+
+            case Phase.Saving:
+                if (_timer == 0)
+                    LetHerOut();
                 else
-                    Answered(yes: false);
+                    _timer--;
                 break;
 
             case Phase.WaitForExitHatch:
@@ -537,8 +555,29 @@ public partial class Gunship : RoomObject, ITriggerTarget
     {
         if (yes)
             Save();
+        LetHerOut();
+    }
+
+    /// <summary>The pad opens to let her out.</summary>
+    private void LetHerOut()
+    {
         OpenHatch();
         _phase = Phase.WaitForExitHatch;
+    }
+
+    /// <summary>Her answer has come back, where the HUD tells of the saving: a yes saves, as a station does as its work begins, with its sound, and she waits it out.</summary>
+    private void BeginSaving(bool yes)
+    {
+        if (!yes)
+        {
+            Answered(yes: false);
+            return;
+        }
+
+        Save();
+        if (Values.SavingSound.Length > 0)
+            Room.Session.Sounds.Request(Values.SavingSound, channel: "menu");
+        (_phase, _timer) = (Phase.Saving, Values.SavingUpdates);
     }
 
     /// <summary>Saves the game, to resume at the entry point it names.</summary>

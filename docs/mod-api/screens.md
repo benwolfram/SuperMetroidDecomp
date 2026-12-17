@@ -275,6 +275,19 @@ A floor a haze lies over.
 | `right` | a whole number | Its right end. |
 | `y` | a whole number | Its height. |
 
+## HudCountdownData
+
+Where the visor shows the escape's countdown.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `top` | a whole number | How far down its place lies at the top of the display's middle. |
+| `under_map` | a whole number | How far down its place lies under the map, where the strip's items have the middle. |
+| `corner` | a [Point](shared.md#point) | The corner of what the visor lights about it, from its place. |
+| `width` | a whole number | How wide that is. |
+| `height` | a whole number | How tall that is. |
+| `red_from_hundredths` | a whole number | From how many hundredths of a second left it turns red. |
+
 ## HudCounterData
 
 A counter of the HUD.
@@ -297,6 +310,16 @@ An icon of the HUD.
 | `picture` | text | Its picture. |
 | `selected_picture` | text | Its picture selected. |
 
+## HudMarkerData
+
+Where the visor's mark about the item selected lies on the strip.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `top` | a whole number | Its top row. |
+| `bottom` | a whole number | Its bottom row about an item with no count. |
+| `counted_bottom` | a whole number | Its bottom row about an item with a count under it. |
+
 ## HudReserveData
 
 The HUD's mark of the reserve tanks' auto refill.
@@ -308,6 +331,47 @@ The HUD's mark of the reserve tanks' auto refill.
 | `full` | text | Its picture with energy in reserve. |
 | `empty` | text | Its picture with none. |
 | `cleared` | text | Its picture cleared. |
+
+## HudStationData
+
+How the visor shows a station's work, as a bar at the top of the display.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `works` | an object, each name with a [HudStationWordsData](#hudstationwordsdata) | Its words for each station, by the station's message that says its work is done. |
+| `letters` | text | The lettering of its words, where both fit across it. |
+| `small_letters` | text | The lettering of those that do not. |
+| `figures` | text | The lettering of its percentage. |
+| `percent` | text | The percent sign, white. |
+| `colour` | text | The colour of its words and of the part of it done. |
+| `bright` | text | The colour of its percentage and of the part last done. |
+| `top` | a whole number | How far down its words lie at the top of the display's middle. |
+| `under_map` | a whole number | How far down they lie under the map, where the strip's items have the middle. |
+
+## HudStationWordsData
+
+The words of a station's bar, by name.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `working` | text | While it works. |
+| `finished` | text | Once it is done. |
+
+## HudStylesData
+
+What the HUD styles other than CLASSIC show the HUD by: FLOATING over the room, and VISOR on Samus's visor.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `pictures` | an object, each name with text | Each picture of the strip's, with the copy of it these styles draw: its ground clear and a dark edge about it, a pixel larger each way. |
+| `energy_label` | a [PlacedPictureData](#placedpicturedata) | The word over her energy, which on the strip is part of its picture, and where it lies on the strip. |
+| `map_border` | a [PlacedPictureData](#placedpicturedata) | The edges of the map the strip draws, its top and its right, and where they lie. |
+| `edge` | text | The colour of the dark edge drawn about what has no picture of its own: a bar, a dot, the map. |
+| `light_margin` | a whole number | How far past each part of the HUD the visor lights, in pixels. |
+| `selection` | text | The colour of the mark about the item selected. |
+| `marker` | a [HudMarkerData](#hudmarkerdata) | Where the mark about the item selected lies. |
+| `countdown` | a [HudCountdownData](#hudcountdowndata) | Where the visor shows the escape's countdown. |
+| `station` | a [HudStationData](#hudstationdata) | How the visor shows a station's work. |
 
 ## HudTimerData
 
@@ -700,6 +764,26 @@ It has all a [PlaceData](shared.md#placedata) has, and:
 | --- | --- | --- |
 | `pictures` | a list, each text | The pictures. |
 
+## ReadoutBeamData
+
+How the weapon readout shows her beam while she has an ability.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `ability` | text | The ability; empty for a beam with none of those before it. |
+| `picture` | text | Its picture. |
+| `lit_picture` | text | Its picture fully charged. |
+
+## ReadoutItemData
+
+How the weapon readout shows a thing Samus can take in her hand.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `picture` | text | Its picture. |
+| `lit_picture` | text | Its picture as it is taken in hand or used. |
+| `colour` | text | The colour of its bar and its dot. |
+
 ## RearViewData
 
 A thing seen out of the gunship's rear on the flight to Ceres.
@@ -1090,6 +1174,42 @@ How a warning is laid out and typed.
 | `letters_per_sound` | a whole number | How many letters each sound of typing is for. |
 | `letter_sound` | text | The sound of typing. |
 | `second_wordings` | an object, each name with a [SecondWordingData](#secondwordingdata); may be left out | Its second wordings, by the name of each. |
+
+## VisorMessagesData
+
+What the messages shown on Samus's visor are drawn with.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `keys` | an object, each name with text | The white key each button's glyph is shown as, by the glyph's picture. |
+| `frame` | text | The frame about an item's picture. |
+| `small_letters` | text | The lettering of an item's description, small. |
+| `small_marks` | text | The lettering of the marks that has not. |
+| `close_sound` | text | The sound of a message closing. |
+
+## WeaponReadoutData
+
+What the weapon readout and the energy display are drawn with, in the HUD styles other than CLASSIC.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `items` | an object, each name with a [ReadoutItemData](#readoutitemdata) | How each thing she can take in her hand is shown, by its name. |
+| `beam_colour` | text | The colour of her beam's bar and dot. |
+| `beams` | a list, each a [ReadoutBeamData](#readoutbeamdata) | Her beam's pictures: the first whose ability she has is shown, so the last is for a beam with none. |
+| `figures` | a list, each text | The pictures of its ten figures, white. |
+| `unlimited` | text | The sign of what needs no count, white. |
+| `auto` | text | The word beside reserves that refill her by themselves, white. |
+| `low` | text | The colour of a count at a quarter or less. |
+| `empty` | text | The colour of a count at nought. |
+| `dot` | text | The colour of the dot of a thing not selected. |
+| `empty_dot` | text | The colour of the dot of one with none left. |
+| `tank` | text | The colour of a full energy tank. |
+| `empty_tank` | text | The colour of an empty one. |
+| `hurt` | text | The colour her energy turns as she is hit. |
+| `reserve` | text | The colour of what the reserve tanks hold. |
+| `empty_reserve` | text | The colour of what they do not. |
+| `tick_sound` | text | The sound of a count climbing. |
+| `emptied_sound` | text | The sound of a count coming to nought. |
 
 ## WordedPictureData
 

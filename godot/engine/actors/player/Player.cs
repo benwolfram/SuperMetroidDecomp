@@ -1625,6 +1625,12 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// <inheritdoc/>
     public bool IsHitBy(HitSide side) => side != HitSide.Player;
 
+    /// <summary>
+    /// The update a hit last hurt the player on. Energy lost any other way (a room's heat, a drain, a shinespark) leaves
+    /// it, so what shows a hit (the visor's shake, the energy readout's flash) shows hits alone.
+    /// </summary>
+    public long HurtAt { get; private set; } = long.MinValue / 2;
+
     /// <inheritdoc/>
     public HitResult TakeHit(Hit hit, Collider part)
     {
@@ -1647,6 +1653,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         // settled once, as the update ends (SettleEmptyEnergy).
         Inventory.Lose(Inventory.Energy, DamageFrom(hit));
         _invincible = Countdown.Of(Values.InvincibleUpdates);
+        HurtAt = Room.Session.Clock.Updates;
         OnHurt(hit, SideOf(hit));
         if (Room.AnswersMoments)
             Room.Happens(RoomMoments.PlayerHurt, hit.Source is Godot.Node source ? source.Name : "");

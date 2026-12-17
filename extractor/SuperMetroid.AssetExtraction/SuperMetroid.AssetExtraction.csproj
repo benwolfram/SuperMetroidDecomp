@@ -17,6 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <!-- VARIA's map (#3032): its area maps and map tiles, which the extractor carries in itself (Frontend/Map/VariaMap.cs). -->
-    <EmbeddedResource Include="Frontend/Map/Varia/*.bin;Frontend/Map/Varia/*.gfx" LogicalName="Varia.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Frontend/Map/Varia/*.bin;Frontend/Map/Varia/*.gfx;Frontend/Map/Varia/*.png" LogicalName="Varia.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

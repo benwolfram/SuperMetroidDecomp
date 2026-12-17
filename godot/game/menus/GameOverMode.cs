@@ -15,6 +15,11 @@ namespace Game.Menus;
 /// screen out, the larva holding its look, and yes goes back to the saved game by the map of where it was saved,
 /// no to the title. A yes for the game saved on arriving at Ceres starts it at once, with no fade; one for the game
 /// saved as Ceres was left fades out and takes it up with Ceres blowing up. Its fades go a level of brightness an update.
+/// With the HUD on the visor (the VISOR style) the page is the visor's light too, in its own colours:
+/// where it would fade in, its lines power on in turn, as the HUD's parts do, and it takes no answer until the last is
+/// lit; where an answer would fade it out, its lines power off in turn, last first, within the fade's updates. While play
+/// is held to the cartridge's its lines power on within the cartridge's fade, so that it takes an answer when the
+/// cartridge does; and with REDUCED MOTION on it fades in and out as the cartridge's page does, all its lines lit.
 /// </summary>
 /// <remarks>
 /// Its data names its "music", its "backdrop" colour, its "page" picture, the sound of the cursor moving
@@ -62,16 +67,29 @@ public partial class GameOverMode : GameMode
         AddChild(layer);
         var backdrop = new ScreenCover { Name = "Backdrop", Color = new Color(_data.Backdrop) };
         layer.AddChild(backdrop);
-        var page = new Sprite2D { Name = "Page", Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
-        Engine.Ui.PlacedWords.Show(page, _data.Page, Session.Content, Session.Text);
-        layer.AddChild(page);
+        Node shown = layer;
+        if (Game.Settings.PlayerSettings.MessagesOnVisor(Session.Settings))
+        {
+            _visor = new VisorGlass();
+            layer.AddChild(_visor);
+            // Nothing of the page shows until its lines begin to power on, where it would begin to fade in.
+            _visor.Visible = false;
+            shown = _visor.Drawn;
+        }
+
+        _page = new Sprite2D { Name = "Page", Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        Engine.Ui.PlacedWords.Show(_page, _data.Page, Session.Content, Session.Text);
+        shown.AddChild(_page);
         _baby = CinematicSprite.Of(Session.Content, timelines.Get("baby"), Place("baby"));
         _egg = CinematicSprite.Of(Session.Content, timelines.Get("egg"), Place("baby"));
         _cursor = CinematicSprite.Of(Session.Content, timelines.Get("cursor"), Place("cursor_yes"));
-        layer.AddChild(_baby);
-        layer.AddChild(_egg);
-        layer.AddChild(_cursor);
-        _fade = new ScreenFade { Name = "Fade", Layer = 20 };
+        shown.AddChild(_baby);
+        shown.AddChild(_egg);
+        shown.AddChild(_cursor);
+        // On the visor the page powers on in place of fading in: the fade still counts its updates, unseen, until an
+        // answer fades the screen out.
+        _powersOn = _visor is not null && VisorOptics.Moves(Session.Settings);
+        _fade = new ScreenFade { Name = "Fade", Layer = 20, Visible = !_powersOn };
         AddChild(_fade);
         // Its fades go a level of brightness an update, by the engine's own stepped fade.
         _levels = _data.FadeLevels;
@@ -131,6 +149,9 @@ public partial class GameOverMode : GameMode
         }
 
         StepSprites();
+        if (_visor is not null)
+            _visor.Visible = true;
+        DressVisor();
         if (_continues is { } continues)
         {
             fade.Step();
@@ -149,6 +170,10 @@ public partial class GameOverMode : GameMode
             fade.Step();
             return this;
         }
+
+        // Powering on, the page takes no answer until its last line has lit.
+        if (_powersOn && _visorUpdates < _litUpdates)
+            return this;
 
         // The pointer marks the answer it moves onto, yes above no, and a press there gives it (#4627).
         CinematicSprite cursor = _cursor ?? throw NotShown();
@@ -189,6 +214,102 @@ public partial class GameOverMode : GameMode
     /// (after the sounds are stopped) and the one after the set-up.
     /// </summary>
     private bool WaitsOutDisplayFrame => _blackUpdates == Data().EntryBlackUpdates - 1 || (_setUp && !_setUpWaitedOut);
+
+    // On the visor: the glass the page is lit on, whether its lines power on and off, the page, its lines, how many
+    // updates they have been powering on of how many, how many apart, and how many they have been powering off.
+    private VisorGlass? _visor;
+    private bool _powersOn;
+    private Sprite2D? _page;
+    private List<Rect2I>? _lines;
+    private int _visorUpdates;
+    private int _litUpdates;
+    private float _apart;
+    private int _offUpdates = -1;
+
+    /// <summary>
+    /// Lights the page on the visor, its lines powering on in turn from the update it would begin to fade in: the
+    /// title, the larva in its egg, the two lines under it, and each answer with the cursor's place beside it.
+    /// </summary>
+    private void DressVisor()
+    {
+        if (_visor is null || !_visor.IsInsideTree())
+            return;
+        List<Rect2I> lines = _lines ??= LinesOfPage();
+        if (!_powersOn)
+        {
+            _visor.Light(VisorGlass.Page(lines, VisorGlass.LongOn, 0), LightMargin);
+            return;
+        }
+
+        // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
+        if (_continues is not null)
+            _offUpdates++;
+        _visor.Light(VisorGlass.Page(lines, _musicAsked ? _visorUpdates++ / 60f : -1f, _apart / 60, _offUpdates < 0 ? -1f : _offUpdates / 60f, 1 / 60f), LightMargin);
+    }
+
+    /// <summary>
+    /// The lines of the page as the visor lights them, laid once; and with them how many updates apart they power on, and by
+    /// which the last is lit: at the visor's own pace, or, while play is held to the cartridge's, by the end of its fade.
+    /// </summary>
+    /// <exception cref="ContentException">They are more than the visor lights.</exception>
+    private List<Rect2I> LinesOfPage()
+    {
+        Sprite2D page = _page ?? throw NotShown();
+        var lines = new List<Rect2I>();
+        foreach (Node word in page.GetNode(Engine.Ui.PlacedWords.WordsNode).GetChildren())
+        {
+            if (word is Control text)
+                lines.Add(new Rect2I((Vector2I)text.Position, (Vector2I)text.GetCombinedMinimumSize()));
+        }
+
+        // The larva's egg, and the cursor's two places, join the lines they lie among.
+        PixelPosition baby = Place("baby");
+        Rect2I egg = new(baby.X.Whole - EggHalfWidth, baby.Y.Whole - EggAbove, EggHalfWidth * 2, EggHeight);
+        Rect2I yesCursor = new(Place("cursor_yes").X.Whole - CursorReach, Place("cursor_yes").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
+        Rect2I noCursor = new(Place("cursor_no").X.Whole - CursorReach, Place("cursor_no").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
+        List<Rect2I> parts = VisorLines(lines, egg, [yesCursor, noCursor]);
+        if (parts.Count > VisorGlass.MostParts)
+            throw new ContentException(DataFile, $"lays the game over page in {parts.Count} lines, and the visor lights {VisorGlass.MostParts}.");
+        (_apart, _litUpdates) = Settings.CartridgePlay.Holds(Session)
+            ? (Math.Max(0, (_levels - VisorOptics.OpenSeconds * 60) / (parts.Count - 1)), _levels)
+            : (OwnApart, (int)Math.Ceiling((parts.Count - 1) * OwnApart + SettledUpdates));
+        return parts;
+    }
+
+    /// <summary>
+    /// The parts the visor lights the page in, top to bottom: each row of <paramref name="lines"/> (lines that share rows,
+    /// as an answer and the words after it, are one part), <paramref name="egg"/> a part of its own, and each of
+    /// <paramref name="cursors"/> joined to the row it lies beside.
+    /// </summary>
+    public static List<Rect2I> VisorLines(IEnumerable<Rect2I> lines, Rect2I egg, IEnumerable<Rect2I> cursors)
+    {
+        static bool Level(Rect2I a, Rect2I b) => a.Position.Y < b.End.Y && b.Position.Y < a.End.Y;
+        var rows = new List<Rect2I>();
+        foreach (Rect2I line in lines.OrderBy(line => line.Position.Y))
+        {
+            int row = rows.FindIndex(row => Level(row, line));
+            if (row >= 0)
+                rows[row] = rows[row].Merge(line);
+            else
+                rows.Add(line);
+        }
+
+        foreach (Rect2I cursor in cursors)
+        {
+            int row = rows.FindIndex(row => Level(row, cursor));
+            if (row >= 0)
+                rows[row] = rows[row].Merge(cursor);
+        }
+
+        return [.. rows.Append(egg).OrderBy(row => row.Position.Y)];
+    }
+
+    // Where the larva's egg lies from its place, how far the cursor's picture reaches from its place, and how far past each
+    // line its light reaches.
+    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10, LightMargin = 6;
+
+    // At the visor's own pace: how many updates apart its lines power on, and how many one takes until its flare has all but settled.
+    private const float OwnApart = 5.4f, SettledUpdates = 24;
 
     /// <summary>Plays one update of the larva, its egg and the cursor.</summary>
     private void StepSprites()

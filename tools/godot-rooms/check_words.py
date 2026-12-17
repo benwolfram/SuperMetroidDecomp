@@ -59,6 +59,7 @@ def call_argument(text: str, start: int) -> str:
 # What a name built in code from a list of the game's own names stands for, by what it begins with.
 BUILT = {
     'equipment_': [name for name in constants(os.path.join(GODOT, 'game', 'data', 'Equipment.cs')) if name != 'hyper_beam'],
+    'word_': ['up', 'down', 'left', 'right'],
     'options_action_': constants(os.path.join(GODOT, 'engine', 'input', 'GameAction.cs')) + constants(os.path.join(GODOT, 'game', 'data', 'Actions.cs')),
 }
 

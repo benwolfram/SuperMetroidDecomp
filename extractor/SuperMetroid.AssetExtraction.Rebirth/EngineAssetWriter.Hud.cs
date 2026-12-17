@@ -28,6 +28,51 @@ public sealed partial class EngineAssetWriter
         string Picture(HudImage image) => _sheets.WriteSprite(_tree, SpriteSheetId.PauseHud, image.FrameName, $"{folder}/{EngineSheets.FileName(image.FrameName)}.png");
         static Point Corner(PlacedHudImage placed) => At(placed.Corner.X, placed.Corner.Y);
 
+        // A picture of the strip's, and beside it the copy of it the styles other than CLASSIC draw over the room (#5128).
+        string Copied(HudImage image)
+        {
+            (RgbaPixel[] pixels, int width, int height) = _sheets.SpritePixels(SpriteSheetId.PauseHud, image.FrameName);
+            OffTheStrip(EngineSheets.FileName(image.FrameName)["hud_".Length..], pixels, width, height, edged: true);
+            return Picture(image);
+        }
+
+        // What the strip draws as it is drawn off it: its black, the ground it is drawn on, clear; and, where it is edged, a
+        // dark edge a pixel wide about the rest, so that the picture is a pixel larger each way.
+        void OffTheStrip(string name, ReadOnlySpan<RgbaPixel> pixels, int width, int height, bool edged)
+        {
+            int edge = edged ? 1 : 0, across = width + 2 * edge, down = height + 2 * edge;
+            bool[] inked = new bool[across * down];
+            var drawn = new RgbaPixel[across * down];
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    RgbaPixel pixel = pixels[y * width + x];
+                    if (pixel.A == 0 || pixel == new RgbaPixel(0, 0, 0, 255))
+                        continue;
+                    (inked[(y + edge) * across + x + edge], drawn[(y + edge) * across + x + edge]) = (true, pixel);
+                }
+            }
+
+            for (int y = 0; edged && y < down; y++)
+            {
+                for (int x = 0; x < across; x++)
+                {
+                    bool beside = false;
+                    for (int by = Math.Max(0, y - 1); by <= Math.Min(down - 1, y + 1); by++)
+                    {
+                        for (int bx = Math.Max(0, x - 1); bx <= Math.Min(across - 1, x + 1); bx++)
+                            beside |= inked[by * across + bx];
+                    }
+
+                    if (beside && !inked[y * across + x])
+                        drawn[y * across + x] = StripEdge;
+                }
+            }
+
+            _tree.WritePicture($"{folder}/floating/{name}.png", across, down, drawn, PictureSource.Made($"{name} of the HUD's strip, its black clear{(edged ? " and a dark edge about it" : "")}"));
+        }
+
         // Its background is the old game's top row and the rows under it, as one picture.
         (RgbaPixel[] top, int topWidth, int topHeight) = _sheets.SpritePixels(SpriteSheetId.PauseHud, GameplayHudPresentation.TopRow.Image.FrameName);
         (RgbaPixel[] rest, int restWidth, int restHeight) = _sheets.SpritePixels(SpriteSheetId.PauseHud, GameplayHudPresentation.Template.Image.FrameName);
@@ -37,13 +82,14 @@ public sealed partial class EngineAssetWriter
         top.CopyTo(template, 0);
         rest.CopyTo(template, top.Length);
         _tree.WritePicture(folder + "/template.png", topWidth, topHeight + restHeight, template, PictureSource.Made("the HUD's template: the pause HUD sheet's top row over the rows under it"));
+        WriteOwn();
 
         var digits = new List<string>();
         var ammoDigits = new List<string>();
         for (int numeral = 0; numeral < GameplayHudDefinitions.Numerals; numeral++)
         {
-            digits.Add(Picture(new HudEnergyDigitImage(numeral)));
-            ammoDigits.Add(Picture(new HudAmmoDigitImage(numeral)));
+            digits.Add(Copied(new HudEnergyDigitImage(numeral)));
+            ammoDigits.Add(Copied(new HudAmmoDigitImage(numeral)));
         }
 
         var tankPlaces = new List<Point>();
@@ -87,13 +133,13 @@ public sealed partial class EngineAssetWriter
                     MostDigits = MaxAmmoDigits,
                 };
                 at.Y = plain.Corner.Y + MaxAmmoDigitWidth;
-                at.Picture = Picture(new HudMaxAmmoIconImage(icon, HudIconShade.Deselected));
-                at.SelectedPicture = Picture(new HudMaxAmmoIconImage(icon, HudIconShade.Selected));
+                at.Picture = Copied(new HudMaxAmmoIconImage(icon, HudIconShade.Deselected));
+                at.SelectedPicture = Copied(new HudMaxAmmoIconImage(icon, HudIconShade.Selected));
             }
             else
             {
-                at.Picture = Picture(plain.Image);
-                at.SelectedPicture = Picture(lit.Image);
+                at.Picture = Copied(plain.Image);
+                at.SelectedPicture = Copied(lit.Image);
             }
 
             icons[selects] = at;
@@ -103,17 +149,28 @@ public sealed partial class EngineAssetWriter
         var selectedMaxDigits = new List<string>();
         for (int numeral = 0; numeral < GameplayHudDefinitions.Numerals; numeral++)
         {
-            maxDigits.Add(Picture(new HudMaxAmmoDigitImage(numeral, HudIconShade.Deselected)));
-            selectedMaxDigits.Add(Picture(new HudMaxAmmoDigitImage(numeral, HudIconShade.Selected)));
+            maxDigits.Add(Copied(new HudMaxAmmoDigitImage(numeral, HudIconShade.Deselected)));
+            selectedMaxDigits.Add(Copied(new HudMaxAmmoDigitImage(numeral, HudIconShade.Selected)));
         }
 
         PlacedHudImage full = hud.AutoReserve(HudReserveIndicator.Filled);
         var reserve = new HudReserveData { X = full.Corner.X, Y = full.Corner.Y };
-        reserve.Full = Picture(full.Image);
-        reserve.Empty = Picture(hud.AutoReserve(HudReserveIndicator.Empty).Image);
+        reserve.Full = Copied(full.Image);
+        reserve.Empty = Copied(hud.AutoReserve(HudReserveIndicator.Empty).Image);
         reserve.Cleared = Picture(hud.AutoReserve(HudReserveIndicator.Cleared).Image);
 
         PlacedHudImage hidden = hud.MinimapCell(default, MinimapHiddenCell.Instance);
+
+        // What the strip's picture alone draws of her energy's word and of the map's edges, its top and its right, which lie
+        // just outside the map's cells.
+        RgbaPixel[] Part(int x, int y, int width, int height) =>
+            [.. Enumerable.Range(0, width * height).Select(at => template[(y + at / width) * topWidth + x + at % width])];
+        int mapWidth = GameplayHudDefinitions.MinimapSize.X * GameplayHudDefinitions.MinimapSquarePixels, mapHeight = GameplayHudDefinitions.MinimapSize.Y * GameplayHudDefinitions.MinimapSquarePixels, mapLeft = hidden.Corner.X, mapTop = hidden.Corner.Y;
+        OffTheStrip("energy_label", Part(0, mapTop + 2 * GameplayHudDefinitions.MinimapSquarePixels, 6 * GameplayHudDefinitions.MinimapSquarePixels, GameplayHudDefinitions.MinimapSquarePixels), 6 * GameplayHudDefinitions.MinimapSquarePixels, GameplayHudDefinitions.MinimapSquarePixels, edged: true);
+        RgbaPixel[] border = Part(mapLeft, mapTop - 1, mapWidth + 1, mapHeight + 1);
+        for (int y = 1; y <= mapHeight; y++)
+            border.AsSpan(y * (mapWidth + 1), mapWidth).Clear();
+        OffTheStrip("map_border", border, mapWidth + 1, mapHeight + 1, edged: false);
 
         // The countdown: its label and digits lie about one place, each by the point of its picture the old game puts there.
         EscapeTimerPresentation timer = screens.EscapeTimer;
@@ -130,8 +187,8 @@ public sealed partial class EngineAssetWriter
         data.Template = folder + "/template.png";
         data.Digits = digits;
         data.AmmoDigits = ammoDigits;
-        data.TankFull = Picture(new HudEnergyTankImage(HudEnergyTank.Full));
-        data.TankEmpty = Picture(new HudEnergyTankImage(HudEnergyTank.Empty));
+        data.TankFull = Copied(new HudEnergyTankImage(HudEnergyTank.Full));
+        data.TankEmpty = Copied(new HudEnergyTankImage(HudEnergyTank.Empty));
         data.TankPlaces = tankPlaces;
         data.EnergyAt = Corner(hud.EnergyCount(0).First());
         data.Counters = new(StringComparer.Ordinal)
@@ -347,6 +404,9 @@ public sealed partial class EngineAssetWriter
 
         return highest;
     }
+
+    /// <summary>The dark edge about what the strip draws, drawn off it: black, three fifths of it.</summary>
+    private static readonly RgbaPixel StripEdge = new(0, 0, 0, 153);
 
     /// <summary>The most digits a count of VARIA's max ammo display (#3031) shows, and how wide a digit is.</summary>
     private const int MaxAmmoDigits = 3, MaxAmmoDigitWidth = 8;

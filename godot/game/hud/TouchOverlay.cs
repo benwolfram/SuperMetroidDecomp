@@ -74,6 +74,29 @@ public partial class TouchOverlay : CanvasLayer
             Lay(session);
     }
 
+    /// <summary>
+    /// <paramref name="area"/> of the display, raised above every control it would lie under while the controls show,
+    /// with a gap of <see cref="Gap"/> pixels; as it is where none is in its way, or where the player has put them so that
+    /// it would leave the display.
+    /// </summary>
+    public Rect2I Clear(Rect2I area)
+    {
+        if (!Visible)
+            return area;
+        Rect2I raised = area;
+        foreach (TouchControl control in (_layout?.Controls ?? []).OrderByDescending(control => control.Position.Y))
+        {
+            var under = new Rect2I((Vector2I)control.Position.Floor(), (Vector2I)control.Size.Ceil());
+            if (under.Intersects(raised))
+                raised.Position = new Vector2I(raised.Position.X, under.Position.Y - Gap - raised.Size.Y);
+        }
+
+        return raised.Position.Y < 0 ? area : raised;
+    }
+
+    /// <summary>The pixels left between a control and what <see cref="Clear"/> raises above it.</summary>
+    public const int Gap = 4;
+
     /// <summary>Lays the controls out as they now stand, in place of those there were.</summary>
     private void Lay(GameSession session)
     {

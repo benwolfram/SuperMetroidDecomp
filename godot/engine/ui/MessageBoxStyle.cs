@@ -143,7 +143,7 @@ public sealed class MessageBoxStyle
         string form = message + answer switch { true => "_yes", false => "_no", null => "" };
         NoticeData notice = Notices.TryGetValue(form, out NoticeData? found) ? found
             : throw new InvalidOperationException($"The message box shows no message \"{form}\".");
-        Control shown = MessageBox.PictureOf(content.LoadTexture(notice.Picture));
+        Control shown = BoxedMessage.PictureOf(content.LoadTexture(notice.Picture));
         string[] lines = text.Get(notice.Words).Split('\n');
         if (lines.Length != notice.Lines.Count)
             throw new ContentException(notice.Picture, $"is the box of {notice.Lines.Count} lines of words, and \"{notice.Words}\" is {lines.Length}.");
@@ -153,25 +153,6 @@ public sealed class MessageBoxStyle
         PlacedWords.Lay(shown, notice.Answers, content, text);
 
         return shown;
-    }
-
-    /// <summary>
-    /// The answer of the question <paramref name="message"/> that <paramref name="pointer"/> stands on, in
-    /// <paramref name="shown"/> as <see cref="Notice"/> laid it out (#4627): yes, no, or none where it stands on neither.
-    /// An answer stands where its words are written.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">The box shows no such question, or its notice has not two answers.</exception>
-    public bool? AnswerAt(Input.Pointer pointer, string message, Control shown)
-    {
-        ArgumentNullException.ThrowIfNull(pointer);
-        ArgumentNullException.ThrowIfNull(shown);
-        foreach (bool yes in new[] { true, false })
-        {
-            if (AnswerArea(message, shown, yes) is { } area && pointer.IsOver(shown, area))
-                return yes;
-        }
-
-        return null;
     }
 
     /// <summary>
