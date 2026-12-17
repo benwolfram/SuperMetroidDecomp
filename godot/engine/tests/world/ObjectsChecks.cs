@@ -431,6 +431,39 @@ public sealed class ObjectsChecks
     }
 
     /// <summary>
+    /// A save whose work ends before its usual span cuts its sound short: one left unasked, and one made fast, asked or
+    /// not. One that works its usual span lets its sound play out.
+    /// </summary>
+    [Check]
+    public void ASaveEndedShortCutsItsSoundShort()
+    {
+        using (var left = QuickSaveWorld())
+        {
+            left.Step(3);
+            left.Session.Sounds.TakeAccepted();
+            left.Press(GameAction.Right);
+            Expect.True(StopAsked(left), "left unasked: its sound is cut");
+        }
+
+        using (var fast = QuickSaveWorld(SaveEase.Fast))
+        {
+            fast.Step(2);
+            (fast.Session.TakeQuestion() ?? throw new CheckFailedException("fast: no question")).Answered(true);
+            fast.Step(4);
+            Expect.False(StopAsked(fast), "fast: its sound plays through its span");
+            fast.Step(2);
+            Expect.True(StopAsked(fast), "fast and asked: its sound is cut as it is done");
+        }
+
+        using var usual = QuickSaveWorld(SaveEase.NoPrompt);
+        usual.Step(2 + 50 + 2);
+        Expect.Equal("Save", usual.Session.TakeSaveRequest()?.EntryPoint ?? "", "usual: saved");
+        Expect.False(StopAsked(usual), "usual: its sound plays out");
+
+        static bool StopAsked(StandInWorld world) => world.Session.Sounds.TakeAccepted().Any(sound => sound.Sound == "stop");
+    }
+
+    /// <summary>
     /// A save station run against that asks nothing takes hold of the player as their run meets it: the save lets them
     /// go, and they move again.
     /// </summary>
@@ -565,7 +598,7 @@ public sealed class ObjectsChecks
         world.Place(new Station
         {
             Name = "Save", Kind = Station.Does.Saves, Size = new Vector2I(32, 48), WorkUpdates = 50, FastSaveUpdates = 5,
-            AsksFirst = "save?", DoneMessage = "saved",
+            AsksFirst = "save?", DoneMessage = "saved", StartSound = "saving", StopSound = "stop",
         }, 84, 32);
         world.Setup();
         ((StandInDefinition)world.Session.Definition).SaveEase = ease;

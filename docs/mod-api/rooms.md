@@ -1751,6 +1751,7 @@ It has all a [RoomObject](#roomobject) has, and:
 | `working_effect_at` | `[across, down]` | Where that effect is left, in pixels from where the station stands. |
 | `working_effect_holds_place` | true or false | Whether that effect holds one of the room's places for what its enemies launch and leave, and so is not left when none is free (spawn). It does not, unless the station says. |
 | `start_sound` | text | The sound of it starting to work, by name; empty for none. |
+| `stop_sound` | text | The sound that cuts its start sound short, by name, asked for as its work ends before that sound would have: as a save made unasked is left, or a fast save is done (save ease). Empty for none. |
 | `done_sound` | text | The sound of it finishing, by name; empty for none. |
 | `done_sound_after` | a whole number | How many updates after it has finished that sound is asked for; none for the update it finishes on. |
 | `rest_updates` | a whole number | How many updates after it has finished it takes no one: until it has come back to rest. |

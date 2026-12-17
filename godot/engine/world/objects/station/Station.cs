@@ -181,6 +181,13 @@ public partial class Station : RoomObject, IShowsWork
     [Export]
     public string StartSound { get; set; } = "";
 
+    /// <summary>
+    /// The sound that cuts its start sound short, by name, asked for as its work ends before that sound would have: as
+    /// a save made unasked is left, or a fast save is done (<see cref="SaveEase"/>). Empty for none.
+    /// </summary>
+    [Export]
+    public string StopSound { get; set; } = "";
+
     /// <summary>The sound of it finishing, by name; empty for none.</summary>
     [Export]
     public string DoneSound { get; set; } = "";
@@ -495,10 +502,11 @@ public partial class Station : RoomObject, IShowsWork
 
     /// <summary>
     /// Ends what its work began before they would have ended on their own: puts away the effect its work showed, where
-    /// it showed one and it is still shown.
+    /// it showed one and it is still shown, and cuts its start sound short (<see cref="StopSound"/>).
     /// </summary>
     private void CutWorkShort()
     {
+        Sound(StopSound);
         if (_workingEffect is { } effect && IsInstanceValid(effect) && !effect.IsQueuedForDeletion() && !Room.IsLeaving(effect))
             Room.Remove(effect);
         _workingEffect = null;

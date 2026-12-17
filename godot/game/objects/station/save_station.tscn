@@ -18,6 +18,7 @@ MessageHoldUpdates = 10
 WorkingEffect = "objects/save_station_electricity.json"
 WorkingEffectHoldsPlace = true
 StartSound = "samus_saving"
+StopSound = "samus_stop"
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2")
