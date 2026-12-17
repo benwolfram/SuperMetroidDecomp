@@ -276,6 +276,28 @@ public sealed class ExampleModChecks
         Expect.True(play.Session.Mode is ModsMode, $"{play.Session.Mode.GetType().Name} follows");
     }
 
+    /// <summary>A preview larger than the screen is shown at its own size, and one the player has taken away stops play on the screen that names it.</summary>
+    [Check]
+    public void APreviewIsShownWhateverItsSizeAndOneThatIsGoneIsNamed()
+    {
+        string picture = "";
+        using var play = new ModPlaying(static () => new ModsMode("m"), mods => picture = Path.Combine(mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"m\", \"name\": \"M\", \"version\": \"1\", \"game_versions\": \"0\", \"previews\": [\"a.png\"] }");
+            File.WriteAllBytes(InstalledMods.PlaceIn(folder, "a.png"), Godot.Image.CreateEmpty(300, 240, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
+        }).Folder, "a.png"));
+        play.Run(60);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.Confirm);
+        Expect.Equal(new Godot.Vector2(300, 240), Everything(play.Session.Mode).OfType<Godot.TextureRect>().Single(shown => shown.Name == "Preview").Size);
+        play.Press(GameAction.Cancel);
+        File.Delete(picture);
+        play.Press(GameAction.Confirm);
+        Expect.True(play.Session.Mode is ModFailureMode, $"{play.Session.Mode.GetType().Name} is in control");
+        Expect.True(Everything(play.Session.Mode).OfType<Godot.Label>().Any(label => label.Text.Contains("A.PNG", StringComparison.Ordinal)), "it names the file");
+    }
+
     /// <summary>An error in code stops play on the screen of a mod's failure, which names the mod, the file and the line; and so does code the player stops as it goes on without end.</summary>
     [Check]
     public void AFailureOfCodeStopsPlayAndNamesItsLine()

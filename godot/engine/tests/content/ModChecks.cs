@@ -332,48 +332,47 @@ public sealed class ModChecks
         Expect.Throws<KeyNotFoundException>(() => store.Mods.SwitchOption("m", "c", on: true));
     }
 
-    /// <summary>A mod whose option has no folder, or with a folder of options that is no option's, is not installed.</summary>
+    /// <summary>A mod's files are the player's to change: with an option's folder gone, one added that is no option's, and a preview gone, it is found as it is, without that option.</summary>
     [Check]
-    public void AModWhoseOptionsAreNotItsFoldersIsNotInstalled()
+    public void AModWhosePlayerChangedItsFilesIsFoundAsItIs()
     {
         using var store = new ModStore();
-        Expect.Throws<InvalidDataException>(() => store.Mods.Install(folder => InstalledMods.Unpack(Archive(OptionsManifest("m", ("a", true)), ("x.png", [1])), folder)));
-        Expect.Throws<InvalidDataException>(() => store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("m"), ("options/a/x.png", [1])), folder)));
-        Expect.Throws<InvalidDataException>(() => store.Mods.Install(folder => InstalledMods.Unpack(Archive(OptionsManifest("m", ("A", true)), ("options/A/x.png", [1])), folder)));
-        Expect.Equal(0, store.Mods.All.Count);
+        InstalledMod mod = store.Mods.Install(folder => InstalledMods.Unpack(Archive(
+            (InstalledMods.ManifestFile, "{\"id\": \"m\", \"name\": \"m\", \"version\": \"1\", \"game_versions\": \"\", \"previews\": [\"a.png\"], \"options\": [{\"id\": \"a\", \"name\": \"a\", \"on\": true}, {\"id\": \"b\", \"name\": \"b\", \"on\": true}]}"u8.ToArray()),
+            ("a.png", [1]), ("options/a/x.txt", [1]), ("options/b/x.txt", [2])), folder));
+        Directory.Delete(Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "a"), recursive: true);
+        Directory.CreateDirectory(Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "mine"));
+        File.Delete(Path.Combine(mod.Folder, "a.png"));
+        var again = new InstalledMods(store.Folder, static _ => true, static () => []);
+        Expect.Equal("b", string.Join(" ", again.Find("m").Options.Select(option => option.Id)));
+        Expect.Equal(string.Join("|", Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "b"), mod.Folder), string.Join("|", again.Layers(playHeld: false)));
     }
 
     /// <summary>
-    /// A mod's tags are words given once each, and its previews PNGs in it no larger than the standard screen; a mod with
-    /// a preview missing, one that is no PNG, or one larger than the screen is not installed.
+    /// A mod's tags are words given once each, and its previews paths in it to PNGs; a mod whose manifest gives them
+    /// otherwise is not installed.
     /// </summary>
     [Check]
-    public void AModsTagsAndPreviewsAreChecked()
+    public void AModsTagsAndPreviewsAreReadFromItsManifest()
     {
         using var store = new ModStore();
         static (string, byte[]) About(string tags, string previews) => (InstalledMods.ManifestFile, System.Text.Encoding.UTF8.GetBytes(
             $"{{\"id\": \"m\", \"name\": \"m\", \"version\": \"1\", \"author\": \"\", \"game_versions\": \"\", \"tags\": [{tags}], \"previews\": [{previews}]}}"));
-        static byte[] Png(int width, int height) => Image.CreateEmpty(width, height, false, Image.Format.Rgba8).SavePngToBuffer();
-        Vector2I screen = Engine.Core.GameSession.StandardScreen;
 
-        store.Mods.Install(folder => InstalledMods.Unpack(Archive(About("\"physics\", \"look\"", "\"previews/a.png\""), ("previews/a.png", Png(screen.X, screen.Y))), folder));
+        store.Mods.Install(folder => InstalledMods.Unpack(Archive(About("\"physics\", \"look\"", "\"previews/a.png\"")), folder));
         Expect.Equal("physics look", string.Join(" ", store.Mods.Find("m").Manifest.Tags ?? []));
-        Expect.Equal(screen, InstalledMods.PreviewSizeOf(Png(screen.X, screen.Y), "a.png"));
+        Expect.Equal("previews/a.png", string.Join(" ", store.Mods.Find("m").Manifest.Previews ?? []));
 
-        foreach ((string tags, string previews, (string, byte[])[] files, string what) in new[]
+        foreach ((string tags, string previews, string what) in new[]
         {
-            ("\"look\", \"Look\"", "", Array.Empty<(string, byte[])>(), "a tag given twice"),
-            ("\" look\"", "", Array.Empty<(string, byte[])>(), "a tag beginning with a space"),
-            ("", "\"previews/a.png\"", Array.Empty<(string, byte[])>(), "a preview missing"),
-            ("", "\"../a.png\"", new[] { ("a.png", Png(8, 8)) }, "a preview outside the mod"),
-            ("", "\"a.jpg\"", new[] { ("a.jpg", Png(8, 8)) }, "a preview not a .png"),
-            ("", "\"a.png\"", new[] { ("a.png", "not a picture"u8.ToArray()) }, "a preview that is no PNG"),
-            ("", "\"a.png\"", new[] { ("a.png", Png(screen.X + 1, screen.Y)) }, "a preview wider than the screen"),
-            ("", "\"a.png\"", new[] { ("a.png", Png(screen.X, screen.Y + 1)) }, "a preview taller than the screen"),
+            ("\"look\", \"Look\"", "", "a tag given twice"),
+            ("\" look\"", "", "a tag beginning with a space"),
+            ("", "\"../a.png\"", "a preview outside the mod"),
+            ("", "\"a.jpg\"", "a preview not a .png"),
         })
         {
             using var refused = new ModStore();
-            Expect.Throws<InvalidDataException>(() => refused.Mods.Install(folder => InstalledMods.Unpack(Archive([About(tags, previews), .. files]), folder)), what);
+            Expect.Throws<InvalidDataException>(() => refused.Mods.Install(folder => InstalledMods.Unpack(Archive(About(tags, previews)), folder)), what);
             Expect.Equal(0, refused.Mods.All.Count, what);
         }
     }

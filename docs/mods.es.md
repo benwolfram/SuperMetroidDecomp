@@ -68,20 +68,18 @@ sobre las de debajo.
 
 ## Partidas guardadas
 
-Desde la versión 2.1.0 del juego, una partida guardada conserva los mods que cambian el juego con los que empezó, en las versiones y
-con las opciones que tenían. Activar, actualizar o desinstalar un mod llega a las partidas que empieces después, no a las ya
-empezadas: el juego conserva la versión antigua mientras una partida guardada la necesite. Los mods de aspecto y sonido están como
-los tengas ahora, en todas las partidas. Una partida guardada antes de la 2.1.0 conserva los mods activados cuando la juegas por
-primera vez.
+Desde la versión 2.1.0 del juego, una partida guardada conserva los mods que cambian el juego con los que empezó, y las opciones que
+tenían. Actualizar un mod lo actualiza también en tus partidas guardadas. Activar o desinstalar uno llega a las partidas que empieces
+después, no a las ya empezadas. Los mods de aspecto y sonido están como los tengas ahora, en todas las partidas. Una partida guardada
+antes de la 2.1.0 conserva los mods activados cuando la juegas por primera vez.
 
 Una partida guardada a la que le falta un mod, como cuando llevas el archivo a otro ordenador sin sus mods, no empieza: el juego dice
-qué mod y qué versión necesita.
+qué mod necesita. Sirve cualquier versión.
 
 ## Cuando un mod está mal
 
-El juego lee un mod entero antes de que juegues con él. Si algo está mal, una pantalla dice qué mod, qué archivo y qué pasa, el mod
-queda fuera y sigues sin él. Si falla mientras juegas, el juego se detiene en la misma pantalla. **TITLE** lleva al título y **MODS**
-a la página del mod. A su autor le interesará saber lo que dice la pantalla.
+Si algo de un mod está mal, el juego se detiene al llegar a ello, en una pantalla que dice qué mod, qué archivo y qué pasa. **TITLE**
+lleva al título y **MODS** a la página del mod. A su autor le interesará saber lo que dice la pantalla.
 
 Un mod puede tener código. No llega a tus archivos, ni a la red, ni a otros mods. Si no acaba nunca, el juego lo dice, y Escape, el
 Start de un mando o un toque en la pantalla lo detiene.

@@ -139,7 +139,7 @@ public sealed partial class InstalledMods
     /// is, switched on, in the place of an installed one of its id, or else last. Nothing of it is copied or kept in the
     /// list, and its folder is never changed.
     /// </summary>
-    /// <exception cref="ContentException">Its manifest is missing or wrong, or its options' folders are not its options'.</exception>
+    /// <exception cref="ContentException">Its manifest is missing or wrong.</exception>
     public void PlayWith(string folder)
     {
         string files = Path.GetFullPath(folder);
@@ -565,7 +565,6 @@ public sealed partial class InstalledMods
     private InstalledMod Place(string staging)
     {
         Rebirth.Values.ModManifestData manifest = ReadManifest(Path.Combine(staging, ManifestFile));
-        CheckFiles(staging, manifest);
         string version = VersionFolder(staging), folder = Path.Combine(_folder, manifest.Id, version);
         int at = _mods.FindIndex(mod => mod.Id == manifest.Id);
         bool on = at < 0 || _mods[at].On;
@@ -595,7 +594,7 @@ public sealed partial class InstalledMods
     }
 
     /// <summary>The mod in its folder, as the list has it, its options switched as <paramref name="choices"/> says where it says.</summary>
-    /// <exception cref="ContentException">It has no folder, its manifest cannot be read, or its options' folders are not its options'.</exception>
+    /// <exception cref="ContentException">It has no folder, or its manifest cannot be read.</exception>
     private InstalledMod Load(string id, string version, bool on, IReadOnlyDictionary<string, bool> choices)
     {
         string folder = Path.Combine(_folder, id, version);
@@ -607,7 +606,7 @@ public sealed partial class InstalledMods
     private static string KeptAs(InstalledMod mod) => mod.IsTemporary ? VersionFolder(mod.Folder) : Path.GetFileName(mod.Folder);
 
     /// <summary>The mod <paramref name="id"/> whose files lie in <paramref name="folder"/>, its options switched as <paramref name="choices"/> says where it says.</summary>
-    /// <exception cref="ContentException">Its manifest cannot be read, or its options' folders are not its options'.</exception>
+    /// <exception cref="ContentException">Its manifest cannot be read.</exception>
     private InstalledMod LoadFrom(string folder, string id, bool on, IReadOnlyDictionary<string, bool> choices)
     {
         Rebirth.Values.ModManifestData manifest;
@@ -622,17 +621,10 @@ public sealed partial class InstalledMods
 
         if (manifest.Id != id)
             throw new ContentException(Path.Combine(folder, ManifestFile), $"names the mod \"{manifest.Id}\", in the folder of \"{id}\".");
-        try
-        {
-            CheckFiles(folder, manifest);
-        }
-        catch (InvalidDataException wrong)
-        {
-            throw new ContentException(folder, wrong.Message, wrong);
-        }
-
         bool ownFilesChangePlay = ChangesPlay(folder, path => path != ManifestFile && !path.StartsWith(OptionsFolder + "/", StringComparison.Ordinal));
-        InstalledOption[] options = [.. (manifest.Options ?? []).Select(option =>
+
+        // An option whose folder is not there has no files to lay, and is not offered.
+        InstalledOption[] options = [.. (manifest.Options ?? []).Where(option => Directory.Exists(Path.Combine(folder, OptionsFolder, option.Id))).Select(option =>
         {
             string within = Path.Combine(folder, OptionsFolder, option.Id);
             return new InstalledOption(option.Id, option.Name, option.Description, choices.TryGetValue(option.Id, out bool chosen) ? chosen : option.On,
@@ -645,33 +637,6 @@ public sealed partial class InstalledMods
     private bool ChangesPlay(string folder, Func<string, bool> counts) => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
         .Select(file => Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'))
         .Any(path => counts(path) && !_isLookOrSound(path));
-
-    /// <summary>
-    /// Checks that the mod in <paramref name="folder"/>, which <paramref name="manifest"/> describes, has a folder of files
-    /// for each of its options and none for an option it does not have, and each of its previews, a picture no larger than
-    /// the standard screen (<see cref="PreviewSizeOf"/>).
-    /// </summary>
-    /// <exception cref="InvalidDataException">An option has no folder, a folder is no option's, or a preview is missing or wrong.</exception>
-    private static void CheckFiles(string folder, Rebirth.Values.ModManifestData manifest)
-    {
-        foreach (string preview in manifest.Previews ?? [])
-        {
-            string file = Path.Combine(folder, preview);
-            if (!File.Exists(file))
-                throw new InvalidDataException($"The mod's preview {preview} is not in it.");
-            PreviewSizeOf(File.ReadAllBytes(file), preview);
-        }
-
-        string[] ids = [.. (manifest.Options ?? []).Select(option => option.Id)];
-        string options = Path.Combine(folder, OptionsFolder);
-        string[] present = Directory.Exists(options) ? [.. Directory.EnumerateDirectories(options).Select(Path.GetFileName).OfType<string>()] : [];
-        if (ids.FirstOrDefault(id => !present.Contains(id, StringComparer.Ordinal)) is { } missing)
-            throw new InvalidDataException($"The mod's option \"{missing}\" has no folder {OptionsFolder}/{missing}.");
-        if (present.FirstOrDefault(name => !ids.Contains(name, StringComparer.Ordinal)) is { } stray)
-            throw new InvalidDataException($"The mod's folder {OptionsFolder}/{stray} is none of its options'.");
-        if (Directory.Exists(options) && Directory.EnumerateFiles(options).FirstOrDefault() is { } loose)
-            throw new InvalidDataException($"The mod's {OptionsFolder}/{Path.GetFileName(loose)} lies in no option's folder.");
-    }
 
     /// <summary>The manifest at <paramref name="file"/>, checked.</summary>
     /// <exception cref="InvalidDataException">It is missing, not a manifest, or gives a wrong id, or no name or version.</exception>
@@ -738,26 +703,6 @@ public sealed partial class InstalledMods
         }
 
         return manifest;
-    }
-
-    /// <summary>
-    /// The size of the preview picture <paramref name="png"/>, the mod's file <paramref name="path"/>: a PNG, shown as it
-    /// is or enlarged a whole number of times, and so no larger than the standard screen
-    /// (<see cref="Core.GameSession.StandardScreen"/>).
-    /// </summary>
-    /// <exception cref="InvalidDataException">It is not a PNG, or it is larger than the standard screen.</exception>
-    public static Godot.Vector2I PreviewSizeOf(byte[] png, string path)
-    {
-        ArgumentNullException.ThrowIfNull(png);
-        ReadOnlySpan<byte> signature = [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
-        if (png.Length < 24 || !png.AsSpan(0, 8).SequenceEqual(signature) || !png.AsSpan(12, 4).SequenceEqual("IHDR"u8))
-            throw new InvalidDataException($"The mod's preview {path} is not a PNG.");
-        var size = new Godot.Vector2I(System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16, 4)),
-            System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20, 4)));
-        Godot.Vector2I most = Core.GameSession.StandardScreen;
-        if (size.X <= 0 || size.Y <= 0 || size.X > most.X || size.Y > most.Y)
-            throw new InvalidDataException($"The mod's preview {path} is {size.X} by {size.Y}; a preview is at most the screen, {most.X} by {most.Y}.");
-        return size;
     }
 
     /// <summary>The player has the mods otherwise now: the list is written, and those set aside are tried again as they are next laid.</summary>

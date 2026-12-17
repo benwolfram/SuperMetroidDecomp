@@ -176,19 +176,18 @@ public static class ModRepository
 
     /// <summary>
     /// The preview pictures of <paramref name="mod"/>, in the order its manifest gives them, downloaded from its version's
-    /// folder at the commit it was found at, each checked as a preview
-    /// (<see cref="InstalledMods.PreviewSizeOf"/>).
+    /// folder at the commit it was found at.
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">A preview is not in the version's folder, is kept by Git LFS, or is not a preview.</exception>
-    public static async Task<IReadOnlyList<byte[]>> Previews(RepositoryMod mod, SceneTree frames)
+    /// <exception cref="InvalidDataException">A preview is not in the version's folder, is kept by Git LFS, or is no PNG.</exception>
+    public static async Task<IReadOnlyList<Image>> Previews(RepositoryMod mod, SceneTree frames)
     {
         ArgumentNullException.ThrowIfNull(mod);
         IReadOnlyList<string> previews = mod.Manifest.Previews ?? [];
         if (previews.Count == 0)
             return [];
         (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames);
-        var pictures = new List<byte[]>();
+        var pictures = new List<Image>();
         foreach (string preview in previews)
         {
             Rebirth.Values.GitHubTreeEntryData file = folder.Tree.FirstOrDefault(entry => entry.Path == preview && entry.Type == "blob")
@@ -196,11 +195,19 @@ public static class ModRepository
             string path = $"{within}/{preview}";
             byte[] bytes = await GitHub.Get(FileOf(mod.Repository, mod.Commit, path), frames);
             RefusePointer(bytes, path);
-            InstalledMods.PreviewSizeOf(bytes, preview);
-            pictures.Add(bytes);
+            pictures.Add(PictureOf(bytes, preview));
         }
 
         return pictures;
+    }
+
+    /// <summary>The picture of the PNG <paramref name="png"/>, the mod's file <paramref name="path"/>.</summary>
+    /// <exception cref="InvalidDataException">It is no PNG.</exception>
+    public static Image PictureOf(byte[] png, string path)
+    {
+        var picture = new Image();
+        Error read = picture.LoadPngFromBuffer(png);
+        return read == Error.Ok ? picture : throw new InvalidDataException($"The mod's preview {path} cannot be read as a PNG: {read}.");
     }
 
     /// <summary>The folder of <paramref name="mod"/>'s version in its repository, by its path there, with everything beneath it.</summary>

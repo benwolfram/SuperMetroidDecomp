@@ -59,8 +59,8 @@ public sealed partial class ModManifestData
     public List<string>? Tags { get; set; }
 
     /// <summary>
-    /// Its preview pictures, in the order the MODS page shows them, each by its path in the mod: a PNG no larger than the
-    /// game's standard screen. None for a mod that gives none.
+    /// Its preview pictures, in the order the MODS page shows them, each by its path in the mod: a PNG. One larger
+    /// than the game's standard screen is shown by its middle. None for a mod that gives none.
     /// </summary>
     public List<string>? Previews { get; set; }
 }

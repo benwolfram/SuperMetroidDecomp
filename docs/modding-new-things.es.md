@@ -90,7 +90,7 @@ cosa con su propio nombre.
 
 **Los nombres son de todo el mundo del juego.** El nombre de un punto de entrada, y aquello como lo que se recuerda una cosa
 (`remembered_as`: un objeto cogido, una puerta abierta), son de una sola cosa en todo el mundo. Una salida lleva a otra que
-exista. El juego lo comprueba antes de jugar.
+exista.
 
 ### Editar salas en Godot
 
@@ -324,22 +324,20 @@ un solo sonido a la vez, como en el cartucho: uno nuevo corta el anterior.
 
 ## Cuando algo está mal
 
-Un mod se lee entero al instalarlo, y cada vez que cambian los mods activados: cada archivo de datos, cada archivo que uno
-nombra, todo el código, y las salas encajadas en el mundo. Si algo está mal, el juego dice qué mod, qué archivo, qué línea y qué
-pasa, deja fuera el mod y sigue sin él. Un error del código durante el juego lo detiene en la misma pantalla, con **TITLE** y
+Un archivo de un mod se lee cuando el juego lo necesita, y el código se ejecuta cuando se llama, así que un error aparece donde
+está. El juego se detiene entonces en una pantalla que dice qué mod, qué archivo, qué línea si la hay y qué pasa, con **TITLE** y
 **MODS** debajo. El error completo queda en el registro del juego.
 
 **Mientras haces un mod,** inicia el juego con la carpeta de tu mod: `SuperMetroidRebirth.exe --mod="C:\ruta\a\mi-mod"`. Se juega
 con él donde está, solo esa vez, y no se instala nada. En la página de tu mod, **READ AGAIN** toma sus archivos como están ahora,
-código incluido, sin reiniciar. (Está en el lugar de **UPDATE**, en un mod sin `source`.) Una partida guardada se juega exactamente
-con los archivos con los que empezó, así que tras un cambio empieza una nueva; la que empezó así no se juega sin el mod.
+código incluido, sin reiniciar. (Está en el lugar de **UPDATE**, en un mod sin `source`.) Una partida guardada se juega con
+los archivos de tu mod como están ahora, y la que empezó así no se juega sin el mod.
 
 ## Partidas guardadas
 
-Una partida guardada se juega exactamente con los mods que cambian el juego con los que empezó: las mismas versiones, con las
-mismas opciones. Si el jugador actualiza, desactiva o desinstala uno, el juego conserva la versión antigua para las partidas que
-la necesitan. Por eso **una actualización de tu mod llega solo a las partidas nuevas**. Los mods que son solo de aspecto o sonido
-siguen la página MODS.
+Una partida guardada se juega con los mods que cambian el juego con los que empezó, y con las opciones que tenían, aunque el
+jugador los haya desactivado o desinstalado después. Se juega con la versión instalada ahora, así que **una actualización de tu
+mod llega a las partidas ya empezadas**. Los mods que son solo de aspecto o sonido siguen la página MODS.
 
 ## Mods que se necesitan
 

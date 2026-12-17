@@ -117,9 +117,9 @@ my-mod/
 - **Tags.** A mod's **DETAILS** list its tags, **SEARCH** finds a mod by them, and SEARCH's **TAG** finds the mods with
   one of them. Give each tag once; case does not count.
 - **Previews.** PNG pictures in the mod, by their paths in it, which **PREVIEWS** shows one at a time over the whole
-  screen, in the order given. A preview is at most the game's screen, 256 by 224 pixels, and is shown as it is or
+  screen, in the order given. It is shown as it is or
   enlarged the most whole number of times that fits: a 128 by 112 picture is shown twice as large. A screenshot of the
-  game at its own size is 256 by 224. A preview larger than the screen is refused, not shrunk. On BROWSE a mod's
+  game at its own size is 256 by 224. One larger than that is not shrunk: its middle is shown. On BROWSE a mod's
   previews are downloaded when **PREVIEWS** is chosen, so a player sees them before installing it.
 
 ## Options
@@ -140,7 +140,7 @@ and the option are both on.
   the option, in two lines at most.
 - **on**: whether the option is on when the mod is installed, until the player switches it.
 
-Each option the mod lists has its folder, and `options/` holds nothing else. The options that are on are laid over the
+An option with no folder is not offered. The options that are on are laid over the
 mod's own files, and an option higher in the list over those below it where both give a value. The player's choices
 are kept when the mod is updated, for the options it still has.
 
@@ -184,8 +184,7 @@ has no version, and takes every mod.
 Zip the mod's folder, `mod.json` at the top of the zip or at the top of its one folder, and **IMPORT** it on the MODS
 page. Import it again after a change: a mod of the same id takes the place of the one installed, keeping its place in the
 order, whether it is on, and how its options are switched. If it cannot be installed, the page says why, and what was
-installed stays as it was. As the mods switched on change, the game reads them through, and says which file and line of yours is
-wrong if one is. To try small changes without importing again, see
+installed stays as it was. To try small changes without importing again, see
 [When something is wrong](modding-new-things.md#when-something-is-wrong).
 
 ## Publishing it in a repository

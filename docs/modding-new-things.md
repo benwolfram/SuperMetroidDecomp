@@ -87,7 +87,7 @@ takes it away:
 ```
 
 **Names are the world's.** An entry point's name, and what a thing is `remembered_as` (an item taken, a door opened), belong
-to one thing in the whole world. An exit leads to an exit that exists. The game checks this before it plays.
+to one thing in the whole world. An exit leads to an exit that exists.
 
 ### Editing rooms in Godot
 

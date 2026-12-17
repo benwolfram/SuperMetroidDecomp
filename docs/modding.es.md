@@ -118,9 +118,9 @@ mi-mod/
 - **Etiquetas.** Los **DETAILS** de un mod enumeran sus etiquetas, **SEARCH** encuentra un mod por ellas, y **TAG** en
   SEARCH encuentra los mods con una de ellas. Da cada etiqueta una vez; las mayúsculas no cuentan.
 - **Vistas previas.** Imágenes PNG del mod, por sus rutas en él, que **PREVIEWS** muestra una a una sobre toda la
-  pantalla, en el orden dado. Una vista previa mide como mucho la pantalla del juego, 256 por 224 píxeles, y se muestra
+  pantalla, en el orden dado. Se muestra
   tal cual o ampliada el mayor número entero de veces que cabe: una imagen de 128 por 112 se muestra al doble. Una captura
-  del juego a su propio tamaño mide 256 por 224. Una vista previa mayor que la pantalla se rechaza, no se reduce. En
+  del juego a su propio tamaño mide 256 por 224. Una mayor no se reduce: se muestra su centro. En
   BROWSE las vistas previas de un mod se descargan al elegir **PREVIEWS**, así que el jugador las ve antes de instalarlo.
 
 ## Opciones
@@ -141,7 +141,7 @@ el juego solo mientras el mod y la opción están activados.
   está sobre la opción, en dos líneas como mucho.
 - **on**: si la opción está activada cuando se instala el mod, hasta que el jugador la cambie.
 
-Cada opción que el mod enumera tiene su carpeta, y `options/` no lleva nada más. Las opciones activadas se colocan
+Una opción sin carpeta no se ofrece. Las opciones activadas se colocan
 sobre los archivos propios del mod, y una opción más arriba en la lista sobre las de debajo cuando las dos dan un valor.
 Lo que el jugador eligió se guarda cuando el mod se actualiza, para las opciones que sigue teniendo.
 
@@ -185,8 +185,7 @@ juego que hayas compilado tú no tiene versión, y acepta cualquier mod.
 Comprime la carpeta del mod en un zip, con `mod.json` en la raíz del zip o en la raíz de su única carpeta, e
 impórtalo con **IMPORT** en la página MODS. Vuelve a importarlo tras un cambio: un mod del mismo id ocupa el lugar del
 instalado, y conserva su lugar en el orden, si está activado y cómo están sus opciones. Si no se puede instalar, la
-página dice por qué, y lo instalado sigue como estaba. Cuando cambian los mods activados, el juego los lee enteros y dice qué
-archivo y qué línea del tuyo está mal, si lo está. Para probar cambios pequeños sin importar otra vez, mira
+página dice por qué, y lo instalado sigue como estaba. Para probar cambios pequeños sin importar otra vez, mira
 [Cuando algo está mal](modding-new-things.es.md#cuando-algo-está-mal).
 
 ## Publicarlo en un repositorio
@@ -235,8 +234,7 @@ carpeta de cada versión que los tenga: `{ "api": 1, "requires": { "base-mod": "
 son rutas en la carpeta de cada versión. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
 con `source` el repositorio.
 
-El juego lee el repositorio en su commit más reciente, y comprueba cada archivo que descarga con el hash que GitHub da de
-él. La carpeta de una versión no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece
+El juego lee el repositorio en su commit más reciente. La carpeta de una versión no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece
 cada mod en su versión más reciente hecha para el juego del jugador, y **UPDATE** instala una más nueva.
 
 ## Compartirlo como archivo

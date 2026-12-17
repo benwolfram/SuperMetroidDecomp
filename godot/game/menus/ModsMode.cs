@@ -195,14 +195,14 @@ public partial class ModsMode(string? opens = null) : GameMode
     private int _detailsAt;
 
     /// <summary>The preview pictures shown, and the one shown now; empty while none are.</summary>
-    private IReadOnlyList<byte[]> _previews = [];
+    private IReadOnlyList<Image> _previews = [];
     private int _previewAt;
 
     /// <summary>The preview picture shown; null while none is.</summary>
     private TextureRect? _picture;
 
     /// <summary>The preview pictures of the mods offered, by their keys, once downloaded.</summary>
-    private readonly Dictionary<string, IReadOnlyList<byte[]>> _offeredPreviews = [];
+    private readonly Dictionary<string, IReadOnlyList<Image>> _offeredPreviews = [];
 
     private InstalledMods Mods => Session.Mods;
 
@@ -383,11 +383,11 @@ public partial class ModsMode(string? opens = null) : GameMode
                 return;
             case Act.Previews when _page == Page.InstalledMod:
                 InstalledMod previewed = Mods.Find(KeyShown());
-                OpenPreviews([.. (previewed.Manifest.Previews ?? []).Select(preview => File.ReadAllBytes(Path.Combine(previewed.Folder, preview)))]);
+                OpenPreviews([.. (previewed.Manifest.Previews ?? []).Select(preview => PreviewOf(previewed, preview))]);
                 return;
             case Act.Previews:
                 RepositoryMod offered = OfferedShown();
-                if (_offeredPreviews.TryGetValue(KeyOf(offered), out IReadOnlyList<byte[]>? downloaded))
+                if (_offeredPreviews.TryGetValue(KeyOf(offered), out IReadOnlyList<Image>? downloaded))
                     OpenPreviews(downloaded);
                 else
                     Begin(Then(ModRepository.Previews(offered, GetTree()), pictures =>
@@ -981,8 +981,22 @@ public partial class ModsMode(string? opens = null) : GameMode
         return lines;
     }
 
+    /// <summary>The preview picture at <paramref name="path"/> in <paramref name="mod"/>, installed.</summary>
+    /// <exception cref="ContentException">It is not there, or is no PNG.</exception>
+    private static Image PreviewOf(InstalledMod mod, string path)
+    {
+        try
+        {
+            return ModRepository.PictureOf(File.ReadAllBytes(Path.Combine(mod.Folder, path)), path);
+        }
+        catch (Exception wrong) when (wrong is IOException or InvalidDataException)
+        {
+            throw new ContentException(path, wrong.Message, wrong) { InMod = new ModPlace(mod.Folder, path, 0) };
+        }
+    }
+
     /// <summary>Shows <paramref name="pictures"/>, the previews of the mod shown, from the first.</summary>
-    private void OpenPreviews(IReadOnlyList<byte[]> pictures)
+    private void OpenPreviews(IReadOnlyList<Image> pictures)
     {
         (_from, _previews, _previewAt) = (_page, pictures, 0);
         Open(Page.Preview, _key, 0);
@@ -1004,7 +1018,7 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// Shows the preview picture reached over the whole screen, as it is or enlarged the most whole number of times that
-    /// fits, and which of how many it is beneath it.
+    /// fits, one larger than the screen by its middle, and which of how many it is beneath it.
     /// </summary>
     private void ShowPreview()
     {
@@ -1015,11 +1029,8 @@ public partial class ModsMode(string? opens = null) : GameMode
         foreach (Label line in _details)
             line.QueueFree();
         _details.Clear();
-        var image = new Image();
-        Error read = image.LoadPngFromBuffer(_previews[_previewAt]);
-        if (read != Error.Ok)
-            throw new InvalidDataException($"The preview {_previewAt + 1} of {NameOf(ManifestShown() ?? throw new InvalidOperationException("A mod's page is of no mod."))} cannot be read: {read}.");
-        int times = Math.Min(OptionsMenuLook.ScreenWidth / image.GetWidth(), OptionsMenuLook.ScreenHeight / image.GetHeight());
+        Image image = _previews[_previewAt];
+        int times = Math.Max(1, Math.Min(OptionsMenuLook.ScreenWidth / image.GetWidth(), OptionsMenuLook.ScreenHeight / image.GetHeight()));
         Vector2I size = image.GetSize() * times;
         _picture = new TextureRect
         {
