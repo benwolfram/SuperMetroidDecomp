@@ -95,6 +95,18 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         return [.. data.Equipment.Controls.Keys, Equipment.ReserveTank];
     }
 
+    /// <summary>
+    /// What the pause screen shows, read without a pause: the title at rest takes the options page's bullet for its quit
+    /// box and the equipment page's headings' lettering for its corner.
+    /// </summary>
+    public static PauseData DataOf(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var data = new PauseData();
+        content.ReadData(DataFile, data.Deserialize);
+        return data;
+    }
+
     /// <summary>What the pause is doing.</summary>
     internal enum Phase
     {
@@ -541,6 +553,13 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// </summary>
     private bool AtCartridgePace => Settings.CartridgePlay.Holds(Session);
 
+    /// <summary>
+    /// Whether the screen moves as it opens, closes and turns its pages, breaking into blocks and sliding: not at the
+    /// cartridge's pace, nor where the player asked for less motion (<see cref="Settings.PlayerSettings.ReducedMotion"/>),
+    /// when it fades.
+    /// </summary>
+    private bool Moves => !AtCartridgePace && !Settings.PlayerSettings.ReducedMotion.In(Session.Settings);
+
     /// <summary>How many updates the fade waits before each step: the cartridge's, or none.</summary>
     private int FadeWait => AtCartridgePace ? Data().Fade.Wait : 0;
 
@@ -841,7 +860,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         get
         {
             PauseFadeData fade = Data().Fade;
-            return new Menus.PageFade(fade.Levels, FadeWait, fade.PageOutWait, FadeStep, AtCartridgePace ? 1 : BlocksDarkness);
+            return new Menus.PageFade(fade.Levels, FadeWait, fade.PageOutWait, FadeStep, Moves ? BlocksDarkness : 1);
         }
     }
 
@@ -887,10 +906,10 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         Sound(sounds => sounds.Page);
         _lit = lit;
         ShowPressed(forward ? _sides?.Right : _sides?.Left);
-        if (AtCartridgePace)
-            BeginPageFadeOut();
-        else
+        if (Moves)
             (_turn, _slide.Forward) = (PageTurn.Pressed, forward);
+        else
+            BeginPageFadeOut();
     }
 
     /// <summary>
@@ -960,13 +979,13 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
     /// <summary>
     /// Shows the screen as the blocks it opens out of and closes into have it: as large as the screen is dark, or as the
-    /// options laid over it are covered as they fade out for play; none at the cartridge's pace, which goes through black.
+    /// options laid over it are covered as they fade out for play; none where it fades (<see cref="Moves"/>), through black.
     /// </summary>
     private void ShowMotion()
     {
         if (_motion is not { } motion)
             return;
-        bool blocks = !AtCartridgePace;
+        bool blocks = Moves;
         float top = blocks && !_leftFromOptions && _optionsCovered == 0 ? StripBottom() : 0;
         Session.Darkness.Strength = blocks ? BlocksDarkness : 1;
         Session.Darkness.SparedTop = top;
@@ -985,7 +1004,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <inheritdoc/>
     public bool HoldsForSlide(bool forward)
     {
-        if (AtCartridgePace)
+        if (!Moves)
             return false;
         HoldForSlide(forward, keepsTop: false);
         return true;

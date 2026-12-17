@@ -391,6 +391,7 @@ public partial class OptionsMenuMode : GameMode
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
+                Flag("menu_reduced_motion", PlayerSettings.ReducedMotion),
             ]),
             Page(LightingPage,
             [
@@ -1303,7 +1304,7 @@ public partial class OptionsMenuMode : GameMode
         {
             Session.Options.Save();
             FadeOutAsOptions();
-            _afterFade = static () => new TitleMode(TitleMode.Beginning.FromOptions);
+            _afterFade = static () => new TitleMode(TitleMode.Beginning.AtRest);
             return this;
         }
 

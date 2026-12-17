@@ -345,6 +345,23 @@ public sealed class PauseRingChecks
         Expect.Equal(0f, pause.Covering);
     }
 
+    /// <summary>With REDUCED MOTION on, nothing slides: the map darkens to black, and the equipment is put in place under it.</summary>
+    [Check]
+    public void WithMotionReducedAPageFadesInPlaceOfSliding()
+    {
+        GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right, tasSync: false);
+        Game.Settings.PlayerSettings.ReducedMotion.Set(play.Session.Options.Settings, true);
+        play.Step(GameAction.Pause);
+        StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
+        var pause = (PauseScreen)play.Session.Mode;
+        Godot.Node bar = BarShown(pause);
+        StepUntil(play, () => pause.Covering > 0, [Actions.MenuPageRight], "R held begins to turn the page");
+        StepUntil(play, () => !ReferenceEquals(bar, BarShown(pause)), [], "the equipment is put in place");
+        Expect.Equal(1f, pause.Covering);
+        Expect.False(pause.Slides, "the map slides");
+    }
+
     /// <summary>
     /// R pressed shows its shoulder button on the bar sunk and lit orange, and L its own, as the page begins to turn.
     /// </summary>

@@ -41,7 +41,7 @@ importar solo, porque necesita los archivos de shader que nombra: importa el zip
 
 ## 3. Elige un preset
 
-Abre **Options → GRAPHICS → FILTER**:
+Abre **AJUSTES → GRAPHICS → FILTER**:
 
 - Se muestran todos los presets que dan los mods, en el orden de sus carpetas. Cuando dos presets tienen el mismo
   nombre, cada uno muestra delante el de su carpeta (`crt/crt-geom`). La lista muestra `NONE` mientras ningún mod da un

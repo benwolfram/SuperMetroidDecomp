@@ -252,7 +252,7 @@ código con otros números.
 ### Controles
 
 Un esquema de control convierte lo que el jugador pulsa en lo que quiere hacer. Se ofrece junto a CLASSIC y MODERN como STYLE en
-OPTIONS, CONTROLS, o, para una pantalla táctil, como SCHEME. Sus datos, `controls/<nombre>.json`, dicen qué entradas tiene, que es a
+AJUSTES, CONTROLS, o, para una pantalla táctil, como SCHEME. Sus datos, `controls/<nombre>.json`, dicen qué entradas tiene, que es a
 lo que el jugador asigna botones:
 
 ```json

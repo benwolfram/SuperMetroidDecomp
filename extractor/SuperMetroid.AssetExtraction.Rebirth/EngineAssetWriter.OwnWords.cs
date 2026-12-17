@@ -23,7 +23,7 @@ public sealed partial class EngineAssetWriter
         ["locale"] = "en",
 
         // The options menu's pages, by their headings.
-        ["menu_options"] = "OPTIONS",
+        ["menu_options"] = "SETTINGS",
         ["menu_configuration"] = "CONFIGURATION",
 
         // The line at the foot of the pause screen's CONFIGURATION page, saying what the buttons do there: on the row of its
@@ -49,6 +49,7 @@ public sealed partial class EngineAssetWriter
         ["menu_about_darkness"] = "HOW DARK ROOMS ARE AWAY FROM LIGHTS.",
         ["menu_about_visor_light"] = "HOW MUCH LIGHT THE VISOR CASTS AROUND SAMUS.",
         ["menu_about_3d_effects"] = "BLASTS AND GLOWS LIGHT THE ROOM IN DEPTH.",
+        ["menu_about_reduced_motion"] = "THE TITLE HOLDS STEADY AND PAUSE PAGES FADE IN PLACE OF SLIDING.",
         ["menu_about_aspect_ratio"] = "THE SHAPE OF THE PICTURE.",
         ["menu_about_resolution"] = "THE SIZE OF THE WINDOW.",
         ["menu_about_full_screen"] = "FILL THE WHOLE SCREEN.",
@@ -149,6 +150,7 @@ public sealed partial class EngineAssetWriter
         ["menu_style"] = "STYLE",
         ["menu_auto_run"] = "AUTO RUN",
         ["menu_haptics"] = "HAPTICS",
+        ["menu_reduced_motion"] = "REDUCED MOTION",
         ["menu_deadzone"] = "DEADZONE",
         ["menu_diagonal"] = "DIAGONAL",
         ["menu_background_input"] = "BACKGROUND INPUT",
@@ -339,12 +341,16 @@ public sealed partial class EngineAssetWriter
         ["randomizer_making"] = "MAKING THE GAME...",
         ["randomizer_failed"] = "NO GAME COULD BE MADE\nWITH THESE FEATURES",
 
-        // The title's choices.
-        ["title_menu_play"] = "PLAY",
-        ["title_menu_options"] = "OPTIONS",
-        ["title_menu_update"] = "UPDATE",
+        // The title at rest: its prompt, its corner's buttons, and the box that asks whether to quit.
+        ["title_menu_start"] = "PRESS START",
         ["title_menu_mods"] = "MODS",
+        ["title_menu_tap"] = "TAP TO START",
+        ["title_menu_options"] = "SETTINGS",
+        ["title_menu_update"] = "UPDATE",
         ["title_menu_quit"] = "QUIT",
+        ["title_menu_quit_ask"] = "QUIT THE GAME?",
+        ["title_menu_yes"] = "YES",
+        ["title_menu_no"] = "NO",
 
         // The page of mods (#4860).
         ["mod_failure_heading"] = "MOD ERROR",

@@ -158,6 +158,18 @@ public sealed class LayeredSoundChecks
         return file;
     }
 
+    [Check]
+    public void MusicTellsWhetherAPlayersTrackLiesBesideIt()
+    {
+        using var assets = new TempAssets()
+            .WithBytes("music/hum.ogg", Fixture("tone.ogg"))
+            .WithBytes("music/hum.pcm", Msu1Track(frames: 300, loopStart: 120))
+            .WithBytes("music/theme.ogg", Fixture("tone.ogg"));
+
+        Expect.True(assets.Library.HasPlayersTrack("music/hum.ogg"));
+        Expect.False(assets.Library.HasPlayersTrack("music/theme.ogg"));
+    }
+
     /// <summary>The music's own file says nothing of a loop: whether it loops is the game's to say (#4781).</summary>
     [Check]
     public void AnMsu1TrackBesideMusicThatLoopsIsPlayedInItsPlaceLoopingFromItsOwnFrame()

@@ -7,7 +7,8 @@ namespace Engine.Audio;
 
 /// <summary>
 /// Plays what gameplay asked to hear. Once per update, after the game has run, it takes the sounds the session
-/// accepted and plays each on its channel, and changes the music, with the sound effects heard in it, when either
+/// accepted and plays each on its channel, with any sound the game made itself on that sound's own channel
+/// (<see cref="SoundRequests.PlayMade"/>), and changes the music, with the sound effects heard in it, when either
 /// changes. It decides nothing:
 /// which sound wins a channel was settled when the sound was asked for. Gameplay never waits on it. Where the sounds
 /// are played is its output's: Godot's players to the sound card (<see cref="SoundPlayers"/>), or a recording's own mix
@@ -83,6 +84,16 @@ public partial class AudioDirector : Node
             _output.SetPan(channel, placed ? heard.PanAcross(shown, _session.RoomInPlay) : 0);
         foreach (AcceptedSound sound in accepted)
             _output.Play(sound.Channel, Load($"{_session.Definition.SoundFolder}/{sound.Sound}.ogg"));
+        foreach ((string channel, AudioStream? made, bool madeMusic, float gain, double from) in _session.Sounds.TakeMade())
+        {
+            if (made is null)
+                _output.StopChannel(channel);
+            else
+                _output.Play(channel, made, madeMusic, gain, from);
+        }
+
+        foreach ((string channel, float gain) in _session.Sounds.TakeMadeGains())
+            _output.SetGain(channel, gain);
 
         string music = _session.Sounds.Music, soundEffects = _session.Sounds.MusicSoundEffects;
         if (music == _musicPlaying && soundEffects == _musicSoundEffectsPlaying)

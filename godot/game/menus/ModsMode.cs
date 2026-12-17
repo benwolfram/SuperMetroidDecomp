@@ -418,7 +418,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Page.Top:
                 ScreenFade fade = _fade ?? throw NotShown();
                 fade.FadeOut(fade.Levels);
-                _afterFade = static () => new TitleMode(TitleMode.Beginning.FromMods);
+                _afterFade = static () => new TitleMode(TitleMode.Beginning.AtRest);
                 return this;
             case Page.Installed:
                 Open(Page.Top, null, At(Page.Top, row => row.Act == Act.Installed));

@@ -246,7 +246,7 @@ with other numbers.
 ### Controls
 
 A control scheme turns what the player presses into what they want. It is offered beside CLASSIC and MODERN as the STYLE in
-OPTIONS, CONTROLS, or, for a touch screen, as the SCHEME. Its data, `controls/<name>.json`, says which inputs it has, which is
+SETTINGS, CONTROLS, or, for a touch screen, as the SCHEME. Its data, `controls/<name>.json`, says which inputs it has, which is
 what the player puts buttons on:
 
 ```json

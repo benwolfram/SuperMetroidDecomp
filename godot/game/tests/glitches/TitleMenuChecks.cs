@@ -2,36 +2,45 @@ using Engine.Content;
 using Engine.Core;
 using Engine.Input;
 using Engine.Tests;
+using Game.Data;
 using Game.Menus;
 using Game.Settings;
 using Game.Tools;
 
 namespace Game.Tests.Glitches;
 
-/// <summary>Checks of the menu the title offers at rest.</summary>
+/// <summary>Checks of what the title offers at rest.</summary>
 public sealed class TitleMenuChecks
 {
-    /// <summary>The most updates any one step of the check may take before it is taken to have failed.</summary>
-    private const int Most = 400;
+    /// <summary>The most updates any one step of the check may take before it is taken to have failed: the lit entrance, and room to spare.</summary>
+    private const int Most = TitleEntrance.Updates + 400;
 
-    /// <summary>With TAS SYNC on the title offers its menu as without it: the options are reached from it, and PLAY is the choice it rests on.</summary>
+    /// <summary>With TAS SYNC on, as without it, the title offers MODS and SETTINGS by the game's own L and X, and a press begins (#5099).</summary>
     [Check]
-    public void TheTitleOffersItsMenuWithTasSyncOn()
+    public void TheTitleOffersModsAndSettingsWithTasSyncOnToo()
     {
-        Expect.Equal(typeof(OptionsMenuMode), LeftFor(ProjectDefinition.Loaded, tasSync: true, GameAction.MenuDown, GameAction.Confirm));
-        Expect.Equal(typeof(FileSelectMode), LeftFor(ProjectDefinition.Loaded, tasSync: true, GameAction.Confirm));
+        foreach (bool tasSync in (bool[])[true, false])
+        {
+            Expect.Equal(typeof(OptionsMenuMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: Controls.X));
+            Expect.Equal(typeof(ModsMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: Controls.L));
+            Expect.Equal(typeof(FileSelectMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: null));
+        }
     }
 
-    /// <summary>In a movie the title offers no menu, the player's TAS SYNC off: down does nothing, and a press goes to the choice of saved game, as on the cartridge (#5102).</summary>
+    /// <summary>In a movie the title offers nothing, the player's TAS SYNC off: the game's own X does nothing, and a press goes to the choice of saved game, as on the cartridge (#5102).</summary>
     [Check]
-    public void TheTitleOffersNoMenuInAMovie()
+    public void TheTitleOffersNothingInAMovie()
     {
         using AttractMovieGame movie = AttractMovieGame.Of(ProjectDefinition.Loaded, int.MaxValue);
-        Expect.Equal(typeof(FileSelectMode), LeftFor(movie, tasSync: false, GameAction.MenuDown, GameAction.Confirm));
+        Expect.Equal(typeof(FileSelectMode), LeftFor(movie, tasSync: false, button: Controls.X, thenConfirm: true));
     }
 
-    /// <summary>What <paramref name="definition"/>'s title, its opening cut short, is left for by <paramref name="presses"/> in turn at its rest, the player's TAS SYNC as <paramref name="tasSync"/> has it.</summary>
-    private static Type LeftFor(GameDefinition definition, bool tasSync, params GameAction[] presses)
+    /// <summary>
+    /// What <paramref name="definition"/>'s title, its opening cut short, is left for at its rest by the button bound to the
+    /// game's own <paramref name="button"/>, or by confirm where there is none or <paramref name="thenConfirm"/>; the player's
+    /// TAS SYNC as <paramref name="tasSync"/> has it.
+    /// </summary>
+    private static Type LeftFor(GameDefinition definition, bool tasSync, string? button, bool thenConfirm = false)
     {
         string saves = Path.Combine(Path.GetTempPath(), "title-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(saves);
@@ -46,8 +55,18 @@ public sealed class TitleMenuChecks
         session.Step(new GameInput([], []));
         Press(session, GameAction.Confirm);
         StepUntil(session, () => session.Mode is TitleMode { IsAtRest: true }, "the title comes to rest");
-        foreach (GameAction press in presses)
-            Press(session, press);
+        if (button is not null)
+        {
+            session.Step(new GameInput([], [], options.ButtonsOf(button)));
+            session.Step(new GameInput([], []));
+        }
+
+        if (button is null || thenConfirm)
+        {
+            Expect.True(session.Mode is TitleMode { IsAtRest: true }, "the title is still at rest");
+            Press(session, GameAction.Confirm);
+        }
+
         StepUntil(session, () => session.Mode is not TitleMode, "the title is left");
         Type left = session.Mode.GetType();
 

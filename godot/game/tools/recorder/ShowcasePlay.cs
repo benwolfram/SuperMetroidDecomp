@@ -30,12 +30,18 @@ public sealed class ShowcasePlay : UnattendedPlay
 
     /// <summary>
     /// The presses of the showcase, each made once the game is ready for it and a while has passed for it to be seen:
-    /// one action down for one update at a time.
+    /// one action down for one update at a time, or one of the game's own buttons pressed, as the title's corner reads it.
     /// </summary>
     private sealed class ShowcaseScript : IInputSource
     {
-        /// <summary>One press: the action, once <see cref="Ready"/> holds, after <see cref="After"/> updates more.</summary>
-        private sealed record Press(GameAction Action, int After, Func<GameSession, bool> Ready);
+        /// <summary>
+        /// One press: the action, or the first button bound to the game's own <see cref="Control"/>, once
+        /// <see cref="Ready"/> holds, after <see cref="After"/> updates more.
+        /// </summary>
+        private sealed record Press(GameAction? Action, int After, Func<GameSession, bool> Ready, string? Control = null);
+
+        /// <summary>The button the press just made presses, taken with the update's actions.</summary>
+        private string? _button;
 
         private readonly Queue<Press> _presses;
 
@@ -62,9 +68,8 @@ public sealed class ShowcasePlay : UnattendedPlay
                 Enumerable.Range(0, count).Select(at => new Press(way, at == 0 ? first : Notch, Any));
             var presses = new List<Press>
             {
-                // The title at rest: OPTIONS, taken.
-                new(GameAction.MenuDown, Enter, TitleAtRest),
-                new(GameAction.Confirm, Pause, Any),
+                // The title at rest: SETTINGS, taken by the game's own X.
+                new(null, Enter, TitleAtRest, Data.Controls.X),
                 // The options at home: GRAPHICS opened, its rows ENABLE LIGHTS, DARKNESS, VISOR LIGHT and 3D EFFECTS.
                 new(GameAction.Confirm, Enter, InOptions),
                 new(GameAction.MenuDown, Enter, Any),
@@ -83,11 +88,10 @@ public sealed class ShowcasePlay : UnattendedPlay
             presses.AddRange(Notches(GameAction.MenuLeft, Most - Started, Look));
             presses.AddRange(
             [
-                // Back to the list of pages, out of the options to the title, PLAY taken, and the first saved game.
+                // Back to the list of pages, out of the settings to the title, Start pressed, and the first saved game.
                 new(GameAction.Cancel, Look, Any),
                 new(GameAction.Cancel, Pause, Any),
-                new(GameAction.MenuUp, Pause, TitleAtRest),
-                new(GameAction.Confirm, Pause, Any),
+                new(GameAction.Confirm, Pause, TitleAtRest),
                 new(GameAction.Confirm, Enter, InSavedGames),
                 // The difficulty: HARD looked at, what it is read, and NORMAL taken.
                 new(GameAction.MenuDown, Enter, InDifficulty),
@@ -111,9 +115,17 @@ public sealed class ShowcasePlay : UnattendedPlay
                 return new HashSet<string>();
             _presses.Dequeue();
             _waited = 0;
-            return new HashSet<string> { press.Action.Name };
+            if (press.Control is { } control)
+                _button = session.Options.Bindings.GetValueOrDefault(control)?.FirstOrDefault()
+                    ?? session.Definition.StandardBindings.GetValueOrDefault(control)?.FirstOrDefault();
+            return press.Action is { } action ? new HashSet<string> { action.Name } : new HashSet<string>();
         }
 
-        public IReadOnlyList<string> TakeButtonsPressed() => [];
+        public IReadOnlyList<string> TakeButtonsPressed()
+        {
+            string? button = _button;
+            _button = null;
+            return button is null ? [] : [button];
+        }
     }
 }

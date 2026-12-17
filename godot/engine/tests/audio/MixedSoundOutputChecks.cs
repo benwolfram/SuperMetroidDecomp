@@ -25,6 +25,86 @@ public sealed class MixedSoundOutputChecks
     }
 
     [Check]
+    public void MusicTheGameMadeItselfPlaysAtTheMusicsVolumeNotTheSounds()
+    {
+        using var assets = new TempAssets().WithBytes("sounds/theme.ogg", LayeredSoundChecks.Fixture("tone.ogg"));
+        short[] Mixed(bool music, float musicVolume, float soundVolume)
+        {
+            var output = new MixedSoundOutput();
+            output.SetVolumes(musicVolume, soundVolume);
+            output.Play("title", assets.Library.LoadSound("sounds/theme.ogg"), music);
+            var mix = new short[200];
+            output.Mix(100, mix);
+            return mix;
+        }
+
+        Expect.True(Mixed(music: true, musicVolume: 0, soundVolume: 1).All(sample => sample == 0));
+        Expect.True(Mixed(music: true, musicVolume: 1, soundVolume: 0).Any(sample => sample != 0));
+        Expect.True(Mixed(music: false, musicVolume: 1, soundVolume: 0).All(sample => sample == 0));
+    }
+
+    [Check]
+    public void ASoundGivenAGainIsHeardThatMuchLouder()
+    {
+        using var assets = new TempAssets().WithBytes("sounds/beep.ogg", LayeredSoundChecks.Fixture("tone.ogg"));
+        short[] Mixed(float gain)
+        {
+            var output = new MixedSoundOutput();
+            output.Play("player", assets.Library.LoadSound("sounds/beep.ogg"), gain: gain);
+            var mix = new short[200];
+            output.Mix(100, mix);
+            return mix;
+        }
+
+        short[] plain = Mixed(1), louder = Mixed(2);
+        int at = Array.FindIndex(plain, sample => Math.Abs((int)sample) > 100);
+        Expect.True(at >= 0);
+        Expect.True(Math.Abs(louder[at] - 2 * plain[at]) <= 2);
+    }
+
+    [Check]
+    public void AChannelsGainChangedAsItPlaysIsHeardSoFromThenOn()
+    {
+        using var assets = new TempAssets().WithBytes("sounds/hum.ogg", LayeredSoundChecks.Fixture("tone-loops-from-40.ogg"));
+        short[] Mixed(float later)
+        {
+            var output = new MixedSoundOutput();
+            output.Play("player", assets.Library.LoadSound("sounds/hum.ogg"), gain: 2);
+            var first = new short[200];
+            output.Mix(100, first);
+            output.SetGain("player", later);
+            var then = new short[200];
+            output.Mix(100, then);
+            return [.. first, .. then];
+        }
+
+        short[] kept = Mixed(2), halved = Mixed(1);
+        Expect.True(kept.Take(200).SequenceEqual(halved.Take(200)));
+        int at = Array.FindIndex(kept, 200, sample => Math.Abs((int)sample) > 100);
+        Expect.True(at >= 200);
+        Expect.True(Math.Abs(kept[at] - 2 * halved[at]) <= 2);
+    }
+
+    [Check]
+    public void ASoundPlayedFromPartWayInIsHeardFromThere()
+    {
+        using var assets = new TempAssets().WithBytes("sounds/beep.ogg", LayeredSoundChecks.Fixture("tone.ogg"));
+        int LastHeard(double from)
+        {
+            var output = new MixedSoundOutput();
+            output.Play("player", assets.Library.LoadSound("sounds/beep.ogg"), from: from);
+            var mix = new short[400];
+            output.Mix(200, mix);
+            return Array.FindLastIndex(mix, sample => sample != 0) / 2;
+        }
+
+        // The fixture is 100 frames of a tone: from 50 frames in, it ends 50 frames sooner.
+        int whole = LastHeard(0), rest = LastHeard(50.0 / MixedSoundOutput.SampleRate);
+        Expect.True(whole >= 90);
+        Expect.True(rest > 0 && Math.Abs(whole - rest - 50) <= 4);
+    }
+
+    [Check]
     public void StoppingTheChannelsLeavesTheMusic()
     {
         using var assets = new TempAssets()
