@@ -468,9 +468,21 @@ public partial class FxShots : Node
                 // A row "newgame" opens NEW GAME, the Randomizer mod laid where its row names "_randomizer".
                 if (room.Name.StartsWith("newgame", StringComparison.Ordinal))
                     return new Game.Menus.NewGameMode();
-                // A row "importsave" opens IMPORT's page (#4944).
+                // A row "importsave" opens IMPORT's page into saved game B (#4944), for the file "_srm-<file>" names: the
+                // issue-307 fixture's cartridge memory ("smsrm", its Super Metroid.srm), a file of no saved game
+                // ("notasave", a picture), a cartridge memory of none ("blank"); else one that cannot be read.
                 if (room.Name.StartsWith("importsave", StringComparison.Ordinal))
-                    return new Game.Menus.ImportSaveMode();
+                {
+                    string file = System.Text.RegularExpressions.Regex.Match(room.Name, "_srm-([a-z]+)").Groups[1].Value;
+                    return new Game.Menus.ImportSaveMode(1, file == "blank"
+                        ? Game.Menus.ImportSaveMode.Of("BLANK.SRM", new byte[Game.Saves.CartridgeSave.KeptBytes], Engine.Content.ContentLibrary.ForProject())
+                        : Game.Menus.ImportSaveMode.Read(file switch
+                        {
+                            "smsrm" => ProjectSettings.GlobalizePath("res://") + "../csharp/test-fixtures/issue-307-underwater-jump/Super Metroid.srm",
+                            "notasave" => ProjectSettings.GlobalizePath("res://game/icon/adaptive_background_432.png"),
+                            _ => "",
+                        }, Engine.Content.ContentLibrary.ForProject()));
+                }
                 if (room.Name.StartsWith("options", StringComparison.Ordinal))
                     return new Game.Menus.OptionsMode();
                 if (room.Name.StartsWith("gameover", StringComparison.Ordinal))
@@ -1789,18 +1801,7 @@ public partial class FxShots : Node
                     halfwayRoom.Terrain.TakeHitHalfway(new Hit(1, HitSide.Player, new HitKind(Game.Data.HitKinds.Beam)), column, 1);
             }
 
-            // A row "importsave..._srm-<file>" has IMPORT's page read the issue-307 fixture's cartridge memory ("smsrm", its
-            // Super Metroid.srm) or a file of no saved game ("notasave", a picture) on its 20th update, and "_row<N>" puts
-            // its cursor on row N (from 0) on its 30th (#4944).
-            if (System.Text.RegularExpressions.Regex.Match(name, "_srm-([a-z]+)") is { Success: true } srm && _frames == 20)
-            {
-                Game.Menus.ImportSaveMode import = Everything(_loop).OfType<Game.Menus.ImportSaveMode>().First();
-                string fixture = srm.Groups[1].Value == "smsrm"
-                    ? ProjectSettings.GlobalizePath("res://") + "../csharp/test-fixtures/issue-307-underwater-jump/Super Metroid.srm"
-                    : ProjectSettings.GlobalizePath("res://game/icon/adaptive_background_432.png");
-                typeof(Game.Menus.ImportSaveMode).GetMethod("Read", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(import, [fixture]);
-            }
-
+            // A row "importsave..._row<N>" puts IMPORT's cursor on the file's saved game N (from 0) on its 30th update (#4944).
             if (name.StartsWith("importsave", StringComparison.Ordinal) && System.Text.RegularExpressions.Regex.Match(name, "_row([0-9])") is { Success: true } importRow && _frames == 30)
             {
                 Game.Menus.ImportSaveMode import = Everything(_loop).OfType<Game.Menus.ImportSaveMode>().First();

@@ -12,12 +12,14 @@ namespace Game.Menus;
 /// The choice of saved game. Under TAS SYNC it is the cartridge's (<see cref="Settings.CartridgePlay"/>): its first page
 /// shows the three saved games, each with the energy and play time it holds or that it holds nothing, a helmet beside
 /// each, and under them copying, clearing and leaving; a missile points at the row chosen, and beside leaving IMPORT,
-/// which takes a saved game from a cartridge's kept memory (<see cref="ImportSaveMode"/>, #4944). Copying asks which saved
+/// which takes a saved game from a cartridge's kept memory into the saved game last chosen (<see cref="ImportSaveMode"/>,
+/// #4944): the system's file chooser opens over the page, which stays as it is if it is cancelled, and a file of one
+/// saved game going into an empty one is taken at once, as a copy is; any other goes on to IMPORT's page. Copying asks which saved
 /// game, then over which, then whether; clearing asks which, then whether; each says when it is done. Otherwise it has
 /// its own look, drawn from the same pieces: SAMUS DATA over a short rule and the three saved games, each with its
 /// helmet, ENERGY over its tanks and TIME over its time, HARD under it on Hard, or NO DATA; the name the cursor is on
 /// lit; and its buttons in the display's bottom right corner (<see cref="CornerButtons"/>), B BACK and SEL IMPORT, with
-/// X COPY and Y CLEAR on a saved game and A NEW GAME on an empty one. COPY dims the saved game copied and asks where it
+/// X COPY and Y CLEAR on a saved game and A NEW GAME on an empty one; SEL IMPORT goes into the saved game the cursor is on. COPY dims the saved game copied and asks where it
 /// goes: an empty one takes it at once, one that holds a game asks REPLACE first; CLEAR asks too, and each question has
 /// NO chosen first; either then goes back to the first page. In both, choosing a saved game turns its helmet to face out
 /// and goes on to the options, from where the game starts, and leaving goes back to the title. The pointer marks the row
@@ -114,6 +116,9 @@ public partial class FileSelectMode : GameMode
     private int _to;
     private bool _yes = true;
     private int _turnLeft;
+
+    /// <summary>The saved game, from nought, a file chosen for IMPORT goes into, and the file, waiting for the next update; none while the chooser is open or none was chosen.</summary>
+    private (int To, string File)? _chosen;
     private int _blackLeft;
     private int _fadeLength;
     private ClosingSoundWork _closing = ClosingSoundWork.Usual;
@@ -215,6 +220,13 @@ public partial class FileSelectMode : GameMode
         }
 
         ShowCorner();
+        if (_chosen is { } chosen && _asking == Asking.Main)
+        {
+            _chosen = null;
+            Import(chosen.To, chosen.File);
+            return this;
+        }
+
         switch (_asking)
         {
             case Asking.Main:
@@ -298,7 +310,7 @@ public partial class FileSelectMode : GameMode
             if (corner.Pressed(input, Data.Controls.Select))
             {
                 MoveSound();
-                FadeOutTo(() => new ImportSaveMode(slot));
+                ChooseImport(slot);
                 return;
             }
         }
@@ -346,12 +358,43 @@ public partial class FileSelectMode : GameMode
                 FadeOutTo(() => BeginData(Asking.ClearWhich));
                 break;
             case ImportRow:
-                FadeOutTo(static () => new ImportSaveMode());
+                // The cartridge's page has no saved game under the cursor here: IMPORT goes into the one last chosen.
+                ChooseImport(Math.Clamp(Session.Slot, 1, SavedGames) - 1);
                 break;
             default:
                 FadeOutTo(static () => new TitleMode());
                 break;
         }
+    }
+
+    /// <summary>
+    /// Opens the system's file chooser for IMPORT into saved game <paramref name="slot"/>, from nought: cancelled, the
+    /// page stays as it is; a file chosen is read on the next update (<see cref="Import"/>); a chooser that cannot be
+    /// shown is said on IMPORT's page.
+    /// </summary>
+    private void ChooseImport(int slot)
+    {
+        if (ImportSaveMode.Choose(Session, file => _chosen = (slot, file)) is { } failed)
+            FadeOutTo(() => new ImportSaveMode(slot, new ImportSaveMode.Reading("", [], ImportSaveMode.Refusal.Unreadable, failed)));
+    }
+
+    /// <summary>
+    /// Reads the file chosen for IMPORT into saved game <paramref name="slot"/>, from nought: one saved game going into an
+    /// empty one is taken at once, as a copy is, the cursor on it; otherwise IMPORT's page shows what the file holds.
+    /// </summary>
+    private void Import(int slot, string file)
+    {
+        ImportSaveMode.Reading reading = ImportSaveMode.Read(file, Session.Content);
+        if (reading.Refused == ImportSaveMode.Refusal.None && ImportSaveMode.TakesAtOnce(Session, slot, reading))
+        {
+            Sound(screen => screen.ConfirmSound);
+            ImportSaveMode.Take(Session, reading, reading.Offered.Keys.First(), slot);
+            _row = slot;
+            FadeOutTo(BackToMain);
+            return;
+        }
+
+        FadeOutTo(() => new ImportSaveMode(slot, reading));
     }
 
     /// <summary>
@@ -603,8 +646,8 @@ public partial class FileSelectMode : GameMode
         if (!Cartridge)
         {
             return _asking is Asking.CopyConfirm or Asking.ClearConfirm
-                ? [AnswerY(0) + CursorDown, AnswerY(1) + CursorDown]
-                : [.. Enumerable.Range(0, SavedGames).Select(game => RowY(game) + CursorDown)];
+                ? [AnswerY(0) + SavedGameRows.CursorDown, AnswerY(1) + SavedGameRows.CursorDown]
+                : [.. Enumerable.Range(0, SavedGames).Select(game => SavedGameRows.RowY(game) + SavedGameRows.CursorDown)];
         }
 
         return _asking switch
@@ -758,52 +801,19 @@ public partial class FileSelectMode : GameMode
         PlaceCursor();
     }
 
-    /// <summary>The words of each saved game's name, as the cartridge's pages have them, and of the word over its time.</summary>
-    private static readonly string[] NameWords = ["file_select_samus_a", "file_select_samus_b", "file_select_samus_c"];
-
-    private const string TimeWords = "file_select_time";
-
-    /// <summary>
-    /// Where the own look's first saved game stands down and how far apart they stand; how far above what is under them
-    /// the rule over it stands; and where the line under that rule stands down.
-    /// </summary>
-    private const int RowsY = 55, RowStep = 40, RuleGap = 10, UnderY = 175;
-
-    /// <summary>
-    /// The room a saved game's name takes, and the rest of its row: the helmet, ENERGY over the tanks, and TIME over the
-    /// time; how far ENERGY stands past the name, and TIME past ENERGY.
-    /// </summary>
-    private const int NameWidth = 64, RowRest = 132, EnergyRight = 28, TimeRight = 64;
-
-    /// <summary>
-    /// On a page that asks whether: how far below the saved game asked about the words under it stand, and the saved game
-    /// copied over it; how far below those the rule stands; how far below the rule YES stands, and NO below YES.
-    /// </summary>
-    private const int SaidBelow = 30, IncomingBelow = 50, RuleBelowSaid = 20, RuleBelowIncoming = 35, AnswersBelowRule = 10, AnswerStep = 20;
-
-    /// <summary>Where the cursor stands from a row's name: left of it, and down from its top.</summary>
-    private const int CursorLeft = 10, CursorDown = 8;
-
     /// <summary>How much of the saved game being copied shows while choosing where it goes.</summary>
     private const float Dimmed = 0.35f;
 
     /// <summary>The names the cursor lights on the page shown in the own look, by the row each names.</summary>
     private readonly List<(int Row, CanvasItem Letters)> _named = [];
 
-    private OptionsPieces? _pieces;
+    private SavedGameRows? _savedRows;
 
-    /// <summary>The pause screen's options pieces, whose colours and lettering the own look's words share.</summary>
-    private OptionsPieces Pieces() => _pieces ??= new OptionsPieces(Session, PauseScreen.OptionsDressOf(Session.Content));
-
-    /// <summary>Where the own look's rows' names stand across: the rows' block in the middle of the standard screen.</summary>
-    private static int RowLeft => (OptionsMenuLook.ScreenWidth - (NameWidth + RowRest)) / 2;
-
-    /// <summary>Where the own look's saved game <paramref name="game"/> stands down on a page of the three.</summary>
-    private static int RowY(int game) => RowsY + game * RowStep;
+    /// <summary>The own look's rows of saved games, drawn with the pause screen's options pieces' colours and lettering.</summary>
+    private SavedGameRows Rows() => _savedRows ??= new SavedGameRows(Session, ScreenData(), new OptionsPieces(Session, PauseScreen.OptionsDressOf(Session.Content)));
 
     /// <summary>Where YES (0) or NO (1) stands down on the own look's page that asks whether.</summary>
-    private int AnswerY(int answer) =>
-        RowsY + (_asking == Asking.CopyConfirm ? IncomingBelow + RuleBelowIncoming : SaidBelow + RuleBelowSaid) + AnswersBelowRule + answer * AnswerStep;
+    private int AnswerY(int answer) => SavedGameRows.AnswerY(answer, _asking == Asking.CopyConfirm);
 
     /// <summary>
     /// Shows the page of <paramref name="asking"/> in the page's own look, drawn from the cartridge's pieces: its heading
@@ -830,7 +840,7 @@ public partial class FileSelectMode : GameMode
             helmet.Modulate = Colors.White;
         }
 
-        OptionsPieces pieces = Pieces();
+        SavedGameRows rows = Rows();
         // The cartridge's own heading, SAMUS DATA, read from the page it tops.
         string samusData = ScreenData().Pages["main_with_data"].Words[0].Words;
         string heading = asking switch
@@ -842,42 +852,33 @@ public partial class FileSelectMode : GameMode
         };
         OptionsPieces.AddPageHeading(fields, heading);
 
-        int left = RowLeft, rowWidth = NameWidth + RowRest;
-        void Said(string name, string words, int y) => Outlined(fields, name, pieces.Written(name, words, pieces.Rows, pieces.Dim, left, y));
-        void Rule(string name, int y) => fields.AddChild(OptionsPieces.Rect(name, new Rect2I(left, y, rowWidth, 1), OptionsPieces.Rule));
         switch (asking)
         {
             case Asking.CopyConfirm or Asking.ClearConfirm:
             {
                 bool copying = asking == Asking.CopyConfirm;
-                SavedGameRow(fields, copying ? _to : _from, RowsY, lit: false);
-                Said("Said", Session.Text.Get(copying ? "file_replaced_with" : "file_clear_undone"), RowsY + SaidBelow);
+                SavedGameRow(fields, copying ? _to : _from, SavedGameRows.RowsY, lit: false);
+                rows.Said(fields, "Said", Session.Text.Get(copying ? "file_replaced_with" : "file_clear_undone"), SavedGameRows.RowsY + SavedGameRows.SaidBelow);
                 if (copying)
-                    SavedGameRow(fields, _from, RowsY + IncomingBelow, lit: false);
-                Rule("Rule", AnswerY(0) - AnswersBelowRule);
-                string[] answers = [Session.Text.Get("title_menu_yes"), Session.Text.Get("title_menu_no")];
+                    SavedGameRow(fields, _from, SavedGameRows.RowsY + SavedGameRows.IncomingBelow, lit: false);
+                CanvasItem[] answers = rows.Answers(fields, copying);
                 for (int answer = 0; answer < answers.Length; answer++)
-                {
-                    (Node2D said, _) = TitleRestLook.Tight(answer == 0 ? "Yes" : "No", answers[answer], OptionsMenuLook.Lettering.Large, left, AnswerY(answer));
-                    fields.AddChild(said);
-                    _named.Add((answer, said.GetNode<CanvasItem>("Letters")));
-                }
-
+                    _named.Add((answer, answers[answer]));
                 break;
             }
 
             default:
                 for (int game = 0; game < SavedGames; game++)
                 {
-                    Node2D row = SavedGameRow(fields, game, RowY(game), lit: true);
+                    Node2D row = SavedGameRow(fields, game, SavedGameRows.RowY(game), lit: true);
                     if (asking == Asking.CopyTo && game == _from)
                         row.Modulate = _helmets[game].Modulate = new Color(1, 1, 1, Dimmed);
                 }
 
                 if (asking == Asking.CopyTo)
                 {
-                    Rule("Rule", UnderY - RuleGap);
-                    Said("Said", Session.Text.Get("file_copy_where", ("slot", SlotName(_from))), UnderY + 4);
+                    SavedGameRows.Rule(fields, "Rule", SavedGameRows.UnderY - SavedGameRows.RuleGap);
+                    rows.Said(fields, "Said", Session.Text.Get("file_copy_where", ("slot", SlotName(_from))), SavedGameRows.UnderY + 4);
                 }
 
                 break;
@@ -888,87 +889,18 @@ public partial class FileSelectMode : GameMode
     }
 
     /// <summary>
-    /// Lays the own look's row of saved game <paramref name="game"/> (from nought), its name's top
-    /// <paramref name="y"/> down: its name, which the cursor lights where it is <paramref name="lit"/>; its helmet; and
-    /// ENERGY over a square for each tank, full or empty, and TIME over its hours and minutes, with HARD under them for a
-    /// game on Hard; or NO DATA.
+    /// Lays the own look's row of saved game <paramref name="game"/> (from nought), its name's top <paramref name="y"/>
+    /// down, its name lit by the cursor where it is <paramref name="lit"/> (<see cref="SavedGameRows"/>).
     /// </summary>
     private Node2D SavedGameRow(Node2D fields, int game, int y, bool lit)
     {
-        FileSelectData data = ScreenData();
-        int left = RowLeft, energyX = left + NameWidth + EnergyRight, timeX = energyX + TimeRight;
-        var row = new Node2D { Name = $"Row{game + 1}" };
-        fields.AddChild(row);
-        (Node2D name, _) = TitleRestLook.Tight("Name", Session.Text.Get(NameWords[game]), OptionsMenuLook.Lettering.Large, left, y);
-        row.AddChild(name);
-        if (lit)
-            _named.Add((game, name.GetNode<CanvasItem>("Letters")));
-        CinematicSprite helmet = _helmets[game];
-        helmet.Place = PixelPosition.FromWhole(left + NameWidth + HelmetMiddle, y + HelmetMiddle - HelmetAbove);
-        helmet.ShowPlace();
-        helmet.Visible = true;
-
-        PlacedWordsData energyWords = data.FieldWords["energy"];
-        PixelFont tiny = PixelFont.Read(Session.Content, energyWords.Lettering);
-        // The lettering over the labels is outlined, as the names are, so that it reads over the planet.
-        void Write(string named, string words, PixelFont font, int x, int down, Color colour, bool outlined = false)
-        {
-            var written = new PixelText { Name = named, Font = font, Text = words, Position = new Vector2(x, down), Modulate = colour };
-            if (outlined)
-                Outlined(row, named, written);
-            else
-                row.AddChild(written);
-        }
         int slot = game + 1;
-        if (!Session.Saves.Has(slot))
-        {
-            PlacedWordsData none = data.FieldWords["no_data"];
-            Write("NoData", Session.Text.Get(none.Words), PixelFont.Read(Session.Content, none.Lettering), energyX, y + 3, Pieces().Dim, outlined: true);
-            return row;
-        }
-
-        SaveData save = Session.Saves.Read(slot);
-        Write("Energy", Session.Text.Get(energyWords.Words), tiny, energyX, y - 3, Colors.White);
-        int perTank = data.EnergyPerTank, size = data.TankSize, perRow = data.TanksPerRow;
-        int energy = save.Amounts.GetValueOrDefault(Data.Amounts.Energy);
-        int tanks = save.Capacities.GetValueOrDefault(Data.Amounts.Energy) / perTank;
-        for (int tank = 0; tank < tanks; tank++)
-        {
-            row.AddChild(Picture($"Tank{tank}", tank < energy / perTank ? data.TankFilled : data.TankEmpty,
-                PixelPosition.FromWhole(energyX - 1 + tank % perRow * size, y + TanksBelow + tank / perRow * size)));
-        }
-
-        Write("Time", Session.Text.Get(TimeWords), tiny, timeX, y - 3, Colors.White);
-        long minutes = save.PlayUpdates / 3600;
-        string Two(long number) => number.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
-        string played = $"{Two(Math.Min(minutes / 60, data.LargestTimePart))}:{Two(minutes % 60)}";
-        for (int at = 0; at < played.Length; at++)
-            Write($"Played{at}", played[at].ToString(), Lettering(), timeX + at * data.GlyphWidth, y + TimeBelow, Colors.White, outlined: true);
-
-        // A game on Hard is marked so under its time, lit, in ENERGY's lettering where it has the letters (#3038).
-        if (Game.Settings.HardModeRules.IsOn(save))
-        {
-            PlacedWordsData hard = data.FieldWords["hard"];
-            string words = Session.Text.Get(hard.Words);
-            Write("Hard", words, words.All(tiny.Has) ? tiny : PixelFont.Read(Session.Content, hard.Lettering), timeX, y + HardBelow, Pieces().Lit);
-        }
-
+        (Node2D row, CanvasItem name) = Rows().Lay(fields, $"Row{slot}", Session.Text.Get(SavedGameRows.NameWords[game]), Session.Saves.Has(slot) ? Session.Saves.Read(slot) : null,
+            _helmets[game], y);
+        if (lit)
+            _named.Add((game, name));
         return row;
     }
-
-    /// <summary>Puts <paramref name="drawn"/> in <paramref name="parent"/>, outlined in black, under a node of its own named <paramref name="name"/>.</summary>
-    private static void Outlined(Node parent, string name, CanvasItem drawn)
-    {
-        var holder = new Node2D { Name = name };
-        TitleRestLook.Outline(holder, drawn);
-        parent.AddChild(holder);
-    }
-
-    /// <summary>
-    /// In the own look's row: how far across and down from the name's room the helmet's middle stands, less how far it
-    /// stands above the name's top; how far below the name's top the tanks, the time and HARD stand.
-    /// </summary>
-    private const int HelmetMiddle = 12, HelmetAbove = 5, TanksBelow = 7, TimeBelow = 6, HardBelow = 14;
 
     /// <summary>The letter saved game <paramref name="game"/> (from nought) is named by.</summary>
     private string SlotName(int game) => Session.Text.Get(ScreenData().SlotNames[game]);
@@ -1072,9 +1004,9 @@ public partial class FileSelectMode : GameMode
                 Asking.CopyTo => _dataRow,
                 _ => _row,
             };
-            cursor.Place = PixelPosition.FromWhole(RowLeft - CursorLeft, (_asking is Asking.CopyConfirm or Asking.ClearConfirm ? AnswerY(chosen) : RowY(chosen)) + CursorDown);
+            cursor.Place = SavedGameRows.CursorAt(_asking is Asking.CopyConfirm or Asking.ClearConfirm ? AnswerY(chosen) : SavedGameRows.RowY(chosen));
             cursor.ShowPlace();
-            Color lit = Pieces().Lit;
+            Color lit = Rows().Pieces.Lit;
             foreach ((int row, CanvasItem letters) in _named)
                 letters.Modulate = row == chosen ? lit : Colors.White;
             return;

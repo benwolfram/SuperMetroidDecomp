@@ -47,4 +47,14 @@ public sealed class ImportSaveChecks
         for (int slot = 0; slot < 3; slot++)
             Expect.False(CartridgeSave.Holds(blank, slot), $"a blank kept memory holds no saved game {slot + 1}");
     }
+
+    [Check]
+    public void AFileOfNoSavedGameIsRefusedForWhyItHoldsNone()
+    {
+        ContentLibrary content = ContentLibrary.ForProject();
+        Expect.Equal(Game.Menus.ImportSaveMode.Refusal.Unreadable, Game.Menus.ImportSaveMode.Of("NONE", [], content).Refused);
+        Expect.Equal(Game.Menus.ImportSaveMode.Refusal.NotASave, Game.Menus.ImportSaveMode.Of("SHORT", new byte[CartridgeSave.KeptBytes - 1], content).Refused);
+        Expect.Equal(Game.Menus.ImportSaveMode.Refusal.Empty, Game.Menus.ImportSaveMode.Of("BLANK", new byte[CartridgeSave.KeptBytes], content).Refused);
+        Expect.Equal(Game.Menus.ImportSaveMode.Refusal.NotASave, Game.Menus.ImportSaveMode.Of("LONGER", new byte[CartridgeSave.KeptBytes + 1], content).Refused);
+    }
 }
