@@ -208,7 +208,8 @@ public sealed class MoviePlayback : IDisposable
     /// <summary>
     /// Makes the player's settings those of the file the movie has just taken, as the cartridge does, which keeps its own
     /// with each (the game keeps one set, #4647): a saved game's, or a new one's, the special settings off, in English, with
-    /// the standard controls. What the movie then changes in the options it changes from there.
+    /// the standard controls. What the file puts on no control, the menus' L, R and SELECT, is on its standard one. What the
+    /// movie then changes in the options it changes from there.
     /// </summary>
     private void TakeFile(int slot)
     {
@@ -229,6 +230,7 @@ public sealed class MoviePlayback : IDisposable
         foreach ((string name, string value) in file.Settings)
             options.Settings[name] = value;
         options.Controls = new Dictionary<string, string>(file.Controls);
+        options.AddMissingControls(_definition.StandardControls);
     }
 
     /// <summary>

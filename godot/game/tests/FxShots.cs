@@ -319,12 +319,14 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The equipment page as the cartridge has it, and with Redux's panels laid on it, in the languages whose words have the least room.
-        ("pauseequip_5083_equip", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
-        ("pauseequip_5083_equip_redux-equipment_page", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
-        ("pauseequip_5083_equip_lang-italian_redux-equipment_page", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
-        ("pauseequip_5083_equip_lang-french_redux-equipment_page", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
-        ("pauseequip_5083_equip_redux-equipment_page+coloured_samus+spazer_plasma+reserve_tanks", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 220),
+        // The control schemes (#5088): the Controls and Mapping pages under a mod's and MODERN, what a player who had GBA is told, and the touch controls.
+        ("optionsmenuhome_5088_gbamod_set-control_style=gba_pagenamed-menu_controls", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("optionsmenuhome_5088_gbamod_set-control_style=gba_pagenamed-menu_mapping", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("optionsmenuhome_5088_set-control_style=MODERN_pagenamed-menu_mapping", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("start_5088_gbabefore", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("start_5088_gbabefore_lang-french", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("touch_5088_set-touch_controls=true", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 140),
+        ("touch_5088_set-touch_controls=true+touch_scheme=CLASSIC", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 140),
     ];
 
     private int _index = -1;
@@ -434,6 +436,9 @@ public partial class FxShots : Node
                 // A row "load" takes play up as a saved game is, at the entry it names: Samus appears there.
                 if (room.Name.StartsWith("load", StringComparison.Ordinal))
                     return new Game.Menus.Arrival(new PlayingMode(room.Scene, entry), Game.Menus.Arrival.OrdinaryWaits, samusAppears: true);
+                // A row "start" begins as the game does as it is started.
+                if (room.Name.StartsWith("start", StringComparison.Ordinal))
+                    return new Game.Menus.TitleMode();
                 // A row "titleopening" plays the title from its opening, "title" from where it rests.
                 if (room.Name.StartsWith("titleopening", StringComparison.Ordinal))
                     return new Game.Menus.TitleMode(Game.Menus.TitleMode.Beginning.Afresh);
@@ -570,6 +575,10 @@ public partial class FxShots : Node
                 });
             }
         }
+
+        // A row "_gbabefore" starts with the STYLE a player had GBA as before it was a mod (#5088).
+        if (room.Name.Contains("_gbabefore", StringComparison.Ordinal))
+            options.Settings[Game.Settings.PlayerSettings.ControlStyle.Name] = "GBA";
 
         // A row "_tassync" plays with TAS SYNC on, as a recording does.
         if (room.Name.Contains("_tassync", StringComparison.Ordinal))
@@ -1608,7 +1617,7 @@ public partial class FxShots : Node
 
             // A row "_set-<name>=<value>+<name>=<value>" sets those settings in the home layer on its first update.
             // A value's "~" stands for "/", which a file name cannot hold.
-            if (System.Text.RegularExpressions.Regex.Match(name, "_set-([a-zA-Z0-9_=+.~-]+?)(?=_at|$)") is { Success: true } set && _frames == 1)
+            if (System.Text.RegularExpressions.Regex.Match(name, "_set-([a-zA-Z0-9_=+.~-]+?)(?=_at|_pagenamed-|$)") is { Success: true } set && _frames == 1)
             {
                 foreach (string pair in set.Groups[1].Value.Split('+'))
                     _loop.Session.Options.Settings[pair.Split('=')[0]] = pair.Split('=')[1].Replace('~', '/');
@@ -2095,6 +2104,9 @@ public partial class FxShots : Node
             return imported;
         }
 
+        // A row "_gbamod" has the project's GBA controls installed (#5088).
+        if (row.Contains("_gbamod", StringComparison.Ordinal))
+            return Glitches.ProjectMods.InstallInto(Path.Combine(temp, InstalledMods.Folder), [new Glitches.ProjectMod("gba")]);
         if (System.Text.RegularExpressions.Regex.Match(row, "_redux-([a-z_+]+)$") is { Success: true } redux)
             return Glitches.ProjectMods.InstallInto(Path.Combine(temp, InstalledMods.Folder), [new Glitches.ProjectMod("redux", redux.Groups[1].Value.Split('+'))]);
         if (row.Contains("_redux", StringComparison.Ordinal))
