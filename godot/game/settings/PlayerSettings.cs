@@ -226,6 +226,13 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting ReducedMotion = new("reduced_motion", fallback: false);
 
+    /// <summary>
+    /// FLASHING (#5082): what the cartridge shows by turns flashes, as it does there. Off, Samus is drawn steadily, seen
+    /// through while she cannot be hurt again, whole as she rides an elevator, and held in the colouring of a hurt or a drain;
+    /// and an elevator's pad stays lit. Only what is seen changes. On by default.
+    /// </summary>
+    public static readonly FlagSetting Flashing = new("flashing", fallback: true);
+
     /// <summary>BACKGROUND INPUT (#4720): the controller is read while the game's window is not in focus. Off by default (the owner's, 2026-12-08).</summary>
     public static readonly FlagSetting BackgroundInput = new("background_input", fallback: false);
 

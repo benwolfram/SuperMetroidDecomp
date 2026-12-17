@@ -395,6 +395,7 @@ public partial class OptionsMenuMode : GameMode
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
                 Flag("menu_reduced_motion", PlayerSettings.ReducedMotion),
+                Flag("menu_flashing", PlayerSettings.Flashing),
             ]),
             Page(LightingPage,
             [

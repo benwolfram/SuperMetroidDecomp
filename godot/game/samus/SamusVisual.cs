@@ -163,8 +163,13 @@ public partial class SamusVisual : Node2D
 
         StepRoll(samus);
 
-        // Riding an elevator she is drawn on the even counts of the clock only.
-        if (name.Length == 0 || (samus.State is RidingElevatorState && samus.Room.Session.Clock.Updates % 2 != 0))
+        // Riding an elevator she is drawn on the even counts of the clock only; with FLASHING off, what the even counts
+        // show stays up through the odd ones (#5082).
+        bool flashes = samus.Flashes, onOddCount = samus.Room.Session.Clock.Updates % 2 != 0;
+        bool missesRide = samus.State is RidingElevatorState && onOddCount;
+        if (missesRide && !flashes && name == _playing && _player is not null)
+            return;
+        if (name.Length == 0 || (missesRide && flashes))
         {
             _shown = null;
             picture.Show("");
@@ -208,14 +213,29 @@ public partial class SamusVisual : Node2D
 
         // After a hit she flickers, hidden on the clock's odd updates and shown on its even ones, but not while she
         // is thrown back or reads as holding a shine.
-        picture.SetShown(!samus.IsInvincible || samus.Room.Session.Clock.Updates % 2 == 0 || samus.State is KnockedBackState || samus.Thrown is not null || samus.ReadsAsHoldingShine);
+        bool flickers = samus.IsInvincible && samus.State is not KnockedBackState && samus.Thrown is null && !samus.ReadsAsHoldingShine;
+        Flicker(picture, flickers, flashes, onOddCount);
 
         // The cover is not shown on an elevator's ride, which draws her body alone, and it flickers after a hit
-        // whatever she is doing.
-        ShowCover(samus, picture, samus.State is RidingElevatorState ? "" : _playing, step,
-            !samus.IsInvincible || samus.Room.Session.Clock.Updates % 2 == 0);
+        // whatever she is doing; held steady, it goes by her body.
+        ShowCover(samus, picture, samus.State is RidingElevatorState ? "" : _playing, step);
+        if (_cover is { } cover)
+            Flicker(cover, flashes ? samus.IsInvincible : flickers, flashes, onOddCount);
         StepEchoes(samus, picture);
     }
+
+    /// <summary>
+    /// Shows <paramref name="visual"/> as it <paramref name="flickers"/> after a hit: gone on the clock's odd counts, or, with
+    /// FLASHING off, there on them all and seen through, as the Metroids' shells are (#4248).
+    /// </summary>
+    private static void Flicker(ActorVisual visual, bool flickers, bool flashes, bool onOddCount)
+    {
+        visual.SetShown(!flickers || !flashes || !onOddCount);
+        visual.SelfModulate = visual.SelfModulate with { A = flickers && !flashes ? SeenThrough : 1 };
+    }
+
+    /// <summary>How much of her is drawn while she cannot be hurt again, with FLASHING off: half, as every other update shows her.</summary>
+    private const float SeenThrough = 0.5f;
 
     /// <summary>Gives her pictures where they are loaded from. Called as she enters a room.</summary>
     public void Bind(ContentLibrary content)
@@ -340,7 +360,7 @@ public partial class SamusVisual : Node2D
             samus.Colours.ShowOn(picture);
         }
 
-        picture.SetShown(true);
+        Flicker(picture, flickers: false, flashes: samus.Flashes, onOddCount: false);
         picture.Tint(Colors.White);
         _cover?.Show("");
         ClearEchoes();
@@ -384,7 +404,7 @@ public partial class SamusVisual : Node2D
     /// places it, in front of her body or behind it, in her colours; or nothing, while it is closed or the step shows
     /// no cover.
     /// </summary>
-    private void ShowCover(Samus samus, ActorVisual picture, string timeline, int step, bool shown)
+    private void ShowCover(Samus samus, ActorVisual picture, string timeline, int step)
     {
         if (_cover is not { } cover)
             return;
@@ -401,7 +421,6 @@ public partial class SamusVisual : Node2D
         cover.Position = place.At;
         cover.Show(_coverPictures[place.Aim][_coverPicture]);
         samus.Colours.ShowOn(cover);
-        cover.SetShown(shown);
     }
 
     /// <summary>

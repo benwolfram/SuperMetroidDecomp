@@ -402,15 +402,18 @@ public partial class Samus
         if (!_drainFlashing)
             return null;
         _drainFlashBright = !_drainFlashBright;
-        return _drainFlashBright ? Colours.DrainFlashOf(SuitWorn) : suit;
+        return _drainFlashBright || !Flashes ? Colours.DrainFlashOf(SuitWorn) : suit;
     }
 
     /// <summary>
     /// A hurt's flash, from the count the hurt stood at: through its coloured counts the hurt's colouring and her
-    /// suit's show turn about, the hurt's on the odd counts; nothing before or after.
+    /// suit's show turn about, the hurt's on the odd counts, or on them all with FLASHING off; nothing before or after.
     /// </summary>
     private string? HurtFlashShade(int hurtCount, string suit) =>
-        hurtCount == 0 || hurtCount > Values.HurtFlashColouredCounts ? null : hurtCount % 2 != 0 ? Colours.Hurt : suit;
+        hurtCount == 0 || hurtCount > Values.HurtFlashColouredCounts ? null : hurtCount % 2 != 0 || !Flashes ? Colours.Hurt : suit;
+
+    /// <summary>Whether what of her is shown by turns flashes, as on the cartridge (<see cref="Settings.PlayerSettings.Flashing"/>).</summary>
+    internal bool Flashes => Settings.PlayerSettings.Flashing.In(Room.Session.Settings);
 
     /// <summary>
     /// What is looked at once she has been shown: energy found lost since the last look starts a hurt if none is
