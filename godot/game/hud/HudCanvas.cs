@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Game;
@@ -6,12 +7,20 @@ namespace Game;
 public partial class HudCanvas : Node2D
 {
     private HudDrawing _drawing = new();
+    private HudGlow? _glow;
 
-    /// <summary>Shows <paramref name="drawing"/> in place of what it showed.</summary>
+    /// <summary>Shows <paramref name="drawing"/> in place of what it showed, and behind it the glow of what brings its own.</summary>
     public void Show(HudDrawing drawing)
     {
         ArgumentNullException.ThrowIfNull(drawing);
         _drawing = drawing;
+        if (_glow is null)
+        {
+            _glow = new HudGlow { Name = "Glow", ShowBehindParent = true };
+            AddChild(_glow);
+        }
+
+        _glow.Show(drawing);
         QueueRedraw();
     }
 
@@ -28,6 +37,57 @@ public partial class HudCanvas : Node2D
                 DrawTextureRectRegion(picture, drawn.Area.Grow(-drawn.Scale), new Rect2(Vector2.One, picture.GetSize() - 2 * Vector2.One), drawn.Colour);
             else
                 DrawTextureRect(picture, drawn.Area, tile: false, drawn.Colour);
+        }
+    }
+
+    /// <summary>
+    /// The glow behind what the HUD draws that brings its own (<see cref="HudDrawing.Glows"/>, #5157), as light added to what
+    /// lies under it: a picture's glow map for the size it is drawn at, in the picture's tint, reaching past it; and about a
+    /// rectangle the same light as four copies of it lying aslant, the map's way, would give.
+    /// </summary>
+    private sealed partial class HudGlow : Node2D
+    {
+        /// <summary>How far a glow reaches past what it is about, in the HUD's pixels, as the glow maps are made; and the light of a rectangle's each copy.</summary>
+        private const int Reach = 2;
+
+        /// <summary>How bright the glow is at most, which a glow map holds its light as a share of; and how much of it shows.</summary>
+        private const float Most = 0.6f, Strength = 0.252f;
+
+        private const string Code = """
+            shader_type canvas_item;
+            render_mode blend_premul_alpha, unshaded;
+            varying vec4 tint;
+            void vertex() { tint = COLOR; }
+            void fragment() { COLOR = vec4(texture(TEXTURE, UV).rgb * tint.rgb * STRENGTH, 0.0); }
+            """;
+
+        private HudDrawing _drawing = new();
+
+        public HudGlow() => Material = new ShaderMaterial
+        {
+            Shader = KeptShaders.Of(Code.Replace("STRENGTH", Strength.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)),
+        };
+
+        public void Show(HudDrawing drawing)
+        {
+            _drawing = drawing;
+            QueueRedraw();
+        }
+
+        public override void _Draw()
+        {
+            foreach (HudDrawing.Drawn drawn in _drawing.All.Where(drawn => drawn.Glows))
+            {
+                if (drawn.Picture is null)
+                {
+                    foreach (Vector2I aslant in new Vector2I[] { new(-Reach, -Reach), new(Reach, -Reach), new(-Reach, Reach), new(Reach, Reach) })
+                        DrawRect(new Rect2(drawn.Area.Position + aslant, drawn.Area.Size), drawn.Colour * new Color(0.25f, 0.25f, 0.25f));
+                }
+                else if (drawn.Glow is { } glow)
+                {
+                    DrawTextureRect(glow, new Rect2(drawn.Area.Position - new Vector2I(Reach, Reach), glow.GetSize()), tile: false, drawn.Colour * new Color(Most, Most, Most));
+                }
+            }
         }
     }
 

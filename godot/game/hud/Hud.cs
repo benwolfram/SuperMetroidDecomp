@@ -309,6 +309,10 @@ public partial class Hud : GameHud
         (Texture2D Picture, int From)[] parts = _templateParts ??= CutTemplate(content);
         Rect2I PartArea(int part) => new(new Vector2I(parts[part].From, 0) + sides[part], (Vector2I)parts[part].Picture.GetSize());
         ShowStyle(style);
+        // On the visor her energy and what she carries bring their own glow, their pictures' and their rectangles' (#5157);
+        // the map and what is at the top, drawn as they come, are given theirs by the glass.
+        bool onVisor = style == PlayerSettings.VisorHud;
+        drawing.Glows = onVisor;
         if (classic)
         {
             for (int part = 0; part < parts.Length; part++)
@@ -353,7 +357,8 @@ public partial class Hud : GameHud
         {
             // Off the strip, her energy's word is a picture of its own.
             if (!classic)
-                drawing.EdgedPicture(content.LoadTexture(styles.EnergyLabel.Picture), new Vector2I(styles.EnergyLabel.X, styles.EnergyLabel.Y) + left, Colors.White);
+                drawing.EdgedPicture(content.LoadTexture(styles.EnergyLabel.Picture), new Vector2I(styles.EnergyLabel.X, styles.EnergyLabel.Y) + left, Colors.White,
+                    glow: content.LoadMapOf(styles.EnergyLabel.Picture, "glow"));
             for (int tank = 0; tank < tanks; tank++)
                 Draw(tank < energy / EnergyPerTank ? _tankFull : _tankEmpty, _tankPlaces[tank] + left);
             DrawNumber(energy % EnergyPerTank, _energyAt + left, 2, _digits, DigitWidth);
@@ -381,6 +386,7 @@ public partial class Hud : GameHud
 
         // Under the map lies a cell that shows nothing, in every place of it; off the strip, the edges of the map the strip
         // draws, its top and its right, lie about them.
+        drawing.Glows = false;
         Texture2D backing = content.LoadTexture(_minimapBacking);
         if (!classic)
         {
@@ -399,7 +405,6 @@ public partial class Hud : GameHud
         ShowMinimap(session, room, _minimapAt + right);
 
         Escape escape = session.Service<Escape>();
-        bool onVisor = style == PlayerSettings.VisorHud;
         // What the visor shows at the top of the display, in its middle, where the weapon readout leaves the strip's items'
         // place free, and else under the map, which the cartridge's countdown settles under: a station's work, or while there
         // is none the escape's countdown, which powers on again as that goes.
@@ -455,9 +460,11 @@ public partial class Hud : GameHud
 
         if (_visor is { } visor)
         {
+            // The mark is about what she carries, and brings its own glow as that does.
+            drawing.Glows = true;
             visor.Mark(drawing, readout ? null : MarkAbout(content, styles, selected), new Color(styles.Selection), VisorOptics.Moves(session.Settings));
             // It lights its parts in turn: her energy, the weapon readout or the strip's items, and the map; and what is at the top as that comes.
-            visor.Light(session, samus, [PartArea(0), itemsArea, PartArea(2)], centre, countdownShows ? centre?.On : null,
+            visor.Light(session, samus, [(PartArea(0), true), (itemsArea, true), (PartArea(2), false)], centre, countdownShows ? centre?.On : null,
                 countdownShows && escape.Remaining <= styles.Countdown.RedFromHundredths, styles.LightMargin);
         }
 
@@ -471,8 +478,11 @@ public partial class Hud : GameHud
             if (classic)
                 drawing.Picture(content.LoadTexture(picture), at);
             else
-                drawing.EdgedPicture(content.LoadTexture(styles.Pictures.TryGetValue(picture, out string? copy) ? copy
-                    : throw new ContentException(StylesFile, $"has no copy of the strip's picture {picture}.")), at, Colors.White);
+            {
+                string copy = styles.Pictures.TryGetValue(picture, out string? copied) ? copied
+                    : throw new ContentException(StylesFile, $"has no copy of the strip's picture {picture}.");
+                drawing.EdgedPicture(content.LoadTexture(copy), at, Colors.White, glow: content.LoadMapOf(copy, "glow"));
+            }
         }
 
         static void Write(Engine.Ui.PixelText? figures, int value) =>

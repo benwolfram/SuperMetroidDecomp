@@ -30,6 +30,11 @@ public sealed partial class EngineAssetWriter
                 throw new InvalidDataException($"The project's own file {path} is neither a picture nor a sound.");
             (RgbaPixel[] pixels, int width, int height) = RgbaPng.Decode(file);
             _tree.WritePicture(path, width, height, pixels, PictureSource.Made("the project's own art"));
+            if (path.StartsWith(ReadoutFolder, StringComparison.Ordinal))
+            {
+                WriteGlow(path, pixels, width, height);
+                WriteGlow(path, pixels, width, height, LargeReadout);
+            }
         }
     }
 

@@ -74,6 +74,9 @@ public sealed partial class EngineAssetWriter
             }
 
             _tree.WritePicture($"{folder}/floating/{name}.png", across, down, drawn, PictureSource.Made($"{name} of the HUD's strip, its black clear{(edged ? " and a dark edge about it" : "")}"));
+            // What is edged is drawn in the HUD's own parts, which the visor lights by their pictures' glow.
+            if (edged)
+                WriteGlow($"{folder}/floating/{name}.png", drawn, across, down);
         }
 
         // Its background is the old game's top row and the rows under it, as one picture.
@@ -410,6 +413,55 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>The dark edge about what the strip draws, drawn off it: black, three fifths of it.</summary>
     private static readonly RgbaPixel StripEdge = new(0, 0, 0, 153);
+
+    /// <summary>The folder of the weapon readout's own pictures, each of which has its glow map (<see cref="WriteGlow"/>).</summary>
+    private const string ReadoutFolder = "hud/readout/";
+
+    /// <summary>How many times its size the weapon readout is drawn at with WEAPON LARGE: its pictures have a glow map for that size too.</summary>
+    private const int LargeReadout = 2;
+
+    /// <summary>How far the VISOR HUD's glow about a picture reaches past it, in its pixels: the copies of it the glow is made of lie this far from it each way, aslant.</summary>
+    private const int GlowReach = 2;
+
+    /// <summary>How bright the glow is at most, as a share of what it is made from; the map holds its light as a share of that.</summary>
+    private const float GlowMost = 0.6f;
+
+    /// <summary>
+    /// Writes the glow map beside the picture at <paramref name="path"/> (#5157), for the picture drawn <paramref name="scale"/>
+    /// times its size: the light the VISOR HUD draws about the picture, behind it, in place of the visor's glass working it out
+    /// every frame. It is the average of four copies of the picture so drawn, lying <see cref="GlowReach"/> pixels away aslant,
+    /// as light (each pixel's colour as much as it covers), held to <see cref="GlowMost"/> and given as a share of that; and it
+    /// is the picture's drawn size and <see cref="GlowReach"/> pixels more each way, as the glow reaches past it. It is the map
+    /// "glow" at the picture's own size and "glow_<c>scale</c>" at another. The HUD tints it as it tints the picture.
+    /// </summary>
+    private void WriteGlow(string path, ReadOnlySpan<RgbaPixel> pixels, int width, int height, int scale = 1)
+    {
+        int across = width * scale + 2 * GlowReach, down = height * scale + 2 * GlowReach;
+        var glow = new RgbaPixel[across * down];
+        for (int y = 0; y < down; y++)
+        {
+            for (int x = 0; x < across; x++)
+            {
+                float red = 0, green = 0, blue = 0;
+                foreach ((int dx, int dy) in new[] { (-GlowReach, -GlowReach), (GlowReach, -GlowReach), (-GlowReach, GlowReach), (GlowReach, GlowReach) })
+                {
+                    int px = x - GlowReach + dx, py = y - GlowReach + dy;
+                    if (px < 0 || py < 0 || px >= width * scale || py >= height * scale)
+                        continue;
+                    RgbaPixel pixel = pixels[py / scale * width + px / scale];
+                    float covers = pixel.A / 255f;
+                    (red, green, blue) = (red + pixel.R / 255f * covers, green + pixel.G / 255f * covers, blue + pixel.B / 255f * covers);
+                }
+
+                static byte Share(float light) => (byte)Math.Round(Math.Min(light / 4, GlowMost) / GlowMost * 255);
+                (byte r, byte g, byte b) = (Share(red), Share(green), Share(blue));
+                glow[y * across + x] = r == 0 && g == 0 && b == 0 ? default : new RgbaPixel(r, g, b, 255);
+            }
+        }
+
+        _tree.WriteMap(EngineAssetTree.MapPath(path, scale == 1 ? "glow" : $"glow_{scale}"), across, down, glow,
+            PictureSource.Made($"the VISOR HUD's glow about the picture beside it{(scale == 1 ? "" : $" drawn {scale} times its size")}, from its pixels"));
+    }
 
     /// <summary>The most digits a count of VARIA's max ammo display (#3031) shows, and how wide a digit is.</summary>
     private const int MaxAmmoDigits = 3, MaxAmmoDigitWidth = 8;

@@ -5,14 +5,16 @@ namespace Game;
 
 /// <summary>
 /// A part of what is lit on the visor: where it lies, how long ago it began to power on and to power off, in seconds (less
-/// than nought: not yet), and how far its light is turned to the alarm's red. One of no size is not there.
+/// than nought: not yet), how far its light is turned to the alarm's red, and whether what is drawn in it brings its own glow
+/// (<see cref="HudDrawing.Glows"/>), where the glass gives it none. One of no size is not there.
 /// </summary>
-public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0);
+public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0, bool OwnGlow = false);
 
 /// <summary>
 /// What is drawn as light on Samus's visor: what is laid in it (<see cref="Drawn"/>) is drawn off screen, and shown through a
 /// shader that curves it with the glass, shifts it with Samus, lays a fringe, a faint glow and rows over it, and lets the room
-/// through, each part of it powering on and off by itself. The HUD is lit so (<see cref="VisorHud"/>), and the game over page
+/// through, each part of it powering on and off by itself. The glow is the glass's only where what is drawn does not bring its
+/// own (<see cref="VisorPart.OwnGlow"/>, #5157). The HUD is lit so (<see cref="VisorHud"/>), and the game over page
 /// and the warning at Ceres, a part a line.
 /// </summary>
 /// <remarks>
@@ -37,6 +39,7 @@ render_mode unshaded, blend_premul_alpha;
 uniform sampler2D drawn : filter_linear, repeat_disable;
 uniform vec4 parts[8];
 uniform vec4 shown[8];
+uniform float own_glow[8];
 uniform int part_count = 0;
 uniform vec2 motion;
 uniform vec2 screen_px = vec2(426.0, 240.0);
@@ -72,9 +75,14 @@ void fragment() {
 		col = mix(col, alarm_red, red);
 		// What is drawn whole is light, which lets the room through; what is drawn in part is the dark edge about it.
 		float solid = smoothstep(0.6, 1.0, m.a);
-		vec3 around = (H(cq + vec2(0.0042, 0.0078)) + H(cq + vec2(-0.0042, 0.0078)) + H(cq + vec2(0.0042, -0.0078)) + H(cq - vec2(0.0042, 0.0078))).rgb / 4.0;
-		around = mix(around, vec3(dot(around, vec3(0.33))) * vec3(1.0, 0.24, 0.16) * 1.5, red) * mix(1.0, breath, red);
-		vec3 light = col + (min(around, vec3(0.6)) * 1.4 * GLOW + mix(H(cq + vec2(0.004, 0.007)).rgb, col, red) * 0.4 * DEPTH) * (1.0 - solid);
+		// The glow about it, where what is drawn here does not bring its own.
+		vec3 glow = vec3(0.0);
+		if (own_glow[part] < 0.5) {
+			vec3 around = (H(cq + vec2(0.0042, 0.0078)) + H(cq + vec2(-0.0042, 0.0078)) + H(cq + vec2(0.0042, -0.0078)) + H(cq - vec2(0.0042, 0.0078))).rgb / 4.0;
+			around = mix(around, vec3(dot(around, vec3(0.33))) * vec3(1.0, 0.24, 0.16) * 1.5, red) * mix(1.0, breath, red);
+			glow = min(around, vec3(0.6)) * 1.4 * GLOW;
+		}
+		vec3 light = col + (glow + mix(H(cq + vec2(0.004, 0.007)).rgb, col, red) * 0.4 * DEPTH) * (1.0 - solid);
 		light *= vis * state.z * (1.0 - 0.4 * step(0.6, fract(cq.y * screen_px.y))) * (1.0 + 0.3 * STRENGTH);
 		if (state.y > 0.0 && state.y < 1.0) {
 			float e = (1.0 - smoothstep(0.0, 0.003, abs(abs(q.y - c.y) - hb.y * state.y))) * step(abs(q.x - c.x), hb.x * state.x);
@@ -126,6 +134,7 @@ void fragment() {
 
         var areas = new Vector4[MostParts];
         var shown = new Vector4[MostParts];
+        var ownGlow = new float[MostParts];
         _quads.Clear();
         for (int at = 0; at < parts.Count; at++)
         {
@@ -136,12 +145,14 @@ void fragment() {
             areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
             (float across, float down, float gain) = part.Off >= 0 ? VisorOptics.Closing(part.Off) : VisorOptics.Opening(part.On);
             shown[at] = new Vector4(across, down, gain, part.Red);
+            ownGlow[at] = part.OwnGlow ? 1 : 0;
             if (across > 0)
                 _quads.Add((OnDisplay(from, to, motion / screen, screen), at));
         }
 
         _look.SetShaderParameter("parts", areas);
         _look.SetShaderParameter("shown", shown);
+        _look.SetShaderParameter("own_glow", ownGlow);
         _look.SetShaderParameter("part_count", parts.Count);
         _look.SetShaderParameter("screen_px", screen);
         _look.SetShaderParameter("motion", (Vector2)motion);

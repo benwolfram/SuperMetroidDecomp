@@ -141,6 +141,9 @@ public sealed class ReadoutLook
     /// <summary>A picture of it, by its path.</summary>
     public Texture2D Picture(string path) => _content.LoadTexture(path);
 
+    /// <summary>The glow map of a picture of it, by the picture's path, for the picture drawn <paramref name="scale"/> times its size; none for a picture with none (#5157).</summary>
+    public Texture2D? GlowOf(string path, int scale) => _content.LoadMapOf(path, scale == 1 ? "glow" : $"glow_{scale}");
+
     /// <summary>The picture of a figure.</summary>
     public Texture2D Figure(int figure) => Picture(Data.Figures[figure]);
 
@@ -148,12 +151,15 @@ public sealed class ReadoutLook
     public Color ColourOf(string item, Func<string, bool> can) => new(item.Length == 0 ? BeamOf(can).Colour : Of(item).Colour);
 
     /// <summary>The picture of <paramref name="item"/>, lit or not; empty for her beam, which shows the first of its pictures whose ability she has, as <paramref name="can"/> says.</summary>
-    public Texture2D PictureOf(string item, bool lit, Func<string, bool> can)
+    public Texture2D PictureOf(string item, bool lit, Func<string, bool> can) => Picture(PathOf(item, lit, can));
+
+    /// <summary>The path of the picture of <paramref name="item"/> (<see cref="PictureOf"/>).</summary>
+    public string PathOf(string item, bool lit, Func<string, bool> can)
     {
         if (item.Length > 0)
-            return Picture(lit ? Of(item).LitPicture : Of(item).Picture);
+            return lit ? Of(item).LitPicture : Of(item).Picture;
         ReadoutBeamData beam = BeamOf(can);
-        return Picture(lit ? beam.LitPicture : beam.Picture);
+        return lit ? beam.LitPicture : beam.Picture;
     }
 
     /// <summary>How the meter of <paramref name="item"/> shows it in use; none for an item whose meter shows nothing of its use.</summary>
@@ -363,12 +369,12 @@ public sealed class WeaponReadout
         else
         {
             bool bright = held >= 0 || _updates - _releasedAt < ReleaseLight;
-            pen.Picture(look.Picture(look.Data.Unlimited), left + PictureIn, valueTop + 2 + kick, WeaponReadoutRules.Mix(colour, White, bright ? 0.7f : 0.35f));
+            pen.Picture(look, look.Data.Unlimited, left + PictureIn, valueTop + 2 + kick, WeaponReadoutRules.Mix(colour, White, bright ? 0.7f : 0.35f));
             DrawUse(pen, item, use, held, left, meterTop, colour);
         }
 
         bool lit = _updates - _selectedAt < PictureLit || (held >= 0 && (item.Length > 0 || input.Charge >= 1));
-        pen.Picture(look.PictureOf(item, lit, can), left + PictureIn, pictureBottom - PictureTall, White);
+        pen.Picture(look, look.PathOf(item, lit, can), left + PictureIn, pictureBottom - PictureTall, White);
     }
 
     private static void DrawCount(ReadoutPen pen, ReadoutLook look, int shown, int capacity, int left, int top, Color colour)
@@ -381,7 +387,7 @@ public sealed class WeaponReadout
         {
             int pad = slots - figures.Length;
             int figure = slot < pad ? 0 : figures[slot - pad] - '0';
-            pen.Picture(look.Figure(figure), from + slot * WeaponReadoutRules.FigurePitch, top, slot < pad ? dim : colour);
+            pen.Picture(look, look.Data.Figures[figure], from + slot * WeaponReadoutRules.FigurePitch, top, slot < pad ? dim : colour);
         }
     }
 
@@ -465,8 +471,9 @@ internal readonly record struct ReadoutPen(HudDrawing On, Vector2I Corner, int S
 
     private Rect2I At(int x, int y, int width, int height) => new(Corner + new Vector2I(x, y) * Scale, new Vector2I(width, height) * Scale);
 
-    /// <summary>Draws a picture that has its own edge, what lies within it from that corner, in a tint.</summary>
-    public void Picture(Texture2D picture, int x, int y, Color tint) => On.EdgedPicture(picture, Corner + new Vector2I(x, y) * Scale, WeaponReadoutRules.Snap(tint), Scale);
+    /// <summary>Draws a picture of <paramref name="look"/>'s that has its own edge, by its path, what lies within the edge from that corner, in a tint, with its glow map.</summary>
+    public void Picture(ReadoutLook look, string path, int x, int y, Color tint) =>
+        On.EdgedPicture(look.Picture(path), Corner + new Vector2I(x, y) * Scale, WeaponReadoutRules.Snap(tint), Scale, look.GlowOf(path, Scale));
 }
 
 /// <summary>
@@ -522,8 +529,8 @@ public sealed class EnergyReadout
 
         int over = Math.Max(0, energy) % PerTank;
         Color figures = FiguresColour(look);
-        pen.Picture(look.Figure(over / 10), Left, FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
-        pen.Picture(look.Figure(over % 10), Left + Pitch, FiguresY, figures);
+        pen.Picture(look, look.Data.Figures[over / 10], Left, FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
+        pen.Picture(look, look.Data.Figures[over % 10], Left + Pitch, FiguresY, figures);
 
         // Each reserve square fills from its bottom, a row for each fifth it holds; what it does not hold is hollow, as an
         // empty tank is: its edge alone.
@@ -537,6 +544,6 @@ public sealed class EnergyReadout
         }
 
         if (reserveTanks > 0 && auto)
-            pen.Picture(look.Picture(look.Data.Auto), ReservesX + Pitch * reserveTanks + 1, ReservesY, reserve > 0 ? full : hollow);
+            pen.Picture(look, look.Data.Auto, ReservesX + Pitch * reserveTanks + 1, ReservesY, reserve > 0 ? full : hollow);
     }
 }

@@ -35,12 +35,13 @@ public sealed partial class VisorHud : VisorGlass
     public void ShowGlass(bool shown) => _glass.Visible = shown;
 
     /// <summary>
-    /// Lights the HUD as it now stands: the <paramref name="areas"/> it always shows, in the order they power on, and
-    /// <paramref name="centre"/>, what it shows at the top now and then, if anything. An escape with so many
+    /// Lights the HUD as it now stands: the <paramref name="areas"/> it always shows, in the order they power on, each saying
+    /// whether what is drawn in it brings its own glow (<see cref="HudDrawing.Glows"/>); and <paramref name="centre"/>, what it
+    /// shows at the top now and then, if anything. An escape with so many
     /// <paramref name="escapeSeconds"/> of its countdown seen, none for none, sounds its alarm on the glass, and, the
     /// countdown nearly out (<paramref name="last"/>), on the countdown.
     /// </summary>
-    public void Light(GameSession session, Player samus, IReadOnlyList<Rect2I> areas, VisorPart? centre, float? escapeSeconds, bool last, int margin)
+    public void Light(GameSession session, Player samus, IReadOnlyList<(Rect2I Area, bool OwnGlow)> areas, VisorPart? centre, float? escapeSeconds, bool last, int margin)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(samus);
@@ -60,7 +61,7 @@ public sealed partial class VisorHud : VisorGlass
         }
 
         float on = moves ? _updates / 60f : LongOn;
-        List<VisorPart> parts = Page(areas, on, moves ? Apart : 0);
+        List<VisorPart> parts = [.. Page([.. areas.Select(area => area.Area)], on, moves ? Apart : 0).Select((part, at) => part with { OwnGlow = areas[at].OwnGlow })];
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });
