@@ -7,16 +7,24 @@ namespace Game;
 
 /// <summary>
 /// The letters of a size of words on the visor's band, and how they are laid: a lettering, and another with the marks it has
-/// not; where their ink lies in their cells; how wide a space is; and how far one line lies from the next.
+/// not; how wide a space is; and how far one line lies from the next. Their ink lies in their cells where the lettering's
+/// capitals stand (<see cref="PixelFont.Capitals"/>).
 /// </summary>
 /// <param name="Font">The lettering.</param>
 /// <param name="Marks">The lettering of the marks it has not; none where it lacks none.</param>
-/// <param name="InkTop">How far down a cell its letters begin, an accent over them aside.</param>
-/// <param name="InkHeight">How tall its letters are.</param>
 /// <param name="Space">How wide a space is.</param>
 /// <param name="LineGap">How far apart a line's letters are from the next line's.</param>
-public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int InkTop, int InkHeight, int Space, int LineGap)
+public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int Space, int LineGap)
 {
+    /// <summary>Where the lettering's capitals stand in their cells.</summary>
+    private (int Top, int Height) Capitals => Font.Capitals ?? throw new InvalidOperationException("A lettering of the visor's band does not say where its capitals stand.");
+
+    /// <summary>How far down a cell its letters begin, an accent over them aside.</summary>
+    public int InkTop => Capitals.Top;
+
+    /// <summary>How tall its letters are.</summary>
+    public int InkHeight => Capitals.Height;
+
     private PixelFont FontOf(char character) => Marks is { } marks && !Font.Has(character) ? marks : Font;
 
     /// <summary>How wide <paramref name="word"/> is.</summary>

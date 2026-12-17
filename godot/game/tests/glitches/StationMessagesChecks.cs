@@ -106,7 +106,7 @@ public sealed class StationMessagesChecks
         ContentLibrary content = play.Session.Content;
         HudStationData data = Hud.StylesOf(content).Station;
         StationBarLook look = StationBarLook.Read(content, data);
-        Expect.True(StationBar.FiguresEnd(look.Figures) <= StationBar.Half, "100% ends within the bar");
+        Expect.True(StationBar.FiguresEnd(data.Bar, look.Figures) <= data.Bar.Half, "100% ends within the bar");
         foreach (string language in new[] { "english", "spanish", "brazilian_portuguese", "french", "italian" })
         {
             GameText text = GameText.Read(content, $"{play.Session.Definition.LanguagesFolder}/{language}.json");
@@ -117,9 +117,9 @@ public sealed class StationMessagesChecks
                 foreach (string said in new[] { working, finished })
                 {
                     Expect.True(said.All(letters.Has), $"{language} \"{said}\" is written in the bar's letters");
-                    Expect.True(letters.WidthOf(said) <= 2 * StationBar.Half, $"{language} \"{said}\" is {letters.WidthOf(said)} pixels wide, in {2 * StationBar.Half}");
+                    Expect.True(letters.WidthOf(said) <= 2 * data.Bar.Half, $"{language} \"{said}\" is {letters.WidthOf(said)} pixels wide, in {2 * data.Bar.Half}");
                     if (language == "english")
-                        Expect.True(look.Large.WidthOf(said) <= 2 * StationBar.Half, $"English \"{said}\" is in the large letters");
+                        Expect.True(look.Large.WidthOf(said) <= 2 * data.Bar.Half, $"English \"{said}\" is in the large letters");
                 }
             }
         }
@@ -129,20 +129,21 @@ public sealed class StationMessagesChecks
     [Check]
     public void TheBarFillsTellsAndPowersOff()
     {
-        var clock = new StationBarClock();
+        HudStationBarData bar = Bar();
+        var clock = new StationBarClock(bar);
         for (int update = 0; update < 60; update++)
             clock = clock.Step(update / 60f, tells: true, moves: true);
         Expect.True(clock.Percent is > 80 and < 100 && !clock.Ending, $"nearly done it shows {clock.Percent}%");
         clock = clock.Step(1, tells: true, moves: true);
         Expect.True(clock.Flashing && clock.Percent == 100, "it flashes as the work is done");
-        for (int update = 0; update < StationBarClock.Flash; update++)
+        for (int update = 0; update < bar.Flash; update++)
             clock = clock.Step(null, tells: true, moves: true);
         Expect.True(clock.Finished && !clock.Gone, "it says the work is done after its flash");
-        for (int update = 0; update < StationBarClock.Hold + StationBarClock.Off; update++)
+        for (int update = 0; update < bar.Hold + bar.Off; update++)
             clock = clock.Step(null, tells: true, moves: true);
         Expect.True(clock.Gone, "it is gone once it has held and powered off");
 
-        var untold = new StationBarClock().Step(0.9f, tells: false, moves: true);
+        var untold = new StationBarClock(bar).Step(0.9f, tells: false, moves: true);
         Expect.False(untold.Ending, "it shows the work while it goes on");
         untold = untold.Step(1, tells: false, moves: true);
         Expect.True(untold.Ending && !untold.Finished, "where the message tells, the bar powers off as the work is done, telling nothing itself");
@@ -152,10 +153,11 @@ public sealed class StationMessagesChecks
     [Check]
     public void WithReducedMotionTheBarIsWholeAtOnceAndGoneAsItEnds()
     {
-        StationBarClock still = new StationBarClock().Step(0.1f, tells: true, moves: false), moving = new StationBarClock().Step(0.1f, tells: true, moves: true);
-        Expect.Equal(StationBarClock.Cells, still.CellsShown, "every cell shows on its first update");
+        HudStationBarData bar = Bar();
+        StationBarClock still = new StationBarClock(bar).Step(0.1f, tells: true, moves: false), moving = new StationBarClock(bar).Step(0.1f, tells: true, moves: true);
+        Expect.Equal(bar.Cells, still.CellsShown, "every cell shows on its first update");
         Expect.Equal(0, moving.CellsShown, "where it moves, its cells come on after it powers on");
-        for (int update = 0; update <= StationBarClock.Flash + StationBarClock.Hold; update++)
+        for (int update = 0; update <= bar.Flash + bar.Hold; update++)
             (still, moving) = (still.Step(update == 0 ? 1 : null, tells: true, moves: false), moving.Step(update == 0 ? 1 : null, tells: true, moves: true));
         Expect.True(still.Ending && still.Gone, "it is gone as it ends");
         Expect.True(moving.Ending && !moving.Gone, "where it moves, it powers off first");
@@ -276,6 +278,9 @@ public sealed class StationMessagesChecks
         }
     }
 
+    /// <summary>The bar's sizes and timing, as the project's data gives them.</summary>
+    private static HudStationBarData Bar() => Hud.StylesOf(ContentLibrary.ForProject()).Station.Bar;
+
     /// <summary>The HUD of the play under whatever is shown now.</summary>
     private static GameHud PlayingHud(GlitchPlay play)
     {
@@ -317,7 +322,7 @@ public sealed class StationMessagesChecks
         }
 
         Expect.True(bar.Clock.Finished && play.Samus.State is not UsingStationState, "the bar tells that it is done, and she is free");
-        play.Steps(StationBarClock.Hold + StationBarClock.Off + 2);
+        play.Steps(Bar().Hold + Bar().Off + 2);
         Expect.True(bar.IsQueuedForDeletion(), "the bar is gone");
         Expect.True(timer.IsVisibleInTree(), "the countdown shows again");
     }

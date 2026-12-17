@@ -25,19 +25,9 @@ public sealed partial class VisorBand : ShownMessage
     /// <summary>The channel of the sound of it closing.</summary>
     private const string CloseChannel = "hud_message_close";
 
-    private const int Pad = 10, FrameSize = 24, FrameGap = 8, Inset = 4, TitleGap = 7, UseGap = 3, RuleAbove = 4, RuleGap = 5, DescriptionGap = 3;
-
-    /// <summary>How far past the band's edges its light and its curve reach, in pixels, and how far its edges lie past what it holds.</summary>
-    private const int Reach = 10, EdgeOut = 7;
-
-    /// <summary>How wide the words' column is, in pixels: a column and the item's frame fit on the standard screen with an edge.</summary>
-    private const int WordsWidth = 184;
-
-    // The colours the words are drawn in, which the glass turns to the visor's: the pause screen's lit labels' amber, the
-    // brightest; white; its panels' grey, dim; and an answer not chosen.
-    private static readonly Color Rim = Color.Color8(99, 99, 99), Amber = Color.Color8(255, 181, 0), Unchosen = new(0.5f, 0.5f, 0.5f);
-
     private readonly GameSession _session;
+    private readonly VisorBandLayoutData _layout;
+    private readonly Color _unchosen;
     private readonly string _closeSound;
     private readonly bool _warm;
     private readonly Control _content = new() { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
@@ -69,61 +59,68 @@ public sealed partial class VisorBand : ShownMessage
         (_session, _warm) = (session, message.IsNotice);
         (Name, Size, MouseFilter, TextureFilter) = ("VisorBand", GameSession.StandardScreen, MouseFilterEnum.Ignore, TextureFilterEnum.Nearest);
         VisorMessagesData data = DataOf(session.Content);
-        _closeSound = data.CloseSound;
+        (_closeSound, _layout) = (data.CloseSound, data.Layout);
+        VisorBandLayoutData at = data.Layout;
+        // The colours the words are drawn in, which the glass turns to the visor's: the pause screen's lit labels' amber, the
+        // brightest; white; its panels' grey, dim; and an answer not chosen.
+        (Color title, Color rim) = (new Color(data.Colours.Title), new Color(data.Colours.Rule));
+        List<double> unchosen = data.Colours.Unchosen.Count == 3 ? data.Colours.Unchosen
+            : throw new ContentException(DataFile, $"gives the colour of an answer not chosen as {data.Colours.Unchosen.Count} numbers, where it is red, green and blue.");
+        _unchosen = new Color((float)unchosen[0], (float)unchosen[1], (float)unchosen[2]);
         PixelFont letters = PixelFont.Read(session.Content, font);
-        var words = new BandLetters(letters, null, InkTop: 0, InkHeight: 6, Space: letters.Cell.X, LineGap: UseGap);
+        var words = new BandLetters(letters, null, Space: letters.Cell.X, LineGap: at.UseGap);
 
         // Everything is laid from the words' own top left corner, and then put where the band comes to lie.
         var column = new Control { Name = "Words", MouseFilter = MouseFilterEnum.Ignore };
         var lines = new List<Rect2I>();
         int bottom = 0;
         if (!message.IsNotice)
-            Add(words.Lay(column, [[new BandPiece(message.Title)]], Vector2I.Zero, WordsWidth, 0, Amber), words);
+            Add(words.Lay(column, [[new BandPiece(message.Title)]], Vector2I.Zero, at.WordsWidth, 0, title), words);
         if (message.Use.Count > 0)
-            Add(words.Lay(column, message.Use, new Vector2I(0, message.IsNotice ? 0 : bottom + TitleGap), WordsWidth, 0, message.IsNotice ? Amber : Colors.White), words);
+            Add(words.Lay(column, message.Use, new Vector2I(0, message.IsNotice ? 0 : bottom + at.TitleGap), at.WordsWidth, 0, message.IsNotice ? title : Colors.White), words);
         if (message.Answers is { } answers)
         {
             // The arrow, then the answers three cells apart.
-            int cell = letters.Cell.X, at = bottom + 2 * UseGap, noAt = cell + Math.Max(3, answers.Yes.Length) * cell + 3 * cell;
-            var arrow = new Control { Name = "Arrow", MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(0, at) };
-            arrow.Draw += () => arrow.DrawColoredPolygon([new Vector2(1, 0), new Vector2(6, 3), new Vector2(1, 6)], Amber);
-            var yes = new BandWord(words, answers.Yes, Colors.White) { Name = "Yes", Position = new Vector2(cell, at) };
-            var no = new BandWord(words, answers.No, Colors.White) { Name = "No", Position = new Vector2(noAt, at) };
+            int cell = letters.Cell.X, answersAt = bottom + 2 * at.UseGap, noAt = cell + Math.Max(3, answers.Yes.Length) * cell + 3 * cell;
+            var arrow = new Control { Name = "Arrow", MouseFilter = MouseFilterEnum.Ignore, Position = new Vector2(0, answersAt) };
+            arrow.Draw += () => arrow.DrawColoredPolygon([new Vector2(1, 0), new Vector2(6, 3), new Vector2(1, 6)], title);
+            var yes = new BandWord(words, answers.Yes, Colors.White) { Name = "Yes", Position = new Vector2(cell, answersAt) };
+            var no = new BandWord(words, answers.No, Colors.White) { Name = "No", Position = new Vector2(noAt, answersAt) };
             foreach (Control part in new[] { arrow, yes, no })
                 column.AddChild(part);
             _answers = (yes, no, arrow);
-            Add([new Rect2I(0, at, noAt + words.WidthOf(answers.No), words.InkHeight)], words);
+            Add([new Rect2I(0, answersAt, noAt + words.WidthOf(answers.No), words.InkHeight)], words);
             Choose(yes: true);
         }
 
         if (message.Description.Count > 0)
         {
-            int rule = bottom + RuleAbove;
-            var small = new BandLetters(PixelFont.Read(session.Content, data.SmallLetters), PixelFont.Read(session.Content, data.SmallMarks), InkTop: 2, InkHeight: 5, Space: 3, LineGap: 3);
-            List<Rect2I> described = small.Lay(column, message.Description, new Vector2I(0, rule + RuleGap), WordsWidth, DescriptionGap, Colors.White);
+            int rule = bottom + at.RuleAbove;
+            var small = new BandLetters(PixelFont.Read(session.Content, data.SmallLetters), PixelFont.Read(session.Content, data.SmallMarks), Space: at.SmallSpace, LineGap: at.SmallLineGap);
+            List<Rect2I> described = small.Lay(column, message.Description, new Vector2I(0, rule + at.RuleGap), at.WordsWidth, at.DescriptionGap, Colors.White);
             int across = lines.Concat(described).Max(line => line.Size.X);
-            column.Draw += () => column.DrawRect(new Rect2(0, rule, across, 1), Rim);
+            column.Draw += () => column.DrawRect(new Rect2(0, rule, across, 1), rim);
             Add([new Rect2I(0, rule, across, 1)], null);
             Add(described, small);
         }
 
-        int width = lines.Max(line => line.Size.X), framed = message.Picture is null ? 0 : FrameSize + FrameGap, inner = Math.Max(message.Picture is null ? 0 : FrameSize, bottom);
-        _height = Pad + inner + Pad;
+        int width = lines.Max(line => line.Size.X), framed = message.Picture is null ? 0 : at.FrameSize + at.FrameGap, inner = Math.Max(message.Picture is null ? 0 : at.FrameSize, bottom);
+        _height = at.Pad + inner + at.Pad;
         // A band taller than the room under the HUD keeps its top in that room and runs off the foot of the screen.
-        _top = Math.Max(below + Inset, Math.Min(centreY - _height / 2, GameSession.StandardScreen.Y - Inset - _height));
-        var corner = new Vector2I((GameSession.StandardScreen.X - framed - width) / 2, _top + Pad);
+        _top = Math.Max(below + at.Inset, Math.Min(centreY - _height / 2, GameSession.StandardScreen.Y - at.Inset - _height));
+        var corner = new Vector2I((GameSession.StandardScreen.X - framed - width) / 2, _top + at.Pad);
         var columnAt = new Vector2I(corner.X + framed, corner.Y);
         column.Position = columnAt;
         _content.AddChild(column);
         if (message.Picture is { } item)
         {
-            _frame = new Rect2I(corner, new Vector2I(FrameSize, FrameSize));
+            _frame = new Rect2I(corner, new Vector2I(at.FrameSize, at.FrameSize));
             Show(session.Content.LoadTexture(data.Frame));
             Show(item);
 
             void Show(Texture2D picture) => _content.AddChild(new TextureRect
             {
-                Texture = picture, Position = corner + (new Vector2I(FrameSize, FrameSize) - (Vector2I)picture.GetSize()) / 2, MouseFilter = MouseFilterEnum.Ignore,
+                Texture = picture, Position = corner + (new Vector2I(at.FrameSize, at.FrameSize) - (Vector2I)picture.GetSize()) / 2, MouseFilter = MouseFilterEnum.Ignore,
             });
         }
 
@@ -133,6 +130,18 @@ public sealed partial class VisorBand : ShownMessage
         _drawn.AddChild(_content);
         _lit.AddChild(_drawn);
         _lighting.SetShaderParameter("drawn", _drawn.GetTexture());
+        VisorBandColoursData colours = data.Colours;
+        foreach ((string name, List<double> shade, ShaderMaterial on) in new (string, List<double>, ShaderMaterial)[]
+                 {
+                     ("brightest", colours.Brightest, _lighting), ("visor_light", colours.Light, _lighting), ("dim", colours.Dim, _lighting),
+                     ("brightest", colours.Brightest, _look), ("visor_light", colours.Light, _look), ("ghost_tint", colours.Ghost, _look),
+                     ("glass", colours.Glass, _look), ("roll_light", colours.Roll, _look), ("grain_light", colours.Grain, _look), ("orange", colours.Orange, _look),
+                 })
+        {
+            on.SetShaderParameter(name, shade.Count == 3 ? new Vector3((float)shade[0], (float)shade[1], (float)shade[2])
+                : throw new ContentException(DataFile, $"gives the band's colour \"{name}\" as {shade.Count} numbers, where it is red, green and blue."));
+        }
+
         _lit.AddChild(new ColorRect { Name = "Lighting", Material = _lighting, AnchorRight = 1, AnchorBottom = 1 });
         _look.SetShaderParameter("words", _lit.GetTexture());
         _band.Material = _look;
@@ -170,7 +179,7 @@ public sealed partial class VisorBand : ShownMessage
         if (_answers is not { } answers)
             return;
         answers.Arrow.Position = answers.Arrow.Position with { X = (yes ? answers.Yes : answers.No).Position.X - answers.Yes.Position.X };
-        (answers.Yes.Ink, answers.No.Ink) = yes ? (Colors.White, Unchosen) : (Unchosen, Colors.White);
+        (answers.Yes.Ink, answers.No.Ink) = yes ? (Colors.White, _unchosen) : (_unchosen, Colors.White);
         DrawWords();
     }
 
@@ -237,7 +246,7 @@ public sealed partial class VisorBand : ShownMessage
     }
 
     /// <summary>What of the standard screen the words are drawn in, off screen: the band, and what its glow reaches past it.</summary>
-    private Rect2 Words => new(0, _top - Reach, GameSession.StandardScreen.X, _height + 2 * Reach);
+    private Rect2 Words => new(0, _top - _layout.Reach, GameSession.StandardScreen.X, _height + 2 * _layout.Reach);
 
     /// <inheritdoc/>
     public override void _Draw()
@@ -264,7 +273,7 @@ public sealed partial class VisorBand : ShownMessage
         }
 
         Rect2 whole = ScreenLayer.WholeDisplayAround(this);
-        (_band.Position, _band.Size) = (new Vector2(whole.Position.X, words.Position.Y - Reach), new Vector2(whole.Size.X, words.Size.Y + 2 * Reach));
+        (_band.Position, _band.Size) = (new Vector2(whole.Position.X, words.Position.Y - _layout.Reach), new Vector2(whole.Size.X, words.Size.Y + 2 * _layout.Reach));
         _corners.Show(state.Presence * state.There);
 
         Vector2 At(Vector2 point) => toScreen * point / target;
@@ -282,7 +291,7 @@ public sealed partial class VisorBand : ShownMessage
         for (int row = 0; row < count; row++)
             (rows[row], typed[row]) = (Span(revealed[row]), state.Typed[row]);
 
-        float middle = _top + _height / 2f, half = _height / 2f + EdgeOut;
+        float middle = _top + _height / 2f, half = _height / 2f + _layout.EdgeOut;
         foreach ((string name, Variant value) in new (string, Variant)[]
                  {
                      ("words_at", Span(new Rect2(words.Position, (Vector2)size / scale))), ("there", state.There), ("warm", _warm ? 1f : 0f),
@@ -304,13 +313,16 @@ public sealed partial class VisorBand : ShownMessage
         render_mode unshaded, blend_disabled;
         uniform sampler2D drawn : filter_linear, repeat_disable;
         uniform vec2 ring;
+        uniform vec3 brightest;
+        uniform vec3 visor_light;
+        uniform vec3 dim;
 
         // The words' own colours turned to the visor's cyan: the amber title brightest, white words cyan, grey dim.
         vec3 cyan(vec3 c) {
             float l = max(c.r, max(c.g, c.b));
-            if (c.r > c.g + 0.2) return vec3(0.68, 1.0, 0.97) * l;
-            if (l < 0.86 && abs(c.r - c.b) < 0.12) return vec3(0.2, 0.64, 0.6) * l / 0.74;
-            return vec3(0.37, 0.94, 0.88) * l;
+            if (c.r > c.g + 0.2) return brightest * l;
+            if (l < 0.86 && abs(c.r - c.b) < 0.12) return dim * l / 0.74;
+            return visor_light * l;
         }
 
         void fragment() {
@@ -364,6 +376,13 @@ public sealed partial class VisorBand : ShownMessage
         uniform vec4 rows[16];
         uniform float typed[16];
         uniform int row_count;
+        uniform vec3 brightest;
+        uniform vec3 visor_light;
+        uniform vec3 ghost_tint;
+        uniform vec3 glass;
+        uniform vec3 roll_light;
+        uniform vec3 grain_light;
+        uniform vec3 orange;
         """ + VisorOptics.Shared + """
         // A number from nought to one for a place on the glass at a turn (a spark's or a flare's), alike each time asked.
         // Turns are wrapped so the sine stays small enough to scatter well however long the band is open.
@@ -423,18 +442,18 @@ public sealed partial class VisorBand : ShownMessage
             // The background's lines drift down, twenty-eight rows each roll of the bar (four a second; even, so each roll ends
             // where the next begins), drawn soft so they slide rather than strobe.
             float row = 0.5 + 0.5 * sin((q.y / pixel.y - roll * 28.0) * 3.14159);
-            vec3 band = vec3(0.016, 0.08, 0.085) * (1.0 + 0.7 * row) * (1.0 + 0.6 * breath) * inside;
+            vec3 band = glass * (1.0 + 0.7 * row) * (1.0 + 0.6 * breath) * inside;
             // Behind the words only: a faint bar rolling down the band and a fine grain, as a projector's light hums.
             float down = (q.y - centre_y + half_height) / (2.0 * half_height);
             float off = fract(down - roll + 0.5) - 0.5;
-            band += vec3(0.03, 0.1, 0.1) * exp(-off * off / 0.03) * inside;
+            band += roll_light * exp(-off * off / 0.03) * inside;
             vec2 speck = floor(q / pixel);
-            band += vec3(0.01, 0.027, 0.027) * fract(sin(dot(speck, vec2(12.9898, 78.233)) + mod(grain, 512.0) * 7.13) * 43758.5453) * inside;
+            band += grain_light * fract(sin(dot(speck, vec2(12.9898, 78.233)) + mod(grain, 512.0) * 7.13) * 43758.5453) * inside;
             float edge = abs(d - half_height * open_y);
             float running = rim < -0.5 ? 0.0 : smoothstep(0.16, 0.0, abs(q.x - rim));
-            band += vec3(0.37, 0.94, 0.88) * smoothstep(0.0045 + blur, 0.0015, edge) * (1.0 - 30.0 * blur)
+            band += visor_light * smoothstep(0.0045 + blur, 0.0015, edge) * (1.0 - 30.0 * blur)
                 * step(abs(q.x - 0.5), across) * step(0.01, open_y) * (0.65 + 0.5 * breath) * shown;
-            band += vec3(0.68, 1.0, 0.97) * smoothstep(0.006, 0.0015, edge) * running * step(abs(q.x - 0.5), across) * 0.35 * shown;
+            band += brightest * smoothstep(0.006, 0.0015, edge) * running * step(abs(q.x - 0.5), across) * 0.35 * shown;
 
             float lit = inside * reveal * gain * (1.0 - 25.0 * blur);
             // The letters' sparks: now and then a dot of a letter swells and fades, and a soft glow the size of a letter
@@ -455,21 +474,21 @@ public sealed partial class VisorBand : ShownMessage
                     }
             }
             lit *= lively;
-            vec3 text = colour * lit + colour * flash * inside + vec3(0.68, 1.0, 0.97) * cursor * inside * 0.85;
-            text += vec3(0.37, 0.94, 0.88) * here.a * (0.3 + 0.7 * breath) * lit * GLOW;
+            vec3 text = colour * lit + colour * flash * inside + brightest * cursor * inside * 0.85;
+            text += visor_light * here.a * (0.3 + 0.7 * breath) * lit * GLOW;
             text += light_at(cq + vec2(0.006, 0.008)).rgb * lit * GHOST;
-            text += light_at(q).rgb * vec3(0.4, 1.0, 0.72) * ghost * (1.0 - min(lit, 1.0));
+            text += light_at(q).rgb * ghost_tint * ghost * (1.0 - min(lit, 1.0));
             text *= 1.0 - ROWS + ROWS * sin(FRAGCOORD.y * 3.14159 / 1.6);
 
             vec3 light = band + text * 1.15;
             if (open_y > 0.0 && open_y < 1.0) {
                 float line = smoothstep(0.0025, 0.0, abs(d - half_height * open_y)) * step(abs(q.x - 0.5), across);
-                light += vec3(0.68, 1.0, 0.97) * line * (1.0 - open_y) * 1.5 * shown;
+                light += brightest * line * (1.0 - open_y) * 1.5 * shown;
             }
             float r = length((q - middle) * vec2(1.0, 0.5625));
-            light += vec3(0.68, 1.0, 0.97) * dot_glow * (smoothstep(0.006, 0.0, r) * 1.5 + smoothstep(0.05, 0.0, r) * 0.35);
+            light += brightest * dot_glow * (smoothstep(0.006, 0.0, r) * 1.5 + smoothstep(0.05, 0.0, r) * 0.35);
             // A notice's glass is orange: the visor's light, not the room behind it, turned from cyan to amber.
-            light = mix(light, vec3(light.g, light.g * 0.62, light.r * 0.2), warm);
+            light = mix(light, vec3(light.g, light.g, light.r) * orange, warm);
             float seen = 1.0 - 0.7 * inside;
             COLOR = vec4(light, 1.0 - seen * seen) * there;
         }

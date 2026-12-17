@@ -30,4 +30,7 @@ public sealed partial class HudStationData
 
     /// <summary>How far down they lie under the map, where the strip's items have the middle.</summary>
     public int UnderMap { get; set; }
+
+    /// <summary>Its sizes, places and timing.</summary>
+    public HudStationBarData Bar { get; set; } = new();
 }

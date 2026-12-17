@@ -295,15 +295,16 @@ public sealed class WeaponReadoutChecks
         Color amber = new(look.Data.Reserve);
         Texture2D auto = look.Picture(look.Data.Auto);
         List<HudDrawing.Drawn> Drawn(int reserve, int tanks, bool refills) => DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, 99, 2, reserve, tanks, refills));
-        int x = EnergyReadout.ReservesX + 2, foot = EnergyReadout.ReservesY + 4;
+        ReadoutEnergyData at = look.Data.Energy;
+        int x = at.ReservesX + 2, foot = at.ReservesY + 4;
         // 250 of 300: two squares full, the third half full, from its bottom, hollow above.
         List<HudDrawing.Drawn> drawn = Drawn(250, 3, refills: true);
-        Expect.True(Fills(drawn, x, foot - 2, amber) && Fills(drawn, x + EnergyReadout.Pitch, foot - 2, amber), "two squares are full");
-        Expect.True(Fills(drawn, x + 2 * EnergyReadout.Pitch, foot - 2, amber) && !Fills(drawn, x + 2 * EnergyReadout.Pitch, foot - 3, amber), "the third is half full from its foot");
+        Expect.True(Fills(drawn, x, foot - 2, amber) && Fills(drawn, x + at.Pitch, foot - 2, amber), "two squares are full");
+        Expect.True(Fills(drawn, x + 2 * at.Pitch, foot - 2, amber) && !Fills(drawn, x + 2 * at.Pitch, foot - 3, amber), "the third is half full from its foot");
         // AUTO follows the last square while they refill by themselves, dimmed while they are empty, and is gone while they do not.
         Expect.Equal(WeaponReadoutRules.Snap(amber), drawn.Find(each => each.Picture == auto).Colour);
         Expect.True(Drawn(0, 3, refills: true).Find(each => each.Picture == auto).Colour != WeaponReadoutRules.Snap(amber), "empty, AUTO is dimmed");
         Expect.False(Drawn(250, 3, refills: false).Exists(each => each.Picture == auto), "AUTO is gone while they do not refill");
-        Expect.False(Drawn(0, 0, refills: false).Exists(each => each.Area.HasPoint(new Vector2I(x, EnergyReadout.ReservesY))), "with no reserve tanks nothing stands there");
+        Expect.False(Drawn(0, 0, refills: false).Exists(each => each.Area.HasPoint(new Vector2I(x, at.ReservesY))), "with no reserve tanks nothing stands there");
     }
 }

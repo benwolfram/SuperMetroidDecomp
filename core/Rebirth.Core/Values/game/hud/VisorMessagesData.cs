@@ -18,4 +18,13 @@ public sealed partial class VisorMessagesData
 
     /// <summary>The sound of a message closing.</summary>
     public string CloseSound { get; set; } = "";
+
+    /// <summary>Where it lays what it holds.</summary>
+    public VisorBandLayoutData Layout { get; set; } = new();
+
+    /// <summary>Its colours.</summary>
+    public VisorBandColoursData Colours { get; set; } = new();
+
+    /// <summary>The messages that are a station's or the gunship's notices, laid from the left on orange glass.</summary>
+    public List<string> Notices { get; set; } = [];
 }

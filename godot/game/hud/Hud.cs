@@ -419,9 +419,9 @@ public partial class Hud : GameHud
             StepStationBar(session, room, barLook, steps);
             if (_stationBar is { } bar)
             {
-                var barAt = new Vector2I(readout ? top.X : countdownArea.End.X - StationBar.Half, readout ? styles.Station.Top : styles.Station.UnderMap);
+                var barAt = new Vector2I(readout ? top.X : countdownArea.End.X - styles.Station.Bar.Half, readout ? styles.Station.Top : styles.Station.UnderMap);
                 bar.DrawOn(drawing, barAt);
-                centre = new VisorPart(new Rect2I(StationBar.Covers.Position + barAt, StationBar.Covers.Size), bar.Clock.Updates / 60f, bar.Clock.OffSince / 60f);
+                centre = new VisorPart(new Rect2I(bar.Covers.Position + barAt, bar.Covers.Size), bar.Clock.Updates / 60f, bar.Clock.OffSince / 60f);
             }
         }
 
@@ -663,9 +663,6 @@ public partial class Hud : GameHud
     /// <summary>The channels of the readout's own sounds, one each, so that a tick does not cut off a count coming to nought.</summary>
     private const string TickChannel = "hud_count_tick", EmptiedChannel = "hud_count_emptied";
 
-    /// <summary>How far the readout's column lies from the display's right edge and its foot, in pixels.</summary>
-    private const int ReadoutInset = 8;
-
     /// <summary>
     /// Has the readouts read play, where it <paramref name="steps"/>, and draws them: her energy at the top left, and what
     /// she has selected at the bottom right, at the size <paramref name="weapon"/> sets, clear of the touch controls. Gives the
@@ -677,7 +674,8 @@ public partial class Hud : GameHud
         Inventory inventory = samus.Inventory;
         int scale = PlayerSettings.ReadoutScaleOf(weapon);
         Vector2I size = new Vector2I(WeaponReadoutRules.Column, WeaponReadoutRules.Height) * scale;
-        Rect2I place = new(new Vector2I(session.Shown.Size.X - session.Shown.Margin.X - ReadoutInset, session.Shown.Size.Y - ReadoutInset) - size, size);
+        int inset = look.Data.Inset;
+        Rect2I place = new(new Vector2I(session.Shown.Size.X - session.Shown.Margin.X - inset, session.Shown.Size.Y - inset) - size, size);
         place = _overlay?.Clear(place) ?? place;
         // The readout is a control too: pressing it steps what she has selected, as Select does.
         (_readoutControl.Position, _readoutControl.Size) = (place.Position, place.Size);

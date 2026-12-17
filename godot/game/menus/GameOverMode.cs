@@ -264,16 +264,18 @@ public partial class GameOverMode : GameMode
         }
 
         // The larva's egg, and the cursor's two places, join the lines they lie among.
+        GameOverVisorData visor = (_data ?? throw NotShown()).Visor;
         PixelPosition baby = Place("baby");
-        Rect2I egg = new(baby.X.Whole - EggHalfWidth, baby.Y.Whole - EggAbove, EggHalfWidth * 2, EggHeight);
-        Rect2I yesCursor = new(Place("cursor_yes").X.Whole - CursorReach, Place("cursor_yes").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
-        Rect2I noCursor = new(Place("cursor_no").X.Whole - CursorReach, Place("cursor_no").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
+        Rect2I egg = new(baby.X.Whole - visor.EggHalfWidth, baby.Y.Whole - visor.EggAbove, visor.EggHalfWidth * 2, visor.EggHeight);
+        int reach = visor.CursorReach;
+        Rect2I yesCursor = new(Place("cursor_yes").X.Whole - reach, Place("cursor_yes").Y.Whole - reach, reach * 2, reach * 2);
+        Rect2I noCursor = new(Place("cursor_no").X.Whole - reach, Place("cursor_no").Y.Whole - reach, reach * 2, reach * 2);
         List<Rect2I> parts = VisorLines(lines, egg, [yesCursor, noCursor]);
         if (parts.Count > VisorGlass.MostParts)
             throw new ContentException(DataFile, $"lays the game over page in {parts.Count} lines, and the visor lights {VisorGlass.MostParts}.");
         (_apart, _litUpdates) = Settings.CartridgePlay.Holds(Session)
             ? (Math.Max(0, (_levels - VisorOptics.OpenSeconds * 60) / (parts.Count - 1)), _levels)
-            : (OwnApart, (int)Math.Ceiling((parts.Count - 1) * OwnApart + SettledUpdates));
+            : ((float)visor.LinesApart, (int)Math.Ceiling((parts.Count - 1) * visor.LinesApart + visor.SettledUpdates));
         return parts;
     }
 
@@ -304,12 +306,6 @@ public partial class GameOverMode : GameMode
 
         return [.. rows.Append(egg).OrderBy(row => row.Position.Y)];
     }
-
-    // Where the larva's egg lies from its place, and how far the cursor's picture reaches from its place.
-    private const int EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10;
-
-    // At the visor's own pace: how many updates apart its lines power on, and how many one takes until its flare has all but settled.
-    private const float OwnApart = 5.4f, SettledUpdates = 24;
 
     /// <summary>Plays one update of the larva, its egg and the cursor.</summary>
     private void StepSprites()

@@ -109,6 +109,15 @@ A box in whole pixels: its top-left corner from a thing's place, and its size.
 | `width` | a whole number | How wide it is. |
 | `height` | a whole number | How tall it is. |
 
+## CapitalsData
+
+Where a lettering's capitals stand in their cells, as an H's ink does: how far down they begin, and how tall they are.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `top` | a whole number | How far down a cell its capitals begin. |
+| `height` | a whole number | How tall its capitals are. |
+
 ## CellSizeData
 
 The size of a cell, in pixels.
@@ -326,6 +335,7 @@ A font drawn from a picture of its characters side by side, each in a cell of on
 | `cell` | a [CellSizeData](#cellsizedata) | The size of each character's cell. |
 | `characters` | text | The characters, in the order the picture holds them. |
 | `picture` | text | The picture of the characters. |
+| `capitals` | a [CapitalsData](#capitalsdata); may be left out | Where its capitals stand in their cells; none for a lettering with no H. |
 | `line_height` | a whole number; may be left out | How far apart its lines lie; the height of a cell when not given. |
 | `widths` | a list, each a whole number; may be left out | How wide each character is, in the order of characters, for a lettering whose letters are not all a cell wide: each still lies at the left of its own cell of the picture. A cell wide each when not given. |
 | `kerning` | an object, each name with a whole number; may be left out | For a pair of letters spaced otherwise than a letter's width keeps, by the pair: how many pixels further apart, or nearer, the second lies. None when not given. |

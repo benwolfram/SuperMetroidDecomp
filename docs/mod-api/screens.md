@@ -263,7 +263,21 @@ The game over screen: its page, places, timelines, music and sounds.
 | `fade_levels` | a whole number | How many levels of darkness it fades through. |
 | `answer_hold_updates` | a whole number | How long an answer holds before it is acted on. |
 | `places` | an object, each name with a [PlaceData](shared.md#placedata) | Where things lie, by name. |
+| `visor` | a [GameOverVisorData](#gameovervisordata) | How the visor lights it, with the VISOR HUD. |
 | `timelines` | an object, each name with a [TimelineData](shared.md#timelinedata) | Its timelines, by name. |
+
+## GameOverVisorData
+
+How the visor lights the game over page, with the VISOR HUD: the reach of the larva's egg and the cursor, in pixels, and its pace while play is its own.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `egg_half_width` | a whole number | How far either side of the larva's place its egg reaches. |
+| `egg_above` | a whole number | How far above the larva's place its egg begins. |
+| `egg_height` | a whole number | How tall its egg is. |
+| `cursor_reach` | a whole number | How far the cursor's picture reaches from its place each way. |
+| `lines_apart` | a number | How many updates apart its lines power on, at the visor's own pace. |
+| `settled_updates` | a number | How many updates a line takes until its flare has all but settled. |
 
 ## HazeFloorData
 
@@ -332,6 +346,24 @@ The HUD's mark of the reserve tanks' auto refill.
 | `empty` | text | Its picture with none. |
 | `cleared` | text | Its picture cleared. |
 
+## HudStationBarData
+
+The sizes, places and timing of the bar of a station's work on the visor, in pixels and updates.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `half` | a whole number | Its half width. |
+| `cells` | a whole number | How many cells its bar has. |
+| `cell_width` | a whole number | How wide a cell is; the cells lie a pixel apart. |
+| `cell_height` | a whole number | How tall a cell is. |
+| `figures_y` | a whole number | How far down its percentage lies. |
+| `bar_y` | a whole number | How far down its bar lies. |
+| `foot` | a whole number | How far down its foot lies, the bottom of what it covers. |
+| `power_on` | a whole number | Updates it takes to power on, its cells appearing from the last of them. |
+| `flash` | a whole number | Updates its bar flashes as the work is done. |
+| `hold` | a whole number | Updates it holds after the flash, saying the work is done. |
+| `off` | a whole number | Updates it takes to power off. |
+
 ## HudStationData
 
 How the visor shows a station's work, as a bar at the top of the display.
@@ -347,6 +379,7 @@ How the visor shows a station's work, as a bar at the top of the display.
 | `bright` | text | The colour of its percentage and of the part last done. |
 | `top` | a whole number | How far down its words lie at the top of the display's middle. |
 | `under_map` | a whole number | How far down they lie under the map, where the strip's items have the middle. |
+| `bar` | a [HudStationBarData](#hudstationbardata) | Its sizes, places and timing. |
 
 ## HudStationWordsData
 
@@ -775,6 +808,22 @@ How the weapon readout shows her beam while she has an ability.
 | `lit_picture` | text | Its picture fully charged. |
 | `colour` | text | The colour of its bar and its dot. |
 
+## ReadoutEnergyData
+
+Where her energy in the readout's figures lies at the top left of the HUD, in pixels.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `left` | a whole number | How far from the HUD's left edge her tanks and figures begin. |
+| `tanks_y` | a whole number | How far down her first row of tanks lies. |
+| `more_tanks_y` | a whole number | How far down the row of tanks over the first lies. |
+| `tanks_in_a_row` | a whole number | How many tanks a row holds. |
+| `figures_y` | a whole number | How far down her figures lie. |
+| `reserves_x` | a whole number | How far from the HUD's left edge her reserves' first square lies. |
+| `reserves_y` | a whole number | How far down her reserves lie. |
+| `square` | a whole number | How large a tank's or a reserve's square is. |
+| `pitch` | a whole number | How far each next square lies from the one before. |
+
 ## ReadoutItemData
 
 How the weapon readout shows a thing Samus can take in her hand.
@@ -1186,6 +1235,45 @@ How a warning is laid out and typed.
 | `letter_sound` | text | The sound of typing. |
 | `second_wordings` | an object, each name with a [SecondWordingData](#secondwordingdata); may be left out | Its second wordings, by the name of each. |
 
+## VisorBandColoursData
+
+The colours of a message's band on the visor: what its words are drawn in, which its glass turns to the visor's, and the visor's own light, each as red, green and blue from nought to one.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `title` | text | The colour of a title and a notice's words, and of the arrow before an answer: the pause screen's lit labels' amber, which the glass shows brightest. |
+| `rule` | text | The colour of the rule over the description: the pause screen's panels' grey, which the glass shows dim. |
+| `unchosen` | a list, each a number | The colour of an answer not chosen, as red, green and blue from nought to one. |
+| `brightest` | a list, each a number | The visor's brightest light: a title, the cursor, its edge's running light, and its line and dot as it opens and closes. |
+| `light` | a list, each a number | The visor's light: the words, their glow and the band's edge. |
+| `dim` | a list, each a number | The visor's dim light, the rule, at the grey's level. |
+| `ghost` | a list, each a number | The tint of the afterglow the words leave as it closes. |
+| `glass` | a list, each a number | The glass behind the words. |
+| `roll` | a list, each a number | The faint bar rolling down behind the words. |
+| `grain` | a list, each a number | The glass's faint grain. |
+| `orange` | a list, each a number | A notice's orange glass: its light's green, its green again and its red, each taken so much of. |
+
+## VisorBandLayoutData
+
+Where a message's band on the visor lays what it holds, in pixels.
+
+| Value | Written as | What it is |
+| --- | --- | --- |
+| `pad` | a whole number | How far its edges lie past what it holds, above and below. |
+| `frame_size` | a whole number | How large the frame about an item's picture is. |
+| `frame_gap` | a whole number | How far the words lie from the frame. |
+| `inset` | a whole number | How far it keeps from the HUD above it and the foot of the screen. |
+| `title_gap` | a whole number | How far under the title how the item is used begins. |
+| `use_gap` | a whole number | How far apart its large letters' lines lie. |
+| `rule_above` | a whole number | How far under the last large line the rule lies. |
+| `rule_gap` | a whole number | How far under the rule the description begins. |
+| `description_gap` | a whole number | How much further apart two of the description's paragraphs lie. |
+| `small_space` | a whole number | How wide a space is between the description's small words. |
+| `small_line_gap` | a whole number | How far apart the description's lines lie. |
+| `reach` | a whole number | How far past its edges its light and its curve reach. |
+| `edge_out` | a whole number | How far its edges lie past what it holds, as its shader draws them. |
+| `words_width` | a whole number | How wide the words' column is: a column and the item's frame fit on the standard screen with an edge. |
+
 ## VisorMessagesData
 
 What the messages shown on Samus's visor are drawn with.
@@ -1197,6 +1285,9 @@ What the messages shown on Samus's visor are drawn with.
 | `small_letters` | text | The lettering of an item's description, small. |
 | `small_marks` | text | The lettering of the marks that has not. |
 | `close_sound` | text | The sound of a message closing. |
+| `layout` | a [VisorBandLayoutData](#visorbandlayoutdata) | Where it lays what it holds. |
+| `colours` | a [VisorBandColoursData](#visorbandcoloursdata) | Its colours. |
+| `notices` | a list, each text | The messages that are a station's or the gunship's notices, laid from the left on orange glass. |
 
 ## WeaponReadoutData
 
@@ -1205,6 +1296,8 @@ What the weapon readout and the energy display are drawn with, in the HUD styles
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `items` | an object, each name with a [ReadoutItemData](#readoutitemdata) | How each thing she can take in her hand is shown, by its name. |
+| `inset` | a whole number | How far the readout's column lies from the display's right edge and its foot. |
+| `energy` | a [ReadoutEnergyData](#readoutenergydata) | Where her energy lies. |
 | `beams` | a list, each a [ReadoutBeamData](#readoutbeamdata) | Her beam's pictures: the first whose ability she has is shown, so the last is for a beam with none. |
 | `figures` | a list, each text | The pictures of its ten figures, white. |
 | `unlimited` | text | The sign of what needs no count, white. |

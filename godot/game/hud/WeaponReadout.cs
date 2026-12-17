@@ -484,12 +484,7 @@ internal readonly record struct ReadoutPen(HudDrawing On, Vector2I Corner, int S
 /// </summary>
 public sealed class EnergyReadout
 {
-    private const int HitFlash = 20, TanksInARow = 7, PerTank = 100;
-
-    /// <summary>Where her tanks, the row of them over the first, her figures and her reserves' first square lie on the HUD; each next square is a square and a gap on.</summary>
-    public const int Left = 8, TanksY = 16, MoreTanksY = 10, FiguresY = 24, ReservesX = 25, ReservesY = 26, Pitch = 6;
-
-    private const int Square = 5;
+    private const int HitFlash = 20, PerTank = 100;
     private int _updates, _hitAt = -99;
 
     /// <summary>An update has passed, in which she was hit or not: energy lost any other way (the room's heat, a drain, a shinespark) flashes nothing.</summary>
@@ -518,32 +513,33 @@ public sealed class EnergyReadout
         ArgumentNullException.ThrowIfNull(on);
         ArgumentNullException.ThrowIfNull(look);
         var pen = new ReadoutPen(on, left, 1);
+        ReadoutEnergyData at = look.Data.Energy;
         for (int tank = 0; tank < tanks; tank++)
         {
-            int x = Left + Pitch * (tank % TanksInARow), y = tank < TanksInARow ? TanksY : MoreTanksY;
+            int x = at.Left + at.Pitch * (tank % at.TanksInARow), y = tank < at.TanksInARow ? at.TanksY : at.MoreTanksY;
             if (tank < energy / PerTank)
-                pen.Fill(x, y, Square, Square, new Color(look.Data.Tank));
+                pen.Fill(x, y, at.Square, at.Square, new Color(look.Data.Tank));
             else
-                pen.Hollow(x, y, Square, new Color(look.Data.EmptyTank));
+                pen.Hollow(x, y, at.Square, new Color(look.Data.EmptyTank));
         }
 
         int over = Math.Max(0, energy) % PerTank;
         Color figures = FiguresColour(look);
-        pen.Picture(look, look.Data.Figures[over / 10], Left, FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
-        pen.Picture(look, look.Data.Figures[over % 10], Left + Pitch, FiguresY, figures);
+        pen.Picture(look, look.Data.Figures[over / 10], at.Left, at.FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
+        pen.Picture(look, look.Data.Figures[over % 10], at.Left + at.Pitch, at.FiguresY, figures);
 
         // Each reserve square fills from its bottom, a row for each fifth it holds; what it does not hold is hollow, as an
         // empty tank is: its edge alone.
         Color full = new(look.Data.Reserve), hollow = new(look.Data.EmptyReserve);
         for (int square = 0; square < reserveTanks; square++)
         {
-            int x = ReservesX + Pitch * square, rows = (int)Math.Ceiling(Math.Clamp(reserve - PerTank * square, 0, PerTank) / (PerTank / (float)Square));
-            pen.Hollow(x, ReservesY, Square, hollow);
+            int x = at.ReservesX + at.Pitch * square, rows = (int)Math.Ceiling(Math.Clamp(reserve - PerTank * square, 0, PerTank) / (PerTank / (float)at.Square));
+            pen.Hollow(x, at.ReservesY, at.Square, hollow);
             if (rows > 0)
-                pen.FillWithin(x, ReservesY + Square - rows, Square, rows, full);
+                pen.FillWithin(x, at.ReservesY + at.Square - rows, at.Square, rows, full);
         }
 
         if (reserveTanks > 0 && auto)
-            pen.Picture(look, look.Data.Auto, ReservesX + Pitch * reserveTanks + 1, ReservesY, reserve > 0 ? full : hollow);
+            pen.Picture(look, look.Data.Auto, at.ReservesX + at.Pitch * reserveTanks + 1, at.ReservesY, reserve > 0 ? full : hollow);
     }
 }

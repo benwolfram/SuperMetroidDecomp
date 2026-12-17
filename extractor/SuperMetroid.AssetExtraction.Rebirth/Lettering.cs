@@ -120,6 +120,17 @@ internal sealed class Lettering
         return strip;
     }
 
+    /// <summary>Where its capitals stand in their cells, as its H's ink does; none for a lettering with no H.</summary>
+    private Rebirth.Values.CapitalsData? Capitals()
+    {
+        if (!_cells.TryGetValue('H', out RgbaPixel[]? cell))
+            return null;
+        int[] inked = [.. Enumerable.Range(0, CellHeight).Where(y => cell.AsSpan(y * CellWidth, CellWidth).ToArray().Any(pixel => pixel.A != 0))];
+        if (inked.Length == 0)
+            throw new InvalidDataException("The lettering's H has no ink.");
+        return new Rebirth.Values.CapitalsData { Top = inked[0], Height = inked[^1] + 1 - inked[0] };
+    }
+
     /// <summary>
     /// Completes it (<see cref="LetteringCompletion"/>), with what <paramref name="family"/>, letterings of the same hand,
     /// draw, and writes it to <paramref name="file"/>, its data file, with its picture beside it; gives back the file.
@@ -136,6 +147,7 @@ internal sealed class Lettering
             Picture = picture,
             Cell = new Rebirth.Values.CellSizeData { Width = CellWidth, Height = CellHeight },
             Characters = new string([.. _characters]),
+            Capitals = Capitals(),
             LineHeight = LineHeight,
             Widths = _widths is null ? null : [.. _characters.Select(character => _widths[character])],
             Kerning = Kerning is { Count: > 0 } ? Kerning : null,

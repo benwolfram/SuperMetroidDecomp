@@ -28,6 +28,9 @@ public sealed partial class GameOverData
     /// <summary>Where things lie, by name.</summary>
     public Dictionary<string, PlaceData> Places { get; set; } = [];
 
+    /// <summary>How the visor lights it, with the VISOR HUD.</summary>
+    public GameOverVisorData Visor { get; set; } = new();
+
     /// <summary>Its timelines, by name.</summary>
     public Dictionary<string, TimelineData> Timelines { get; set; } = [];
 }

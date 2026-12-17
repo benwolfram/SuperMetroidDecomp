@@ -7,6 +7,12 @@ public sealed partial class WeaponReadoutData
     /// <summary>How each thing she can take in her hand is shown, by its name.</summary>
     public Dictionary<string, ReadoutItemData> Items { get; set; } = [];
 
+    /// <summary>How far the readout's column lies from the display's right edge and its foot.</summary>
+    public int Inset { get; set; }
+
+    /// <summary>Where her energy lies.</summary>
+    public ReadoutEnergyData Energy { get; set; } = new();
+
     /// <summary>Her beam's pictures: the first whose ability she has is shown, so the last is for a beam with none.</summary>
     public List<ReadoutBeamData> Beams { get; set; } = [];
 

@@ -19,7 +19,7 @@ public sealed record StationBarLook(HudStationData Data, PixelFont Large, PixelF
 
     /// <summary>The letters words are in: the large ones where both fit across the bar in them, else the small ones, so that one bar keeps to one size of letters.</summary>
     internal PixelFont LettersFor(string working, string finished) =>
-        Large.WidthOf(working) <= 2 * StationBar.Half && Large.WidthOf(finished) <= 2 * StationBar.Half ? Large : Small;
+        Large.WidthOf(working) <= 2 * Data.Bar.Half && Large.WidthOf(finished) <= 2 * Data.Bar.Half ? Large : Small;
 }
 
 /// <summary>
@@ -29,10 +29,8 @@ public sealed record StationBarLook(HudStationData Data, PixelFont Large, PixelF
 /// </summary>
 public sealed partial class StationBar : Node2D
 {
-    /// <summary>Its half width; its bar's cells, each so wide and a gap apart; and how far down its figures, its bar and its foot lie.</summary>
-    public const int Half = 52, CellWidth = 3, FiguresY = 10, BarY = 12, Foot = 18;
-
-    private const int Across = StationBarClock.Cells * (CellWidth + 1) - 1, FiguresX = -Half + Across + 3;
+    /// <summary>Where its percentage begins, from its middle: three pixels past its bar's last cell.</summary>
+    private static int FiguresX(HudStationBarData bar) => -bar.Half + bar.Cells * (bar.CellWidth + 1) - 1 + 3;
 
     private const string TintCode = """
         shader_type canvas_item;
@@ -46,9 +44,10 @@ public sealed partial class StationBar : Node2D
     private readonly Texture2D _sign;
     private readonly string _working, _finished, _scrambled;
     private readonly Color _colour, _bright;
+    private readonly HudStationBarData _bar;
 
     /// <summary>Its clock: how far along the work is, and how far it has come on, flashed, held and powered off.</summary>
-    public StationBarClock Clock { get; private set; } = new();
+    public StationBarClock Clock { get; private set; }
 
     /// <summary>The bar of the station whose message that its work is done is <paramref name="doneMessage"/>.</summary>
     /// <exception cref="ContentException">The HUD's data gives it no words.</exception>
@@ -60,6 +59,7 @@ public sealed partial class StationBar : Node2D
         if (!data.Works.TryGetValue(doneMessage, out HudStationWordsData? words))
             throw new ContentException(Hud.StylesFile, $"has no words for the work of a station that says \"{doneMessage}\".");
         Name = "StationBar";
+        (_bar, Clock) = (data.Bar, new StationBarClock(data.Bar));
         (_working, _finished) = (text.Get(words.Working), text.Get(words.Finished));
         (_colour, _bright) = (new Color(data.Colour), new Color(data.Bright));
         (_sign, _figures) = (look.Sign, look.Figures);
@@ -67,17 +67,17 @@ public sealed partial class StationBar : Node2D
         _scrambled = new string([.. "0123456789ABCDEFXZ".Where(letters.Has)]);
         // Every letter's ink is drawn in the one colour, so a lettering whose letters are coloured takes it whole.
         var tinted = new ShaderMaterial { Shader = KeptShaders.Of(TintCode) };
-        _words = new PixelText { Name = "Words", Font = letters, Modulate = _colour, Material = tinted, Position = new Vector2(-Half, 0) };
-        _percent = new PixelText { Name = "Percent", Font = _figures, Modulate = _bright, Material = tinted, Position = new Vector2(FiguresX, FiguresY) };
+        _words = new PixelText { Name = "Words", Font = letters, Modulate = _colour, Material = tinted, Position = new Vector2(-_bar.Half, 0) };
+        _percent = new PixelText { Name = "Percent", Font = _figures, Modulate = _bright, Material = tinted, Position = new Vector2(FiguresX(_bar), _bar.FiguresY) };
         AddChild(_words);
         AddChild(_percent);
     }
 
-    /// <summary>Where its percentage ends at 100, in <paramref name="figures"/>: the figures, a pixel, then the sign.</summary>
-    internal static int FiguresEnd(PixelFont figures) => FiguresX + figures.WidthOf("100") + 1 + 5;
+    /// <summary>Where the percentage of <paramref name="bar"/> ends at 100, in <paramref name="figures"/>: the figures, a pixel, then the sign.</summary>
+    internal static int FiguresEnd(HudStationBarData bar, PixelFont figures) => FiguresX(bar) + figures.WidthOf("100") + 1 + 5;
 
     /// <summary>What it covers, from its place: the middle of the top of its words.</summary>
-    public static Rect2I Covers => new(-Half, 0, 2 * Half, Foot);
+    public Rect2I Covers => new(-_bar.Half, 0, 2 * _bar.Half, _bar.Foot);
 
     /// <summary>
     /// One update has passed, its station <paramref name="done"/> so far, or at no work now; where it
@@ -88,7 +88,7 @@ public sealed partial class StationBar : Node2D
     {
         Clock = Clock.Step(done, tells, moves);
         Write(_words, Clock.Finished ? _finished : moves ? Typed(_working, Clock.Updates - 6, 3) : _working);
-        Write(_percent, moves && Clock.Updates < StationBarClock.PowerOn + 2 ? "" : $"{Clock.Percent}");
+        Write(_percent, moves && Clock.Updates < _bar.PowerOn + 2 ? "" : $"{Clock.Percent}");
         _flashes = moves && Clock.Flashing;
 
         void Write(PixelText on, string text)
@@ -112,14 +112,14 @@ public sealed partial class StationBar : Node2D
         int shown = Clock.CellsShown, lit = Clock.CellsLit;
         for (int cell = 0; cell < shown; cell++)
         {
-            var area = new Rect2I(at + new Vector2I(-Half + cell * (CellWidth + 1), BarY), new Vector2I(CellWidth, 4));
+            var area = new Rect2I(at + new Vector2I(-_bar.Half + cell * (_bar.CellWidth + 1), _bar.BarY), new Vector2I(_bar.CellWidth, _bar.CellHeight));
             on.Fill(area, _flashes ? Colors.White : cell == lit - 1 && !Clock.Ending ? _bright : cell < lit ? _colour : _colour.Darkened(0.8f));
             if (cell % 5 == 0)
                 on.Fill(new Rect2I(area.Position + new Vector2I(0, 5), Vector2I.One), _colour.Darkened(0.6f));
         }
 
         if (_percent.Text.Length > 0)
-            on.EdgedPicture(_sign, at + new Vector2I(FiguresX + _figures.WidthOf(_percent.Text) + 1, FiguresY + 2), _bright);
+            on.EdgedPicture(_sign, at + new Vector2I(FiguresX(_bar) + _figures.WidthOf(_percent.Text) + 1, _bar.FiguresY + 2), _bright);
     }
 
     /// <summary>The words as they are typed: each letter a scrambled one a moment, then itself, left to right.</summary>
@@ -145,15 +145,14 @@ public sealed partial class StationBar : Node2D
 /// <summary>The clock of a station's bar (<see cref="StationBar"/>), one step an update of play: how far along the work is, and how far the bar has come on, flashed, held and powered off.</summary>
 public readonly record struct StationBarClock
 {
-    /// <summary>The cells of its bar.</summary>
-    public const int Cells = 18;
+    /// <summary>The bar's cells and timing (<see cref="HudStationBarData"/>).</summary>
+    private readonly HudStationBarData _bar;
 
-    /// <summary>Updates it takes to power on, the bar's cells appearing from the last of them; the flash as it is done; the hold after; the power off.</summary>
-    public const int PowerOn = 12, Flash = 4, Hold = 150, Off = 6;
-
-    /// <summary>A clock not yet stepped.</summary>
-    public StationBarClock()
+    /// <summary>A clock not yet stepped, of a bar of <paramref name="bar"/>'s cells and timing.</summary>
+    public StationBarClock(HudStationBarData bar)
     {
+        ArgumentNullException.ThrowIfNull(bar);
+        _bar = bar;
     }
 
     /// <summary>Updates it has been stepped.</summary>
@@ -182,7 +181,7 @@ public readonly record struct StationBarClock
         if (OffSince >= 0)
             return next with { OffSince = OffSince + 1 };
         if (DoneSince >= 0)
-            return DoneSince + 1 >= Flash + Hold ? next with { DoneSince = DoneSince + 1, OffSince = 0 } : next with { DoneSince = DoneSince + 1 };
+            return DoneSince + 1 >= _bar.Flash + _bar.Hold ? next with { DoneSince = DoneSince + 1, OffSince = 0 } : next with { DoneSince = DoneSince + 1 };
         if (done is not { } going)
             return next with { OffSince = 0 };
         if (going < 1)
@@ -194,20 +193,20 @@ public readonly record struct StationBarClock
     public bool Ending => DoneSince >= 0 || OffSince >= 0;
 
     /// <summary>Whether its bar flashes, as the work is done.</summary>
-    public bool Flashing => DoneSince is >= 0 and < Flash;
+    public bool Flashing => DoneSince >= 0 && DoneSince < _bar.Flash;
 
     /// <summary>Whether it says the work is done, after the flash.</summary>
-    public bool Finished => DoneSince >= Flash;
+    public bool Finished => DoneSince >= _bar.Flash;
 
     /// <summary>Whether it has powered off, and is gone: at once where it does not move.</summary>
-    public bool Gone => OffSince >= (Moves ? Off : 0);
+    public bool Gone => OffSince >= (Moves ? _bar.Off : 0);
 
     /// <summary>The percentage it shows: of whole cells done.</summary>
-    public int Percent => CellsLit * 100 / Cells;
+    public int Percent => CellsLit * 100 / _bar.Cells;
 
     /// <summary>The cells of the bar shown, three more each update from powering on, or all of them where it does not move; and those lit.</summary>
-    public int CellsShown => Moves ? Math.Clamp((Updates - PowerOn) * 3, 0, Cells) : Cells;
+    public int CellsShown => Moves ? Math.Clamp((Updates - _bar.PowerOn) * 3, 0, _bar.Cells) : _bar.Cells;
 
     /// <inheritdoc cref="CellsShown"/>
-    public int CellsLit => (int)(Done * Cells);
+    public int CellsLit => (int)(Done * _bar.Cells);
 }

@@ -112,6 +112,19 @@
   "colour": "ffb500",
   "bright": "ffe2a0",
   "top": 16,
-  "under_map": 54
+  "under_map": 54,
+  "bar": {
+   "half": 52,
+   "cells": 18,
+   "cell_width": 3,
+   "cell_height": 4,
+   "figures_y": 10,
+   "bar_y": 12,
+   "foot": 18,
+   "power_on": 12,
+   "flash": 4,
+   "hold": 150,
+   "off": 6
+  }
  }
 }

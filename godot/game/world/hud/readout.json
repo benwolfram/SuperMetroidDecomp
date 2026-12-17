@@ -78,6 +78,18 @@
   "hud/readout/figure_8.png",
   "hud/readout/figure_9.png"
  ],
+ "inset": 8,
+ "energy": {
+  "left": 8,
+  "tanks_y": 16,
+  "more_tanks_y": 10,
+  "tanks_in_a_row": 7,
+  "figures_y": 24,
+  "reserves_x": 25,
+  "reserves_y": 26,
+  "square": 5,
+  "pitch": 6
+ },
  "unlimited": "hud/readout/unlimited.png",
  "auto": "hud/readout/auto.png",
  "low": "ffb500",

@@ -537,6 +537,8 @@ public sealed partial class EngineAssetWriter
             // It fades a level of brightness an update.
             FadeLevels = SuperMetroid.Core.Rendering.DisplayBrightness.StepsFromBlackToFull,
             AnswerHoldUpdates = GameOverMenuDefinitions.AcceptedAnswerHoldDuration,
+            // The project's own, for the VISOR HUD: where the visor lights the larva's egg and the cursor, and its pace.
+            Visor = new GameOverVisorData { EggHalfWidth = 10, EggAbove = 10, EggHeight = 40, CursorReach = 10, LinesApart = 5.4, SettledUpdates = 24 },
             Places = new(StringComparer.Ordinal)
             {
                 ["baby"] = Place(placed.BabyAnchor.X, placed.BabyAnchor.Y),

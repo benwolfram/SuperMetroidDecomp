@@ -23,5 +23,42 @@
  "frame": "pause/options_box.png",
  "small_letters": "lettering/cut_7.json",
  "small_marks": "hud/visor_marks.json",
- "close_sound": "sounds/hud_message_close.ogg"
+ "close_sound": "sounds/hud_message_close.ogg",
+ "layout": {
+  "pad": 10,
+  "frame_size": 24,
+  "frame_gap": 8,
+  "inset": 4,
+  "title_gap": 7,
+  "use_gap": 3,
+  "rule_above": 4,
+  "rule_gap": 5,
+  "description_gap": 3,
+  "small_space": 3,
+  "small_line_gap": 3,
+  "reach": 10,
+  "edge_out": 7,
+  "words_width": 184
+ },
+ "colours": {
+  "title": "ffb500",
+  "rule": "636363",
+  "unchosen": [0.5, 0.5, 0.5],
+  "brightest": [0.68, 1.0, 0.97],
+  "light": [0.37, 0.94, 0.88],
+  "dim": [0.2, 0.64, 0.6],
+  "ghost": [0.4, 1.0, 0.72],
+  "glass": [0.016, 0.08, 0.085],
+  "roll": [0.03, 0.1, 0.1],
+  "grain": [0.01, 0.027, 0.027],
+  "orange": [1.0, 0.62, 0.2]
+ },
+ "notices": [
+  "save_confirmation",
+  "gunship_save_confirmation",
+  "save_completed",
+  "energy_recharge_completed",
+  "missile_recharge_completed",
+  "map_data_access_completed"
+ ]
 }

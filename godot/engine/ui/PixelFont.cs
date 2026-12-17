@@ -21,9 +21,10 @@ public sealed class PixelFont
     private readonly Dictionary<string, int> _kerning;
 
     private PixelFont(string file, Texture2D picture, Vector2I cell, int lineHeight, Dictionary<char, int> cells, Dictionary<char, int>? widths,
-        Dictionary<string, int> kerning)
+        Dictionary<string, int> kerning, (int Top, int Height)? capitals)
     {
         _file = file;
+        Capitals = capitals;
         Picture = picture;
         Cell = cell;
         LineHeight = lineHeight;
@@ -72,6 +73,9 @@ public sealed class PixelFont
     /// <summary>How far below one line the next begins, in pixels.</summary>
     public int LineHeight { get; }
 
+    /// <summary>Where its capitals stand in their cells: how far down they begin, and how tall they are; none for a lettering whose data does not say.</summary>
+    public (int Top, int Height)? Capitals { get; }
+
     /// <summary>Reads the font in the data file at <paramref name="file"/>, a path within the assets tree.</summary>
     /// <exception cref="ContentException">The file is missing something, or its picture is not as wide as its characters need.</exception>
     public static PixelFont Read(ContentLibrary content, string file)
@@ -114,7 +118,7 @@ public sealed class PixelFont
             kerning[pair] = pixels;
         }
 
-        return new PixelFont(file, picture, cell, lineHeight, cells, widths, kerning);
+        return new PixelFont(file, picture, cell, lineHeight, cells, widths, kerning, data.Capitals is { } capitals ? (capitals.Top, capitals.Height) : null);
     }
 
     /// <summary>

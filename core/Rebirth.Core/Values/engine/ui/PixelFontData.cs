@@ -13,6 +13,9 @@ public sealed partial class PixelFontData
     /// <summary>The picture of the characters.</summary>
     public string Picture { get; set; } = "";
 
+    /// <summary>Where its capitals stand in their cells; none for a lettering with no H.</summary>
+    public CapitalsData? Capitals { get; set; }
+
     /// <summary>How far apart its lines lie; the height of a cell when not given.</summary>
     public int? LineHeight { get; set; }
 

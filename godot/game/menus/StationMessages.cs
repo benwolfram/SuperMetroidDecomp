@@ -12,12 +12,6 @@ namespace Game.Menus;
 /// </summary>
 public static class StationMessages
 {
-    /// <summary>The notices a station or the gunship shows.</summary>
-    private static readonly HashSet<string> Notices = new(StringComparer.Ordinal)
-    {
-        "save_confirmation", "gunship_save_confirmation", "save_completed", "energy_recharge_completed", "missile_recharge_completed", "map_data_access_completed",
-    };
-
     /// <summary>
     /// Whether the visor's bar tells that a thing's work is done in place of <paramref name="doneMessage"/>: with the VISOR
     /// HUD, for a message the bar has words for, unless play is held to the cartridge's, whose message holds play a while
@@ -37,7 +31,7 @@ public static class StationMessages
     public static BandMessage? ForBand(GameSession session, string message, bool asks)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (!Notices.Contains(message))
+        if (!VisorBand.DataOf(session.Content).Notices.Contains(message))
             return null;
         GameText text = session.Text;
         return new BandMessage("", [.. text.Get(message).Split('\n').Select(line => (IReadOnlyList<BandPiece>)[new BandPiece(line)])], [],
