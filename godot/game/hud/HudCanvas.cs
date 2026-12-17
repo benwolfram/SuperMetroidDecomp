@@ -25,7 +25,7 @@ public partial class HudCanvas : Node2D
             if (drawn.Picture is not { } picture)
                 DrawRect(drawn.Area, drawn.Colour);
             else if (drawn.Edged)
-                DrawTextureRectRegion(picture, drawn.Area.Grow(-drawn.Scale), new Rect2(Vector2.One, picture.GetSize() - 2 * Vector2.One), drawn.Colour);
+                DrawRegion(drawn, picture, new Rect2(Vector2.One, picture.GetSize() - 2 * Vector2.One), drawn.Colour);
             else
                 DrawTextureRect(picture, drawn.Area, tile: false, drawn.Colour);
         }
@@ -47,6 +47,15 @@ public partial class HudCanvas : Node2D
 
         Vector2 size = picture.GetSize();
         foreach (Rect2 side in new Rect2[] { new(0, 0, size.X, 1), new(0, size.Y - 1, size.X, 1), new(0, 1, 1, size.Y - 2), new(size.X - 1, 1, 1, size.Y - 2) })
-            DrawTextureRectRegion(picture, new Rect2(drawn.Area.Position + side.Position * drawn.Scale, side.Size * drawn.Scale), side);
+            DrawRegion(drawn, picture, side, Colors.White);
+    }
+
+    /// <summary>What of a picture's <paramref name="region"/> lies in the rows it shows, drawn in its place.</summary>
+    private void DrawRegion(HudDrawing.Drawn drawn, Texture2D picture, Rect2 region, Color tint)
+    {
+        if (drawn.Rows is { } rows)
+            region = region.Intersection(new Rect2(region.Position.X, rows.From, region.Size.X, rows.To - rows.From));
+        if (region.HasArea())
+            DrawTextureRectRegion(picture, new Rect2(drawn.Area.Position + region.Position * drawn.Scale, region.Size * drawn.Scale), region, tint);
     }
 }

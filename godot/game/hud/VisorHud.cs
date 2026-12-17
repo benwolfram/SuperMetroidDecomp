@@ -7,13 +7,16 @@ namespace Game;
 
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
-/// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
+/// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves, each by its depth; it darkens the glass's corners
 /// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; and it marks the strip's item selected.
 /// </summary>
 public sealed partial class VisorHud : VisorGlass
 {
     /// <summary>How far apart the HUD's parts begin to power on, in seconds.</summary>
     private const float Apart = 0.14f;
+
+    /// <summary>How far her energy, nearest her eye, and the map, furthest from it, move as the glass shifts: half as far again, and half as far.</summary>
+    private const float EnergyNear = 1.5f, MapNear = 0.5f;
 
     private readonly CanvasLayer _glass;
     private readonly VisorCorners _corners = new();
@@ -70,7 +73,10 @@ public sealed partial class VisorHud : VisorGlass
         bool low = samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
         float beat = low ? 0.5f + 0.5f * (moves ? VisorCues.Beat(session.UpdateNumber) : 1) : 0;
         if (parts.Count > 0)
-            parts[0] = parts[0] with { Red = Math.Max(beat * 0.55f, _hurt * (low ? 1 : 0.5f)) };
+            parts[0] = parts[0] with { Red = Math.Max(beat * 0.55f, _hurt * (low ? 1 : 0.5f)), Near = EnergyNear };
+        // The parts lie at depths of their own: her energy nearest her eye, the map furthest.
+        if (parts.Count > 2)
+            parts[2] = parts[2] with { Near = MapNear };
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });

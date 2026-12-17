@@ -5,9 +5,11 @@ namespace Game;
 
 /// <summary>
 /// A part of what is lit on the visor: where it lies, how long ago it began to power on and to power off, in seconds (less
-/// than nought: not yet), and how far its light is turned to the alarm's red. One of no size is not there.
+/// than nought: not yet), how far its light is turned to the alarm's red, how much brighter than its own light it shows,
+/// and how far it moves as the glass shifts, by its depth: one as the glass, more for a part nearer her eye. One of no size is
+/// not there.
 /// </summary>
-public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0);
+public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0, float Lift = 0, float Near = 1);
 
 /// <summary>
 /// What is drawn as light on Samus's visor: what is laid in it (<see cref="Drawn"/>) is drawn off screen, and shown through a
@@ -38,7 +40,7 @@ uniform sampler2D drawn : filter_linear, repeat_disable;
 uniform vec4 parts[8];
 uniform vec4 shown[8];
 uniform int part_count = 0;
-uniform vec2 motion;
+uniform vec2 moved[8];
 uniform vec2 screen_px = vec2(426.0, 240.0);
 uniform float breath = 1.0;
 varying flat int mine;
@@ -50,11 +52,13 @@ vec4 H(vec2 q) { return textureLod(drawn, q, 0.0); }
 void vertex() { mine = int(COLOR.r * 255.0 + 0.5); }
 
 void fragment() {
-	vec2 q = bend(SCREEN_UV - motion / screen_px, 0.22);
+	vec2 q = SCREEN_UV;
 	int part = -1;
+	// Each part is shifted as far as it moves, by its depth.
 	for (int i = 0; i < part_count; i++) {
 		vec4 R = parts[i];
-		if (q.x > R.x && q.x < R.z && q.y > R.y && q.y < R.w) part = i;
+		vec2 at = bend(SCREEN_UV - moved[i] / screen_px, 0.22);
+		if (at.x > R.x && at.x < R.z && at.y > R.y && at.y < R.w) { part = i; q = at; }
 	}
 	COLOR = vec4(0.0);
 	// Where two parts are drawn over each other, each place is lit by one of them.
@@ -108,8 +112,8 @@ void fragment() {
 
     /// <summary>
     /// Lights <paramref name="parts"/> of what is drawn on it as it now stands, in its own pixels, each a little past its area, by
-    /// <paramref name="margin"/>, so that its light's edge shows; shifted by <paramref name="motion"/> pixels, the alarm's glow
-    /// as bright as <paramref name="breath"/>.
+    /// <paramref name="margin"/>, so that its light's edge shows; shifted by <paramref name="motion"/> pixels, each part by
+    /// as many whole pixels as it moves (<see cref="VisorPart.Near"/>), the alarm's glow as bright as <paramref name="breath"/>.
     /// </summary>
     /// <exception cref="ArgumentException">They are more than the visor lights.</exception>
     public void Light(IReadOnlyList<VisorPart> parts, int margin, Vector2I motion = default, float breath = 1)
@@ -126,6 +130,7 @@ void fragment() {
 
         var areas = new Vector4[MostParts];
         var shown = new Vector4[MostParts];
+        var moved = new Vector2[MostParts];
         _quads.Clear();
         for (int at = 0; at < parts.Count; at++)
         {
@@ -135,16 +140,17 @@ void fragment() {
             Vector2 from = toScreen * (Vector2)(part.Area.Position - new Vector2I(margin, margin)) / screen, to = toScreen * (Vector2)(part.Area.End + new Vector2I(margin, margin)) / screen;
             areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
             (float across, float down, float gain) = part.Off >= 0 ? VisorOptics.Closing(part.Off) : VisorOptics.Opening(part.On);
-            shown[at] = new Vector4(across, down, gain, part.Red);
+            shown[at] = new Vector4(across, down, gain * (1 + part.Lift), part.Red);
+            moved[at] = new Vector2(MathF.Round(motion.X * part.Near, MidpointRounding.AwayFromZero), MathF.Round(motion.Y * part.Near, MidpointRounding.AwayFromZero));
             if (across > 0)
-                _quads.Add((OnDisplay(from, to, motion / screen, screen), at));
+                _quads.Add((OnDisplay(from, to, moved[at] / screen, screen), at));
         }
 
         _look.SetShaderParameter("parts", areas);
         _look.SetShaderParameter("shown", shown);
         _look.SetShaderParameter("part_count", parts.Count);
         _look.SetShaderParameter("screen_px", screen);
-        _look.SetShaderParameter("motion", (Vector2)motion);
+        _look.SetShaderParameter("moved", moved);
         _look.SetShaderParameter("breath", breath);
         QueueRedraw();
     }

@@ -329,18 +329,28 @@ public partial class Hud : GameHud
         // The readouts start afresh when WEAPON or the style changes, so what changed while they were not shown is not
         // played over as they are shown. They step once an update, however often the HUD is shown in it.
         if ((style, weapon) != _readoutsFor)
+        {
             (_readoutsFor, _readout, _energyReadout, _readoutFrame) = ((style, weapon), new WeaponReadout(), new EnergyReadout(), long.MinValue);
+            _roll.Forget();
+        }
+
         bool steps = session.Clock.Updates != _readoutFrame;
         _readoutFrame = session.Clock.Updates;
 
         // Her energy: a tank for each hundred she can hold beyond the first, and what is left over as two digits.
         int energy = inventory.Amount(Inventory.Energy);
         int tanks = Math.Min(inventory.Capacity(Inventory.Energy) / EnergyPerTank, MostTanks);
+        // On the visor her energy's figures roll to a new value, and the tanks follow them, so the two read as one value.
+        bool rolls = PlayerSettings.ShowsVisorEffects(session.Settings) && VisorOptics.Moves(session.Settings);
+        if (!rolls)
+            _roll.Forget();
+        float shown = rolls ? _roll.Step(energy, session.Clock.Updates) : energy;
+        int whole = Mathf.FloorToInt(shown);
         Rect2I itemsArea = PartArea(1);
         _readoutControl.Visible = readout;
         if (readout)
         {
-            itemsArea = DrawReadouts(session, samus, drawing, look, left, (energy, tanks), selected, weapon, steps);
+            itemsArea = DrawReadouts(session, samus, drawing, look, left, (shown, tanks), selected, weapon, steps);
         }
         else
         {
@@ -348,8 +358,17 @@ public partial class Hud : GameHud
             if (!classic)
                 drawing.EdgedPicture(content.LoadTexture(styles.EnergyLabel.Picture), new Vector2I(styles.EnergyLabel.X, styles.EnergyLabel.Y) + left, Colors.White);
             for (int tank = 0; tank < tanks; tank++)
-                Draw(tank < energy / EnergyPerTank ? _tankFull : _tankEmpty, _tankPlaces[tank] + left);
-            DrawNumber(energy % EnergyPerTank, _energyAt + left, 2, _digits, DigitWidth);
+                Draw(tank < whole / EnergyPerTank ? _tankFull : _tankEmpty, _tankPlaces[tank] + left);
+            if (shown == whole)
+            {
+                DrawNumber(whole % EnergyPerTank, _energyAt + left, 2, _digits, DigitWidth);
+            }
+            else
+            {
+                // Each figure turns from the value it rolls from to the next, as a counter's wheel does.
+                for (int digit = 0, place = 10; digit < 2; digit++, place /= 10)
+                    drawing.Turning(Copy(_digits[Figure(whole) / place % 10]), Copy(_digits[Figure(whole + 1) / place % 10]), shown - whole, _energyAt + left + new Vector2I(digit * DigitWidth, 0), Colors.White);
+            }
 
             foreach (Counter counter in _counters)
             {
@@ -436,11 +455,15 @@ public partial class Hud : GameHud
             Write(_minutes, hundredths / 6000);
             Write(_seconds, hundredths / 100 % 60);
             Write(_hundredths, hundredths % 100);
-            centre = new VisorPart(countdownArea, (session.Clock.Updates - _countdownFrom.Value) / 60f);
+            // Each new second clicks its light bright on the visor for two updates.
+            if (escape.Seconds != _lastSecond && _lastSecond >= 0)
+                _clickUntil = session.Clock.Updates + 2;
+            _lastSecond = escape.Seconds;
+            centre = new VisorPart(countdownArea, (session.Clock.Updates - _countdownFrom.Value) / 60f, Lift: session.Clock.Updates < _clickUntil ? 0.6f : 0);
         }
         else
         {
-            _countdownFrom = null;
+            (_countdownFrom, _lastSecond) = (null, -1);
         }
 
         if (_timer is not null)
@@ -464,9 +487,11 @@ public partial class Hud : GameHud
             if (classic)
                 drawing.Picture(content.LoadTexture(picture), at);
             else
-                drawing.EdgedPicture(content.LoadTexture(styles.Pictures.TryGetValue(picture, out string? copy) ? copy
-                    : throw new ContentException(StylesFile, $"has no copy of the strip's picture {picture}.")), at, Colors.White);
+                drawing.EdgedPicture(Copy(picture), at, Colors.White);
         }
+
+        Texture2D Copy(string picture) => content.LoadTexture(styles.Pictures.TryGetValue(picture, out string? copy) ? copy
+            : throw new ContentException(StylesFile, $"has no copy of the strip's picture {picture}."));
 
         static void Write(Engine.Ui.PixelText? figures, int value) =>
             (figures ?? throw new InvalidOperationException("The countdown has not been made.")).Text = value.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
@@ -544,6 +569,16 @@ public partial class Hud : GameHud
 
     /// <summary>The update the escape's countdown was first shown on, since it last was not; none while it is not.</summary>
     private long? _countdownFrom;
+
+    /// <summary>The countdown's second last shown (less than nought while it is not), and the update its click on a new second ends on.</summary>
+    private int _lastSecond = -1;
+    private long _clickUntil;
+
+    /// <summary>Her energy's roll on the visor.</summary>
+    private readonly VisorCues.EnergyRoll _roll = new();
+
+    /// <summary>What of a value her energy's two figures show: below a tank's worth, a negative one wrapped as the cartridge's 16-bit value is, as the strip draws it.</summary>
+    private static int Figure(int value) => (value < 0 ? value + 65536 : value) % EnergyPerTank;
 
     /// <summary>
     /// Shows <paramref name="style"/>: the strip's black with CLASSIC alone, and the visor, made for it, with VISOR alone, the
@@ -653,7 +688,7 @@ public partial class Hud : GameHud
     /// column's place.
     /// </summary>
     private Rect2I DrawReadouts(
-        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, (int Energy, int Tanks) energy, string selected, string weapon, bool steps)
+        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, (float Energy, int Tanks) energy, string selected, string weapon, bool steps)
     {
         Inventory inventory = samus.Inventory;
         int scale = PlayerSettings.ReadoutScaleOf(weapon);

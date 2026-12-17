@@ -8,8 +8,11 @@ namespace Game;
 /// </summary>
 public sealed class HudDrawing
 {
-    /// <summary>One thing drawn: a picture or, with none, a filled rectangle; how much larger than its own size, in whole times; and whether it is edged.</summary>
-    internal readonly record struct Drawn(Texture2D? Picture, Rect2I Area, Color Colour, int Scale, bool Edged);
+    /// <summary>
+    /// One thing drawn: a picture or, with none, a filled rectangle; how much larger than its own size, in whole times; whether
+    /// it is edged; and the rows of a picture shown, from and up to, all of them for none.
+    /// </summary>
+    internal readonly record struct Drawn(Texture2D? Picture, Rect2I Area, Color Colour, int Scale, bool Edged, (int From, int To)? Rows = null);
 
     internal List<Drawn> All { get; } = [];
 
@@ -31,6 +34,28 @@ public sealed class HudDrawing
     {
         ArgumentNullException.ThrowIfNull(picture);
         All.Add(new Drawn(picture, new Rect2I(at - new Vector2I(scale, scale), (Vector2I)picture.GetSize() * scale), tint, scale, Edged: true));
+    }
+
+    /// <summary>
+    /// Draws a figure turning from <paramref name="going"/> to <paramref name="coming"/>, as a counter's wheel turns,
+    /// <paramref name="share"/> of the way: two edged pictures of a size (<see cref="EdgedPicture"/>), the one going risen out of
+    /// its place as far as the one coming has risen into it.
+    /// </summary>
+    public void Turning(Texture2D going, Texture2D coming, float share, Vector2I at, Color tint, int scale = 1)
+    {
+        ArgumentNullException.ThrowIfNull(going);
+        ArgumentNullException.ThrowIfNull(coming);
+        int height = going.GetHeight(), within = height - 2, cut = Mathf.RoundToInt(share * within);
+        if (going == coming || cut <= 0 || cut >= within)
+        {
+            EdgedPicture(cut >= within ? coming : going, at, tint, scale);
+            return;
+        }
+
+        Add(going, at - new Vector2I(0, cut * scale), (cut + 1, height));
+        Add(coming, at + new Vector2I(0, (within - cut) * scale), (0, cut + 1));
+        void Add(Texture2D picture, Vector2I place, (int, int) rows) =>
+            All.Add(new Drawn(picture, new Rect2I(place - new Vector2I(scale, scale), (Vector2I)picture.GetSize() * scale), tint, scale, Edged: true, rows));
     }
 
     /// <summary>Fills <paramref name="area"/>; <paramref name="edge"/> pixels of edge about it, if any.</summary>

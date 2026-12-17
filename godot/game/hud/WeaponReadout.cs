@@ -453,6 +453,10 @@ internal readonly record struct ReadoutPen(HudDrawing On, Vector2I Corner, int S
 
     /// <summary>Draws a picture that has its own edge, what lies within it from that corner, in a tint.</summary>
     public void Picture(Texture2D picture, int x, int y, Color tint) => On.EdgedPicture(picture, Corner + new Vector2I(x, y) * Scale, WeaponReadoutRules.Snap(tint), Scale);
+
+    /// <summary>Draws a figure turning from <paramref name="going"/> to <paramref name="coming"/>, <paramref name="share"/> of the way (<see cref="HudDrawing.Turning"/>).</summary>
+    public void Turning(Texture2D going, Texture2D coming, float share, int x, int y, Color tint) =>
+        On.Turning(going, coming, share, Corner + new Vector2I(x, y) * Scale, WeaponReadoutRules.Snap(tint), Scale);
 }
 
 /// <summary>
@@ -488,28 +492,31 @@ public sealed class EnergyReadout
     }
 
     /// <summary>
-    /// Draws <paramref name="energy"/> of <paramref name="tanks"/> tanks' worth, and beside it <paramref name="reserve"/> of
+    /// Draws <paramref name="energy"/> of <paramref name="tanks"/> tanks' worth, its figures turning between two values where it
+    /// lies between them (<see cref="VisorCues.EnergyRoll"/>), and beside it <paramref name="reserve"/> of
     /// <paramref name="reserveTanks"/> reserve tanks' worth, AUTO after them where <paramref name="auto"/>, the HUD's left edge
     /// at <paramref name="left"/>.
     /// </summary>
-    public void Draw(HudDrawing on, ReadoutLook look, Vector2I left, int energy, int tanks, int reserve, int reserveTanks, bool auto)
+    public void Draw(HudDrawing on, ReadoutLook look, Vector2I left, float energy, int tanks, int reserve, int reserveTanks, bool auto)
     {
         ArgumentNullException.ThrowIfNull(on);
         ArgumentNullException.ThrowIfNull(look);
         var pen = new ReadoutPen(on, left, 1);
+        int whole = Mathf.FloorToInt(energy);
         for (int tank = 0; tank < tanks; tank++)
         {
             int x = Left + Pitch * (tank % TanksInARow), y = tank < TanksInARow ? TanksY : MoreTanksY;
-            if (tank < energy / PerTank)
+            if (tank < whole / PerTank)
                 pen.Fill(x, y, Square, Square, new Color(look.Data.Tank));
             else
                 pen.Hollow(x, y, Square, new Color(look.Data.EmptyTank));
         }
 
-        int over = Math.Max(0, energy) % PerTank;
+        int over = Math.Max(0, whole) % PerTank, next = Math.Max(0, whole + 1) % PerTank;
+        float share = energy - whole;
         Color figures = FiguresColour(look);
-        pen.Picture(look.Figure(over / 10), Left, FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
-        pen.Picture(look.Figure(over % 10), Left + Pitch, FiguresY, figures);
+        pen.Turning(look.Figure(over / 10), look.Figure(next / 10), share, Left, FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
+        pen.Turning(look.Figure(over % 10), look.Figure(next % 10), share, Left + Pitch, FiguresY, figures);
 
         // Each reserve square fills from its bottom, a row for each fifth it holds; what it does not hold is hollow, as an
         // empty tank is: its edge alone.
