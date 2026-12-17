@@ -1,0 +1,26 @@
+// GBA, a way to play with the controls: CLASSIC's, but that the item chosen is put away until ARM is held, as a Game Boy Advance
+// game has its missiles on a shoulder button. An input named as one of the game's own starts on the buttons the player has for that.
+{
+  "name": "GBA",
+  "for": "physical",
+  "code": "controls/gba.luau",
+  "inputs": {
+    "up": { "name": "mapping_up", "buttons": ["key:Up", "pad:11", "axis:1-"] },
+    "down": { "name": "mapping_down", "buttons": ["key:Down", "pad:12", "axis:1+"] },
+    "left": { "name": "mapping_left", "buttons": ["key:Left", "pad:13", "axis:0-"] },
+    "right": { "name": "mapping_right", "buttons": ["key:Right", "pad:14", "axis:0+"] },
+    "attack": { "name": "mapping_shot", "buttons": ["key:Z", "face:3"] },
+    "jump": { "name": "mapping_jump", "buttons": ["key:X", "face:1"] },
+    "run": { "name": "mapping_dash", "buttons": ["key:C", "face:0"] },
+    "item_select": { "name": "mapping_item_select", "buttons": ["key:A", "pad:4"] },
+    "item_cancel": { "name": "mapping_item_cancel", "buttons": ["key:S", "face:2"] },
+    "angle_up": { "name": "mapping_angle_up", "buttons": ["key:D", "pad:10"] },
+    "angle_down": { "name": "mapping_angle_down", "buttons": ["key:F", "pad:9"] },
+    "missile": { "name": "mapping_select_missile" },
+    "super_missile": { "name": "mapping_select_super_missile" },
+    "power_bomb": { "name": "mapping_select_power_bomb" },
+    "xray": { "name": "mapping_select_xray" },
+    "grapple": { "name": "mapping_select_grapple" },
+    "arm": { "name": "mapping_arm", "buttons": ["key:E", "axis:5+"] }
+  }
+}

@@ -393,9 +393,8 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
         return OffWall.Launched;
     }
 
-    /// <summary>Whether a jump spinning toward a wall jumps off it, as with the touch controls shown it does, unless play is held to the cartridge's (#4853).</summary>
-    private static bool WallJumpsByTouch(Samus samus) =>
-        Game.Settings.PlayerSettings.TouchControlsShown(samus.Room.Session.Settings) && !Game.Settings.CartridgePlay.Holds(samus.Room.Session);
+    /// <summary>Whether a jump spinning toward a wall jumps off it, as the touch controls ask with theirs, unless play is held to the cartridge's (#4853).</summary>
+    private static bool WallJumpsByTouch(Samus samus) => samus.WallJumpsEasily && !Game.Settings.CartridgePlay.Holds(samus.Room.Session);
 
     /// <summary>Shows the spin's first picture, held as long as her pictures are held as it begins.</summary>
     private void BeginPictures(Samus samus, bool asChangeBegins) =>

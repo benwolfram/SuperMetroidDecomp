@@ -68,7 +68,7 @@ internal static partial class ModCheck
     private static void Read(ContentLibrary content, GameDefinition definition, string path)
     {
         if (path.EndsWith(CodeEnding, StringComparison.Ordinal))
-            content.LoadCode(path);
+            content.LoadCode(path, forControls: true);
         else if (path.EndsWith(RoomBuilder.Ending, StringComparison.Ordinal))
             ReadRoom(content, definition, path);
         else if (path == definition.DecisionsFile)

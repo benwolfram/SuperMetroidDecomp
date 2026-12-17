@@ -148,7 +148,7 @@ are kept when the mod is updated, for the options it still has.
 
 With **TAS SYNC** on, play is held to the original game's, frame for frame, and whatever may change play is set aside.
 A mod's own files, and each of its options, are judged apart. A part is only look or sound, and stays on under TAS
-SYNC, when every file in it is one of these (code, `.luau`, never is):
+SYNC, when every file in it is one of these (code, `.luau`, never is, but a control scheme's):
 
 - pictures (`.png`);
 - sounds and music (`.ogg`), and music tracks (`.pcm`, `.wav`);
@@ -156,7 +156,8 @@ SYNC, when every file in it is one of these (code, `.luau`, never is):
 - languages (`languages/`);
 - filters (`filters/`);
 - Samus's colours (`samus/colours.json`);
-- the pictures' names (`pictures.json`).
+- the pictures' names (`pictures.json`);
+- control schemes (`controls/`), though TAS SYNC plays by CLASSIC.
 
 A mod with any other part shows CHANGES PLAY among its details. A game already begun with a mod keeps it, TAS SYNC or not
 ([Saved games](modding-new-things.md#saved-games)). To let players keep a mod's looks under TAS SYNC, put

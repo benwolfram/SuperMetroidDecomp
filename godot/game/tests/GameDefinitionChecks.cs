@@ -58,8 +58,6 @@ public sealed class GameDefinitionChecks
     public void TheGameAddsItsActionsAndBindsEachOne()
     {
         var definition = new SuperMetroid();
-        Expect.True(definition.Actions.SequenceEqual(
-            ["run", "item_select", "item_cancel", "angle_up", "angle_down", "missile", "super_missile", "power_bomb", "xray", "grapple", "arm"]));
         Expect.False(definition.Actions.Intersect(GameAction.Standard.Select(action => action.Name)).Any());
 
         using var assets = new TempAssets();
@@ -70,16 +68,15 @@ public sealed class GameDefinitionChecks
         // controller button is bound to them (FaceButtons.MenuButton).
         Expect.True(options.ButtonsOf(GameAction.Confirm.Name).Contains(options.ButtonsOf(GameAction.Jump.Name).Single(button => button.StartsWith("key:", StringComparison.Ordinal))));
         Expect.False(options.ButtonsOf(GameAction.Confirm.Name).Concat(options.ButtonsOf(GameAction.Cancel.Name)).Any(button => !button.StartsWith("key:", StringComparison.Ordinal)));
-        // The actions of play and ARM have buttons from the start; the item buttons have none until the player gives them some.
-        foreach (GameAction action in Actions.Play.Append(Actions.Arm))
+        // The actions of play have buttons from the start; the items' inputs have none until the player gives them some.
+        foreach (GameAction action in Actions.Play)
             Expect.True(options.ButtonsOf(action.Name).Count > 0);
-        foreach ((GameAction action, _) in Actions.ItemButtons)
-            Expect.Equal(0, options.ButtonsOf(action.Name).Count);
-        options.ApplyBindings(Actions.All);
-        // Run's key goes in the input map; its controller button is read by the devices (#4753).
-        Expect.Equal(1, InputMap.ActionGetEvents(Actions.Run.Name).Count);
-        foreach (GameAction action in Actions.All)
-            InputMap.EraseAction(action.Name);
+        foreach ((string item, _, _) in Schemes.PlayInputs.Items)
+            Expect.Equal(0, options.ButtonsOf(item).Count);
+
+        // Every input of the menus has a button, the cartridge's L, R and SELECT among them whatever play has on them.
+        foreach (SchemeInput input in Schemes.PlayInputs.Menus.Inputs)
+            Expect.True(options.ButtonsOf(input.Name).Count > 0, $"the menus' {input.Name} has no button");
     }
 
     [Check]

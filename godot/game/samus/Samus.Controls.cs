@@ -1,3 +1,4 @@
+using Engine.Actors;
 using Engine.Input;
 using Engine.Shared;
 using Game.Data;
@@ -6,19 +7,24 @@ using Game.Settings;
 namespace Game;
 
 /// <summary>
-/// Samus's part of the player's control options: AUTO RUN (#4290), and the item buttons of the control style (#4295).
-/// Where play is held to the cartridge's (<see cref="CartridgePlay.Holds"/>) none of it does anything.
+/// Samus's part of how the player asks for things (#5088): what she settles of an intent that a control scheme could not,
+/// which knows nothing of her, AUTO RUN (#4290), and the items chosen and used by more than the cartridge's item select
+/// (#4295). Where play is held to the cartridge's (<see cref="CartridgePlay.Holds"/>) none of those does anything.
 /// </summary>
 public partial class Samus
 {
-    /// <summary>The control style in force as she last chose what is in her hand.</summary>
-    private ControlStyle.Kind _style;
-
-    /// <summary>The item chosen in the GBA style, which ARM held puts in her hand; the HUD shows it.</summary>
+    /// <summary>
+    /// Whether the scheme keeps what she has chosen apart from her hand, as one with a button for having it out does
+    /// (<see cref="Actions.ReadyItem"/>), as she last chose; and the item chosen so, which that button puts in her hand.
+    /// </summary>
+    private bool _choosesApart;
     private string _chosen = "";
 
-    /// <summary>What was in her hand before a Modern item button put its item there, given back as the button is let go.</summary>
-    private string? _beforeItemButton;
+    /// <summary>What was in her hand before an item used at once took its place, given back as that is let go.</summary>
+    private string? _beforeUsed;
+
+    /// <summary>Whether a jump toward a wall jumps off it on this update, as a touch scheme asks with its jump (#4853).</summary>
+    internal bool WallJumpsEasily { get; private set; }
 
     /// <summary>
     /// Whether the run action is held: as the player holds it, or always with AUTO RUN, which is a Game Boy Advance
@@ -40,11 +46,57 @@ public partial class Samus
     internal void HoldAwayFromWall() => _heldAway = (Facing, HeldAwayUpdates);
 
     /// <summary>
+    /// The input of a played update as she plays it, from what is wanted: what she settles is an intent her states know. Using
+    /// an item at once, or whatever is in her hand, is the shot, or for the X-ray scope the run it is looked through by.
+    /// Standing still, on the ground, makes a way held a turn to face it, and a way held with up or down an aim that way. And
+    /// the way away from a wall is held where it is held for her (<see cref="HeldAwayIn"/>). Asked once each played update.
+    /// </summary>
+    internal GameInput Settles(GameInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        WallJumpsEasily = input.IsHeld(Actions.EasyWallJump);
+        input = input.Without(Actions.EasyWallJump);
+        foreach ((GameAction uses, string item) in Actions.ItemUses)
+            input = Meaning(input, uses, UsedBy(item));
+        input = Meaning(input, Actions.UseInHand, UsedBy(Selected)).Without(Actions.UseInHand);
+        return HeldAwayIn(input.IsHeld(Actions.StandStill) && StandsOnHerFeet ? StandingStill(input) : input);
+    }
+
+    /// <summary><paramref name="input"/> with <paramref name="means"/> held and pressed as <paramref name="intent"/> is.</summary>
+    private static GameInput Meaning(GameInput input, GameAction intent, GameAction means)
+    {
+        bool held = input.IsHeld(intent), pressed = input.WasPressed(intent);
+        return held || pressed ? input.With(held ? [means] : [], pressed ? [means] : []) : input;
+    }
+
+    /// <summary>What uses <paramref name="item"/> once it is in hand: the run for the X-ray scope, the shot for every other.</summary>
+    private static GameAction UsedBy(string item) => item == Equipment.XrayScope ? Actions.Run : GameAction.Attack;
+
+    /// <summary>Whether she is on the ground and on her feet, where she can stand still: not in the ball, nor in the air, nor in another's hands.</summary>
+    private bool StandsOnHerFeet => IsOnGround && State is not CrawlingState && !State.InAnothersHands;
+
+    /// <summary><paramref name="input"/> with the ways held as she stands still: turning her, and aiming with up or down, and never walking her.</summary>
+    private static GameInput StandingStill(GameInput input)
+    {
+        bool left = input.IsHeld(GameAction.Left), right = input.IsHeld(GameAction.Right);
+        if (left != right)
+        {
+            input = Meaning(input, left ? GameAction.Left : GameAction.Right, left ? GameAction.FaceLeft : GameAction.FaceRight);
+            if (input.IsHeld(GameAction.Up))
+                input = Meaning(input, GameAction.Up, Actions.AngleUp).Without(GameAction.Up);
+            else if (input.IsHeld(GameAction.Down))
+                input = Meaning(input, GameAction.Down, Actions.AngleDown).Without(GameAction.Down);
+        }
+
+        return input.Without(GameAction.Left).Without(GameAction.Right);
+    }
+
+    /// <summary>
     /// The input of a played update as she plays it: while the way away from a wall is held for her
     /// (<see cref="HoldAwayFromWall"/>), that way is held in place of whatever the player holds across. Asked once each
     /// played update, which counts the hold down.
     /// </summary>
-    internal GameInput HeldAwayIn(GameInput input)
+    private GameInput HeldAwayIn(GameInput input)
     {
         if (_heldAway.Updates <= 0)
             return input;
@@ -53,8 +105,8 @@ public partial class Samus
         return input.Without(GameAction.Left).Without(GameAction.Right).With([away], []);
     }
 
-    /// <summary>What the HUD shows as selected: in the GBA style the item chosen, otherwise the one in her hand.</summary>
-    public string ShownSelected => _style == ControlStyle.Kind.Gba ? _chosen : Selected;
+    /// <summary>What the HUD shows as selected: the item chosen where that is kept apart from her hand, otherwise the one in it.</summary>
+    public string ShownSelected => _choosesApart ? _chosen : Selected;
 
     /// <summary>The next thing she can select after <paramref name="from"/>, round the ring of them.</summary>
     private string NextOnRing(string from)
@@ -70,53 +122,43 @@ public partial class Samus
     }
 
     /// <summary>
-    /// The GBA style's choice: cancel, select and the SELECT buttons choose the item, which is in her hand only while ARM
-    /// is held; letting go of ARM puts it away. A change of what is in her hand forgets the charge, as the cartridge's
-    /// choice does, unless the grapple beam stays in hand with its line out.
+    /// The choice kept apart from her hand: cancel, select and the choosing of an item choose, and what is chosen is in her
+    /// hand only while the scheme has it readied; let go, it is put away. A change of what is in her hand forgets the charge,
+    /// as the cartridge's choice does, unless the grapple beam stays in hand with its line out.
     /// </summary>
-    private void ChooseArmed()
+    private void ChooseApart()
     {
         string before = Selected;
         if (Input.WasPressed(Actions.ItemCancel))
             _chosen = "";
         else if (Input.WasPressed(Actions.ItemSelect))
             _chosen = NextOnRing(_chosen);
-        else if ((PressedItemButton() ?? ChosenOnHud()) is { } item)
+        else if (ChosenItem() is { } item)
             _chosen = _chosen == item ? "" : CanSelect(item) ? item : _chosen;
-        Selected = Input.IsHeld(Actions.Arm) && CanSelect(_chosen) ? _chosen : "";
+        Selected = Input.IsHeld(Actions.ReadyItem) && CanSelect(_chosen) ? _chosen : "";
         _autoCancel = false;
         if (Selected != before && (!InHand(Abilities.Grapple) || Grapple is not { IsOut: true }))
             ForgetCharge();
     }
 
     /// <summary>
-    /// The item buttons of the Classic and Modern styles, when neither the cartridge's cancel nor its select was pressed.
-    /// In the Classic a press is a quick toggle: its item into her hand, or, in her hand already, the beam. In the Modern
-    /// an item's button held puts its item in her hand, and as it is let go what was there before comes back. Returns
-    /// whether what is in her hand changed.
+    /// The items used at once: one whose use is held is in her hand, and as it is let go what was there before comes back.
+    /// Returns whether what is in her hand changed.
     /// </summary>
-    private bool UseItemButtons()
+    private bool UseItems()
     {
-        if (!ControlStyle.ItemButtonsWork(Room.Session))
+        if (CartridgePlay.Holds(Room.Session))
             return false;
         string before = Selected;
-        if (_style == ControlStyle.Kind.Modern)
+        if (Actions.ItemUses.Where(use => Input.IsHeld(use.Action) && CanSelect(use.Item)).Select(use => use.Item).FirstOrDefault() is { } held)
         {
-            string? held = Actions.ItemButtons.Where(button => Input.IsHeld(button.Action) && CanSelect(button.Item)).Select(button => button.Item).FirstOrDefault();
-            if (held is not null)
-            {
-                _beforeItemButton ??= Selected;
-                Selected = held;
-            }
-            else if (_beforeItemButton is { } back)
-            {
-                Selected = CanSelect(back) ? back : "";
-                _beforeItemButton = null;
-            }
+            _beforeUsed ??= Selected;
+            Selected = held;
         }
-        else if (PressedItemButton() is { } item)
+        else if (_beforeUsed is { } back)
         {
-            Selected = Selected == item ? "" : CanSelect(item) ? item : Selected;
+            Selected = CanSelect(back) ? back : "";
+            _beforeUsed = null;
         }
 
         if (Selected == before)
@@ -124,9 +166,4 @@ public partial class Samus
         _autoCancel = false;
         return true;
     }
-
-    /// <summary>The item whose button was pressed this update, the first of them; none when none was, or they do nothing now.</summary>
-    private string? PressedItemButton() => ControlStyle.ItemButtonsWork(Room.Session)
-        ? Actions.ItemButtons.Where(button => Input.WasPressed(button.Action)).Select(button => button.Item).FirstOrDefault()
-        : null;
 }

@@ -132,7 +132,7 @@ public partial class GameLoop : Node
             FitScreen();
         if (_playback is not null && update == _playback.Updates + 1)
             GD.Print($"[update {update}] the recording {_playback.File} is over: nothing is held from now on");
-        GameInput sampled = input.Sample();
+        InputSample sampled = input.Sample(Session.Schemes);
         _recording?.Played(update, sampled);
         Session.Step(sampled);
         if (Session.Sounds.TakeRumble() is { } rumble && Session.Definition.FeelsRumbles(Session))
@@ -228,11 +228,10 @@ public partial class GameLoop : Node
             if (InputRecording.AskedFile(arguments, recordings) is { } file)
             {
                 _recording = InputRecording.Begin(file, PlayerFiles.Folder, PlayerFiles.PathWithGame(PlayerFiles.OptionsFile),
-                    PlayerFiles.PathWithGame(InputRecording.SavesFolder), ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString(), mods.InPlay(playHeld: false));
+                    PlayerFiles.PathWithGame(InputRecording.SavesFolder), ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString(), mods.ForRecording());
                 GD.Print($"Recording the inputs to {_recording.File}");
             }
 
-            IReadOnlyList<GameAction> actions = definition.AllActions;
             Options options = Options.Load(PlayerFiles.PathWithGame(PlayerFiles.OptionsFile), definition.StandardBindings);
 
             // Started with another renderer than one newly chosen, the game starts again with it, before anything of it
@@ -258,7 +257,7 @@ public partial class GameLoop : Node
             // used now, so that none is compiled in play: once the renderer is settled, before anything of the game
             // runs, and outside its updates, so that a recording plays the same whether or not they are drawn.
             ContentLibrary content = ContentLibrary.ForProject();
-            var started = new Started(definition, options, actions, content, saves, mods, diagnosing, DiagnosticHost.IsAsked(arguments), app);
+            var started = new Started(definition, options, content, saves, mods, diagnosing, DiagnosticHost.IsAsked(arguments), app);
             if (Renderer.Draws)
                 ShaderSetup.KeepMaterials();
             if (ShaderSetup.IsNeeded)
@@ -295,7 +294,7 @@ public partial class GameLoop : Node
 
     /// <summary>What the game's start has settled by the time it can be played: what <see cref="Play"/> begins it with.</summary>
     private sealed record Started(
-        GameDefinition Definition, Options Options, IReadOnlyList<GameAction> Actions, ContentLibrary Content, SaveFile Saves,
+        GameDefinition Definition, Options Options, ContentLibrary Content, SaveFile Saves,
         InstalledMods Mods, bool Diagnosing, bool DiagnosticHostAsked, AndroidDiagnostic? DiagnosticApp);
 
     /// <summary>The game's words the shaders' setup shows, in the language of the player's options.</summary>
@@ -307,11 +306,11 @@ public partial class GameLoop : Node
     {
         try
         {
-            (GameDefinition definition, Options options, IReadOnlyList<GameAction> actions, ContentLibrary content, SaveFile saves,
+            (GameDefinition definition, Options options, ContentLibrary content, SaveFile saves,
                 InstalledMods mods, bool diagnosing, bool diagnosticHostAsked, AndroidDiagnostic? diagnosticApp) = started;
             options.AddMissingControls(definition.StandardControls);
-            options.ApplyBindings(actions);
-            IInputSource source = _playback is not null ? _playback : diagnosing ? new NothingPressed() : Devices(actions, options);
+            DeviceInputSource? devices = _playback is null && !diagnosing ? Devices(options) : null;
+            IInputSource source = devices is not null ? new MappedDevices(devices) : _playback is not null ? _playback : new NothingPressed();
             Start(definition, source, content, mods, saves, options);
             AddChild(new Engine.Audio.AudioDirector(Session));
 
@@ -325,7 +324,7 @@ public partial class GameLoop : Node
 
             // F11 and Alt+Enter switch between filling the screen and a window where the loop sets the window, the keys
             // reaching nothing of play (#4920).
-            if (_setsWindow && source is DeviceInputSource devices)
+            if (_setsWindow && devices is not null)
                 devices.WindowShortcut += () => Session.Definition.SwitchFullScreen(Session);
             if (diagnosing)
             {
@@ -471,12 +470,12 @@ public partial class GameLoop : Node
         return Renderer.StartWith(asked.Renderer);
     }
 
-    /// <summary>The player's devices, watched for <paramref name="actions"/> as <paramref name="options"/> bind them.</summary>
-    private DeviceInputSource Devices(IReadOnlyList<GameAction> actions, Options options)
+    /// <summary>The player's devices, read as <paramref name="options"/> have them.</summary>
+    private DeviceInputSource Devices(Options options)
     {
         var devices = new DeviceInputSource();
         AddChild(devices);
-        devices.Watch(actions, options);
+        devices.Watch(options);
         return devices;
     }
 

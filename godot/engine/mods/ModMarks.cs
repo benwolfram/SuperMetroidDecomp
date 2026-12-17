@@ -13,6 +13,17 @@ public sealed class ModKindAttribute(string name) : Attribute
 }
 
 /// <summary>
+/// What code gives for things of this kind, written out as Luau's own types, for a kind whose code is given and gives tables,
+/// which do not cross by themselves (<see cref="ModValues"/>): the class calls it through code of its own.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class ModCodeTypesAttribute(string luau) : Attribute
+{
+    /// <summary>The types, with their comments.</summary>
+    public string Luau { get; } = luau;
+}
+
+/// <summary>
 /// Mods' code may ask for this member, or call it, by <paramref name="name"/>, or by its own name in lower-case words
 /// joined by underscores. Its summary is what the makers of mods read.
 /// </summary>

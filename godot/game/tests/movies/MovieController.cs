@@ -5,13 +5,13 @@ namespace Game.Tests.Movies;
 
 /// <summary>
 /// The controller a recorded movie plays the game with: the cartridge's buttons, given to the game as a controller's
-/// buttons are. Each of the game's actions is down while a button bound to it is held, by the session's own options
-/// (<see cref="Options.ButtonsOf"/>), so a movie that changes its controls in the options plays by them, and a menu's
-/// confirming and cancelling come from the buttons the game binds them to.
+/// buttons are, through the player's buttons for each input and the control scheme, which is CLASSIC with play held to the
+/// cartridge's, as the game reads a player's. So a movie that changes its controls in the options plays by them, and a menu's
+/// confirming and cancelling come from the buttons the game has them on.
 /// </summary>
 /// <remarks>
 /// An update's input is made here from two of the cartridge's words, the buttons held and those of them it took as
-/// newly pressed (<see cref="InputOf"/>), and is given to the session directly (<see cref="GameSession.Step"/>). The
+/// newly pressed (<see cref="SampleOf"/>), and is given to the session directly. The
 /// movie says which buttons are new because the cartridge read its controller on frames the trace leaves out (a wait
 /// on its sound chip), so the update before does not always tell.
 /// </remarks>
@@ -37,34 +37,28 @@ public sealed class MovieController : IInputSource
         (0x0010, "pad:10"), // R
     ];
 
-    private readonly GameDefinition _definition;
-    private readonly Options _options;
-
-    /// <summary>A controller for a game of <paramref name="definition"/> played with <paramref name="options"/>.</summary>
-    public MovieController(GameDefinition definition, Options options)
-    {
-        ArgumentNullException.ThrowIfNull(definition);
-        ArgumentNullException.ThrowIfNull(options);
-        (_definition, _options) = (definition, options);
-    }
-
     /// <summary>The cartridge's buttons held now, as its controller word has them: what anything that reads the controller itself is given.</summary>
     public int Held { get; private set; }
 
     /// <summary>
-    /// The input of an update on which the cartridge's buttons <paramref name="held"/> are held, of which it took
-    /// <paramref name="pressed"/> as newly pressed: an action is newly pressed when it is down now and would not be
-    /// with the newly pressed buttons let go.
+    /// What is done in an update on which the cartridge's buttons <paramref name="held"/> are held, of which it took
+    /// <paramref name="pressed"/> as newly pressed, with the inputs of <paramref name="schemes"/>: one is newly pressed when it
+    /// is down now and would not be with the newly pressed buttons let go.
     /// </summary>
-    public GameInput InputOf(int held, int pressed)
+    public InputSample SampleOf(int held, int pressed, ControlSchemes schemes)
     {
+        ArgumentNullException.ThrowIfNull(schemes);
         (Held, _pressed) = (held, pressed);
-        HashSet<GameAction> down = ActionsOf(held), before = ActionsOf(held & ~pressed);
-        return new GameInput(down, down.Where(action => !before.Contains(action)), ButtonsOf(pressed));
+        IReadOnlySet<string> down = schemes.InputsGivenBy(Given(held)), before = schemes.InputsGivenBy(Given(held & ~pressed));
+        return new InputSample(down, down.Where(input => !before.Contains(input)).ToHashSet(), [.. ButtonsOf(pressed)], Pointer.None, []);
     }
 
     /// <inheritdoc/>
-    public IReadOnlySet<GameAction> TakeActionsDown() => ActionsOf(Held);
+    public IReadOnlySet<string> TakeInputsDown(ControlSchemes schemes)
+    {
+        ArgumentNullException.ThrowIfNull(schemes);
+        return schemes.InputsGivenBy(Given(Held));
+    }
 
     /// <summary>The buttons the update last given newly pressed (<see cref="InputOf"/>).</summary>
     private int _pressed;
@@ -75,23 +69,14 @@ public sealed class MovieController : IInputSource
     /// <summary>The controller's buttons among <paramref name="buttons"/>, as bindings write them.</summary>
     private static IEnumerable<string> ButtonsOf(int buttons) => Buttons.Where(entry => (buttons & entry.Bit) != 0).Select(entry => entry.Button);
 
-    private HashSet<GameAction> ActionsOf(int buttons)
+    /// <summary>What holding <paramref name="buttons"/> gives: the menus confirm and go back on the buttons a pad labelled as the cartridge's is, A and B (#4896).</summary>
+    private static HashSet<string> Given(int buttons)
     {
-        var held = new HashSet<string>(StringComparer.Ordinal);
-        foreach ((int bit, string button) in Buttons)
-        {
-            if ((buttons & bit) != 0)
-                held.Add(button);
-        }
-
-        var down = new HashSet<GameAction>();
-        foreach (GameAction action in _definition.AllActions)
-        {
-            // The menus confirm and cancel on the buttons a pad labelled as the cartridge's is: A and B (#4896).
-            if (FaceButtons.MenuButton(action, FaceLabels.Nintendo) is { } face ? held.Contains(face) : _options.ButtonsOf(action.Name).Any(held.Contains))
-                down.Add(action);
-        }
-
-        return down;
+        HashSet<string> given = [.. ButtonsOf(buttons)];
+        if (given.Contains(FaceButtons.MenuButton(GameAction.Confirm, FaceLabels.Nintendo)!))
+            given.Add(InputMapping.PrintedConfirm);
+        if (given.Contains(FaceButtons.MenuButton(GameAction.Cancel, FaceLabels.Nintendo)!))
+            given.Add(InputMapping.PrintedCancel);
+        return given;
     }
 }

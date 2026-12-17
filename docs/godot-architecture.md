@@ -338,6 +338,36 @@ it is remembered.
 
 ## Input
 
+What the player does becomes what they want in five layers, each of which knows only the one before it (#5088):
+
+| Layer | What it is | Where |
+| --- | --- | --- |
+| Hardware | Which keys, buttons, axes and fingers are down, and which went down since the last update. | `DeviceInputSource`, Godot's own state of a controller (`GodotPad`) |
+| Layout | Those as named buttons, whatever the controller: the layout the player made for it, its face buttons where they lie, its sticks as one push each. For a touch screen, where each control laid over play stands. | `ControllerInput`, `TouchOverlay` |
+| Mapping | The player's buttons for each input of the control scheme. | `InputMapping`, `TouchScheme.InputsOf` |
+| Scheme | What those inputs ask for: the intents. | `ControlScheme`, run by `ControlSchemes` |
+| Consumer | Whatever reads the intents: play, the menus, the pause screen, messages. | `GameInput` |
+
+- **Nothing past the schemes knows a button.** Play and the menus read intents (`GameAction`) alone. Only a page that binds
+  buttons, or learns a controller, reads an earlier layer, and a screen shown while the game is not running.
+- **A control scheme** (`ControlScheme`) says which inputs it has, which is what the Mapping page lists, and once an update is
+  given what each is doing and answers intents. It keeps what state it needs and knows nothing of the game, so an intent is
+  a wish, and what comes of it is the consumer's to settle (`Samus.Settles`): whether she has the item, or is in the air.
+  One that answers an intent it does not hold (`GameInput.Answers`) says something too: an item a scheme can ready is put away
+  while it does not.
+- This game's own are CLASSIC, the cartridge's controls, and MODERN, for the player's buttons and for a touch screen
+  (`game/schemes/`); the rest are mods' (`ScriptedScheme`, section Mods). Each keeps buttons of its own
+  (`Options.SchemeBindings`), and begins on the player's for each input the game's own controls have too. CLASSIC is on the
+  controls of the cartridge's controller, which the cartridge's own page of buttons sets, and is what TAS SYNC, the demos and
+  the recorded movies are played by.
+- **The menus have a scheme of their own** (`GameDefinition.MenuScheme`), read beside the one of play. It answers each intent of
+  the menus the other has no input for, so a mod's may take its place. The screen a mod's failure is told on goes by the game's
+  own alone (`GameMode.IsOnGameControls`), and a scheme whose code fails is set aside with its mod.
+- The touch controls' scheme is read beside the player's buttons' one, as play is played (`GameHud.WithTouchControls`), and
+  what both want is wanted.
+- A recording is of the schemes' inputs, so that one played again goes through the scheme again, and it carries the mods that
+  give schemes. A demo and a recorded movie hold intents, or the inputs of CLASSIC, and no choice of the player's reaches them.
+
 - Held buttons and presses are kept until the update that samples them, so a tap between two updates is not lost.
 - Input is sampled once per update. A rendered frame may contain several updates or none; rendering never consumes
   or duplicates a press.
@@ -355,13 +385,8 @@ it is remembered.
 - The fingers on a touch screen are part of an update's input too (`GameInput.Touches`, #4814): the pixel of the
   display each stands in, and one that touched and let go between two updates is still given once. Recordings write
   them as they change.
-- The controls on the screen over play are `ScreenControl`s laid out by the HUD: each holds actions while a finger is
-  on it, and for the update the pointer is pressed on it, each newly pressed as a button's are; play is then played
-  with them (`GameHud.WithControlsHeld`). An action held only so is given by no button. The HUD's own parts are the
-  simplest (`AreaControl`); the controls laid over play on a touch screen are this game's (`TouchOverlay`). A control's
-  actions are asked for each time it is read, so they can follow play: MODERN's SHOT uses what is in Samus's hand as
-  an item's own button does (`ControlStyle.UsedBy`), the X-ray scope by the run it is held by, which MODERN has no
-  button for (#4858).
+- The parts of the HUD the pointer presses are `ScreenControl`s: each presses its intents for the update the pointer is
+  pressed on it, and play is played with them (`GameHud.WithControlsHeld`).
 - A finger is the pointer's too (#4836-#4838, #4844): let go soon and hardly moved, a tap, which presses where it let go
   (`Pointer.Tapped`); as it moves, a swipe a step the way it has moved most each time it has moved a step's length, an
   update at a time (`Pointer.Swiped`), which asks for the menus' direction that way (`GameInput.WasAsked`, which the menus
@@ -373,12 +398,12 @@ it is remembered.
   player sees what they tapped before the menu acts; a click takes at once and does not flash.
 - Play the player does not play, a demo, shows no controls on the screen (`PlayingMode.PlayerPlays`,
   `GameHud.ShowsControls`).
-- With the touch controls shown, a fresh jump as Samus spins toward a wall within reach jumps off it, turned from it,
-  with no press of the way away to ready the spin (#4853): too hard on a touch screen. For 300 ms after, the
-  way away is held for her in place of whatever is held across (#4854), in the input she plays by
-  (`Samus.HeldAwayIn`, from `InputOfPlay`), so a thumb still toward the wall does not steer her back into it. Not
-  while play is held to the cartridge's, and with the touch controls off the wall jump is the cartridge's alone.
-- Turning to face a way without moving is an action of its own (`GameAction.FaceLeft`, `FaceRight`, read as
+- With the touch controls' jump, as Samus spins toward a wall within reach she jumps off it, turned from it, with no press
+  of the way away to ready the spin (#4853): too hard on a touch screen. The scheme asks for it (`easy_wall_jump`), and
+  she says whether there is a wall. For 300 ms after, the way away is held for her in place of whatever is held across
+  (#4854), in the input she plays by (`Samus.Settles`), so a thumb still toward the wall does not steer her back into it. Not
+  while play is held to the cartridge's.
+- Turning to face a way without moving is an intent of its own (`GameAction.FaceLeft`, `FaceRight`, read as
   `Player.FaceAsked`): standing or crouched, the player turns as a tap of that way turns them, and does not walk.
 - The system's arrow hides as a controller's button is pressed, and shows again as the mouse moves.
 

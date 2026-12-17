@@ -98,7 +98,8 @@ de aspecto o de sonido cuando todos sus archivos son de estos tipos, y solo esas
 - idiomas (`languages/`);
 - filtros (`filters/`);
 - los colores de Samus (`samus/colours.json`), que da un conjunto de sprites;
-- los nombres de las imágenes (`pictures.json`).
+- los nombres de las imágenes (`pictures.json`);
+- esquemas de control (`controls/`), aunque TAS SYNC se juega con CLASSIC.
 
 Los detalles de un mod dicen CHANGES PLAY de un mod con alguna parte que lleva cualquier otra cosa.
 

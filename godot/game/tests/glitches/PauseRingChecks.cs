@@ -33,21 +33,21 @@ public sealed class PauseRingChecks
         int fadeIn = ((PauseScreen)play.Session.Mode).PageFade.InUpdates;
 
         // L does nothing on the cartridge's map: held, it turns back round the ring to the options.
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the map opens the options");
         play.Steps(fadeIn);
 
         // R from the options turns forward to the map, once they have faded out as a page does.
-        play.Step(Actions.AngleUp);
+        play.Step(Actions.MenuPageRight);
         StepUntil(play, () => play.Session.Mode is PauseScreen, [], "R pressed in the options turns to the pause screen's map");
 
         // R held turns to the equipment, as on the cartridge, and on to the options, which R does nothing on there.
-        int toOptions = StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleUp], "R held from the map turns through the equipment to the options");
+        int toOptions = StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageRight], "R held from the map turns through the equipment to the options");
         Expect.True(toOptions > 1, "the turn to the equipment came first");
         play.Steps(fadeIn);
 
         // L from the options turns back to the equipment.
         play.Step();
-        play.Step(Actions.AngleDown);
+        play.Step(Actions.MenuPageLeft);
         StepUntil(play, () => play.Session.Mode is PauseScreen, [], "L pressed in the options turns to the pause screen's equipment");
 
         // Item select on the pause screen opens the tester's debug page alone, not the settings (#4553, #4572), and item
@@ -56,10 +56,10 @@ public sealed class PauseRingChecks
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen is in use again");
         // Its page fades in from the turn, as it does turning from its own pages, and takes no input until it has.
         play.Steps(2 * fadeIn);
-        play.Step(Actions.ItemSelect);
+        play.Step(Actions.MenuOther);
         Expect.True(play.Session.Mode is OptionsMenuMode, "item select on the pause screen opens the debug page");
         play.Step();
-        play.Step(Actions.ItemSelect);
+        play.Step(Actions.MenuOther);
         StepUntil(play, () => play.Session.Mode is PauseScreen, [], "item select on the debug page hands back to the pause screen");
     }
 
@@ -82,16 +82,16 @@ public sealed class PauseRingChecks
         bool Listed() => pause.FindChild("Dash", owned: false) is not null;
         Expect.False(Listed(), "the pause opens on the map");
 
-        StepUntil(play, Listed, [Actions.AngleDown], "L held on the map turns to the objectives");
+        StepUntil(play, Listed, [Actions.MenuPageLeft], "L held on the map turns to the objectives");
         Expect.Equal(1, pause.FindChildren("Dash*", owned: false).Count, "the objectives not done have a dash");
         play.Steps(turn);
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the objectives turns to the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the objectives turns to the options");
         play.Steps(turn);
-        play.Step(Actions.AngleUp);
+        play.Step(Actions.MenuPageRight);
         StepUntil(play, () => play.Session.Mode is PauseScreen, [], "R pressed in the options turns back to the pause screen");
         Expect.True(Listed(), "which shows the objectives");
         play.Steps(turn);
-        StepUntil(play, () => !Listed(), [Actions.AngleUp], "R held on the objectives turns to the map");
+        StepUntil(play, () => !Listed(), [Actions.MenuPageRight], "R held on the objectives turns to the map");
     }
 
     /// <summary>Cancel does not leave the pause screen's CONFIG page: while paused it leaves no menu (#4752).</summary>
@@ -103,7 +103,7 @@ public sealed class PauseRingChecks
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         PageFade fade = ((PauseScreen)play.Session.Mode).PageFade;
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the map opens the options");
         play.Steps(fade.InUpdates);
 
         play.Step(GameAction.Cancel);
@@ -123,17 +123,17 @@ public sealed class PauseRingChecks
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         PageFade fade = ((PauseScreen)play.Session.Mode).PageFade;
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the map opens the options");
         play.Steps(fade.InUpdates);
 
-        play.Step(Actions.ItemSelect);
+        play.Step(Actions.MenuOther);
         play.Steps(fade.OutUpdates + fade.InUpdates + 2);
         Expect.True(play.Session.Mode is OptionsMenuMode, $"item select left the CONFIG page for {play.Session.Mode.GetType().Name}");
 
         // MAPPING confirmed on the button item select is mapped to opens its page, as the player reported it did not.
         var options = (OptionsMenuMode)play.Session.Mode;
         play.PointAt(Shown(play, options, "menu_mapping"), press: false);
-        play.Step(GameAction.Confirm, Actions.ItemSelect);
+        play.Step(GameAction.Confirm, Actions.MenuOther);
         play.Steps(fade.OutUpdates + fade.InUpdates + 2);
         Expect.True(play.Session.Mode is OptionsMenuMode, $"confirm on item select's button left the CONFIG page for {play.Session.Mode.GetType().Name}");
         Expect.True(Shows(play, options, "menu_reset_to_default"), "confirm on item select's button opened MAPPING");
@@ -152,10 +152,10 @@ public sealed class PauseRingChecks
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         play.Steps(((PauseScreen)play.Session.Mode).PageFade.InUpdates);
 
-        play.Step(GameAction.Confirm, Actions.ItemSelect);
+        play.Step(GameAction.Confirm, Actions.MenuOther);
         Expect.True(play.Session.Mode is PauseScreen, $"confirm on item select's button opened {play.Session.Mode.GetType().Name}");
         play.Step();
-        play.Step(Actions.ItemSelect);
+        play.Step(Actions.MenuOther);
         Expect.True(play.Session.Mode is OptionsMenuMode, "item select alone opens the debug page");
     }
 
@@ -172,7 +172,7 @@ public sealed class PauseRingChecks
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         int fadeIn = ((PauseScreen)play.Session.Mode).PageFade.InUpdates;
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the map opens the options");
         play.Steps(fadeIn);
         var options = (OptionsMenuMode)play.Session.Mode;
 
@@ -199,7 +199,7 @@ public sealed class PauseRingChecks
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         int fadeIn = ((PauseScreen)play.Session.Mode).PageFade.InUpdates;
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the map opens the options");
         play.Steps(fadeIn);
         var options = (OptionsMenuMode)play.Session.Mode;
 
@@ -226,7 +226,7 @@ public sealed class PauseRingChecks
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         PageFade fade = ((PauseScreen)play.Session.Mode).PageFade;
-        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.AngleDown], "L held on the map opens the options");
+        StepUntil(play, () => play.Session.Mode is OptionsMenuMode, [Actions.MenuPageLeft], "L held on the map opens the options");
         play.Steps(fade.InUpdates);
         var options = (OptionsMenuMode)play.Session.Mode;
 
@@ -239,12 +239,12 @@ public sealed class PauseRingChecks
         play.Session.Step(new GameInput([], [], ["pad:5"]));
         Expect.Equal("pad:5", play.Session.Options.ButtonsOf(Actions.AngleUp.Name).Single(), "the row has the button");
         for (int update = 0; update < fade.OutUpdates + fade.InUpdates + 2; update++)
-            play.Step(Actions.AngleUp);
+            play.Step(Actions.MenuPageRight);
         Expect.True(play.Session.Mode is OptionsMenuMode, $"the button given turned the page to {play.Session.Mode.GetType().Name}");
         Expect.True(Shows(play, options, "menu_reset_to_default"), "the Mapping page is shown yet");
 
         play.Step();
-        play.Step(Actions.AngleUp);
+        play.Step(Actions.MenuPageRight);
         StepUntil(play, () => play.Session.Mode is PauseScreen, [], "the button let go and pressed again turns the page");
     }
 

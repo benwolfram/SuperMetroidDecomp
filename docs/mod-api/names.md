@@ -39,9 +39,7 @@ The names of what Samus's equipment lets her do, which the game's code asks for 
 
 ## Actions
 
-Something the player can ask for, such as jumping, by name. Gameplay reads actions, never buttons; the player's bindings say which button gives which action. The engine names the actions its own states and menus need, and a game adds its own.
-
-The actions this game adds to the engine's own. Samus's states read these, never buttons.
+Something the player can ask for, such as jumping, by name: an intent. Play and the menus read these, never buttons; a control scheme says which the player's inputs ask for (control scheme). The engine names the ones its own states and menus need, and a game adds its own.
 
 | Name | What it is |
 | --- | --- |
@@ -54,24 +52,13 @@ The actions this game adds to the engine's own. Samus's states read these, never
 | `pause` | Pause the game. |
 | `confirm` | Accept, in a menu or a message. |
 | `cancel` | Go back, in a menu or a message. |
-| `menu_up` | Move up in a menu. The menus read their own directions, never the player's: a player may put the player's directions on other buttons, and the menus are still moved about (buttons of). |
+| `menu_up` | Move up in a menu. The menus read their own directions, never the player's: a player may put the player's directions on other buttons, and the menus are still moved about (menu buttons of). |
 | `menu_down` | Move down in a menu. |
 | `menu_left` | Move left in a menu. |
 | `menu_right` | Move right in a menu. |
-| `face_left` | Turn to face left without moving: the on-screen stick's inner zone. No button gives it; it is pressed by a control on the screen, and so is not among standard. |
+| `face_left` | Turn to face left without moving, as the on-screen stick's inner zone asks. |
 | `face_right` | Turn to face right without moving (face left). |
-| `run` | Run. |
-| `item_select` | Move on to the next item. |
-| `item_cancel` | Put the selected item away. |
-| `angle_up` | Aim diagonally up. |
-| `angle_down` | Aim diagonally down. |
-| `missile` | The Missile's item button: its SELECT in the Classic and GBA control styles, its use in the Modern. |
-| `super_missile` | The Super Missile's item button. |
-| `power_bomb` | The Power Bomb's item button. |
-| `xray` | The X-ray scope's item button. |
-| `grapple` | The grapple beam's item button. |
-| `arm` | The GBA control style's ARM: held, the item chosen is in her hand. |
-| `pause_on_equipment` | Pausing on the equipment page, not the map: what the pointer presses on the HUD's energy, with the pause. No button gives it. |
+| `menu_` | What the name of an intent only the menus read begins with, but for confirming and going back. |
 
 ## Amounts
 
@@ -246,6 +233,36 @@ The figures of the game so far that the words of a screen may write, each by its
 | `play_hours` | The hours of the time, in two figures, held at 99: of the time played, or on the ending of the time it shows. |
 | `play_minutes` | The minutes of the time past its hours, in two figures. |
 | `play_seconds` | The seconds of the time past its minutes, in two figures. |
+
+## Intents
+
+The intents this game adds to the engine's own: what play and the menus read, never buttons.
+
+| Name | What it is |
+| --- | --- |
+| `run` | Run. |
+| `item_select` | Move on to the next item. |
+| `item_cancel` | Put the selected item away. |
+| `angle_up` | Aim diagonally up. |
+| `angle_down` | Aim diagonally down. |
+| `choose_missile` | Choose the Missiles, or, chosen already, put them away for the beam. |
+| `choose_super_missile` | Choose the Super Missiles, or, chosen already, put them away for the beam. |
+| `choose_power_bomb` | Choose the Power Bombs, or, chosen already, put them away for the beam. |
+| `choose_xray` | Choose the X-ray scope, or, chosen already, put it away for the beam. |
+| `choose_grapple` | Choose the grapple beam, or, chosen already, put it away for the beam. |
+| `use_missile` | Fire a Missile at once, whatever is chosen. |
+| `use_super_missile` | Fire a Super Missile at once, whatever is chosen. |
+| `use_power_bomb` | Lay a Power Bomb at once, whatever is chosen. |
+| `use_xray` | Look through the X-ray scope while this is held, whatever is chosen. |
+| `use_grapple` | Fire the grapple beam, and keep it out while this is held, whatever is chosen. |
+| `use_in_hand` | Use whatever is in her hand: the shot, or, for the X-ray scope, looking through it. |
+| `ready_item` | Have the chosen item out while this is held. Under a scheme that answers it, held or not, the item is put away but while it is held. |
+| `stand_still` | On the ground, stand and not walk: the directions turn her and aim. In the air she steers as ever. |
+| `easy_wall_jump` | With the jump, jump off a wall within reach that she spins toward, with no turn away from it first. |
+| `pause_on_equipment` | With the pause, pause on the equipment page and not the map. |
+| `menu_page_left` | Turn the pause screen's page back. |
+| `menu_page_right` | Turn the pause screen's page on. |
+| `menu_other` | The menus' other button, the cartridge's SELECT: what it does is each screen's own. |
 
 ## Kinds of hit
 

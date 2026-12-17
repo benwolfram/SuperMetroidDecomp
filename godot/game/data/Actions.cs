@@ -2,8 +2,8 @@ using Engine.Input;
 
 namespace Game.Data;
 
-/// <summary>The actions this game adds to the engine's own. Samus's states read these, never buttons.</summary>
-[Engine.Mods.ModNames("Actions")]
+/// <summary>The intents this game adds to the engine's own: what play and the menus read, never buttons.</summary>
+[Engine.Mods.ModNames("Intents")]
 public static class Actions
 {
     /// <summary>Run.</summary>
@@ -11,13 +11,6 @@ public static class Actions
 
     /// <summary>Move on to the next item.</summary>
     public static GameAction ItemSelect { get; } = new("item_select");
-
-    /// <summary>
-    /// Whether <paramref name="input"/> asks a menu for item select's own doing (the pause screen's debug page, game over's
-    /// YES/NO, the save map's wait): item select pressed, but not with confirm, as one button the player mapped both to
-    /// gives them; that press is confirm's, which the menus keep.
-    /// </summary>
-    public static bool AsksItemSelectInMenu(GameInput input) => input.WasPressed(ItemSelect) && !input.WasPressed(GameAction.Confirm);
 
     /// <summary>Put the selected item away.</summary>
     public static GameAction ItemCancel { get; } = new("item_cancel");
@@ -28,49 +21,82 @@ public static class Actions
     /// <summary>Aim diagonally down.</summary>
     public static GameAction AngleDown { get; } = new("angle_down");
 
-    /// <summary>The Missile's item button (#4295): its SELECT in the Classic and GBA control styles, its use in the Modern.</summary>
-    public static GameAction Missile { get; } = new("missile");
+    /// <summary>Choose the Missiles, or, chosen already, put them away for the beam.</summary>
+    public static GameAction ChooseMissile { get; } = new("choose_missile");
 
-    /// <summary>The Super Missile's item button.</summary>
-    public static GameAction SuperMissile { get; } = new("super_missile");
+    /// <summary>Choose the Super Missiles, or, chosen already, put them away for the beam.</summary>
+    public static GameAction ChooseSuperMissile { get; } = new("choose_super_missile");
 
-    /// <summary>The Power Bomb's item button.</summary>
-    public static GameAction PowerBomb { get; } = new("power_bomb");
+    /// <summary>Choose the Power Bombs, or, chosen already, put them away for the beam.</summary>
+    public static GameAction ChoosePowerBomb { get; } = new("choose_power_bomb");
 
-    /// <summary>The X-ray scope's item button.</summary>
-    public static GameAction Xray { get; } = new("xray");
+    /// <summary>Choose the X-ray scope, or, chosen already, put it away for the beam.</summary>
+    public static GameAction ChooseXray { get; } = new("choose_xray");
 
-    /// <summary>The grapple beam's item button.</summary>
-    public static GameAction Grapple { get; } = new("grapple");
+    /// <summary>Choose the grapple beam, or, chosen already, put it away for the beam.</summary>
+    public static GameAction ChooseGrapple { get; } = new("choose_grapple");
 
-    /// <summary>The GBA control style's ARM: held, the item chosen is in her hand.</summary>
-    public static GameAction Arm { get; } = new("arm");
-
-    /// <summary>The item buttons, each with the thing it selects, in the order the Mapping page lists them.</summary>
-    public static IReadOnlyList<(GameAction Action, string Item)> ItemButtons { get; } =
+    /// <summary>Choosing an item, each with the thing it chooses (#4295, #4627): pressed by a scheme's button for it, or by the pointer on its icon on the HUD.</summary>
+    public static IReadOnlyList<(GameAction Action, string Item)> ItemChoices { get; } =
     [
-        (Missile, Amounts.Missiles), (SuperMissile, Amounts.SuperMissiles), (PowerBomb, Amounts.PowerBombs),
-        (Xray, Equipment.XrayScope), (Grapple, Equipment.GrappleBeam),
+        (ChooseMissile, Amounts.Missiles), (ChooseSuperMissile, Amounts.SuperMissiles), (ChoosePowerBomb, Amounts.PowerBombs),
+        (ChooseXray, Equipment.XrayScope), (ChooseGrapple, Equipment.GrappleBeam),
     ];
 
-    /// <summary>Every one of them that a button gives.</summary>
-    public static IReadOnlyList<GameAction> All { get; } =
-        [Run, ItemSelect, ItemCancel, AngleUp, AngleDown, Missile, SuperMissile, PowerBomb, Xray, Grapple, Arm];
+    /// <summary>Fire a Missile at once, whatever is chosen.</summary>
+    public static GameAction UseMissile { get; } = new("use_missile");
 
-    /// <summary>
-    /// Pausing on the equipment page, not the map: what the pointer presses on the HUD's energy (#4627), with the pause.
-    /// No button gives it.
-    /// </summary>
+    /// <summary>Fire a Super Missile at once, whatever is chosen.</summary>
+    public static GameAction UseSuperMissile { get; } = new("use_super_missile");
+
+    /// <summary>Lay a Power Bomb at once, whatever is chosen.</summary>
+    public static GameAction UsePowerBomb { get; } = new("use_power_bomb");
+
+    /// <summary>Look through the X-ray scope while this is held, whatever is chosen.</summary>
+    public static GameAction UseXray { get; } = new("use_xray");
+
+    /// <summary>Fire the grapple beam, and keep it out while this is held, whatever is chosen.</summary>
+    public static GameAction UseGrapple { get; } = new("use_grapple");
+
+    /// <summary>Using an item at once, each with the thing it uses (#4295): it is in her hand while the intent is held, and what was there before comes back after.</summary>
+    public static IReadOnlyList<(GameAction Action, string Item)> ItemUses { get; } =
+    [
+        (UseMissile, Amounts.Missiles), (UseSuperMissile, Amounts.SuperMissiles), (UsePowerBomb, Amounts.PowerBombs),
+        (UseXray, Equipment.XrayScope), (UseGrapple, Equipment.GrappleBeam),
+    ];
+
+    /// <summary>Use whatever is in her hand: the shot, or, for the X-ray scope, looking through it.</summary>
+    public static GameAction UseInHand { get; } = new("use_in_hand");
+
+    /// <summary>Have the chosen item out while this is held. Under a scheme that answers it, held or not, the item is put away but while it is held.</summary>
+    public static GameAction ReadyItem { get; } = new("ready_item");
+
+    /// <summary>On the ground, stand and not walk: the directions turn her and aim. In the air she steers as ever.</summary>
+    public static GameAction StandStill { get; } = new("stand_still");
+
+    /// <summary>With the jump, jump off a wall within reach that she spins toward, with no turn away from it first.</summary>
+    public static GameAction EasyWallJump { get; } = new("easy_wall_jump");
+
+    /// <summary>With the pause, pause on the equipment page and not the map.</summary>
     public static GameAction PauseOnEquipment { get; } = new("pause_on_equipment");
 
-    /// <summary>
-    /// Choosing an item, each with the thing it chooses: what the pointer presses on the item's icon on the HUD (#4627).
-    /// The item goes into her hand, or, in her hand already, is put away for the beam. No button gives them.
-    /// </summary>
-    public static IReadOnlyList<(GameAction Action, string Item)> HudChoices { get; } =
+    /// <summary>Turn the pause screen's page back.</summary>
+    public static GameAction MenuPageLeft { get; } = new("menu_page_left");
+
+    /// <summary>Turn the pause screen's page on.</summary>
+    public static GameAction MenuPageRight { get; } = new("menu_page_right");
+
+    /// <summary>The menus' other button, the cartridge's SELECT: what it does is each screen's own.</summary>
+    public static GameAction MenuOther { get; } = new("menu_other");
+
+    /// <summary>Whether <paramref name="input"/> asks a menu for its other button's doing, but not with confirm, as one button the player put both on gives them: that press is confirm's.</summary>
+    public static bool AsksOtherInMenu(GameInput input) => input.WasPressed(MenuOther) && !input.WasPressed(GameAction.Confirm);
+
+    /// <summary>Every one of them.</summary>
+    public static IReadOnlyList<GameAction> All { get; } =
     [
-        .. new[] { Amounts.Missiles, Amounts.SuperMissiles, Amounts.PowerBombs, Equipment.GrappleBeam, Equipment.XrayScope }
-            .Select(item => (new GameAction("choose_" + item), item)),
+        Run, ItemSelect, ItemCancel, AngleUp, AngleDown, .. ItemChoices.Select(choice => choice.Action), .. ItemUses.Select(use => use.Action),
+        UseInHand, ReadyItem, StandStill, EasyWallJump, PauseOnEquipment, MenuPageLeft, MenuPageRight, MenuOther,
     ];
 
     /// <summary>
@@ -82,7 +108,8 @@ public static class Actions
     /// <summary>
     /// The control each action of play is on in a new game: the cartridge's own layout of its controller's seven
     /// buttons that can be given an action. The cartridge keeps which is on which with each saved game; this game keeps it
-    /// with the player's settings, one set shared by every game (#4647).
+    /// with the player's settings, one set shared by every game (#4647). What the menus read of the cartridge's L, R and
+    /// SELECT is on those whatever the player has put on them, as the cartridge reads those buttons themselves.
     /// </summary>
     public static Dictionary<string, string> StandardControls => new()
     {
@@ -93,6 +120,9 @@ public static class Actions
         [ItemCancel.Name] = Controls.Y,
         [AngleUp.Name] = Controls.R,
         [AngleDown.Name] = Controls.L,
+        [MenuPageLeft.Name] = Controls.L,
+        [MenuPageRight.Name] = Controls.R,
+        [MenuOther.Name] = Controls.Select,
     };
 
     /// <summary>
@@ -114,8 +144,6 @@ public static class Actions
         [Controls.Select] = ["key:A", "pad:4"],
         [Controls.R] = ["key:D", "pad:10"],
         [Controls.L] = ["key:F", "pad:9"],
-        // The GBA style's ARM is on a control of its own: the right trigger, and a key beside the cartridge's.
-        [Arm.Name] = ["key:E", "axis:5+"],
     };
 }
 

@@ -93,7 +93,7 @@ public sealed class MoviePlayback : IDisposable
             // file the choice begins on gives them until the movie takes one (TakeFile).
             int chosen = kept.ChosenSlot - 1;
             if (CartridgeSave.Holds(_file.KeptMemory, chosen))
-                CartridgeSave.OfSlot(_file.KeptMemory, chosen, Engine.Content.ContentLibrary.ForProject()).ApplySettings(Session.Options, _definition.AllActions);
+                CartridgeSave.OfSlot(_file.KeptMemory, chosen, Engine.Content.ContentLibrary.ForProject()).ApplySettings(Session.Options, _definition.StandardControls);
         }
         else
         {
@@ -177,7 +177,7 @@ public sealed class MoviePlayback : IDisposable
         Game.Settings.PlayerSettings.TasSync.Set(options.Settings, true);
         _look.Apply(options.Settings);
         options.AddMissingControls(_definition.StandardControls);
-        _controller = new MovieController(_definition, options);
+        _controller = new MovieController();
         _loop = new GameLoop { Name = "MovieLoop" };
         _loop.Start(_definition, _controller, Engine.Content.ContentLibrary.ForProject(), Engine.Content.InstalledMods.None, new SaveFile(_saves, _definition.SaveSlots), options);
         _host.AddChild(_loop);
@@ -208,7 +208,8 @@ public sealed class MoviePlayback : IDisposable
     /// <summary>
     /// Makes the player's settings those of the file the movie has just taken, as the cartridge does, which keeps its own
     /// with each (the game keeps one set, #4647): a saved game's, or a new one's, the special settings off, in English, with
-    /// the standard controls. What the movie then changes in the options it changes from there.
+    /// the standard controls. What the file puts on no control, the menus' L, R and SELECT, is on its standard one. What the
+    /// movie then changes in the options it changes from there.
     /// </summary>
     private void TakeFile(int slot)
     {
@@ -229,7 +230,7 @@ public sealed class MoviePlayback : IDisposable
         foreach ((string name, string value) in file.Settings)
             options.Settings[name] = value;
         options.Controls = new Dictionary<string, string>(file.Controls);
-        options.ApplyBindings(_definition.AllActions);
+        options.AddMissingControls(_definition.StandardControls);
     }
 
     /// <summary>
@@ -246,7 +247,7 @@ public sealed class MoviePlayback : IDisposable
     }
 
     private GameInput InputOf(int held, int pressed) =>
-        (_controller ?? throw new InvalidOperationException("The game has not been begun.")).InputOf(held, pressed);
+        Session.Schemes.IntentsOf((_controller ?? throw new InvalidOperationException("The game has not been begun.")).SampleOf(held, pressed, Session.Schemes));
 
     /// <summary>
     /// Tells the game's sound program what the recording shows of the update about to be played: the states of the

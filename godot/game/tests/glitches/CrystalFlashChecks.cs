@@ -104,8 +104,11 @@ public sealed class CrystalFlashChecks
     private static GameAction[] GivenWith(GlitchPlay play, GameAction[] actions, bool keyboard)
     {
         Engine.Core.Options options = play.Session.Options;
+        ControlSchemes schemes = play.Session.Schemes;
         var buttons = actions.SelectMany(action => options.ButtonsOf(action.Name)).Where(button => button.StartsWith("key:", StringComparison.Ordinal) == keyboard).ToHashSet();
-        return [.. play.Session.Definition.AllActions.Where(action => options.ButtonsOf(action.Name).Any(buttons.Contains))];
+        if (buttons.Contains(FaceButtons.MenuButton(GameAction.Confirm, FaceLabels.Nintendo)!))
+            buttons.Add(InputMapping.PrintedConfirm);
+        return [.. schemes.InputsGivenBy(buttons).Select(input => new GameAction(input))];
     }
 
     /// <summary>

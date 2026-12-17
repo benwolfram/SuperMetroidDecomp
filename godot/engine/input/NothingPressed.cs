@@ -7,7 +7,7 @@ namespace Engine.Input;
 public sealed class NothingPressed : IInputSource
 {
     /// <inheritdoc/>
-    public IReadOnlySet<GameAction> TakeActionsDown() => new HashSet<GameAction>();
+    public IReadOnlySet<string> TakeInputsDown(ControlSchemes schemes) => new HashSet<string>();
 
     /// <inheritdoc/>
     public IReadOnlyList<string> TakeButtonsPressed() => [];

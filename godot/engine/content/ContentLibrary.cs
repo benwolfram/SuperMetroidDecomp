@@ -343,8 +343,11 @@ public sealed class ContentLibrary
     /// first folder laid over the tree that holds it. The game's own assets hold no code.
     /// </summary>
     /// <exception cref="ContentException">No folder laid over the tree holds it.</exception>
-    internal (Mods.ModThings Mod, int Module) LoadCode(string path)
+    /// <remarks>A control scheme's code, which a saved game does not keep its mod for, plays nothing else: only with <paramref name="forControls"/> is it given.</remarks>
+    internal (Mods.ModThings Mod, int Module) LoadCode(string path, bool forControls = false)
     {
+        if (!forControls && path.StartsWith(Input.ControlScheme.Folder + "/", StringComparison.Ordinal))
+            throw new ContentException(path, "is a control scheme's code, and nothing else goes by it.");
         string file = Replacement(path) ?? throw new ContentException(path, "is a file of code that no mod laid over the assets holds.");
         string full = Path.GetFullPath(file);
         string folder = _textures.Layers.First(layer => full.StartsWith(layer + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));

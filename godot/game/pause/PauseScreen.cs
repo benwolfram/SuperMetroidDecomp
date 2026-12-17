@@ -694,10 +694,10 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         if (StepPageTurn() is { } turning)
             return turning;
         // Item select mapped to the confirm button is confirm here: the equipment page's switch, the map page's A.
-        if (Actions.AsksItemSelectInMenu(input))
+        if (Actions.AsksOtherInMenu(input))
             return InUse.OpensDebug;
-        bool forward = _repeating.Contains(OnButton(Controls.R)) || PressedOn(input, _sides?.Right);
-        bool back = _repeating.Contains(OnButton(Controls.L)) || PressedOn(input, _sides?.Left);
+        bool forward = _repeating.Contains(Actions.MenuPageRight) || PressedOn(input, _sides?.Right);
+        bool back = _repeating.Contains(Actions.MenuPageLeft) || PressedOn(input, _sides?.Left);
         if (_pageShown == Page.Map)
         {
             if (forward)
@@ -706,11 +706,11 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 BeginPageTurn(BeforeMap);
             bool leaving = Leaves(input);
 
-            // VARIA's switch to the map of another area explored (#3032), on the cartridge's A, which the map page has
-            // no other use for. It
+            // VARIA's switch to the map of another area explored (#3032), on confirm, which the map page has no other use
+            // for. It
             // takes a turn of the page, through which the cartridge takes no press, so it is set aside where play is
             // held to the cartridge's.
-            if (!leaving && _turn == PageTurn.None && !CartridgePlay.Holds(Session) && _repeating.Contains(OnButton(Controls.A))
+            if (!leaving && _turn == PageTurn.None && !CartridgePlay.Holds(Session) && _repeating.Contains(GameAction.Confirm)
                 && NextArea() is { Length: > 0 } next)
             {
                 BeginAreaSwitch(next);
@@ -757,8 +757,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     public bool? TurnsFromOptions(GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        bool forward = input.WasPressed(OnButton(Controls.R)) || PressedOn(input, _optionsSides?.Right);
-        if (!forward && !input.WasPressed(OnButton(Controls.L)) && !PressedOn(input, _optionsSides?.Left))
+        bool forward = input.WasPressed(Actions.MenuPageRight) || PressedOn(input, _optionsSides?.Right);
+        if (!forward && !input.WasPressed(Actions.MenuPageLeft) && !PressedOn(input, _optionsSides?.Left))
             return null;
         Sound(sounds => sounds.Page);
         return forward;
@@ -811,13 +811,6 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// what is held so has stayed the same for more updates than the delay, and on every update after until it changes.
     /// </summary>
     private void StepHeldRepeat(GameInput input) => Session.Service<PauseHeldButtons>().Take(input, Data().HeldRepeatDelay);
-
-    /// <summary>
-    /// The action of play on one of the cartridge's buttons. The pages are turned by its own L and R, whatever the player
-    /// has put on them, as the cartridge reads those buttons themselves: each carries one action of play, held while it
-    /// is held.
-    /// </summary>
-    private GameAction OnButton(string control) => Actions.Play.Single(action => Session.Options.ControlOf(action.Name) == control);
 
     /// <summary>
     /// Whether pause, held long enough, or the pointer pressed on the middle of the bar, its EXIT and START (#4848), leaves

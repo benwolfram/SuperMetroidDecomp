@@ -120,7 +120,7 @@ public sealed class ReduxEquipmentPageChecks
                 throw new CheckFailedException($"The pause screen did not come into use: {play.Session.Mode?.GetType().Name}, {(play.Session.Mode as PauseScreen)?.Doing}.");
             bool used = play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse };
             inUse += used ? 1 : 0;
-            play.Step(used && inUse <= 40 ? [Game.Data.Actions.AngleUp] : []);
+            play.Step(used && inUse <= 40 ? [Game.Data.Actions.MenuPageRight] : []);
         }
 
         return play;

@@ -40,6 +40,7 @@ public sealed class GameSession
         Saves = saves;
         Options = options;
         Settings = new SettingValues(options.Settings);
+        Schemes = new ControlSchemes(this);
         LayMods();
         Random = new GameRandom(definition.CreateRandomSequence());
         Services = definition.CreateServices();
@@ -219,6 +220,9 @@ public sealed class GameSession
 
     /// <summary>The player's settings.</summary>
     public Options Options { get; }
+
+    /// <summary>The control schemes the session is played with, which turn the player's inputs into what they want.</summary>
+    public ControlSchemes Schemes { get; }
 
     /// <summary>
     /// The save slot this session's game is saved to, numbered from 1: the slot last chosen, which the saves keep
@@ -582,8 +586,32 @@ public sealed class GameSession
     public long UpdateNumber { get; private set; }
 
     /// <summary>
-    /// Plays one update: the mode in control runs, the mode it names takes over if it is a different one, and the clock
-    /// moves on.
+    /// Plays one update by what the player did in it, which the control schemes turn into what they want. One whose code
+    /// fails is set aside with its mod, so that it does not fail again on the next, and play stops to tell of it.
+    /// </summary>
+    public void Step(InputSample sample)
+    {
+        ArgumentNullException.ThrowIfNull(sample);
+        GameInput input;
+        try
+        {
+            input = Schemes.IntentsOf(sample);
+        }
+        catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+        {
+            GD.PrintErr($"[update {UpdateNumber}] the control scheme of the mod \"{failure.Mod}\" failed: {exception}");
+            Mods.SetAside(failure);
+            _untold = failure;
+            LayMods();
+            input = GameInput.None;
+        }
+
+        Step(input);
+    }
+
+    /// <summary>
+    /// Plays one update by what the player wants in it: the mode in control runs, the mode it names takes over if it is a
+    /// different one, and the clock moves on.
     /// </summary>
     public void Step(GameInput input)
     {

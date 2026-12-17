@@ -27,6 +27,9 @@ public partial class ModFailureMode(ModFailure failure) : GameMode
     /// <summary>Where the rows begin, beneath the lines.</summary>
     private const int RowsY = 176;
 
+    /// <summary>The mod that failed may be the one the controls go by.</summary>
+    public override bool IsOnGameControls => true;
+
     private readonly TapTake _tapTake = new();
     private OptionsMenuData? _data;
     private CinematicSprite? _cursor;

@@ -123,11 +123,17 @@ public partial class SuperMetroid : GameDefinition
     /// <summary>
     /// A mod's file is only look or sound (#4860) where it is a picture, a sound or a piece of music (the game's Ogg, or a
     /// player's MSU-1 or WAV track), a sound's list of layers, a language's words, a RetroArch filter's file, Samus's
-    /// colours, which a sprite set gives, or the list of the pictures' names. Every other data file may change play.
+    /// colours, which a sprite set gives, or the list of the pictures' names; or a control scheme's, its code among them
+    /// (<see cref="Schemes.ScriptedScheme"/>). Every other data file may change play.
     /// </summary>
     public override bool IsLookOrSound(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        // How the game is asked is the player's, whatever game they go on with (#5088): TAS SYNC sets the scheme aside itself.
+        if (path.StartsWith(Engine.Input.ControlScheme.Folder + "/", StringComparison.Ordinal))
+            return true;
+
         // Code may do anything code can, wherever it lies.
         if (path.EndsWith(Engine.Content.ModCheck.CodeEnding, StringComparison.OrdinalIgnoreCase))
             return false;
@@ -188,12 +194,17 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.World.Objects.ItemAnnouncement AnnouncesItem(GameSession session, Engine.World.Objects.ItemType type) =>
         Settings.NoItemFanfare.Announces(session, type);
 
-    /// <summary>
-    /// Play goes by the input as the control style reads it (<see cref="Settings.ControlStyle"/>), with the way away from
-    /// a wall held in it for as long as the touch controls' wall jump holds it for her (<see cref="Samus.HeldAwayIn"/>).
-    /// </summary>
-    public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) =>
-        ((Samus)session.Player).HeldAwayIn(Game.Settings.ControlStyle.Interprets(session, input));
+    /// <summary>The game's own controls are CLASSIC, the cartridge's.</summary>
+    public override Engine.Input.ControlScheme FirstScheme => Schemes.ClassicScheme.Instance;
+
+    /// <summary>Play goes by the player's STYLE (<see cref="Schemes.InstalledSchemes.Play"/>).</summary>
+    public override Engine.Input.ControlScheme SchemeOfPlay(GameSession session) => Schemes.InstalledSchemes.Of(session).Play(session);
+
+    /// <inheritdoc/>
+    public override Engine.Input.ControlScheme MenuScheme => Schemes.PlayInputs.Menus;
+
+    /// <summary>Samus settles what she can of what is wanted before her states read it (<see cref="Samus.Settles"/>).</summary>
+    public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) => ((Samus)session.Player).Settles(input);
 
     /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);
@@ -210,7 +221,7 @@ public partial class SuperMetroid : GameDefinition
     /// demos is due, the elevator's journey, what was held on the pause screen from one pause to the next, the
     /// count of steps the cartridge's gradual fades share, the count Ceres's falling ceiling goes by, the pace of a
     /// stride the cartridge never wrote, the explored maps the cartridge keeps for its scroll checks, and the tester's
-    /// assists, and the looks shown as the player's settings have them.
+    /// assists, the looks shown as the player's settings have them, and the control schemes there are to choose from.
     /// </summary>
     public override IReadOnlyList<ISessionService> CreateServices() =>
     [
@@ -228,6 +239,7 @@ public partial class SuperMetroid : GameDefinition
         new Compatibility.KeptExploredMaps(),
         CreateAssists(),
         new Settings.ShownSettings(Filters.UndrawablePresets.OfPlayer()),
+        new Schemes.InstalledSchemes(),
     ];
 
     /// <summary>Makes the schedule of the title's demos for a session: the title's own, a set each time it is left alone.</summary>

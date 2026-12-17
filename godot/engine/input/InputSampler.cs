@@ -1,16 +1,16 @@
 namespace Engine.Input;
 
 /// <summary>
-/// Makes each update's <see cref="GameInput"/>. It asks its source once per update, and from what was down in the
+/// Makes each update's <see cref="InputSample"/>. It asks its source once per update, and from what was down in the
 /// update before works out what is newly pressed. Nothing else reads the player's devices.
 /// </summary>
 public sealed class InputSampler
 {
-    /// <summary>Where the actions come from.</summary>
+    /// <summary>Where the inputs come from.</summary>
     private readonly IInputSource _source;
 
-    /// <summary>The actions that were down in the update before.</summary>
-    private IReadOnlySet<GameAction> _downLastUpdate = new HashSet<GameAction>();
+    /// <summary>The inputs that were down in the update before.</summary>
+    private IReadOnlySet<string> _downLastUpdate = new HashSet<string>();
 
     /// <summary>A sampler reading <paramref name="source"/>.</summary>
     public InputSampler(IInputSource source)
@@ -19,12 +19,12 @@ public sealed class InputSampler
         _source = source;
     }
 
-    /// <summary>The input for this update. Called once per update, by the game loop.</summary>
-    public GameInput Sample()
+    /// <summary>What the player does in this update with the inputs of <paramref name="schemes"/>. Called once per update, by the game loop.</summary>
+    public InputSample Sample(ControlSchemes schemes)
     {
-        IReadOnlySet<GameAction> down = _source.TakeActionsDown();
-        var pressed = down.Where(action => !_downLastUpdate.Contains(action)).ToList();
-        _downLastUpdate = new HashSet<GameAction>(down);
-        return new GameInput(down, pressed, _source.TakeButtonsPressed(), _source.TakePointer(), _source.TakeTouches());
+        IReadOnlySet<string> down = _source.TakeInputsDown(schemes);
+        var pressed = down.Where(input => !_downLastUpdate.Contains(input)).ToHashSet();
+        _downLastUpdate = new HashSet<string>(down);
+        return new InputSample(down, pressed, _source.TakeButtonsPressed(), _source.TakePointer(), _source.TakeTouches());
     }
 }

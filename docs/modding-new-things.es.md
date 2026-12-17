@@ -244,9 +244,66 @@ compruebe Luau, sus tipos están en [`mod-api/rebirth.d.luau`](mod-api/rebirth.d
 | una respuesta a un momento | `"runs"` en una regla: la función `on_` y el nombre del momento recibe la sala y de quién fue |
 | una forma de jugar | `modes/<nombre>.json`, `{ "name", "description", "code" }`: se ofrece al empezar una partida, tras la dificultad |
 | una página propia | `pages/<nombre>.json`, `{ "name", "code" }`: se abre desde la página de tu mod |
+| una forma de usar los controles | `controls/<nombre>.json` y su código al lado: [Controles](#controles) |
 
 Los `"numbers"` de una definición son para su código: `self:number("speed")` da uno, y así otra definición puede usar el mismo
 código con otros números.
+
+### Controles
+
+Un esquema de control convierte lo que el jugador pulsa en lo que quiere hacer. Se ofrece junto a CLASSIC y MODERN como STYLE en
+OPTIONS, CONTROLS, o, para una pantalla táctil, como SCHEME. Sus datos, `controls/<nombre>.json`, dicen qué entradas tiene, que es a
+lo que el jugador asigna botones:
+
+```json
+{
+  "name": "AIM LOCK",
+  "for": "physical",
+  "code": "controls/aim_lock.luau",
+  "inputs": {
+    "left": { "name": "mapping_left" },
+    "right": { "name": "mapping_right" },
+    "up": { "name": "mapping_up" },
+    "aim_lock": { "name": "AIM LOCK", "buttons": ["key:F", "pad:9"] }
+  }
+}
+```
+
+Su código da una función, `step`, que se llama una vez por actualización con lo que hace cada entrada. Devuelve
+[intenciones](mod-api/names.md#intents):
+
+```lua
+--!strict
+local Scheme = {}
+
+function Scheme.step(self, inputs)
+	return {
+		left = inputs.left,
+		right = inputs.right,
+		up = inputs.up,
+		stand_still = inputs.aim_lock,
+	}
+end
+
+return Scheme
+```
+
+- `inputs.left.held` dice si está pulsada, e `inputs.left.pressed` si se pulsó en esta actualización. Pasa una entrada tal cual, o
+  da `true` o `false`. Una intención que no das no se pide.
+- No se te dice qué tiene Samus ni dónde está: di lo que el jugador quiere, y el juego hace lo que se pueda.
+- Una entrada con el nombre de una del juego (`left`, `jump`, `missile`) empieza en los botones que el jugador tiene para ella. Un
+  `name` puede ser el nombre de unas palabras del juego, que están en todos los idiomas, o las palabras mismas.
+- Para una pantalla táctil, `"for": "touch"`, no des `buttons`, sino dónde va cada entrada, en `screen`:
+  `"jump": { "corner": "bottom_right", "at": { "x": 34, "y": 52 }, "size": 66 }`. Una de `"kind": "stick"` dice cuánto se inclina,
+  `inputs.move.x` y `.y`, de -1 a 1.
+- Un esquema con entradas llamadas `menu_up`, `menu_down`, `menu_left`, `menu_right`, `confirm` y `cancel`, todas ellas, maneja
+  también los menús. Uno sin ninguna deja los menús al juego.
+- Las palabras `<objeto>_controls_<nombre>`, como `missile_tank_controls_aim_lock`, dicen en el mensaje de un objeto cómo se usa con
+  tu esquema.
+- Todo lo de un esquema va en `controls/`, que nada más de tu mod puede usar. No cambia el juego: una partida guardada no lo
+  conserva, y TAS SYNC se juega con CLASSIC.
+
+El mod GBA del propio proyecto ([`Mods/gba`](../Mods/gba)) es uno completo.
 
 ### Sonidos propios
 

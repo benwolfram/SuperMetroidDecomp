@@ -14,8 +14,8 @@ public sealed class InputPlayback : IInputSource
     /// <summary>The player's files the recording starts from, by their path within the player's folder, each its text.</summary>
     private readonly Dictionary<string, string> _files;
 
-    /// <summary>Each update's actions held, buttons pressed, pointer and fingers, the first update's first.</summary>
-    private readonly List<(GameAction[] Held, string[] Buttons, Pointer Pointer, Touch[] Touches)> _updates;
+    /// <summary>Each update's inputs down, by name, buttons pressed, pointer and fingers, the first update's first.</summary>
+    private readonly List<(string[] Held, string[] Buttons, Pointer Pointer, Touch[] Touches)> _updates;
 
     /// <summary>The picture's size as of each update it changed on, in order.</summary>
     private readonly List<(long Update, int Width, int Height)> _screens;
@@ -26,7 +26,7 @@ public sealed class InputPlayback : IInputSource
     /// <summary>The mods that change play the session started with.</summary>
     private readonly IReadOnlyList<Content.SavedMod> _mods;
 
-    private InputPlayback(string file, Dictionary<string, string> files, IReadOnlyList<Content.SavedMod> mods, List<(GameAction[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
+    private InputPlayback(string file, Dictionary<string, string> files, IReadOnlyList<Content.SavedMod> mods, List<(string[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
     {
         File = file;
         _files = files;
@@ -70,7 +70,7 @@ public sealed class InputPlayback : IInputSource
                 foreach ((string name, string save) in Required(file, 0, start.Saves, "saves"))
                     files[$"{InputRecording.SavesFolder}/{name}"] = save;
                 break;
-            case InputRecording.Form:
+            case 2 or InputRecording.Form:
                 foreach ((string name, string text) in Required(file, 0, start.Files, "files"))
                     files[name] = text;
                 break;
@@ -78,7 +78,7 @@ public sealed class InputPlayback : IInputSource
                 throw new InvalidDataException($"{file} is no recording of a form this game plays: its first line is {lines[0]}.");
         }
 
-        var updates = new List<(GameAction[], string[], Pointer, Touch[])>();
+        var updates = new List<(string[], string[], Pointer, Touch[])>();
         var screens = new List<(long, int, int)>();
 
         // The pointer stays where it last moved to, as the recording writes where it stands only as it moves.
@@ -110,7 +110,7 @@ public sealed class InputPlayback : IInputSource
                     touches = [.. fingers.Select(finger => new Touch(finger[2], new Godot.Vector2I(finger[0], finger[1])))];
                 }
 
-                updates.Add(([.. held.Select(action => new GameAction(action))], [.. Required(file, index, line.Buttons, "buttons")], pointer, touches));
+                updates.Add(([.. held], [.. Required(file, index, line.Buttons, "buttons")], pointer, touches));
             }
             else if (line.Screen is { } screen)
             {
@@ -170,27 +170,27 @@ public sealed class InputPlayback : IInputSource
     public bool ScreenChangesOn(long update) => _screens.Any(screen => screen.Update == update);
 
     /// <inheritdoc/>
-    /// <remarks>The next update's actions held; once the recording is over, none.</remarks>
-    public IReadOnlySet<GameAction> TakeActionsDown()
+    /// <remarks>The next update's inputs down; once the recording is over, none.</remarks>
+    public IReadOnlySet<string> TakeInputsDown(ControlSchemes schemes)
     {
         _given++;
-        return _given <= _updates.Count ? new HashSet<GameAction>(_updates[_given - 1].Held) : new HashSet<GameAction>();
+        return _given <= _updates.Count ? _updates[_given - 1].Held.ToHashSet() : new HashSet<string>();
     }
 
     /// <inheritdoc/>
-    /// <remarks>The buttons the recording has going down in the update whose actions were last given.</remarks>
+    /// <remarks>The buttons the recording has going down in the update whose inputs were last given.</remarks>
     public IReadOnlyList<string> TakeButtonsPressed() => _given >= 1 && _given <= _updates.Count ? _updates[_given - 1].Buttons : [];
 
     /// <inheritdoc/>
     /// <remarks>
-    /// The pointer the recording has in the update whose actions were last given; once the recording is over, where it
+    /// The pointer the recording has in the update whose inputs were last given; once the recording is over, where it
     /// last stood, asked nothing.
     /// </remarks>
     public Pointer TakePointer() => _given >= 1 && _given <= _updates.Count ? _updates[_given - 1].Pointer
         : _updates.Count > 0 ? _updates[^1].Pointer with { Moved = false, Pressed = false, Back = false, Wheel = 0 } : Pointer.None;
 
     /// <inheritdoc/>
-    /// <remarks>The fingers the recording has in the update whose actions were last given; once the recording is over, none.</remarks>
+    /// <remarks>The fingers the recording has in the update whose inputs were last given; once the recording is over, none.</remarks>
     public IReadOnlyList<Touch> TakeTouches() => _given >= 1 && _given <= _updates.Count ? _updates[_given - 1].Touches : [];
 
     /// <summary>Fills a line's class from line <paramref name="index"/> of the recording.</summary>

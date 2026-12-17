@@ -96,7 +96,8 @@ is one of these, and only those parts stay on under TAS SYNC:
 - languages (`languages/`);
 - filters (`filters/`);
 - Samus's colours (`samus/colours.json`), which a sprite set gives;
-- the pictures' names (`pictures.json`).
+- the pictures' names (`pictures.json`);
+- control schemes (`controls/`), though TAS SYNC plays by CLASSIC.
 
 A mod's details say CHANGES PLAY of a mod with any part that holds anything else.
 

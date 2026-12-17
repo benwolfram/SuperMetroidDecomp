@@ -72,7 +72,7 @@ All optional, except the map tiles.
 - Infinite Space Jump (VARIA)
 - Map tiles (VARIA)
 - Super Metroid Redux's physics, Heavy Physics and weapon cooldowns, as a mod on the MODS page, each an option of it
-- [Classic, GBA and Modern controls](#control-styles)
+- [Classic, Modern and GBA controls](#control-styles); mods can add more (from 2.1.0)
 - Languages: English, Japanese and Brazilian Portuguese, with Spanish, French and Italian from 2.0.0; mods can add more
 - Saved games imported from a cartridge's or an emulator's `.srm` or `.sav` file (from 2.0.0)
 - Auto run
@@ -83,8 +83,11 @@ All optional, except the map tiles.
 
 - **Classic:** the original controls. Item select cycles through Missiles, Super Missiles, Power Bombs, Grapple and
   X-Ray; each item can also have a button of its own that selects it.
-- **GBA:** Classic, except the selected item is only readied while ARM is held, as in Zero Mission and Fusion.
 - **Modern:** no item select. Each item has its own button that uses it at once.
+- **GBA:** Classic, except the selected item is only readied while ARM is held, as in Zero Mission and Fusion. From 2.1.0 it is
+  a mod: install GBA Controls on the MODS page, then choose it as the STYLE.
+- **Others:** from 2.1.0 a mod can give a style of its own, for buttons or for a touch screen
+  ([how](docs/modding-new-things.md#controls)).
 
 A controller that reports its buttons wrongly (L read as R, A and B swapped) can be given a
 [custom controller layout](docs/custom-controller-layout.md) (Windows).

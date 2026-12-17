@@ -17,10 +17,7 @@ namespace Engine.Core;
 [GlobalClass]
 public abstract partial class GameDefinition : Resource
 {
-    /// <summary>
-    /// The names of the actions this game adds to the engine's own. Each is also the name of an action in Godot's input
-    /// map, where the player's buttons are bound to it.
-    /// </summary>
+    /// <summary>The names of the intents this game adds to the engine's own (<see cref="Engine.Input.GameAction"/>).</summary>
     [Export]
     public string[] Actions { get; set; } = [];
 
@@ -37,9 +34,18 @@ public abstract partial class GameDefinition : Resource
     /// </summary>
     public abstract IReadOnlyDictionary<string, string> StandardControls { get; }
 
-    /// <summary>Every action there is: the engine's own and this game's.</summary>
+    /// <summary>Every intent there is: the engine's own and this game's.</summary>
     public IReadOnlyList<Engine.Input.GameAction> AllActions =>
         [.. Engine.Input.GameAction.Standard, .. Actions.Select(name => new Engine.Input.GameAction(name))];
+
+    /// <summary>The control scheme the game is played with until the player chooses another, which is the game's own and on its own controls.</summary>
+    public abstract Engine.Input.ControlScheme FirstScheme { get; }
+
+    /// <summary>The control scheme play goes by now, as the player chose it: asked each update.</summary>
+    public abstract Engine.Input.ControlScheme SchemeOfPlay(GameSession session);
+
+    /// <summary>The menus' own control scheme, which is read beside the one of play.</summary>
+    public abstract Engine.Input.ControlScheme MenuScheme { get; }
 
     /// <summary>
     /// How an exported game that starts with no assets, or another version's, has them made from a file the player
@@ -309,8 +315,8 @@ public abstract partial class GameDefinition : Resource
     public abstract ItemAnnouncement AnnouncesItem(GameSession session, ItemType type);
 
     /// <summary>
-    /// The input the player plays an update of play by, from what they are doing (<paramref name="input"/>): asked each
-    /// update a room hands the player their input.
+    /// The input the player plays an update of play by, from what they want (<paramref name="input"/>): what the game
+    /// settles of an intent before the player's states read it. Asked each update a room hands the player their input.
     /// </summary>
     public abstract Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input);
 

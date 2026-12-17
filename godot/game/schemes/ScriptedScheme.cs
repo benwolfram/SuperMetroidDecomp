@@ -1,0 +1,284 @@
+using Engine.Content;
+using Engine.Input;
+using Engine.Mods;
+using Godot;
+using Rebirth.Scripting;
+using Rebirth.Shared;
+using Rebirth.Values;
+
+namespace Game.Schemes;
+
+/// <summary>
+/// A way to play with the controls that is a mod's code (#5088). Its data says which inputs it has; once an update its code is
+/// given what each is doing, and gives what the player wants. What you keep in <c>self</c> is there on the next update.
+/// </summary>
+[ModKind("scheme")]
+[ModCodeTypes("""
+    -- What an input of the scheme is doing: whether it is down, whether it went down on this update, and for a stick how far it is pulled each way, from -1 to 1, right and down being more.
+    export type SchemeInput = { held: boolean, pressed: boolean, x: number, y: number }
+
+    -- What the player wants, by the names of the game's intents: an input passed on as it is, or true or false. One left out is not answered.
+    export type SchemeIntents = { [string]: SchemeInput | boolean }
+
+    -- What the code of a control scheme gives.
+    export type SchemeCode = {
+        -- One update: what the player wants, by what the scheme's own inputs are doing, each by its name. One the scheme does not declare is an error to ask for.
+        step: (self: Scheme, inputs: { [string]: SchemeInput }) -> SchemeIntents,
+        [string]: any,
+    }
+    """)]
+internal sealed class SchemeCode
+{
+    /// <summary>
+    /// What calls a scheme's code, in its own language, as tables do not cross to it: <c>input</c> notes what an input is
+    /// doing, and <c>step</c> has the scheme's own <c>step</c> answer, its answer written as words: each intent's name and, after
+    /// a colon, <c>y</c> for true, <c>n</c> for false, and for an input's state <c>s</c> with <c>h</c> where held and <c>p</c> where pressed.
+    /// </summary>
+    private const string Caller = """
+        --!strict
+        local inputs: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
+        local Caller = {}
+
+        function Caller.input(self: any, name: string, held: boolean, pressed: boolean, x: number, y: number)
+            if not inputs[self] then
+                inputs[self] = setmetatable({}, { __index = function(_, asked)
+                    error(`the scheme declares no input "{asked}"`, 2)
+                end })
+            end
+            rawset(inputs[self], name, { held = held, pressed = pressed, x = x, y = y })
+        end
+
+        function Caller.step(self: any, file: string): string
+            local answered = self:step(inputs[self])
+            if type(answered) ~= "table" then
+                error(`{file}:1: step gives no table of intents`, 0)
+            end
+            local words = {}
+            for name, state in answered do
+                local word
+                if type(state) == "boolean" then
+                    word = if state then "y" else "n"
+                elseif type(state) == "table" and type(state.held) == "boolean" and type(state.pressed) == "boolean" then
+                    word = "s" .. (if state.held then "h" else "") .. (if state.pressed then "p" else "")
+                else
+                    error(`{file}:1: step answers "{name}" with neither true, false nor an input`, 0)
+                end
+                table.insert(words, `{name}:{word}`)
+            end
+            return table.concat(words, " ")
+        end
+
+        return Caller
+        """;
+
+    /// <summary>The caller's file, as an error in it would name it, and its functions in each mod's code it has been loaded into.</summary>
+    private const string CallerFile = "the game's caller of control schemes";
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LuauMod, Tuple<int, int>> Callers = [];
+
+    private readonly string _file;
+    private readonly ModPart _part;
+    private readonly Tuple<int, int> _caller;
+    private readonly Dictionary<string, InputState> _given = new(StringComparer.Ordinal);
+    private readonly HeldIntents _asked = new();
+
+    /// <summary>The code in <paramref name="content"/>'s file <paramref name="file"/>.</summary>
+    /// <exception cref="ModCodeException">It cannot be run, or gives no <c>step</c>.</exception>
+    public SchemeCode(ContentLibrary content, string file)
+    {
+        _file = file;
+        _part = new ModPart(content, file, this, forControls: true);
+        if (_part.Find("step") is null)
+            throw _part.Lacks("step");
+        LuauMod code = _part.Things.Code;
+        if (!Callers.TryGetValue(code, out Tuple<int, int>? caller))
+        {
+            int module = code.Load(CallerFile, Caller);
+            Callers.Add(code, caller = Tuple.Create(
+                code.Find(module, "input") ?? throw new InvalidOperationException("The caller of control schemes has no \"input\"."),
+                code.Find(module, "step") ?? throw new InvalidOperationException("The caller of control schemes has no \"step\".")));
+        }
+
+        _caller = caller;
+    }
+
+    /// <summary>The names of the intents there are.</summary>
+    private static readonly HashSet<string> Intents = [.. GameAction.Standard.Concat(Data.Actions.All).Select(action => action.Name)];
+
+    /// <summary>One update: gives the code what each of <paramref name="declared"/> is doing, and answers in <paramref name="intents"/> as it does.</summary>
+    /// <exception cref="ModCodeException">The code failed, or answered what is no intent.</exception>
+    public void Step(IReadOnlyList<SchemeInput> declared, SchemeInputs inputs, SchemeIntents intents)
+    {
+        LuauMod code = _part.Things.Code;
+        foreach (SchemeInput input in declared)
+        {
+            InputState state = inputs[input.Name];
+            if (_given.TryGetValue(input.Name, out InputState before) && before == state)
+                continue;
+            _given[input.Name] = state;
+            code.Call(_caller.Item1, [_part.Self, ModValue.Of(input.Name), ModValue.Of(state.Held), ModValue.Of(state.Pressed), ModValue.Of(state.X), ModValue.Of(state.Y)], []);
+        }
+
+        Span<ModValue> answer = new ModValue[1];
+        code.Call(_caller.Item2, [_part.Self, ModValue.Of(_file)], answer);
+        var held = new List<GameAction>();
+        foreach (string word in answer[0].Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int colon = word.LastIndexOf(':');
+            string name = word[..colon], state = word[(colon + 1)..];
+            if (!Intents.Contains(name))
+                throw new ModCodeException(code.Mod, $"{_file}:1: step answers \"{name}\", which is none of the game's intents");
+            var intent = new GameAction(name);
+            if (state == "y")
+                held.Add(intent);
+            else
+                intents.Give(intent, new InputState(state.Contains('h', StringComparison.Ordinal), state.Contains('p', StringComparison.Ordinal)));
+        }
+
+        _asked.Give(intents, held);
+    }
+
+    /// <summary>The scheme is left, and what its code kept with it.</summary>
+    public void LetGo() => _part.LetGo();
+}
+
+/// <summary>A control scheme of a mod's for the player's buttons: its data in <see cref="ControlScheme.Folder"/>, and its code (<see cref="SchemeCode"/>).</summary>
+public sealed class ScriptedScheme : ControlScheme
+{
+    private const string Ending = ".json";
+    private readonly SchemeCode _code;
+
+    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has.</summary>
+    public ScriptedScheme(ContentLibrary content, string name)
+    {
+        ControlSchemeData data = Read(content, name);
+        Name = name;
+        Inputs = InputsOf(data);
+        _code = new SchemeCode(content, data.Code);
+    }
+
+    /// <inheritdoc/>
+    public override string Name { get; }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<SchemeInput> Inputs { get; }
+
+    /// <inheritdoc/>
+    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(intents);
+        _code.Step(Inputs, inputs, intents);
+    }
+
+    /// <summary>The scheme is left, and what its code kept with it.</summary>
+    public void LetGo() => _code.LetGo();
+
+    /// <summary>The inputs <paramref name="data"/> declares.</summary>
+    internal static IReadOnlyList<SchemeInput> InputsOf(ControlSchemeData data) => [.. data.Inputs.Select(input => new SchemeInput(input.Key, input.Value.Name, input.Value.Buttons ?? []))];
+
+    /// <summary>The names of the schemes <paramref name="content"/> has: their files', in order.</summary>
+    public static IReadOnlyList<string> NamesIn(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        return [.. content.FilesWithin(Folder).Where(file => file.EndsWith(Ending, StringComparison.Ordinal)).Select(file => file[..^Ending.Length])];
+    }
+
+    /// <summary>The data of the scheme named <paramref name="name"/>.</summary>
+    /// <exception cref="ContentException">It cannot be read, or what it says cannot be played.</exception>
+    public static ControlSchemeData Read(ContentLibrary content, string name) => ReadFile(content, $"{Folder}/{name}{Ending}");
+
+    /// <summary>The data of the scheme the file at <paramref name="path"/> gives.</summary>
+    /// <exception cref="ContentException">It cannot be read, or what it says cannot be played.</exception>
+    public static ControlSchemeData ReadFile(ContentLibrary content, string path)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(path);
+        var data = new ControlSchemeData();
+        content.ReadData(path, data.Deserialize);
+        if (WrongWith(data, Path.GetFileNameWithoutExtension(path)) is { } wrong)
+            throw new ContentException(path, wrong);
+        return data;
+    }
+
+    /// <summary>What keeps <paramref name="data"/>, of the scheme named <paramref name="name"/>, from being played; null where nothing does.</summary>
+    private static string? WrongWith(ControlSchemeData data, string name)
+    {
+        if (data.Name.Length == 0 || data.Code.Length == 0 || data.Inputs.Count == 0)
+            return "gives no name, no code or no inputs.";
+        if (name.Equals(ClassicScheme.Called, StringComparison.OrdinalIgnoreCase) || name.Equals(ModernScheme.Called, StringComparison.OrdinalIgnoreCase))
+            return $"is named as the game's own {name.ToUpperInvariant()}.";
+        if (!data.Code.StartsWith(Folder + "/", StringComparison.Ordinal))
+            return $"names its code \"{data.Code}\", which is not in {Folder}/: a control scheme's code is kept there, apart from what changes play.";
+        if (data.Inputs.FirstOrDefault(input => input.Value.Name.Length == 0).Key is { } nameless)
+            return $"gives the input \"{nameless}\" no name.";
+        string[] lacking = [.. GameAction.MenuControls.Select(action => action.Name).Where(action => !data.Inputs.ContainsKey(action))];
+        if (lacking.Length > 0 && lacking.Length < GameAction.MenuControls.Count)
+            return $"has inputs for the menus, and none for \"{lacking[0]}\": a scheme that moves about the menus has every one of them.";
+        if (data.For == SchemeFor.Physical)
+        {
+            if (data.Screen is not null)
+                return "is physical, and gives controls on the screen.";
+            if (data.Inputs.FirstOrDefault(input => input.Value.Kind == SchemeInputKind.Stick).Key is { } stick)
+                return $"is physical, and its input \"{stick}\" is a stick: only a touch screen has those.";
+            foreach (string button in data.Inputs.Values.SelectMany(input => input.Buttons ?? []))
+            {
+                try
+                {
+                    InputMapping.Read(button);
+                }
+                catch (InvalidDataException exception)
+                {
+                    return exception.Message;
+                }
+            }
+
+            return null;
+        }
+
+        if (data.Inputs.FirstOrDefault(input => input.Value.Buttons is not null).Key is { } bound)
+            return $"is for a touch screen, and gives \"{bound}\" buttons.";
+        if (data.Inputs.Keys.FirstOrDefault(input => data.Screen?.ContainsKey(input) != true) is { } unplaced)
+            return $"lays its input \"{unplaced}\" nowhere on the screen.";
+        if (data.Screen!.Keys.FirstOrDefault(placed => !data.Inputs.ContainsKey(placed)) is { } unknown)
+            return $"lays \"{unknown}\" on the screen, which is none of its inputs.";
+        return data.Screen.FirstOrDefault(placed => placed.Value.Size <= 0).Key is { } nothing ? $"gives \"{nothing}\" no size on the screen." : null;
+    }
+}
+
+/// <summary>A control scheme of a mod's for a touch screen, with controls of its own laid over play (<see cref="ScriptedScheme"/>).</summary>
+public sealed class ScriptedTouchScheme : TouchScheme
+{
+    private readonly SchemeCode _code;
+
+    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has.</summary>
+    public ScriptedTouchScheme(ContentLibrary content, string name)
+    {
+        ControlSchemeData data = ScriptedScheme.Read(content, name);
+        Name = name;
+        Inputs = ScriptedScheme.InputsOf(data);
+        Screen = [.. (data.Screen ?? []).Select(placed => new TouchPlace(
+            placed.Key, data.Inputs[placed.Key].Name, data.Inputs[placed.Key].Kind == SchemeInputKind.Stick ? TouchShape.Stick : TouchShape.Round,
+            placed.Value.Corner, new Vector2(placed.Value.At.X, placed.Value.At.Y), placed.Value.Size))];
+        _code = new SchemeCode(content, data.Code);
+    }
+
+    /// <inheritdoc/>
+    public override string Name { get; }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<SchemeInput> Inputs { get; }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<TouchPlace> Screen { get; }
+
+    /// <inheritdoc/>
+    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(intents);
+        _code.Step(Inputs, inputs, intents);
+    }
+
+    /// <summary>The scheme is left, and what its code kept with it.</summary>
+    public void LetGo() => _code.LetGo();
+}

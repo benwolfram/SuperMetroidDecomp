@@ -6,7 +6,9 @@ using Engine.Ui;
 using Game.Assists;
 using Game.Data;
 using Game.Filters;
+using Game.Schemes;
 using Game.Settings;
+using Rebirth.Shared;
 
 namespace Game.Menus;
 
@@ -113,8 +115,8 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private GameAction[] _givenAsBound = [];
 
-    /// <summary>The action of the Mapping row confirmed, whose button is the next pressed; null while no row waits for one.</summary>
-    private GameAction? _binding;
+    /// <summary>The input of the Mapping row confirmed, whose button is the next pressed; null while no row waits for one.</summary>
+    private string? _binding;
 
     /// <summary>The layout being made for a controller from the Advanced page; null while none is.</summary>
     private ControllerSetup? _setup;
@@ -225,7 +227,7 @@ public partial class OptionsMenuMode : GameMode
     {
         OptionsMenuData data = _data = new OptionsMenuData();
         Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
-        _mapping = new ButtonMapping(Session, keepsMenuDirections: false);
+        _mapping = new ButtonMapping(Session, () => Session.Schemes.Play, keepsMenuDirections: false);
         _grantedAtEntry = TesterAssists.Of(Session).Settings.GrantsAllEquipment;
 
         // Over the pause screen and its fade, and covering both; at home, a screen of its own.
@@ -345,8 +347,7 @@ public partial class OptionsMenuMode : GameMode
             [
                 // The Mapping page's rows go by the style, so MAPPING is the style's sub-item (#4454).
                 // Under TAS SYNC the style is the cartridge's, CLASSIC, whatever is set (#4825).
-                new(Words("menu_style"), () => ChoiceWords(PlayerSettings.ControlStyle, HeldToCartridge() ? PlayerSettings.ControlStyle.Choices[0] : PlayerSettings.ControlStyle.In(settings)),
-                    by => PlayerSettings.ControlStyle.Step(settings, Session.Options.Settings, by), Locked: HeldToCartridge),
+                SchemeRow("menu_style", SchemeFor.Physical, () => Session.Schemes.Play.Name) with { Locked = HeldToCartridge },
                 Opener(MappingPage, sub: true),
                 PlayFlag("menu_auto_run", PlayerSettings.AutoRun),
                 Flag("menu_haptics", PlayerSettings.Haptics),
@@ -431,8 +432,7 @@ public partial class OptionsMenuMode : GameMode
             .. TouchPages(),
             Page(MappingPage,
             [
-                .. ButtonMapping.Rows(PlayerSettings.ControlStyle.In(settings))
-                    .Select(row => new OptionsRow(Words(row.Words), () => _binding == row.Action ? Waiting : Mapping().ButtonOf(row.Action), Binds: row.Action)),
+                .. Mapping().Rows.Select(row => new OptionsRow(row.Words, () => _binding == row.Input ? Waiting : Mapping().ButtonOf(row.Input), Binds: row.Input)),
                 new(Words("menu_reset_to_default"), () => "", OnConfirm: () => Mapping().Reset()),
             ], within: ControlsPage, values: MappingValueX),
 
@@ -508,7 +508,7 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// On Android, the Touch page (#4814, #4841): the controls laid over play on a touch screen, TOUCH CONTROLS, on or off
-    /// as they are now, their SCHEME, and the MAPPING of CLASSIC's buttons, held while the scheme is MODERN, which has none
+    /// as they are now, their SCHEME, and the MAPPING of CLASSIC's buttons, held while the scheme is another, which has none
     /// to map (#4840); and the page that maps them. They are the machine's, as the window's rows are.
     /// </summary>
     private OptionsPage[] TouchPages()
@@ -522,9 +522,8 @@ public partial class OptionsMenuMode : GameMode
             [
                 Toggle("menu_touch_controls", () => PlayerSettings.TouchControlsShown(settings),
                     on => PlayerSettings.TouchControls.Set(Session.Options.Settings, on)),
-                new(Words("menu_scheme"), () => ChoiceWords(PlayerSettings.TouchScheme, PlayerSettings.TouchScheme.In(settings)),
-                    by => PlayerSettings.TouchScheme.Step(settings, Session.Options.Settings, by)),
-                Opener(TouchMappingPage, MappingPage) with { Locked = () => PlayerSettings.TouchScheme.In(settings) == TouchOverlay.Modern },
+                SchemeRow("menu_scheme", SchemeFor.Touch, () => InstalledSchemes.Of(Session).Touch(Session).Name),
+                Opener(TouchMappingPage, MappingPage) with { Locked = () => !InstalledSchemes.Of(Session).Touch(Session).IsMapped },
             ], within: ControlsPage, values: ControlsValueX),
             .. TouchMappingPages(),
         ];
@@ -533,15 +532,15 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>CLASSIC's buttons laid over play that may be mapped, each by the name of its words and the cartridge's control it stands for.</summary>
     private static readonly (string Words, string Control)[] TouchButtons =
     [
-        (TouchOverlay.ButtonWords(Controls.A), Controls.A), (TouchOverlay.ButtonWords(Controls.B), Controls.B),
-        (TouchOverlay.ButtonWords(Controls.X), Controls.X), (TouchOverlay.ButtonWords(Controls.Y), Controls.Y),
-        (TouchOverlay.ButtonWords(Controls.L), Controls.L), (TouchOverlay.ButtonWords(Controls.R), Controls.R),
-        (TouchOverlay.ButtonWords(Controls.Select), Controls.Select),
+        (ClassicTouchScheme.WordsOf(Controls.A), Controls.A), (ClassicTouchScheme.WordsOf(Controls.B), Controls.B),
+        (ClassicTouchScheme.WordsOf(Controls.X), Controls.X), (ClassicTouchScheme.WordsOf(Controls.Y), Controls.Y),
+        (ClassicTouchScheme.WordsOf(Controls.L), Controls.L), (ClassicTouchScheme.WordsOf(Controls.R), Controls.R),
+        (ClassicTouchScheme.WordsOf(Controls.Select), Controls.Select),
     ];
 
     /// <summary>
-    /// On Android, the page that maps CLASSIC's buttons laid over play (#4814): each button's row steps through the actions
-    /// the Mapping page offers but the directions, and RESET TO DEFAULT puts each back on what the player has on its
+    /// On Android, the page that maps CLASSIC's buttons laid over play (#4814): each button's row steps through the inputs
+    /// the Mapping page offers of CLASSIC but the directions, and RESET TO DEFAULT puts each back on what the player has on its
     /// control. The machine's, as the buttons are.
     /// </summary>
     private OptionsPage[] TouchMappingPages()
@@ -549,15 +548,15 @@ public partial class OptionsMenuMode : GameMode
         if (!Godot.OS.HasFeature("android"))
             return [];
         SettingValues settings = Session.Settings;
-        (string Words, GameAction Action)[] choices = [.. ButtonMapping.Rows(PlayerSettings.ControlStyle.Choices[0]).Where(row => !GameAction.Directions.Contains(row.Action))];
-        int At(string control) => Array.FindIndex(choices, choice => choice.Action == PlayerSettings.TouchActionOf(settings, Session.Options, control));
+        SchemeInput[] choices = [.. ClassicScheme.Instance.Inputs.Where(input => !GameAction.Directions.Any(direction => direction.Name == input.Name))];
+        int At(string control) => Array.FindIndex(choices, choice => choice.Name == PlayerSettings.TouchActionOf(settings, Session.Options, control));
         return
         [
             Page(TouchMappingPage,
             [
                 .. TouchButtons.Select(button => new OptionsRow(Words(button.Words), () => Words(At(button.Control) is var at and >= 0 ? choices[at].Words : "menu_none"),
                     by => Session.Options.Settings[PlayerSettings.TouchMappingName(button.Control)] =
-                        choices[(((Math.Max(0, At(button.Control)) + by) % choices.Length) + choices.Length) % choices.Length].Action.Name)),
+                        choices[(((Math.Max(0, At(button.Control)) + by) % choices.Length) + choices.Length) % choices.Length].Name)),
                 new(Words("menu_reset_to_default"), () => "", OnConfirm: () => {
                     foreach ((_, string control) in TouchButtons)
                         Session.Options.Settings.Remove(PlayerSettings.TouchMappingName(control));
@@ -722,6 +721,11 @@ public partial class OptionsMenuMode : GameMode
     private OptionsRow PlayFlag(string name, FlagSetting setting) =>
         Toggle(name, () => CartridgePlay.Allows(Session, setting), on => setting.Set(Session.Options.Settings, on)) with { Locked = HeldToCartridge };
 
+    /// <summary>The row, named by the words named <paramref name="name"/>, that steps through the control schemes for <paramref name="what"/>, showing the one played with, whose name is <paramref name="played"/>.</summary>
+    private OptionsRow SchemeRow(string name, SchemeFor what, Func<string> played) =>
+        new(Words(name), () => InstalledSchemes.Of(Session).For(Session, what).First(scheme => scheme.Name == played()).Words.ToUpperInvariant(),
+            by => InstalledSchemes.Of(Session).Step(Session, what, by));
+
     /// <summary>Whether play is held to the cartridge's now, TAS SYNC setting aside the options that change it.</summary>
     private bool HeldToCartridge() => CartridgePlay.Holds(Session);
 
@@ -861,7 +865,7 @@ public partial class OptionsMenuMode : GameMode
             else if (mapping.Pressed(input) is { } pressed && mapping.Bind(binding, pressed))
             {
                 _binding = null;
-                _givenAsBound = [.. Session.Definition.AllActions.Where(action => Session.Options.ButtonsOf(action.Name).Contains(pressed))];
+                _givenAsBound = [.. Session.Schemes.InputsGivenBy(new HashSet<string> { pressed }).Select(given => new GameAction(given))];
                 Sound(menu => menu.SelectSound);
             }
 
@@ -980,7 +984,7 @@ public partial class OptionsMenuMode : GameMode
         }
         // As a page of the pause screen, item select leaves nothing, as it turns no other page of the ring. It turned back
         // to the map, and with item select mapped to the confirm button, confirming a row did too.
-        if (!AtHomeScreen && Ring is null && (input.WasPressed(GameAction.Pause) || Actions.AsksItemSelectInMenu(input)))
+        if (!AtHomeScreen && Ring is null && (input.WasPressed(GameAction.Pause) || Actions.AsksOtherInMenu(input)))
             return Leave();
 
         // Laid over a screen it is a page of, that screen's own buttons turn from it to its other pages.

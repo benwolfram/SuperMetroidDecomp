@@ -82,6 +82,19 @@ public partial class StandInDefinition : GameDefinition
     /// <summary>The stand-in game announces every item as its type has it.</summary>
     public override ItemAnnouncement AnnouncesItem(GameSession session, ItemType type) => ItemAnnouncement.Of(type);
 
+    /// <summary>The stand-in game's controls: each of the engine's intents by an input of its own name.</summary>
+    private static readonly Engine.Input.ControlScheme Controls = new Engine.Input.DirectScheme(
+        "stand_in", [.. Engine.Input.GameAction.Standard.Select(action => new Engine.Input.SchemeInput(action.Name, action.Name, []))]);
+
+    /// <inheritdoc/>
+    public override Engine.Input.ControlScheme FirstScheme => Controls;
+
+    /// <inheritdoc/>
+    public override Engine.Input.ControlScheme SchemeOfPlay(GameSession session) => Controls;
+
+    /// <inheritdoc/>
+    public override Engine.Input.ControlScheme MenuScheme => Controls;
+
     /// <summary>The stand-in game plays by the input as it is.</summary>
     public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) => input;
 

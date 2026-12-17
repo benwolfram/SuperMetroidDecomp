@@ -152,20 +152,23 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting TouchControls = new("touch_controls", fallback: false);
 
-    /// <summary>The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; or CLASSIC, the cartridge's controller.</summary>
-    public static readonly ChoiceSetting TouchScheme = new("touch_scheme", ["MODERN", "CLASSIC"]);
+    /// <summary>
+    /// The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; CLASSIC, the
+    /// cartridge's controller; or a mod's (<see cref="Schemes.InstalledSchemes"/>).
+    /// </summary>
+    public static readonly SchemeSetting TouchScheme = new("touch_scheme", Schemes.ModernScheme.Called);
 
     /// <summary>
-    /// The action of play CLASSIC's button for the cartridge's control <paramref name="control"/> holds (#4814): the one
-    /// the player mapped it to on the TOUCH MAPPING page, the machine's as the buttons are, or, while it is not mapped, the
-    /// one the player has on that control; none where there is neither.
+    /// The input of CLASSIC the touch screen's button for the cartridge's control <paramref name="control"/> gives (#4814): the
+    /// one the player mapped it to on the TOUCH MAPPING page, the machine's as the buttons are, or, while it is not mapped,
+    /// the one the player has on that control; none where there is neither.
     /// </summary>
-    public static GameAction? TouchActionOf(SettingValues settings, Options options, string control)
+    public static string? TouchActionOf(SettingValues settings, Options options, string control)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(options);
-        return settings.Find(TouchMappingName(control)) is { } mapped ? new GameAction(mapped)
-            : Data.Actions.Play.Where(action => options.ControlOf(action.Name) == control).Select(action => (GameAction?)action).FirstOrDefault();
+        return settings.Find(TouchMappingName(control))
+            ?? Data.Actions.Play.Select(action => action.Name).FirstOrDefault(action => options.ControlOf(action) == control);
     }
 
     /// <summary>The name in the layers of what CLASSIC's button for <paramref name="control"/> is mapped to.</summary>
@@ -237,8 +240,8 @@ public static class PlayerSettings
     public static Engine.Input.StickReading StickReading(SettingValues settings) =>
         new(Deadzone.In(settings) / (float)FullLevel, Diagonal.In(settings));
 
-    /// <summary>The control STYLE (#4295): CLASSIC, the default, GBA or MODERN (<see cref="Settings.ControlStyle"/>).</summary>
-    public static readonly ChoiceSetting ControlStyle = new("control_style", ["CLASSIC", "GBA", "MODERN"]);
+    /// <summary>The control STYLE (#4295): CLASSIC, the default, MODERN, or a mod's (<see cref="Schemes.InstalledSchemes"/>).</summary>
+    public static readonly SchemeSetting ControlStyle = new("control_style", Schemes.ClassicScheme.Called);
 
     /// <summary>
     /// ACCURATE TIME (#3035): the ending's clear time shows every update the game was under way (doors, pauses and
