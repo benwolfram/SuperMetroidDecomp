@@ -51,6 +51,14 @@ public partial class ImportSaveMode : GameMode
     /// <summary>The file's saved game chosen (FROM), and the game's slot it goes to (TO), both from nought.</summary>
     private int _from, _to;
 
+    /// <summary>Asks first which file, and what it holds goes to the game's first slot.</summary>
+    public ImportSaveMode()
+    {
+    }
+
+    /// <summary>Asks first which file, and what it holds goes to the game's slot <paramref name="to"/>, from nought: the one the cursor was on.</summary>
+    public ImportSaveMode(int to) => _to = to;
+
     /// <summary>Whether IMPORT was pressed once for a TO that holds a game, and the next press replaces it.</summary>
     private bool _replacing;
 

@@ -19,9 +19,9 @@ public sealed class OptionsPieces
 
     /// <summary>
     /// The colours that are not the pause screen's own: an ON's green; the band behind the row chosen; a group's
-    /// heading, the box's own lilac, and the line after it.
+    /// heading, the box's own lilac, and the line after it; and the rule under a page's rows, a grey darker than its words.
     /// </summary>
-    public static readonly Color On = new("#58e858"), Band = new("#2c1e58"), GroupWords = new("#d69cde"), GroupLine = new("#4a3a78");
+    public static readonly Color On = new("#58e858"), Band = new("#2c1e58"), GroupWords = new("#d69cde"), GroupLine = new("#4a3a78"), Rule = new("#636363");
 
     /// <summary>The marks saying rows are hidden above, and below.</summary>
     public static readonly string[] ScrollUp = ["00100", "01110", "11111"], ScrollDown = ["11111", "01110", "00100"];

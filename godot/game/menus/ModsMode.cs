@@ -78,9 +78,6 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// <summary>A mod's picture at the right of the rows, and as it stands under its name where the frame is narrow.</summary>
     private const int PictureWidth = 144, PictureHeight = 81, SmallPictureWidth = 96, SmallPictureHeight = 54;
 
-    /// <summary>The rule under the first page's rows, under every page's rows, and round a mod's picture: a grey darker than its words, not the pause screen's own.</summary>
-    private static readonly Color RuleColour = new("#636363");
-
     /// <summary>What the frame's inside is filled with, so its words stand clear of the backdrop, which shows dimly through.</summary>
     private static readonly Color Ground = new(0, 0, 0, 0.8f);
 
@@ -1134,7 +1131,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             if (look.Ruled && j > 0)
             {
                 at += RuleRoom;
-                root.AddChild(OptionsPieces.Rect($"Rule{i}", new Rect2I(x0 - 2, at - 4, x1 - x0 + 6, 1), RuleColour));
+                root.AddChild(OptionsPieces.Rect($"Rule{i}", new Rect2I(x0 - 2, at - 4, x1 - x0 + 6, 1), OptionsPieces.Rule));
             }
 
             if (look.Group is { } group && (j == 0 || looks[i - 1].Group != group))
@@ -1164,7 +1161,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         }
 
         if (lines.Count + asked > 0)
-            root.AddChild(OptionsPieces.Rect("WordsRule", new Rect2I(x0 - 2, at + 1, x1 - x0 + 6, 1), RuleColour));
+            root.AddChild(OptionsPieces.Rect("WordsRule", new Rect2I(x0 - 2, at + 1, x1 - x0 + 6, 1), OptionsPieces.Rule));
         for (int k = 0; k < lines.Count; k++)
             root.AddChild(pieces.Written($"Line{k}", lines[k], pieces.Rows, pieces.Dim, x0 + 4, at + 8 + k * WordsStep));
         int after = at + 8 + lines.Count * WordsStep;
@@ -1242,7 +1239,7 @@ public partial class ModsMode(string? opens = null) : GameMode
     private void AddPicture(Control root, ModLook? mod, int x, int y, int width, int height)
     {
         OptionsPieces pieces = _pieces ?? throw NotShown();
-        root.AddChild(OptionsPieces.Rect("PictureEdge", new Rect2I(x - 1, y - 1, width + 2, height + 2), RuleColour));
+        root.AddChild(OptionsPieces.Rect("PictureEdge", new Rect2I(x - 1, y - 1, width + 2, height + 2), OptionsPieces.Rule));
         root.AddChild(OptionsPieces.Rect("PictureGround", new Rect2I(x, y, width, height), Colors.Black));
         if (mod?.Picture is { } picture)
         {
@@ -1775,7 +1772,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         int ruleY = MenuRows.PageFirstRowY + _shown.Length * MenuRows.RowStep + RuleDown;
         Add(new ColorRect
         {
-            Name = "Rule", Color = RuleColour, MouseFilter = Control.MouseFilterEnum.Ignore,
+            Name = "Rule", Color = OptionsPieces.Rule, MouseFilter = Control.MouseFilterEnum.Ignore,
             Position = new Vector2(OptionsMenuLook.NameX, ruleY), Size = new Vector2(right - OptionsMenuLook.NameX, 1),
         });
         IReadOnlyList<string> lines = OptionsPieces.Wrapped(small, _said ?? AboutOf(_shown[_row].Act, updates), right - OptionsMenuLook.NameX);

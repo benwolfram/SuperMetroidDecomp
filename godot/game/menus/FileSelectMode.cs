@@ -9,13 +9,19 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The choice of saved game. Its first page shows the three saved games, each with the energy and play time it holds
-/// or that it holds nothing, a helmet beside each, and under them copying, clearing and leaving; a missile points at
-/// the row chosen, and under them IMPORT, which takes a saved game from a cartridge's kept memory (<see cref="ImportSaveMode"/>,
-/// #4944). Choosing a saved game turns its helmet to face out and goes on to the options, from where the game
-/// starts. Copying asks which saved game, then over which, then whether; clearing asks which, then whether; each says
-/// when it is done. Leaving goes back to the title. The pointer marks the row it moves onto, of those the cursor can be
-/// on, and chooses the one it presses; it goes back as cancel does (#4627).
+/// The choice of saved game. Under TAS SYNC it is the cartridge's (<see cref="Settings.CartridgePlay"/>): its first page
+/// shows the three saved games, each with the energy and play time it holds or that it holds nothing, a helmet beside
+/// each, and under them copying, clearing and leaving; a missile points at the row chosen, and beside leaving IMPORT,
+/// which takes a saved game from a cartridge's kept memory (<see cref="ImportSaveMode"/>, #4944). Copying asks which saved
+/// game, then over which, then whether; clearing asks which, then whether; each says when it is done. Otherwise it has
+/// its own look, drawn from the same pieces: SAMUS DATA over a short rule and the three saved games, each with its
+/// helmet, ENERGY over its tanks and TIME over its time, HARD under it on Hard, or NO DATA; the name the cursor is on
+/// lit; and its buttons in the display's bottom right corner (<see cref="CornerButtons"/>), B BACK and SEL IMPORT, with
+/// X COPY and Y CLEAR on a saved game and A NEW GAME on an empty one. COPY dims the saved game copied and asks where it
+/// goes: an empty one takes it at once, one that holds a game asks REPLACE first; CLEAR asks too, and each question has
+/// NO chosen first; either then goes back to the first page. In both, choosing a saved game turns its helmet to face out
+/// and goes on to the options, from where the game starts, and leaving goes back to the title. The pointer marks the row
+/// it moves onto, of those the cursor can be on, and chooses the one it presses; it goes back as cancel does (#4627).
 /// </summary>
 /// <remarks>
 /// Its data names its "backdrop" colour and "background" picture, with how many columns at each side of it show only
@@ -90,6 +96,9 @@ public partial class FileSelectMode : GameMode
     private Node2D? _fields;
     private CinematicSprite? _cursor;
 
+    /// <summary>The buttons in the first page's corner, which act on the saved game the cursor is on.</summary>
+    private CornerButtons? _corner;
+
     /// <summary>A take a tap asked for, waiting out its flash (#4838).</summary>
     private readonly TapTake _tapTake = new();
     private ActorVisual? _arrow;
@@ -148,6 +157,8 @@ public partial class FileSelectMode : GameMode
         _cursor = CinematicSprite.Of(Session.Content, _timelines.Get("cursor"), PixelPosition.Origin);
         _cursor.Name = "Cursor";
         layer.AddChild(_cursor);
+        _corner = new CornerButtons(Session, goesBack: true);
+        layer.AddChild(_corner);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);
         _row = Math.Clamp(Session.Slot, 1, SavedGames) - 1;
@@ -203,6 +214,7 @@ public partial class FileSelectMode : GameMode
             return this;
         }
 
+        ShowCorner();
         switch (_asking)
         {
             case Asking.Main:
@@ -223,7 +235,8 @@ public partial class FileSelectMode : GameMode
                 StepCopyTo(input);
                 break;
             case Asking.CopyConfirm:
-                StepArrow();
+                if (Cartridge)
+                    StepArrow();
                 StepConfirm(input);
                 break;
             case Asking.ClearConfirm:
@@ -257,8 +270,38 @@ public partial class FileSelectMode : GameMode
     private void StepMain(GameInput input)
     {
         // With nothing saved there is nothing to copy or clear, and the cursor passes those rows by. IMPORT, on EXIT's
-        // row, is there either way (#4944).
-        int[] rows = AnySaved ? [0, 1, 2, CopyRow, ClearRow, ExitRow, ImportRow] : [0, 1, 2, ExitRow, ImportRow];
+        // row, is there either way (#4944). The page's own look has the saved games' rows alone.
+        bool cartridge = Cartridge;
+        int[] rows = !cartridge ? [0, 1, 2] : AnySaved ? [0, 1, 2, CopyRow, ClearRow, ExitRow, ImportRow] : [0, 1, 2, ExitRow, ImportRow];
+
+        // The corner's buttons act on the saved game the cursor is on: X copies it, Y clears it, SELECT imports into it;
+        // a tap on A chooses it and one on B goes back. A tap on one takes no row. Under TAS SYNC there are none, as on
+        // the cartridge, whose rows under the games do these by asking which first.
+        CornerButtons corner = _corner ?? throw NotShown();
+        if (!cartridge)
+        {
+            int slot = _row;
+            if (Session.Saves.Has(slot + 1) && corner.Pressed(input, Data.Controls.X))
+            {
+                MoveSound();
+                FadeOutTo(() => BeginDataOf(Asking.CopyTo, slot));
+                return;
+            }
+
+            if (Session.Saves.Has(slot + 1) && corner.Pressed(input, Data.Controls.Y))
+            {
+                MoveSound();
+                FadeOutTo(() => BeginDataOf(Asking.ClearConfirm, slot));
+                return;
+            }
+
+            if (corner.Pressed(input, Data.Controls.Select))
+            {
+                MoveSound();
+                FadeOutTo(() => new ImportSaveMode(slot));
+                return;
+            }
+        }
 
         (int? pointed, bool taken) = Pointed(input, rows);
         if (pointed is { } row && row != _row)
@@ -270,7 +313,7 @@ public partial class FileSelectMode : GameMode
             MoveTo(at < 0 ? ExitRow : rows[(at + step) % rows.Length]);
         }
 
-        if (input.AsksBack)
+        if (input.AsksBack || corner.Pressed(input, Data.Controls.B))
         {
             // The old game asks for the cursor's sound twice as cancel leaves.
             MoveSound();
@@ -279,7 +322,7 @@ public partial class FileSelectMode : GameMode
             return;
         }
 
-        if (!taken && !Confirms(input))
+        if (!taken && !Confirms(input) && !corner.Pressed(input, Data.Controls.A))
             return;
         if (_row < SavedGames)
         {
@@ -310,6 +353,32 @@ public partial class FileSelectMode : GameMode
                 break;
         }
     }
+
+    /// <summary>
+    /// The corner's buttons, B BACK rightmost: on the first page, X COPY, Y CLEAR and SEL IMPORT where the cursor's saved
+    /// game holds one, and A NEW GAME and SEL IMPORT where it holds none; while choosing where a copy goes, A COPY; on a
+    /// page that asks whether, A CONFIRM and B CANCEL. None while a helmet turns, and none under TAS SYNC, as on the cartridge.
+    /// </summary>
+    private void ShowCorner()
+    {
+        // The corner is laid for the display it is shown on, so not before the page is: every update lays it again.
+        CornerButtons corner = _corner ?? throw NotShown();
+        if (!corner.IsInsideTree())
+            return;
+        CornerButtons.Button back = new(Data.Controls.B, "menu_back");
+        corner.Show(Cartridge ? [] : _asking switch
+        {
+            Asking.Main when Session.Saves.Has(_row + 1) =>
+                [back, new(Data.Controls.Select, "file_import"), new(Data.Controls.Y, "file_clear"), new(Data.Controls.X, "file_copy")],
+            Asking.Main => [back, new(Data.Controls.Select, "file_import"), new(Data.Controls.A, "new_game_heading")],
+            Asking.CopyTo => [back, new(Data.Controls.A, "file_copy")],
+            Asking.CopyConfirm or Asking.ClearConfirm => [new(Data.Controls.B, "mods_cancel"), new(Data.Controls.A, "mods_confirm")],
+            _ => [],
+        });
+    }
+
+    /// <summary>Whether the page is the cartridge's, as it is where play is held to the cartridge's (TAS SYNC); else it has its own look.</summary>
+    private bool Cartridge => Game.Settings.CartridgePlay.Holds(Session);
 
     /// <summary>Moves on a page that asks which saved game: only ones that hold something can be pointed at, and the way out.</summary>
     private void StepWhich(GameInput input)
@@ -356,8 +425,8 @@ public partial class FileSelectMode : GameMode
         }
     }
 
-    /// <summary>The rows the cursor can point at when it asks what to copy over: the other two saved games, and the way out.</summary>
-    private int[] CopyTargets => [.. Enumerable.Range(0, SavedGames).Where(game => game != _from), DataExitRow];
+    /// <summary>The rows the cursor can point at when it asks what to copy over: the other two saved games, and on the cartridge's page the way out.</summary>
+    private int[] CopyTargets => [.. Enumerable.Range(0, SavedGames).Where(game => game != _from), .. Cartridge ? new[] { DataExitRow } : []];
 
     /// <summary>Moves on the page that asks which saved game to copy over.</summary>
     private void StepCopyTo(GameInput input)
@@ -373,16 +442,34 @@ public partial class FileSelectMode : GameMode
         else if (next != at && !taken)
             MoveTo(rows[next]);
 
-        if (input.AsksBack)
+        CornerButtons corner = _corner ?? throw NotShown();
+        if (input.AsksBack || corner.Pressed(input, Data.Controls.B))
         {
             MoveSound();
             _dataRow = _from;
-            Show(Asking.CopyFrom);
+            if (Cartridge)
+            {
+                Show(Asking.CopyFrom);
+                return;
+            }
+
+            // The page's own look asks no saved game to copy first: back is the first page, on the one it was to copy.
+            _row = _from;
+            FadeOutTo(BackToMain);
             return;
         }
 
-        if (!taken && !Confirms(input))
+        if (!taken && !Confirms(input) && !corner.Pressed(input, Data.Controls.A))
             return;
+        if (!Cartridge && !Session.Saves.Has(_dataRow + 1))
+        {
+            // An empty saved game takes the copy at once; one that holds a game asks first, NO chosen first.
+            _to = _dataRow;
+            Sound(screen => screen.ConfirmSound);
+            Carry(copying: true);
+            return;
+        }
+
         MoveSound();
         if (_dataRow == DataExitRow)
         {
@@ -391,7 +478,7 @@ public partial class FileSelectMode : GameMode
         }
 
         _to = _dataRow;
-        _yes = true;
+        _yes = Cartridge;
         Show(Asking.CopyConfirm);
     }
 
@@ -417,12 +504,13 @@ public partial class FileSelectMode : GameMode
         }
 
         bool declined;
-        if (input.AsksBack)
+        CornerButtons corner = _corner ?? throw NotShown();
+        if (input.AsksBack || corner.Pressed(input, Data.Controls.B))
         {
             MoveSound();
             declined = true;
         }
-        else if (taken || Confirms(input))
+        else if (taken || Confirms(input) || corner.Pressed(input, Data.Controls.A))
         {
             Sound(screen => screen.ConfirmSound);
             declined = !_yes;
@@ -433,6 +521,14 @@ public partial class FileSelectMode : GameMode
         }
 
         bool copying = _asking == Asking.CopyConfirm;
+        if (declined && !copying && !Cartridge)
+        {
+            // The page's own look asks which to clear on the first page: no is back there.
+            _row = _from;
+            FadeOutTo(BackToMain);
+            return;
+        }
+
         if (declined)
         {
             _dataRow = copying ? _to : _from;
@@ -440,6 +536,15 @@ public partial class FileSelectMode : GameMode
             return;
         }
 
+        Carry(copying);
+    }
+
+    /// <summary>
+    /// Copies the saved game asked about over the other, or clears it; then the cartridge's page says it is done, and
+    /// the page's own look goes back to the first page, the cursor on the saved game that changed.
+    /// </summary>
+    private void Carry(bool copying)
+    {
         if (copying)
         {
             Session.Saves.Copy(_from + 1, _to + 1);
@@ -451,7 +556,15 @@ public partial class FileSelectMode : GameMode
             Session.Saves.Clear(_from + 1);
             Compatibility.KeptExploredMaps.Of(Session).ClearAll();
         }
-        Show(copying ? Asking.CopyDone : Asking.ClearDone);
+
+        if (Cartridge)
+        {
+            Show(copying ? Asking.CopyDone : Asking.ClearDone);
+            return;
+        }
+
+        _row = copying ? _to : _from;
+        FadeOutTo(BackToMain);
     }
 
     /// <summary>Whether a choice is confirmed: by confirm or by the pause button, the cartridge's A or Start.</summary>
@@ -466,10 +579,10 @@ public partial class FileSelectMode : GameMode
         CinematicSprite cursor = _cursor ?? throw NotShown();
         int[] rowsDown = RowsDown();
         Vector2? beside = input.Pointer.Beside(cursor);
-        int? over = CursorRows.At(beside, rowsDown);
+        int? over = (_corner ?? throw NotShown()).On(input.Pointer) ? null : CursorRows.At(beside, rowsDown);
 
         // IMPORT shares EXIT's row, half the screen across (#4944): the pointer on that row from IMPORT's cursor on points at it.
-        if (_asking == Asking.Main && over == ExitRow && beside is { } on && on.X >= Place("cursor_import").X.Whole)
+        if (_asking == Asking.Main && Cartridge && over == ExitRow && beside is { } on && on.X >= Place("cursor_import").X.Whole)
             over = ImportRow;
         (int? marks, bool takes) = input.Pointer.Asks(over is { } row && rows.Contains(row) ? row : null);
 
@@ -487,6 +600,13 @@ public partial class FileSelectMode : GameMode
     private int[] RowsDown()
     {
         FileSelectData data = ScreenData();
+        if (!Cartridge)
+        {
+            return _asking is Asking.CopyConfirm or Asking.ClearConfirm
+                ? [AnswerY(0) + CursorDown, AnswerY(1) + CursorDown]
+                : [.. Enumerable.Range(0, SavedGames).Select(game => RowY(game) + CursorDown)];
+        }
+
         return _asking switch
         {
             Asking.Main => [.. data.MainSlots.Take(SavedGames).Select(slot => slot.Cursor.Y), .. new[] { "cursor_copy", "cursor_clear", "cursor_exit" }.Select(Down)],
@@ -561,10 +681,29 @@ public partial class FileSelectMode : GameMode
         return null;
     }
 
+    /// <summary>
+    /// Shows the page of copying <paramref name="slot"/> over another (<see cref="Asking.CopyTo"/>) or of whether to clear it
+    /// (<see cref="Asking.ClearConfirm"/>, NO chosen first), in the page's own look, and stays.
+    /// </summary>
+    private GameMode? BeginDataOf(Asking asking, int slot)
+    {
+        _from = slot;
+        _yes = false;
+        _dataRow = asking == Asking.CopyTo ? CopyTargets[0] : slot;
+        Show(asking);
+        return null;
+    }
+
     /// <summary>Shows the page of <paramref name="asking"/>: its picture, its heading, what each saved game holds, and the letters it names saved games with.</summary>
     private void Show(Asking asking)
     {
         _asking = asking;
+        if (!Cartridge)
+        {
+            ShowOwn(asking);
+            return;
+        }
+
         FileSelectData data = ScreenData();
         bool main = asking is Asking.Main or Asking.HelmetTurns;
         (string page, string border) = asking switch
@@ -618,6 +757,227 @@ public partial class FileSelectMode : GameMode
         (_cursor ?? throw NotShown()).Visible = asking is not (Asking.CopyDone or Asking.ClearDone);
         PlaceCursor();
     }
+
+    /// <summary>The words of each saved game's name, as the cartridge's pages have them, and of the word over its time.</summary>
+    private static readonly string[] NameWords = ["file_select_samus_a", "file_select_samus_b", "file_select_samus_c"];
+
+    private const string TimeWords = "file_select_time";
+
+    /// <summary>Where the own look's heading stands down, and the short rule under it, as wide as it is.</summary>
+    private const int HeadingY = 14, HeadingRuleY = 34, HeadingRuleWidth = 48;
+
+    /// <summary>
+    /// Where the own look's first saved game stands down and how far apart they stand; how far above what is under them
+    /// the rule over it stands; and where the line under that rule stands down.
+    /// </summary>
+    private const int RowsY = 55, RowStep = 40, RuleGap = 10, UnderY = 175;
+
+    /// <summary>
+    /// The room a saved game's name takes, and the rest of its row: the helmet, ENERGY over the tanks, and TIME over the
+    /// time; how far ENERGY stands past the name, and TIME past ENERGY.
+    /// </summary>
+    private const int NameWidth = 64, RowRest = 132, EnergyRight = 28, TimeRight = 64;
+
+    /// <summary>
+    /// On a page that asks whether: how far below the saved game asked about the words under it stand, and the saved game
+    /// copied over it; how far below those the rule stands; how far below the rule YES stands, and NO below YES.
+    /// </summary>
+    private const int SaidBelow = 30, IncomingBelow = 50, RuleBelowSaid = 20, RuleBelowIncoming = 35, AnswersBelowRule = 10, AnswerStep = 20;
+
+    /// <summary>Where the cursor stands from a row's name: left of it, and down from its top.</summary>
+    private const int CursorLeft = 10, CursorDown = 8;
+
+    /// <summary>How much of the saved game being copied shows while choosing where it goes.</summary>
+    private const float Dimmed = 0.35f;
+
+    /// <summary>The names the cursor lights on the page shown in the own look, by the row each names.</summary>
+    private readonly List<(int Row, CanvasItem Letters)> _named = [];
+
+    private OptionsPieces? _pieces;
+
+    /// <summary>The pause screen's options pieces, whose colours and lettering the own look's words share.</summary>
+    private OptionsPieces Pieces() => _pieces ??= new OptionsPieces(Session, PauseScreen.OptionsDressOf(Session.Content));
+
+    /// <summary>Where the own look's rows' names stand across: the rows' block in the middle of the standard screen.</summary>
+    private static int RowLeft => (OptionsMenuLook.ScreenWidth - (NameWidth + RowRest)) / 2;
+
+    /// <summary>Where the own look's saved game <paramref name="game"/> stands down on a page of the three.</summary>
+    private static int RowY(int game) => RowsY + game * RowStep;
+
+    /// <summary>Where YES (0) or NO (1) stands down on the own look's page that asks whether.</summary>
+    private int AnswerY(int answer) =>
+        RowsY + (_asking == Asking.CopyConfirm ? IncomingBelow + RuleBelowIncoming : SaidBelow + RuleBelowSaid) + AnswersBelowRule + answer * AnswerStep;
+
+    /// <summary>
+    /// Shows the page of <paramref name="asking"/> in the page's own look, drawn from the cartridge's pieces: its heading
+    /// centred over a short lilac rule; on the first page and choosing where a copy goes, the three saved games, the one
+    /// being copied dimmed, with a line under a rule saying what to do; on a page that asks whether, the saved game asked
+    /// about, what is said of it, the saved game copied over it where it is replaced, and YES over NO under a rule.
+    /// </summary>
+    private void ShowOwn(Asking asking)
+    {
+        (_page ?? throw NotShown()).Visible = false;
+        (_border ?? throw NotShown()).Visible = false;
+        (_arrow ?? throw NotShown()).Visible = false;
+        Node2D fields = _fields ?? throw NotShown();
+        foreach (Node old in fields.GetChildren())
+        {
+            fields.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        _named.Clear();
+        foreach (CinematicSprite helmet in _helmets)
+        {
+            helmet.Visible = false;
+            helmet.Modulate = Colors.White;
+        }
+
+        OptionsPieces pieces = Pieces();
+        // The cartridge's own heading, SAMUS DATA, read from the page it tops.
+        string samusData = ScreenData().Pages["main_with_data"].Words[0].Words;
+        string heading = asking switch
+        {
+            Asking.CopyTo => Session.Text.Get("file_copy_to", ("slot", SlotName(_from))),
+            Asking.CopyConfirm => Session.Text.Get("import_confirm", ("slot", SlotName(_to))),
+            Asking.ClearConfirm => Session.Text.Get("file_clear_ask", ("slot", SlotName(_from))),
+            _ => Session.Text.Get(samusData),
+        };
+        (Node2D headed, int width) = TitleRestLook.Tight("Heading", heading, OptionsMenuLook.Lettering.Large, 0, HeadingY);
+        headed.Position = headed.Position with { X = (OptionsMenuLook.ScreenWidth - width) / 2 };
+        fields.AddChild(headed);
+        fields.AddChild(OptionsPieces.Rect("HeadingRule", new Rect2I((OptionsMenuLook.ScreenWidth - HeadingRuleWidth) / 2, HeadingRuleY, HeadingRuleWidth, 1), OptionsPieces.GroupWords));
+
+        int left = RowLeft, rowWidth = NameWidth + RowRest;
+        void Said(string name, string words, int y) => Outlined(fields, name, pieces.Written(name, words, pieces.Rows, pieces.Dim, left, y));
+        void Rule(string name, int y) => fields.AddChild(OptionsPieces.Rect(name, new Rect2I(left, y, rowWidth, 1), OptionsPieces.Rule));
+        switch (asking)
+        {
+            case Asking.CopyConfirm or Asking.ClearConfirm:
+            {
+                bool copying = asking == Asking.CopyConfirm;
+                SavedGameRow(fields, copying ? _to : _from, RowsY, lit: false);
+                Said("Said", Session.Text.Get(copying ? "file_replaced_with" : "file_clear_undone"), RowsY + SaidBelow);
+                if (copying)
+                    SavedGameRow(fields, _from, RowsY + IncomingBelow, lit: false);
+                Rule("Rule", AnswerY(0) - AnswersBelowRule);
+                string[] answers = [Session.Text.Get("title_menu_yes"), Session.Text.Get("title_menu_no")];
+                for (int answer = 0; answer < answers.Length; answer++)
+                {
+                    (Node2D said, _) = TitleRestLook.Tight(answer == 0 ? "Yes" : "No", answers[answer], OptionsMenuLook.Lettering.Large, left, AnswerY(answer));
+                    fields.AddChild(said);
+                    _named.Add((answer, said.GetNode<CanvasItem>("Letters")));
+                }
+
+                break;
+            }
+
+            default:
+                for (int game = 0; game < SavedGames; game++)
+                {
+                    Node2D row = SavedGameRow(fields, game, RowY(game), lit: true);
+                    if (asking == Asking.CopyTo && game == _from)
+                        row.Modulate = _helmets[game].Modulate = new Color(1, 1, 1, Dimmed);
+                }
+
+                if (asking == Asking.CopyTo)
+                {
+                    Rule("Rule", UnderY - RuleGap);
+                    Said("Said", Session.Text.Get("file_copy_where", ("slot", SlotName(_from))), UnderY + 4);
+                }
+
+                break;
+        }
+
+        (_cursor ?? throw NotShown()).Visible = true;
+        PlaceCursor();
+    }
+
+    /// <summary>
+    /// Lays the own look's row of saved game <paramref name="game"/> (from nought), its name's top
+    /// <paramref name="y"/> down: its name, which the cursor lights where it is <paramref name="lit"/>; its helmet; and
+    /// ENERGY over a square for each tank, full or empty, and TIME over its hours and minutes, with HARD under them for a
+    /// game on Hard; or NO DATA.
+    /// </summary>
+    private Node2D SavedGameRow(Node2D fields, int game, int y, bool lit)
+    {
+        FileSelectData data = ScreenData();
+        int left = RowLeft, energyX = left + NameWidth + EnergyRight, timeX = energyX + TimeRight;
+        var row = new Node2D { Name = $"Row{game + 1}" };
+        fields.AddChild(row);
+        (Node2D name, _) = TitleRestLook.Tight("Name", Session.Text.Get(NameWords[game]), OptionsMenuLook.Lettering.Large, left, y);
+        row.AddChild(name);
+        if (lit)
+            _named.Add((game, name.GetNode<CanvasItem>("Letters")));
+        CinematicSprite helmet = _helmets[game];
+        helmet.Place = PixelPosition.FromWhole(left + NameWidth + HelmetMiddle, y + HelmetMiddle - HelmetAbove);
+        helmet.ShowPlace();
+        helmet.Visible = true;
+
+        PlacedWordsData energyWords = data.FieldWords["energy"];
+        PixelFont tiny = PixelFont.Read(Session.Content, energyWords.Lettering);
+        // The lettering over the labels is outlined, as the names are, so that it reads over the planet.
+        void Write(string named, string words, PixelFont font, int x, int down, Color colour, bool outlined = false)
+        {
+            var written = new PixelText { Name = named, Font = font, Text = words, Position = new Vector2(x, down), Modulate = colour };
+            if (outlined)
+                Outlined(row, named, written);
+            else
+                row.AddChild(written);
+        }
+        int slot = game + 1;
+        if (!Session.Saves.Has(slot))
+        {
+            PlacedWordsData none = data.FieldWords["no_data"];
+            Write("NoData", Session.Text.Get(none.Words), PixelFont.Read(Session.Content, none.Lettering), energyX, y + 3, Pieces().Dim, outlined: true);
+            return row;
+        }
+
+        SaveData save = Session.Saves.Read(slot);
+        Write("Energy", Session.Text.Get(energyWords.Words), tiny, energyX, y - 3, Colors.White);
+        int perTank = data.EnergyPerTank, size = data.TankSize, perRow = data.TanksPerRow;
+        int energy = save.Amounts.GetValueOrDefault(Data.Amounts.Energy);
+        int tanks = save.Capacities.GetValueOrDefault(Data.Amounts.Energy) / perTank;
+        for (int tank = 0; tank < tanks; tank++)
+        {
+            row.AddChild(Picture($"Tank{tank}", tank < energy / perTank ? data.TankFilled : data.TankEmpty,
+                PixelPosition.FromWhole(energyX - 1 + tank % perRow * size, y + TanksBelow + tank / perRow * size)));
+        }
+
+        Write("Time", Session.Text.Get(TimeWords), tiny, timeX, y - 3, Colors.White);
+        long minutes = save.PlayUpdates / 3600;
+        string Two(long number) => number.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+        string played = $"{Two(Math.Min(minutes / 60, data.LargestTimePart))}:{Two(minutes % 60)}";
+        for (int at = 0; at < played.Length; at++)
+            Write($"Played{at}", played[at].ToString(), Lettering(), timeX + at * data.GlyphWidth, y + TimeBelow, Colors.White, outlined: true);
+
+        // A game on Hard is marked so under its time, lit, in ENERGY's lettering where it has the letters (#3038).
+        if (Game.Settings.HardModeRules.IsOn(save))
+        {
+            PlacedWordsData hard = data.FieldWords["hard"];
+            string words = Session.Text.Get(hard.Words);
+            Write("Hard", words, words.All(tiny.Has) ? tiny : PixelFont.Read(Session.Content, hard.Lettering), timeX, y + HardBelow, Pieces().Lit);
+        }
+
+        return row;
+    }
+
+    /// <summary>Puts <paramref name="drawn"/> in <paramref name="parent"/>, outlined in black, under a node of its own named <paramref name="name"/>.</summary>
+    private static void Outlined(Node parent, string name, CanvasItem drawn)
+    {
+        var holder = new Node2D { Name = name };
+        TitleRestLook.Outline(holder, drawn);
+        parent.AddChild(holder);
+    }
+
+    /// <summary>
+    /// In the own look's row: how far across and down from the name's room the helmet's middle stands, less how far it
+    /// stands above the name's top; how far below the name's top the tanks, the time and HARD stand.
+    /// </summary>
+    private const int HelmetMiddle = 12, HelmetAbove = 5, TanksBelow = 7, TimeBelow = 6, HardBelow = 14;
+
+    /// <summary>The letter saved game <paramref name="game"/> (from nought) is named by.</summary>
+    private string SlotName(int game) => Session.Text.Get(ScreenData().SlotNames[game]);
 
     /// <summary>
     /// Gives the explored maps the cartridge keeps what choosing the saved game does to them: a saved game sets the
@@ -707,8 +1067,25 @@ public partial class FileSelectMode : GameMode
     /// <summary>Puts the cursor beside the row it points at.</summary>
     private void PlaceCursor()
     {
+        ShowCorner();
         FileSelectData data = ScreenData();
         CinematicSprite cursor = _cursor ?? throw NotShown();
+        if (!Cartridge)
+        {
+            int chosen = _asking switch
+            {
+                Asking.CopyConfirm or Asking.ClearConfirm => _yes ? 0 : 1,
+                Asking.CopyTo => _dataRow,
+                _ => _row,
+            };
+            cursor.Place = PixelPosition.FromWhole(RowLeft - CursorLeft, (_asking is Asking.CopyConfirm or Asking.ClearConfirm ? AnswerY(chosen) : RowY(chosen)) + CursorDown);
+            cursor.ShowPlace();
+            Color lit = Pieces().Lit;
+            foreach ((int row, CanvasItem letters) in _named)
+                letters.Modulate = row == chosen ? lit : Colors.White;
+            return;
+        }
+
         cursor.Place = _asking switch
         {
             Asking.Main or Asking.HelmetTurns => _row switch
