@@ -133,7 +133,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
     private int _typedFor;
     private CanvasLayer? _warning;
     // On the visor: the group the warning is lit through, and the updates since its heading came up.
-    private CanvasGroup? _visor;
+    private VisorGlass? _visor;
     private int _visorUpdates;
     private TypedText? _words;
     private Node2D? _subtitle;
@@ -158,7 +158,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
                 AddChild(_warning);
                 if (Game.Settings.PlayerSettings.MessagesOnVisor(room.Session.Settings))
                 {
-                    _visor = VisorLook.Group();
+                    _visor = new VisorGlass();
                     _warning.AddChild(_visor);
                 }
                 (_stage, _wait) = (Stage.BeforeHeading, 8);
@@ -392,8 +392,8 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
 
     private CanvasLayer Warning() => _warning ?? throw new InvalidOperationException("The warning has not come up.");
 
-    /// <summary>What the warning's words are drawn in: the visor's group on the visor, else the warning's layer.</summary>
-    private Node Written() => _visor ?? (Node)Warning();
+    /// <summary>What the warning's words are drawn in: the visor's glass on the visor, else the warning's layer.</summary>
+    private Node Written() => _visor?.Drawn ?? Warning();
 
     // The updates the heading is held before the words begin to be typed.
     private const int HeadingHeld = 128;
@@ -409,10 +409,10 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
             return;
         static Rect2I Area(Control written, Vector2 from) => new((Vector2I)(from + written.Position), (Vector2I)written.GetCombinedMinimumSize());
         List<Rect2I> parts = VisorParts(
-            _visor.GetChildren().OfType<Control>().Select(written => Area(written, Vector2.Zero)),
+            _visor.Drawn.GetChildren().OfType<Control>().Select(written => Area(written, Vector2.Zero)),
             _subtitle?.GetChildren().OfType<Control>().Select(line => Area(line, _subtitle.Position)) ?? []);
         bool moves = VisorOptics.Moves(Room.Session.Settings);
-        VisorLook.Light(_visor, VisorLook.Page(parts, moves ? _visorUpdates / 60f : VisorLook.LongOn, moves ? HeadingHeld / 60f : 0), LightMargin);
+        _visor.Light(VisorGlass.Page(parts, moves ? _visorUpdates / 60f : VisorGlass.LongOn, moves ? HeadingHeld / 60f : 0), LightMargin);
         _visorUpdates++;
     }
 
@@ -425,9 +425,9 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         if (_warning is null || Settings.PlayerSettings.MessagesOnVisor(Room.Session.Settings) == _visor is not null)
             return;
         Node from = Written();
-        CanvasGroup? gone = _visor;
-        Node[] words = [.. from.GetChildren()];
-        _visor = gone is null ? VisorLook.Group() : null;
+        VisorGlass? gone = _visor;
+        Node[] words = [.. from.GetChildren().OfType<Control>()];
+        _visor = gone is null ? new VisorGlass() : null;
         if (_visor is not null)
             _warning.AddChild(_visor);
         foreach (Node word in words)

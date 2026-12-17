@@ -6,10 +6,10 @@ namespace Game;
 
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
-/// (<see cref="VisorLook"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
+/// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
 /// under the HUD, red in an escape; and it marks the strip's item selected.
 /// </summary>
-public sealed partial class VisorHud : CanvasGroup
+public sealed partial class VisorHud : VisorGlass
 {
     /// <summary>How far apart the HUD's parts begin to power on, in seconds.</summary>
     private const float Apart = 0.14f;
@@ -26,8 +26,6 @@ public sealed partial class VisorHud : CanvasGroup
     /// <summary>The visor of a HUD on the layer <paramref name="layer"/>: its glass lies just under it, over the room, where the pause screen, which raises the HUD over itself, covers it.</summary>
     public VisorHud(int layer)
     {
-        VisorLook.Lit(this);
-        Name = "Visor";
         _glass = new CanvasLayer { Name = "Glass", Layer = layer - 1 };
         _glass.AddChild(_corners);
         AddChild(_glass);
@@ -61,12 +59,12 @@ public sealed partial class VisorHud : CanvasGroup
             _moved = moves ? moved : Vector2I.Zero;
         }
 
-        float on = moves ? _updates / 60f : VisorLook.LongOn;
-        List<VisorPart> parts = VisorLook.Page(areas, on, moves ? Apart : 0);
+        float on = moves ? _updates / 60f : LongOn;
+        List<VisorPart> parts = Page(areas, on, moves ? Apart : 0);
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
-            parts.Add(shown with { On = moves ? shown.On : VisorLook.LongOn, Red = last ? 1 : 0 });
-        VisorLook.Light(this, parts, margin, _moved, flickers ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1);
+            parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });
+        Light(parts, margin, _moved, flickers ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1);
 
         // The glass's edges glow red through an escape, breathing slowly, and twice a second as the time runs out.
         float breath = flickers ? 0.5f + 0.5f * MathF.Cos(seconds * MathF.Tau * (last ? 2 : 0.7f)) : 0.5f;

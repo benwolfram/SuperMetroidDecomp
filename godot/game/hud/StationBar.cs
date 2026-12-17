@@ -1,9 +1,26 @@
 using Engine.Content;
 using Engine.Core;
+using Engine.Shared;
 using Engine.Ui;
 using Godot;
 
 namespace Game;
+
+/// <summary>What a station's bar is drawn with: its data, its words' letters, large and small, its figures and its sign.</summary>
+public sealed record StationBarLook(HudStationData Data, PixelFont Large, PixelFont Small, PixelFont Figures, Texture2D Sign)
+{
+    /// <summary>Reads what <paramref name="data"/> names.</summary>
+    public static StationBarLook Read(ContentLibrary content, HudStationData data)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(data);
+        return new StationBarLook(data, PixelFont.Read(content, data.Letters), PixelFont.Read(content, data.SmallLetters), PixelFont.Read(content, data.Figures), content.LoadTexture(data.Percent));
+    }
+
+    /// <summary>The letters words are in: the large ones where both fit across the bar in them, else the small ones, so that one bar keeps to one size of letters.</summary>
+    internal PixelFont LettersFor(string working, string finished) =>
+        Large.WidthOf(working) <= 2 * StationBar.Half && Large.WidthOf(finished) <= 2 * StationBar.Half ? Large : Small;
+}
 
 /// <summary>
 /// A station's work as the visor shows it, where the escape's countdown stands: what it does on a row of its own, and under
@@ -35,18 +52,18 @@ public sealed partial class StationBar : Node2D
 
     /// <summary>The bar of the station whose message that its work is done is <paramref name="doneMessage"/>.</summary>
     /// <exception cref="ContentException">The HUD's data gives it no words.</exception>
-    public StationBar(GameSession session, HudStationData data, string doneMessage)
+    public StationBar(GameText text, StationBarLook look, string doneMessage)
     {
-        ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(look);
+        HudStationData data = look.Data;
         if (!data.Works.TryGetValue(doneMessage, out HudStationWordsData? words))
             throw new ContentException(Hud.StylesFile, $"has no words for the work of a station that says \"{doneMessage}\".");
         Name = "StationBar";
-        (_working, _finished) = (session.Text.Get(words.Working), session.Text.Get(words.Finished));
+        (_working, _finished) = (text.Get(words.Working), text.Get(words.Finished));
         (_colour, _bright) = (new Color(data.Colour), new Color(data.Bright));
-        _sign = session.Content.LoadTexture(data.Percent);
-        _figures = PixelFont.Read(session.Content, data.Figures);
-        PixelFont letters = Letters(session.Content, data, _working, _finished);
+        (_sign, _figures) = (look.Sign, look.Figures);
+        PixelFont letters = look.LettersFor(_working, _finished);
         _scrambled = new string([.. "0123456789ABCDEFXZ".Where(letters.Has)]);
         // Every letter's ink is drawn in the one colour, so a lettering whose letters are coloured takes it whole.
         var tinted = new ShaderMaterial { Shader = KeptShaders.Of(TintCode) };

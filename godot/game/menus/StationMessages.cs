@@ -27,7 +27,7 @@ public static class StationMessages
     {
         ArgumentNullException.ThrowIfNull(session);
         return PlayerSettings.HudStyle.In(session.Settings) == PlayerSettings.VisorHud && !CartridgePlay.Holds(session)
-            && Hud.StylesOf(session.Content).Station.Works.ContainsKey(doneMessage);
+            && Hud.TellsOfWork(session, doneMessage);
     }
 
     /// <summary>

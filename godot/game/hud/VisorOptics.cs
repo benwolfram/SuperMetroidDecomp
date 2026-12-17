@@ -5,7 +5,7 @@ using Game.Settings;
 namespace Game;
 
 /// <summary>
-/// What all that is seen on Samus's visor has in common, the HUD (<see cref="VisorLook"/>) and the messages' band
+/// What all that is seen on Samus's visor has in common, what is lit on it (<see cref="VisorGlass"/>) and the messages' band
 /// (<see cref="VisorBandGlass"/>): how the glass curves and darkens toward its corners, how a part of it powers on and off,
 /// and what of it holds still for a player who asked for that.
 /// </summary>

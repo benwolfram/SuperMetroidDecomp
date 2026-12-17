@@ -105,21 +105,21 @@ public sealed class StationMessagesChecks
         using GlitchPlay play = Standing(PlayerSettings.VisorHud);
         ContentLibrary content = play.Session.Content;
         HudStationData data = Hud.StylesOf(content).Station;
-        PixelFont large = PixelFont.Read(content, data.Letters);
-        Expect.True(StationBar.FiguresEnd(PixelFont.Read(content, data.Figures)) <= StationBar.Half, "100% ends within the bar");
+        StationBarLook look = StationBarLook.Read(content, data);
+        Expect.True(StationBar.FiguresEnd(look.Figures) <= StationBar.Half, "100% ends within the bar");
         foreach (string language in new[] { "english", "spanish", "brazilian_portuguese", "french", "italian" })
         {
             GameText text = GameText.Read(content, $"{play.Session.Definition.LanguagesFolder}/{language}.json");
             foreach (HudStationWordsData words in data.Works.Values)
             {
                 (string working, string finished) = (text.Get(words.Working), text.Get(words.Finished));
-                PixelFont letters = StationBar.Letters(content, data, working, finished);
+                PixelFont letters = look.LettersFor(working, finished);
                 foreach (string said in new[] { working, finished })
                 {
                     Expect.True(said.All(letters.Has), $"{language} \"{said}\" is written in the bar's letters");
                     Expect.True(letters.WidthOf(said) <= 2 * StationBar.Half, $"{language} \"{said}\" is {letters.WidthOf(said)} pixels wide, in {2 * StationBar.Half}");
                     if (language == "english")
-                        Expect.True(large.WidthOf(said) <= 2 * StationBar.Half, $"English \"{said}\" is in the large letters");
+                        Expect.True(look.Large.WidthOf(said) <= 2 * StationBar.Half, $"English \"{said}\" is in the large letters");
                 }
             }
         }

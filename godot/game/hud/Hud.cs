@@ -81,16 +81,23 @@ public partial class Hud : GameHud
     public int StripHeight => _template.Length == 0 ? 0 : _content?.LoadTexture(_template).GetHeight() ?? 0;
 
     /// <summary>How tall the strip of the HUD over <paramref name="session"/>'s play is, whatever lies over play now; nought while there is no play.</summary>
-    public static int HeightOf(GameSession session)
+    public static int HeightOf(GameSession session) => Over(session)?.StripHeight ?? 0;
+
+    /// <summary>Whether the HUD over <paramref name="session"/>'s play has words for the work of a station whose message that it is done is <paramref name="doneMessage"/> (<see cref="StationBar"/>).</summary>
+    public static bool TellsOfWork(GameSession session, string doneMessage) =>
+        Over(session) is { } hud && (hud._styles ??= StylesOf(session.Content)).Station.Works.ContainsKey(doneMessage);
+
+    /// <summary>The HUD over <paramref name="session"/>'s play, whatever lies over play now; none while there is no play.</summary>
+    private static Hud? Over(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
         for (GameMode? mode = session.Mode; mode is not null; mode = mode.Keeps)
         {
             if (mode is PlayingMode { Hud: Hud hud })
-                return hud.StripHeight;
+                return hud;
         }
 
-        return 0;
+        return null;
     }
 
     /// <summary>How many rows at the top of the screen the strip covers: all of it in the CLASSIC style, none in the others, where the room shows there.</summary>
@@ -122,6 +129,7 @@ public partial class Hud : GameHud
 
     private HudStylesData? _styles;
     private ReadoutLook? _look;
+    private StationBarLook? _barLook;
 
     /// <summary>What the styles other than CLASSIC draw, as <paramref name="content"/> holds it.</summary>
     public static HudStylesData StylesOf(ContentLibrary content)
@@ -177,7 +185,7 @@ public partial class Hud : GameHud
 
         (_minutes, _seconds, _hundredths) = (Figures("Minutes", _minutesAt), Figures("Seconds", _secondsAt), Figures("Hundredths", _hundredthsAt));
         // The countdown lies with the pictures, on the visor where they are, so its words and its label move together.
-        HudCanvasNode.GetParent().AddChild(_timer);
+        LaidIn.AddChild(_timer);
         return _timer;
     }
 
@@ -187,7 +195,7 @@ public partial class Hud : GameHud
         HudValues data = Values;
         _template = data.Template;
         // The strip's parts are cut from its picture again, which may now be another.
-        (_templateParts, _styles, _look) = (null, null, null);
+        (_templateParts, _styles, _look, _barLook) = (null, null, null, null);
         Fill(_digits, data.Digits, "digits");
         Fill(_ammoDigits, data.AmmoDigits, "ammo_digits");
         _tankFull = data.TankFull;
@@ -394,7 +402,9 @@ public partial class Hud : GameHud
         VisorPart? centre = null;
         if (onVisor)
         {
-            StepStationBar(session, room, styles, steps);
+            // Read as the visor is first shown, not as a station first works, which would hold that frame up.
+            StationBarLook barLook = _barLook ??= StationBarLook.Read(content, styles.Station);
+            StepStationBar(session, room, barLook, steps);
             if (_stationBar is { } bar)
             {
                 var barAt = new Vector2I(readout ? top.X : countdownArea.End.X - StationBar.Half, readout ? styles.Station.Top : styles.Station.UnderMap);
@@ -520,9 +530,12 @@ public partial class Hud : GameHud
         _whiteOut.Cover(parts, Escape.WhiteOutParts);
     }
 
-    private HudCanvas HudCanvasNode => GetNodeOrNull<HudCanvas>("Canvas") ?? GetNode<HudCanvas>("Visor/Canvas");
+    private HudCanvas HudCanvasNode => LaidIn.GetNode<HudCanvas>("Canvas");
 
-    private MapView? MinimapNode => GetNodeOrNull<MapView>("Minimap") ?? GetNodeOrNull<MapView>("Visor/Minimap");
+    private MapView? MinimapNode => LaidIn.GetNodeOrNull<MapView>("Minimap");
+
+    /// <summary>What its pictures, its map and its countdown are laid in: itself, or the visor while that is made.</summary>
+    private Node LaidIn => _visor?.Drawn ?? this;
 
     /// <summary>The strip's black, shown in the CLASSIC style alone; the style shown; and the visor, while that is VISOR.</summary>
     private ScreenCover? _band;
@@ -568,7 +581,7 @@ public partial class Hud : GameHud
         {
             // What is laid in the visor is no longer the scene's own.
             child.Owner = null;
-            child.Reparent(_visor ?? (Node)this, keepGlobalTransform: false);
+            child.Reparent(LaidIn, keepGlobalTransform: false);
             if (_visor is null && child != _timer)
                 MoveChild(child, at++);
         }
@@ -590,7 +603,7 @@ public partial class Hud : GameHud
     /// Follows the stations of <paramref name="room"/> for an update: one at work has a bar, a new one in place of another's
     /// that is done; and the bar goes once it has powered off.
     /// </summary>
-    private void StepStationBar(GameSession session, Room room, HudStylesData styles, bool steps)
+    private void StepStationBar(GameSession session, Room room, StationBarLook look, bool steps)
     {
         if (!steps)
             return;
@@ -601,8 +614,8 @@ public partial class Hud : GameHud
         {
             if (working is null)
                 return;
-            _stationBar = new StationBar(session, styles.Station, working.DoneMessage);
-            (_visor ?? throw new InvalidOperationException("A station's bar is shown on the visor alone.")).AddChild(_stationBar);
+            _stationBar = new StationBar(session.Text, look, working.DoneMessage);
+            (_visor ?? throw new InvalidOperationException("A station's bar is shown on the visor alone.")).Drawn.AddChild(_stationBar);
             _barTells = Menus.StationMessages.BarReplacesMessage(session, working.DoneMessage);
         }
 

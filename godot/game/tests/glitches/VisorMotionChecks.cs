@@ -91,7 +91,7 @@ public sealed class VisorMotionChecks
         Expect.Equal(tryAgain, parts[3]);
         Expect.Equal(yes.Merge(toGame).Merge(yesCursor), parts[4]);
         Expect.Equal(no.Merge(toTitle).Merge(noCursor), parts[5]);
-        Expect.True(parts.Count <= VisorLook.MostParts);
+        Expect.True(parts.Count <= VisorGlass.MostParts);
     }
 
     [Check]
@@ -105,7 +105,7 @@ public sealed class VisorMotionChecks
             play.Step();
             if (play.Session.Mode is not Menus.GameOverMode over)
                 continue;
-            var visor = (CanvasGroup)over.FindChild("Visor", recursive: true, owned: false);
+            var visor = (VisorGlass)over.FindChild("Visor", recursive: true, owned: false);
             Expect.True(visor is not null, "the game over page is lit through the visor");
             shown = visor!.IsVisibleInTree();
             // While it shows, the visor has had its lines: the page is never drawn whole and unlit.

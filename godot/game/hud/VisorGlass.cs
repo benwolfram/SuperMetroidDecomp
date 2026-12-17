@@ -10,29 +10,44 @@ namespace Game;
 public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0);
 
 /// <summary>
-/// What is drawn as light on Samus's visor: pictures go through a group whose shader curves them with the glass, shifts them
-/// with Samus, lays a fringe, a faint glow and rows over them, and lets the room through, each part of them powering on and
-/// off by itself. The HUD is lit so (<see cref="VisorHud"/>), and the game over page and the warning at Ceres, a part a line.
+/// What is drawn as light on Samus's visor: what is laid in it (<see cref="Drawn"/>) is drawn off screen, and shown through a
+/// shader that curves it with the glass, shifts it with Samus, lays a fringe, a faint glow and rows over it, and lets the room
+/// through, each part of it powering on and off by itself. The HUD is lit so (<see cref="VisorHud"/>), and the game over page
+/// and the warning at Ceres, a part a line.
 /// </summary>
-public static class VisorLook
+/// <remarks>
+/// It is drawn off screen at the display's own size, once each time it is lit (<see cref="Light"/>), and its shader runs where
+/// its parts lie alone. A <see cref="CanvasGroup"/> would do the same from a copy of the screen, its shader run over all of the
+/// display between its parts (#5114).
+/// </remarks>
+public partial class VisorGlass : Node2D
 {
     /// <summary>The most parts the shader lights.</summary>
     public const int MostParts = 8;
 
-    private const string GroupShader = """
+    /// <summary>How long a part powered on long ago has been on, for one that is simply there.</summary>
+    public const float LongOn = 10;
+
+    /// <summary>How much nearer the middle the glass shows what lies in the display's corners, the furthest it moves anything.</summary>
+    private const float Nearest = 1 / (1 + 0.22f * 0.5f);
+
+    private const string Code = """
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
-uniform sampler2D hud : hint_screen_texture, filter_linear, repeat_disable;
+uniform sampler2D drawn : filter_linear, repeat_disable;
 uniform vec4 parts[8];
 uniform vec4 shown[8];
 uniform int part_count = 0;
 uniform vec2 motion;
 uniform vec2 screen_px = vec2(426.0, 240.0);
 uniform float breath = 1.0;
+varying flat int mine;
 """ + VisorOptics.Shared + """
 const float STRENGTH = 0.7, GLOW = 0.18, DEPTH = 0.135;
 
-vec4 H(vec2 q) { return textureLod(hud, q, 0.0); }
+vec4 H(vec2 q) { return textureLod(drawn, q, 0.0); }
+
+void vertex() { mine = int(COLOR.r * 255.0 + 0.5); }
 
 void fragment() {
 	vec2 q = bend(SCREEN_UV - motion / screen_px, 0.22);
@@ -42,7 +57,8 @@ void fragment() {
 		if (q.x > R.x && q.x < R.z && q.y > R.y && q.y < R.w) part = i;
 	}
 	COLOR = vec4(0.0);
-	if (part >= 0) {
+	// Where two parts are drawn over each other, each place is lit by one of them.
+	if (part == mine) {
 		vec4 r = parts[part], state = shown[part];
 		vec2 c = (r.xy + r.zw) * 0.5, hb = (r.zw - r.xy) * 0.5;
 		float vis = step(abs(q.x - c.x), hb.x * state.x) * step(abs(q.y - c.y), hb.y * state.y);
@@ -69,34 +85,48 @@ void fragment() {
 }
 """;
 
-    /// <summary>A group whose children are lit on the visor, once it is told how (<see cref="Light"/>).</summary>
-    public static CanvasGroup Group() => Lit(new CanvasGroup { Name = "Visor" });
-
-    /// <summary>Has <paramref name="group"/>'s children lit on the visor.</summary>
-    internal static T Lit<T>(T group) where T : CanvasGroup
+    private readonly ShaderMaterial _look = new() { Shader = KeptShaders.Of(Code) };
+    private readonly SubViewport _drawn = new()
     {
-        // The glass moves what lies near the display's edges inward, so the group reaches past what it draws.
-        (group.FitMargin, group.ClearMargin) = (30, 30);
-        group.Material = new ShaderMaterial { Shader = KeptShaders.Of(GroupShader) };
-        return group;
+        Name = "Drawn", TransparentBg = true, Disable3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
+        CanvasItemDefaultTextureFilter = Viewport.DefaultCanvasItemTextureFilter.Nearest,
+    };
+
+    /// <summary>Where on the display each part shows, with its number.</summary>
+    private readonly List<(Rect2 Area, int Part)> _quads = [];
+
+    /// <summary>The glass, nothing lit on it yet.</summary>
+    public VisorGlass()
+    {
+        (Name, Material) = ("Visor", _look);
+        AddChild(_drawn);
+        _look.SetShaderParameter("drawn", _drawn.GetTexture());
     }
 
+    /// <summary>What is laid in this is what it shows, placed as it would be beside the glass.</summary>
+    public Node Drawn => _drawn;
+
     /// <summary>
-    /// Lights <paramref name="parts"/> of what <paramref name="group"/> draws, in its own pixels, each a little past its area,
-    /// by <paramref name="margin"/>, so that its light's edge shows; shifted by <paramref name="motion"/> pixels, the alarm's
-    /// glow as bright as <paramref name="breath"/>.
+    /// Lights <paramref name="parts"/> of what is drawn on it as it now stands, in its own pixels, each a little past its area, by
+    /// <paramref name="margin"/>, so that its light's edge shows; shifted by <paramref name="motion"/> pixels, the alarm's glow
+    /// as bright as <paramref name="breath"/>.
     /// </summary>
     /// <exception cref="ArgumentException">They are more than the visor lights.</exception>
-    public static void Light(CanvasGroup group, IReadOnlyList<VisorPart> parts, int margin, Vector2I motion = default, float breath = 1)
+    public void Light(IReadOnlyList<VisorPart> parts, int margin, Vector2I motion = default, float breath = 1)
     {
-        ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(parts);
         if (parts.Count > MostParts)
             throw new ArgumentException($"The visor lights {MostParts} parts at most, not {parts.Count}.", nameof(parts));
-        Vector2 screen = group.GetViewport().GetVisibleRect().Size;
-        Transform2D toScreen = group.GetGlobalTransformWithCanvas();
+        Viewport display = GetViewport();
+        Vector2 screen = display.GetVisibleRect().Size;
+        Transform2D toScreen = GetGlobalTransformWithCanvas();
+        _drawn.Size = (Vector2I)display.GetTexture().GetSize();
+        (_drawn.CanvasTransform, _drawn.GlobalCanvasTransform) = (toScreen, display.GetFinalTransform());
+        _drawn.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+
         var areas = new Vector4[MostParts];
         var shown = new Vector4[MostParts];
+        _quads.Clear();
         for (int at = 0; at < parts.Count; at++)
         {
             VisorPart part = parts[at];
@@ -106,19 +136,36 @@ void fragment() {
             areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
             (float across, float down, float gain) = part.Off >= 0 ? VisorOptics.Closing(part.Off) : VisorOptics.Opening(part.On);
             shown[at] = new Vector4(across, down, gain, part.Red);
+            if (across > 0)
+                _quads.Add((OnDisplay(from, to, motion / screen, screen), at));
         }
 
-        var material = (ShaderMaterial)group.Material;
-        material.SetShaderParameter("parts", areas);
-        material.SetShaderParameter("shown", shown);
-        material.SetShaderParameter("part_count", parts.Count);
-        material.SetShaderParameter("screen_px", screen);
-        material.SetShaderParameter("motion", (Vector2)motion);
-        material.SetShaderParameter("breath", breath);
+        _look.SetShaderParameter("parts", areas);
+        _look.SetShaderParameter("shown", shown);
+        _look.SetShaderParameter("part_count", parts.Count);
+        _look.SetShaderParameter("screen_px", screen);
+        _look.SetShaderParameter("motion", (Vector2)motion);
+        _look.SetShaderParameter("breath", breath);
+        QueueRedraw();
     }
 
-    /// <summary>How long a part powered on long ago has been on, for one that is simply there.</summary>
-    public const float LongOn = 10;
+    /// <summary>What of the display a part from <paramref name="from"/> to <paramref name="to"/>, as shares of it, may show on once the glass has curved it nearer the middle and shifted it.</summary>
+    private static Rect2 OnDisplay(Vector2 from, Vector2 to, Vector2 motion, Vector2 screen)
+    {
+        var middle = new Vector2(0.5f, 0.5f);
+        (from, to) = (from - middle, to - middle);
+        Vector2 least = from.Min(from * Nearest) + middle + motion, most = to.Max(to * Nearest) + middle + motion;
+        return new Rect2(least * screen, (most - least) * screen).Grow(1);
+    }
+
+    /// <inheritdoc/>
+    public override void _Draw()
+    {
+        // In the display's own pixels, wherever it is laid.
+        DrawSetTransformMatrix(GetGlobalTransformWithCanvas().AffineInverse());
+        foreach ((Rect2 area, int part) in _quads)
+            DrawRect(area, Color.Color8((byte)part, 0, 0));
+    }
 
     /// <summary>
     /// The parts of a page whose <paramref name="areas"/> power on in turn <paramref name="apart"/> seconds from each other,

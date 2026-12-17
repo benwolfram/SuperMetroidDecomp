@@ -70,11 +70,11 @@ public partial class GameOverMode : GameMode
         Node shown = layer;
         if (Game.Settings.PlayerSettings.MessagesOnVisor(Session.Settings))
         {
-            _visor = VisorLook.Group();
+            _visor = new VisorGlass();
             layer.AddChild(_visor);
             // Nothing of the page shows until its lines begin to power on, where it would begin to fade in.
             _visor.Visible = false;
-            shown = _visor;
+            shown = _visor.Drawn;
         }
 
         _page = new Sprite2D { Name = "Page", Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
@@ -215,9 +215,9 @@ public partial class GameOverMode : GameMode
     /// </summary>
     private bool WaitsOutDisplayFrame => _blackUpdates == Data().EntryBlackUpdates - 1 || (_setUp && !_setUpWaitedOut);
 
-    // On the visor: the group the page is lit through, whether its lines power on and off, the page, its lines, how many
+    // On the visor: the glass the page is lit on, whether its lines power on and off, the page, its lines, how many
     // updates they have been powering on of how many, how many apart, and how many they have been powering off.
-    private CanvasGroup? _visor;
+    private VisorGlass? _visor;
     private bool _powersOn;
     private Sprite2D? _page;
     private List<Rect2I>? _lines;
@@ -237,14 +237,14 @@ public partial class GameOverMode : GameMode
         List<Rect2I> lines = _lines ??= LinesOfPage();
         if (!_powersOn)
         {
-            VisorLook.Light(_visor, VisorLook.Page(lines, VisorLook.LongOn, 0), LightMargin);
+            _visor.Light(VisorGlass.Page(lines, VisorGlass.LongOn, 0), LightMargin);
             return;
         }
 
         // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
         if (_continues is not null)
             _offUpdates++;
-        VisorLook.Light(_visor, VisorLook.Page(lines, _musicAsked ? _visorUpdates++ / 60f : -1f, _apart / 60, _offUpdates < 0 ? -1f : _offUpdates / 60f, 1 / 60f), LightMargin);
+        _visor.Light(VisorGlass.Page(lines, _musicAsked ? _visorUpdates++ / 60f : -1f, _apart / 60, _offUpdates < 0 ? -1f : _offUpdates / 60f, 1 / 60f), LightMargin);
     }
 
     /// <summary>
@@ -268,8 +268,8 @@ public partial class GameOverMode : GameMode
         Rect2I yesCursor = new(Place("cursor_yes").X.Whole - CursorReach, Place("cursor_yes").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
         Rect2I noCursor = new(Place("cursor_no").X.Whole - CursorReach, Place("cursor_no").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
         List<Rect2I> parts = VisorLines(lines, egg, [yesCursor, noCursor]);
-        if (parts.Count > VisorLook.MostParts)
-            throw new ContentException(DataFile, $"lays the game over page in {parts.Count} lines, and the visor lights {VisorLook.MostParts}.");
+        if (parts.Count > VisorGlass.MostParts)
+            throw new ContentException(DataFile, $"lays the game over page in {parts.Count} lines, and the visor lights {VisorGlass.MostParts}.");
         (_apart, _litUpdates) = Settings.CartridgePlay.Holds(Session)
             ? (Math.Max(0, (_levels - VisorOptics.OpenSeconds * 60) / (parts.Count - 1)), _levels)
             : (OwnApart, (int)Math.Ceiling((parts.Count - 1) * OwnApart + SettledUpdates));

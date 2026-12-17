@@ -478,8 +478,8 @@ What the player does becomes what they want in five layers, each of which knows 
   the style is chosen and lets go as it is left, and what is drawn on it, with the item messages' band, the game over page
   and the warning at Ceres, shares one set of rules for the glass (`VisorOptics`). With REDUCED MOTION on nothing of it
   moves or flickers, and with FLASHING off nothing of it flickers. While play is held to the cartridge's
-  (`CartridgePlay.Holds`) every style takes the same updates. Extending it: a new thing shown on the visor is lit by
-  `VisorLook` as a list of parts; what a style draws, and where, is in `hud/styles.json`, not in code.
+  (`CartridgePlay.Holds`) every style takes the same updates. Extending it: a new thing shown on the visor is lit by a
+  `VisorGlass` as a list of parts; what a style draws, and where, is in `hud/styles.json`, not in code.
 - **Shaders before play.** Godot compiles a shader, in each of the ways it is drawn, the first time it is drawn,
   and a frame that compiled one was held up. So the game draws every shader it uses once, out of sight, before play
   (`ShaderSetup`, #4951), showing how far it has come as a bar, once the renderer is settled and before the session
