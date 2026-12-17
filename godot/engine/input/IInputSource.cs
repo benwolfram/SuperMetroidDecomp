@@ -1,20 +1,20 @@
 namespace Engine.Input;
 
 /// <summary>
-/// Where the player's actions come from: their devices, or a recording. The <see cref="InputSampler"/> asks it once
-/// per update.
+/// Where the inputs of the control schemes come from (<see cref="ControlSchemes"/>): the player's devices, or a recording.
+/// The <see cref="InputSampler"/> asks it once per update.
 /// </summary>
 public interface IInputSource
 {
     /// <summary>
-    /// The actions down right now, together with every action that went down since the last call even if it has come
-    /// up again, so a tap that begins and ends between two updates is still seen once.
+    /// The inputs of <paramref name="schemes"/> down right now, by name, together with every one that went down since the last
+    /// call even if it has come up again, so a tap that begins and ends between two updates is still seen once.
     /// </summary>
-    IReadOnlySet<GameAction> TakeActionsDown();
+    IReadOnlySet<string> TakeInputsDown(ControlSchemes schemes);
 
     /// <summary>
     /// The devices' buttons that went down since the last call, in the order they went down, each as a binding writes
-    /// it (<see cref="Core.Options.ButtonOf"/>); none for a source that gives actions alone.
+    /// it (<see cref="Core.Options.ButtonOf"/>); none for a source that gives inputs alone.
     /// </summary>
     IReadOnlyList<string> TakeButtonsPressed();
 
@@ -32,7 +32,7 @@ public interface IInputSource
     IReadOnlyList<Touch> TakeTouches() => [];
 
     /// <summary>
-    /// Has the player feel <paramref name="rumble"/> on the device their actions come from, in place of whatever rumble
+    /// Has the player feel <paramref name="rumble"/> on the device their inputs come from, in place of whatever rumble
     /// is felt there; nothing for a source with no device in the player's hands, as a recording played has none.
     /// </summary>
     void Feel(Rumble rumble)

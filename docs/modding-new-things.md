@@ -238,9 +238,65 @@ its types are in [`mod-api/rebirth.d.luau`](mod-api/rebirth.d.luau).
 | an answer to a moment | `"runs"` in a rule: the function `on_` and the moment's name is given the room and who it was by |
 | a way to play | `modes/<name>.json`, `{ "name", "description", "code" }`: it is offered as a new game begins, after the difficulty |
 | a page of your own | `pages/<name>.json`, `{ "name", "code" }`: it is opened from your mod's page among the mods |
+| a way to play with the controls | `controls/<name>.json` and its code beside it: [Controls](#controls) |
 
 A definition's `"numbers"` are for its code: `self:number("speed")` gives one, so that another definition can use the same code
 with other numbers.
+
+### Controls
+
+A control scheme turns what the player presses into what they want. It is offered beside CLASSIC and MODERN as the STYLE in
+OPTIONS, CONTROLS, or, for a touch screen, as the SCHEME. Its data, `controls/<name>.json`, says which inputs it has, which is
+what the player puts buttons on:
+
+```json
+{
+  "name": "AIM LOCK",
+  "for": "physical",
+  "code": "controls/aim_lock.luau",
+  "inputs": {
+    "left": { "name": "mapping_left" },
+    "right": { "name": "mapping_right" },
+    "up": { "name": "mapping_up" },
+    "aim_lock": { "name": "AIM LOCK", "buttons": ["key:F", "pad:9"] }
+  }
+}
+```
+
+Its code gives one function, `step`, called once an update with what each input is doing. It returns
+[intents](mod-api/names.md#intents):
+
+```lua
+--!strict
+local Scheme = {}
+
+function Scheme.step(self, inputs)
+	return {
+		left = inputs.left,
+		right = inputs.right,
+		up = inputs.up,
+		stand_still = inputs.aim_lock,
+	}
+end
+
+return Scheme
+```
+
+- `inputs.left.held` is whether it is down, and `inputs.left.pressed` whether it went down on this update. Pass an input on as it
+  is, or give `true` or `false`. An intent you leave out is not asked for.
+- You are not told what Samus has or where she is: say what the player wants, and the game does what can be done.
+- An input named as one of the game's own (`left`, `jump`, `missile`) starts on the buttons the player has for that. A `name` may
+  be the name of some of the game's words, which are in every language, or the words themselves.
+- For a touch screen, `"for": "touch"`, give no `buttons` but where each input is laid, under `screen`:
+  `"jump": { "corner": "bottom_right", "at": { "x": 34, "y": 52 }, "size": 66 }`. One of `"kind": "stick"` has how far it is pulled,
+  `inputs.move.x` and `.y`, from -1 to 1.
+- A scheme with inputs named `menu_up`, `menu_down`, `menu_left`, `menu_right`, `confirm` and `cancel`, all of them, moves about the
+  menus too. One with none leaves the menus to the game.
+- The words `<item>_controls_<name>`, as `missile_tank_controls_aim_lock`, say in an item's message how it is used under your scheme.
+- Everything of a scheme lies in `controls/`, which nothing else of your mod may use. It does not change play: a saved game does
+  not keep it, and TAS SYNC plays by CLASSIC.
+
+The project's own GBA mod ([`Mods/gba`](../Mods/gba)) is one whole.
 
 ### Sounds of your own
 

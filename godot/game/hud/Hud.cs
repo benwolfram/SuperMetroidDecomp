@@ -98,7 +98,10 @@ public partial class Hud : GameHud
 
     /// <inheritdoc/>
     protected override IEnumerable<ScreenControl> Controls =>
-        [_energyControl, _mapControl, .. _iconControls.Values, .. _overlay?.Controls ?? []];
+        [_energyControl, _mapControl, .. _iconControls.Values];
+
+    /// <inheritdoc/>
+    protected override GameInput WithTouchControls(GameInput input) => _overlay?.WithFingers(input) ?? input;
 
     /// <summary>
     /// How many digits a count of <paramref name="value"/> is shown in, where it has <paramref name="digits"/> and
@@ -208,7 +211,7 @@ public partial class Hud : GameHud
         AddChild(_mapControl);
         foreach (Icon icon in _icons)
         {
-            GameAction chooses = Actions.HudChoices.Single(choice => choice.Item == icon.Selects).Action;
+            GameAction chooses = Actions.ItemChoices.Single(choice => choice.Item == icon.Selects).Action;
             var control = new AreaControl
             {
                 Name = $"{icon.Selects}Control", Presses = new HashSet<GameAction> { chooses },

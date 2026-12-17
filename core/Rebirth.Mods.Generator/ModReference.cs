@@ -214,6 +214,7 @@ internal sealed class ModReference
         "objects" => "objects",
         "samus" => "samus",
         "menus" or "pause" or "hud" or "cinematics" or "text" or "messages" or "modes" or "pages" => "screens",
+        "controls" => "controls",
         "audio" => "sounds",
         "randomizer" => "randomizer",
         _ => "world",

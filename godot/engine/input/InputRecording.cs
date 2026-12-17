@@ -12,12 +12,12 @@ namespace Engine.Input;
 /// <remarks>
 /// The file is JSON lines, each written on one line (<see cref="RecordingStart"/>, <see cref="RecordingLine"/>). The first
 /// is what the session starts from:
-/// <code>{ "recording": 2, "version": "1.2.9", "started": "2026-12-08T12:00:00+00:00", "files": { "options.json": "...", "debug.json": "...", "saves/slot1.json": "..." } }</code>
+/// <code>{ "recording": 3, "version": "1.2.9", "started": "2026-12-08T12:00:00+00:00", "files": { "options.json": "...", "debug.json": "...", "saves/slot1.json": "..." } }</code>
 /// the player's files as they stood, each as its text: every data file of the player's folder (the options, the tester's
 /// assists and the like) and every file of its saves. (A recording of the first form, 1, gives "options", the options file
-/// or null, and "saves", the saves by name, alone.) Then, in the order they come, one line each:
+/// or null, and "saves", the saves by name, alone. One of a form before 3 lacks the inputs the menus have had since, #5088.) Then, in the order they come, one line each:
 /// <code>
-/// { "update": 1, "held": ["right", "jump"], "buttons": ["pad:0"] }   the actions held in an update, and the buttons that went down
+/// { "update": 1, "held": ["right", "jump"], "buttons": ["pad:0"] }   the control schemes' inputs down in an update, and the buttons that went down
 /// { "update": 2, "held": [], "buttons": [], "pointer": [120, 64], "press": true, "back": true, "wheel": -1, "tap": true, "swipe": "Up" }   and what of the pointer changed
 /// { "update": 3, "held": [], "buttons": [], "touches": [[40, 200, 0], [440, 210, 1]] }   and the fingers on a touch screen, each its place and number, as they change
 /// { "update": 1, "screen": [256, 224] }                               the size of the picture, in the game's pixels, as it changes
@@ -35,7 +35,7 @@ public sealed class InputRecording : IDisposable
     private const string Argument = "--record";
 
     /// <summary>The form of the recording written.</summary>
-    internal const int Form = 2;
+    internal const int Form = 3;
 
     /// <summary>The folder of the player's folder the saves are kept in.</summary>
     internal const string SavesFolder = "saves";
@@ -126,13 +126,13 @@ public sealed class InputRecording : IDisposable
     }
 
     /// <summary>Writes the input of update <paramref name="update"/>, before it is played.</summary>
-    public void Played(long update, GameInput input)
+    public void Played(long update, InputSample input)
     {
         ArgumentNullException.ThrowIfNull(input);
         Add(new RecordingLine
         {
             Update = update,
-            Held = [.. input.Held.Select(action => action.Name).Order(StringComparer.Ordinal)],
+            Held = [.. input.Down.Order(StringComparer.Ordinal)],
             Buttons = [.. input.ButtonsPressed],
             Pointer = input.Pointer is { Moved: true, At: { } at } ? [at.X, at.Y] : null,
             Press = input.Pointer.Pressed ? true : null,

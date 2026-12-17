@@ -149,7 +149,7 @@ Lo que el jugador eligió se guarda cuando el mod se actualiza, para las opcione
 
 Con **TAS SYNC** activado, el juego se ciñe al original fotograma a fotograma, y todo lo que pueda cambiar el juego queda
 apartado. Los archivos propios de un mod, y cada una de sus opciones, se juzgan por separado. Una parte es solo de
-aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son de estos tipos (el código, `.luau`, nunca lo es):
+aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son de estos tipos (el código, `.luau`, nunca lo es, salvo el de un esquema de control):
 
 - imágenes (`.png`);
 - sonidos y música (`.ogg`), y pistas de música (`.pcm`, `.wav`);
@@ -157,7 +157,8 @@ aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son 
 - idiomas (`languages/`);
 - filtros (`filters/`);
 - los colores de Samus (`samus/colours.json`);
-- los nombres de las imágenes (`pictures.json`).
+- los nombres de las imágenes (`pictures.json`);
+- esquemas de control (`controls/`), aunque TAS SYNC se juega con CLASSIC.
 
 Un mod con cualquier otra parte muestra CHANGES PLAY entre sus detalles. Para que los jugadores conserven el aspecto de
 un mod con TAS SYNC, pon lo que cambia el juego en una opción. Una partida ya empezada con un mod lo conserva, con TAS SYNC o sin

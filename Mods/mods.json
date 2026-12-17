@@ -1,5 +1,17 @@
 {
   "mods": {
+    "gba": {
+      "name": "GBA Controls",
+      "author": "MrJackSpade",
+      "description": "A control style: the item you choose stays put away until you hold ARM, as in the Game Boy Advance games. Switch the mod on, then choose GBA as the STYLE in OPTIONS, CONTROLS.",
+      "versions": {
+        "1.0.0": "2.1.0-unstable.3"
+      },
+      "tags": [
+        "controls",
+        "code"
+      ]
+    },
     "example": {
       "name": "Example",
       "author": "MrJackSpade",

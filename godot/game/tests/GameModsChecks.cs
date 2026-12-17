@@ -262,13 +262,15 @@ public sealed class GameModsChecks
         play.Install("other", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "rules.json"), "{}"));
         InstalledMods mods = play.Mods;
         mods.Switch("other", on: false);
+        play.Install("controls", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "controls/mine.luau"), "return {}"));
+        Expect.Equal("physics", string.Join(" ", mods.InPlay(playHeld: false).Select(mod => mod.Id)), "a saved game does not keep a mod of controls alone");
         string file = Path.Combine(play.Folder, "made.jsonl");
-        using (InputRecording recording = InputRecording.Begin(file, play.Folder, Path.Combine(play.Folder, "options.json"), Path.Combine(play.Folder, "saves"), "2.1.0", mods.InPlay(playHeld: false)))
-            recording.Played(1, new GameInput([], []));
+        using (InputRecording recording = InputRecording.Begin(file, play.Folder, Path.Combine(play.Folder, "options.json"), Path.Combine(play.Folder, "saves"), "2.1.0", mods.ForRecording()))
+            recording.Played(1, InputSample.None);
         string unpacked = InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "playback"), mods, slots: 3);
         var with = new InstalledMods(Path.Combine(unpacked, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
         Expect.Equal("physics 1", string.Join(" ", with.InPlay(playHeld: false).Select(mod => $"{mod.Id} {mod.Version}")));
-        Expect.Equal(1, with.All.Count);
+        Expect.Equal("controls physics", string.Join(" ", with.All.Select(mod => mod.Id).Order(StringComparer.Ordinal)), "a recording has it beside the ones that change play");
         mods.Uninstall("physics");
         Expect.Throws<ModException>(() => InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "again"), mods, slots: 3));
     }

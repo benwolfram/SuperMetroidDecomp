@@ -2,24 +2,29 @@ using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Game.Data;
+using Game.Schemes;
 using Godot;
 
 namespace Game.Menus;
 
 /// <summary>
-/// How buttons are bound to actions (#4294), by the cartridge's controller settings: used by the options menu's Mapping
-/// page and, where play is held to the cartridge's, by the cartridge's own page of buttons. With the mark on an
-/// action's row the next button pressed becomes that row's: a button of one of the cartridge's controls puts the row's
-/// action of play on that control, the action that was there taking the one it leaves, and any other button becomes the
-/// button of the control the row's action is on. An item button of the control style (#4295), the GBA style's ARM, and
-/// each of the player's directions (#4747) has a control of its own, which takes any button: one of a cartridge's
-/// control's the control gives up (#4457), and one another control of its own has that one gives up. Start keeps its
-/// button; so do the menus' directions, on the cartridge's own page, which the cartridge's are. Putting the standard
-/// buttons back puts every control back as a new player has it.
+/// How buttons are put on a control scheme's inputs (#4294, #5088): used by the options menu's Mapping page for the scheme
+/// played with and, where play is held to the cartridge's, by the cartridge's own page of buttons for CLASSIC. With the mark
+/// on an input's row the next button pressed becomes that row's. CLASSIC goes by the cartridge's controller settings: a
+/// button of one of the cartridge's controls puts the row's action of play on that control, the action that was there taking
+/// the one it leaves, and any other button becomes the button of the control the row's action is on; an item's input
+/// (#4295) and each of the player's directions (#4747) has a control of its own, which takes any button: one of a
+/// cartridge's control's the control gives up (#4457), and one another control of its own has that one gives up. Every other
+/// scheme's inputs each take any button, which another of its inputs that has it gives up. Start keeps its button; so do the
+/// menus' directions, on the cartridge's own page, which the cartridge's are. Putting the standard buttons back puts every
+/// input back as a new player has it.
 /// </summary>
 public sealed class ButtonMapping
 {
     private readonly GameSession _session;
+
+    /// <summary>The scheme whose inputs are bound, as it is now: the player may change it while the menu that binds them is shown.</summary>
+    private readonly Func<ControlScheme> _scheme;
 
     /// <summary>Whether the menus' directions keep their buttons, as on the cartridge's own page of buttons.</summary>
     private readonly bool _keepsMenuDirections;
@@ -31,13 +36,16 @@ public sealed class ButtonMapping
     private bool _onController;
 
     /// <summary>
-    /// The mapping of <paramref name="session"/>'s options; one that gives no row a button of the menus' directions
-    /// where <paramref name="keepsMenuDirections"/>, as the cartridge's own page of buttons, whose rows take a press at once.
+    /// The mapping of <paramref name="session"/>'s options for the inputs of <paramref name="scheme"/>; one that gives no row a
+    /// button of the menus' directions where <paramref name="keepsMenuDirections"/>, as the cartridge's own page of buttons,
+    /// whose rows take a press at once.
     /// </summary>
-    public ButtonMapping(GameSession session, bool keepsMenuDirections)
+    public ButtonMapping(GameSession session, Func<ControlScheme> scheme, bool keepsMenuDirections)
     {
         ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(scheme);
         _session = session;
+        _scheme = scheme;
         _keepsMenuDirections = keepsMenuDirections;
     }
 
@@ -49,39 +57,15 @@ public sealed class ButtonMapping
 
     private static IReadOnlyList<string> PlayActions => [.. Actions.Play.Select(action => action.Name)];
 
-    /// <summary>The controls of their own that the item buttons, ARM and the player's directions are on.</summary>
-    private static IReadOnlyList<string> OwnControls =>
-        [.. Actions.ItemButtons.Select(button => button.Action.Name), Actions.Arm.Name, .. DirectionControls];
+    /// <summary>The controls of their own that CLASSIC's items and the player's directions are on.</summary>
+    private static IReadOnlyList<string> OwnControls => [.. PlayInputs.Items.Select(item => item.Input), .. DirectionControls];
 
     /// <summary>The controls the player's directions are on, each its own.</summary>
     private static IReadOnlyList<string> DirectionControls => [.. GameAction.Directions.Select(direction => direction.Name)];
 
-    /// <summary>
-    /// The Mapping page's rows, each the name of its words and its action, for the control style set: the player's four directions
-    /// (#4747); the cartridge's seven, but item select and item cancel in the Modern, where each item has its button and
-    /// there is nothing to cycle through (#4455, #4456); then the five item buttons (SELECT and the item in the Classic
-    /// and GBA styles, the item alone in the Modern), then ARM in the GBA.
-    /// </summary>
-    public static IReadOnlyList<(string Words, GameAction Action)> Rows(string style)
-    {
-        var rows = new List<(string, GameAction)>
-        {
-            ("mapping_up", GameAction.Up), ("mapping_down", GameAction.Down), ("mapping_left", GameAction.Left), ("mapping_right", GameAction.Right),
-            ("mapping_shot", GameAction.Attack), ("mapping_jump", GameAction.Jump), ("mapping_dash", Actions.Run),
-        };
-        if (style != "MODERN")
-            rows.AddRange([("mapping_item_select", Actions.ItemSelect), ("mapping_item_cancel", Actions.ItemCancel)]);
-        rows.AddRange([("mapping_angle_up", Actions.AngleUp), ("mapping_angle_down", Actions.AngleDown)]);
-
-        // In the Classic and GBA styles each item's row is SELECT and the item, the Super Missile the cartridge's SUPER
-        // alone, so that every row fits beside its button.
-        string[] items = ["missile", "super_missile", "power_bomb", "xray", "grapple"];
-        for (int index = 0; index < items.Length; index++)
-            rows.Add((style == "MODERN" ? $"mapping_{items[index]}" : $"mapping_select_{items[index]}", Actions.ItemButtons[index].Action));
-        if (style == "GBA")
-            rows.Add(("mapping_arm", Actions.Arm));
-        return rows;
-    }
+    /// <summary>The Mapping page's rows: the inputs of the scheme, each with the words the player knows it by.</summary>
+    public IReadOnlyList<(string Words, string Input)> Rows =>
+        [.. _scheme().Inputs.Select(input => (_session.Text.Find(input.Words) ?? input.Words, input.Name))];
 
     /// <summary>Takes note of which device the player is on: whichever they last pressed a key or a button of.</summary>
     public void NoteDevice(GameInput input)
@@ -118,19 +102,19 @@ public sealed class ButtonMapping
         return input.ButtonsPressed.LastOrDefault(button => !_restingAxes.Contains(button));
     }
 
-    /// <summary>The button that gives <paramref name="action"/>, as a row names it: of the device the player is on where it has one of each.</summary>
-    public string ButtonOf(GameAction action) => NameOf(_session.Options, _session.Text, action.Name, _onController);
+    /// <summary>The button of the input <paramref name="input"/>, as a row names it: of the device the player is on where it has one of each.</summary>
+    public string ButtonOf(string input) => NameOf(_session.Options, _session.Text, _session.Schemes.Mapping.ButtonsOf(_scheme(), input), _onController);
 
     /// <summary>
-    /// The button that gives the action named <paramref name="action"/>, as the Mapping page names it: a controller's
-    /// where <paramref name="onController"/> and it has one, a key's where not and it has one, else whichever it has; NONE
-    /// where it has none. Words are in <paramref name="text"/>.
+    /// The one of <paramref name="buttons"/> the Mapping page names: a controller's where <paramref name="onController"/> and
+    /// there is one, a key's where not and there is one, else whichever there is; NONE where there is none. Words are in
+    /// <paramref name="text"/>.
     /// </summary>
-    public static string NameOf(Options options, GameText text, string action, bool onController)
+    public static string NameOf(Options options, GameText text, IReadOnlyList<string> buttons, bool onController)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(text);
-        IReadOnlyList<string> buttons = options.ButtonsOf(action);
+        ArgumentNullException.ThrowIfNull(buttons);
         if (buttons.Count == 0)
             return text.Get("mapping_none");
         FaceLabels labels = Controllers.Held is int controller ? ControllerInput.LabelsOf(options, controller) : FaceLabels.Xbox;
@@ -138,26 +122,36 @@ public sealed class ButtonMapping
     }
 
     /// <summary>
-    /// Makes <paramref name="pressed"/> the button of <paramref name="action"/>'s row, and says whether the row took it: a
-    /// button of Start it does not, nor one of the menus' directions where they keep theirs.
+    /// Makes <paramref name="pressed"/> the button of the input <paramref name="input"/>'s row, and says whether the row took
+    /// it: a button of Start it does not, nor one of the menus' directions where they keep theirs.
     /// </summary>
-    public bool Bind(GameAction action, string pressed)
+    public bool Bind(string input, string pressed)
     {
         ArgumentException.ThrowIfNullOrEmpty(pressed);
         Options options = _session.Options;
         if (KeptButtons().Contains(pressed))
             return false;
+        Changed = true;
+        if (!_scheme().IsOnGameControls)
+        {
+            Dictionary<string, List<string>> kept = _session.Schemes.Mapping.Kept(_scheme());
+            foreach (List<string> buttons in kept.Values)
+                buttons.Remove(pressed);
+            kept[input] = [pressed];
+            return true;
+        }
+
         string? playControl = PlayControls.FirstOrDefault(control => (options.Bindings.GetValueOrDefault(control) ?? []).Contains(pressed));
-        if (PlayActions.Contains(action.Name))
+        if (PlayActions.Contains(input))
         {
             if (playControl is not null)
             {
-                options.PutOn(action.Name, playControl, PlayActions);
+                options.PutOn(input, playControl, PlayActions);
             }
             else
             {
                 LetGo(pressed);
-                options.Bindings[options.ControlOf(action.Name)] = [pressed];
+                options.Bindings[options.ControlOf(input)] = [pressed];
             }
         }
         else
@@ -167,21 +161,26 @@ public sealed class ButtonMapping
             if (playControl is not null)
                 options.Bindings[playControl] = [.. options.Bindings[playControl].Where(button => button != pressed)];
             LetGo(pressed);
-            options.Bindings[action.Name] = [pressed];
+            options.Bindings[input] = [pressed];
         }
 
-        options.ApplyBindings(_session.Definition.AllActions);
-        Changed = true;
         return true;
     }
 
     /// <summary>
     /// Puts back every control as a new player has it: each action of play on the control a new file has it on, with
-    /// the standard button of the device the player is on, the item buttons with none, ARM with its own and the
-    /// directions with all of theirs, the keys', the D-pad's and the stick's.
+    /// the standard button of the device the player is on, the items' with none and the directions with all of theirs, the
+    /// keys', the D-pad's and the stick's; and, for a scheme that is not CLASSIC, each input with the scheme's standard buttons.
     /// </summary>
     public void Reset()
     {
+        Changed = true;
+        if (!_scheme().IsOnGameControls)
+        {
+            _session.Schemes.Mapping.Restore(_scheme());
+            return;
+        }
+
         Options options = _session.Options;
         foreach ((string action, string control) in _session.Definition.StandardControls)
             options.Controls[action] = control;
@@ -189,20 +188,14 @@ public sealed class ButtonMapping
         options.KeepOneButton(PlayControls, _onController);
         foreach (string control in OwnControls)
             options.Bindings.Remove(control);
-        options.RestoreBindings([Actions.Arm.Name, .. DirectionControls], _session.Definition.StandardBindings);
-        options.ApplyBindings(_session.Definition.AllActions);
-        Changed = true;
+        options.RestoreBindings(DirectionControls, _session.Definition.StandardBindings);
     }
 
     /// <summary>
     /// Leaves each of the cartridge's controls one button, as its page of buttons shows them: a control that still has
     /// its standard two, a key and a controller's, keeps the one of the device the player is on.
     /// </summary>
-    public void KeepOneButton()
-    {
-        _session.Options.KeepOneButton(PlayControls, _onController);
-        _session.Options.ApplyBindings(_session.Definition.AllActions);
-    }
+    public void KeepOneButton() => _session.Options.KeepOneButton(PlayControls, _onController);
 
     /// <summary>
     /// A button as a row names it: a key by its name; a controller's face button by what is printed on it, as a controller
@@ -221,6 +214,7 @@ public sealed class ButtonMapping
             "pad" when Options.IsOldFaceButton(button) => "",
             "pad" => text.Get("mapping_pad", ("number", parts[1])),
             "axis" => text.Get("mapping_axis", ("number", parts[1])),
+            "printed" => Named(text, FaceButtons.MenuButton(button == InputMapping.PrintedConfirm ? GameAction.Confirm : GameAction.Cancel, labels)!, labels),
             _ => throw new InvalidDataException($"The binding \"{button}\" is not a key's, a controller button's or an axis's."),
         };
     }

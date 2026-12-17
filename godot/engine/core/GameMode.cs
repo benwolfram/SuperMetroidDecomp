@@ -36,6 +36,12 @@ public abstract partial class GameMode : Node
     public virtual GameMode? Keeps => null;
 
     /// <summary>
+    /// Whether this mode is worked by the game's own controls alone, whatever control scheme the player chose: not, unless
+    /// the mode says otherwise, as one a mod's failure is told on does.
+    /// </summary>
+    public virtual bool IsOnGameControls => false;
+
+    /// <summary>
     /// Whether the music waiting to play gets its turn as this mode's next update opens. It does, unless the mode
     /// says otherwise for that update.
     /// </summary>

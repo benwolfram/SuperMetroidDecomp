@@ -89,7 +89,7 @@ public sealed class PauseMapChecks
         // Like the map's markers it is seen only within the frame's opening (#5059).
         Expect.True(here.GetParent().GetParent() is Control { ClipContents: true, Name: var opening } && opening == "MarkersOpening", "the sign of where Samus is lies within the map's opening");
         for (int update = 0; update < 120 && here.Visible; update++)
-            play.Step(GameAction.Jump);
+            play.Step(GameAction.Confirm);
         for (int update = 0; update < 60; update++)
             play.Step();
         var cells = (MapView)pause.FindChild("Cells", true, false);

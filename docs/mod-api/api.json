@@ -238,5 +238,8 @@
       "on_chosen": { "summary": "The row `row` was chosen, by the number it was added as.", "given": [{ "name": "row", "type": "whole number", "says": "The row's number, the first being 1." }], "gives": [] },
       "on_moved_to": { "summary": "The cursor has come to the row `row`.", "given": [{ "name": "row", "type": "whole number", "says": "The row's number, the first being 1." }], "gives": [] }
     }
+  },
+  "scheme": {
+    "summary": "A way to play with the controls that is a mod's code. Its data says which inputs it has; once an update its code is given what each is doing, and gives what the player wants. What you keep in `self` is there on the next update."
   }
 }

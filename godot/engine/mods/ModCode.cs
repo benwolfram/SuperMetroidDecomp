@@ -177,20 +177,23 @@ public sealed class ModPart
     private readonly string _file;
     private readonly ModValue _self;
 
-    /// <summary>The code in <paramref name="content"/>'s file <paramref name="file"/> for <paramref name="thing"/>.</summary>
+    /// <summary>The code in <paramref name="content"/>'s file <paramref name="file"/> for <paramref name="thing"/>, a control scheme where <paramref name="forControls"/>.</summary>
     /// <exception cref="ContentException">No mod laid over the assets holds the file.</exception>
     /// <exception cref="ModCodeException">The code cannot be run.</exception>
-    public ModPart(ContentLibrary content, string file, object thing)
+    public ModPart(ContentLibrary content, string file, object thing, bool forControls = false)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentException.ThrowIfNullOrEmpty(file);
         _file = file;
-        (Things, _module) = content.LoadCode(file);
+        (Things, _module) = content.LoadCode(file, forControls);
         _self = ModValue.Of(Things.Add(_module, ModApi.KindOf(thing) ?? throw new ArgumentException($"A {thing.GetType().Name} is of no kind mods' code knows.", nameof(thing)), thing));
     }
 
     /// <summary>The things the code knows.</summary>
     public ModThings Things { get; }
+
+    /// <summary>The thing as code is given it.</summary>
+    internal ModValue Self => _self;
 
     /// <summary>The code's function named <paramref name="name"/>; null where it has none.</summary>
     public int? Find(string name)

@@ -595,4 +595,22 @@ export type PageCode = {
     [string]: any,
 }
 
+-- A way to play with the controls that is a mod's code. Its data says which inputs it has; once an update its code is given what each is doing, and gives what the player wants. What you keep in `self` is there on the next update.
+export type Scheme = {
+    [string]: any,
+}
+
+-- What an input of the scheme is doing: whether it is down, whether it went down on this update, and for a stick how far it is pulled each way, from -1 to 1, right and down being more.
+export type SchemeInput = { held: boolean, pressed: boolean, x: number, y: number }
+
+-- What the player wants, by the names of the game's intents: an input passed on as it is, or true or false. One left out is not answered.
+export type SchemeIntents = { [string]: SchemeInput | boolean }
+
+-- What the code of a control scheme gives.
+export type SchemeCode = {
+    -- One update: what the player wants, by what the scheme's own inputs are doing, each by its name. One the scheme does not declare is an error to ask for.
+    step: (self: Scheme, inputs: { [string]: SchemeInput }) -> SchemeIntents,
+    [string]: any,
+}
+
 return nil

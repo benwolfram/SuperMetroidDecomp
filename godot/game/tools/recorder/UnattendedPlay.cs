@@ -41,7 +41,6 @@ public abstract class UnattendedPlay : IRecordedPlay
         Game.Settings.PlayerSettings.TasSync.Set(options.Settings, asCartridge);
         look.Apply(options.Settings);
         options.AddMissingControls(definition.StandardControls);
-        options.ApplyBindings(definition.AllActions);
 
         _loop = new GameLoop { Name = "UnattendedLoop" };
         _loop.Start(definition, input, ContentLibrary.ForProject(), Engine.Content.InstalledMods.None, new SaveFile(_saves, definition.SaveSlots), options);

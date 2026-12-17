@@ -253,6 +253,8 @@ public partial class TitleMode : GameMode
             light.Step(Session.Light.Given);
         TitleData data = Data();
         TitleOpeningData opening = data.Opening;
+        if (_starting && GbaMovedMode.IsDue(Session))
+            return new GbaMovedMode();
         if (_starting)
         {
             // The cartridge's start, as the game starts or starts again, is an update by itself: it starts the random

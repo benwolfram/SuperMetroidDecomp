@@ -4,11 +4,11 @@ using Godot;
 namespace Engine.Input;
 
 /// <summary>
-/// The player's devices as an input source. It reads the keys by Godot's input map, where each action's name is bound
-/// to the player's keys, and the controllers through <see cref="ControllerInput"/>, Godot's own state of them passed
-/// through but for a controller the player made a layout for (#4753): an action is down while a controller's button
-/// or axis bound to it is, an axis pushed the deadzone (<see cref="Options.Stick"/>), and a stick is read as one push for
-/// the actions bound to its axes. It remembers every press between two updates so that a quick tap is not lost, and
+/// The player's devices: which buttons they hold, each as a binding writes it, and nothing of what any is for. It is the
+/// first of the layers input passes through (<see cref="ControlSchemes"/>). The keys are read from Godot, and the
+/// controllers through <see cref="ControllerInput"/>, Godot's own state of them passed through but for a controller the
+/// player made a layout for (#4753): an axis is down once pushed the deadzone (<see cref="Options.Stick"/>), and a stick is
+/// read as one push. It remembers every press between two updates so that a quick tap is not lost, and
 /// reads only the controllers that are read (<see cref="Controllers"/>), worked out again as controllers come and go.
 /// The mouse is the pointer (<see cref="Pointer"/>, #4627): where it stands in the game's pixels, its left button
 /// pressing, its right asking to go back and its wheel's steps; a tap on a touch screen comes as the mouse's left button,
@@ -20,13 +20,11 @@ namespace Engine.Input;
 /// settings), as a click the moment a finger touches would take what a swipe is begun on.
 /// A rumble is felt on the device the player plays on (<see cref="Feel"/>).
 /// </summary>
-public partial class DeviceInputSource : Node, IInputSource
+public partial class DeviceInputSource : Node
 {
-    /// <summary>The actions this source watches.</summary>
-    private readonly List<GameAction> _actions = [];
-
-    /// <summary>The actions that went down since they were last taken.</summary>
-    private readonly HashSet<GameAction> _pressedSinceTaken = [];
+    /// <summary>The buttons that went down since they were last taken, and the keys that went down and were not seen to be let go.</summary>
+    private readonly HashSet<string> _pressedSinceTaken = [];
+    private readonly HashSet<Key> _keys = [];
 
     /// <summary>The buttons that went down since they were last taken, in order.</summary>
     private readonly List<string> _buttonsSinceTaken = [];
@@ -34,11 +32,8 @@ public partial class DeviceInputSource : Node, IInputSource
     /// <summary>The keys the window has taken from play (<see cref="WindowShortcut"/>), until they are let go.</summary>
     private readonly HashSet<Key> _takenByWindow = [];
 
-    /// <summary>For each controller, what was down on it as it was last read: as a press is taken, and as an action is held.</summary>
+    /// <summary>For each controller, what was down on it as it was last read: as a press is taken, and as a button is held.</summary>
     private readonly Dictionary<int, HashSet<string>> _shown = [], _held = [];
-
-    /// <summary>The options whose bindings and reading of the sticks are read; none until <see cref="Watch"/>.</summary>
-    private Options? _options;
 
     /// <summary>The controllers as the game reads them; none until <see cref="Watch"/>.</summary>
     private ControllerInput? _controllerInput;
@@ -91,24 +86,11 @@ public partial class DeviceInputSource : Node, IInputSource
     /// </summary>
     private const int TapReach = 6, TapUpdates = 20, SwipeStep = 16;
 
-    /// <summary>
-    /// Sets the actions to watch, each of which must be an action in Godot's input map, and the options whose bindings
-    /// say which keys, buttons and axes give them.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">An action is not in the input map.</exception>
-    public void Watch(IEnumerable<GameAction> actions, Options options)
+    /// <summary>Begins reading the devices, the controllers through the layouts and the reading of the sticks in <paramref name="options"/>.</summary>
+    public void Watch(Options options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        _options = options;
         _controllerInput = new ControllerInput(options);
-        _actions.Clear();
-        foreach (GameAction action in actions)
-        {
-            if (!InputMap.HasAction(action.Name))
-                throw new InvalidOperationException($"The input map has no action named \"{action.Name}\".");
-            _actions.Add(action);
-        }
-
         _controllers = [.. Controllers.Read()];
     }
 
@@ -183,18 +165,16 @@ public partial class DeviceInputSource : Node, IInputSource
         if (@event is InputEventKey { Pressed: true })
             Play(null);
 
-        if (Core.Options.KeyOf(@event) is { } key)
-            _buttonsSinceTaken.Add(key);
-        foreach (GameAction action in _actions)
-        {
-            if (@event.IsActionPressed(action.Name))
-                _pressedSinceTaken.Add(action);
-        }
+        if (Core.Options.KeyOf(@event) is not { } key)
+            return;
+        _buttonsSinceTaken.Add(key);
+        _pressedSinceTaken.Add(key);
+        _keys.Add(((InputEventKey)@event).Keycode);
     }
 
     /// <summary>
     /// Reads <paramref name="controller"/> as something of it changed: what went down on it is taken as pressed, a
-    /// button or an axis pushed half its reach as the buttons pressed, and the actions bound to what it holds.
+    /// button or an axis pushed half its reach as the buttons pressed, and what it holds as a button held is read.
     /// </summary>
     private void Read(int controller)
     {
@@ -203,13 +183,13 @@ public partial class DeviceInputSource : Node, IInputSource
         _buttonsSinceTaken.AddRange(shown.Except(_shown.GetValueOrDefault(controller) ?? []));
         _shown[controller] = shown;
 
-        HashSet<string> held = Held(controller);
-        _pressedSinceTaken.UnionWith(ActionsOf(held.Except(_held.GetValueOrDefault(controller) ?? []), LabelsOf(controller)));
+        HashSet<string> held = Reading().HeldOn(controller);
+        _pressedSinceTaken.UnionWith(held.Except(_held.GetValueOrDefault(controller) ?? []));
         _held[controller] = held;
-        _pressedSinceTaken.UnionWith(OnSticks([controller]));
+        _pressedSinceTaken.UnionWith(Reading().SticksOf(controller));
     }
 
-    /// <inheritdoc/>
+    /// <summary>Has the player feel <paramref name="rumble"/>, in place of whatever rumble is felt.</summary>
     /// <remarks>
     /// On a phone or a handheld the device itself is shaken, played by touch or by its own buttons: Godot shakes no
     /// controller there. On a computer the controller played on rumbles, a heavy rumble on its strong motor and a light
@@ -240,28 +220,26 @@ public partial class DeviceInputSource : Node, IInputSource
     private static bool IsWindowShortcut(InputEventKey key) =>
         key.Keycode == Key.F11 || key.AltPressed && key.Keycode is Key.Enter or Key.KpEnter;
 
-    /// <summary>Whether <paramref name="action"/> is bound to a key the window has taken and that is held yet (<see cref="WindowShortcut"/>).</summary>
-    private bool HeldForWindow(GameAction action) =>
-        _takenByWindow.Count > 0 && InputMap.ActionGetEvents(action.Name).Any(bound => bound is InputEventKey key && _takenByWindow.Contains(key.Keycode));
-
-    /// <inheritdoc/>
-    public IReadOnlySet<GameAction> TakeActionsDown()
+    /// <summary>
+    /// The buttons down right now, each as a binding writes it, together with every one that went down since the last call even
+    /// if it has come up again. A key the window has taken is not down until it is pressed again (<see cref="WindowShortcut"/>).
+    /// </summary>
+    public IReadOnlySet<string> TakeButtonsDown()
     {
-        var down = new HashSet<GameAction>(_pressedSinceTaken);
-        foreach (GameAction action in _actions)
+        var down = new HashSet<string>(_pressedSinceTaken);
+        _keys.RemoveWhere(key => !Godot.Input.IsKeyPressed(key));
+        down.UnionWith(_keys.Where(key => !_takenByWindow.Contains(key)).Select(Core.Options.KeyBinding));
+        foreach (int controller in _controllers)
         {
-            if (Godot.Input.IsActionPressed(action.Name) && !HeldForWindow(action))
-                down.Add(action);
+            down.UnionWith(Reading().HeldOn(controller));
+            down.UnionWith(Reading().SticksOf(controller));
         }
 
-        foreach (int controller in _controllers)
-            down.UnionWith(ActionsOf(Held(controller), LabelsOf(controller)));
-        down.UnionWith(OnSticks(_controllers));
         _pressedSinceTaken.Clear();
         return down;
     }
 
-    /// <inheritdoc/>
+    /// <summary>The pointer as it stands now, with what was asked of it since the last call.</summary>
     public Pointer TakePointer()
     {
         StepSwipes();
@@ -291,7 +269,7 @@ public partial class DeviceInputSource : Node, IInputSource
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>Each finger on a touch screen now, with each that went down since the last call and has come up again, where it came up.</summary>
     public IReadOnlyList<Touch> TakeTouches()
     {
         List<Touch> touches = [.. _fingers.Select(finger => new Touch(finger.Key, finger.Value)), .. _tapsSinceTaken];
@@ -370,50 +348,13 @@ public partial class DeviceInputSource : Node, IInputSource
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>The buttons that went down since the last call, in the order they went down, each as a binding writes it.</summary>
     public IReadOnlyList<string> TakeButtonsPressed()
     {
         List<string> taken = [.. _buttonsSinceTaken];
         _buttonsSinceTaken.Clear();
         return taken;
     }
-
-    /// <summary>What <paramref name="controller"/> holds for the actions: its buttons pressed and its axes pushed the deadzone, but for the sticks, which are read as one push each.</summary>
-    private HashSet<string> Held(int controller) =>
-        [.. Reading().Down(controller, Watched().Stick.Deadzone).Where(button => !IsStickBinding(button))];
-
-    private static bool IsStickBinding(string button) => button.StartsWith("axis:", StringComparison.Ordinal)
-        && StickReading.IsStickAxis(int.Parse(button["axis:".Length..^1], System.Globalization.CultureInfo.InvariantCulture));
-
-    /// <summary>The actions bound to any of <paramref name="buttons"/>.</summary>
-    private IEnumerable<GameAction> ActionsOf(IEnumerable<string> buttons, FaceLabels labels)
-    {
-        Options options = Watched();
-        var down = buttons.ToHashSet();
-        return down.Count == 0 ? [] : _actions.Where(action => FaceButtons.MenuButton(action, labels) is { } face
-            ? down.Contains(face)
-            : options.ButtonsOf(action.Name).Any(down.Contains));
-    }
-
-    /// <summary>What the face buttons of <paramref name="controller"/> are labelled, as the player said of its kind.</summary>
-    private FaceLabels LabelsOf(int controller) => ControllerInput.LabelsOf(Watched(), controller);
-
-    /// <summary>The actions the sticks of <paramref name="controllers"/> give as they are pushed now.</summary>
-    private IEnumerable<GameAction> OnSticks(IEnumerable<int> controllers)
-    {
-        Options options = Watched();
-        ControllerInput read = Reading();
-        var ways = new HashSet<string>();
-        foreach (int controller in controllers)
-        {
-            foreach ((JoyAxis across, JoyAxis down) in StickReading.Sticks)
-                ways.UnionWith(options.Stick.Ways(across, down, read.GetJoyAxis(controller, (int)across), read.GetJoyAxis(controller, (int)down)));
-        }
-
-        return ActionsOf(ways, FaceLabels.Xbox);
-    }
-
-    private Options Watched() => _options ?? throw new InvalidOperationException("The devices are read before they are told what to watch.");
 
     private ControllerInput Reading() => _controllerInput ?? throw new InvalidOperationException("The devices are read before they are told what to watch.");
 }

@@ -17,7 +17,9 @@ public interface IPadState
 /// The controllers as the game reads them (#4753): Godot's own state of each controller's buttons and axes passed
 /// through, but changed where the player made a layout for the controller's kind (<see cref="Options.Layouts"/>), so
 /// that what the bindings, the sticks and the menus read is what the player meant each control to be
-/// (<see cref="LaidOutPad"/>). Everything of the game that reads a controller reads it here, never from Godot.
+/// (<see cref="LaidOutPad"/>). Everything of the game that reads a controller reads it here, never from Godot. It is the
+/// second of the layers input passes through (<see cref="ControlSchemes"/>): what comes out of it is named buttons, whatever
+/// the controller.
 /// </summary>
 public sealed class ControllerInput(Options options)
 {
@@ -68,6 +70,29 @@ public sealed class ControllerInput(Options options)
                 yield return Options.AxisButton(axis, pushed > 0);
         }
     }
+
+    /// <summary>
+    /// What <paramref name="device"/> holds, as bindings write it: its buttons, its axes pushed the deadzone, and the button it
+    /// prints as the one the menus confirm on and the one they go back on (<see cref="InputMapping.PrintedConfirm"/>); but not
+    /// its sticks, which are read as one push each (<see cref="SticksOf"/>).
+    /// </summary>
+    public HashSet<string> HeldOn(int device)
+    {
+        HashSet<string> held = [.. Down(device, options.Stick.Deadzone).Where(button => !IsStickBinding(button))];
+        FaceLabels labels = LabelsOf(options, device);
+        if (held.Contains(FaceButtons.MenuButton(GameAction.Confirm, labels)!))
+            held.Add(InputMapping.PrintedConfirm);
+        if (held.Contains(FaceButtons.MenuButton(GameAction.Cancel, labels)!))
+            held.Add(InputMapping.PrintedCancel);
+        return held;
+    }
+
+    /// <summary>The ways the sticks of <paramref name="device"/> are pushed, each as an axis's binding.</summary>
+    public IEnumerable<string> SticksOf(int device) =>
+        StickReading.Sticks.SelectMany(stick => options.Stick.Ways(stick.Across, stick.Down, GetJoyAxis(device, (int)stick.Across), GetJoyAxis(device, (int)stick.Down)));
+
+    private static bool IsStickBinding(string button) => button.StartsWith("axis:", StringComparison.Ordinal)
+        && StickReading.IsStickAxis(int.Parse(button["axis:".Length..^1], System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary><paramref name="device"/> as Godot gives it, read through the layout kept for its kind where there is one.</summary>
     private IPadState Pad(int device)

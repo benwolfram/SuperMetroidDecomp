@@ -19,6 +19,7 @@ A place, a speed and a distance are numbers of the game's pixels, held to a 6553
 | [sequence](#sequence) | A scripted sequence belonging to one room. It owns its own timeline, and at the right moments tells the room's objects, terrain, effects and camera what to do through their own methods. It holds no behaviour that belongs to something in the room. It starts when it is told to "start", or by itself as the room is set up if its condition holds or the room was entered at the entry point it names. |
 | [mode](#mode) | A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title. |
 | [page](#page) | A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the mod's page again. |
+| [scheme](#scheme) | A way to play with the controls that is a mod's code. Its data says which inputs it has; once an update its code is given what each is doing, and gives what the player wants. What you keep in `self` is there on the next update. |
 
 ## enemy
 
@@ -1338,3 +1339,24 @@ The cursor has come to the row `row`.
 | Given | Written as | What it is |
 | --- | --- | --- |
 | `row` | whole number | The row's number, the first being 1. |
+
+## scheme
+
+A way to play with the controls that is a mod's code. Its data says which inputs it has; once an update its code is given what each is doing, and gives what the player wants. What you keep in `self` is there on the next update.
+
+### scheme: what your code gives
+
+```lua
+-- What an input of the scheme is doing: whether it is down, whether it went down on this update, and for a stick how far it is pulled each way, from -1 to 1, right and down being more.
+export type SchemeInput = { held: boolean, pressed: boolean, x: number, y: number }
+
+-- What the player wants, by the names of the game's intents: an input passed on as it is, or true or false. One left out is not answered.
+export type SchemeIntents = { [string]: SchemeInput | boolean }
+
+-- What the code of a control scheme gives.
+export type SchemeCode = {
+    -- One update: what the player wants, by what the scheme's own inputs are doing, each by its name. One the scheme does not declare is an error to ask for.
+    step: (self: Scheme, inputs: { [string]: SchemeInput }) -> SchemeIntents,
+    [string]: any,
+}
+```

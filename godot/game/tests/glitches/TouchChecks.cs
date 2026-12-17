@@ -5,6 +5,7 @@ using Engine.Shared;
 using Engine.Tests;
 using Engine.Ui;
 using Game.Data;
+using Game.Schemes;
 using Godot;
 
 namespace Game.Tests.Glitches;
@@ -62,16 +63,16 @@ public sealed class TouchChecks
     [Check]
     public void TheSticksZonesTurnMoveAndRun()
     {
-        Expect.Equal("", Names(TouchStick.HeldPulled(new Vector2(1, 0))), "pulled hardly at all, nothing");
-        Expect.Equal("face_left", Names(TouchStick.HeldPulled(new Vector2(-8, 0))), "inner, left");
-        Expect.Equal("face_left", Names(TouchStick.HeldPulled(new Vector2(-18, 0))), "inner, left, a fifth further out twice over (#4847, #4852)");
-        Expect.Equal("angle_up,face_right", Names(TouchStick.HeldPulled(new Vector2(6, -6))), "inner, up and right");
-        Expect.Equal("angle_down,face_left", Names(TouchStick.HeldPulled(new Vector2(-6, 6))), "inner, down and left");
-        Expect.Equal("up", Names(TouchStick.HeldPulled(new Vector2(0, -9))), "inner, up");
-        Expect.Equal("down", Names(TouchStick.HeldPulled(new Vector2(0, 9))), "inner, down");
-        Expect.Equal("left", Names(TouchStick.HeldPulled(new Vector2(-22, 0))), "middle, left");
-        Expect.Equal("right,up", Names(TouchStick.HeldPulled(new Vector2(15, -15))), "middle, up and right");
-        Expect.Equal("left,run", Names(TouchStick.HeldPulled(new Vector2(-38, 0))), "outer, left");
+        Expect.Equal("", Names(Wanted(new Vector2(1, 0))), "pulled hardly at all, nothing");
+        Expect.Equal("face_left", Names(Wanted(new Vector2(-8, 0))), "inner, left");
+        Expect.Equal("face_left", Names(Wanted(new Vector2(-18, 0))), "inner, left, a fifth further out twice over (#4847, #4852)");
+        Expect.Equal("angle_up,face_right", Names(Wanted(new Vector2(6, -6))), "inner, up and right");
+        Expect.Equal("angle_down,face_left", Names(Wanted(new Vector2(-6, 6))), "inner, down and left");
+        Expect.Equal("up", Names(Wanted(new Vector2(0, -9))), "inner, up");
+        Expect.Equal("down", Names(Wanted(new Vector2(0, 9))), "inner, down");
+        Expect.Equal("left", Names(Wanted(new Vector2(-22, 0))), "middle, left");
+        Expect.Equal("right,up", Names(Wanted(new Vector2(15, -15))), "middle, up and right");
+        Expect.Equal("left,run", Names(Wanted(new Vector2(-38, 0))), "outer, left");
     }
 
     /// <summary>
@@ -86,7 +87,7 @@ public sealed class TouchChecks
         play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchScheme.Name] = "MODERN";
         play.Steps(10);
 
-        Control stick = Overlay(play, "Stick");
+        Control stick = Overlay(play, "stick");
         Vector2 middle = stick.Size / 2;
         play.TouchAt(stick, middle + new Vector2(-8, 0), 30);
         Expect.Equal(Rebirth.Shared.Facing.Left, play.Samus.Facing, "the inner zone turned her left");
@@ -99,13 +100,13 @@ public sealed class TouchChecks
 
         play.Steps(20);
         int y = play.Samus.Position.Y.Whole;
-        play.TouchAt(Overlay(play, "JUMP"), Overlay(play, "JUMP").Size / 2, 8);
+        play.TouchAt(Overlay(play, "jump"), Overlay(play, "jump").Size / 2, 8);
         Expect.True(play.Samus.Position.Y.Whole < y, $"JUMP jumped her, in {play.Samus.State.GetType().Name}");
 
         play.Steps(120);
         play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchScheme.Name] = "CLASSIC";
         play.Step();
-        Control pad = Overlay(play, "Pad");
+        Control pad = Overlay(play, "pad");
         int before = play.Samus.Position.X.Whole;
         play.TouchAt(pad, pad.Size / 2 + new Vector2(20, 0), 30);
         Expect.True(play.Samus.Position.X.Whole > before, "the d-pad held right moved her right");
@@ -120,10 +121,10 @@ public sealed class TouchChecks
     {
         using GlitchPlay play = Play();
         Engine.Core.SettingValues settings = play.Session.Settings;
-        Expect.Equal(GameAction.Jump, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.A), "A jumps until mapped");
+        Expect.Equal(GameAction.Jump.Name, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.A), "A jumps until mapped");
         play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchMappingName(Controls.A)] = Actions.Run.Name;
-        Expect.Equal(Actions.Run, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.A), "A runs, mapped to DASH");
-        Expect.Equal(Actions.Run, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.B), "B keeps the cartridge's dash");
+        Expect.Equal(Actions.Run.Name, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.A), "A runs, mapped to DASH");
+        Expect.Equal(Actions.Run.Name, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.B), "B keeps the cartridge's dash");
     }
 
     /// <summary>
@@ -137,7 +138,7 @@ public sealed class TouchChecks
         play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
         play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchScheme.Name] = "MODERN";
         play.Steps(10);
-        Control stick = Overlay(play, "Stick");
+        Control stick = Overlay(play, "stick");
         int x = play.Samus.Position.X.Whole;
         play.TouchAt(stick, stick.Size / 2 + new Vector2(-20, 0), 2);
         play.TouchAt(stick, stick.Size / 2 + new Vector2(-200, 0), 40);
@@ -146,8 +147,8 @@ public sealed class TouchChecks
     }
 
     /// <summary>
-    /// With the touch controls shown, a fresh jump spinning toward a wall within reach jumps off it, turned from it, with
-    /// no press of the way away to ready the spin (#4853); with them off, the same presses spin on, as on the cartridge.
+    /// With the touch controls' jump, a fresh jump spinning toward a wall within reach jumps off it, turned from it, with
+    /// no press of the way away to ready the spin (#4853); with a button's, the same presses spin on, as on the cartridge.
     /// </summary>
     [Check]
     public void WithTouchControlsAJumpSpinningTowardAWallJumpsOffIt()
@@ -192,7 +193,6 @@ public sealed class TouchChecks
         const int Wall = 24 * 16;
         var play = new GlitchPlay(GlitchRoom.Open("wall", 32, 16, (column, row) => row == 12 || column == 24), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
         Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = touch ? "true" : "false";
         play.Steps(5);
         for (int update = 0; update < 60 && play.Samus.Position.X.Whole < Wall - 70; update++)
             play.Step(GameAction.Right);
@@ -201,7 +201,7 @@ public sealed class TouchChecks
             play.Step(GameAction.Right, GameAction.Jump);
         play.Step(GameAction.Right);
         Expect.True(play.Samus.State is SpinJumpingState, $"she spins at the wall, in {play.Samus.State.GetType().Name} at {play.Samus.Position}");
-        play.Step(GameAction.Right, GameAction.Jump);
+        play.Step(touch ? [GameAction.Right, GameAction.Jump, Actions.EasyWallJump] : [GameAction.Right, GameAction.Jump]);
         return play;
     }
 
@@ -215,7 +215,7 @@ public sealed class TouchChecks
         using GlitchPlay play = Play();
         play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
         play.Steps(5);
-        Control shot = Overlay(play, "SHOT");
+        Control shot = Overlay(play, "shot");
         play.TouchAt(shot, shot.Size / 2, 1);
         Expect.True(play.Samus.Input.IsHeld(GameAction.Attack) && !play.Samus.Input.IsHeld(Actions.Run), "with the beam in hand, SHOT shoots");
 
@@ -232,7 +232,7 @@ public sealed class TouchChecks
     /// <summary>Until the player sets the scheme, the touch controls are MODERN (#4839).</summary>
     [Check]
     public void ModernIsTheSchemeUntilSet() =>
-        Expect.Equal(TouchOverlay.Modern, Game.Settings.PlayerSettings.TouchScheme.In(new Engine.Core.SettingValues(new Dictionary<string, string>())));
+        Expect.Equal(ModernScheme.Called, Game.Settings.PlayerSettings.TouchScheme.In(new Engine.Core.SettingValues(new Dictionary<string, string>())));
 
     /// <summary>Play on a floor, Samus standing on it facing right.</summary>
     private static GlitchPlay Play() =>
@@ -245,6 +245,9 @@ public sealed class TouchChecks
             ?? throw new CheckFailedException("Play shows no HUD.");
         return hud.GetNode<Control>($"TouchOverlay/{name}");
     }
+
+    /// <summary>What MODERN's stick wants pulled by <paramref name="pixels"/> of the game's, at the size it stands at first.</summary>
+    private static IEnumerable<GameAction> Wanted(Vector2 pixels) => ModernTouchScheme.WantedBy(pixels / 44);
 
     /// <summary>The names of <paramref name="actions"/>, in order of their names.</summary>
     private static string Names(IEnumerable<GameAction> actions) => string.Join(",", actions.Select(action => action.Name).Order(StringComparer.Ordinal));

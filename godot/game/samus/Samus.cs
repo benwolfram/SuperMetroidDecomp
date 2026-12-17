@@ -2221,8 +2221,8 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     internal bool InHand(string ability) => Selected.Length > 0 && Inventory.Grants(Selected, ability);
 
     /// <summary>
-    /// Handles the item actions: cancel selects the beam alone; select moves on to the next thing she can use; an item's
-    /// icon on the HUD pressed by the pointer chooses it or puts it away (#4627). An item
+    /// Handles the item actions: cancel selects the beam alone; select moves on to the next thing she can use; the choosing of
+    /// one item, by a button of its own or its icon on the HUD, chooses it or puts it away (#4295, #4627). An item
     /// chosen while cancel is held is put away again once it has been used. Either press forgets the charge, even one
     /// that leaves the choice as it was, unless it lands on the grapple beam while the line is out. Not the cartridge's:
     /// the X-ray scope holds the choice while it is out, where the cartridge's HUD goes on taking it while the X-ray holds
@@ -2237,12 +2237,11 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         if (State.InAnothersHands || (State is XrayState && !CartridgePlay.Holds(Room.Session)))
             return;
 
-        // The control style has its say (Samus.Controls.cs): the GBA style chooses apart from what is in her hand, and
-        // the item buttons of the others are taken where neither cancel nor select was pressed.
-        _style = Game.Settings.ControlStyle.Of(Room.Session);
-        if (_style == Game.Settings.ControlStyle.Kind.Gba)
+        // A scheme with a button for having the item out chooses apart from what is in her hand (Samus.Controls.cs).
+        _choosesApart = Input.Answers(Actions.ReadyItem) && !CartridgePlay.Holds(Room.Session);
+        if (_choosesApart)
         {
-            ChooseArmed();
+            ChooseApart();
             return;
         }
 
@@ -2255,7 +2254,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
             Selected = NextOnRing(Selected);
             _autoCancel = Selected.Length > 0 && Input.IsHeld(Actions.ItemCancel);
         }
-        else if (!ChooseOnHud() && !UseItemButtons())
+        else if (!ToggleChosen() && !UseItems())
         {
             return;
         }
@@ -2280,19 +2279,19 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     }
 
     /// <summary>
-    /// The item whose icon on the HUD the pointer pressed this update (#4627), the first of them; none when none was, or
-    /// play is held to the cartridge's, whose HUD is pressed by nothing.
+    /// The item the player chose this update by its own intent (<see cref="Actions.ItemChoices"/>), the first of them; none when
+    /// none was, or play is held to the cartridge's, which has no such choice.
     /// </summary>
-    private string? ChosenOnHud() => CartridgePlay.Holds(Room.Session) ? null
-        : Actions.HudChoices.Where(choice => Input.WasPressed(choice.Action)).Select(choice => choice.Item).FirstOrDefault();
+    private string? ChosenItem() => CartridgePlay.Holds(Room.Session) ? null
+        : Actions.ItemChoices.Where(choice => Input.WasPressed(choice.Action)).Select(choice => choice.Item).FirstOrDefault();
 
     /// <summary>
-    /// The item chosen on the HUD, in any control style but the GBA's, which chooses apart from her hand: into her hand,
-    /// or, in her hand already, put away for the beam. Returns whether what is in her hand changed.
+    /// An item chosen by its own intent: into her hand, or, in her hand already, put away for the beam. Returns whether what is
+    /// in her hand changed.
     /// </summary>
-    private bool ChooseOnHud()
+    private bool ToggleChosen()
     {
-        if (ChosenOnHud() is not { } item)
+        if (ChosenItem() is not { } item)
             return false;
         string before = Selected;
         Selected = Selected == item ? "" : CanSelect(item) ? item : Selected;

@@ -67,7 +67,7 @@ godot/
     core/          the session, the loop, the modes, progress, saves, options, renderer, the start of a game
     shared/        random numbers, hits, statuses, timelines, names
     collision/     CollisionWorld, Collider, Mover
-    input/         InputSampler, GameInput, GameAction, the input sources
+    input/         the devices, the player's buttons, the control schemes, GameInput and GameAction
     audio/         AudioDirector
     content/       ContentLibrary, the assets tree, the mods and how they are checked, the asset formats
     mods/          what joins a mod's code to the game: the marks, the stand-ins, what is offered
@@ -227,7 +227,7 @@ which is what keeps move 4 true.
 | `Facing`, `Aim` | Left or right; where a weapon points. Used by every actor. |
 | `Countdown` | A timer in updates. |
 | `GameRandom` | The gameplay random generator, one per session. Cosmetics never use it. Its sequence is the game's (`IRandomSequence`). |
-| `GameAction`, `GameInput`, `Pointer`, `Touch`, `Rumble` | An action by name; one update's input; the pointer and the fingers in it; a rumble the player feels, which nothing in play reads. |
+| `GameAction`, `GameInput`, `Pointer`, `Touch`, `Rumble` | Something the player can want, by name: an intent; what they want in one update; the pointer and the fingers in it; a rumble the player feels, which nothing in play reads. |
 | `GameClock` | The count of updates played. |
 | `Hit`, `HitKind` | One hit being delivered; a named kind of damage. |
 | `Condition` | A yes-or-no question about the game's state, held as data. |
@@ -603,7 +603,9 @@ in `game/pause/`, its HUD in `game/hud/`, and what each setting is in `game/sett
 | Type | Job | Does not |
 | --- | --- | --- |
 | `AudioDirector` | Playing the music and the sounds the session's `ISoundFlow` has started. | Affect gameplay by its timing. |
-| `InputSampler` | Producing one `GameInput` per update from the player's devices and bindings, or from a recording. | Let anything else read devices. |
+| `InputSampler`, `IInputSource` | Producing one `InputSample` per update, of what the player does, from their devices or a recording. | Let anything else read devices, or say what is meant. |
+| `InputMapping` | The player's buttons for each input of a control scheme. | Know what an input is for. |
+| `ControlScheme` (base), `ControlSchemes` | Turning a scheme's inputs into the intents of one `GameInput`; reading the schemes in use beside each other. | Know anything of the game: what the player has, or where they are. |
 
 **Content** (`engine/content/`)
 
@@ -680,7 +682,7 @@ A new one is a constant there. A screen gives them to the words it lays (`Placed
 
 **Code.** A class that stands in for what a mod's code is (`[ModStandIn]`, `engine/mods/`): `ScriptedEnemy`, `ScriptedShot`,
 `ScriptedObject`, `ScriptedSequence`, `ScriptedState`, and in the game, whose menus they are part of, `ScriptedMode` and
-`ScriptedPage`. Each is a thin class on its kind's base, and holds nothing of any one mod. Code plugs into the parts above
+`ScriptedPage`. A control scheme's code (`SchemeCode`) is given and gives tables, which it calls through code of its own. Each is a thin class on its kind's base, and holds nothing of any one mod. Code plugs into the parts above
 and nowhere else: a definition names it, a room places it, a decision or a moment is answered by it.
 
 - **What code is offered** is a member of the thing's own class marked `[ForMods]`, or, where what there is does not cross as
@@ -717,6 +719,8 @@ section 2.
   asked for where it acts.
 - **A rule that may go another way:** a `Decision`, asked where the rule is.
 - **A data file of a new kind:** its class in the core, and a line in `DataForms` naming the class, or `[NotForMods]` with the reason.
+- **A way to play with the controls:** a class deriving `ControlScheme` in `game/schemes/`, or a mod's `controls/<name>.json` and
+  its code. What it asks for that nothing yet does is a new intent in `game/data/Actions.cs`, settled where it acts.
 - **A Samus state:** a class deriving `PlayerState` in `game/samus/`.
 - **A mechanic any game would want:** in the engine first, as a property, state, setting or component of the type
   it belongs to, switched on by the game.

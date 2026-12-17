@@ -170,6 +170,20 @@ public sealed class GlitchPlay : IDisposable
         _held = now;
     }
 
+    /// <summary>The inputs held on the update before (<see cref="StepInputs"/>).</summary>
+    private HashSet<string> _inputsHeld = [];
+
+    /// <summary>
+    /// Plays one update with the control scheme's inputs <paramref name="held"/> held, by name: each one not held on the
+    /// update before is pressed on this one. What they mean is the scheme's, the one the settings choose.
+    /// </summary>
+    public void StepInputs(params string[] held)
+    {
+        HashSet<string> now = [.. held];
+        Session.Step(InputSample.None with { Down = now, Pressed = now.Where(input => !_inputsHeld.Contains(input)).ToHashSet() });
+        _inputsHeld = now;
+    }
+
     /// <summary>
     /// Plays one update with nothing held and the pointer moved onto the middle of <paramref name="area"/> as the display
     /// shows it, pressed there or not (#4627).

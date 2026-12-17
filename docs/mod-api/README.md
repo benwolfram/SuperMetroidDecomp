@@ -10,6 +10,7 @@ anything a mod reaches has no comment, so what is not here is not there. [How mo
 | [Rooms](rooms.md) | Everything a room places, with every setting |
 | [The names](names.md) | Abilities, decisions, moments, conditions and the rest |
 | [Data: bosses](bosses.md) | What those files are written as, value by value |
+| [Data: controls](controls.md) | What those files are written as, value by value |
 | [Data: enemies](enemies.md) | What those files are written as, value by value |
 | [Data: objects](objects.md) | What those files are written as, value by value |
 | [Data: randomizer](randomizer.md) | What those files are written as, value by value |

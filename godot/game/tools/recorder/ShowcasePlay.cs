@@ -98,20 +98,20 @@ public sealed class ShowcasePlay : UnattendedPlay
         }
 
         /// <exception cref="InvalidOperationException">The title has begun a demo: the showcase lost its way.</exception>
-        public IReadOnlySet<GameAction> TakeActionsDown()
+        public IReadOnlySet<string> TakeInputsDown(ControlSchemes schemes)
         {
             GameSession session = Session ?? throw new InvalidOperationException("The showcase was asked for its presses before its game began.");
             if (session.Mode is Menus.AttractDemoMode)
                 throw new InvalidOperationException("The title began a demo during the showcase: a press of its script was not taken.");
             if (!_presses.TryPeek(out Press? press))
-                return ++_waited % ThroughOpening == 0 ? new HashSet<GameAction> { GameAction.Jump, GameAction.Confirm } : new HashSet<GameAction>();
+                return ++_waited % ThroughOpening == 0 ? new HashSet<string> { GameAction.Jump.Name, GameAction.Confirm.Name } : new HashSet<string>();
             if (_waited == 0 && !press.Ready(session))
-                return new HashSet<GameAction>();
+                return new HashSet<string>();
             if (++_waited < press.After)
-                return new HashSet<GameAction>();
+                return new HashSet<string>();
             _presses.Dequeue();
             _waited = 0;
-            return new HashSet<GameAction> { press.Action };
+            return new HashSet<string> { press.Action.Name };
         }
 
         public IReadOnlyList<string> TakeButtonsPressed() => [];

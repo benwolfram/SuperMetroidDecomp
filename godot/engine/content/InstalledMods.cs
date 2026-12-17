@@ -223,6 +223,21 @@ public sealed partial class InstalledMods
            select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Hash = mod.PlayHash, Options = options },
     ];
 
+    /// <summary>
+    /// The mods a recording made now is played again with, first first: those a game begun now is played with, and those that
+    /// give control schemes, which a saved game does not keep and a recording, being of the schemes' inputs, needs (#5088).
+    /// </summary>
+    public IReadOnlyList<SavedMod> ForRecording() =>
+    [
+        .. from mod in _mods
+           where mod.On && !_setAside.ContainsKey(mod.Id)
+           let options = mod.Options.Where(option => option.On && (option.ChangesPlay || GivesControls(option.Folder))).Select(option => option.Id).ToList()
+           where mod.OwnFilesChangePlay || GivesControls(mod.Folder) || options.Count > 0
+           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Hash = mod.PlayHash, Options = options },
+    ];
+
+    private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
+
     /// <summary>The version of a mod <paramref name="saved"/> is, installed or kept.</summary>
     /// <exception cref="ModException">It is not here.</exception>
     private InstalledMod VersionOf(SavedMod saved)

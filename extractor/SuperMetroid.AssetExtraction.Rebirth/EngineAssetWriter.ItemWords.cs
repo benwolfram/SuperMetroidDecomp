@@ -31,7 +31,6 @@ public sealed partial class EngineAssetWriter
     private static Dictionary<string, string> SelectedItem(string use, string ownButton, string after = "") => new()
     {
         ["classic"] = $"SELECT {{icon}} WITH {{item_select}} {use}{after}.",
-        ["gba"] = $"SELECT {{icon}} WITH {{item_select}}, HOLD {{arm}} {use}{after}.",
         ["modern"] = $"{use.TrimStart('&', ',', ' ').Replace("{attack}", ownButton, StringComparison.Ordinal).Replace("{run}", ownButton, StringComparison.Ordinal)}{after}.",
     };
 

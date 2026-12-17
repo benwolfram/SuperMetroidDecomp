@@ -9,12 +9,13 @@ namespace Game.Menus;
 
 /// <summary>
 /// The item messages written out (#4480 to #4500): an item's name over the instruction manual's description of it and,
-/// where a button uses it, how, in the control style set (#4295) and with the buttons the player has (#4294). The words
-/// are the game's (<c>&lt;message&gt;_title</c>, <c>_description</c>, a line apiece, and <c>_controls</c>, or
-/// <c>_controls_classic</c>, <c>_gba</c> and <c>_modern</c> where the styles differ, and <c>_controls_auto_run</c> where
-/// AUTO RUN, #4290, changes them); in braces in them is what is drawn in place of words: <c>{icon}</c>, the item's
-/// icon, and an action's name, the button it is on: the glyph of the cartridge's control it is on, as the cartridge's
-/// messages draw a button, or, on a control the cartridge's messages draw none of (an item's own button, ARM, confirming),
+/// where a button uses it, how, in the control scheme played with (#4295, #5088) and with the buttons the player has
+/// (#4294). The words are the game's (<c>&lt;message&gt;_title</c>, <c>_description</c>, a line apiece, and
+/// <c>_controls</c>, or <c>_controls_</c> and the scheme's name where the schemes differ, which a mod gives for its own, and
+/// <c>_controls_auto_run</c> where AUTO RUN, #4290, changes them); in braces in them is what is drawn in place of words:
+/// <c>{icon}</c>, the item's icon, and the name of an input of the scheme's, the button it is on: the glyph of the cartridge's
+/// control it is on, as the cartridge's
+/// messages draw a button, or, on a control the cartridge's messages draw none of (an item's own button, confirming),
 /// the button bound to it, named and drawn as the options' Mapping page names and draws it (the cartridge's lettering has
 /// not every character a button's name can hold, as an axis's "+"). The tanks of ammunition, the Energy Tank and the
 /// Reserve Tank are written out so for the first of each kind alone; every later one shows the cartridge's message
@@ -73,23 +74,30 @@ public static class ItemMessages
         return session.Player.Inventory.Capacity(type.Expands) <= starting + type.ExpandsBy;
     }
 
-    /// <summary>The name of the words that say how the item <paramref name="message"/> announces is used now; null where none do.</summary>
+    /// <summary>
+    /// The name of the words that say how the item <paramref name="message"/> announces is used now; null where none do, as
+    /// where those there are name an input the scheme played with has not.
+    /// </summary>
     private static string? ControlsOf(GameSession session, string message)
     {
         GameText text = session.Text;
-        string style = ControlStyle.Of(session) switch
-        {
-            ControlStyle.Kind.Classic => "classic",
-            ControlStyle.Kind.Gba => "gba",
-            ControlStyle.Kind.Modern => "modern",
-            ControlStyle.Kind other => throw new InvalidOperationException($"The control style {other} has no words of its own."),
-        };
-        string autoRun = message + "_controls_auto_run", ofStyle = $"{message}_controls_{style}", ofAll = message + "_controls";
-        if (text.Has(autoRun) && CartridgePlay.Allows(session, PlayerSettings.AutoRun))
-            return autoRun;
-        if (text.Has(ofStyle))
-            return ofStyle;
-        return text.Has(ofAll) ? ofAll : null;
+        ControlScheme scheme = session.Schemes.Play;
+        string autoRun = message + "_controls_auto_run";
+        string[] names = [.. CartridgePlay.Allows(session, PlayerSettings.AutoRun) ? [autoRun] : (string[])[], $"{message}_controls_{scheme.Name.ToLowerInvariant()}", message + "_controls"];
+        return names.FirstOrDefault(name => text.Has(name) && Named(text.Get(name)).All(input => input == IconName || scheme.Has(input) || session.Schemes.Menus.Has(input)));
+    }
+
+    /// <summary>What stands in words for the item's icon.</summary>
+    private const string IconName = "icon";
+
+    /// <summary>What <paramref name="words"/> name in braces.</summary>
+    private static IEnumerable<string> Named(string words) => words.Split('{').Skip(1).Select(part => part.Split('}')[0]);
+
+    /// <summary>The buttons that give the input named <paramref name="input"/>, of the scheme played with or of the menus'.</summary>
+    private static IReadOnlyList<string> ButtonsOf(GameSession session, string input)
+    {
+        ControlSchemes schemes = session.Schemes;
+        return schemes.Play.Has(input) ? schemes.Mapping.ButtonsOf(schemes.Play, input) : schemes.Mapping.MenuButtonsOf(schemes.Play, schemes.Menus, input);
     }
 
     /// <summary>The pieces of a line of <paramref name="message"/>'s words: the words, and what is drawn for each thing in braces.</summary>
@@ -113,13 +121,13 @@ public static class ItemMessages
             if (close < 0)
                 throw new InvalidOperationException($"The words of the message \"{message}\" open a brace they do not close: \"{line}\".");
             string named = line[(open + 1)..close];
-            if (named == "icon")
+            if (named == IconName)
                 pieces.Add(WrittenPiece.PictureAt(lettering.IconOf(message)));
             else if (Glyph(session, lettering, named) is { } glyph)
                 pieces.Add(WrittenPiece.PictureAt(glyph));
             else
             {
-                string button = ButtonMapping.NameOf(session.Options, session.Text, named, onController: Controllers.Played is not null);
+                string button = ButtonMapping.NameOf(session.Options, session.Text, ButtonsOf(session, named), onController: Controllers.Played is not null);
 
                 // A face button bound before #4896 is named nothing, and nothing is drawn for it (#5046).
                 if (button.Length > 0)
@@ -136,21 +144,25 @@ public static class ItemMessages
     }
 
     /// <summary>
-    /// The glyph a message draws for the action named <paramref name="action"/>: played on a controller, that of
+    /// The glyph a message draws for the input named <paramref name="action"/>: played on a controller, that of
     /// the controller button bound to it as the controller played on prints it (<see cref="FaceButtons.GlyphOf"/>), none where
     /// no button it has a glyph for is bound; without one, and where its control has a face button bound before #4896
-    /// (<see cref="Options.IsOldFaceButton"/>) and none since, the cartridge's glyph of the control the action is on.
+    /// (<see cref="Options.IsOldFaceButton"/>) and none since, the cartridge's glyph of the control the action is on, as long as
+    /// the scheme played with has it on the same buttons as the cartridge's controls do.
     /// Confirming is not bound to a controller's button: its glyph is of the button the menus confirm on
     /// (<see cref="FaceButtons.MenuButton"/>), whatever an options file from before #4896 binds it to.
     /// </summary>
     private static string? Glyph(GameSession session, MessageLettering lettering, string action)
     {
+        IReadOnlyList<string> bound = ButtonsOf(session, action);
+        string? cartridges = !session.Schemes.Play.Has(action) || bound.SequenceEqual(session.Schemes.Mapping.ButtonsOf(session.Definition.FirstScheme, action))
+            ? lettering.GlyphOf(session.Options.ControlOf(action)) : null;
         if (Controllers.Played is not int controller)
-            return lettering.GlyphOf(session.Options.ControlOf(action));
+            return cartridges;
         FaceLabels labels = ControllerInput.LabelsOf(session.Options, controller);
-        IReadOnlyList<string> buttons = FaceButtons.MenuButton(new GameAction(action), labels) is { } menu ? [menu] : session.Options.ButtonsOf(action);
+        IReadOnlyList<string> buttons = FaceButtons.MenuButton(new GameAction(action), labels) is { } menu ? [menu] : bound;
         if (buttons.Any(Options.IsOldFaceButton) && !buttons.Any(button => Options.FacePlaceOf(button) is not null))
-            return lettering.GlyphOf(session.Options.ControlOf(action));
+            return cartridges;
         return buttons
             .Select(button => ControllerNumberOf(button) is int number ? FaceButtons.GlyphOf(labels, number) : null)
             .Select(name => name is null ? null : lettering.GlyphOf(name))

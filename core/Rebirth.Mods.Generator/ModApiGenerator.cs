@@ -24,7 +24,8 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 {
     private const string Space = "Engine.Mods.";
     private const string KindAttribute = Space + "ModKindAttribute", ForModsAttribute = Space + "ForModsAttribute",
-        AsksModsAttribute = Space + "AsksModsAttribute", StandInAttribute = Space + "ModStandInAttribute";
+        AsksModsAttribute = Space + "AsksModsAttribute", StandInAttribute = Space + "ModStandInAttribute",
+        CodeTypesAttribute = Space + "ModCodeTypesAttribute";
 
     private static readonly DiagnosticDescriptor Unsupported = new(
         "RM0001", "A member marked for mods has a type that does not cross", "{0}.{1} has {2}, which does not cross to a mod's code",
@@ -79,6 +80,9 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         public Kind? Base { get; set; }
         public List<Function> Offered { get; } = [];
         public List<Function> Asked { get; } = [];
+
+        /// <summary>What its code gives where it is written out as Luau's own types; null where it is not.</summary>
+        public string? Written { get; set; }
     }
 
     /// <summary>A function one side has for the other, as it is told of.</summary>
@@ -135,7 +139,11 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         foreach (INamedTypeSymbol type in types)
         {
             if (Mark(type, KindAttribute) is { } mark)
-                kinds.Add(new Kind((string)mark.ConstructorArguments[0].Value!, type) { Summary = Summary(type) });
+                kinds.Add(new Kind((string)mark.ConstructorArguments[0].Value!, type)
+                {
+                    Summary = Summary(type),
+                    Written = Mark(type, CodeTypesAttribute) is { } written ? ((string)written.ConstructorArguments[0].Value!).Replace("\r\n", "\n") : null,
+                });
         }
 
         foreach (Kind kind in kinds)
@@ -564,6 +572,8 @@ public sealed class ModApiGenerator : IIncrementalGenerator
             foreach (Function function in kind.Offered)
                 types.Append($"{Commented(function)}    {function.Name}: {Signature(kind, function)},\n");
             types.Append("    [string]: any,\n}\n");
+            if (kind.Written is { } written)
+                types.Append($"\n{written}\n");
             if (kind.Asked.Count == 0)
                 continue;
             types.Append($"\n-- What code may give for a thing of the kind \"{kind.Name}\"; each left out does as the game does.\nexport type {Pascal(kind.Name)}Code = {{\n");
@@ -599,6 +609,8 @@ public sealed class ModApiGenerator : IIncrementalGenerator
                 text.Append($"\nIt has all a [{from.Name}](#{from.Name}) has.\n");
             Functions("What you can call", kind, kind.Offered, asked: false);
             Functions("What your code may give", kind, kind.Asked, asked: true);
+            if (kind.Written is { } written)
+                text.Append($"\n### {kind.Name}: what your code gives\n\n```lua\n{written}\n```\n");
         }
 
         return text.ToString();
