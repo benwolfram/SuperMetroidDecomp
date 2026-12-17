@@ -79,6 +79,24 @@ public partial class Hud : GameHud
 
     /// <summary>How many rows at the top of the screen the strip covers: all of it in the CLASSIC style, none in the others, where the room shows there.</summary>
     public int CoveredRows => _style == PlayerSettings.ClassicHud ? StripHeight : 0;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// In the styles other than CLASSIC it takes the escape countdown's place, the countdown resting while it shows: at
+    /// the top of the display's middle, the top of its letters level with the countdown's words, or with WEAPON OFF,
+    /// whose items lie there, under the map, its right edge at the countdown's, which keeps to the display's right edge.
+    /// </remarks>
+    public override Vector2I TopReadoutAt(ShownView display)
+    {
+        ArgumentNullException.ThrowIfNull(display);
+        if (_style == PlayerSettings.ClassicHud)
+            return base.TopReadoutAt(display);
+        if (_weapon != PlayerSettings.NoReadout)
+            return new Vector2I(display.Size.X / 2 - display.Margin.X, VisorCountdownTop);
+        int countdownRight = Escape.SettledX + display.Size.X - display.Standard.X - display.Margin.X + CountdownCorner.X + CountdownSize.X;
+        return new Vector2I(countdownRight - (int)StationReadout.Shown.End.X, CountdownUnderMapY - CountdownInkAbove);
+    }
+
     private string _tankFull = "";
     private string _tankEmpty = "";
     private Vector2I _energyAt;
@@ -372,7 +390,10 @@ public partial class Hud : GameHud
         Escape escape = session.Service<Escape>();
         Rect2I countdownArea = default;
         long frame = session.Clock.Updates;
-        if (escape.IsShown)
+        // A readout of play's own at the top, as a station's, takes the countdown's place while it shows: never the two
+        // at once. The countdown powers on again as it goes.
+        bool countdownShows = escape.IsShown && !TopReadoutShows;
+        if (countdownShows)
         {
             Vector2I at;
             if (classic)
@@ -412,7 +433,7 @@ public partial class Hud : GameHud
             _countdownFrom = null;
 
         if (_timer is not null)
-            _timer.Visible = escape.IsShown;
+            _timer.Visible = countdownShows;
 
         if (!classic)
         {
@@ -534,9 +555,9 @@ public partial class Hud : GameHud
     // The escape's countdown on the visor: how far its words lie above its place and how tall its words and figures
     // are, where its place lies from the top of the display, its corner and size from there, the update it first showed
     // on, and from how many hundredths it is red.
-    private const int CountdownInkAbove = 10, CountdownInk = 19;
+    internal const int CountdownInkAbove = 10, CountdownInk = 19;
     private const int CountdownTop = VisorCountdownTop + CountdownInkAbove;
-    private static readonly Vector2I CountdownCorner = new(-34, -20), CountdownSize = new(68, 34);
+    internal static readonly Vector2I CountdownCorner = new(-34, -20), CountdownSize = new(68, 34);
     private long? _countdownFrom;
     private const int CountdownLastHundredths = 1000;
     // With WEAPON OFF, where its place lies from the top of the display: its area's top (20 above it) 12 pixels under
@@ -630,13 +651,15 @@ public partial class Hud : GameHud
         material.SetShaderParameter("t_countdown", lit ? countdownSeconds : 10f);
 
         // The escape's alarm on the visor: the countdown's light turns red and breathes in its last ten seconds, and the
-        // glass's edges glow red the whole escape, breathing slowly and then as fast.
-        bool last = escape.IsShown && escape.Remaining <= CountdownLastHundredths;
+        // glass's edges glow red the whole escape, breathing slowly and then as fast. Both rest while a readout at the top
+        // takes the countdown's place, and come back with it.
+        bool countdownShows = escape.IsShown && !TopReadoutShows;
+        bool last = countdownShows && escape.Remaining <= CountdownLastHundredths;
         material.SetShaderParameter("alarm", lit && last ? 1f : 0f);
         material.SetShaderParameter("alarm_t", countdownSeconds);
         if (_glass?.GetChild<ColorRect>(0).Material is ShaderMaterial glass)
         {
-            glass.SetShaderParameter("alarm", escape.IsShown ? Math.Min(1f, countdownSeconds / 0.5f) : 0f);
+            glass.SetShaderParameter("alarm", countdownShows ? Math.Min(1f, countdownSeconds / 0.5f) : 0f);
             glass.SetShaderParameter("alarm_t", countdownSeconds);
             glass.SetShaderParameter("alarm_rate", last ? 2f : 0.7f);
         }

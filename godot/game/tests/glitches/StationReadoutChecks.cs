@@ -191,4 +191,72 @@ public sealed class StationReadoutChecks
         play.Steps(20);
         Expect.Equal(paused, readout.Clock);
     }
+
+    /// <summary>
+    /// With the VISOR HUD the readout takes the escape countdown's place while it shows, the two never at once: at the top
+    /// of the display's middle, its letters' top level with the countdown's words, or with WEAPON OFF under the map, its
+    /// right edge at the countdown's; on the narrowest display and on wider and taller ones. It stays on the display, clear
+    /// of the map, of her energy's ink at its widest and of the weapon readout. The countdown rests meanwhile, and comes
+    /// back as it goes.
+    /// </summary>
+    [Check]
+    public void TheReadoutTakesTheCountdownsPlaceAndGivesItBack()
+    {
+        // A display taller than the standard screen shows more rows of the room, the HUD keeping to its top; a wider one
+        // more columns, her energy keeping to its left edge and the map and the countdown under it to its right.
+        foreach ((string weapon, Godot.Vector2I bigger) in new[]
+                 {
+                     (PlayerSettings.SmallReadout, Godot.Vector2I.Zero), (PlayerSettings.LargeReadout, Godot.Vector2I.Zero), (PlayerSettings.NoReadout, Godot.Vector2I.Zero),
+                     (PlayerSettings.LargeReadout, new Godot.Vector2I(0, 32)), (PlayerSettings.LargeReadout, new Godot.Vector2I(144, 0)), (PlayerSettings.NoReadout, new Godot.Vector2I(144, 0)),
+                 })
+        {
+            string where = $"WEAPON {weapon}, display {bigger} bigger";
+            using GlitchPlay play = Standing(PlayerSettings.VisorHud);
+            Engine.World.ShownView display = play.Session.Shown;
+            display.Resize(Engine.Core.GameSession.StandardScreen + bigger);
+            PlayerSettings.Weapon.Set(play.Session.Options.Settings, weapon);
+            play.Samus.Inventory.SetCapacity(Game.Data.Amounts.Missiles, 10);
+            play.Session.Service<Game.Escape>().Begin(18000);
+            play.Steps(40);
+            GameHud hud = HudOf(play);
+            Godot.Node2D timer = hud.FindChild("Timer", true, false) as Godot.Node2D ?? throw new CheckFailedException("The HUD shows no countdown.");
+            Expect.True(timer.IsVisibleInTree(), $"{where}: the countdown shows before the work");
+            Godot.Vector2 countdown = timer.GetGlobalTransformWithCanvas().Origin;
+
+            Working(play, 20, 0.5f);
+            StationReadout readout = Readout(play) ?? throw new CheckFailedException("The work is not read out.");
+            Expect.False(timer.IsVisibleInTree(), $"{where}: the countdown rests while the readout shows");
+            Godot.Vector2 at = readout.GetGlobalTransformWithCanvas().Origin;
+            Expect.Equal(countdown.Y - Game.Hud.CountdownInkAbove, at.Y, $"{where}: the readout's letters' top is level with the countdown's words");
+            if (weapon == PlayerSettings.NoReadout)
+                Expect.Equal(countdown.X + Game.Hud.CountdownCorner.X + Game.Hud.CountdownSize.X, at.X + StationReadout.Shown.End.X, $"{where}: the readout's right edge is the countdown's");
+            else
+            {
+                Expect.Equal(countdown.X, at.X, $"{where}: the readout is centred where the countdown is");
+                Expect.Equal(Game.Hud.VisorCountdownTop - bigger.Y / 2, (int)at.Y, $"{where}: the readout is at the top of the display");
+            }
+
+            Godot.Rect2 shown = readout.GetGlobalTransformWithCanvas() * new Godot.Rect2(StationReadout.Shown.Position, StationReadout.Shown.Size);
+            var onDisplay = new Godot.Rect2(-display.Margin.X, -display.Margin.Y, display.Size.X, display.Size.Y);
+            Expect.True(onDisplay.Encloses(shown), $"{where}: the readout at {shown} is on the display at {onDisplay}");
+
+            // Clear of the HUD's parts at the top, and of the weapon readout, as the display shows them.
+            foreach (string part in new[] { "MapControl", "EnergyControl", "ReadoutControl" })
+            {
+                var control = hud.GetNode<Godot.Control>(part);
+                // Her energy's part is wider than its ink, which reaches no further than the AUTO after her last reserve.
+                Godot.Vector2 size = part == "EnergyControl"
+                    ? new Godot.Vector2(Game.EnergyReadout.ReservesFrom + 6 * Game.EnergyReadout.MostReserves + 1 + Game.EnergyReadout.Auto[0].Length, control.Size.Y)
+                    : control.Size;
+                Godot.Rect2 area = control.GetGlobalTransformWithCanvas() * new Godot.Rect2(Godot.Vector2.Zero, size);
+                Expect.False(control.Visible && shown.Intersects(area), $"{where}: the readout at {shown} is clear of the {part} at {area}");
+            }
+
+            play.Session.StationWork = ("SAVING", "SAVE COMPLETE", 1f);
+            play.Step();
+            play.Steps(StationReadoutClock.Flash + StationReadoutClock.Hold + StationReadoutClock.Off + 40);
+            Expect.True(Readout(play) is null, "the readout is gone");
+            Expect.True(timer.IsVisibleInTree(), $"{where}: the countdown shows again as the readout goes");
+        }
+    }
 }

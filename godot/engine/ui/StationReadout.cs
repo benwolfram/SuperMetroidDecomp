@@ -83,15 +83,19 @@ public partial class StationReadout : Node2D
             readout = Lay(play, session, begun.Working, begun.Finished);
         if (readout is not null)
         {
-            // It stands where the HUD gives it room, in place of what the HUD shows there.
+            // It stands where the HUD gives it room, in place of what the HUD shows there; on a display taller than the
+            // standard screen it keeps to the top with the HUD, above the rows it shows more of.
             Vector2I at = play.Hud?.TopReadoutAt(session.Shown) ?? new Vector2I(GameSession.StandardScreen.X / 2, 12);
-            readout.Position = new Vector2(at.X, at.Y);
+            readout.Position = new Vector2(at.X, at.Y - session.Shown.Margin.Y);
             readout.Step(work?.Done, left: readout._room != play.Room);
         }
 
         if (play.Hud is { } hud)
             hud.TopReadoutShows = readout is not null && !readout.IsQueuedForDeletion();
     }
+
+    /// <summary>Where its words, figures and bar lie about its place, in pixels of the standard screen.</summary>
+    internal static Rect2 Shown => new(-Half - 2, -5, 2 * Half + 4, BottomY + 9);
 
     /// <summary>The fonts of its words, the HUD's large letters and the pause screen's small ones, and of its percentage.</summary>
     internal const string WordsFont = "lettering/cut_4.json", SmallWordsFont = "lettering/cut_7.json", FiguresFont = "messages/lettering/text_font.json";
