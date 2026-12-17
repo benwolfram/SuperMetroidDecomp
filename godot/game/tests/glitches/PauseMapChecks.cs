@@ -53,6 +53,31 @@ public sealed class PauseMapChecks
         map.Free();
     }
 
+    /// <summary>The map widened for a wide display, what is shown on it under its markers and over them stays where it stood on the screen (#5141).</summary>
+    [Check]
+    public void AWiderMapLeavesItsSignsWhereTheyWere()
+    {
+        GlitchRoom room = GlitchRoom.Open("pause_map_wide", 16, 16, (_, row) => row == 12);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
+        var pause = new PauseData();
+        play.Session.Content.ReadData("pause/pause.json", pause.Deserialize);
+        Area area = Area.Read(play.Session.Content, "areas/crateria.json");
+        ScrollingMap map = ScrollingMap.Of(pause.Map, area, new Progress(), play.Session.Content, play.Session.Text, Vector2I.Zero, Vector2I.Zero, Vector2I.Zero);
+        TestRunner.Stage.AddChild(map);
+        foreach (bool overMarkers in new[] { false, true })
+        {
+            var sign = new Node2D { Position = new Vector2(100, 80) };
+            map.ShowSign(sign, overMarkers);
+            map.Widen(0);
+            Vector2 before = sign.GlobalPosition;
+            map.Widen(14);
+            Expect.Equal(before, sign.GlobalPosition, $"over the markers {overMarkers}");
+        }
+
+        TestRunner.Stage.RemoveChild(map);
+        map.Free();
+    }
+
     /// <summary>
     /// Paused in Crateria with a place of Brinstar explored, A held switches the map to Brinstar's, with no sign of
     /// where Samus is on it; with TAS SYNC on it does not.

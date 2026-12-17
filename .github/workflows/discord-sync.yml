@@ -2,14 +2,14 @@ name: Discord sync
 
 # Mirrors each newly opened issue into the Discord bugs forum, as the Kairo repositories do and with their script: the
 # issue becomes a post, and its edits, comments, closing and reopening follow it there. An issue opened before this
-# workflow has no post, and its events are passed over; a manual run makes one for it.
+# workflow has no post, and its events are passed over; reopening it, or a manual run, makes one for it.
 #
 # Each post carries one of the forum's tags: PR for a pull request's ticket (the label "pull request"), Internal for an
 # issue the repository's owner opened, External for anyone else's. It is named "#<number> <title>": the forum is this
 # repository's alone, so the repository's name, which Kairo's script puts first for the forum its apps share, is left out.
 #
-# An Internal post is deleted when its issue is closed, where the others' are archived. Its record goes with it, so the
-# issue has no post from then on, reopened or not, until a manual run while it is open makes one.
+# An Internal post is deleted when its issue is closed, where the others' are archived. Its record goes with it, and
+# reopening the issue posts it again, with its comments.
 #
 # The Discord message IDs are committed to the discord-sync branch, not to main as Kairo's are, so that main's history is
 # the project's own.
@@ -49,7 +49,7 @@ jobs:
         name: Pass over an issue that has no post
         run: |
           case "$EVENT_ACTION" in
-            opened|manual) run=true ;;
+            opened|reopened|manual) run=true ;;
             *) if [ -e "state/issues/$ISSUE_NUMBER/thread.json" ]; then run=true; else run=false; fi ;;
           esac
           echo "run=$run" | tee -a "$GITHUB_OUTPUT"
