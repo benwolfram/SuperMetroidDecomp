@@ -232,6 +232,23 @@ public sealed class GameSession
 
     private WorldIndex? _worldIndex;
 
+    /// <summary>
+    /// Reads the world now (<see cref="WorldIndex"/>), before the first update, so that the first thing that needs it does
+    /// not stop the game while every room is read: for the start of the game a player plays. Where a mod's room cannot be
+    /// read, the player is told of it as in play.
+    /// </summary>
+    public void ReadWorld()
+    {
+        try
+        {
+            _ = WorldIndex;
+        }
+        catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
+        {
+            GiveControl(Stop(failure, exception));
+        }
+    }
+
     /// <summary>The answers the mods laid over the assets give the game's decisions, worked out as they are laid.</summary>
     public DecisionAnswers Decisions => _decisions ??= Definition.ReadDecisions(Content);
 

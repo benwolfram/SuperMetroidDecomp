@@ -344,6 +344,21 @@ public sealed class ExampleModChecks
 
     private static IEnumerable<Godot.Node> Everything(Godot.Node node) => node.GetChildren().SelectMany(child => Everything(child).Prepend(child));
 
+    /// <summary>A mod's room that cannot be read is told of as the world is read at the game's start, and the game goes on to its title from there.</summary>
+    [Check]
+    public void ARoomOfAModsThatCannotBeReadIsToldOfAsTheGameStarts()
+    {
+        using var play = new ModPlaying(static () => new TitleMode(TitleMode.Beginning.AtRest), mods => mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\", \"version\": \"1\", \"game_versions\": \"0\" }");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "rooms/crateria/landing_site.room"), "{ \"map_cell\": \"here\" }");
+        }));
+        play.Session.ReadWorld();
+        Expect.True(play.Session.Mode is ModFailureMode, $"{play.Session.Mode.GetType().Name} is in control");
+        play.Press(GameAction.Confirm);
+        Expect.True(play.Session.Mode is TitleMode, $"{play.Session.Mode.GetType().Name} is in control");
+    }
+
     private sealed class ModPlaying : IDisposable
     {
         private readonly GameLoop _loop = new() { Name = "ExampleLoop" };

@@ -323,6 +323,7 @@ public partial class GameLoop : Node
             DeviceInputSource? devices = _playback is null && !diagnosing ? Devices(options) : null;
             IInputSource source = devices is not null ? new MappedDevices(devices) : _playback is not null ? _playback : new NothingPressed();
             Start(definition, source, content, mods, saves, options);
+            Session.ReadWorld();
             AddChild(new Engine.Audio.AudioDirector(Session));
 
             // The picture changes once an update, so it is drawn at most once an update: a screen refreshed faster would
