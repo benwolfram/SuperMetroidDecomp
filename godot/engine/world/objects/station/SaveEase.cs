@@ -23,4 +23,10 @@ public enum SaveEase
     /// a message the player must dismiss.
     /// </summary>
     NoPause = 4,
+
+    /// <summary>
+    /// A no to the station's question holds only while the player stays in it: one who steps out and back in is asked
+    /// again. The cartridge's station asks nothing more until its room is entered again.
+    /// </summary>
+    AsksAgain = 8,
 }

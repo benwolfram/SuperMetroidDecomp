@@ -186,6 +186,8 @@ nothing is saved. Work that ends early removes its effect. Without a pause, its 
 (`GameSession.RequestNotice`): the playing mode shows it over play in the message box's look (`MessageNotice`), opening
 and closing at the box's pace and staying open for `MessageNotice.OpenUpdates`. It goes sooner as the room is left, as
 any other mode takes control from play, or when the station puts its message away (the player stepped out and back in).
+A no to the question holds until the room is entered again, unless the game has it asked again (`SaveEase.AsksAgain`):
+then stepping out of the station and back in is enough.
 
 A state that stops only some things while play goes on is the playing mode's answer to "what is stopped this
 update", which the room is given with the update's input.

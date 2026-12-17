@@ -450,6 +450,27 @@ public sealed class ObjectsChecks
     }
 
     /// <summary>
+    /// A no to a save station's question holds while the player stays in it. Where the game has it ask again, stepping
+    /// out and back in asks again; on the cartridge it asks nothing more until its room is entered again.
+    /// </summary>
+    [Check]
+    public void ANoToASaveIsAskedAgainOnceThePlayerStepsOutAndBackIn()
+    {
+        foreach (SaveEase ease in new[] { SaveEase.AsksAgain, SaveEase.None })
+        {
+            using var world = QuickSaveWorld(ease);
+            world.Step(2);
+            (world.Session.TakeQuestion() ?? throw new CheckFailedException($"{ease}: no question")).Answered(false);
+            world.Step(80);
+            Expect.True(world.Session.TakeQuestion() is null, $"{ease}: standing on in it asks nothing");
+            world.Step(25, GameAction.Right);
+            world.Step(25, GameAction.Left);
+            world.Step(30);
+            Expect.Equal(ease == SaveEase.AsksAgain, world.Session.TakeQuestion() is not null, $"{ease}: stepping back in asks again");
+        }
+    }
+
+    /// <summary>
     /// One who jumps out of a save made unasked has not stepped out while the jump carries them above the station:
     /// landing back in it does not take them again.
     /// </summary>

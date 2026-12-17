@@ -38,8 +38,9 @@ public partial class Station : RoomObject, IShowsWork
         /// <summary>
         /// Standing still with their middle inside it. The station puts the player at the middle of its width and turns
         /// them to face out while it works. Used or refused, it cannot be used again until the room is entered anew,
-        /// nor when the room was entered at the place its saved games resume at. After a save made without asking is
-        /// left, though, stepping out of the station and back in is enough.
+        /// nor when the room was entered at the place its saved games resume at. Two exceptions: where the game has a
+        /// refused save asked again (<see cref="SaveEase.AsksAgain"/>), and after a save made without asking is left,
+        /// stepping out of the station and back in is enough.
         /// </summary>
         StandingIn,
 
@@ -516,7 +517,11 @@ public partial class Station : RoomObject, IShowsWork
             _asking = false;
             if (!yes)
             {
-                _usedThisVisit = true;
+                // A no holds for the visit, as on the cartridge, or, where the game says, until the player steps out.
+                if (Eases(SaveEase.AsksAgain))
+                    _toStepOut = true;
+                else
+                    _usedThisVisit = true;
                 if (held && Room.Player.State is UsingStationState)
                     Room.Player.Release();
                 return;

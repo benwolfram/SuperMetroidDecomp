@@ -237,8 +237,8 @@ public partial class SuperMetroid : GameDefinition
     public override bool ShowsDoneMessage(GameSession session, string message) => !Menus.StationMessages.BarReplacesMessage(session, message);
 
     /// <summary>
-    /// Its save stations ease their saves as FAST SAVES, NO SAVE PROMPT and NO SAVE PAUSE say, unless play is held to the
-    /// cartridge's.
+    /// Its save stations ease their saves as FAST SAVES, NO SAVE PROMPT, NO SAVE PAUSE and ASK AGAIN AFTER NO say, unless
+    /// play is held to the cartridge's.
     /// </summary>
     public override Engine.World.Objects.SaveEase SaveEaseOf(GameSession session)
     {
@@ -249,6 +249,8 @@ public partial class SuperMetroid : GameDefinition
             ease |= Engine.World.Objects.SaveEase.NoPrompt;
         if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.NoSavePause))
             ease |= Engine.World.Objects.SaveEase.NoPause;
+        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.SaveAsksAgain))
+            ease |= Engine.World.Objects.SaveEase.AsksAgain;
         return ease;
     }
 

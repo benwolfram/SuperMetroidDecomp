@@ -331,6 +331,12 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting NoSavePause = new("no_save_pause", fallback: true);
 
+    /// <summary>
+    /// ASK AGAIN AFTER NO: a save station answered no asks again once Samus steps out of it and back in, not only once
+    /// its room is entered again. Off by default.
+    /// </summary>
+    public static readonly FlagSetting SaveAsksAgain = new("save_asks_again", fallback: false);
+
     /// <summary>VARIA's no item fanfare (#3026): a short sound in place of an item's fanfare (the class NoItemFanfare). Off by default.</summary>
     public static readonly FlagSetting NoItemFanfare = new("no_item_fanfare", fallback: false);
 

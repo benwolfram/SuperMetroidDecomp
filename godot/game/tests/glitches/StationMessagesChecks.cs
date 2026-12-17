@@ -91,6 +91,7 @@ public sealed class StationMessagesChecks
             (PlayerSettings.FastSaves, Engine.World.Objects.SaveEase.Fast),
             (PlayerSettings.NoSavePrompt, Engine.World.Objects.SaveEase.NoPrompt),
             (PlayerSettings.NoSavePause, Engine.World.Objects.SaveEase.NoPause),
+            (PlayerSettings.SaveAsksAgain, Engine.World.Objects.SaveEase.AsksAgain),
         ];
         foreach ((FlagSetting setting, Engine.World.Objects.SaveEase ease) in each)
         {
