@@ -61,6 +61,9 @@ public partial class ColourEffect : RoomEffect
 
     private ColourSteps Colours => _colours ?? throw new InvalidOperationException($"The colour effect \"{Name}\" has not been set up.");
 
+    /// <summary>How light the colours its step now shows are on average, from nought to one (a lightning flash's white is one).</summary>
+    public float Light => _colours?.Light ?? 0;
+
     /// <summary>Shows the effect on <paramref name="target"/> as well, from its next step on.</summary>
     public void ShowOn(IRecoloured target) => Colours.ShowOn(target);
 

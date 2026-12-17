@@ -84,7 +84,8 @@ public sealed class ColourChange
     /// <summary>Shows it on <paramref name="target"/> at once, in place of whatever <paramref name="source"/> last asked for there.</summary>
     public void ShowOn(IRecoloured target, string source) => target.Recolour(source, On(target));
 
-    private static Color ReadShownColour(string text)
+    /// <summary>The colour <paramref name="text"/> writes as six hexadecimal digits, or eight with its opacity last.</summary>
+    internal static Color ReadShownColour(string text)
     {
         if (text.Length != 8)
             return ReadColour(text);

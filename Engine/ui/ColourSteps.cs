@@ -20,6 +20,7 @@ namespace Engine.Ui;
 public sealed class ColourSteps
 {
     private readonly List<(int Updates, ColourChange Colours, string Sound)> _steps = [];
+    private readonly List<float> _lights = [];
     private readonly List<IRecoloured> _shownOn = [];
     private readonly int? _loopsTo;
     private readonly string _source;
@@ -37,6 +38,8 @@ public sealed class ColourSteps
             if (step.Updates < 1)
                 throw new InvalidDataException($"A step of the colours of {source} lasts {step.Updates} updates, where it must last at least 1.");
             _steps.Add((step.Updates, ColourChange.From(step.Colours), step.Sound ?? ""));
+            Godot.Color[] shown = [.. step.Colours.Values.SelectMany(colours => colours.Values).Select(ColourChange.ReadShownColour)];
+            _lights.Add(shown.Length == 0 ? 0 : shown.Average(colour => colour.Luminance));
         }
 
         if (_steps.Count == 0)
@@ -51,6 +54,9 @@ public sealed class ColourSteps
 
     /// <summary>The step shown now, counted from the first; -1 before it has begun.</summary>
     public int At => _at;
+
+    /// <summary>How light the colours its step now shows are on average, from nought to one; nought before it has begun.</summary>
+    public float Light => _at < 0 ? 0 : _lights[_at];
 
     /// <summary>Whether it shows its last step.</summary>
     public bool IsOnLastStep => _at == _steps.Count - 1;

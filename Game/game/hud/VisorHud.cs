@@ -10,7 +10,8 @@ namespace Game;
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
 /// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
-/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; and it marks the strip's item selected.
+/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; rain gathers and runs on its
+/// glass (<see cref="GlassDrops"/>); and it marks the strip's item selected.
 /// </summary>
 public sealed partial class VisorHud : VisorGlass
 {
@@ -18,6 +19,9 @@ public sealed partial class VisorHud : VisorGlass
     private const float Apart = 0.14f;
 
     private readonly CanvasLayer _glass;
+
+    /// <summary>What on the glass shows the room behind it, drawn in the game's own picture: the HUD's own picture (<see cref="DrawGlassIn"/>) has no room in it to read.</summary>
+    private readonly CanvasLayer _roomSeenThrough;
     private readonly VisorCorners _corners = new();
     private readonly VisorMotion _motion = new();
     private long _steppedAt = long.MinValue, _hurtAt = long.MinValue / 2;
@@ -33,12 +37,15 @@ public sealed partial class VisorHud : VisorGlass
     public VisorHud(int layer)
     {
         _glass = new CanvasLayer { Name = "Glass", Layer = layer - 1 };
+        _roomSeenThrough = new CanvasLayer { Name = "RoomSeenThrough", Layer = layer - 1 };
+        _roomSeenThrough.AddChild(_dropsView);
         _glass.AddChild(_corners);
+        AddChild(_roomSeenThrough);
         AddChild(_glass);
     }
 
     /// <summary>Shows the glass with the HUD or hides it with it: a hidden layer hides no layer within it.</summary>
-    public void ShowGlass(bool shown) => _glass.Visible = shown;
+    public void ShowGlass(bool shown) => _glass.Visible = _roomSeenThrough.Visible = shown;
 
     /// <summary>Has the glass drawn in <paramref name="picture"/>, the HUD's own, or with none in the picture the HUD lies in.</summary>
     public void DrawGlassIn(Viewport? picture)
@@ -72,6 +79,7 @@ public sealed partial class VisorHud : VisorGlass
             Vector2I moved = _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit);
             _moved = moves ? moved : Vector2I.Zero;
             _hurt = hit ? 1 : Math.Max(0, _hurt - 1f / 14);
+            StepWater(session, samus, hit, moves);
         }
 
         float on = moves ? _updates / 60f : LongOn;

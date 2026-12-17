@@ -256,6 +256,9 @@ public partial class Room : Node2D
     /// <summary>The live pickups, in the order they appeared.</summary>
     public IReadOnlyList<Pickup> Pickups => _pickups;
 
+    /// <summary>The room's effects (rain, fog, heat, an earthquake), in the order they joined the room.</summary>
+    public IReadOnlyList<RoomEffect> Effects => _roomEffects;
+
     /// <summary>The room objects, in the order they joined the room.</summary>
     public IReadOnlyList<RoomObject> Objects => _objects;
 
