@@ -1,6 +1,7 @@
 using Engine.Actors;
 using Engine.Core;
 using Game.Data;
+using Game.Settings;
 using Godot;
 
 namespace Game;
@@ -66,11 +67,14 @@ public sealed partial class VisorHud : VisorGlass
 
         float on = moves ? _updates / 60f : LongOn;
         List<VisorPart> parts = Page(areas, on, moves ? Apart : 0);
-        // Her energy, the first part, beats red while it is low, and a hit flashes it.
-        bool low = samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
+        // Her energy, the first part, beats red while it is low, and a hit flashes it, where the visor's effects show.
+        // With the visor still, the beat is held steady, and the flash is held at full until it would have faded.
+        bool effects = PlayerSettings.ShowsVisorEffects(session.Settings);
+        bool low = effects && samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
         float beat = low ? 0.5f + 0.5f * (moves ? VisorCues.Beat(session.UpdateNumber) : 1) : 0;
+        float hurt = !effects ? 0 : moves ? _hurt : MathF.Ceiling(_hurt);
         if (parts.Count > 0)
-            parts[0] = parts[0] with { Red = Math.Max(beat * 0.55f, _hurt * (low ? 1 : 0.5f)) };
+            parts[0] = parts[0] with { Red = Math.Max(beat * 0.55f, hurt * (low ? 1 : 0.5f)) };
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });
