@@ -42,7 +42,6 @@ public sealed partial class VisorBand : ShownMessage
     private readonly bool _warm;
     private readonly Control _content = new() { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
     private readonly int _top, _height;
-    private readonly int? _smallFrom;
     private readonly Rect2I? _frame;
     private readonly List<Rect2> _rows = [];
     private readonly (BandWord Yes, BandWord No, Control Arrow)? _answers;
@@ -94,11 +93,9 @@ public sealed partial class VisorBand : ShownMessage
             Choose(yes: true);
         }
 
-        int? smallFrom = null;
         if (message.Description.Count > 0)
         {
             int rule = bottom + RuleAbove;
-            smallFrom = rule + 1;
             var small = new BandLetters(PixelFont.Read(session.Content, data.SmallLetters), PixelFont.Read(session.Content, data.SmallMarks), InkTop: 2, InkHeight: 5, Space: 3, LineGap: 3);
             List<Rect2I> described = small.Lay(column, message.Description, new Vector2I(0, rule + RuleGap), WordsWidth, DescriptionGap, Colors.White);
             int across = lines.Concat(described).Max(line => line.Size.X);
@@ -114,7 +111,6 @@ public sealed partial class VisorBand : ShownMessage
         var columnAt = new Vector2I(corner.X + framed, corner.Y);
         column.Position = columnAt;
         _content.AddChild(column);
-        _smallFrom = smallFrom + columnAt.Y;
         if (message.Picture is { } item)
         {
             _frame = new Rect2I(corner, new Vector2I(FrameSize, FrameSize));
@@ -269,7 +265,6 @@ public sealed partial class VisorBand : ShownMessage
                      ("spark", state.Letters.Turn), ("spark_glow", state.Letters.Glow), ("spark_share", VisorBandGlass.SparkShare),
                      ("flare", state.Letters.Flare), ("flare_glow", state.Letters.FlareGlow), ("flare_fading", state.Letters.Fading), ("flare_share", VisorBandGlass.FlareShare),
                      ("pixel", pixel), ("centre_y", At(new Vector2(0, middle)).Y), ("half_height", half * pixel.Y),
-                     ("small_from", _smallFrom is { } small ? At(new Vector2(0, small)).Y : 2f),
                      ("picture_rect", _frame is { } frame ? Span(frame) : new Vector4(-1, -1, -1, -1)),
                      ("rows", rows), ("typed", typed), ("row_count", count),
                  })
@@ -338,7 +333,6 @@ public sealed partial class VisorBand : ShownMessage
         uniform vec2 pixel;
         uniform float centre_y;
         uniform float half_height;
-        uniform float small_from;
         uniform vec4 picture_rect;
         uniform vec4 rows[16];
         uniform float typed[16];
@@ -353,6 +347,9 @@ public sealed partial class VisorBand : ShownMessage
             return w.x < 0.0 || w.y < 0.0 || w.x > 1.0 || w.y > 1.0 ? vec4(0.0) : textureLod(words, w, 0.0);
         }
 
+        // The visor's effect on the words, weak enough to leave the shapes of their letters clear, the description's small ones too.
+        const float FRINGE = 0.0009, GLOW = 0.45, GHOST = 0.1, ROWS = 0.15;
+
         void fragment() {
             vec2 s = SCREEN_UV;
             vec2 q = bend(s - jolt, 0.18);
@@ -361,8 +358,6 @@ public sealed partial class VisorBand : ShownMessage
             float d = abs(q.y - centre_y);
             float inside = step(d, half_height * open_y) * step(abs(q.x - 0.5), across) * shown;
             vec2 cq = vec2(q.x, centre_y + (q.y - centre_y) / max(open_y, 0.02));
-            // The description's letters are small: they are shown plain, with no fringe, ghost or rows over them.
-            float plain = step(small_from, cq.y);
 
             vec4 here = light_at(cq);
             vec3 colour = here.rgb;
@@ -372,8 +367,8 @@ public sealed partial class VisorBand : ShownMessage
                     colour += light_at(cq + vec2(cos(a), sin(a)) * blur * vec2(0.5625, 1.0)).rgb;
                 }
                 colour /= 9.0;
-            } else if (plain < 0.5) {
-                float fringe = 0.0016 * (1.0 + 4.0 * abs(q.x - 0.5));
+            } else {
+                float fringe = FRINGE * (1.0 + 2.0 * abs(q.x - 0.5));
                 colour = vec3(light_at(cq + vec2(fringe, 0.0)).r, here.g, light_at(cq - vec2(fringe, 0.0)).b);
             }
 
@@ -434,10 +429,10 @@ public sealed partial class VisorBand : ShownMessage
             }
             lit *= lively;
             vec3 text = colour * lit + colour * flash * inside + vec3(0.68, 1.0, 0.97) * cursor * inside * 0.85;
-            text += vec3(0.37, 0.94, 0.88) * here.a * (0.3 + 0.7 * breath) * lit * (1.0 - plain);
-            text += light_at(cq + vec2(0.006, 0.008)).rgb * 0.18 * lit * (1.0 - plain);
+            text += vec3(0.37, 0.94, 0.88) * here.a * (0.3 + 0.7 * breath) * lit * GLOW;
+            text += light_at(cq + vec2(0.006, 0.008)).rgb * lit * GHOST;
             text += light_at(q).rgb * vec3(0.4, 1.0, 0.72) * ghost * (1.0 - min(lit, 1.0));
-            text *= mix(0.84 + 0.16 * sin(FRAGCOORD.y * 3.14159 / 1.6), 1.0, plain);
+            text *= 1.0 - ROWS + ROWS * sin(FRAGCOORD.y * 3.14159 / 1.6);
 
             vec3 light = band + text * 1.15;
             if (open_y > 0.0 && open_y < 1.0) {
