@@ -195,6 +195,45 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "debug symbols or documentation"):
                     release.package("rebirth-android", apk, root / "out")
 
+    def test_the_build_templates_game_activity_is_made_single_task(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            godots = '<activity android:name=".GodotApp" android:launchMode="singleInstancePerTask" android:exported="false" />'
+
+            def template(name, manifest):
+                path = root / name
+                with zipfile.ZipFile(path, "w") as source:
+                    if manifest is not None:
+                        source.writestr(release.ANDROID_MANIFEST, manifest)
+                    source.writestr("src/instrumented/AndroidManifest.xml", 'android:launchMode="singleInstancePerTask"')
+                    source.writestr("build.gradle", "gradle")
+                return path
+
+            def prepare(source, out):
+                with patch.object(release, "fetch_android_engine"), patch.object(release, "swap_android_engine"):
+                    release.prepare_android_template(source, root / "engine", out)
+
+            prepared = root / "prepared" / "android_source.zip"
+            prepare(template("godots.zip", godots), prepared)
+            with zipfile.ZipFile(prepared) as source:
+                self.assertEqual(source.read(release.ANDROID_MANIFEST).decode(),
+                                 '<activity android:name=".GodotApp" android:launchMode="singleTask" android:exported="false" />')
+                self.assertEqual(source.read("src/instrumented/AndroidManifest.xml"), b'android:launchMode="singleInstancePerTask"')
+                self.assertEqual(source.read("build.gradle"), b"gradle")
+
+            # A template whose manifest does not set Godot's launch mode just once is refused and left as it was.
+            for manifest, why in (('<activity android:name=".GodotApp" />', "0 times"), (godots + godots, "2 times"), (None, "has no")):
+                refused = template("refused.zip", manifest)
+                before = refused.read_bytes()
+                with self.assertRaisesRegex(ValueError, why):
+                    release.launch_one_game(refused)
+                self.assertEqual(refused.read_bytes(), before)
+
+                # And a template made from it is not left behind for an export to build from.
+                with self.assertRaisesRegex(ValueError, why):
+                    prepare(refused, prepared)
+                self.assertFalse(prepared.exists())
+
     def test_android_engine_is_checked_and_swapped_into_the_build_template(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)

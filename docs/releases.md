@@ -186,6 +186,10 @@ use, and five changes to Godot's code, below.
   (`gradle_build/android_source_template` in `export_presets.cfg`); Godot installs the build template from it and
   refuses to export from a build template installed from anything else, so an Android export without it fails: it
   is never built on Godot's own engine.
+- It also makes the game's activity `singleTask` in that copy's `src/main/AndroidManifest.xml`, in place of
+  Godot's `singleInstancePerTask`. A launcher that asks for another task even when the game's is open (the AYN
+  Thor's) otherwise starts a second copy; Godot runs one engine a process, so the app force quits instead of coming
+  back.
 - The release workflow does this before its Android export, and `godot/android-movie.ps1` before the movie's, so the
   movie plays on the engine players get. The installed templates are not touched.
 
