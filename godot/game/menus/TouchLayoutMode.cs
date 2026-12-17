@@ -8,11 +8,12 @@ namespace Game.Menus;
 /// <summary>
 /// The screen the player moves and resizes the controls laid over play on (#5084), come to from the options' Touch page: the
 /// controls of the scheme chosen, whichever it is, as they stand over play (<see cref="TouchLayout"/>), the HUD's strip dark
-/// above them, and BACK in the middle. A finger put on a control chooses it and drags it. The one chosen is outlined, with a
-/// handle at its corner nearest the screen's middle, and a finger that drags the handle makes it larger or smaller, the corner
-/// across from it staying. What is changed is kept as the finger lets go.
+/// above them, and in the middle BACK, with RESET TO DEFAULT beneath it, which puts them all back as their scheme lays them. A
+/// finger put on a control chooses it and drags it. The one chosen is outlined, with a handle at its corner nearest the screen's
+/// middle, and a finger that drags the handle makes it larger or smaller, the corner across from it staying. What is changed is
+/// kept as the finger lets go.
 /// </summary>
-/// <remarks>BACK takes a tap alone, so a control that stands under it can still be dragged out.</remarks>
+/// <remarks>The two buttons take a tap alone, so a control that stands under one can still be dragged out.</remarks>
 public partial class TouchLayoutMode(GameMode over) : GameMode
 {
     /// <summary>Above every screen it is laid over, and the black about the standard screen (<see cref="ScreenFrame"/>).</summary>
@@ -20,6 +21,9 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
 
     /// <summary>How far from the handle's middle a finger still takes it, and how far off a control one still takes that.</summary>
     private const int HandleReach = 16, ControlReach = 8;
+
+    /// <summary>The pixels between BACK and RESET TO DEFAULT beneath it.</summary>
+    private const int ButtonsGap = 10;
 
     /// <summary>What the room shows in over play, so that the HUD's strip above it can be told from it.</summary>
     private static readonly Color Ground = new(0.12f, 0.14f, 0.2f);
@@ -31,10 +35,10 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
     private readonly CanvasLayer _screen = new() { Name = "Screen", Layer = Depth };
     private readonly Node2D _controls = new() { Name = "Controls" };
     private readonly ResizeHandle _handle = new() { Name = "Handle" };
-    private readonly TapTake _tapTake = new();
+    private readonly TapTake _backTake = new(), _resetTake = new();
     private OptionsMenuData? _data;
     private TouchLayout? _layout;
-    private TouchButton? _back;
+    private TouchButton? _back, _reset;
     private TouchControl? _chosen;
     private Grip? _grip;
 
@@ -49,15 +53,19 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
     {
         OptionsMenuData data = _data = new OptionsMenuData();
         Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
-        string back = Session.Text.Get("menu_back");
-        _back = new TouchButton("back", back, TouchButton.LongSize(back, 0), round: false) { Name = "Back" };
+        _back = Button("Back", "menu_back");
+        _reset = Button("Reset", "menu_reset_to_default");
         AddChild(_screen);
         _screen.AddChild(new ScreenCover { Name = "Ground", Color = Ground });
         _screen.AddChild(new ScreenCover { Name = "StripBand", Color = Colors.Black, RowsOnly = true, Size = new Vector2(0, Strip) });
         _screen.AddChild(_controls);
         _screen.AddChild(_handle);
         _screen.AddChild(_back);
+        _screen.AddChild(_reset);
         Lay();
+
+        TouchButton Button(string name, string words) =>
+            new(name, Session.Text.Get(words), TouchButton.LongSize(Session.Text.Get(words), 0), round: false) { Name = name };
     }
 
     /// <summary>How tall the HUD's strip is, of the play this is laid over: the game's, or at home the options' picture of it.</summary>
@@ -82,9 +90,14 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
             player.NoteHeld(input);
         if (!(_layout ?? throw NotShown()).IsCurrent)
             Lay();
-        TouchButton back = _back ?? throw NotShown();
-        bool pressed = input.Pointer.Pressed && input.Pointer.IsOver(back, new Rect2(Vector2.Zero, back.Size));
-        if (_tapTake.Taken(pressed, input.Pointer.Tapped, () => TapFlash.Over(_screen, back.GetRect())) || input.AsksBack || input.WasPressed(GameAction.Confirm))
+        if (Takes(_reset, _resetTake, input.Pointer))
+        {
+            LetGo();
+            (_layout ?? throw NotShown()).Reset();
+            Session.Sounds.Request((_data ?? throw NotShown()).SelectSound, channel: "menu");
+        }
+
+        if (Takes(_back, _backTake, input.Pointer) || input.AsksBack || input.WasPressed(GameAction.Confirm))
         {
             LetGo();
             Session.Sounds.Request((_data ?? throw NotShown()).SelectSound, channel: "menu");
@@ -95,7 +108,14 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
         return this;
     }
 
-    /// <summary>Lays the controls out as they now stand, the one chosen before still chosen, or the first, and BACK in the display's middle.</summary>
+    /// <summary>Whether <paramref name="button"/> is taken in this update: clicked, or tapped and its flash played out.</summary>
+    private bool Takes(TouchButton? button, TapTake take, Pointer pointer)
+    {
+        TouchButton shown = button ?? throw NotShown();
+        return take.Taken(pointer.Pressed && pointer.IsOver(shown, new Rect2(Vector2.Zero, shown.Size)), pointer.Tapped, () => TapFlash.Over(_screen, shown.GetRect()));
+    }
+
+    /// <summary>Lays the controls out as they now stand, the one chosen before still chosen, or the first, BACK in the display's middle and RESET TO DEFAULT beneath it.</summary>
     private void Lay()
     {
         _grip = null;
@@ -112,6 +132,8 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
         _chosen = _layout.Controls.FirstOrDefault(control => control.Name == chosen) ?? _layout.Controls.First();
         TouchButton back = _back ?? throw NotShown();
         back.Position = ((Session.Shown.Size - back.Size) / 2).Round();
+        TouchButton reset = _reset ?? throw NotShown();
+        reset.Position = new Vector2(Mathf.Round((Session.Shown.Size.X - reset.Size.X) / 2), back.Position.Y + back.Size.Y + ButtonsGap);
         ShowHandle();
     }
 

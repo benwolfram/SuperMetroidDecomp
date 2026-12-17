@@ -368,7 +368,8 @@ What the player does becomes what they want in five layers, each of which knows 
 - The player moves and resizes the touch controls on a screen of their own (`TouchLayoutMode`, #5084), opened from the TOUCH
   page's LAYOUT. It knows no scheme: whatever controls the one chosen lays, a mod's too, are moved there, and each the player
   changed is kept as a setting of that scheme's (`TouchPlaceSetting`), from the corner its scheme places it from. One not changed
-  stands where its scheme says. What a control gives is a share of its size, so a stick's zones grow and shrink with it.
+  stands where its scheme says, and RESET TO DEFAULT there puts all of the scheme's back so. What a control gives is a share of
+  its size, so a stick's zones grow and shrink with it.
 - The touch controls' scheme is read beside the player's buttons' one, as play is played (`GameHud.WithTouchControls`), and
   what both want is wanted.
 - A recording is of the schemes' inputs, so that one played again goes through the scheme again, and it carries the mods that
