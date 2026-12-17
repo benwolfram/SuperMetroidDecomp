@@ -325,13 +325,13 @@ beneath. The whole error is in the game's log.
 **While you make a mod,** start the game with your mod's folder: `SuperMetroidRebirth.exe --mod="C:\path\to\my-mod"`. It is played
 with where it lies, for that run alone, and nothing is installed. On your mod's page **READ AGAIN** takes its files as they are
 now, code and all, with no restart. (It stands in **UPDATE**'s place, for a mod with no `source`.) A saved game is played with
-exactly the files it was begun with, so after a change begin a new one; one begun so is not played without the mod.
+your mod's files as they are now, and one begun so is not played without the mod.
 
 ## Saved games
 
 A saved game is played with exactly the mods that change play it was begun with: the same versions, with the same options. If
 the player updates, switches off or uninstalls one, the game keeps the old version for the files that need it. So **an update
-of your mod reaches new files only**. Mods of look and sound alone follow the MODS page.
+of your mod reaches new files only**. A version's files are the player's to edit, and their saved games go on with them. Mods of look and sound alone follow the MODS page.
 
 ## Mods that need each other
 

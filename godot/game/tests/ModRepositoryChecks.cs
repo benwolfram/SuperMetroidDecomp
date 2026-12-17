@@ -6,7 +6,7 @@ namespace Game.Tests;
 
 /// <summary>
 /// Checks of what the game reads of a repository's mods (#4860): versions and ranges of game versions as NuGet writes
-/// them, and each file downloaded taken only as the one GitHub hashed.
+/// them, and that a file Git LFS keeps elsewhere is refused.
 /// </summary>
 public sealed class ModRepositoryChecks
 {
@@ -62,15 +62,11 @@ public sealed class ModRepositoryChecks
             Expect.Throws<FormatException>(() => VersionRange.Parse(wrong));
     }
 
-    /// <summary>A file downloaded is taken only as the one whose git hash GitHub gave, and never as Git LFS's pointer to one.</summary>
+    /// <summary>A file downloaded is never taken as Git LFS's pointer to one.</summary>
     [Check]
-    public void AFileIsTakenOnlyAsTheOneGitHubHashed()
+    public void APointerOfGitLfsIsRefused()
     {
-        ModRepository.Check("hello\n"u8.ToArray(), "Mods/a/1/hello.txt", "ce013625030ba8dba906f756967f9e9ca394464a");
-        ModRepository.Check([], "Mods/a/1/empty.txt", "E69DE29BB2D1D6434B8B29AE775AD8C2E48C5391");
-        Expect.Throws<InvalidDataException>(() => ModRepository.Check("hello!\n"u8.ToArray(), "Mods/a/1/hello.txt", "ce013625030ba8dba906f756967f9e9ca394464a"));
-        byte[] pointer = "version https://git-lfs.github.com/spec/v1\noid sha256:00\nsize 1\n"u8.ToArray();
-        string pointerSha = Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData([.. System.Text.Encoding.ASCII.GetBytes($"blob {pointer.Length}\0"), .. pointer]));
-        Expect.Throws<InvalidDataException>(() => ModRepository.Check(pointer, "Mods/a/1/music.pcm", pointerSha));
+        ModRepository.RefusePointer("hello\n"u8.ToArray(), "Mods/a/1/hello.txt");
+        Expect.Throws<InvalidDataException>(() => ModRepository.RefusePointer("version https://git-lfs.github.com/spec/v1\noid sha256:00\nsize 1\n"u8.ToArray(), "Mods/a/1/music.pcm"));
     }
 }

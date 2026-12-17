@@ -598,7 +598,7 @@ placed from the `ShownView` and fills the display, not the standard screen.
   the assets, which updates make again, each copy of the game with its own; they are
   found, installed, switched, ordered, updated and uninstalled only through the title's MODS page
   (`Game.Menus.ModsMode`): from a file, or from a GitHub repository's `Mods` folder, the project's own always among them
-  and the player's added, each file checked against the git hash GitHub gives of it (`Game.Menus.ModRepository`,
+  and the player's added (`Game.Menus.ModRepository`,
   `GitHub`); a repository's version manifest gives each version of a mod the game versions it is made for, a range as
   NuGet writes one (`NuGetVersion`, `VersionRange`), and a mod is offered at its newest version for the running game. The
   folders of the mods switched on are laid over the assets, the first over the rest (`ContentLibrary.LayOver`): a file
@@ -623,7 +623,7 @@ placed from the `ShownView` and fills the display, not the standard screen.
   is caught in one place, `GameSession.Step`, which hands play to the game's screen for it (`ModFailureMode`) and goes on
   with nothing of the game it stopped. Every other exception still ends the program.
 - A saved game is played with the mods it was begun with (`SaveData.Mods`, `GameSession.TakeUpGameMods`): each that changes
-  play, by its id, version, options and a hash of what it holds. Versions of a mod are kept side by side in the player's
+  play, by its id, version and options; its files are the player's to change. Versions of a mod are kept side by side in the player's
   `mods/<id>/` for as long as a saved game needs them, and `InstalledMods.LayersFor` lays exactly a game's own, with the
   player's own mods of look and sound. The title lays the mods as the player has them switched. A game begun with mods is
   played with them whether TAS SYNC is on or not; TAS SYNC sets mods aside for every other.

@@ -64,6 +64,14 @@ public sealed class GameModsChecks
         Expect.Equal("physics 1", Playing(session));
         Expect.True(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}1-", StringComparison.Ordinal), session.Content.FileOf("decisions.json"));
 
+        // Its files are the player's to change: the game, started again, is played with them as they are now, and what a
+        // saved game once held of them is passed over.
+        File.WriteAllText(session.Content.FileOf("decisions.json"), "{\"quick_morph\": false}");
+        var saved = new SavedMod();
+        saved.Deserialize("{ \"Id\": \"physics\", \"Name\": \"physics\", \"Version\": \"1\", \"Hash\": \"00\", \"Options\": [] }");
+        var again = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, () => play.Saves.ModsNeeded);
+        Expect.Equal(Path.GetDirectoryName(session.Content.FileOf("decisions.json")), string.Join(" ", again.LayersFor([saved])));
+
         // Asked on every update of play, the mods are worked out once: nothing is looked for on the disk again.
         string kept = Path.GetDirectoryName(session.Content.FileOf("decisions.json"))!, away = kept + ".away";
         Directory.Move(kept, away);

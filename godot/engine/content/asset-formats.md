@@ -138,7 +138,7 @@ in a folder of its version's within one named for its id in the player's `mods` 
 needs, and `installed.json` beside them lists the mods in the player's
 order, with the repositories the player added: `{ "mods": [ { "id", "folder", "on",
 "options": { id: on } } ], "sources": [ "owner/repository" ] }`
-(`InstalledModsData`). A saved game and a recording name the mods they were begun with by id, version, options and a hash of the
-files that change play (`SavedMod`). The folders of the mods switched on are laid over the tree
+(`InstalledModsData`). A saved game and a recording name the mods they were begun with by id, version and options
+(`SavedMod`). The folders of the mods switched on are laid over the tree
 (`ContentLibrary.LayOver`): a file is read from the first that holds it, and a data file key by key through every object,
 the first to give a key giving its value, a key given as `null` null, and a key none gives the tree's (`JsonLayers`).

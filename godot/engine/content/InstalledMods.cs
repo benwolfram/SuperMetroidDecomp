@@ -69,7 +69,7 @@ public sealed partial class InstalledMods
     private readonly List<string> _sources = [];
 
     /// <summary>The versions kept for saved games that were looked for so far, by what each saved game keeps of it.</summary>
-    private readonly Dictionary<(string Id, string Version, string Hash), InstalledMod> _found = [];
+    private readonly Dictionary<(string Id, string Version), InstalledMod> _found = [];
 
     /// <summary>
     /// How many times anything of the mods has changed, so that what is made of them is made again only where it is another:
@@ -180,7 +180,7 @@ public sealed partial class InstalledMods
     /// them now. Where a mod of both is the player's too, each stands where the player's does, so that a game begun with
     /// the mods as they now are is laid just as they are.
     /// </summary>
-    /// <exception cref="ModException">A mod of them is not here, at that version with those files.</exception>
+    /// <exception cref="ModException">A mod of them is not here at that version.</exception>
     public IReadOnlyList<string> LayersFor(IReadOnlyList<SavedMod> play)
     {
         ArgumentNullException.ThrowIfNull(play);
@@ -217,7 +217,7 @@ public sealed partial class InstalledMods
            where mod.On && !_setAside.ContainsKey(mod.Id)
            let options = mod.Options.Where(option => option.On && option.ChangesPlay).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || options.Count > 0
-           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Hash = mod.PlayHash, Options = options },
+           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
     ];
 
     /// <summary>
@@ -230,7 +230,7 @@ public sealed partial class InstalledMods
            where mod.On && !_setAside.ContainsKey(mod.Id)
            let options = mod.Options.Where(option => option.On && (option.ChangesPlay || GivesControls(option.Folder))).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || GivesControls(mod.Folder) || options.Count > 0
-           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Hash = mod.PlayHash, Options = options },
+           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
     ];
 
     private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
@@ -239,10 +239,10 @@ public sealed partial class InstalledMods
     /// <exception cref="ModException">It is not here.</exception>
     private InstalledMod VersionOf(SavedMod saved)
     {
-        bool IsIt(InstalledMod mod) => mod.Manifest.Version == saved.Version && mod.PlayHash == saved.Hash;
+        bool IsIt(InstalledMod mod) => mod.Manifest.Version == saved.Version;
         if (_mods.FirstOrDefault(mod => mod.Id == saved.Id) is { } installed && IsIt(installed))
             return installed;
-        (string, string, string) asked = (saved.Id, saved.Version, saved.Hash);
+        (string, string) asked = (saved.Id, saved.Version);
         if (_found.TryGetValue(asked, out InstalledMod? found))
             return found;
         string versions = Path.Combine(_folder, saved.Id);
@@ -455,15 +455,17 @@ public sealed partial class InstalledMods
     private void FilesChanged(string id)
     {
         Changed();
-        string? installed = _mods.FirstOrDefault(mod => mod.Id == id)?.Folder;
-        HashSet<string> needed = [.. _neededBySaves().Where(saved => saved.Id == id).Select(saved => $"{saved.Version}|{saved.Hash}")];
+        InstalledMod? installed = _mods.FirstOrDefault(mod => mod.Id == id);
+        HashSet<string> needed = [.. _neededBySaves().Where(saved => saved.Id == id).Select(saved => saved.Version)];
+        if (installed is not null)
+            needed.Remove(installed.Manifest.Version);
         string versions = Path.Combine(_folder, id);
         foreach (string version in Directory.GetDirectories(versions))
         {
-            if (version == installed)
+            if (version == installed?.Folder)
                 continue;
             InstalledMod kept = Load(id, Path.GetFileName(version), on: true, new Dictionary<string, bool>());
-            if (!needed.Contains($"{kept.Manifest.Version}|{kept.PlayHash}"))
+            if (!needed.Contains(kept.Manifest.Version))
                 Directory.Delete(version, recursive: true);
         }
 
@@ -593,7 +595,7 @@ public sealed partial class InstalledMods
     private static string VersionFolder(string folder)
     {
         string version = ReadManifest(Path.Combine(folder, ManifestFile)).Version;
-        return $"{new string([.. version.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '+' ? c : '-')])}-{InstalledMod.HashOf(folder, static _ => true)[..8]}";
+        return $"{new string([.. version.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '+' ? c : '-')])}-{InstalledMod.HashOf(folder)[..8]}";
     }
 
     /// <summary>The mod in its folder, as the list has it, its options switched as <paramref name="choices"/> says where it says.</summary>
@@ -640,15 +642,8 @@ public sealed partial class InstalledMods
             return new InstalledOption(option.Id, option.Name, option.Description, choices.TryGetValue(option.Id, out bool chosen) ? chosen : option.On,
                 within, ChangesPlay(within, static _ => true));
         })];
-        return new InstalledMod(id, manifest, on, folder, ownFilesChangePlay, options)
-        {
-            Played = new(() => InstalledMod.HashOf(folder, path => path != ManifestFile && !_isLookOrSound(OfItsPart(path)))),
-        };
+        return new InstalledMod(id, manifest, on, folder, ownFilesChangePlay, options);
     }
-
-    /// <summary>The path a mod's file at <paramref name="path"/> is laid at: its own, or the one within its option's folder.</summary>
-    private static string OfItsPart(string path) =>
-        path.StartsWith(OptionsFolder + "/", StringComparison.Ordinal) ? path[(path.IndexOf('/', OptionsFolder.Length + 1) + 1)..] : path;
 
     /// <summary>Whether a file in <paramref name="folder"/> whose path there <paramref name="counts"/> is not only look or sound.</summary>
     private bool ChangesPlay(string folder, Func<string, bool> counts) => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
@@ -851,24 +846,18 @@ public sealed record InstalledMod(string Id, Rebirth.Values.ModManifestData Mani
     /// <summary>For one played with so, the mod installed under its id, which it stands in the place of; null where none is.</summary>
     internal InstalledMod? InPlaceOf { get; init; }
 
-    /// <summary>What <see cref="PlayHash"/> gives, worked out as it is first asked for.</summary>
-    public required Lazy<string> Played { get; init; }
-
-    /// <summary>What its files that change play hold, its options' among them, as one number: the same for the same files, and for no others.</summary>
-    public string PlayHash => Played.Value;
-
     /// <summary>The folders of it to lay, first first: those of its options <paramref name="option"/> takes, and its own where <paramref name="own"/>.</summary>
     internal IEnumerable<string> Parts(Func<InstalledOption, bool> option, bool own) => Options.Where(option).Select(each => each.Folder).Concat(own ? [Folder] : []);
 
-    /// <summary>One number for what the files of the folder at <paramref name="folder"/> that <paramref name="counts"/> takes, by their paths in it, hold.</summary>
-    internal static string HashOf(string folder, Func<string, bool> counts)
+    /// <summary>One number for what the files of the folder at <paramref name="folder"/> hold, by their paths in it: what names a version's folder as it is installed, and nothing else.</summary>
+    internal static string HashOf(string folder)
     {
         // Godot's SHA-256, not .NET's: on Android .NET's crypto loads OpenSSL, which the phone lacks, and aborts the game (#5090).
         using var all = new Godot.HashingContext();
         all.Start(Godot.HashingContext.HashType.Sha256);
         byte[] part = new byte[1 << 20];
         foreach ((string path, string file) in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-            .Select(file => (Path: Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'), file)).Where(file => counts(file.Path)).OrderBy(file => file.Path, StringComparer.Ordinal))
+            .Select(file => (Path: Path.GetRelativePath(folder, file).Replace(Path.DirectorySeparatorChar, '/'), file)).OrderBy(file => file.Path, StringComparer.Ordinal))
         {
             all.Update(Encoding.UTF8.GetBytes(path + "\n"));
             using var one = new Godot.HashingContext();
