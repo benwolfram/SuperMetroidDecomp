@@ -5,9 +5,9 @@ namespace Game;
 
 /// <summary>
 /// A part of what is lit on the visor: where it lies, how long ago it began to power on and to power off, in seconds (less
-/// than nought: not yet), and how far its light is turned to the alarm's red. One of no size is not there.
+/// than nought: not yet), how far its light is turned to the alarm's red, and how far it is dimmed. One of no size is not there.
 /// </summary>
-public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0);
+public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0, float Dim = 0);
 
 /// <summary>
 /// What is drawn as light on Samus's visor: what is laid in it (<see cref="Drawn"/>) is drawn off screen, and shown through a
@@ -41,11 +41,15 @@ uniform int part_count = 0;
 uniform vec2 motion;
 uniform vec2 screen_px = vec2(426.0, 240.0);
 uniform float breath = 1.0;
+// A hit's tear, and the seed of its slips, new each update.
+uniform float tear = 0.0;
+uniform float tear_seed = 0.0;
 varying flat int mine;
 """ + VisorOptics.Shared + """
 const float STRENGTH = 0.7, GLOW = 0.18, DEPTH = 0.135;
 
 vec4 H(vec2 q) { return textureLod(drawn, q, 0.0); }
+float hash(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void vertex() { mine = int(COLOR.r * 255.0 + 0.5); }
 
@@ -63,6 +67,13 @@ void fragment() {
 		vec2 c = (r.xy + r.zw) * 0.5, hb = (r.zw - r.xy) * 0.5;
 		float vis = step(abs(q.x - c.x), hb.x * state.x) * step(abs(q.y - c.y), hb.y * state.y);
 		vec2 cq = vec2(q.x, c.y + (q.y - c.y) / max(state.y, 0.04));
+		// A hit tears the picture for a few updates: some of its rows of two pixels slip sideways.
+		vec2 px1 = vec2(1.0 / screen_px.x, 0.0);
+		if (tear > 0.001) {
+			float band = floor(cq.y * screen_px.y / 2.0), h = hash(vec2(band, tear_seed));
+			float slip = h > 0.7 ? (h - 0.5) * 2.0 * 4.7 * (hash(vec2(band + 0.5, tear_seed)) > 0.5 ? 1.0 : -1.0) : 0.0;
+			cq.x -= floor((slip + (hash(vec2(float(part), tear_seed)) - 0.5) * 1.7) * tear + 0.5) * px1.x;
+		}
 		float ca = 0.0005 * (1.0 + 2.0 * abs(q.x - 0.5));
 		vec4 m = H(cq);
 		vec3 col = vec3(H(cq + vec2(ca, 0.0)).r, m.g, H(cq - vec2(ca, 0.0)).b);
@@ -80,6 +91,10 @@ void fragment() {
 			float e = (1.0 - smoothstep(0.0, 0.003, abs(abs(q.y - c.y) - hb.y * state.y))) * step(abs(q.x - c.x), hb.x * state.x);
 			light += vec3(1.0, 0.97, 0.85) * e * (1.0 - state.y) * 1.4;
 		}
+		// The tear fringes the picture faintly as a slipped signal's colours part: red from the pixel to the right, cyan
+		// from the pixel to the left.
+		if (tear > 0.001)
+			light += (vec3(1.0, 0.16, 0.16) * H(cq + px1).a + vec3(0.16, 0.86, 1.0) * H(cq - px1).a) * 0.16 * tear * vis;
 		COLOR = vec4(light, clamp(mix(m.a, (1.0 - 0.8 * STRENGTH) * state.z, solid) * vis, 0.0, 1.0));
 	}
 }
@@ -109,10 +124,11 @@ void fragment() {
     /// <summary>
     /// Lights <paramref name="parts"/> of what is drawn on it as it now stands, in its own pixels, each a little past its area, by
     /// <paramref name="margin"/>, so that its light's edge shows; shifted by <paramref name="motion"/> pixels, the alarm's glow
-    /// as bright as <paramref name="breath"/>.
+    /// as bright as <paramref name="breath"/>, torn by a hit as hard as <paramref name="tear"/> (none for nought), its slips
+    /// laid out by <paramref name="tearSeed"/>.
     /// </summary>
     /// <exception cref="ArgumentException">They are more than the visor lights.</exception>
-    public void Light(IReadOnlyList<VisorPart> parts, int margin, Vector2I motion = default, float breath = 1)
+    public void Light(IReadOnlyList<VisorPart> parts, int margin, Vector2I motion = default, float breath = 1, float tear = 0, float tearSeed = 0)
     {
         ArgumentNullException.ThrowIfNull(parts);
         if (parts.Count > MostParts)
@@ -135,7 +151,7 @@ void fragment() {
             Vector2 from = toScreen * (Vector2)(part.Area.Position - new Vector2I(margin, margin)) / screen, to = toScreen * (Vector2)(part.Area.End + new Vector2I(margin, margin)) / screen;
             areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
             (float across, float down, float gain) = part.Off >= 0 ? VisorOptics.Closing(part.Off) : VisorOptics.Opening(part.On);
-            shown[at] = new Vector4(across, down, gain, part.Red);
+            shown[at] = new Vector4(across, down, gain * (1 - part.Dim), part.Red);
             if (across > 0)
                 _quads.Add((OnDisplay(from, to, motion / screen, screen), at));
         }
@@ -146,6 +162,8 @@ void fragment() {
         _look.SetShaderParameter("screen_px", screen);
         _look.SetShaderParameter("motion", (Vector2)motion);
         _look.SetShaderParameter("breath", breath);
+        _look.SetShaderParameter("tear", tear);
+        _look.SetShaderParameter("tear_seed", tearSeed);
         QueueRedraw();
     }
 

@@ -8,7 +8,8 @@ namespace Game;
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
 /// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
-/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; and it marks the strip's item selected.
+/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit, a hit tears it a moment and, at
+/// low energy, the map drops out and the alarm holds, and the map dims now and then; and it marks the strip's item selected.
 /// </summary>
 public sealed partial class VisorHud : VisorGlass
 {
@@ -24,6 +25,11 @@ public sealed partial class VisorHud : VisorGlass
 
     // How lit a hit's flash on her energy still is.
     private float _hurt;
+
+    // A hit's tear: the update since it and how hard it tears; the map's dropout and the alarm's hold after a hit at low
+    // energy, each the update since that hit; none while each is not going on.
+    private int _tearAt = -1, _dropoutAt = -1, _lowHitAt = -1;
+    private float _tearStrength, _tearSeed;
     private (Vector2 From, Vector2 To, Vector2 At)? _mark;
     private int _markUpdates;
 
@@ -51,6 +57,7 @@ public sealed partial class VisorHud : VisorGlass
         if (!IsInsideTree())
             return;
         bool moves = VisorOptics.Moves(session.Settings);
+        bool low = samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
         // The HUD may be shown more than once in an update: the visor moves on once.
         if (session.Clock.Updates != _steppedAt)
         {
@@ -62,19 +69,39 @@ public sealed partial class VisorHud : VisorGlass
             Vector2I moved = _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit);
             _moved = moves ? moved : Vector2I.Zero;
             _hurt = hit ? 1 : Math.Max(0, _hurt - 1f / 14);
+
+            // A hit tears the HUD for a moment, harder at low energy, where the map drops out too and the alarm holds.
+            _tearAt = _tearAt is >= 0 and < VisorCues.TearUpdates - 1 ? _tearAt + 1 : -1;
+            _dropoutAt = _dropoutAt is >= 0 and < VisorCues.DropoutUpdates - 1 ? _dropoutAt + 1 : -1;
+            _lowHitAt = _lowHitAt is >= 0 and < VisorCues.HoldUpdates + VisorCues.HoldEase - 1 ? _lowHitAt + 1 : -1;
+            if (hit)
+            {
+                (_tearAt, _tearStrength, _tearSeed) = (0, low ? 1.4f : 0.6f, session.UpdateNumber % 89);
+                if (low)
+                    (_dropoutAt, _lowHitAt) = (0, 0);
+            }
         }
 
         float on = moves ? _updates / 60f : LongOn;
         List<VisorPart> parts = Page(areas, on, moves ? Apart : 0);
-        // Her energy, the first part, beats red while it is low, and a hit flashes it.
-        bool low = samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
-        float beat = low ? 0.5f + 0.5f * (moves ? VisorCues.Beat(session.UpdateNumber) : 1) : 0;
+        // Her energy, the first part, beats red while it is low, held at its peak a while after a hit, and a hit flashes it.
+        float beat = low ? 0.5f + 0.5f * (moves ? VisorCues.Held(_lowHitAt, VisorCues.Beat(session.UpdateNumber)) : 1) : 0;
         if (parts.Count > 0)
             parts[0] = parts[0] with { Red = Math.Max(beat * 0.55f, _hurt * (low ? 1 : 0.5f)) };
+        // The map, the third, drops out after a hit at low energy and powers on again, and at low energy dims now and then
+        // to save power; neither while the visor holds still.
+        if (parts.Count > 2 && moves)
+        {
+            if (VisorCues.Dropout(_dropoutAt) is float back)
+                parts[2] = parts[2] with { On = back };
+            if (low)
+                parts[2] = parts[2] with { Dim = 1 - VisorCues.Ration(session.UpdateNumber) };
+        }
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });
-        Light(parts, margin, _moved, moves ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1);
+        float tear = moves ? VisorCues.Tear(_tearAt, _tearStrength) : 0;
+        Light(parts, margin, _moved, moves ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1, tear, _tearSeed + Math.Max(0, _tearAt));
 
         // The glass's edges glow red through an escape, breathing slowly, and twice a second as the time runs out.
         float breath = moves ? 0.5f + 0.5f * MathF.Cos(seconds * MathF.Tau * (last ? 2 : 0.7f)) : 0.5f;
