@@ -369,7 +369,7 @@ public sealed partial class EngineAssetWriter
         ["title_menu_mods"] = "MODS",
         ["title_menu_tap"] = "TAP TO START",
         ["title_menu_options"] = "SETTINGS",
-        ["title_menu_update"] = "UPDATE",
+        ["title_menu_update"] = "UPDATE {version}",
         ["title_menu_quit"] = "QUIT",
         ["title_menu_quit_ask"] = "QUIT THE GAME?",
         ["title_menu_yes"] = "YES",

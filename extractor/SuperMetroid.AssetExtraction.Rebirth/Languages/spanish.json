@@ -777,7 +777,7 @@
   "title_menu_quit_ask": "SALIR DEL JUEGO",
   "title_menu_start": "PULSA START",
   "title_menu_tap": "TOCA PARA EMPEZAR",
-  "title_menu_update": "ACTUALIZAR",
+  "title_menu_update": "ACTUALIZAR {version}",
   "title_menu_yes": "SÍ",
   "title_metroid_three": "METROID 3",
   "title_nintendo": "NINTENDO",

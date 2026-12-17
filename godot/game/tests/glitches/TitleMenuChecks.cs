@@ -15,14 +15,14 @@ public sealed class TitleMenuChecks
     /// <summary>The most updates any one step of the check may take before it is taken to have failed: the lit entrance, and room to spare.</summary>
     private const int Most = TitleEntrance.Updates + 400;
 
-    /// <summary>With TAS SYNC on, as without it, the title offers MODS and SETTINGS by the game's own L and X, and a press begins (#5099).</summary>
+    /// <summary>With TAS SYNC on, as without it, the title offers MODS and SETTINGS by the game's own Y and X, and a press begins (#5099).</summary>
     [Check]
     public void TheTitleOffersModsAndSettingsWithTasSyncOnToo()
     {
         foreach (bool tasSync in (bool[])[true, false])
         {
             Expect.Equal(typeof(OptionsMenuMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: Controls.X));
-            Expect.Equal(typeof(ModsMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: Controls.L));
+            Expect.Equal(typeof(ModsMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: Controls.Y));
             Expect.Equal(typeof(FileSelectMode), LeftFor(ProjectDefinition.Loaded, tasSync, button: null));
         }
     }

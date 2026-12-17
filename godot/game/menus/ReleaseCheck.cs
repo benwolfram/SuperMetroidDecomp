@@ -27,7 +27,10 @@ public sealed partial class ReleaseCheck : ISessionService
     /// <summary>The variable RecompLauncher sets to 1 for every game it starts.</summary>
     private const string LauncherSays = "RECOMPLAUNCHER";
 
-    private string? _newer;
+    private Release? _newer;
+
+    /// <summary>A full release: its version, <c>X.Y.Z</c>, and its page on GitHub.</summary>
+    public readonly record struct Release(string Version, string Page);
 
     /// <summary>A check for the version the running game was built as; for a build with none, or a game RecompLauncher started, one that asks nothing.</summary>
     public ReleaseCheck()
@@ -40,16 +43,16 @@ public sealed partial class ReleaseCheck : ISessionService
         _ = Ask(running, Godot.Engine.GetMainLoop() as SceneTree ?? throw new InvalidOperationException("The game runs in no scene tree to ask GitHub a frame at a time in."));
     }
 
-    /// <summary>The page of the newest full release newer than the running game, once GitHub has said there is one; otherwise null.</summary>
-    public string? NewerRelease => _newer;
+    /// <summary>The newest full release newer than the running game, once GitHub has said there is one; otherwise null.</summary>
+    public Release? NewerRelease => _newer;
 
     /// <summary>
-    /// Of <paramref name="releases"/> (each a tag and its page), the page of the newest full release, one tagged
+    /// Of <paramref name="releases"/> (each a tag and its page), the newest full release, one tagged
     /// <c>vX.Y.Z</c> alone, that is newer than <paramref name="running"/>, a version <c>X.Y.Z</c> with or without a
     /// test part; null where there is none. A full release of the same <c>X.Y.Z</c> is newer than a test version of it.
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="running"/> is no version.</exception>
-    public static string? NewestNewer(string running, IEnumerable<(string Tag, string Page)> releases)
+    public static Release? NewestNewer(string running, IEnumerable<(string Tag, string Page)> releases)
     {
         ArgumentNullException.ThrowIfNull(releases);
         Match own = RunningVersion().Match(running);
@@ -69,7 +72,7 @@ public sealed partial class ReleaseCheck : ISessionService
                 newest = (core, page);
         }
 
-        return newest?.Page;
+        return newest is { } found ? new Release(found.Core.ToString(), found.Page) : null;
     }
 
     /// <summary>Asks GitHub for the releases and keeps the newer one's page; a failure is logged and leaves none.</summary>

@@ -75,10 +75,10 @@ public enum TitleMark
 /// </summary>
 /// <param name="Start">Confirm or Start pressed.</param>
 /// <param name="Back">Asked to go back: the cancel button, or the pointer's.</param>
-/// <param name="Mods">The game's own L pressed, the button MODS is marked with.</param>
+/// <param name="Mods">The game's own Y pressed, the button MODS is marked with.</param>
 /// <param name="Settings">The game's own X pressed, the button the settings are marked with.</param>
 /// <param name="Quit">The game's own Select pressed, the button QUIT is marked with.</param>
-/// <param name="Update">The game's own Y pressed, the button UPDATE is marked with.</param>
+/// <param name="Update">The game's own R pressed, the button UPDATE is marked with.</param>
 /// <param name="Across">Left or right asked.</param>
 /// <param name="Taken">The spot the pointer took, if it took one.</param>
 /// <param name="Marked">The spot the pointer moved onto or pressed, if any.</param>

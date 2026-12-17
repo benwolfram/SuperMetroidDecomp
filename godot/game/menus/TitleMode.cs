@@ -727,15 +727,16 @@ public partial class TitleMode : GameMode
     }
 
     /// <summary>
-    /// Plays one update at rest, but in a movie (<see cref="TitleRest"/>): the game's own L, X,
-    /// Select and Y are read from the buttons bound to them, so that the corner's marks name what is pressed. Says what
+    /// Plays one update at rest, but in a movie (<see cref="TitleRest"/>): the game's own Y, X,
+    /// Select and R are read from the buttons bound to them, so that the corner's marks name what is pressed. Says what
     /// the title goes on to do, if it leaves.
     /// </summary>
     private Doing? StepRest(GameInput input)
     {
         TitleRestLook look = _look ?? throw NotShown();
-        bool updateOffered = Session.Service<ReleaseCheck>().NewerRelease is not null;
-        look.Step(_rest, updateOffered);
+        string? update = Session.Service<ReleaseCheck>().NewerRelease?.Version;
+        bool updateOffered = update is not null;
+        look.Step(_rest, update);
         TitleSpot? over = look.SpotOf(input.Pointer);
         (int? marks, bool takes) = input.Pointer.Asks(over is { } spot ? (int)spot : null);
         TitleSpot? taken = takes ? over : null;
@@ -755,7 +756,7 @@ public partial class TitleMode : GameMode
             && input.ButtonsPressed.Any(button => buttons.Contains(button) && !starts.Contains(button));
         var press = new TitlePress(
             Start: input.WasPressed(GameAction.Confirm) || input.WasPressed(GameAction.Pause), Back: input.AsksBack,
-            Mods: Pressed(Controls.L), Settings: Pressed(Controls.X), Quit: Pressed(Controls.Select), Update: Pressed(Controls.Y),
+            Mods: Pressed(Controls.Y), Settings: Pressed(Controls.X), Quit: Pressed(Controls.Select), Update: Pressed(Controls.R),
             Across: input.WasAsked(GameAction.MenuLeft) || input.WasAsked(GameAction.MenuRight),
             Taken: taken, Marked: marks is null ? null : over);
         (TitleRest next, TitleTake take, TitleSound sound) = _rest.After(press, updateOffered);
@@ -771,7 +772,7 @@ public partial class TitleMode : GameMode
         if (next != _rest)
         {
             _rest = next;
-            look.Show(_rest, updateOffered);
+            look.Show(_rest, update);
         }
 
         switch (take)
@@ -786,7 +787,7 @@ public partial class TitleMode : GameMode
                 return Doing.ToQuit;
             case TitleTake.Update:
                 // The release's page opens in the web browser; the title stays as it is.
-                OS.ShellOpen(Session.Service<ReleaseCheck>().NewerRelease ?? throw new InvalidOperationException("UPDATE is taken with no newer release."));
+                OS.ShellOpen(Session.Service<ReleaseCheck>().NewerRelease?.Page ?? throw new InvalidOperationException("UPDATE is taken with no newer release."));
                 return null;
             default:
                 return null;
@@ -1280,7 +1281,7 @@ public partial class TitleMode : GameMode
             ShowFaded(copyright, _copyrightFade, data.Opening.Copyright);
 
         // What it offers shows as the title rests.
-        _look?.Show(_rest = default, Session.Service<ReleaseCheck>().NewerRelease is not null);
+        _look?.Show(_rest = default, Session.Service<ReleaseCheck>().NewerRelease?.Version);
     }
 
     /// <summary>
