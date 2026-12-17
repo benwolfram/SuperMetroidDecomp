@@ -176,7 +176,10 @@ public static class VisorBandGlass
 
     private static float Between(float t, float from, float to) => Math.Clamp((t - from) / (to - from), 0, 1);
 
-    /// <summary>The most lines of words the shader reveals one by one; any more show with the last.</summary>
+    /// <summary>
+    /// The most lines of words the shader reveals. Any more are never shown, and nothing says so: the owner explicitly
+    /// allows this, 2026-12-17 (#5163). None of the game's own messages is so long.
+    /// </summary>
     public const int MostRows = 16;
 }
 
