@@ -32,7 +32,7 @@ public partial class TitleRestLook : Node2D
     /// How far the corner's buttons stand in from the display's edges, the room between two of them and between a
     /// button's glyph and its words, and how far round one it is taken.
     /// </summary>
-    private const int CornerInset = 6, CornerGap = 12, MarkGap = 4, Reach = 3;
+    private const int CornerInset = CornerButtons.Inset, CornerGap = CornerButtons.Gap, Reach = CornerButtons.Reach;
 
     /// <summary>How far round the corner's buttons a press takes none of them and does not begin either: a near miss.</summary>
     private const int NearMiss = 6;
@@ -92,10 +92,9 @@ public partial class TitleRestLook : Node2D
     {
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _data = data ?? throw new ArgumentNullException(nameof(data));
-        string style = session.Definition.MessageBoxFile;
-        _lettering = style.Length == 0 ? null : MessageBoxStyle.Read(session.Content, style).Lettering;
+        _lettering = CornerButtons.LetteringOf(session);
         _pause = PauseScreen.DataOf(session.Content);
-        _cornerFont = _pause.Equipment.Base.Words.FirstOrDefault() is { Lettering.Length: > 0 } heading ? PixelFont.Read(session.Content, heading.Lettering) : null;
+        _cornerFont = CornerButtons.FontOf(session);
         Name = "Rest";
         Visible = false;
         AddChild(_prompt);
@@ -353,7 +352,7 @@ public partial class TitleRestLook : Node2D
     }
 
     /// <summary>Puts <paramref name="drawn"/> in <paramref name="parent"/>, over copies of it in black a pixel round it each way: its outline.</summary>
-    private static void Outline(Node parent, CanvasItem drawn)
+    internal static void Outline(Node parent, CanvasItem drawn)
     {
         foreach (Vector2 way in Around)
         {
@@ -405,7 +404,7 @@ public partial class TitleRestLook : Node2D
     }
 
     /// <summary>How the corner is marked now: a controller may have come or gone.</summary>
-    private static TitleMark MarkNow() => TitleRest.MarkOf(Godot.Input.GetConnectedJoypads().Count > 0, OS.HasFeature("mobile"));
+    private static TitleMark MarkNow() => CornerButtons.MarkNow();
 
     /// <summary>
     /// Lays the prompt, TAP TO START where there are no buttons to mark the corner by; and the corner's buttons in the
@@ -444,32 +443,9 @@ public partial class TitleRestLook : Node2D
     /// </summary>
     private Rect2 LayButton(TitleSpot spot, string control, string words, TitleMark mark, int edge, int y)
     {
-        var holder = new Node2D { Name = spot.ToString() };
+        (Node2D holder, Rect2 area) = CornerButtons.Lay(_session, _lettering, _cornerFont, control, _session.Text.Get(words), mark, edge, y, WordsInk);
+        holder.Name = spot.ToString();
         _corner.AddChild(holder);
-        (Node2D laid, int wordsWidth) = _cornerFont is { } font
-            ? Tight("Words", _session.Text.Get(words), font, 0, y)
-            : Tight("Words", _session.Text.Get(words), OptionsMenuLook.Lettering.Small, 0, y);
-        Texture2D? glyph = mark == TitleMark.Glyph && _lettering?.GlyphOf(_session.Options.ControlOf(control)) is { } picture
-            ? Keycap(Fitted(White(_session.Content.LoadTexture(picture)), WordsInk.End - WordsInk.Top))
-            : null;
-        int markWidth = glyph is null ? 0 : glyph.GetWidth() + MarkGap;
-        int left = edge - wordsWidth - markWidth;
-        if (glyph is not null)
-        {
-            var marked = new Node2D { Name = spot + "Glyph" };
-            Rect2I ink = glyph.GetImage().GetUsedRect();
-            Outline(marked, new TextureRect
-            {
-                Name = "Glyph", Texture = glyph, MouseFilter = Control.MouseFilterEnum.Ignore,
-                // The glyph stands in the middle of the words' letters, from their tops to the line they sit on.
-                Position = new Vector2(left, y + (WordsInk.Top + WordsInk.End - ink.Position.Y - ink.End.Y) / 2),
-            });
-            holder.AddChild(marked);
-        }
-
-        laid.Position = laid.Position with { X = left + markWidth };
-        holder.AddChild(laid);
-        var area = new Rect2(left, y, markWidth + wordsWidth, SmallHeight);
         _buttons.Add(area);
         _spots[spot] = area.Grow(Reach);
         return area;
@@ -526,7 +502,7 @@ public partial class TitleRestLook : Node2D
     /// <paramref name="picture"/>, a glyph's letters in colour on black, as its letters in white on nothing: a glyph in
     /// the white of the words beside it, outlined as they are.
     /// </summary>
-    private static ImageTexture White(Texture2D picture)
+    internal static ImageTexture White(Texture2D picture)
     {
         Image image = picture.GetImage();
         image.Decompress();

@@ -21,7 +21,7 @@ already holds `shaders_slang` and `shaders_glsl`; a zip of either folder, or of 
 
 ## 2. Import it
 
-On the title screen, choose **MODS**, then **IMPORT**, and choose the zip you downloaded. Don't unzip it. The game
+On the title screen, choose **MODS**, then press **SEL IMPORT**, and choose the zip you downloaded. Don't unzip it. The game
 installs the pack as a mod of its own, named for the pack (`shaders_slang`, `shaders_glsl`). It works on every
 platform, Android included, and updates of the game leave it as it is.
 

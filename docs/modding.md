@@ -114,13 +114,16 @@ my-mod/
 
 - **Description.** A mod's **DETAILS** show the whole of its description, after its version, maker and tags, a page at
   a time.
-- **Tags.** A mod's **DETAILS** list its tags, **SEARCH** finds a mod by them, and SEARCH's **TAG** finds the mods with
-  one of them. Give each tag once; case does not count.
-- **Previews.** PNG pictures in the mod, by their paths in it, which **PREVIEWS** shows one at a time over the whole
-  screen, in the order given. It is shown as it is or
+- **Needs and conflicts.** Each mod in `requires` is a **NEEDS** row on the mod's page, lit while that mod is missing
+  or off; choosing it opens that mod's page, to switch it on or install it. The mods in `conflicts` are listed as
+  **NOT WITH** in its DETAILS.
+- **Tags.** A mod's **DETAILS** list its tags, BROWSE's **FIND** finds a mod by them, and its **TAG** keeps the mods
+  with one of them. Give each tag once; case does not count.
+- **Previews.** PNG pictures in the mod, by their paths in it, which **PICTURES** shows one at a time over the whole
+  screen, in the order given. The first stands beside the rows of the mod's page, made small, with its maker under it. It is shown as it is or
   enlarged the most whole number of times that fits: a 128 by 112 picture is shown twice as large. A screenshot of the
   game at its own size is 256 by 224. One larger than that is not shrunk: its middle is shown. On BROWSE a mod's
-  previews are downloaded when **PREVIEWS** is chosen, so a player sees them before installing it.
+  previews are downloaded when its page opens, so a player sees them before installing it.
 
 ## Options
 

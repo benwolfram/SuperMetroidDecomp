@@ -71,19 +71,13 @@ public sealed class PauseOptionsLook : IOptionsLook
     private const int SettingRoom = 8, SliderLength = 40;
 
     /// <summary>How wide a level's figure may be, as 100 is: the column a slider's figure is written in, at its right.</summary>
-    private int FigureWidth => WidthOf(_rowsFont, "100");
+    private int FigureWidth => OptionsPieces.WidthOf(_rowsFont, "100");
 
     /// <summary>
     /// What a column split within a group, rather than between groups, counts for, in pixels of height, when the rows
     /// are split between the columns: a split between groups is taken unless it leaves a column this much taller.
     /// </summary>
     private const int SplitInGroup = 2 * Pitch;
-
-    /// <summary>
-    /// The colours that are not the pause screen's own: an ON's green; the band behind the row chosen; a group's
-    /// heading, the box's own lilac, and the line after it.
-    /// </summary>
-    private static readonly Color On = new("#58e858"), Band = new("#2c1e58"), GroupWords = new("#d69cde"), GroupLine = new("#4a3a78");
 
     /// <summary>
     /// Small pictures as rows of pixels, 1 their colour: the arrows of the line
@@ -93,30 +87,14 @@ public sealed class PauseOptionsLook : IOptionsLook
         ChoiceBack = ["001", "011", "111", "011", "001"], ChoiceNext = ["100", "110", "111", "110", "100"],
         Lock = ["01110", "10001", "10001", "11111", "11011", "11111"];
 
-    /// <summary>The marks saying rows are hidden above, and below; and how many updates each bob holds.</summary>
-    private static readonly string[] ScrollUp = ["00100", "01110", "11111"], ScrollDown = ["11111", "01110", "00100"];
+    /// <summary>How many updates each bob of the scroll marks holds.</summary>
     private const int BobUpdates = 30;
 
     /// <summary>The room between a chosen choice's words and its arrows.</summary>
     private const int ChoiceRoom = 3;
 
-    /// <summary>
-    /// The figures and marks drawn for the equipment page's letterings, as rows of pixels from the top of their letters,
-    /// which stand on a cell's third to seventh rows.
-    /// </summary>
-    private static readonly Dictionary<char, string[]> Drawn = new()
-    {
-        ['0'] = ["0110", "1001", "1001", "1001", "0110"], ['1'] = ["0010", "0110", "0010", "0010", "0111"],
-        ['2'] = ["1110", "0001", "0110", "1000", "1111"], ['3'] = ["1110", "0001", "0110", "0001", "1110"],
-        ['4'] = ["1010", "1010", "1111", "0010", "0010"], ['5'] = ["1111", "1000", "1110", "0001", "1110"],
-        ['6'] = ["0110", "1000", "1110", "1001", "0110"], ['7'] = ["1111", "0001", "0010", "0100", "0100"],
-        ['8'] = ["0110", "1001", "0110", "1001", "0110"], ['9'] = ["0110", "1001", "0111", "0001", "0110"],
-        ['>'] = ["100", "110", "111", "110", "100"], ['+'] = ["000", "010", "111", "010", "000"],
-        [':'] = ["0", "1", "0", "1", "0"], ['.'] = ["0", "0", "0", "0", "1"], ['/'] = ["0001", "0001", "0010", "0100", "1000"],
-        ['('] = ["01", "10", "10", "10", "01"], [')'] = ["10", "01", "01", "01", "10"], ['%'] = ["1001", "0010", "0100", "1001", "0000"],
-    };
-
     private readonly GameSession _session;
+    private readonly OptionsPieces _pieces;
     private readonly Func<Node2D>? _bar;
     private readonly OptionsPageData _pictures;
     private readonly Font _rowsFont, _headingFont;
@@ -126,7 +104,6 @@ public sealed class PauseOptionsLook : IOptionsLook
     private readonly Color _white, _lit, _dim;
     private readonly ScreenLayer _layer;
     private readonly ScreenCover _backdrop;
-    private readonly Dictionary<(Font, Color), LabelSettings> _letterings = [];
     private readonly List<Node> _parts = [];
     private readonly List<Control> _rows = [];
     private readonly List<Rect2I> _rowPlaces = [];
@@ -176,17 +153,10 @@ public sealed class PauseOptionsLook : IOptionsLook
         ArgumentNullException.ThrowIfNull(dress);
         _session = session ?? throw new ArgumentNullException(nameof(session));
         _bar = bar;
-        _pictures = dress.Pictures;
-        _white = new Color(_pictures.Letters);
-        _lit = new Color(_pictures.Label.Lit.Field);
-        _dim = new Color(_pictures.Label.Dim.Field);
-
-        // The equipment page's letterings, in the colours the page gives them. They have no figures, nor marks but the
-        // hyphen and the full stop: those are drawn to stand with their letters, and any other character they lack is
-        // written in the menus' small lettering.
-        _rowsLetters = PixelFont.Read(session.Content, dress.RowsLettering);
-        _rowsFont = WithDrawn(_rowsLetters.Tintable(OptionsMenuLook.SmallFont));
-        _headingFont = WithDrawn(PixelFont.Read(session.Content, dress.HeadingsLettering).Tintable(OptionsMenuLook.SmallFont));
+        _pieces = new OptionsPieces(session, dress);
+        _pictures = _pieces.Pictures;
+        (_white, _lit, _dim) = (_pieces.White, _pieces.Lit, _pieces.Dim);
+        (_rowsLetters, _rowsFont, _headingFont) = (_pieces.RowsLetters, _pieces.Rows, _pieces.Headings);
         _layer = new ScreenLayer { Name = "Screen", Layer = depth };
         owner.AddChild(_layer);
         _backdrop = new ScreenCover { Name = "Backdrop", Color = dress.Backdrop };
@@ -329,13 +299,7 @@ public sealed class PauseOptionsLook : IOptionsLook
         _reach = Reach();
         int left = Middle - _reach, width = 2 * _reach;
         (int frameTop, int height) = Span();
-        Add(new NinePatchRect
-        {
-            Name = "Frame", Texture = Picture(_pictures.Frame), Position = new Vector2(left, frameTop), Size = new Vector2(width, height - _fitted),
-            PatchMarginLeft = Cell, PatchMarginTop = Cell, PatchMarginRight = Cell, PatchMarginBottom = Cell,
-            AxisStretchHorizontal = NinePatchRect.AxisStretchMode.Tile, AxisStretchVertical = NinePatchRect.AxisStretchMode.Tile,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
-        });
+        Add(_pieces.Frame(new Rect2I(left, frameTop, width, height - _fitted)));
         AddTitle(page.Heading, frameTop);
 
         // The tabs and the box stand within the frame's edges, above the bar, which lies over the frame's last row; with
@@ -374,7 +338,7 @@ public sealed class PauseOptionsLook : IOptionsLook
                 // do, which stands above QUIT TO TITLE's where that is at the foot, not on it.
                 _aboutLines = _shown.Select(row => Math.Max(AboutLines(row.About, 0).Count, AboutLines(row.HeldWhy, LockRoom).Count)).Append(1).Max();
                 bottom -= (_aboutLines + (quitAtFoot ? 1 : 0)) * (Pitch + 2);
-                view.AddChild(Rect("AboutRule", new Rect2I(inner, bottom + 1, innerWidth, 1), GroupLine));
+                view.AddChild(OptionsPieces.Rect("AboutRule", new Rect2I(inner, bottom + 1, innerWidth, 1), OptionsPieces.GroupLine));
                 _hint = new Control { Name = "Hint", Position = new Vector2(inner, bottom + 3), MouseFilter = Control.MouseFilterEnum.Ignore };
                 view.AddChild(_hint);
             }
@@ -392,11 +356,11 @@ public sealed class PauseOptionsLook : IOptionsLook
             int noticeHeight = (notice.Count - 1) * (Pitch + 2) + Cell + 2 * NoticeInset;
             bottom -= noticeHeight + 2 * Inside;
             int noticeTop = bottom + Inside;
-            view.AddChild(Rect("NoticeBand", new Rect2I(inner, noticeTop, innerWidth, noticeHeight), Band));
-            view.AddChild(Rect("NoticeOver", new Rect2I(inner, noticeTop, innerWidth, 1), GroupLine));
-            view.AddChild(Rect("NoticeUnder", new Rect2I(inner, noticeTop + noticeHeight - 1, innerWidth, 1), GroupLine));
+            view.AddChild(OptionsPieces.Rect("NoticeBand", new Rect2I(inner, noticeTop, innerWidth, noticeHeight), OptionsPieces.Band));
+            view.AddChild(OptionsPieces.Rect("NoticeOver", new Rect2I(inner, noticeTop, innerWidth, 1), OptionsPieces.GroupLine));
+            view.AddChild(OptionsPieces.Rect("NoticeUnder", new Rect2I(inner, noticeTop + noticeHeight - 1, innerWidth, 1), OptionsPieces.GroupLine));
             for (int line = 0; line < notice.Count; line++)
-                view.AddChild(Written($"Notice{line}", notice[line], _rowsFont, GroupWords, inner + NoticeInset, noticeTop + NoticeInset + line * (Pitch + 2)));
+                view.AddChild(_pieces.Written($"Notice{line}", notice[line], _rowsFont, OptionsPieces.GroupWords, inner + NoticeInset, noticeTop + NoticeInset + line * (Pitch + 2)));
         }
 
         var clip = new Control
@@ -426,11 +390,11 @@ public sealed class PauseOptionsLook : IOptionsLook
         (_upMark, _downMark) = (null, null);
         if (!Scrolls)
             return;
-        view.AddChild(Rect("ScrollRule", new Rect2I(inner, top - 2, innerWidth, 1), GroupLine));
-        int middle = inner + innerWidth / 2 - ScrollUp[0].Length / 2;
+        view.AddChild(OptionsPieces.Rect("ScrollRule", new Rect2I(inner, top - 2, innerWidth, 1), OptionsPieces.GroupLine));
+        int middle = inner + innerWidth / 2 - OptionsPieces.ScrollUp[0].Length / 2;
         (_upTop, _downTop) = (top - 3, (hasRule ? bottom + 1 : bottom) - 1);
-        _upMark = ScrollMark("ScrollUp", ScrollUp, middle, _upTop);
-        _downMark = ScrollMark("ScrollDown", ScrollDown, middle, _downTop);
+        _upMark = ScrollMark("ScrollUp", OptionsPieces.ScrollUp, middle, _upTop);
+        _downMark = ScrollMark("ScrollDown", OptionsPieces.ScrollDown, middle, _downTop);
         view.AddChild(_upMark);
         view.AddChild(_downMark);
     }
@@ -439,8 +403,8 @@ public sealed class PauseOptionsLook : IOptionsLook
     private Control ScrollMark(string name, string[] rows, int x, int y)
     {
         var mark = new Control { Name = name, Position = new Vector2(x, y), MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        mark.AddChild(Rect("Cut", new Rect2I(-2, 0, rows[0].Length + 4, rows.Length), Colors.Black));
-        mark.AddChild(Dots("Mark", rows, 0, 0, _white));
+        mark.AddChild(OptionsPieces.Rect("Cut", new Rect2I(-2, 0, rows[0].Length + 4, rows.Length), Colors.Black));
+        mark.AddChild(_pieces.Dots("Mark", rows, 0, 0, _white));
         return mark;
     }
 
@@ -459,16 +423,16 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>The frame's name in the gap of its top, between the gap's ends, in the middle, in the headings' lettering.</summary>
     private void AddTitle(string heading, int top)
     {
-        int words = WidthOf(_headingFont, heading);
+        int words = OptionsPieces.WidthOf(_headingFont, heading);
         int width = 2 * (Cell + TitleRoom) + words;
         int x = Middle - width / 2;
         Add(new NinePatchRect
         {
-            Name = "Title", Texture = Picture(_pictures.Title), Position = new Vector2(x, top), Size = new Vector2(width, Cell),
+            Name = "Title", Texture = _pieces.Picture(_pictures.Title), Position = new Vector2(x, top), Size = new Vector2(width, Cell),
             PatchMarginLeft = Cell, PatchMarginRight = Cell, AxisStretchHorizontal = NinePatchRect.AxisStretchMode.Tile,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
         });
-        Add(Written("TitleWords", heading, _headingFont, _white, x + Cell + TitleRoom, top));
+        Add(_pieces.Written("TitleWords", heading, _headingFont, _white, x + Cell + TitleRoom, top));
     }
 
     /// <summary>A box, framed as the equipment page frames its own, at <paramref name="box"/>.</summary>
@@ -480,7 +444,7 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// </summary>
     private NinePatchRect BoxPicture(string name, Rect2I place, string picture, bool whole)
     {
-        Texture2D texture = Picture(picture);
+        Texture2D texture = _pieces.Picture(picture);
         return new NinePatchRect
         {
             Name = name, Texture = texture, Position = place.Position, Size = place.Size,
@@ -500,8 +464,8 @@ public sealed class PauseOptionsLook : IOptionsLook
     {
         if (_tabs is not { } tabs)
             return false;
-        int quitWidth = WidthOf(_rowsFont, tabs.Quit);
-        int[] widths = [.. tabs.Names.Select(name => WidthOf(_rowsFont, name) + 2 * (Edge + 1))];
+        int quitWidth = OptionsPieces.WidthOf(_rowsFont, tabs.Quit);
+        int[] widths = [.. tabs.Names.Select(name => OptionsPieces.WidthOf(_rowsFont, name) + 2 * (Edge + 1))];
         int room = box.Size.X - 2 * TabInset;
         int across = widths.Sum() + TabGap * (widths.Length - 1);
         bool quitAtFoot = across + 2 * TabGap + quitWidth > room;
@@ -525,7 +489,7 @@ public sealed class PauseOptionsLook : IOptionsLook
         {
             int width = widths[tab];
             string name = Fitting(tabs.Names[tab], width - 2 * (Edge - 1));
-            int nameX = x + (width - WidthOf(_rowsFont, name)) / 2;
+            int nameX = x + (width - OptionsPieces.WidthOf(_rowsFont, name)) / 2;
             var place = new Rect2I(x, box.Position.Y - TabJoin, width, TabHeight);
             bool shown = tab == tabs.Shown;
             if (!behind)
@@ -535,27 +499,27 @@ public sealed class PauseOptionsLook : IOptionsLook
                 // Open into the box: down to the box's top, where each line of its sides turns into the same line of
                 // the box's edge, outward, and the box's edge between them is gone.
                 view.AddChild(BoxPicture($"Tab{tab}", new Rect2I(place.Position, new Vector2I(width, TabJoin)), _pictures.Box, whole: false));
-                view.AddChild(Rect("Opening", new Rect2I(x + Edge - 1, box.Position.Y, width - 2 * (Edge - 1), Edge), Colors.Black));
-                Image edge = _boxPixels ??= ContentLibrary.PixelsOf(Picture(_pictures.Box));
+                view.AddChild(OptionsPieces.Rect("Opening", new Rect2I(x + Edge - 1, box.Position.Y, width - 2 * (Edge - 1), Edge), Colors.Black));
+                Image edge = _boxPixels ??= ContentLibrary.PixelsOf(_pieces.Picture(_pictures.Box));
                 for (int line = 1; line < Edge - 1; line++)
                 {
                     Color colour = edge.GetPixel(line, edge.GetHeight() / 2);
                     int y = box.Position.Y;
-                    view.AddChild(Rect($"Turn{line}", new Rect2I(x + line, y, 1, line + 1), colour));
-                    view.AddChild(Rect($"Turn{line}", new Rect2I(x + width - 1 - line, y, 1, line + 1), colour));
-                    view.AddChild(Rect($"Opened{line}", new Rect2I(x + line + 1, y + line, width - 2 * line - 2, 1), Colors.Black));
+                    view.AddChild(OptionsPieces.Rect($"Turn{line}", new Rect2I(x + line, y, 1, line + 1), colour));
+                    view.AddChild(OptionsPieces.Rect($"Turn{line}", new Rect2I(x + width - 1 - line, y, 1, line + 1), colour));
+                    view.AddChild(OptionsPieces.Rect($"Opened{line}", new Rect2I(x + line + 1, y + line, width - 2 * line - 2, 1), Colors.Black));
                 }
                 bool focused = tabs.OnRow && !tabs.QuitChosen;
                 if (focused)
-                    view.AddChild(Rect("Band", new Rect2I(x + Edge - 1, place.Position.Y + Edge - 1, width - 2 * (Edge - 1), TabJoin - Edge + 3), Band));
-                view.AddChild(Written($"TabWords{tab}", name, _rowsFont, focused ? _lit : _white, nameX, place.Position.Y + TabWords));
+                    view.AddChild(OptionsPieces.Rect("Band", new Rect2I(x + Edge - 1, place.Position.Y + Edge - 1, width - 2 * (Edge - 1), TabJoin - Edge + 3), OptionsPieces.Band));
+                view.AddChild(_pieces.Written($"TabWords{tab}", name, _rowsFont, focused ? _lit : _white, nameX, place.Position.Y + TabWords));
             }
             else if (!shown && behind)
             {
                 NinePatchRect back = BoxPicture($"Tab{tab}", place, _pictures.Box, whole: true);
                 back.Modulate = _dim;
                 view.AddChild(back);
-                view.AddChild(Written($"TabWords{tab}", name, _rowsFont, _dim, nameX, place.Position.Y + TabWords));
+                view.AddChild(_pieces.Written($"TabWords{tab}", name, _rowsFont, _dim, nameX, place.Position.Y + TabWords));
             }
 
             x += width + gap;
@@ -569,16 +533,16 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>QUIT TO TITLE, ending at <paramref name="end"/>, its top at <paramref name="y"/>, with the cursor beside it while it is chosen; gives where it can be pressed.</summary>
     private Rect2I AddQuit(Control view, OptionsTabs tabs, int end, int y)
     {
-        int width = WidthOf(_rowsFont, tabs.Quit);
+        int width = OptionsPieces.WidthOf(_rowsFont, tabs.Quit);
         bool chosen = tabs.OnRow && tabs.QuitChosen;
         int x = end - width;
         if (chosen)
         {
-            view.AddChild(Rect("QuitBand", new Rect2I(x - NameIndent - 1, y - 1, width + NameIndent + 2, Cell + 2), Band));
+            view.AddChild(OptionsPieces.Rect("QuitBand", new Rect2I(x - NameIndent - 1, y - 1, width + NameIndent + 2, Cell + 2), OptionsPieces.Band));
             view.AddChild(Bullet("QuitCursor", x - NameIndent + 1, y));
         }
 
-        view.AddChild(Written("Quit", tabs.Quit, _rowsFont, chosen ? _lit : tabs.Turns ? _white : _dim, x, y));
+        view.AddChild(_pieces.Written("Quit", tabs.Quit, _rowsFont, chosen ? _lit : tabs.Turns ? _white : _dim, x, y));
         return new Rect2I(x - NameIndent, y - TabWords, width + NameIndent, TabJoin);
     }
 
@@ -590,17 +554,17 @@ public sealed class PauseOptionsLook : IOptionsLook
             (string button, string words) = hint[part];
             if (button.Length > 0)
             {
-                view.AddChild(Written($"HintButton{part}", button, _rowsFont, _white, x, y));
-                x += WidthOf(_rowsFont, button) + 3;
+                view.AddChild(_pieces.Written($"HintButton{part}", button, _rowsFont, _white, x, y));
+                x += OptionsPieces.WidthOf(_rowsFont, button) + 3;
             }
             else
             {
-                view.AddChild(Dots("Arrows", Arrows, x, y + 2));
+                view.AddChild(_pieces.Dots("Arrows", Arrows, x, y + 2));
                 x += Arrows[0].Length + 3;
             }
 
-            view.AddChild(Written($"Hint{part}", words, _rowsFont, _dim, x, y));
-            x += WidthOf(_rowsFont, words) + 2 * Inside + 4;
+            view.AddChild(_pieces.Written($"Hint{part}", words, _rowsFont, _dim, x, y));
+            x += OptionsPieces.WidthOf(_rowsFont, words) + 2 * Inside + 4;
         }
     }
 
@@ -707,17 +671,12 @@ public sealed class PauseOptionsLook : IOptionsLook
     }
 
     /// <summary>A group's heading: its name, and a line after it to the column's end.</summary>
-    private void AddGroupHeading(Control plane, string heading, int x, int y, int width)
-    {
-        int words = WidthOf(_rowsFont, heading);
-        plane.AddChild(Written($"Group{heading}", heading, _rowsFont, GroupWords, x + NameIndent, y));
-        plane.AddChild(Rect("GroupLine", new Rect2I(x + NameIndent + words + 4, y + 4, Math.Max(0, width - NameIndent - words - 6), 1), GroupLine));
-    }
+    private void AddGroupHeading(Control plane, string heading, int x, int y, int width) => _pieces.AddGroupHeading(plane, heading, x + NameIndent, y, x + width);
 
     /// <summary>The least <paramref name="row"/> takes across: its name, and its setting as it now stands, or a slider.</summary>
     private int LeastWidth(OptionsRow row) =>
-        NameIndent + WidthOf(_rowsFont, row.ShownName) + SettingRoom + Trailing + (row.Level is not null ? SliderLength + SettingRoom / 2 + FigureWidth
-            : WidthOf(_rowsFont, row.Shows()) + (IsChoice(row) ? ChoiceArrows : 0));
+        NameIndent + OptionsPieces.WidthOf(_rowsFont, row.ShownName) + SettingRoom + Trailing + (row.Level is not null ? SliderLength + SettingRoom / 2 + FigureWidth
+            : OptionsPieces.WidthOf(_rowsFont, row.Shows()) + (IsChoice(row) ? ChoiceArrows : 0));
 
     /// <summary>
     /// Shows <paramref name="row"/> in <paramref name="holder"/>, <paramref name="width"/> across, as it now stands: the
@@ -737,11 +696,11 @@ public sealed class PauseOptionsLook : IOptionsLook
         Color ink = held ? _dim : chosen ? _lit : _white;
         if (chosen)
         {
-            holder.AddChild(Rect("Band", new Rect2I(0, -1, width, Cell + 2), Band));
+            holder.AddChild(OptionsPieces.Rect("Band", new Rect2I(0, -1, width, Cell + 2), OptionsPieces.Band));
             holder.AddChild(Bullet("Cursor", 1, 0));
         }
 
-        holder.AddChild(Written("Name", row.ShownName, _rowsFont, ink, NameIndent, 0));
+        holder.AddChild(_pieces.Written("Name", row.ShownName, _rowsFont, ink, NameIndent, 0));
         // Every setting ends short of the right edge by a choice's next arrow, which hangs in that gutter when shown, so
         // no setting moves as the cursor comes and goes and all of them keep one right edge.
         int end = width - 2 - Trailing;
@@ -749,10 +708,10 @@ public sealed class PauseOptionsLook : IOptionsLook
         {
             // The level's figure at the right, in a column as wide as the widest a level can be, and the slider before it.
             string figure = row.Shows();
-            holder.AddChild(Written("Setting", figure, _rowsFont, ink, end - WidthOf(_rowsFont, figure), 0));
+            holder.AddChild(_pieces.Written("Setting", figure, _rowsFont, ink, end - OptionsPieces.WidthOf(_rowsFont, figure), 0));
             int from = end - FigureWidth - SettingRoom / 2 - SliderLength;
-            holder.AddChild(Rect("Line", new Rect2I(from, 4, SliderLength, 1), held ? _dim : _white));
-            Texture2D knob = Picture(_pictures.Knob);
+            holder.AddChild(OptionsPieces.Rect("Line", new Rect2I(from, 4, SliderLength, 1), held ? _dim : _white));
+            Texture2D knob = _pieces.Picture(_pictures.Knob);
             int travel = SliderLength - knob.GetWidth();
             holder.AddChild(new Sprite2D
             {
@@ -765,29 +724,29 @@ public sealed class PauseOptionsLook : IOptionsLook
         string setting = row.Shows();
         if (setting.Length == 0)
             return;
-        Color colour = held ? _dim : row.IsOn is { } isOn ? isOn() ? On : _dim : ink;
+        Color colour = held ? _dim : row.IsOn is { } isOn ? isOn() ? OptionsPieces.On : _dim : ink;
 
         // A choice from a list, chosen, stands between arrows, which say that left and right turn through the list.
         bool between = chosen && !held && IsChoice(row);
         if (between)
-            holder.AddChild(Dots("Next", ChoiceNext, end + ChoiceRoom, 2, _lit));
+            holder.AddChild(_pieces.Dots("Next", ChoiceNext, end + ChoiceRoom, 2, _lit));
 
         // A flag after the words, as a language's, is no letter of the font: it stands apart from them by a space, as a
         // letter would, its middle level with the middle of the words' letters, where the font it falls back on would set
         // it otherwise.
         (string words, string? flag) = Flagged(setting);
-        int flagWidth = flag is null ? 0 : WidthOf(_rowsFont, " ") + WidthOf(_rowsFont, flag);
-        int x = end - flagWidth - WidthOf(_rowsFont, words);
-        holder.AddChild(Written("Setting", words, _rowsFont, colour, x, 0));
+        int flagWidth = flag is null ? 0 : OptionsPieces.WidthOf(_rowsFont, " ") + OptionsPieces.WidthOf(_rowsFont, flag);
+        int x = end - flagWidth - OptionsPieces.WidthOf(_rowsFont, words);
+        holder.AddChild(_pieces.Written("Setting", words, _rowsFont, colour, x, 0));
         if (flag is not null)
         {
-            Label shown = Written("Flag", flag, _rowsFont, Colors.White, end - WidthOf(_rowsFont, flag), 0);
+            Label shown = _pieces.Written("Flag", flag, _rowsFont, Colors.White, end - OptionsPieces.WidthOf(_rowsFont, flag), 0);
             shown.Position += new Vector2(0, FlagShift(words, flag));
             holder.AddChild(shown);
         }
 
         if (between)
-            holder.AddChild(Dots("Back", ChoiceBack, x - ChoiceRoom - ChoiceBack[0].Length, 2, _lit));
+            holder.AddChild(_pieces.Dots("Back", ChoiceBack, x - ChoiceRoom - ChoiceBack[0].Length, 2, _lit));
     }
 
     /// <summary>A setting's words and the flag after them, a run of characters past the font's own (as Unicode's regional indicators are); null for none.</summary>
@@ -878,16 +837,16 @@ public sealed class PauseOptionsLook : IOptionsLook
         OptionsRow? chosen = !OnRow && _row < _shown.Count ? _shown[_row] : null;
         if (chosen is { HeldWhy: { } why } && chosen.Locked?.Invoke() == true)
         {
-            line.AddChild(Dots("Lock", Lock, 0, 1, _white));
+            line.AddChild(_pieces.Dots("Lock", Lock, 0, 1, _white));
             IReadOnlyList<string> held = AboutLines(why, LockRoom);
             for (int at = 0; at < held.Count; at++)
-                line.AddChild(Written($"Held{at}", held[at], _rowsFont, _white, LockRoom, at * (Pitch + 2)));
+                line.AddChild(_pieces.Written($"Held{at}", held[at], _rowsFont, _white, LockRoom, at * (Pitch + 2)));
         }
         else if (chosen?.About is { } about)
         {
             IReadOnlyList<string> lines = AboutLines(about, 0);
             for (int at = 0; at < lines.Count; at++)
-                line.AddChild(Written($"About{at}", lines[at], _rowsFont, _white, 0, at * (Pitch + 2)));
+                line.AddChild(_pieces.Written($"About{at}", lines[at], _rowsFont, _white, 0, at * (Pitch + 2)));
         }
 
         if (_tabs?.Hint is { } hint)
@@ -901,7 +860,7 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary><paramref name="words"/> cut short, letter by letter from their end, until they are no wider than <paramref name="most"/>.</summary>
     private string Fitting(string words, int most)
     {
-        while (words.Length > 1 && WidthOf(_rowsFont, words) > most)
+        while (words.Length > 1 && OptionsPieces.WidthOf(_rowsFont, words) > most)
             words = words[..^1].TrimEnd();
         return words;
     }
@@ -910,96 +869,7 @@ public sealed class PauseOptionsLook : IOptionsLook
     private static int LockRoom => Lock[0].Length + 4;
 
     /// <summary><paramref name="words"/> broken between words into lines that fit the foot's width after <paramref name="indent"/>; none where there are no words.</summary>
-    private IReadOnlyList<string> AboutLines(string? words, int indent)
-    {
-        var lines = new List<string>();
-        foreach (string word in (words ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (lines.Count > 0 && WidthOf(_rowsFont, $"{lines[^1]} {word}") <= _hintWidth - indent)
-                lines[^1] += " " + word;
-            else
-                lines.Add(word);
-        }
-
-        return lines;
-    }
-
-    /// <summary>How wide <paramref name="words"/> are in <paramref name="font"/>, in capitals, as they are written.</summary>
-    private static int WidthOf(Font font, string words) => (int)font.GetStringSize(words.ToUpperInvariant(), HorizontalAlignment.Left, -1, Cell).X;
-
-    /// <summary>Words in <paramref name="font"/> and <paramref name="colour"/>, in capitals, their top left at (<paramref name="x"/>, <paramref name="y"/>).</summary>
-    private Label Written(string name, string words, Font font, Color colour, int x, int y)
-    {
-        if (!_letterings.TryGetValue((font, colour), out LabelSettings? lettering))
-            _letterings[(font, colour)] = lettering = new LabelSettings { Font = font, FontSize = Cell, FontColor = colour };
-        return new Label
-        {
-            Name = name, Text = words.ToUpperInvariant(), LabelSettings = lettering, Position = new Vector2(x, y),
-            MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        };
-    }
-
-    /// <summary>A rectangle of <paramref name="colour"/> at <paramref name="place"/>.</summary>
-    private static ColorRect Rect(string name, Rect2I place, Color colour) => new()
-    {
-        Name = name, Color = colour, Position = place.Position, Size = place.Size, MouseFilter = Control.MouseFilterEnum.Ignore,
-    };
-
-    /// <summary>A small picture drawn from rows of pixels (1 <paramref name="colour"/>, the page's white where none is given), its top left at (<paramref name="x"/>, <paramref name="y"/>).</summary>
-    private Sprite2D Dots(string name, string[] rows, int x, int y, Color? colour = null)
-    {
-        var image = Image.CreateEmpty(rows.Max(row => row.Length), rows.Length, false, Image.Format.Rgba8);
-        for (int line = 0; line < rows.Length; line++)
-        {
-            for (int at = 0; at < rows[line].Length; at++)
-            {
-                if (rows[line][at] != '0')
-                    image.SetPixel(at, line, colour ?? _white);
-            }
-        }
-
-        return new Sprite2D
-        {
-            Name = name, Texture = ImageTexture.CreateFromImage(image), Centered = false, Position = new Vector2(x, y),
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        };
-    }
-
-    /// <summary>
-    /// <paramref name="font"/> with the figures and marks drawn for the equipment page's letterings (<see cref="Drawn"/>)
-    /// that it lacks, each a pixel wider than its picture, on a picture of their own. They are the font's own, not a
-    /// font it falls back on: Godot writes a character a font lacks among its letters in the last font it falls back on.
-    /// </summary>
-    private static FontFile WithDrawn(FontFile font)
-    {
-        // The font's own characters, not those of the fonts it falls back on, which it says it has too.
-        Rid own = font.GetRids()[0];
-        char[] characters = [.. Drawn.Keys.Where(character => !TextServerManager.GetPrimaryInterface().FontHasChar(own, character))];
-        var image = Image.CreateEmpty(Math.Max(1, characters.Length) * Cell, Cell, false, Image.Format.La8);
-        var size = new Vector2I(Cell, 0);
-        int picture = font.GetTextureCount(0, size);
-        for (int index = 0; index < characters.Length; index++)
-        {
-            char character = characters[index];
-            string[] rows = Drawn[character];
-            for (int row = 0; row < rows.Length; row++)
-            {
-                for (int column = 0; column < rows[row].Length; column++)
-                    image.SetPixel(index * Cell + column, row + 2, new Color(1, 1, 1, rows[row][column] == '1' ? 1 : 0));
-            }
-
-            font.SetGlyphAdvance(0, Cell, character, new Vector2(rows[0].Length + 1, 0));
-            font.SetGlyphOffset(0, size, character, new Vector2(0, -Cell));
-            font.SetGlyphSize(0, size, character, new Vector2(Cell, Cell));
-            font.SetGlyphUVRect(0, size, character, new Rect2(index * Cell, 0, Cell, Cell));
-            font.SetGlyphTextureIdx(0, size, character, picture);
-        }
-
-        font.SetTextureImage(0, size, picture, image);
-        return font;
-    }
-
-    private Texture2D Picture(string file) => _session.Content.LoadTexture(file);
+    private IReadOnlyList<string> AboutLines(string? words, int indent) => OptionsPieces.Wrapped(_rowsFont, words ?? "", _hintWidth - indent);
 
     /// <summary>
     /// The equipment page's red bullet, as the cartridge marks an item on: the cursor on the row chosen, its left at
@@ -1007,7 +877,7 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// </summary>
     private Sprite2D Bullet(string name, int x, int y)
     {
-        Texture2D bullet = Picture(_pictures.Label.Lit.Bullet);
+        Texture2D bullet = _pieces.Picture(_pictures.Label.Lit.Bullet);
         Rect2I dot = _bulletDot ??= bullet.GetImage().GetUsedRect();
         return new Sprite2D
         {

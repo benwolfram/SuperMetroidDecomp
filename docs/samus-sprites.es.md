@@ -13,7 +13,7 @@ Las hojas hechas para el juego original con [SpriteSomething](https://github.com
 cual. **IMPORT** toma la hoja como PNG. Si tienes un sprite en otro formato, ábrelo en SpriteSomething y guárdalo antes
 como PNG.
 
-1. En la pantalla de título, elige **MODS** y luego **IMPORT**.
+1. En la pantalla de título, elige **MODS** y luego pulsa **SEL IMPORT**.
 2. Elige el `.png` de la hoja.
 3. El juego corta la hoja en las imágenes de Samus y las instala como un mod con el nombre del archivo. Una hoja llamada
    `Dread Samus.png` se convierte en el mod **Dread Samus**, con el id `sprite-dread-samus`. Samus lo adopta al momento.

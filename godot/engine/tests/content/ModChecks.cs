@@ -7,7 +7,7 @@ namespace Engine.Tests.Content;
 
 /// <summary>
 /// Checks of mods (#4860): data laid key by key (<see cref="JsonLayers"/>), the folders of the mods switched on laid over
-/// a library (<see cref="ContentLibrary.LayOver"/>), and the mods installed, switched, ordered and taken away
+/// a library (<see cref="ContentLibrary.LayOver"/>), and the mods installed, switched, kept in the order installed and taken away
 /// (<see cref="InstalledMods"/>).
 /// </summary>
 public sealed class ModChecks
@@ -175,7 +175,7 @@ public sealed class ModChecks
     }
 
     [Check]
-    public void AModIsInstalledSwitchedOrderedAndTakenAway()
+    public void AModIsInstalledSwitchedKeptInTheOrderInstalledAndTakenAway()
     {
         using var store = new ModStore();
         InstalledMod first = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("first"), ("data/a.txt", "1"u8.ToArray())), folder));
@@ -185,14 +185,16 @@ public sealed class ModChecks
         Expect.True(File.Exists(Path.Combine(first.Folder, "data", "a.txt")));
         Expect.Equal(2, store.Mods.Layers(playHeld: false).Count);
 
-        store.Mods.Move("second", -1);
-        Expect.Equal("second first", Ids(store.Mods));
+        // A new mod goes last, whatever its name: the order is not the list's A to Z.
+        store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("another"), ("data/a.txt", "3"u8.ToArray())), folder));
+        Expect.Equal("first second another", Ids(store.Mods));
+        store.Mods.Uninstall("another");
         store.Mods.Switch("second", on: false);
         Expect.Equal(1, store.Mods.Layers(playHeld: false).Count);
 
         // The list is kept: another store over the same folder finds them as they were left.
         var again = new InstalledMods(store.Folder, _ => true);
-        Expect.Equal("second first", Ids(again));
+        Expect.Equal("first second", Ids(again));
         Expect.False(again.Find("second").On);
         Expect.Equal("someone/mods", again.Sources.Single());
 

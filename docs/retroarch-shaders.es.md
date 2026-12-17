@@ -23,7 +23,7 @@ sirve.
 
 ## 2. Impórtalo
 
-En la pantalla de título, elige **MODS**, luego **IMPORT**, y elige el zip que descargaste. No lo descomprimas. El
+En la pantalla de título, elige **MODS**, luego pulsa **SEL IMPORT**, y elige el zip que descargaste. No lo descomprimas. El
 juego instala el paquete como un mod propio, con el nombre del paquete (`shaders_slang`, `shaders_glsl`). Funciona en
 todas las plataformas, Android incluido, y las actualizaciones del juego lo dejan como está.
 

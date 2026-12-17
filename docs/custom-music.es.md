@@ -8,8 +8,8 @@ lugar de la suya, desde un pack de música instalado como mod.
 
 ## Instalar un pack MSU-1
 
-Un pack MSU-1 hecho para Super Metroid se instala tal como está. En la página **MODS** de la pantalla de título elige
-**IMPORT**, y después:
+Un pack MSU-1 hecho para Super Metroid se instala tal como está. En la página **MODS** de la pantalla de título pulsa
+**SEL IMPORT**, y después:
 
 - el **zip** del pack (si es un `.7z` o un `.rar`, vuelve a comprimirlo como zip); o
 - **una pista cualquiera** (`.pcm`) de la carpeta del pack descomprimido, que trae el resto de la carpeta. En Android elige

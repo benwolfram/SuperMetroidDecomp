@@ -3,54 +3,66 @@
 **English** · [Español](mods.es.md)
 
 A mod changes what the game shows, plays or uses: its pictures, music, sounds, words, filters, or the values its play
-is made of. Mods are found, installed, switched on and off, ordered, updated and uninstalled on the **MODS** page of the
+is made of. Mods are found, installed, switched on and off, updated and uninstalled on the **MODS** page of the
 title screen. They are kept in the game's own data, so an update of the game, and the assets being made again from your
 ROM, leave them as they are.
 
 ## The MODS page
 
-On the title screen, choose **MODS**. The page reads what the repositories offer as it opens; on **INSTALLED**,
-**BROWSE** and **SEARCH**, a mod you have installed of which a newer version is offered shows an up arrow (↑) before
-its name.
+On the title screen, choose **MODS**. The page reads what the repositories offer as it opens. Its rows,
+**INSTALLED**, **BROWSE** and **REPOSITORIES**, each show at the right how many they hold, and INSTALLED shows ↑ and
+how many while updates wait. Under a rule, the page says what the chosen row holds. **A OPEN** opens a row and
+**SEL IMPORT** imports a file (below).
 
-- **INSTALLED** lists the mods you have installed, from the top of the order down, each **ON** or **OFF**. Choose one
-  for its page:
-  - **ENABLED** switches it on or off.
+The pages under MODS stand in the pause screen's options frame. The path from MODS is at the top, as
+MODS > INSTALLED; where it is too long it loses its start, not its end. A mod's page has the mod's name large under
+the path. The chosen row stands on a band, with its value at the right, and under a rule the page says what that row
+does. On a wide display a mod's first picture and its version, maker and update stand at the right of the rows,
+on INSTALLED and BROWSE for the mod under the cursor; on a narrow one they stand under the name on the mod's own page.
+No page has a BACK row: **B BACK** in the corner goes back.
+
+- **INSTALLED** lists the mods you have installed, A to Z, each with its version and **ON** or **OFF**. Where a newer
+  version is offered, ↑ and that version stand in place of the version, lit. **X SWITCH** switches the mod under the
+  cursor on or off, and **SEL IMPORT** imports a file, as on MODS. Where two mods change the same thing, the one
+  installed first wins. Choose one for its page:
+  - **SWITCHED ON** switches it on or off.
   - Each of its options, if it has any, by the name the mod gives it, switches that part of the mod on or off on its
     own. With the cursor on an option, the page says what it does.
   - A page of the mod's own, if it has any, opens by the name the mod gives it.
-  - **DETAILS** shows its details, a page at a time: **MORE** turns the page.
-  - **PREVIEWS**, for a mod with preview pictures, shows them over the whole screen. Confirm, tap, or press or swipe
-    left and right for the next and the one before; cancel goes back.
-  - **MOVE UP** and **MOVE DOWN** change its place in the order. A mod higher in the list wins over the mods below it.
-  - **UPDATE**, for a mod from a repository, installs the newest version there made for your game, if it is newer than
-    the one installed. A mod from a file has **READ AGAIN** in its place, which takes its files as they are now, for whoever is
-    making it.
-  - **UNINSTALL** takes it away.
+  - **NEEDS**, one row for each mod it needs, dim while that mod is installed and on; choose it for that mod's page.
+  - **DETAILS** shows its details as a table over its description. Up and down scroll the description.
+  - **PICTURES**, for a mod with preview pictures, shows them over the whole screen. Confirm, tap, or press or swipe
+    left and right for the next and the one before; cancel goes back. Where its pictures could not be downloaded, the
+    page says **NO PICTURE** and stays.
+  - **X UPDATE**, a button in the corner, for a mod from a repository, installs the newest version there made for your
+    game, if it is newer than the one installed. A mod from a file has **X READ AGAIN** in its place, which takes its
+    files as they are now, for whoever is making it.
+  - **Y UNINSTALL**, the other button, asks **YES** or **NO** first: **A CONFIRM** takes the mod away, **B CANCEL**
+    keeps it.
 - **BROWSE** lists every mod the repositories offer your game: the game's own repository, always, and those you add.
-  Choose one for its **DETAILS** and **PREVIEWS**, and **INSTALL** it, **UPDATE** it to a newer
-  version, or **UNINSTALL** it.
-- **SEARCH** finds mods among them:
-  - **SEARCH** asks for words, and finds the mods whose name, maker, description or a tag holds them. Type them and press
+  Each shows its version, **INSTALLED**, or ↑ and a newer version, lit. Choose one for its **DETAILS** and
+  **PICTURES**, and **X INSTALL** it, **X UPDATE** it to a newer version, or **Y UNINSTALL** it. Two rows over the
+  list narrow it:
+  - **TAG** keeps the mods with one tag. Left and right, or choosing it, go to the next tag or the one before; after
+    the last comes **ALL**.
+  - **FIND** asks for words, and keeps the mods whose name, maker, description or a tag holds them. Type them and press
     Enter; Escape, or cancel on a controller, puts the asking away.
-  - **TAG** finds the mods with one tag; choose it again for the next tag, and after the last, **ALL**.
-  - Until you give either, it lists none. Choose a mod it finds as on BROWSE.
-- **REPOSITORIES** lists the repositories. **ADD REPOSITORY** asks for a GitHub repository, as `owner/repository` (a
-  `https://github.com/...` address works too); choose one you added to **REMOVE** it. The mods you installed from it
-  stay.
-- **IMPORT** opens your system's file chooser. Choose a mod's archive (`.zip`); a RetroArch shader pack's zip as you
+- **REPOSITORIES** lists the repositories, each with how many mods it offers. **ADD** asks for a GitHub repository, as
+  `owner/repository` (a `https://github.com/...` address works too). **A REMOVE** on one you added asks **YES** or
+  **NO** first, with **A CONFIRM** and **B CANCEL**. The mods you installed from it stay.
+- **SEL IMPORT**, a button in the corner of MODS and INSTALLED, opens your system's file chooser. Choose a mod's archive (`.zip`); a RetroArch shader pack's zip as you
   downloaded it, or a single shader (`.slang`, `.glsl`), which the game installs as a mod of its own
   ([RetroArch shader filters](retroarch-shaders.md)); or a
   SpriteSomething sprite sheet (`.png`), which the game makes into a sprite set and installs as a mod of its own
   ([Samus sprite sets](samus-sprites.md)); or an MSU-1 music pack, as its zip or as any one of its tracks (`.pcm`), which
   brings the rest of its folder ([Custom music](custom-music.md)).
 
-A mod's **DETAILS** give its version and maker, the game versions it is made for, the repository it is from, whether it
-changes play, its tags, and what it does.
+A mod's **DETAILS** give its version and maker, the game versions it is made for, the repository it is from, its
+tags, the mods it needs and those it cannot run beside, whether it changes play, and what it does.
 
-A mod installed under the same id as one already installed takes its place, keeping its place in the order and whether
-it is switched on. If a mod cannot be installed, the page says why, and what was installed stays as it was. Nothing is
-downloaded unless you ask: a repository is read when you open **BROWSE**.
+A mod installed under the same id as one already installed takes its place, keeping whether it is switched
+on. If a mod cannot be installed, the page says why, and what was installed stays as it was. A mod offered's pictures
+are downloaded only where the page shows them: on its page, and on BROWSE at the right on a wide display.
 
 ## How mods are laid over the game
 

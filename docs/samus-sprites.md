@@ -12,7 +12,7 @@ Sheets made for the original game with [SpriteSomething](https://github.com/Arth
 are. **IMPORT** takes the sheet as a PNG. If you have a sprite in another format, open it in SpriteSomething and save
 it as a PNG first.
 
-1. On the title screen, choose **MODS**, then **IMPORT**.
+1. On the title screen, choose **MODS**, then press **SEL IMPORT**.
 2. Choose the sheet's `.png`.
 3. The game cuts the sheet into Samus's pictures and installs them as a mod named for the file. A sheet named
    `Dread Samus.png` becomes the mod **Dread Samus**, with the id `sprite-dread-samus`. Samus takes it up at once.

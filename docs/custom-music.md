@@ -8,7 +8,7 @@ installed as a mod.
 
 ## Installing an MSU-1 pack
 
-An MSU-1 pack made for Super Metroid installs as it is. On the title screen's **MODS** page choose **IMPORT**, and then
+An MSU-1 pack made for Super Metroid installs as it is. On the title screen's **MODS** page press **SEL IMPORT**, and then
 either:
 
 - the pack's **zip** (repack a `.7z` or `.rar` as a zip first); or

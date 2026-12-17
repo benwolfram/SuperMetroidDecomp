@@ -115,13 +115,16 @@ mi-mod/
 
 - **Descripción.** Los **DETAILS** de un mod muestran su descripción entera, tras su versión, su autor y sus
   etiquetas, una página cada vez.
-- **Etiquetas.** Los **DETAILS** de un mod enumeran sus etiquetas, **SEARCH** encuentra un mod por ellas, y **TAG** en
-  SEARCH encuentra los mods con una de ellas. Da cada etiqueta una vez; las mayúsculas no cuentan.
-- **Vistas previas.** Imágenes PNG del mod, por sus rutas en él, que **PREVIEWS** muestra una a una sobre toda la
-  pantalla, en el orden dado. Se muestra
+- **Dependencias y conflictos.** Cada mod de `requires` es una fila **NEEDS** en la página del mod, iluminada mientras
+  ese mod falta o está desactivado; elegirla abre la página de ese mod, para activarlo o instalarlo. Los mods de
+  `conflicts` aparecen como **NOT WITH** en sus DETAILS.
+- **Etiquetas.** Los **DETAILS** de un mod enumeran sus etiquetas, **FIND** en BROWSE encuentra un mod por ellas, y
+  **TAG** deja los mods con una de ellas. Da cada etiqueta una vez; las mayúsculas no cuentan.
+- **Vistas previas.** Imágenes PNG del mod, por sus rutas en él, que **PICTURES** muestra una a una sobre toda la
+  pantalla, en el orden dado. La primera aparece junto a las filas de la página del mod, en pequeño, con su autor debajo. Se muestra
   tal cual o ampliada el mayor número entero de veces que cabe: una imagen de 128 por 112 se muestra al doble. Una captura
   del juego a su propio tamaño mide 256 por 224. Una mayor no se reduce: se muestra su centro. En
-  BROWSE las vistas previas de un mod se descargan al elegir **PREVIEWS**, así que el jugador las ve antes de instalarlo.
+  BROWSE las vistas previas de un mod se descargan al abrir su página, así que el jugador las ve antes de instalarlo.
 
 ## Opciones
 

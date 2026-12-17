@@ -5,12 +5,12 @@ namespace Engine.Content;
 
 /// <summary>
 /// The mods installed in the game's own data (#4860): each a folder of files laid out as the assets tree is, with its
-/// manifest (<c>mod.json</c>) at its top, unpacked from an archive or downloaded, and the list of them, in the player's
-/// order with each switched on or off, in <c>installed.json</c> beside them, with the places the player added to find
-/// mods in. They are installed, switched, ordered and taken
-/// away only through the game, and nothing else writes where they lie, so the assets made again with an update leave
-/// them as they are. The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
-/// the rest.
+/// manifest (<c>mod.json</c>) at its top, unpacked from an archive or downloaded, and the list of them, each switched on
+/// or off, in <c>installed.json</c> beside them, with the places the player added to find mods in. They are installed,
+/// switched and taken away only through the game, and nothing else writes where they lie, so the assets made again with
+/// an update leave them as they are. The mods are kept in the order they were first installed, which the game lists A to
+/// Z but keeps as it is, so a recording plays with its own; the switched-on mods are laid over the assets
+/// (<see cref="ContentLibrary.LayOver"/>) in it, the first over the rest.
 /// </summary>
 /// <remarks>
 /// A mod may have options (#4859), parts the player switches on and off on their own, which its manifest lists: each
@@ -106,8 +106,7 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// Plays with the mod in <paramref name="folder"/> for as long as the program runs, read where it lies: as one installed
-    /// is, switched on, in the place of an installed one of its id, or else last. Nothing of it is copied or kept in the
-    /// list, and its folder is never changed.
+    /// is, switched on, in the place of an installed one of its id, or else last. Nothing of it is copied or kept in the list, and its folder is never changed.
     /// </summary>
     /// <exception cref="ContentException">Its manifest is missing or wrong.</exception>
     public void PlayWith(string folder)
@@ -132,7 +131,7 @@ public sealed partial class InstalledMods
         Changes++;
     }
 
-    /// <summary>Each mod installed, in the player's order: the first is laid over the rest.</summary>
+    /// <summary>Each mod installed, in the order they were first installed: the first is laid over the rest.</summary>
     public IReadOnlyList<InstalledMod> All => _mods;
 
     /// <summary>
@@ -270,8 +269,8 @@ public sealed partial class InstalledMods
     /// <summary>
     /// Installs the mod <paramref name="fill"/> puts in the empty folder it is given, its manifest at the top: a mod's files
     /// downloaded, an archive unpacked, a sprite set made from a sheet. A mod of an id already installed takes its place,
-    /// its place in the order, its being switched on or off and how its options that it still has are switched kept; a new
-    /// one goes last, switched on, its options as its manifest has them. Nothing is changed where the mod cannot be
+    /// its being switched on or off and how its options that it still has are switched kept; a new one goes
+    /// last, switched on, its options as its manifest has them. Nothing is changed where the mod cannot be
     /// installed.
     /// </summary>
     /// <param name="fill">Puts the mod's files in the folder, each at <see cref="PlaceIn"/>, or unpacks it there (<see cref="Unpack"/>).</param>
@@ -373,17 +372,6 @@ public sealed partial class InstalledMods
         if (mod.Options.All(each => each.Id != option))
             throw new KeyNotFoundException($"The mod \"{id}\" has no option \"{option}\".");
         _mods[at] = mod with { Options = [.. mod.Options.Select(each => each.Id == option ? each with { On = on } : each)] };
-        Changed();
-    }
-
-    /// <summary>Moves the mod <paramref name="id"/> <paramref name="by"/> places down the order, no further than its ends.</summary>
-    public void Move(string id, int by)
-    {
-        InstalledMod mod = Find(id);
-        int from = _mods.IndexOf(mod);
-        int to = Math.Clamp(from + by, 0, _mods.Count - 1);
-        _mods.RemoveAt(from);
-        _mods.Insert(to, mod);
         Changed();
     }
 
