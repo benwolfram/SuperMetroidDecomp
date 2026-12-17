@@ -175,6 +175,9 @@ public sealed partial class Options
             ? [.. menu.Always.Union(ButtonsOf(menu.Player))]
             : Bindings.GetValueOrDefault(ControlOf(action)) ?? [];
 
+    /// <summary>Whether the file at <paramref name="file"/> is one of the game's options, by the buttons they always hold.</summary>
+    public static bool IsOptions(string file) => File.Exists(file) && File.ReadAllText(file).Contains("\"Bindings\"", StringComparison.Ordinal);
+
     /// <summary>
     /// Reads the options kept in <paramref name="file"/>, or new ones when there is no such file yet. A control with no
     /// binding yet is bound to its standard buttons: those <paramref name="gameStandard"/> gives it, the game's own

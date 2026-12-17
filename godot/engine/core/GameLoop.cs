@@ -171,7 +171,7 @@ public partial class GameLoop : Node
             // Either says what it does in the setup's words, in the language of the player's settings, as kept from an
             // earlier time (#4834).
             var assets = new InstalledAssets(definition.AssetsMaker, ContentLibrary.InstalledFolder);
-            GameText SetupText() => assets.Maker.Words(new SettingValues(Options.Load(PlayerFiles.PathWithGame(PlayerFiles.OptionsFile), definition.StandardBindings).Settings));
+            GameText SetupText() => assets.Maker.Words(new SettingValues(OptionsBeforePlay(definition).Settings));
             string[] arguments = OS.GetCmdlineUserArgs();
             if (AssetsPreparation.IsAsked(arguments))
             {
@@ -209,13 +209,12 @@ public partial class GameLoop : Node
             AndroidDiagnostic? app = AndroidDiagnostic.Asking();
             bool diagnosing = FrameTimes.IsAsked(arguments) || app is not null;
 
-            // On Android the player is asked where to keep the saves and the mods before anything of them is opened
+            // On Android the player is asked where to keep the saves, the mods and the options before play opens any
             // (#5091): once, and again as they ask to be or where the folder chosen cannot be reached. A diagnostic run
             // is unattended, and a recording has a folder of its own.
             if (!diagnosing && InputPlayback.AskedFile(arguments) is null && PlayerFiles.Choice is { } choice && ChosenFolderScreen.IsDue(choice))
             {
-                Options kept = Options.Load(PlayerFiles.PathWithGame(PlayerFiles.OptionsFile), definition.StandardBindings);
-                AddChild(ChosenFolderScreen.Of(WordsBeforePlay(definition, kept, ContentLibrary.ForProject()), choice, () => Begin(definition)));
+                AddChild(ChosenFolderScreen.Of(WordsBeforePlay(definition, OptionsBeforePlay(definition), ContentLibrary.ForProject()), choice, () => Begin(definition)));
                 return;
             }
 
@@ -238,12 +237,12 @@ public partial class GameLoop : Node
             // before anything of the game reads or writes them.
             if (InputRecording.AskedFile(arguments, recordings) is { } file)
             {
-                _recording = InputRecording.Begin(file, PlayerFiles.Folder, PlayerFiles.PathWithGame(PlayerFiles.OptionsFile),
+                _recording = InputRecording.Begin(file, PlayerFiles.Folder, PlayerFiles.PathOfPlay(PlayerFiles.OptionsFile),
                     PlayerFiles.PathOfPlay(InputRecording.SavesFolder), ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString(), mods.ForRecording());
                 GD.Print($"Recording the inputs to {_recording.File}");
             }
 
-            Options options = Options.Load(PlayerFiles.PathWithGame(PlayerFiles.OptionsFile), definition.StandardBindings);
+            Options options = Options.Load(PlayerFiles.PathOfPlay(PlayerFiles.OptionsFile), definition.StandardBindings);
 
             // Started with another renderer than one newly chosen, the game starts again with it, before anything of it
             // is shown or heard: Godot reads its renderer only as it starts. One it started with already, or one Godot
@@ -307,6 +306,15 @@ public partial class GameLoop : Node
     private sealed record Started(
         GameDefinition Definition, Options Options, ContentLibrary Content, SaveFile Saves,
         InstalledMods Mods, bool Diagnosing, bool DiagnosticHostAsked, AndroidDiagnostic? DiagnosticApp);
+
+    /// <summary>
+    /// The player's options for the screens before play, which may be shown while the folder they are kept in cannot be
+    /// reached (#5091): new ones then, as the screen that says so to the player has to be shown without them.
+    /// </summary>
+    private static Options OptionsBeforePlay(GameDefinition definition) =>
+        PlayerFiles.Choice?.Folder is { } folder && !SharedStorage.CanKeepIn(folder)
+            ? new Options()
+            : Options.Load(PlayerFiles.PathOfPlay(PlayerFiles.OptionsFile), definition.StandardBindings);
 
     /// <summary>The game's words the screens before play show, in the language of the player's options.</summary>
     private static GameText WordsBeforePlay(GameDefinition definition, Options options, ContentLibrary content) =>

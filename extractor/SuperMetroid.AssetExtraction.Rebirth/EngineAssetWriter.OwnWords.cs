@@ -136,11 +136,11 @@ public sealed partial class EngineAssetWriter
         ["menu_restart_notice"] = "THE GAME WILL NOW RESTART.",
         ["menu_ok"] = "OK",
 
-        // The page of the folder the saves and the mods are kept in, on Android (#5091).
+        // The page of the folder the saves, the mods and the options are kept in, on Android (#5091).
         ["menu_folder"] = "SAVES FOLDER",
         ["menu_folder_choose"] = "CHANGE FOLDER",
-        ["menu_folder_notice"] = "SAVES AND MODS ARE KEPT IN {folder}.",
-        ["menu_folder_own"] = "UNINSTALLING THE GAME WILL DELETE YOUR SAVES AND MODS. PICK A FOLDER TO KEEP THEM SAFE.",
+        ["menu_folder_notice"] = "SAVES, MODS AND SETTINGS ARE KEPT IN {folder}.",
+        ["menu_folder_own"] = "UNINSTALLING THE GAME WILL DELETE YOUR SAVES, MODS AND SETTINGS. PICK A FOLDER TO KEEP THEM SAFE.",
 
         ["menu_renderer_next_start"] = "THE NEW RENDERER IS USED FROM THE NEXT START.",
         ["menu_search"] = "SEARCH",
@@ -444,17 +444,17 @@ public sealed partial class EngineAssetWriter
         ["shader_crash_unknown"] = "unknown",
         ["shader_crash_continue"] = "CONTINUE",
 
-        // What Android's game asks before anything is opened (#5091), in Godot's own font: where the saves and the mods are to
-        // be kept, and why.
-        ["folder_ask"] = "Where should your saves and mods be kept?\n\nRight now, uninstalling the game deletes them. Pick your own folder and they will survive an uninstall. Any you already have will be moved there.\n\nReinstalling? Pick the same folder as before to get them back.\n\nAndroid will then ask for file access. Turn on the switch and press back.",
-        ["folder_again"] = "Your saves and mods are in:\n{folder}\n\nPick a different folder to move them.",
-        ["folder_lost"] = "The game can't open your saves folder:\n{folder}\n\nIt may have been deleted, its SD card may be out, or file access may be off. Pick it again to reconnect it, or pick a different one.\n\nIf you skip, the game starts without those saves and mods. They won't be deleted.",
-        ["folder_refused"] = "That folder can't be used. It is a saves or mods folder itself, or it contains one from another app.\n\nPick a different folder, or make a new one.",
+        // What Android's game asks before anything is opened (#5091), in Godot's own font: where the saves, the mods and the
+        // options are to be kept, and why.
+        ["folder_ask"] = "Where should your saves, mods and settings be kept?\n\nRight now, uninstalling the game deletes them. Pick your own folder and they will survive an uninstall. Any you already have will be moved there.\n\nReinstalling? Pick the same folder as before to get them back.\n\nAndroid will then ask for file access. Turn on the switch and press back.",
+        ["folder_again"] = "Your saves, mods and settings are in:\n{folder}\n\nPick a different folder to move them.",
+        ["folder_lost"] = "The game can't open your saves folder:\n{folder}\n\nIt may have been deleted, its SD card may be out, or file access may be off. Pick it again to reconnect it, or pick a different one.\n\nIf you skip, the game starts without those saves, mods and settings. They won't be deleted.",
+        ["folder_refused"] = "That folder can't be used. It is a saves or mods folder itself, or it contains saves, mods or settings from another app.\n\nPick a different folder, or make a new one.",
         ["folder_elsewhere"] = "That folder can't be used. Pick one on this device or its SD card.",
         ["folder_not_allowed"] = "File access is off, so the game can't use that folder.\n\nPick it again and turn on the switch Android shows you.",
         ["folder_failed"] = "Couldn't use that folder:\n{error}\n\nTry again, or pick a different one.",
-        ["folder_both"] = "That folder already has saves or mods for this game, and you have some in the game too.\n\nWhich do you want to use? The others will stay in the folder as a backup.",
-        ["folder_moving"] = "Moving your saves and mods...",
+        ["folder_both"] = "That folder already has saves, mods or settings for this game, and you have some in the game too.\n\nWhich do you want to use? The others will stay in the folder as a backup.",
+        ["folder_moving"] = "Moving your saves, mods and settings...",
         ["folder_choose"] = "PICK A FOLDER",
         ["folder_skip"] = "SKIP",
         ["folder_keep"] = "DON'T CHANGE IT",

@@ -59,7 +59,7 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>The page RESTART tells on that the game is about to start again, so that it is not taken for a fault (#4898), headed as the row is.</summary>
     private const string RestartPage = "menu_restart";
 
-    /// <summary>The page of the folder the saves and the mods are kept in, on Android (#5091), and the one its row tells on that the game starts again to ask for another.</summary>
+    /// <summary>The page of the folder the saves, the mods and the options are kept in, on Android (#5091), and the one its row tells on that the game starts again to ask for another.</summary>
     private const string FolderPage = "menu_folder", FolderRestartPage = "menu_folder_choose";
 
     /// <summary>
@@ -586,7 +586,7 @@ public partial class OptionsMenuMode : GameMode
     }
 
     /// <summary>
-    /// At home on Android, the page of the folder the saves and the mods are kept in (#5091): where it is, and a row to
+    /// At home on Android, the page of the folder the saves, the mods and the options are kept in (#5091): where it is, and a row to
     /// choose another, which starts the game again, as it asks for one before anything in it is opened
     /// (<see cref="ChosenFolderScreen"/>).
     /// </summary>

@@ -5,11 +5,11 @@ using Godot;
 namespace Engine.Core;
 
 /// <summary>
-/// The screen that asks where the saves and the mods are to be kept (#5091, <see cref="ChosenFolder"/>), before anything
+/// The screen that asks where the saves, the mods and the options are to be kept (#5091, <see cref="ChosenFolder"/>), before anything
 /// of them is opened: as the game first starts on Android, as the player asked from the options, and where the folder
 /// chosen cannot be reached. It says why to choose one, over its choices: to pick a folder with the system's own chooser,
 /// or to go on without. It asks for access to the device's storage where the game has none yet (<see cref="SharedStorage"/>), and
-/// what it has is moved into the folder picked; where that holds saves or mods of the game's too, it asks which to go
+/// what it has is moved into the folder picked; where that holds some of the game's too, it asks which to go
 /// on with. What cannot be done is said, and written to the log, and the player may pick again.
 /// </summary>
 public partial class ChosenFolderScreen : Control
@@ -81,7 +81,7 @@ public partial class ChosenFolderScreen : Control
 
     private ChosenFolder Choice => _choice ?? throw new InvalidOperationException("The screen was given no choice.");
 
-    /// <summary>Where the saves and the mods now are: the folder chosen before, or the game's own.</summary>
+    /// <summary>Where the saves, the mods and the options now are: the folder chosen before, or the game's own.</summary>
     private string Now => _reached && Choice.Folder is { } folder ? folder : Choice.Game;
 
     /// <inheritdoc/>
@@ -204,7 +204,7 @@ public partial class ChosenFolderScreen : Control
         _choosing = false;
         if (!chose || folders.Length == 0)
             return;
-        GD.Print($"The folder picked for the saves and the mods: {folders[0]}");
+        GD.Print($"The folder picked for the saves, the mods and the options: {folders[0]}");
         if (SharedStorage.PathOf(folders[0]) is not { } folder)
         {
             Ask(Words.Get(ElsewhereWords));
@@ -300,19 +300,19 @@ public partial class ChosenFolderScreen : Control
         _moving = null;
         if (moved.Exception is { } failed)
         {
-            GD.PrintErr($"The saves and the mods could not be moved: {failed}");
+            GD.PrintErr($"The saves, the mods and the options could not be moved: {failed}");
             Fail((failed.InnerException ?? failed).Message);
             return;
         }
 
-        GD.Print($"The saves and the mods are kept in {Choice.Folder}.");
+        GD.Print($"The saves, the mods and the options are kept in {Choice.Folder}.");
         Leave();
     }
 
     /// <summary>Says what could not be done, and asks again.</summary>
     private void Fail(string why)
     {
-        GD.PrintErr($"The folder for the saves and the mods could not be used: {why}");
+        GD.PrintErr($"The folder for the saves, the mods and the options could not be used: {why}");
         Ask(Words.Get(FailedWords, ("error", why)));
     }
 

@@ -5,15 +5,15 @@ using Godot;
 
 namespace Engine.Tests.Core;
 
-/// <summary>Checks of the folder of the player's own that the saves and the mods are kept in, on Android (#5091).</summary>
+/// <summary>Checks of the folder of the player's own that the saves, the mods and the options are kept in, on Android (#5091).</summary>
 public sealed class ChosenFolderChecks
 {
-    /// <summary>A folder picked takes the saves and the mods the game has, and the choice is kept for the next start; the game's own folder keeps the rest.</summary>
+    /// <summary>A folder picked takes the saves, the mods and the options the game has, and the choice is kept for the next start; the game's own folder keeps the rest.</summary>
     [Check]
-    public void APickedFolderTakesTheSavesAndTheMods()
+    public void APickedFolderTakesTheSavesTheModsAndTheOptions()
     {
         using var device = new Device();
-        device.Write("game/options.json", "options").Write("game/saves/slot1.json", "mine").Write("game/mods/installed.json", "mods").Write("game/mods/a/1/mod.json", "a");
+        device.Write("game/assets.source", "rom").Write("game/options.json", OptionsOf("3")).Write("game/saves/slot1.json", "mine").Write("game/mods/installed.json", "mods").Write("game/mods/a/1/mod.json", "a");
         Expect.False(device.Choice.IsAnswered);
         Expect.Equal(FolderHolds.Nothing, ChosenFolder.Holds(device.Picked, device.Choice.Game));
         device.Choice.MoveInto(device.Picked, device.Choice.Game, withTheirs: false);
@@ -21,7 +21,8 @@ public sealed class ChosenFolderChecks
         Expect.Equal("mine", device.Read("picked/saves/slot1.json"));
         Expect.Equal("a", device.Read("picked/mods/a/1/mod.json"));
         Expect.False(ChosenFolder.HoldsAny(device.Choice.Game), "they are moved, not copied");
-        Expect.Equal("options", device.Read("game/options.json"));
+        Expect.Equal(OptionsOf("3"), device.Read("picked/options.json"));
+        Expect.Equal("rom", device.Read("game/assets.source"));
         Expect.Equal(device.Picked, new ChosenFolder(device.Choice.Game).Folder);
     }
 
@@ -30,12 +31,40 @@ public sealed class ChosenFolderChecks
     public void AGameInstalledAgainGoesOnWithWhatTheFolderHolds()
     {
         using var device = new Device();
-        device.Write("picked/saves/slot2.json", "theirs").Write("picked/mods/installed.json", "mods");
+        device.Write("picked/saves/slot2.json", "theirs").Write("picked/mods/installed.json", "mods").Write("picked/options.json", OptionsOf("3"));
         Expect.Equal(FolderHolds.Ours, ChosenFolder.Holds(device.Picked, device.Choice.Game));
         device.Choice.MoveInto(device.Picked, device.Choice.Game, withTheirs: true);
         Expect.Equal("theirs", device.Read("picked/saves/slot2.json"));
+        Expect.Equal("3", Options.Load(Path.Combine(device.Picked, "options.json"), Options.StandardBindings).Settings["Volume"]);
         Expect.Equal(device.Picked, device.Choice.Folder);
-        Expect.Equal(2, Directory.GetDirectories(device.Picked).Length);
+        Expect.Equal(3, Directory.GetFileSystemEntries(device.Picked).Length);
+    }
+
+    /// <summary>Options in the folder alone are the game's too, and where both have some, the ones not gone on with are kept under another name.</summary>
+    [Check]
+    public void TheOptionsNotGoneOnWithAreKeptUnderAnotherName()
+    {
+        foreach (bool withTheirs in (bool[])[true, false])
+        {
+            using var device = new Device();
+            device.Write("game/options.json", OptionsOf("3")).Write("picked/options.json", OptionsOf("7"));
+            Expect.Equal(FolderHolds.Ours, ChosenFolder.Holds(device.Picked, device.Choice.Game));
+            Expect.True(ChosenFolder.HoldsAny(device.Choice.Game));
+            device.Choice.MoveInto(device.Picked, device.Choice.Game, withTheirs);
+            Expect.Equal(OptionsOf(withTheirs ? "7" : "3"), device.Read("picked/options.json"));
+            Expect.Equal(OptionsOf(withTheirs ? "3" : "7"), device.Read("picked/options.json.replaced"));
+            Expect.False(ChosenFolder.HoldsAny(device.Choice.Game));
+        }
+    }
+
+    /// <summary>A folder with another program's options in it is not taken, and they are left as they are.</summary>
+    [Check]
+    public void AFolderWithAnothersOptionsIsNotTaken()
+    {
+        using var device = new Device();
+        device.Write("picked/options.json", "{\"theme\": \"dark\"}").Write("game/options.json", OptionsOf("3"));
+        Expect.Equal(FolderHolds.Others, ChosenFolder.Holds(device.Picked, device.Choice.Game));
+        Expect.Equal("{\"theme\": \"dark\"}", device.Read("picked/options.json"));
     }
 
     /// <summary>Where both have saves, the ones not gone on with are kept in the folder under another name, whichever they are, and again when there are some so already.</summary>
@@ -129,6 +158,18 @@ public sealed class ChosenFolderChecks
             screen.GetParent().RemoveChild(screen);
             screen.Free();
         }
+    }
+
+    /// <summary>The text of a file of options as the game writes it, with the setting Volume at <paramref name="volume"/>.</summary>
+    private static string OptionsOf(string volume)
+    {
+        string file = Path.Combine(Path.GetTempPath(), "engine-checks", "options-" + Guid.NewGuid().ToString("N") + ".json");
+        Options options = Options.Load(file, Options.StandardBindings);
+        options.Settings["Volume"] = volume;
+        options.Save();
+        string text = File.ReadAllText(file);
+        File.Delete(file);
+        return text;
     }
 
     /// <summary>A device's storage, with the game's own folder and one the player picks, in a throwaway folder.</summary>
