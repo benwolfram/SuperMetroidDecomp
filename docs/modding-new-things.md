@@ -289,7 +289,8 @@ return Scheme
   be the name of some of the game's words, which are in every language, or the words themselves.
 - For a touch screen, `"for": "touch"`, give no `buttons` but where each input is laid, under `screen`:
   `"jump": { "corner": "bottom_right", "at": { "x": 34, "y": 52 }, "size": 66 }`. One of `"kind": "stick"` has how far it is pulled,
-  `inputs.move.x` and `.y`, from -1 to 1.
+  `inputs.move.x` and `.y`, from -1 to 1. That is where each stands at first: the player can move and resize it, under LAYOUT on the
+  TOUCH page.
 - A scheme with inputs named `menu_up`, `menu_down`, `menu_left`, `menu_right`, `confirm` and `cancel`, all of them, moves about the
   menus too. One with none leaves the menus to the game.
 - The words `<item>_controls_<name>`, as `missile_tank_controls_aim_lock`, say in an item's message how it is used under your scheme.

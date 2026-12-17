@@ -12,10 +12,17 @@ internal static class TouchLook
     /// <summary>A control's outline, its fill at rest, and its fill while held.</summary>
     public static readonly Color Outline = new(1, 1, 1, 0.55f), Rest = new(1, 1, 1, 0.12f), Held = new(1, 1, 1, 0.38f);
 
-    /// <summary>Words in the small lettering of the game's own menus, in the middle of <paramref name="control"/>.</summary>
-    public static Label Words(Control control, string words) => OptionsMenuLook.Words(
-        "Words", words, OptionsMenuLook.Lettering.Small,
-        ((int)control.Size.X - words.Length * OptionsMenuLook.CellWidth) / 2, ((int)control.Size.Y - OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small)) / 2);
+    /// <summary>Words in the small lettering of the game's own menus, in the middle of <paramref name="control"/> and kept there as it is resized (#5084).</summary>
+    public static Label Words(Control control, string words)
+    {
+        Label label = OptionsMenuLook.Words("Words", words, OptionsMenuLook.Lettering.Small, 0, 0);
+        Centre();
+        control.Resized += Centre;
+        return label;
+
+        void Centre() => label.Position = OptionsMenuLook.PlaceOf(OptionsMenuLook.Lettering.Small,
+            ((int)control.Size.X - words.Length * OptionsMenuLook.CellWidth) / 2, ((int)control.Size.Y - OptionsMenuLook.CellHeight(OptionsMenuLook.Lettering.Small)) / 2);
+    }
 }
 
 /// <summary>A control laid over play that fingers hold (#4814). It says what each input it stands for is doing, and shows what holds it.</summary>
@@ -40,7 +47,14 @@ public abstract partial class TouchControl : Control
 public partial class TouchButton(string gives, string words, Vector2 size, bool round) : TouchControl(size)
 {
     /// <summary>How tall a long button is, as the cartridge's shoulders and SELECT and START are drawn.</summary>
-    public const int LongHeight = 18;
+    private const int LongHeight = 18;
+
+    /// <summary>A long button's size with <paramref name="words"/> on it: <paramref name="width"/> wide, or wider where they need it.</summary>
+    public static Vector2 LongSize(string words, float width)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        return new Vector2(Math.Max(width, words.Length * OptionsMenuLook.CellWidth + 8), LongHeight);
+    }
 
     private bool _held;
 

@@ -325,19 +325,20 @@ public partial class FxShots : Node
     // Where the shots go: "--out=<folder>" after "--" on the command line, or the looks folder.
     private static string Out = @"C:/Users/Service Account/Videos/ticket-shots/looks";
 
+    private const string Landing = "rooms/crateria/landing_site.room";
+
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The title at rest: PRESS START and its corner; Select pressed, the box that asks whether to quit; L pressed,
-        // the page of mods; and a game older than GitHub's last release, UPDATE in its corner.
-        ("title_rest", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 150),
-        // The lit entrance: the opening cut short on update 100, a shot every 30 updates, and the last at rest on an
-        // update PRESS START shows on as it blinks.
-        ("titleopening_lit_confirmat100_every30", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 790),
-        ("titlequit_box", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 90),
-        ("titlemods_page", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 230),
-        ("titleupdate_corner", "rooms/crateria/landing_site.room", "-", -1, -1, Facing.Right, false, 300),
-        ("title_t5102_movie", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
-        ("title_t5099_tassync", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 150),
+        // The screen the touch controls are moved and resized on (#5084): as it opens; JUMP dragged left and made larger by its
+        // handle; and then left by a tap on BACK, the controls so over play; CLASSIC's; and as it lies over the options, at home
+        // and over the paused game, and left for them.
+        ("touchlayout_opens", Landing, "AtGunship", -1, -1, Facing.Right, false, 30),
+        ("touchlayout_dragged_swipe20to40x446y218left60_swipe50to70x347y179up20", Landing, "AtGunship", -1, -1, Facing.Right, false, 90),
+        ("touchlayout_left_swipe20to40x446y218left60_swipe50to70x347y179up20_touch100to103x240y135_set-touch_controls=true", Landing, "AtGunship", -1, -1, Facing.Right, false, 180),
+        ("touchlayout_classic_set-touch_scheme=CLASSIC", Landing, "AtGunship", -1, -1, Facing.Right, false, 30),
+        ("touchlayout_home", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("touchlayout_overgame", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("touchlayout_overgame_left_touch40to43x240y135", Landing, "AtGunship", -1, -1, Facing.Right, false, 120),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
@@ -448,6 +449,13 @@ public partial class FxShots : Node
                     return Game.Menus.OptionsMenuMode.AtHome();
                 if (room.Name.StartsWith("optionsmenu", StringComparison.Ordinal))
                     return Game.Menus.OptionsMenuMode.Over(play(), room.Scene);
+                // A row "touchlayout" opens the screen the touch controls are moved on (#5084), over play, over the options at home
+                // ("_home") or over those of a game being played ("_overgame").
+                if (room.Name.StartsWith("touchlayout", StringComparison.Ordinal))
+                {
+                    return new Game.Menus.TouchLayoutMode(room.Name.Contains("_home", StringComparison.Ordinal) ? Game.Menus.OptionsMenuMode.AtHome()
+                        : room.Name.Contains("_overgame", StringComparison.Ordinal) ? Game.Menus.OptionsMenuMode.Over(play(), room.Scene) : play());
+                }
                 // A row "load" takes play up as a saved game is, at the entry it names: Samus appears there.
                 if (room.Name.StartsWith("load", StringComparison.Ordinal))
                     return new Game.Menus.Arrival(new PlayingMode(room.Scene, entry), Game.Menus.Arrival.OrdinaryWaits, samusAppears: true);

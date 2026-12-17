@@ -295,7 +295,8 @@ return Scheme
   `name` puede ser el nombre de unas palabras del juego, que están en todos los idiomas, o las palabras mismas.
 - Para una pantalla táctil, `"for": "touch"`, no des `buttons`, sino dónde va cada entrada, en `screen`:
   `"jump": { "corner": "bottom_right", "at": { "x": 34, "y": 52 }, "size": 66 }`. Una de `"kind": "stick"` dice cuánto se inclina,
-  `inputs.move.x` y `.y`, de -1 a 1.
+  `inputs.move.x` y `.y`, de -1 a 1. Ahí está cada una al principio: el jugador puede moverla y cambiar su tamaño, en DISPOSICIÓN, en
+  la página TÁCTIL.
 - Un esquema con entradas llamadas `menu_up`, `menu_down`, `menu_left`, `menu_right`, `confirm` y `cancel`, todas ellas, maneja
   también los menús. Uno sin ninguna deja los menús al juego.
 - Las palabras `<objeto>_controls_<nombre>`, como `missile_tank_controls_aim_lock`, dicen en el mensaje de un objeto cómo se usa con

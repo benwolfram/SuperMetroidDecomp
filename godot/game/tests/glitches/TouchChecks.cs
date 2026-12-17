@@ -5,7 +5,9 @@ using Engine.Shared;
 using Engine.Tests;
 using Engine.Ui;
 using Game.Data;
+using Game.Menus;
 using Game.Schemes;
+using Game.Settings;
 using Godot;
 
 namespace Game.Tests.Glitches;
@@ -233,6 +235,95 @@ public sealed class TouchChecks
     [Check]
     public void ModernIsTheSchemeUntilSet() =>
         Expect.Equal(ModernScheme.Called, Game.Settings.PlayerSettings.TouchScheme.In(new Engine.Core.SettingValues(new Dictionary<string, string>())));
+
+    /// <summary>
+    /// On the screen the controls are moved on (#5084), a finger drags one, and its handle makes it larger, the corner across
+    /// staying; left by BACK, play has it there and so large, and the others where they were.
+    /// </summary>
+    [Check]
+    public void AControlDraggedAndResizedStandsSoOverPlay()
+    {
+        foreach ((string scheme, string moved, string other) in new[] { ("MODERN", "jump", "shot"), ("CLASSIC", Controls.A, "pad") })
+        {
+            using GlitchPlay play = Layout(scheme);
+            Rect2 left = Laid(play, other).GetRect(), before = Laid(play, moved).GetRect();
+            DragFrom(play, before.GetCenter(), new Vector2(-60, -40));
+            Rect2 dragged = Laid(play, moved).GetRect();
+            Expect.Equal(new Rect2(before.Position + new Vector2(-60, -40), before.Size), dragged, $"{scheme}: dragged");
+
+            DragFrom(play, Handle(play), new Vector2(-20, -20));
+            Rect2 larger = Laid(play, moved).GetRect();
+            Expect.Equal(dragged.Size + new Vector2(20, 20), larger.Size, $"{scheme}: made larger");
+            Expect.Equal(dragged.End, larger.End, $"{scheme}: the corner across stays");
+
+            play.PointAt(play.Session.Mode.GetNode<Control>("Screen/Back"), press: true);
+            Expect.True(play.Session.Mode is PlayingMode, $"{scheme}: BACK leaves, to {play.Session.Mode.GetType().Name}");
+            play.Step();
+            Expect.Equal(larger, Overlay(play, moved).GetRect(), $"{scheme}: over play");
+            Expect.Equal(left, Overlay(play, other).GetRect(), $"{scheme}: the other as it was");
+        }
+    }
+
+    /// <summary>A control dragged past the display's edge stays whole on it, and one made as small as can be still holds its words (#5084).</summary>
+    [Check]
+    public void AControlStaysWholeOnTheDisplayAndNoSmallerThanItsWords()
+    {
+        using GlitchPlay play = Layout("MODERN");
+        Control jump = Laid(play, "jump");
+        DragFrom(play, jump.GetRect().GetCenter(), new Vector2(-1000, -1000));
+        Expect.Equal(Vector2.Zero, jump.Position, "in the corner it was dragged past");
+        DragFrom(play, Handle(play), new Vector2(1000, 1000));
+        Expect.Equal(play.Session.Shown.Size.Y, (int)jump.Size.Y, "as large as the display is tall");
+        Expect.True(new Rect2(Vector2.Zero, play.Session.Shown.Size).Encloses(jump.GetRect()), $"and whole on it: {jump.GetRect()}");
+        DragFrom(play, Handle(play), new Vector2(-1000, -1000));
+        Expect.True(jump.Size.X >= jump.GetNode<Label>("Words").Text.Length * OptionsMenuLook.CellWidth, $"its words fit in it, {jump.Size.X} wide");
+    }
+
+    /// <summary>The stick's zones grow with it (#5084): half as large again, the pull that only turned her turns her yet at half as far again, and the one that moved her moves her.</summary>
+    [Check]
+    public void TheSticksZonesGrowWithIt()
+    {
+        using GlitchPlay play = Play();
+        Dictionary<string, string> settings = play.Session.Options.Settings;
+        settings[PlayerSettings.TouchControls.Name] = "true";
+        settings[PlayerSettings.TouchScheme.Name] = "MODERN";
+        new TouchPlaceSetting("MODERN", "stick").Set(settings, new Vector2I(90, 90), 132);
+        play.Steps(10);
+        Control stick = Overlay(play, "stick");
+        Expect.Equal(new Vector2(132, 132), stick.Size, "half as large again");
+        play.TouchAt(stick, stick.Size / 2 + new Vector2(-27, 0), 30);
+        Expect.True(play.Samus is { State: StandingState, Facing: Rebirth.Shared.Facing.Left }, $"27 pixels, which moved her before, only turn her: in {play.Samus.State.GetType().Name}");
+        int turned = play.Samus.Position.X.Whole;
+        play.TouchAt(stick, stick.Size / 2 + new Vector2(-35, 0), 30);
+        Expect.True(play.Samus.Position.X.Whole < turned, "35 move her");
+        Expect.False(play.Samus.Input.IsHeld(Actions.Run), "and do not run her");
+    }
+
+    /// <summary>The screen the touch controls are moved on, with <paramref name="scheme"/> chosen, over play at the Landing Site.</summary>
+    private static GlitchPlay Layout(string scheme)
+    {
+        const string Scene = "rooms/crateria/landing_site.room";
+        PixelPosition at = PixelPosition.FromWhole(1152, 1088);
+        var play = new GlitchPlay(Scene, at, Rebirth.Shared.Facing.Left, tasSync: false,
+            first: () => new TouchLayoutMode(new PlayingMode(Scene, new Engine.World.RoomEntry("", PixelVelocity.Zero, Rebirth.Shared.Facing.Left) { At = at })));
+        play.Session.Options.Settings[PlayerSettings.TouchControls.Name] = "true";
+        play.Session.Options.Settings[PlayerSettings.TouchScheme.Name] = scheme;
+        play.Step();
+        return play;
+    }
+
+    /// <summary>The control named <paramref name="name"/> on the screen the controls are moved on.</summary>
+    private static Control Laid(GlitchPlay play, string name) => play.Session.Mode.GetNode<Control>($"Screen/Controls/{name}");
+
+    private static Vector2 Handle(GlitchPlay play) => play.Session.Mode.GetNode<ResizeHandle>("Screen/Handle").At;
+
+    /// <summary>A finger put down at <paramref name="from"/> on the display, dragged <paramref name="by"/> and let go.</summary>
+    private static void DragFrom(GlitchPlay play, Vector2 from, Vector2 by)
+    {
+        foreach (Vector2 at in new[] { from, from + by })
+            play.Session.Step(new GameInput([], [], touches: [new Touch(0, (Vector2I)at.Floor())]));
+        play.Step();
+    }
 
     /// <summary>Play on a floor, Samus standing on it facing right.</summary>
     private static GlitchPlay Play() =>
