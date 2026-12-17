@@ -197,6 +197,15 @@ public static class PlayerSettings
     public static bool ShowsVisorEffects(SettingValues settings) => MessagesOnVisor(settings);
 
     /// <summary>
+    /// VISOR NAMES: with the VISOR HUD, whether the visor names the area as she enters it, a station as she enters its room
+    /// and a boss as it shows itself. On by default.
+    /// </summary>
+    public static readonly FlagSetting VisorNames = new("visor_names", fallback: true);
+
+    /// <summary>Whether the visor names areas, stations and bosses: with the HUD on the visor and VISOR NAMES on.</summary>
+    public static bool ShowsVisorNames(SettingValues settings) => ShowsVisorEffects(settings) && VisorNames.In(settings);
+
+    /// <summary>
     /// The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; CLASSIC, the
     /// cartridge's controller; or a mod's (<see cref="Schemes.InstalledSchemes"/>).
     /// </summary>

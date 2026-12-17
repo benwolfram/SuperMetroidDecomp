@@ -49,6 +49,10 @@ public partial class MotherBrain : Enemy, IClosingStep, Engine.Actors.Components
     /// <summary>A plasma beam stops on it, as the cartridge's does: it is one of the few a beam does not pass through.</summary>
     public override bool Stops(Hit hit, Collider part) => hit.Carries(new HitKind(Game.Data.HitKinds.Beam));
 
+    /// <inheritdoc/>
+    /// <remarks>She is named on the visor once she has risen on her feet, not while she is only a brain in her tank.</remarks>
+    public override bool HasRisenToFight => CurrentStage is Stage.SecondPhase or Stage.LateFight;
+
     /// <summary>The music of her fight, by name.</summary>
     /// <summary>How many updates a push of hers leaves Samus unhittable, as the cartridge's push does whether or not she already was.</summary>
     [Export]

@@ -471,6 +471,17 @@ public sealed class EnergyReadout
     private const int Square = 5;
     private int _updates, _hitAt = -99;
 
+    /// <summary>
+    /// How far right of the HUD's left edge what <see cref="Draw"/> draws reaches: the figures, a row of
+    /// <paramref name="tanks"/>, and <paramref name="reserveTanks"/> reserves with AUTO after them, <paramref name="auto"/>
+    /// pixels wide, none for none.
+    /// </summary>
+    public static int Reach(int tanks, int reserveTanks, int auto)
+    {
+        int reach = Math.Max(Left + Pitch * 2 - 1, Left + Pitch * Math.Min(tanks, TanksInARow) - 1);
+        return reserveTanks == 0 ? reach : Math.Max(reach, ReservesX + Pitch * reserveTanks - 1 + (auto > 0 ? 2 + auto : 0));
+    }
+
     /// <summary>An update has passed, in which she was hit or not: energy lost any other way (the room's heat, a drain, a shinespark) flashes nothing.</summary>
     public void Step(bool hit)
     {

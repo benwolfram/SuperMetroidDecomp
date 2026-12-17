@@ -316,11 +316,16 @@ public partial class Hud : GameHud
         // the weapon readout at the bottom right shows them instead, unless WEAPON is OFF, and her energy is drawn in its
         // figures.
         string selected = ((IHoldsItems)samus).ShownSelected;
+        // Whether the strip shows any items, which sends the visor's name under the strip.
+        bool itemsShown = false;
         foreach (Icon icon in _icons)
         {
             bool has = inventory.Capacity(icon.Selects) > 0 || inventory.Owns(icon.Selects);
             if (has && !readout)
+            {
                 Draw(icon.Selects == selected ? icon.SelectedPicture : icon.Picture, icon.At);
+                itemsShown = true;
+            }
 
             // An icon is a control while it shows.
             _iconControls[icon.Selects].Visible = has && !readout;
@@ -448,10 +453,28 @@ public partial class Hud : GameHud
 
         if (_visor is { } visor)
         {
+            // The visor's name stands in the top's middle, in line with her energy and the map, while nothing else is there:
+            // the strip's items with WEAPON OFF, the escape's countdown, or a station's bar. With the countdown or a
+            // station's bar it does not show at all. Its room is between her energy as drawn and the map, each less its
+            // light and the name's. With WEAPON OFF it stands under the strip while any items show there, and with none it
+            // sits a little lower, clear of the top's edge; with the countdown under the map there, it reaches no nearer the
+            // countdown than its light.
+            int reach = styles.LightMargin, reserves = inventory.Capacity(Amounts.ReserveEnergy) / EnergyPerTank;
+            Rect2I energyArea = PartArea(0);
+            int energyEnd = readout
+                ? left.X + EnergyReadout.Reach(tanks, reserves, inventory.Can(Abilities.AutoReserves) ? look.Picture(look.Data.Auto).GetWidth() : 0)
+                : energyArea.End.X;
+            // With the readout her energy is drawn short of its part's picture, and its light stops where it is drawn.
+            if (readout)
+                energyArea.Size = new Vector2I(Math.Clamp(energyEnd - energyArea.Position.X, 0, energyArea.Size.X), energyArea.Size.Y);
+            (int From, int To, int Y)? nameTop = itemsShown ? null
+                : (energyEnd + 2 * reach, PartArea(2).Position.X - 2 * reach, readout ? styles.Station.Top : styles.Station.Top + 4);
+            (int From, int To) under = (-display.Margin.X, countdownShows && !readout ? countdownArea.Position.X - 2 * reach : display.Size.X - display.Margin.X);
+            VisorPart? name = StepName(session, room, steps, _stationBar is null && !(countdownShows && readout), nameTop, display.Size.X / 2 - display.Margin.X, under);
             visor.Mark(drawing, readout ? null : MarkAbout(content, styles, selected), new Color(styles.Selection), VisorOptics.Moves(session.Settings));
             // It lights its parts in turn: her energy, the weapon readout or the strip's items, and the map; and what is at the top as that comes.
-            visor.Light(session, samus, [PartArea(0), itemsArea, PartArea(2)], centre, countdownShows ? centre?.On : null,
-                countdownShows && escape.Remaining <= styles.Countdown.RedFromHundredths, styles.LightMargin);
+            visor.Light(session, samus, [energyArea, itemsArea, PartArea(2)], centre, countdownShows ? centre?.On : null,
+                countdownShows && escape.Remaining <= styles.Countdown.RedFromHundredths, styles.LightMargin, name);
         }
 
         HudCanvasNode.Show(drawing);
@@ -558,6 +581,8 @@ public partial class Hud : GameHud
         band.Visible = style == PlayerSettings.ClassicHud;
         _stationBar?.QueueFree();
         _stationBar = null;
+        // The visor's name goes with the visor: back on it, the area she is in is named again.
+        ForgetNames(null);
         bool onVisor = style == PlayerSettings.VisorHud;
         if (onVisor == _visor is not null)
             return;

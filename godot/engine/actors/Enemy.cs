@@ -749,6 +749,12 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// <inheritdoc/>
     public virtual bool IsHitBy(HitSide side) => side != HitSide.Enemies && !IsDead && !IsAsleep;
 
+    /// <summary>
+    /// Whether a boss has risen to fight, to be named on the visor: most are from the first, but a Torizo only once it has
+    /// stood up from its seat, and Mother Brain once she has risen on her feet.
+    /// </summary>
+    public virtual bool HasRisenToFight => true;
+
     /// <summary>An enemy is not part of the room, unless it is one the old game made of the room's blocks.</summary>
     public virtual bool IsOfTheRoom => false;
 

@@ -42,9 +42,10 @@ public sealed partial class VisorHud : VisorGlass
     /// Lights the HUD as it now stands: the <paramref name="areas"/> it always shows, in the order they power on, and
     /// <paramref name="centre"/>, what it shows at the top now and then, if anything. An escape with so many
     /// <paramref name="escapeSeconds"/> of its countdown seen, none for none, sounds its alarm on the glass, and, the
-    /// countdown nearly out (<paramref name="last"/>), on the countdown.
+    /// countdown nearly out (<paramref name="last"/>), on the countdown. A <paramref name="name"/> the visor shows powers on and
+    /// off by itself.
     /// </summary>
-    public void Light(GameSession session, Player samus, IReadOnlyList<Rect2I> areas, VisorPart? centre, float? escapeSeconds, bool last, int margin)
+    public void Light(GameSession session, Player samus, IReadOnlyList<Rect2I> areas, VisorPart? centre, float? escapeSeconds, bool last, int margin, VisorPart? name = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(samus);
@@ -74,6 +75,8 @@ public sealed partial class VisorHud : VisorGlass
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });
+        if (name is { } named)
+            parts.Add(named);
         Light(parts, margin, _moved, moves ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1);
 
         // The glass's edges glow red through an escape, breathing slowly, and twice a second as the time runs out.

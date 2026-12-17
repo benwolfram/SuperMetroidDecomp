@@ -64,7 +64,7 @@ public sealed partial class StationBar : Node2D
         (_colour, _bright) = (new Color(data.Colour), new Color(data.Bright));
         (_sign, _figures) = (look.Sign, look.Figures);
         PixelFont letters = look.LettersFor(_working, _finished);
-        _scrambled = new string([.. "0123456789ABCDEFXZ".Where(letters.Has)]);
+        _scrambled = VisorCues.Scrambled(letters);
         // Every letter's ink is drawn in the one colour, so a lettering whose letters are coloured takes it whole.
         var tinted = new ShaderMaterial { Shader = KeptShaders.Of(TintCode) };
         _words = new PixelText { Name = "Words", Font = letters, Modulate = _colour, Material = tinted, Position = new Vector2(-Half, 0) };
@@ -87,7 +87,7 @@ public sealed partial class StationBar : Node2D
     public void Step(float? done, bool tells, bool moves)
     {
         Clock = Clock.Step(done, tells);
-        Write(_words, Clock.Finished ? _finished : moves ? Typed(_working, Clock.Updates - 6, 3) : _working);
+        Write(_words, Clock.Finished ? _finished : moves ? VisorCues.Decoding(_working, Clock.Updates, 6, 3, _scrambled) : _working);
         Write(_percent, Clock.Updates < StationBarClock.PowerOn + 2 ? "" : $"{Clock.Percent}");
         _flashes = moves && Clock.Flashing;
 
@@ -120,25 +120,6 @@ public sealed partial class StationBar : Node2D
 
         if (_percent.Text.Length > 0)
             on.EdgedPicture(_sign, at + new Vector2I(FiguresX + _figures.WidthOf(_percent.Text) + 1, FiguresY + 2), _bright);
-    }
-
-    /// <summary>The words as they are typed: each letter a scrambled one a moment, then itself, left to right.</summary>
-    private string Typed(string words, int updates, int apart)
-    {
-        var shown = new System.Text.StringBuilder(words.Length);
-        for (int index = 0; index < words.Length; index++)
-        {
-            int at = index * apart;
-            char letter = words[index];
-            if (letter == ' ' || updates >= at + 4 || _scrambled.Length == 0)
-                shown.Append(letter);
-            else if (updates < at)
-                shown.Append(' ');
-            else
-                shown.Append(_scrambled[(int)((uint)(index * 374761393 + updates / 2 * 668265263) % (uint)_scrambled.Length)]);
-        }
-
-        return shown.ToString();
     }
 }
 

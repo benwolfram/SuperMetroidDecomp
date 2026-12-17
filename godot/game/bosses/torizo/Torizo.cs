@@ -256,6 +256,10 @@ public partial class Torizo : Enemy
     /// <inheritdoc/>
     public override bool IsHitBy(HitSide side) => !_dying && base.IsHitBy(side);
 
+    /// <inheritdoc/>
+    /// <remarks>Its fight lights its belly as it stands upright from its seat ("start_fight").</remarks>
+    public override bool HasRisenToFight => _bellyGlow != BellyGlow.Unlit;
+
     /// <summary>It shows no flash of every enemy's: its own white colouring is its flash (<see cref="WhileHurt"/>).</summary>
     protected override bool ShowsHurtFlash => false;
 

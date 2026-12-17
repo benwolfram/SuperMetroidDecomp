@@ -400,6 +400,9 @@ public partial class OptionsMenuMode : GameMode
                 new(Words("menu_weapon_readout"), () => ChoiceWords(PlayerSettings.Weapon, PlayerSettings.Weapon.In(settings)),
                     by => PlayerSettings.Weapon.Step(settings, Session.Options.Settings, by),
                     () => PlayerSettings.HudStyle.In(settings) == PlayerSettings.ClassicHud, Sub: true, HeldWhy: WordsIfHad("menu_held_hud_classic"), About: About("menu_weapon_readout")),
+                // The visor's names of areas, stations and bosses, the VISOR HUD's alone: on the other styles it is held, and shows OFF.
+                Toggle("menu_visor_names", () => PlayerSettings.ShowsVisorNames(settings), on => PlayerSettings.VisorNames.Set(Session.Options.Settings, on))
+                    with { Locked = () => PlayerSettings.HudStyle.In(settings) != PlayerSettings.VisorHud, Sub = true, HeldWhy = WordsIfHad("menu_held_hud_not_visor"), About = About("menu_visor_names") },
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
                 Flag("menu_reduced_motion", PlayerSettings.ReducedMotion),
                 Flag("menu_flashing", PlayerSettings.Flashing),
