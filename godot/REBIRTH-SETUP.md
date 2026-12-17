@@ -53,11 +53,21 @@ The game makes its own assets on the device, the first time it starts.
 3. Wait while the assets are made. A bar shows how far the making has come, with the step under way and a count
    that moves with the work. Leave the game open until it is done: if it is closed part-way, nothing half-made is
    kept, and the making starts again the next time.
-4. The game begins.
+4. The game asks where to keep your saves and mods. Choose a folder of your own. Android then opens a page: turn on
+   "Allow access to manage all files", which the game needs to use the folder, and go back. (Android 10 and earlier ask
+   over the game instead.) Or skip, and they are kept in the game's own folder.
+5. The game begins.
 
 Your ROM is read and never changed. The game keeps a copy of it in its own folder on the device, beside its
 assets (`Android/data/org.supermetroid.rebirth/files/Documents`), so that a new version can make its assets again
-without asking. Both go with the game when it is uninstalled.
+without asking. Both go with the game when it is uninstalled, and so do your options, and your saves and mods if you
+skipped choosing a folder.
+
+In a folder you chose, the saves (`saves`) and mods (`mods`) stay when the game is uninstalled. Install it again, choose
+the same folder, and it goes on with them. To choose a folder later, or another one, open OPTIONS, SAVES FOLDER on the
+title screen: the game starts again, asks, and moves your saves and mods there. If the folder already has saves or mods
+of the game's and the game has its own too, it asks which to go on with, and keeps the others there, renamed to end in
+`.replaced`.
 
 ## Moving the game
 

@@ -8,7 +8,8 @@ namespace Engine.Core;
 /// along where it is moved or copied (#4791). What is this device's alone, its recordings and the like, is kept on the
 /// device (<see cref="PathOf"/>): in Godot's user folder. Started by RecompLauncher, which names a folder of the game's own
 /// in <c>RECOMPLAUNCHER_DATA</c> and moves, backs up and uninstalls the game with what is in it (#4669), the game keeps
-/// everything of the player's in that one folder (#4971).
+/// everything of the player's in that one folder (#4971). On Android, which deletes the game's own folder with the game,
+/// the player may choose another for the saves and the mods (<see cref="Choice"/>, <see cref="PathOfPlay"/>, #5091).
 /// </summary>
 public static class PlayerFiles
 {
@@ -31,6 +32,13 @@ public static class PlayerFiles
     private static string WithGame { get; set; } = Launchers ?? Content.ContentLibrary.GameFolder;
 
     /// <summary>
+    /// The player's choice of a folder for the saves and the mods; null where there is none to make, anywhere but on Android
+    /// and while a recording is played.
+    /// </summary>
+    public static ChosenFolder? Choice { get; private set; } =
+        Launchers is null && OS.HasFeature("android") ? new ChosenFolder(Content.ContentLibrary.GameFolder) : null;
+
+    /// <summary>
     /// Has the game keep its files in <paramref name="folder"/> from now on: a recording's own, as the recording is played
     /// (<see cref="Input.InputPlayback"/>), so that it starts from the files the recorded session started from and writes
     /// nothing of the player's.
@@ -39,6 +47,7 @@ public static class PlayerFiles
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
         Folder = WithGame = Path.GetFullPath(folder);
+        Choice = null;
     }
 
     /// <summary>
@@ -69,9 +78,8 @@ public static class PlayerFiles
     /// <summary>
     /// Moves the folder <paramref name="from"/>, where earlier versions kept it among the player's files, to
     /// <paramref name="to"/> in the game's own folder, in place of anything there: the saves and the mods, which each copy
-    /// of the game keeps in its own folder. Nothing is done when <paramref name="from"/> is not there. The folder is
-    /// copied whole beside <paramref name="to"/> before it takes its place and the old one is removed, so a move cut short
-    /// leaves the old one where it was.
+    /// of the game keeps in its own folder. Nothing is done when <paramref name="from"/> is not there. The old one is
+    /// removed once it is copied (<see cref="Copy"/>), so a move cut short leaves it where it was.
     /// </summary>
     public static void Move(string from, string to)
     {
@@ -79,6 +87,18 @@ public static class PlayerFiles
         ArgumentException.ThrowIfNullOrWhiteSpace(to);
         if (!Directory.Exists(from))
             return;
+        Copy(from, to);
+        Directory.Delete(from, recursive: true);
+    }
+
+    /// <summary>
+    /// Copies the folder <paramref name="from"/> to <paramref name="to"/>, in place of anything there: whole beside it
+    /// before it takes its place.
+    /// </summary>
+    public static void Copy(string from, string to)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(from);
+        ArgumentException.ThrowIfNullOrWhiteSpace(to);
         string moving = Path.TrimEndingDirectorySeparator(Path.GetFullPath(to)) + ".moving";
         if (Directory.Exists(moving))
             Directory.Delete(moving, recursive: true);
@@ -94,7 +114,6 @@ public static class PlayerFiles
             Directory.Delete(to, recursive: true);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(to))!);
         Directory.Move(moving, to);
-        Directory.Delete(from, recursive: true);
     }
 
     /// <summary>The path of <paramref name="name"/>, a file or folder kept with the game.</summary>
@@ -102,6 +121,13 @@ public static class PlayerFiles
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         return Path.Combine(WithGame, name);
+    }
+
+    /// <summary>The path of <paramref name="name"/>, the saves' folder or the mods': in the folder the player chose for them, or with the game.</summary>
+    public static string PathOfPlay(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        return Path.Combine(Choice?.Folder ?? WithGame, name);
     }
 
     /// <summary>The path of <paramref name="name"/>, a file or folder kept on the device.</summary>

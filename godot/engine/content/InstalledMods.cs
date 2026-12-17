@@ -268,6 +268,9 @@ public sealed partial class InstalledMods
         Changed();
     }
 
+    /// <summary>Whether the folder at <paramref name="folder"/> is one mods are installed in, by the list it holds.</summary>
+    public static bool IsMods(string folder) => File.Exists(Path.Combine(folder, ListFile));
+
     /// <summary>Whether the mod <paramref name="id"/> is installed.</summary>
     public bool Has(string id) => _mods.Any(mod => mod.Id == id);
 

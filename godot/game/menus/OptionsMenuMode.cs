@@ -58,6 +58,9 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>The page RESTART tells on that the game is about to start again, so that it is not taken for a fault (#4898), headed as the row is.</summary>
     private const string RestartPage = "menu_restart";
 
+    /// <summary>The page of the folder the saves and the mods are kept in, on Android (#5091), and the one its row tells on that the game starts again to ask for another.</summary>
+    private const string FolderPage = "menu_folder", FolderRestartPage = "menu_folder_choose";
+
     /// <summary>
     /// The groups of the first page as a page of the pause screen, in order: the tall GAMEPLAY last, so that on a wide
     /// screen the others stand in one column and it in the next.
@@ -397,6 +400,7 @@ public partial class OptionsMenuMode : GameMode
             // cursor on the one set; choosing one sets it and goes back.
             Page(LanguagePage, [.. Languages().Select(language => new OptionsRow(language.Shown, () => "", OnConfirm: () => ChooseLanguage(language.Name)))],
                 within: TextPage, opensAt: () => Languages().ToList().FindIndex(language => language.Name == PlayerSettings.Language.In(Session.Settings))),
+            .. FolderPages(),
             Page(DebugPage,
             [
                 Toggle("menu_invincibility", () => assists.Invincible, on => assists.Invincible = on),
@@ -498,12 +502,36 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>Whether the renderer chosen is other than the one the game started with, and so is drawn with from its next start.</summary>
     private bool RendererAwaitsStart() => Renderer.AreChosen && Renderer.AwaitsStart(PlayerSettings.ChosenRenderer(Session.Settings));
 
-    /// <summary>Keeps what was set, the options saved, and starts the game again, with the renderer chosen.</summary>
+    /// <summary>Keeps what was set, the options saved, and starts the game again.</summary>
     private void StartAgain()
     {
         Keep();
         Session.Options.Save();
         Renderer.StartAgain();
+    }
+
+    /// <summary>
+    /// At home on Android, the page of the folder the saves and the mods are kept in (#5091): where it is, and a row to
+    /// choose another, which starts the game again, as it asks for one before anything in it is opened
+    /// (<see cref="ChosenFolderScreen"/>).
+    /// </summary>
+    private OptionsPage[] FolderPages()
+    {
+        if (!AtHomeScreen || PlayerFiles.Choice is not { } choice)
+            return [];
+        // Its steps are set apart, so that a long one is wrapped between them.
+        string notice = choice.Folder is { } folder
+            ? Session.Text.Get("menu_folder_notice", ("folder", SharedStorage.NameOf(folder).Replace("/", " / ", StringComparison.Ordinal).ToUpperInvariant()))
+            : Words("menu_folder_own");
+        return
+        [
+            Page(FolderPage, [new(Words(FolderRestartPage), () => "", OnConfirm: () => ShowPage(PageNamed(FolderRestartPage)))], notice: notice),
+            Page(FolderRestartPage, [new(Words("menu_ok"), () => "", OnConfirm: () =>
+            {
+                choice.AskAgain();
+                StartAgain();
+            })], within: FolderPage, notice: Words("menu_restart_notice")) with { OnlyTells = true },
+        ];
     }
 
     /// <summary>

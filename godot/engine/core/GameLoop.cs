@@ -208,6 +208,17 @@ public partial class GameLoop : Node
             // player's files as ever, unattended, every frame timed (#4907, #4942).
             AndroidDiagnostic? app = AndroidDiagnostic.Asking();
             bool diagnosing = FrameTimes.IsAsked(arguments) || app is not null;
+
+            // On Android the player is asked where to keep the saves and the mods before anything of them is opened
+            // (#5091): once, and again as they ask to be or where the folder chosen cannot be reached. A diagnostic run
+            // is unattended, and a recording has a folder of its own.
+            if (!diagnosing && InputPlayback.AskedFile(arguments) is null && PlayerFiles.Choice is { } choice && ChosenFolderScreen.IsDue(choice))
+            {
+                Options kept = Options.Load(PlayerFiles.PathWithGame(PlayerFiles.OptionsFile), definition.StandardBindings);
+                AddChild(ChosenFolderScreen.Of(WordsBeforePlay(definition, kept, ContentLibrary.ForProject()), choice, () => Begin(definition)));
+                return;
+            }
+
             if (diagnosing)
                 definition = definition.CreateDiagnosticGame();
 
@@ -228,7 +239,7 @@ public partial class GameLoop : Node
             if (InputRecording.AskedFile(arguments, recordings) is { } file)
             {
                 _recording = InputRecording.Begin(file, PlayerFiles.Folder, PlayerFiles.PathWithGame(PlayerFiles.OptionsFile),
-                    PlayerFiles.PathWithGame(InputRecording.SavesFolder), ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString(), mods.ForRecording());
+                    PlayerFiles.PathOfPlay(InputRecording.SavesFolder), ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString(), mods.ForRecording());
                 GD.Print($"Recording the inputs to {_recording.File}");
             }
 
@@ -263,7 +274,7 @@ public partial class GameLoop : Node
             if (ShaderSetup.IsNeeded)
             {
                 // A start that ended drawing one says so first, and draws them again as the player goes on (#4970).
-                GameText words = ShaderWords(definition, options, content);
+                GameText words = WordsBeforePlay(definition, options, content);
                 void Draw() => AddChild(ShaderSetup.Of(words, () => Play(started), Fail));
                 if (ShaderCrash.OfDevice.Left() is null)
                     Draw();
@@ -281,12 +292,12 @@ public partial class GameLoop : Node
     }
 
     /// <summary>The saved games kept with the game.</summary>
-    private static SaveFile SavesOf(GameDefinition definition) => new(PlayerFiles.PathWithGame(InputRecording.SavesFolder), definition.SaveSlots);
+    private static SaveFile SavesOf(GameDefinition definition) => new(PlayerFiles.PathOfPlay(InputRecording.SavesFolder), definition.SaveSlots);
 
     /// <summary>The mods installed with the game, the versions <paramref name="saves"/> were begun with kept among them, and the one the command line names.</summary>
     private static InstalledMods ModsOf(GameDefinition definition, SaveFile saves)
     {
-        var mods = new InstalledMods(PlayerFiles.PathWithGame(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);
+        var mods = new InstalledMods(PlayerFiles.PathOfPlay(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);
         if (InstalledMods.AskedFolder([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]) is { } folder)
             mods.PlayWith(folder);
         return mods;
@@ -297,8 +308,8 @@ public partial class GameLoop : Node
         GameDefinition Definition, Options Options, ContentLibrary Content, SaveFile Saves,
         InstalledMods Mods, bool Diagnosing, bool DiagnosticHostAsked, AndroidDiagnostic? DiagnosticApp);
 
-    /// <summary>The game's words the shaders' setup shows, in the language of the player's options.</summary>
-    private static GameText ShaderWords(GameDefinition definition, Options options, ContentLibrary content) =>
+    /// <summary>The game's words the screens before play show, in the language of the player's options.</summary>
+    private static GameText WordsBeforePlay(GameDefinition definition, Options options, ContentLibrary content) =>
         GameText.Read(content, $"{definition.LanguagesFolder}/{definition.Language(new SettingValues(options.Settings))}.json");
 
     /// <summary>Begins play of the game its start has settled: its session, played from its input, in the window.</summary>

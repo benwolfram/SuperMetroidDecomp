@@ -617,6 +617,7 @@ in `game/pause/`, its HUD in `game/hud/`, and what each setting is in `game/sett
 | `OwnFiles` | The project's own data, beneath the assets. | Hold anything of the cartridge's. |
 | `AssetsMaker` (base), `InstalledAssets`, `AssetsSetup`, `AssetsPreparation` | Making a game's assets from a file the player supplies, when they are missing or another version's. | Know what the file is: the game's maker does. |
 | `PlayerFiles` | Where the player's own files are kept: with the game, or on the device. | Hold the game's assets. |
+| `ChosenFolder`, `ChosenFolderScreen`, `SharedStorage` | On Android, the folder of the player's own that the saves and the mods are kept in, so that uninstalling the game leaves them. | Hold the options or the assets, which stay with the game. |
 
 **Assets.** Everything of this game that can live in an external file does. They come from the player's ROM, are never
 committed and never shipped. Producing them is the asset extractor's job and no part of the Godot project: a computer's
