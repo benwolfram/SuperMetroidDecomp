@@ -755,7 +755,6 @@ Each is a terrain layout. Those with patches listed must hold patches of those n
 | `effects/ceres_debris_light.json` | `game/world/rooms/ceres/falling_tile.room` |
 | `effects/ceres_haze.json` | `game/world/rooms/ceres/ceres_elevator.room`, `game/world/rooms/ceres/ceres_ridley.room`, `game/world/rooms/ceres/ceres_ridley_hallway.room` and 3 more |
 | `effects/ceres_haze_escape.json` | `game/world/rooms/ceres/ceres_elevator.room`, `game/world/rooms/ceres/ceres_ridley.room`, `game/world/rooms/ceres/ceres_ridley_hallway.room` and 3 more |
-| `effects/enemy_death_normal.json` | `game/menus/GraphicsPreview.cs` |
 | `effects/fog.json` | `game/data/DataForms.cs`, `game/world/rooms/crateria/bomb_torizo.room`, `game/world/rooms/crateria/climb.room` and 18 more |
 | `effects/rain.json` | `game/data/DataForms.cs`, `game/world/rooms/crateria/landing_site.room` |
 | `effects/short_big_dust_cloud.json` | `game/world/rooms/crateria/bomb_torizo.room`, `game/world/rooms/crateria/climb.room`, `game/world/rooms/crateria/flyway.room` and 6 more |
@@ -807,7 +806,6 @@ Each is a terrain layout. Those with patches listed must hold patches of those n
 | `rooms/tourian_statue_hall.json` | `game/data/DataForms.cs`, `game/world/rooms/crateria/statues.room` |
 | `samus/colours.json` | `game/data/DataForms.cs`, `game/samus/Samus.Colours.cs`, `game/sprites/SamusSpriteImport.cs` |
 | `samus/death.json` | `game/data/DataForms.cs`, `game/samus/DeathMode.cs` |
-| `samus/shots/missile_burst.json` | `game/menus/GraphicsPreview.cs` |
 | `text/emergency.json` | `game/data/DataForms.cs`, `game/world/rooms/ceres/ceres_ridley.room` |
 | `tiles/green_blue_brinstar/100.png` | `game/world/rooms/brinstar/brinstar_reserve_tank.room`, `game/world/rooms/brinstar/spore_spawn_super.room` |
 | `tiles/green_blue_brinstar/100_h.png` | `game/world/rooms/brinstar/big_pink.room`, `game/world/rooms/brinstar/first_missile.room` |

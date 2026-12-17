@@ -2,6 +2,7 @@ using Engine.Content;
 using Engine.Core;
 using Engine.Input;
 using Engine.Ui;
+using Game.Settings;
 using Godot;
 
 namespace Game.Menus;
@@ -19,10 +20,10 @@ public sealed record OptionsTabs(
     IReadOnlyList<(string Button, string Words)>? Hint);
 
 /// <summary>
-/// The options menu's pages as a page of the pause screen (#4692), drawn with the pieces the pause screen's own pictures
-/// are cut into (<see cref="IPageRing.OptionsPictures"/>) and written in its own letterings, the equipment page's
-/// (<see cref="IPageRing.OptionsLettering"/>): the pause screen's frame and grid, as wide as the display lets it be and
-/// down to the bar of buttons at the foot, the page's name in the gap of the frame's top as an area's is; under it a row
+/// The options menu's pages as a page of the pause screen (#4692), and from the title as the same page, drawn with the
+/// pieces the pause screen's own pictures are cut into and written in its own letterings, the equipment page's
+/// (<see cref="OptionsDress"/>): the pause screen's frame and grid, as wide as the display lets it be and down to the bar
+/// of buttons at the foot, or to the screen's foot where there is no bar, as at home; the page's name in the gap of the frame's top as an area's is; under it a row
 /// of tabs, a kind of setting each, with QUIT TO TITLE at its end; and the tab's rows in a box joined to its tab, in two
 /// columns where they fit, a group of rows under its heading with room above it. The row chosen has the equipment page's red bullet beside it
 /// over a band, its name lit; a setting on or off shows ON in green and OFF dim, a level a slider, any other its words;
@@ -60,6 +61,9 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>How far apart rows lie, and the room a group's heading has above it, but at the top of a column.</summary>
     private const int Pitch = 11, GroupRoom = 6;
 
+    /// <summary>The room around a page's notice within its band, in pixels.</summary>
+    private const int NoticeInset = 3;
+
     /// <summary>The room between the two columns of rows, and where a row's name starts, past its cursor.</summary>
     private const int Gutter = 10, NameIndent = 10;
 
@@ -89,6 +93,10 @@ public sealed class PauseOptionsLook : IOptionsLook
         ChoiceBack = ["001", "011", "111", "011", "001"], ChoiceNext = ["100", "110", "111", "110", "100"],
         Lock = ["01110", "10001", "10001", "11111", "11011", "11111"];
 
+    /// <summary>The marks saying rows are hidden above, and below; and how many updates each bob holds.</summary>
+    private static readonly string[] ScrollUp = ["00100", "01110", "11111"], ScrollDown = ["11111", "01110", "00100"];
+    private const int BobUpdates = 30;
+
     /// <summary>The room between a chosen choice's words and its arrows.</summary>
     private const int ChoiceRoom = 3;
 
@@ -109,7 +117,7 @@ public sealed class PauseOptionsLook : IOptionsLook
     };
 
     private readonly GameSession _session;
-    private readonly IPageRing _ring;
+    private readonly Func<Node2D>? _bar;
     private readonly OptionsPageData _pictures;
     private readonly Font _rowsFont, _headingFont;
 
@@ -142,13 +150,33 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>How far either side of the middle the frame reaches, which the display's width decides.</summary>
     private int _reach;
 
-    /// <summary>The look laid over <paramref name="owner"/> at <paramref name="depth"/> among the screen's layers, as a page of <paramref name="ring"/>.</summary>
-    public PauseOptionsLook(Node owner, GameSession session, IPageRing ring, int depth)
+    /// <summary>How far up the frame's foot comes to fit the tab shown, in pixels, whole cells.</summary>
+    private int _fitted;
+
+    /// <summary>The page last laid in two columns, the row its second column began with, and whether at that row's group heading.</summary>
+    private (string Page, string Row, bool AtHeading)? _split;
+
+    /// <summary>The marks on the lines over and under the rows while rows are hidden that way; null where all show.</summary>
+    private Control? _upMark, _downMark;
+
+    /// <summary>Where the scroll marks stand, still.</summary>
+    private int _upTop, _downTop;
+
+    /// <summary>The updates the page has stepped, which the scroll marks bob by.</summary>
+    private int _beat;
+
+    /// <summary>
+    /// The look laid over <paramref name="owner"/> at <paramref name="depth"/> among the screen's layers, drawn with
+    /// <paramref name="dress"/>, above the bar <paramref name="bar"/> makes where there is one: a page of the pause screen
+    /// shows its bar, the page at home none.
+    /// </summary>
+    public PauseOptionsLook(Node owner, GameSession session, OptionsDress dress, Func<Node2D>? bar, int depth)
     {
         ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(dress);
         _session = session ?? throw new ArgumentNullException(nameof(session));
-        _ring = ring ?? throw new ArgumentNullException(nameof(ring));
-        _pictures = ring.OptionsPictures;
+        _bar = bar;
+        _pictures = dress.Pictures;
         _white = new Color(_pictures.Letters);
         _lit = new Color(_pictures.Label.Lit.Field);
         _dim = new Color(_pictures.Label.Dim.Field);
@@ -156,13 +184,12 @@ public sealed class PauseOptionsLook : IOptionsLook
         // The equipment page's letterings, in the colours the page gives them. They have no figures, nor marks but the
         // hyphen and the full stop: those are drawn to stand with their letters, and any other character they lack is
         // written in the menus' small lettering.
-        (string rows, string headings) = ring.OptionsLettering;
-        _rowsLetters = PixelFont.Read(session.Content, rows);
+        _rowsLetters = PixelFont.Read(session.Content, dress.RowsLettering);
         _rowsFont = WithDrawn(_rowsLetters.Tintable(OptionsMenuLook.SmallFont));
-        _headingFont = WithDrawn(PixelFont.Read(session.Content, headings).Tintable(OptionsMenuLook.SmallFont));
+        _headingFont = WithDrawn(PixelFont.Read(session.Content, dress.HeadingsLettering).Tintable(OptionsMenuLook.SmallFont));
         _layer = new ScreenLayer { Name = "Screen", Layer = depth };
         owner.AddChild(_layer);
-        _backdrop = new ScreenCover { Name = "Backdrop", Color = ring.Backdrop };
+        _backdrop = new ScreenCover { Name = "Backdrop", Color = dress.Backdrop };
         _layer.AddChild(_backdrop);
     }
 
@@ -211,6 +238,7 @@ public sealed class PauseOptionsLook : IOptionsLook
         // The rows move no further than it takes to show the row chosen.
         _scroll = Math.Clamp(Math.Clamp(_scroll, Math.Min(place.End.Y - _viewHeight, place.Position.Y), place.Position.Y), 0, Math.Max(0, _planeHeight - _viewHeight));
         (_plane ?? throw NotShown()).Position = new Vector2(0, -_scroll);
+        ShowScrollMarks();
 
         // Only the row the cursor left and the row it came to change as it moves.
         foreach (int changed in was == row ? [row] : new[] { was, row })
@@ -228,6 +256,8 @@ public sealed class PauseOptionsLook : IOptionsLook
         // A window set to another shape gives the frame another width: the page is laid out again for it.
         if (Reach() != _reach)
             Lay();
+        _beat++;
+        ShowScrollMarks();
     }
 
     /// <inheritdoc/>
@@ -255,8 +285,37 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>How far either side of the middle the frame reaches on the display as it is: whole cells, within it.</summary>
     private int Reach() => Math.Max(Middle, (int)((Middle - ScreenLayer.WholeDisplayAround(_backdrop).Position.X) / Cell) * Cell);
 
+    /// <summary>
+    /// Where the frame's top stands and how tall it is: over the pause screen, <see cref="FrameCells"/> from the standard
+    /// screen's top, above the bar; with no bar, as at the title, the display's whole height, the bands a whole-number
+    /// scale leaves above and below the standard screen included.
+    /// </summary>
+    private (int Top, int Height) Span()
+    {
+        if (_bar is not null)
+            return (0, FrameCells * Cell);
+        Rect2 display = ScreenLayer.WholeDisplayAround(_backdrop);
+        int top = (int)Math.Floor(Math.Min(0, display.Position.Y));
+        return (top, (int)Math.Ceiling(Math.Max(OptionsMenuLook.ScreenHeight, display.End.Y)) - top);
+    }
+
     /// <summary>Lays out the page shown: the frame and its name, the row of tabs, the box and its rows, the line at its foot and the bar.</summary>
     private void Lay()
+    {
+        // The frame's top and tabs never move; over the pause screen, its foot comes up, in whole cells, to fit a tab whose
+        // rows leave room under them, with room for the tab's longest words, so it holds still as the cursor goes down the
+        // rows. With no bar, as at the title, the frame is the screen's whole height whatever the tab holds.
+        _fitted = 0;
+        LayOnce();
+        if (_bar is not null && _planeHeight < _viewHeight && (_viewHeight - _planeHeight) / Cell * Cell is > 0 and int spare)
+        {
+            _fitted = spare;
+            LayOnce();
+        }
+    }
+
+    /// <summary>Lays out the page shown once, the frame's foot <see cref="_fitted"/> up from where it would stand.</summary>
+    private void LayOnce()
     {
         OptionsPage page = _page ?? throw NotShown();
         foreach (Node part in _parts)
@@ -269,23 +328,28 @@ public sealed class PauseOptionsLook : IOptionsLook
 
         _reach = Reach();
         int left = Middle - _reach, width = 2 * _reach;
+        (int frameTop, int height) = Span();
         Add(new NinePatchRect
         {
-            Name = "Frame", Texture = Picture(_pictures.Frame), Position = new Vector2(left, 0), Size = new Vector2(width, FrameCells * Cell),
+            Name = "Frame", Texture = Picture(_pictures.Frame), Position = new Vector2(left, frameTop), Size = new Vector2(width, height - _fitted),
             PatchMarginLeft = Cell, PatchMarginTop = Cell, PatchMarginRight = Cell, PatchMarginBottom = Cell,
             AxisStretchHorizontal = NinePatchRect.AxisStretchMode.Tile, AxisStretchVertical = NinePatchRect.AxisStretchMode.Tile,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
         });
-        AddTitle(page.Heading);
+        AddTitle(page.Heading, frameTop);
 
-        // The tabs and the box stand within the frame's edges, above the bar, which lies over the frame's last row.
-        Node2D bar = Add(_ring.OptionsBar());
+        // The tabs and the box stand within the frame's edges, above the bar, which lies over the frame's last row; with
+        // no bar, the frame's last row is the screen's.
+        Node2D? bar = _bar is { } makeBar ? Add(makeBar()) : null;
+        int barTop = bar is null ? frameTop + height - Cell : (int)bar.Position.Y;
         var view = new Control
         {
             Name = "View", MouseFilter = Control.MouseFilterEnum.Ignore,
-            Position = new Vector2(left + Cell, Cell), Size = new Vector2(width - 2 * Cell, (int)bar.Position.Y - 2 * Cell),
+            Position = new Vector2(left + Cell, frameTop + Cell), Size = new Vector2(width - 2 * Cell, barTop - frameTop - Cell - (bar is null ? 0 : Cell) - _fitted),
         };
-        _layer.MoveChild(Add(view), bar.GetIndex());
+        Add(view);
+        if (bar is not null)
+            _layer.MoveChild(view, bar.GetIndex());
         _view = view;
         int viewWidth = (int)view.Size.X;
         var box = new Rect2I(Gap, Gap + TabJoin, viewWidth - 2 * Gap, (int)view.Size.Y - 2 * Gap - TabJoin);
@@ -299,6 +363,7 @@ public sealed class PauseOptionsLook : IOptionsLook
         // TO TITLE at its end where the row of tabs has no room for it.
         int inner = box.Position.X + Edge + Inside, innerWidth = box.Size.X - 2 * (Edge + Inside);
         int bottom = box.End.Y - Edge - 1;
+        _hintWidth = innerWidth;
         if (_tabs?.Hint is { } hint || quitAtFoot)
         {
             bottom -= Pitch + 2;
@@ -307,7 +372,6 @@ public sealed class PauseOptionsLook : IOptionsLook
             {
                 // The lines about the row chosen, as many as its longest words take, and the line saying what the buttons
                 // do, which stands above QUIT TO TITLE's where that is at the foot, not on it.
-                _hintWidth = innerWidth;
                 _aboutLines = _shown.Select(row => Math.Max(AboutLines(row.About, 0).Count, AboutLines(row.HeldWhy, LockRoom).Count)).Append(1).Max();
                 bottom -= (_aboutLines + (quitAtFoot ? 1 : 0)) * (Pitch + 2);
                 view.AddChild(Rect("AboutRule", new Rect2I(inner, bottom + 1, innerWidth, 1), GroupLine));
@@ -318,13 +382,22 @@ public sealed class PauseOptionsLook : IOptionsLook
                 _tabPlaces.Add(AddQuit(view, tabs, inner + innerWidth, foot));
         }
 
-        // What the page says, above its rows.
         int top = box.Position.Y + Edge + Inside;
-        IReadOnlyList<string> notice = page.Notice is { } words ? OptionsMenuLook.Wrapped(words, innerWidth / OptionsMenuLook.CellWidth) : [];
-        for (int line = 0; line < notice.Count; line++)
-            view.AddChild(OptionsMenuLook.Lettered($"Notice{line}", notice[line], _white, inner, top + line * Cell));
+        // What the page says, in the rows' own lettering, under the rows and over the foot, so that the rows stand where
+        // they stood when it comes, as after a change that takes effect from the next start.
+        // It stands on a band ruled above and below, its words in the groups' colour, so that it is not taken for a row.
+        IReadOnlyList<string> notice = AboutLines(page.Notice, 2 * NoticeInset);
         if (notice.Count > 0)
-            top += notice.Count * Cell + Inside;
+        {
+            int noticeHeight = (notice.Count - 1) * (Pitch + 2) + Cell + 2 * NoticeInset;
+            bottom -= noticeHeight + 2 * Inside;
+            int noticeTop = bottom + Inside;
+            view.AddChild(Rect("NoticeBand", new Rect2I(inner, noticeTop, innerWidth, noticeHeight), Band));
+            view.AddChild(Rect("NoticeOver", new Rect2I(inner, noticeTop, innerWidth, 1), GroupLine));
+            view.AddChild(Rect("NoticeUnder", new Rect2I(inner, noticeTop + noticeHeight - 1, innerWidth, 1), GroupLine));
+            for (int line = 0; line < notice.Count; line++)
+                view.AddChild(Written($"Notice{line}", notice[line], _rowsFont, GroupWords, inner + NoticeInset, noticeTop + NoticeInset + line * (Pitch + 2)));
+        }
 
         var clip = new Control
         {
@@ -336,6 +409,7 @@ public sealed class PauseOptionsLook : IOptionsLook
         _plane = new Control { Name = "Plane", MouseFilter = Control.MouseFilterEnum.Ignore };
         clip.AddChild(_plane);
         LayRows(_plane, innerWidth);
+        AddScrollMarks(view, inner, innerWidth, top, bottom, hasRule: _hint is not null);
         if (_shown.Count > 0)
         {
             Choose(Math.Clamp(_row, 0, _shown.Count - 1));
@@ -343,19 +417,58 @@ public sealed class PauseOptionsLook : IOptionsLook
         }
     }
 
+    /// <summary>
+    /// Where the rows are more than the box shows, a line over them to match the one under them, and a white mark on
+    /// each, in its middle, while rows are hidden that way: drawn last, over everything, the line cut where it stands.
+    /// </summary>
+    private void AddScrollMarks(Control view, int inner, int innerWidth, int top, int bottom, bool hasRule)
+    {
+        (_upMark, _downMark) = (null, null);
+        if (!Scrolls)
+            return;
+        view.AddChild(Rect("ScrollRule", new Rect2I(inner, top - 2, innerWidth, 1), GroupLine));
+        int middle = inner + innerWidth / 2 - ScrollUp[0].Length / 2;
+        (_upTop, _downTop) = (top - 3, (hasRule ? bottom + 1 : bottom) - 1);
+        _upMark = ScrollMark("ScrollUp", ScrollUp, middle, _upTop);
+        _downMark = ScrollMark("ScrollDown", ScrollDown, middle, _downTop);
+        view.AddChild(_upMark);
+        view.AddChild(_downMark);
+    }
+
+    /// <summary>A scroll mark of <paramref name="rows"/> at (<paramref name="x"/>, <paramref name="y"/>), on black that cuts the line under it.</summary>
+    private Control ScrollMark(string name, string[] rows, int x, int y)
+    {
+        var mark = new Control { Name = name, Position = new Vector2(x, y), MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        mark.AddChild(Rect("Cut", new Rect2I(-2, 0, rows[0].Length + 4, rows.Length), Colors.Black));
+        mark.AddChild(Dots("Mark", rows, 0, 0, _white));
+        return mark;
+    }
+
+    /// <summary>Shows each scroll mark while rows are hidden its way, a pixel out every other half second unless motion is reduced.</summary>
+    private void ShowScrollMarks()
+    {
+        if (_upMark is null || _downMark is null)
+            return;
+        _upMark.Visible = _scroll > 0;
+        _downMark.Visible = _scroll < _planeHeight - _viewHeight;
+        int bob = !PlayerSettings.ReducedMotion.In(_session.Settings) && _beat / BobUpdates % 2 == 1 ? 1 : 0;
+        _upMark.Position = _upMark.Position with { Y = _upTop - bob };
+        _downMark.Position = _downMark.Position with { Y = _downTop + bob };
+    }
+
     /// <summary>The frame's name in the gap of its top, between the gap's ends, in the middle, in the headings' lettering.</summary>
-    private void AddTitle(string heading)
+    private void AddTitle(string heading, int top)
     {
         int words = WidthOf(_headingFont, heading);
         int width = 2 * (Cell + TitleRoom) + words;
         int x = Middle - width / 2;
         Add(new NinePatchRect
         {
-            Name = "Title", Texture = Picture(_pictures.Title), Position = new Vector2(x, 0), Size = new Vector2(width, Cell),
+            Name = "Title", Texture = Picture(_pictures.Title), Position = new Vector2(x, top), Size = new Vector2(width, Cell),
             PatchMarginLeft = Cell, PatchMarginRight = Cell, AxisStretchHorizontal = NinePatchRect.AxisStretchMode.Tile,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
         });
-        Add(Written("TitleWords", heading, _headingFont, _white, x + Cell + TitleRoom, 0));
+        Add(Written("TitleWords", heading, _headingFont, _white, x + Cell + TitleRoom, top));
     }
 
     /// <summary>A box, framed as the equipment page frames its own, at <paramref name="box"/>.</summary>
@@ -512,7 +625,9 @@ public sealed class PauseOptionsLook : IOptionsLook
         bool two = _shown.Count > 3 && (_shown.Any(row => row.Group is not null) || lines.Count * Pitch > _viewHeight)
             && _shown.All(row => LeastWidth(row) <= columnWidth);
         int split = lines.Count;
-        if (two)
+        if (two && KeptSplit(lines) is { } kept)
+            split = kept;
+        else if (two)
         {
             int best = int.MaxValue;
             for (int at = 1; at < lines.Count; at++)
@@ -526,6 +641,13 @@ public sealed class PauseOptionsLook : IOptionsLook
         }
         else
             columnWidth = width;
+        if (two && split < lines.Count)
+        {
+            int first = lines[split] < 0 ? -lines[split] - 1 : lines[split];
+            _split = (_page!.Name, _shown[first].Name, lines[split] < 0);
+        }
+        else
+            _split = null;
 
         _planeHeight = 0;
         for (int column = 0; column < (two ? 2 : 1); column++)
@@ -560,6 +682,19 @@ public sealed class PauseOptionsLook : IOptionsLook
         Rect2I[] places = [.. _rowPlaces];
         for (int at = 0; at < order.Length; at++)
             (_rows[order[at]], _rowPlaces[order[at]]) = (rows[at], places[at]);
+    }
+
+    /// <summary>
+    /// Where the second column began when this page was last laid, while the row it began with is still shown: a row
+    /// that comes or goes as a setting changes (RESTART after a new renderer) moves no row between the columns.
+    /// </summary>
+    private int? KeptSplit(List<int> lines)
+    {
+        if (_split is not { } split || split.Page != _page?.Name)
+            return null;
+        int row = _shown.ToList().FindIndex(shown => shown.Name == split.Row);
+        int at = lines.IndexOf(split.AtHeading ? -row - 1 : row);
+        return row < 0 || at <= 0 ? null : at;
     }
 
     /// <summary>How tall the lines <paramref name="from"/> up to <paramref name="to"/> of <paramref name="lines"/> stand as a column.</summary>

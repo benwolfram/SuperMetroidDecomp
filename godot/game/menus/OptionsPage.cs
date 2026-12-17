@@ -5,8 +5,7 @@ namespace Game.Menus;
 /// <summary>
 /// One row of a page of the options menu (<see cref="OptionsMenuMode"/>): its name, what it now shows, what a step one way
 /// or the other does to it, whether it is held as it is for now, the page it opens by its name, what confirming it does
-/// alone, the input of the control scheme whose button it takes, on the Mapping page, whether it is a sub-item of the row above it, whether the
-/// picture of the game shows blasts going off while it is chosen (#4452); whether it is on, for a row that is on or off;
+/// alone, the input of the control scheme whose button it takes, on the Mapping page, whether it is a sub-item of the row above it; whether it is on, for a row that is on or off;
 /// how full it is, from none to one, for a row that is a level; the group it stands in on a page of groups (#4692);
 /// whether it is the row a page is left by; the glyphs of the message lettering shown in a line under its setting where
 /// it has them, in the room before the next row; the words saying why it is held, while it is, where a look says so; and
@@ -14,7 +13,7 @@ namespace Game.Menus;
 /// </summary>
 public sealed record OptionsRow(
     string Name, Func<string> Shows, Action<int>? Changes = null, Func<bool>? Locked = null, string? Opens = null,
-    Action? OnConfirm = null, string? Binds = null, bool Sub = false, bool Blasts = false, Func<bool>? IsOn = null,
+    Action? OnConfirm = null, string? Binds = null, bool Sub = false, Func<bool>? IsOn = null,
     Func<float>? Level = null, string? Group = null, bool Leaves = false, Func<IReadOnlyList<string>>? Glyphs = null,
     string? HeldWhy = null, string? About = null)
 {
@@ -35,8 +34,7 @@ public sealed record OptionsRow(
 /// One page of the options menu: its name, by which rows open it and pages are opened from it (the name of its heading's
 /// words in the game's text), its heading as shown, its rows, the page it is opened from by its name (none for the first), where a list of
 /// its rows stands its settings across (the look's own place where none is given, each a letter after its own row's name
-/// where they follow the names), whether it shows the picture of the
-/// game beneath its rows where there is one, and a line shown under its heading, where it has one;
+/// where they follow the names), and a line shown under its heading, where it has one;
 /// words shown above its rows, as many lines as they take, and the name of the row it is left by, where it has them; and
 /// the row the cursor stands on as it is opened, the first where it gives none; and where a list of its rows stands their
 /// names across, where they need more room than the look's own place leaves them (the Filter page's presets, #4927); and
@@ -44,7 +42,7 @@ public sealed record OptionsRow(
 /// rows' (the restart's, #4898).
 /// </summary>
 public sealed record OptionsPage(
-    string Name, string Heading, OptionsRow[] Rows, string? Within = null, int? Values = null, bool Previews = false, string? Subheading = null,
+    string Name, string Heading, OptionsRow[] Rows, string? Within = null, int? Values = null, string? Subheading = null,
     string? Notice = null, string? LeftBy = null, bool ValuesFollowNames = false, Func<int>? OpensAt = null,
     int? Names = null, bool OnlyTells = false);
 

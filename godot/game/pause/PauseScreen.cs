@@ -1624,14 +1624,29 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     }
 
     /// <inheritdoc/>
-    public OptionsPageData OptionsPictures => Data().OptionsPage;
+    public Menus.OptionsDress OptionsDress => DressOf(Data());
 
-    /// <inheritdoc/>
-    public (string Rows, string Headings) OptionsLettering =>
-        (Data().Equipment.Controls.Values.First().OnWords[0].Lettering, Data().Equipment.Base.Words[0].Lettering);
+    /// <summary>The colour behind the pages.</summary>
+    private Color Backdrop => new(Data().Backdrop);
 
-    /// <inheritdoc/>
-    public Color Backdrop => new(Data().Backdrop);
+    /// <summary>
+    /// What the options menu's CONFIGURATION page is drawn with away from the pause screen, at home, read from its data:
+    /// the same as on it, so the page looks the same from the title as in game.
+    /// </summary>
+    public static Menus.OptionsDress OptionsDressOf(ContentLibrary content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var data = new PauseData();
+        content.ReadData(DataFile, data.Deserialize);
+        return DressOf(data);
+    }
+
+    /// <summary>
+    /// The options page's dress from <paramref name="data"/>: its own pieces, its rows in the equipment page's labels'
+    /// lettering and its headings in its boxes', and the screen's backdrop.
+    /// </summary>
+    private static Menus.OptionsDress DressOf(PauseData data) =>
+        new(data.OptionsPage, data.Equipment.Controls.Values.First().OnWords[0].Lettering, data.Equipment.Base.Words[0].Lettering, new Color(data.Backdrop));
 
     /// <summary>
     /// Shows the bar in <paramref name="parent"/>, moved by <paramref name="offset"/>: the way out lit, and at the

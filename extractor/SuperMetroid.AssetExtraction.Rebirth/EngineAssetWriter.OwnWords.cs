@@ -41,9 +41,11 @@ public sealed partial class EngineAssetWriter
         ["menu_held_full_screen"] = "LOCKED WHILE FULL SCREEN IS ON",
         ["menu_held_unmapped"] = "LOCKED FOR THIS SCHEME",
 
-        // The groups of the GAMEPLAY tab: the cartridge's own settings, and the options that change play.
+        // The groups of the GAMEPLAY tab: the cartridge's own settings, and the options that change play; and the
+        // CONTROLS tab's group of how Samus is played, beside its GAMEPAD group.
         ["menu_group_cartridge"] = "CARTRIDGE",
         ["menu_group_quality_of_life"] = "QUALITY OF LIFE",
+        ["menu_group_play"] = "PLAY",
 
         // The line at the foot of the pause screen's CONFIGURATION page saying what the setting chosen does.
         ["menu_about_enable_lights"] = "LIGHT AND SHADOW IN EVERY ROOM.",

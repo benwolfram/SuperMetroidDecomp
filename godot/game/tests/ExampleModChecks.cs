@@ -277,13 +277,13 @@ public sealed partial class ExampleModChecks
     }
 
     /// <summary>
-    /// A mod whose values for Samus cannot be read stops play on the screen of its failure as the graphics preview's room
-    /// is set up, and the room is left behind with Samus taken out of it, never having entered (#5181).
+    /// A mod whose values for Samus cannot be read stops play on the screen of its failure as the room
+    /// Samus plays in is set up, and the room is left behind with Samus taken out of it, never having entered (#5181).
     /// </summary>
     [Check]
     public void SamusWhoseModdedValuesCannotBeReadIsTakenOutOfTheRoomSheNeverEntered()
     {
-        using var play = new ModPlaying(static () => new HandsOver(static () => new GraphicsPreview()), mods => mods.Install(folder =>
+        using var play = new ModPlaying(static () => new HandsOver(static () => new PlayingMode("rooms/crateria/landing_site.room", "AtGunship")), mods => mods.Install(folder =>
         {
             File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"older\", \"name\": \"Older\", \"version\": \"1\", \"game_versions\": \"0\" }");
             File.WriteAllText(InstalledMods.PlaceIn(folder, "samus/samus.json"), "{ \"rules\": [] }");
