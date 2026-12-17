@@ -112,3 +112,21 @@ public sealed class ElevatorPaceChecks
         throw new CheckFailedException("The ride never ended.");
     }
 }
+
+/// <summary>The elevator pad's slow blink in place of the cartridge's strobe.</summary>
+public sealed class ElevatorLightChecks
+{
+    private static readonly FrameTimeline Cartridge = new(
+        [new("objects/elevator/elevator_pad_unlit.png", 2, []), new("objects/elevator/elevator_pad_lit.png", 2, [])], 0);
+
+    [Check]
+    public void ThePadBlinksLitFirstForHalfASecondEach()
+    {
+        FrameTimeline blink = ElevatorLight.SlowBlink(Cartridge);
+        Expect.Equal("objects/elevator/elevator_pad_lit.png", blink.Steps[0].Picture);
+        Expect.Equal("objects/elevator/elevator_pad_unlit.png", blink.Steps[1].Picture);
+        Expect.Equal(30, blink.Steps[0].Updates);
+        Expect.Equal(30, blink.Steps[1].Updates);
+        Expect.Equal(0, blink.LoopsTo ?? -1);
+    }
+}

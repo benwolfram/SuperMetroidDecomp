@@ -20,7 +20,8 @@ namespace Game;
 /// </summary>
 /// <remarks>
 /// It takes its turn among the enemies, and holds still through a door's passage. The ride itself is the session's
-/// (<see cref="ElevatorJourney"/>). Its data names the timeline that shows it: "rest".
+/// (<see cref="ElevatorJourney"/>). Its data names the timeline that shows it: "rest", played as a slow blink
+/// (<see cref="ElevatorLight"/>).
 /// </remarks>
 public partial class Elevator : RoomObject
 {
@@ -234,8 +235,8 @@ public partial class Elevator : RoomObject
     {
         if (!_timelines.Has("rest"))
             return;
-        // Its first update is the first of its first picture's.
-        _showing ??= new TimelinePlayer(_timelines.Get("rest"));
+        // Its first update is the first of its first picture's, so the pad blinks from lit in every room it is seen in.
+        _showing ??= new TimelinePlayer(ElevatorLight.SlowBlink(_timelines.Get("rest")));
         _showing.Step();
         foreach (ActorVisual visual in GetChildren().OfType<ActorVisual>())
             visual.Show(_showing.Shown);
