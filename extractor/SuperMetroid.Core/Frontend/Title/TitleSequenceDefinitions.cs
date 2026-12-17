@@ -104,14 +104,6 @@ public static partial class TitleSequenceDefinitions
         public const TitleSpriteColouring CopyrightColouring = TitleSpriteColouring.Copyright;
     }
 
-    /// <summary>The title's animated artwork.</summary>
-    public static partial class Graphics
-    {
-        /// <summary>The poses the Baby Metroid lying on the floor pulses through, one each animation frame, in turn.</summary>
-        public static IReadOnlyList<TitleBabyPose> BabyAnimation { get; } =
-            [TitleBabyPose.Closed, TitleBabyPose.Middle, TitleBabyPose.Open, TitleBabyPose.Middle];
-    }
-
     /// <summary>Holds, fades and the buttons that skip.</summary>
     public static partial class Timing
     {
@@ -125,7 +117,5 @@ public static partial class TitleSequenceDefinitions
         public const int TitleScreenIdleTimeoutFrames = 900;
         /// <summary>Updates each step of the fade leaving the idle title screen takes.</summary>
         public const int TitleFadeUpdatesPerStep = 2;
-        /// <summary>Updates the Baby Metroid holds each pose of its animation.</summary>
-        public const int BabyFrameDuration = 10;
     }
 }

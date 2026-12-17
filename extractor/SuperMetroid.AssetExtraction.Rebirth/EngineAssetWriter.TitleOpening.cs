@@ -1,5 +1,6 @@
 using SuperMetroid.Core.Animation;
 using SuperMetroid.Core.Assets;
+using SuperMetroid.Core.Audio;
 using SuperMetroid.Core.Frontend.Title;
 using SuperMetroid.Core.Frontend.Title.Artwork;
 using SuperMetroid.Core.Fx.ColourEffects;
@@ -10,7 +11,7 @@ namespace SuperMetroid.AssetExtraction.Engine;
 /// <summary>
 /// How the title comes up: four cards of words typed a letter at a time, each followed by a move across the backdrop
 /// seen from close to, the last by the backdrop drawing back to its own size; then the title fades in over it, and
-/// the copyright under that. The larva in its tube on the backdrop pulses throughout.
+/// the copyright under that. The larva in its tube on the backdrop pulses and cries throughout.
 /// </summary>
 public sealed partial class EngineAssetWriter
 {
@@ -138,23 +139,23 @@ public sealed partial class EngineAssetWriter
         };
     }
 
-    /// <summary>The larva in its tube on the title's backdrop: where it lies on the backdrop, and its pulsing.</summary>
+    /// <summary>The larva in its tube on the title's backdrop: where it lies on the backdrop, and its pulsing and crying.</summary>
     private TitleBabyData TitleBaby(string folder)
     {
-        var looks = new List<TimelineStepData>();
         (int _, int _, int originX, int originY) = _sheets.SpriteSize(SpriteSheetId.TitleFloor, TitleFloors.BabyFrameName(TitleBabyPose.Closed));
-        foreach (TitleBabyPose pose in TitleSequenceDefinitions.Graphics.BabyAnimation)
+
+        // The larva is drawn in other colours as it cries: each pose of it then is a picture of its own.
+        string Look(TitleBabyLook look)
         {
-            string frame = TitleFloors.BabyFrameName(pose);
+            string frame = TitleFloors.BabyFrameName(look.Pose);
             if (_sheets.SpriteSize(SpriteSheetId.TitleFloor, frame) is var (_, _, x, y) && (x != originX || y != originY))
                 throw new InvalidDataException("The larva's pictures on the title's backdrop do not all lie alike.");
-            looks.Add(new TimelineStepData
-            {
-                Picture = _sheets.WriteSprite(_tree, SpriteSheetId.TitleFloor, frame, $"{folder}/baby_{Named(pose)}.png"),
-                Updates = TitleSequenceDefinitions.Timing.BabyFrameDuration,
-            });
+            return look.Crying
+                ? _sheets.WriteSprite(_tree, SpriteSheetId.TitleFloor, frame, $"{folder}/baby_{Named(look.Pose)}_cry.png", TitleShades.CryingBaby(look.Pose).Key)
+                : _sheets.WriteSprite(_tree, SpriteSheetId.TitleFloor, frame, $"{folder}/baby_{Named(look.Pose)}.png");
         }
 
-        return new TitleBabyData { X = -originX, Y = -originY, Timeline = new TimelineData { Steps = looks, LoopsTo = 0 } };
+        TimelineData timeline = EngineTimelines.Of(TitleBabyAnimation.Segments, TitleBabyAnimation.Playing, Look, static (SoundEffectId cry) => EngineNames.SoundCue(cry));
+        return new TitleBabyData { X = -originX, Y = -originY, Timeline = timeline };
     }
 }

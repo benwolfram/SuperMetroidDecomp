@@ -22,6 +22,9 @@ internal static partial class TitleSheetInks
         [TitleSpriteColouring.Copyright] = 4,
     };
 
+    /// <summary>The first of the floor's inks the Baby Metroid's cry recolours, a colour group's.</summary>
+    internal const int BabyFirstInk = 3 * GroupColours;
+
     /// <summary>The colour of the copyright's set its glyph white is, which the skip restores.</summary>
     internal const int CopyrightWhiteColour = 9;
 

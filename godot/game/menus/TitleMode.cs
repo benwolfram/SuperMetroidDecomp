@@ -21,7 +21,8 @@ namespace Game.Menus;
 /// the cartridge's does: a press goes to the choice of
 /// saved game. Left alone for a while it shows its demos, a set of them at a time, and comes back from
 /// its opening once a set has played through, or straight to its rest when a demo is cut short. The larva in its tube
-/// on the backdrop pulses throughout. Not the cartridge's: the Wrecked Ship's low haze lies over the lab's floor (#4536)
+/// on the backdrop pulses throughout, and now and then squirms and cries, once the title is up where its opening is the
+/// title's own. Not the cartridge's: the Wrecked Ship's low haze lies over the lab's floor (#4536)
 /// and its green screens give off a flickering light (#4537); REBIRTH stands under the logo, faded in by the logo's own
 /// steps once the logo is up; and where the lighting is on, the opening is the title's own, lit
 /// (<see cref="TitleCloseUps"/>), and it or a press that cuts it short brings the title in by its lit entrance
@@ -34,7 +35,7 @@ namespace Game.Menus;
 /// title shows goes on around it, for a display wider than the standard screen), how much of it there is to each pixel
 /// of the screen at rest ("floor_per_pixel"), the point of it that stays put
 /// ("floor_centre") and how far it is moved at rest ("floor_scroll"); the "baby" on the floor (where, and its
-/// "timeline"); how many updates it is left alone before it
+/// "timeline", which gives the cues "sound:" and a sound's name); how many updates it is left alone before it
 /// shows a demo ("demo_after_updates"); its "demo_sets", each a list of the files of its demos, and the
 /// "completed_demo_sets" that follow them once the game has been completed; and its "opening":
 /// its "music"; how long each letter of a card but the last shows before the next is typed ("letter_updates") and
@@ -53,6 +54,8 @@ namespace Game.Menus;
 /// </remarks>
 public partial class TitleMode : GameMode
 {
+    private const string SoundCue = "sound:";
+
     private readonly Beginning _beginning;
 
     /// <summary>The title, from its opening, as the game starts or starts again.</summary>
@@ -129,6 +132,7 @@ public partial class TitleMode : GameMode
     private TitleData? _data;
     private TurningFloor? _floor;
     private CinematicSprite? _baby;
+    private FrameTimeline? _babyTimeline;
 
     /// <summary>
     /// The larva's rim, in the lit title alone: its shape again a pixel to each side behind it, drawn flat in the tank's
@@ -375,6 +379,7 @@ public partial class TitleMode : GameMode
             })];
         }
 
+        _babyTimeline = babyTimeline;
         _baby = CinematicSprite.Of(Session.Content, babyTimeline, PixelPosition.FromWhole(baby.X, baby.Y));
         _baby.Name = "Baby";
         _floor.AddChild(_baby);
@@ -514,9 +519,7 @@ public partial class TitleMode : GameMode
         // Every update of the old title draws a random number before anything else of it.
         Session.OpenUpdate();
         ScreenFade fade = _fade ?? throw NotShown();
-        (_baby ?? throw NotShown()).Step();
-        foreach (CinematicSprite rim in _babyRim)
-            rim.Step();
+        StepBaby();
         // Once the lit entrance has played, the lab rests lit as it ended, its lights breathing on.
         if (_lit && _leaving < 0 && _doing is not (Doing.Entering or Doing.Card or Doing.Pan or Doing.Zoom))
             ShowLit(TitleEntrance.At(++_entered, EntranceHasMusic, Music, Still), whole: false);
@@ -692,6 +695,35 @@ public partial class TitleMode : GameMode
         _skipping = false;
         _doing = Doing.Rebuilding;
         return this;
+    }
+
+    /// <summary>
+    /// Plays one update of the larva and its rim; its cries are heard as its timeline reaches them. Through the title's own
+    /// opening and lit entrance, which have a cry of their own, it only pulses: its timeline begins again where it would cry.
+    /// </summary>
+    private void StepBaby()
+    {
+        CinematicSprite baby = _baby ?? throw NotShown();
+        IReadOnlyList<string> cues = baby.Step();
+        foreach (CinematicSprite rim in _babyRim)
+            rim.Step();
+        if (cues.Count > 0 && IsLit && _doing is (Doing.Card or Doing.Pan or Doing.Zoom or Doing.Rebuilding or Doing.Entering))
+        {
+            foreach (CinematicSprite shape in (CinematicSprite[])[baby, .. _babyRim])
+            {
+                shape.Play(_babyTimeline ?? throw NotShown());
+                shape.Step();
+            }
+
+            return;
+        }
+
+        foreach (string cue in cues)
+        {
+            if (!cue.StartsWith(SoundCue, StringComparison.Ordinal))
+                throw new InvalidOperationException($"The larva's timeline gives the cue \"{cue}\", which the title does not know.");
+            Session.Sounds.Request(cue[SoundCue.Length..], channel: "menu");
+        }
     }
 
     /// <summary>
