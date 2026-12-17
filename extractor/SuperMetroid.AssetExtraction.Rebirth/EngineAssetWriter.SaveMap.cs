@@ -158,13 +158,16 @@ public sealed partial class EngineAssetWriter
             .. StationMarkers(screens, area, MapStationKind.Map, MapSpriteScreen.FileSelect, folder),
         ];
         if (MapLandmarks.ShowsGunship(area))
-        {
-            Position16<MapPixels> at = screens.Maps.Landmarks.Get(MapLandmarkDefinitions.Gunship);
-            const int cell = GameplayHudDefinitions.MinimapSquarePixels;
-            markers.Add(MapMarker(MapSpriteId.MarkerGunship, at, at.X / cell, at.Y / cell, AreaMarkerShows.Always, MapSpriteScreen.FileSelect, folder));
-        }
-
+            markers.Add(ShipMarker(screens, MapSpriteScreen.FileSelect, folder));
         return markers;
+    }
+
+    /// <summary>The ship's marker where it landed, shown always, in the colours of <paramref name="screen"/>: on the map of the area <see cref="MapLandmarks.ShowsGunship"/> says.</summary>
+    private AreaMarkerData ShipMarker(ScreenContent screens, MapSpriteScreen screen, string folder)
+    {
+        Position16<MapPixels> at = screens.Maps.Landmarks.Get(MapLandmarkDefinitions.Gunship);
+        const int cell = GameplayHudDefinitions.MinimapSquarePixels;
+        return MapMarker(MapSpriteId.MarkerGunship, at, at.X / cell, at.Y / cell, AreaMarkerShows.Always, screen, folder);
     }
 
     /// <summary>The markers of <paramref name="area"/>'s stations of a kind, each shown once the cell it stands in has been explored, in the colours of <paramref name="screen"/>.</summary>

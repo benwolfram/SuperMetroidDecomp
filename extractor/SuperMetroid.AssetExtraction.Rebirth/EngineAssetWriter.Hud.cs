@@ -194,9 +194,10 @@ public sealed partial class EngineAssetWriter
         WriteAreaMaps(
             screens, "areas", PauseMapLook(),
             (area, revealedBy) => AreaMapLabels(screens, area, revealedBy, MapSpriteScreen.Pause, "areas/labels"),
-            // The map stations' signs are the cartridge's pause map's ($82:B672, #4801); VARIA's tiles show the save
-            // stations and those that refill her.
-            area => [.. doors(area), .. StationMarkers(screens, area, MapStationKind.Map, MapSpriteScreen.Pause, "areas/markers")]);
+            // The map stations' signs and the ship's, drawn after them, are the cartridge's pause map's ($82:B672, #4801,
+            // #4972); VARIA's tiles show the save stations and those that refill her.
+            area => [.. doors(area), .. StationMarkers(screens, area, MapStationKind.Map, MapSpriteScreen.Pause, "areas/markers"),
+                .. MapLandmarks.ShowsGunship(area) ? [ShipMarker(screens, MapSpriteScreen.Pause, "areas/markers")] : (AreaMarkerData[])[]]);
     }
 
     /// <summary>
