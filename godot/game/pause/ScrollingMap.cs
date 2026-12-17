@@ -292,6 +292,10 @@ public partial class ScrollingMap : Node2D
             opening.Size = new Vector2(_opening.Size.X + 2 * cells * _cell, _opening.Size.Y);
         }
 
+        // The signs are laid in the screen's own pixels, which the opening's moving does not move.
+        foreach (Node2D signs in new[] { _signsUnder ?? throw NotMade(), _signsOver ?? throw NotMade() })
+            signs.Position = -MarkersOpening().Position;
+
         foreach (MapView view in new[] { Cells(), Labels(), Markers() })
             view.Window = new Vector2I(baseAcross + 2 * cells, view.Window.Y);
         _widened = cells;
