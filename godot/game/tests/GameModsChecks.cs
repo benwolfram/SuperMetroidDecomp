@@ -7,69 +7,12 @@ using Game.Menus;
 namespace Game.Tests;
 
 /// <summary>
-/// The mods read through before they are played with, the mods a game was begun with kept with it, and the screen play
-/// stops on at a failure of one (#4974), each in the game itself, its title in control.
+/// The mods left out while they lack what they need, and the mods a game was begun with kept with it (#4974), each in the
+/// game itself, its title in control.
 /// </summary>
 public sealed class GameModsChecks
 {
     private const string Physics = "{\"quick_morph\": true}";
-
-    /// <summary>
-    /// Every data file of the game, held by a mod, is read and found right: so each is read as its form, and none of
-    /// them is of a form the list of forms leaves out (<see cref="Data.DataForms"/>).
-    /// </summary>
-    [Check]
-    public void EveryDataFileOfTheGameIsReadThroughAsItsForm()
-    {
-        using var play = new ModPlay();
-        play.Install("everything", "1", folder =>
-        {
-            foreach ((string path, string text) in OwnFiles.All)
-                File.WriteAllText(InstalledMods.PlaceIn(folder, path), text);
-            foreach (string file in Directory.EnumerateFiles(ContentLibrary.ProjectFolder, "*.json", SearchOption.AllDirectories))
-            {
-                string path = Path.GetRelativePath(ContentLibrary.ProjectFolder, file).Replace('\\', '/');
-
-                // The project's own values beneath the assets' are laid already, and the pictures' names are no data file.
-                if (!OwnFiles.All.ContainsKey(path) && path != PictureNames.File)
-                    File.Copy(file, InstalledMods.PlaceIn(folder, path));
-            }
-        });
-        play.Start();
-        Expect.Equal("", string.Join("\n", play.Session.Mods.AllSetAside));
-        Expect.True(play.Session.Mode is TitleMode, $"{play.Session.Mode.GetType().Name} is in control");
-    }
-
-    /// <summary>A mod with a wrong value is told of by its file and line as the game starts, and left out; its page is a press away.</summary>
-    [Check]
-    public void AModThatIsWrongIsToldOfAndLeftOut()
-    {
-        foreach ((string path, string text, int line, string says) in new[]
-        {
-            ("enemies/waver.json", "{\n  \"max_health\": \"many\"\n}", 2, "max_health"),
-            ("enemies/mine.json", "{\n  \"made_from\": \"enemies/waver.json\",\n  \"max_helth\": 4\n}", 3, "max_helth"),
-            ("enemies/mine.json", "{ \"made_from\": \"enemies/wavers.json\" }", 1, "enemies/wavers.json"),
-            ("objects/mine.json", "{\n\"scene\": \"res://game/objects/none.tscn\" }", 2, "none.tscn"),
-            ("enemies/nothing.json", "{ \"value\": 1 }", 0, "no data file"),
-            ("decisions.json", "{\n\n  \"fly\": true }", 3, "decision"),
-            ("rules.json", "{ \"rule\": { \"on\": \"enemy_flew\" } }", 0, "enemy_flew"),
-            ("rooms/crateria/mine.room", "{ \"area\": \"crateria\", \"map_cell\": [1, 1], \"rules\": { \"rule\": { \"on\": \"enemy_flew\" } }, \"things\": {} }", 0, "enemy_flew"),
-            ("menus/new_game.json", "{ \"room\": \"rooms/crateria/none.room\" }", 1, "none.room"),
-            ("rooms/crateria/mine.room", "{ \"area\": \"crateria\", \"map_cell\": [1, 1],\n \"things\": { \"Waver\": { \"definition\": \"enemies/waver.json\",\n \"att\": [1, 2] } } }", 3, "att"),
-        })
-        {
-            using var play = new ModPlay();
-            play.Install("wrong", "1", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, path), text));
-            play.Start();
-            ModFailure told = play.Session.Mods.AllSetAside.Single();
-            Expect.Equal($"wrong {path} {line}", $"{told.Mod} {told.File} {told.Line}", $"{path}: {told.Problem}");
-            Expect.True(told.Problem?.Contains(says, StringComparison.Ordinal) == true, $"{path}: {told.Problem}");
-            Expect.True(play.Session.Mode is ModFailureMode, $"{path}: {play.Session.Mode.GetType().Name} is in control");
-            play.Press(GameAction.MenuDown);
-            play.Press(GameAction.Confirm);
-            Expect.True(play.Session.Mode is ModsMode, $"{path}: {play.Session.Mode.GetType().Name} follows");
-        }
-    }
 
     /// <summary>A mod that needs another, or cannot be beside one, or whose code is for another version of what the game offers, is told of and left out until that is put right.</summary>
     [Check]
@@ -162,25 +105,7 @@ public sealed class GameModsChecks
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
     }
 
-    /// <summary>Every option of the project's Redux is read through and right, each with no other on and all of them together: what one of them gives is of the form the game reads.</summary>
-    [Check]
-    public void EveryOptionOfReduxIsRightAloneAndWithTheRest()
-    {
-        var manifest = new Rebirth.Values.ModRepositoryData();
-        manifest.Deserialize(File.ReadAllText(Path.Combine(Godot.ProjectSettings.GlobalizePath("res://"), "..", ModRepository.Folder, ModRepository.Manifest)));
-        string[] options = [.. (manifest.Mods["redux"].Options ?? []).Select(option => option.Id)];
-        var wrong = new List<string>();
-        foreach (string[] on in options.Select(option => new[] { option }).Append(options))
-        {
-            using var play = new ModPlay(new Glitches.ProjectMod("redux", on));
-            play.Start();
-            wrong.AddRange(play.Mods.AllSetAside.Select(each => $"{string.Join("+", on)}: {each.File}:{each.Line} {each.Problem}"));
-        }
-
-        Expect.Equal("", string.Join("\n", wrong));
-    }
-
-    /// <summary>READ AGAIN takes a mod's files as they are in its folder now, its data and its code, and tells of one that has been made wrong, with no restart.</summary>
+    /// <summary>READ AGAIN takes a mod's files as they are in its folder now, its data and its code, with no restart; code made wrong fails as it is read, and is told of by its file.</summary>
     [Check]
     public void AModsFilesAreReadAgainWithNoRestart()
     {
@@ -195,17 +120,31 @@ public sealed class GameModsChecks
         string file = session.Content.FileOf("code/mine.luau");
         File.WriteAllText(file, "return { quick_morph = 1 }");
         session.ReadModsAgain();
-        ModFailure wrong = session.Mods.AllSetAside.Single();
+        ModFailure wrong = FailureOfDecisions(session);
         Expect.Equal("code/mine.luau quick_morph", $"{wrong.File} {(wrong.Problem?.Contains("quick_morph", StringComparison.Ordinal) == true ? "quick_morph" : wrong.Problem)}");
         File.WriteAllText(file, "return { quick_morph = function() return false end }");
         session.ReadModsAgain();
-        Expect.Equal("", string.Join(" ", session.Mods.AllSetAside.Select(each => each.Problem)));
-        Expect.True(session.Content.Has("code/mine.luau"), "it is laid again");
+        Expect.True(session.Decisions is not null, "the code is read as it is now");
+    }
+
+    /// <summary>The failure of a mod that reading the decisions the mods of <paramref name="session"/> answer comes to.</summary>
+    private static ModFailure FailureOfDecisions(GameSession session)
+    {
+        try
+        {
+            _ = session.Decisions;
+        }
+        catch (Exception exception) when (ModFailure.Of(exception, session.Mods, session.Content) is { } failure)
+        {
+            return failure;
+        }
+
+        throw new CheckFailedException("the decisions are read with nothing wrong");
     }
 
     /// <summary>
     /// A mod the command line names is played with where it lies, in place of an installed one of its id (#5073): none of it
-    /// is listed, remembered as read through or taken away; a failure names it; and a recording made with it holds it.
+    /// is listed or taken away; a failure names it; and a recording made with it holds it.
     /// </summary>
     [Check]
     public void AModIsPlayedWithWhereItLiesAndNothingOfItIsKept()
@@ -229,7 +168,8 @@ public sealed class GameModsChecks
 
         File.WriteAllText(code, "return { quick_morph = 1 }");
         session.ReadModsAgain();
-        Expect.Equal("mine code/mine.luau", string.Join(" ", session.Mods.AllSetAside.Select(wrong => $"{wrong.Mod} {wrong.File}")));
+        ModFailure wrong = FailureOfDecisions(session);
+        Expect.Equal("mine code/mine.luau", $"{wrong.Mod} {wrong.File}");
         File.WriteAllText(code, "return { quick_morph = function() return true end }");
         session.ReadModsAgain();
 

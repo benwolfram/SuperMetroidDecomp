@@ -239,6 +239,8 @@ public sealed class SchemeChecks
             string data = Aiming.Replace(from, to, StringComparison.Ordinal);
             Expect.True(data != Aiming, $"{from} is not in the scheme");
             using GlitchPlay play = Play("CLASSIC", [("controls/aim.json", data), ("controls/aim.luau", AimingCode), ("code/aim.luau", AimingCode)]);
+            PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, "aim");
+            play.StepInputs("left");
             ModFailure failure = play.Session.Mods.AllSetAside.SingleOrDefault() ?? throw new CheckFailedException($"a scheme with {to} is played");
             Expect.True(failure.Problem?.Contains(says, StringComparison.Ordinal) == true, $"with {to} it is told \"{failure.Problem}\"");
         }

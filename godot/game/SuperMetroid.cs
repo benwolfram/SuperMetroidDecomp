@@ -47,9 +47,6 @@ public partial class SuperMetroid : GameDefinition
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => Rooms.RoomKinds.All;
 
     /// <inheritdoc/>
-    public override IReadOnlyList<Engine.Content.DataForm> DataForms => Data.DataForms.All;
-
-    /// <inheritdoc/>
     public override void TakeUpMods(GameSession session) => Settings.ShownSettings.TakeUpMods(session);
 
     /// <inheritdoc/>
@@ -135,7 +132,7 @@ public partial class SuperMetroid : GameDefinition
             return true;
 
         // Code may do anything code can, wherever it lies.
-        if (path.EndsWith(Engine.Content.ModCheck.CodeEnding, StringComparison.OrdinalIgnoreCase))
+        if (path.EndsWith(Engine.Content.ContentLibrary.CodeEnding, StringComparison.OrdinalIgnoreCase))
             return false;
         string[] endings = [".png", ".ogg", Engine.Content.Msu1Track.Ending, Engine.Content.ContentLibrary.WavEnding, Engine.Content.ContentLibrary.SoundLayersEnding];
         return endings.Any(ending => path.EndsWith(ending, StringComparison.OrdinalIgnoreCase))

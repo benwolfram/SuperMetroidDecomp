@@ -69,7 +69,7 @@ godot/
     collision/     CollisionWorld, Collider, Mover
     input/         the devices, the player's buttons, the control schemes, GameInput and GameAction
     audio/         AudioDirector
-    content/       ContentLibrary, the assets tree, the mods and how they are checked, the asset formats
+    content/       ContentLibrary, the assets tree, the mods, the asset formats
     mods/          what joins a mod's code to the game: the marks, the stand-ins, what is offered
     editor/        rooms opened and saved in Godot's editor, never in an exported game
     actors/        Enemy, Projectile, Pickup, Effect, Remains
@@ -613,7 +613,7 @@ in `game/pause/`, its HUD in `game/hud/`, and what each setting is in `game/sett
 | --- | --- | --- |
 | `ContentLibrary`, `AssetTree`, `PictureNames` | Turning a path into a texture, a sound, a layout or values, through the mods laid over the assets. | Read the ROM or reference the extractor. |
 | `InstalledMods` | The mods installed, their versions, their order and their options; which a saved game needs. | Lay its folders itself. |
-| `ModCheck`, `DataForm`, `ModFailure` | Reading a set of mods through before play; what the files at a path are written as; what is wrong in a mod, and where. | Let a mod that is wrong be played with. |
+| `DataForm`, `ModFailure` | What the files at a path are written as, for the reference of what mods reach; what went wrong in a mod, and where. | Look for what is wrong: a file is read as it is needed. |
 | `OwnFiles` | The project's own data, beneath the assets. | Hold anything of the cartridge's. |
 | `AssetsMaker` (base), `InstalledAssets`, `AssetsSetup`, `AssetsPreparation` | Making a game's assets from a file the player supplies, when they are missing or another version's. | Know what the file is: the game's maker does. |
 | `PlayerFiles` | Where the player's own files are kept: with the game, or on the device. | Hold the game's assets. |

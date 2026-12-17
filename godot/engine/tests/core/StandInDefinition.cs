@@ -16,9 +16,6 @@ public partial class StandInDefinition : GameDefinition
     /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.Moment> Moments => [];
 
-    /// <inheritdoc/>
-    public override IReadOnlyList<Engine.Content.DataForm> DataForms => [];
-
     /// <summary>The stand-in game keeps nothing it read.</summary>
     public override void TakeUpMods(GameSession session)
     {

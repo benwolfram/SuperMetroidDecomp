@@ -10,11 +10,8 @@ namespace Engine.World;
 /// holds or the room was entered at the entry point it names.
 /// </summary>
 [ModKind("sequence")]
-public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget, IRemembered
+public abstract partial class RoomSequence : Node, IPlaced, ITriggerTarget
 {
-    /// <inheritdoc/>
-    public bool MustBeRemembered => false;
-
     /// <summary>The condition under which the sequence starts by itself as the room is set up; null when it waits to be told.</summary>
     [Export]
     public Condition? StartsWhen { get; set; }

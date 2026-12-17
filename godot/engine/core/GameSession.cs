@@ -142,8 +142,8 @@ public sealed class GameSession
     /// asked. Returns whether it changed what is laid.
     /// </summary>
     /// <remarks>
-    /// What is newly laid is read through first (<see cref="ModCheck"/>). One of the player's mods that is wrong is left out,
-    /// and the player told of it as the update ends; a game begun with one that is wrong is not played, and fails here.
+    /// One of the player's mods that cannot be laid, or lacks what it needs, is left out, and the player told of it as the
+    /// update ends; a game begun with one that cannot be is not played, and fails here.
     /// </remarks>
     public bool LayMods()
     {
@@ -161,7 +161,7 @@ public sealed class GameSession
                 _laidFor = (Mods.Changes, _gameMods, held);
                 return changed;
             }
-            catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+            catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
             {
                 if (_gameMods is not null)
                 {
@@ -188,17 +188,11 @@ public sealed class GameSession
         LayMods();
     }
 
-    /// <summary>Lays the folders <paramref name="layers"/> over the assets, and reads their files through where they have not been.</summary>
+    /// <summary>Lays the folders <paramref name="layers"/> over the assets.</summary>
     private bool Lay(IReadOnlyList<string> layers)
     {
         if (!Content.LayOver(layers))
             return false;
-        if (layers.Count > 0 && !Mods.AreChecked(layers))
-        {
-            ModCheck.Check(Content, Definition);
-            Mods.NoteChecked(layers);
-        }
-
         _text = null;
         _font = null;
         _worldIndex = null;
@@ -597,7 +591,7 @@ public sealed class GameSession
         {
             input = Schemes.IntentsOf(sample);
         }
-        catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+        catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
         {
             GD.PrintErr($"[update {UpdateNumber}] the control scheme of the mod \"{failure.Mod}\" failed: {exception}");
             Mods.SetAside(failure);
@@ -628,7 +622,7 @@ public sealed class GameSession
             next = Mode.Step(input)
                 ?? throw new InvalidOperationException($"{Mode.GetType().Name} named no mode to be in control next.");
         }
-        catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+        catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
         {
             next = Stop(failure, exception);
         }
@@ -644,7 +638,7 @@ public sealed class GameSession
             {
                 GiveControl(next);
             }
-            catch (Exception exception) when (ModFailure.Of(exception, Mods) is { } failure)
+            catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
             {
                 GiveControl(Stop(failure, exception));
             }

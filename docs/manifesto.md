@@ -100,7 +100,7 @@ filters and values, and it adds to it ([Adding to the game](modding-new-things.m
 - **Data first.** What data can do is done in data. Code is for what it cannot.
 - **A mod's code is kept apart** from the player's files, the network, the system and other mods, and reaches the game only
   through what the game offers it.
-- **A mod is checked before it plays,** and an error in one says which mod, file and line.
+- **An error in a mod** says which mod, file and line.
 - **A saved game keeps the mods it was begun with.**
 - With no mod on, none of this changes the game or slows it down.
 

@@ -13,6 +13,25 @@ public sealed class JsonReader(string text)
     private readonly string _text = text ?? throw new ArgumentNullException(nameof(text));
     private int _at;
 
+    /// <summary>The line at <see cref="_counted"/>, the place in the text its lines have been counted up to.</summary>
+    private int _line = 1;
+    private int _counted;
+
+    /// <summary>
+    /// The line the reader is on, counting from 1. Only the text passed since it was last asked for is looked at, so that
+    /// asking it of every value of a long text goes through the text once.
+    /// </summary>
+    private int Line
+    {
+        get
+        {
+            int at = Math.Min(_at, _text.Length);
+            _line += _text.AsSpan(_counted, at - _counted).Count('\n');
+            _counted = at;
+            return _line;
+        }
+    }
+
     /// <summary>For each object or array open: in an object the name of the property being read, in an array its index.</summary>
     private readonly List<(bool IsObject, string Name, int Index, bool Started)> _open = [];
 
@@ -157,7 +176,7 @@ public sealed class JsonReader(string text)
     public JsonValue ReadValue()
     {
         SkipSpace();
-        int line = 1 + _text.AsSpan(0, Math.Min(_at, _text.Length)).Count('\n');
+        int line = Line;
         switch (Peek())
         {
             case '{':
@@ -222,18 +241,7 @@ public sealed class JsonReader(string text)
     }
 
     /// <summary>A failure of the value the reader is at: <paramref name="what"/> says what is wrong with it.</summary>
-    public JsonReadException Fail(string what)
-    {
-        string path = Path;
-        int line = 1;
-        for (int at = 0; at < Math.Min(_at, _text.Length); at++)
-        {
-            if (_text[at] == '\n')
-                line++;
-        }
-
-        return new JsonReadException(path, line, what);
-    }
+    public JsonReadException Fail(string what) => new(Path, Line, what);
 
     /// <summary>The failure of a property its object does not have, which the reader is at.</summary>
     public JsonReadException Unknown() => Fail("is not a value that belongs here");

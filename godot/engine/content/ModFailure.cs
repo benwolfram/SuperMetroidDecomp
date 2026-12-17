@@ -20,12 +20,14 @@ public sealed partial record ModFailure(
 {
     /// <summary>
     /// The failure <paramref name="exception"/> is of one of <paramref name="mods"/>: of a value in its files, of its code,
-    /// or of the mod as a whole. Null for a failure of the game's own.
+    /// or of the mod as a whole; or of a file that <paramref name="content"/> reads from one, where the failure says no more
+    /// than which file. Null for a failure of the game's own.
     /// </summary>
-    public static ModFailure? Of(Exception exception, InstalledMods mods)
+    public static ModFailure? Of(Exception exception, InstalledMods mods, ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(exception);
         ArgumentNullException.ThrowIfNull(mods);
+        ArgumentNullException.ThrowIfNull(content);
         for (Exception? each = exception; each is not null; each = each.InnerException)
         {
             switch (each)
@@ -40,6 +42,12 @@ public sealed partial record ModFailure(
                         ? At(mods, code.Mod, at.Groups[1].Value, int.Parse(at.Groups[2].Value, CultureInfo.InvariantCulture), at.Groups[3].Value)
                         : At(mods, code.Mod, null, 0, code.Problem);
             }
+        }
+
+        for (Exception? each = exception; each is not null; each = each.InnerException)
+        {
+            if (each is ContentException wrong && content.LaidFolderOf(wrong.File) is { } folder)
+                return At(mods, folder, wrong.File, 0, wrong.Problem);
         }
 
         return null;

@@ -85,29 +85,20 @@ public abstract partial class GameDefinition : Resource
     /// <summary>The moments that are this game's own, beside the engine's of any room (<see cref="RoomMoments"/>).</summary>
     public abstract IReadOnlyList<Moment> Moments { get; }
 
-    /// <summary>What this game's data files are written as, by their paths: the first that takes a path is its.</summary>
-    public abstract IReadOnlyList<DataForm> DataForms { get; }
-
     /// <summary>The answers <paramref name="content"/> gives the decisions of play.</summary>
     internal DecisionAnswers ReadDecisions(ContentLibrary content) => DecisionAnswers.Read(content, DecisionsFile, [.. PlayerDecisions.All, .. Decisions]);
 
     /// <summary>What <paramref name="content"/> says follows the moments of every room.</summary>
+    /// <exception cref="ContentException">A rule is on what is no moment of the engine's or of this game's.</exception>
     internal IReadOnlyList<MomentRule> ReadRules(ContentLibrary content)
     {
         List<MomentRule> rules = [];
         if (RulesFile.Length > 0 && content.Has(RulesFile))
             content.ReadData(RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
-        CheckMoments(rules, RulesFile);
-        return rules;
-    }
-
-    /// <summary>Refuses a rule of <paramref name="rules"/>, which the file <paramref name="source"/> gives, that answers no moment there is.</summary>
-    /// <exception cref="ContentException">A rule is on what is no moment of the engine's or of this game's.</exception>
-    internal void CheckMoments(IEnumerable<MomentRule> rules, string source)
-    {
         string[] moments = [.. RoomMoments.All.Concat(Moments).Select(moment => moment.Name)];
         if (rules.FirstOrDefault(rule => !moments.Contains(rule.On)) is { } wrong)
-            throw new ContentException(source, $"has a rule on \"{wrong.On}\", which is none of the game's moments: {string.Join(", ", moments)}.");
+            throw new ContentException(RulesFile, $"has a rule on \"{wrong.On}\", which is none of the game's moments: {string.Join(", ", moments)}.");
+        return rules;
     }
 
     /// <summary>What <paramref name="content"/> says each piece of equipment lets the player do.</summary>
@@ -115,8 +106,7 @@ public abstract partial class GameDefinition : Resource
         EquipmentFile.Length == 0 ? EquipmentAbilities.ByName : EquipmentAbilities.Read(content, EquipmentFile);
 
     /// <summary>
-    /// Every room of the game as <paramref name="content"/> gives them, those of the mods laid over it among them. As the
-    /// game loads, the names their placed things are remembered by are checked across all of them.
+    /// Every room of the game as <paramref name="content"/> gives them, those of the mods laid over it among them.
     /// </summary>
     public virtual IReadOnlyList<string> RoomsIn(ContentLibrary content)
     {
@@ -129,43 +119,6 @@ public abstract partial class GameDefinition : Resource
 
     /// <summary>Every kind of thing a room of this game is made of: the engine's and this game's.</summary>
     public IReadOnlyList<PlacedKind> AllPlacedKinds => [.. PlacedKind.Engine, .. PlacedKinds];
-
-    /// <summary>
-    /// Checks the names things are remembered by across every room (<see cref="RoomsIn"/>): none is shared, and nothing
-    /// that must be remembered is without one.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">A name is shared, or something that must be remembered has none.</exception>
-    /// <remarks>
-    /// The rooms are made from <paramref name="content"/>: a list of rooms found sound with one library is not checked
-    /// again with it until other mods are laid over it, as when many games are started in one process.
-    /// </remarks>
-    public void CheckRememberedNames(ContentLibrary content)
-    {
-        ArgumentNullException.ThrowIfNull(content);
-        IReadOnlyList<string> all = RoomsIn(content);
-        string rooms = $"{content.Layings}\n{string.Join("\n", all)}";
-        HashSet<string> checkedWith = CheckedRoomLists.GetOrCreateValue(content);
-        lock (checkedWith)
-        {
-            if (checkedWith.Contains(rooms))
-                return;
-        }
-
-        var names = new RememberedNames();
-        foreach (string each in all)
-        {
-            Room room = CreateRoom(each, content);
-            names.Add(each, room);
-            room.Free();
-        }
-
-        names.Require();
-        lock (checkedWith)
-            checkedWith.Add(rooms);
-    }
-
-    /// <summary>The lists of rooms whose remembered names were found sound, by the content they were made from.</summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContentLibrary, HashSet<string>> CheckedRoomLists = [];
 
     /// <summary>How many save slots the game has.</summary>
     [Export]

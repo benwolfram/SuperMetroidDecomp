@@ -353,7 +353,7 @@ public sealed class ExampleModChecks
             _loop.Start(_game, new NothingPressed(), ContentLibrary.ForProject(), installed, new SaveFile(Path.Combine(_folder, "saves"), _game.SaveSlots), options);
             TestRunner.Stage.AddChild(_loop);
             _loop.SetPhysicsProcess(false);
-            Expect.Equal("", string.Join("\n", installed.AllSetAside), "the mods are read through and right");
+            Expect.Equal("", string.Join("\n", installed.AllSetAside), "no mod is left out");
         }
 
         public GameSession Session => _loop.Session;

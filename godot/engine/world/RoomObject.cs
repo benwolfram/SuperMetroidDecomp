@@ -19,11 +19,8 @@ namespace Engine.World;
 /// </code>
 /// </remarks>
 [ModKind("object")]
-public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsDefinition, IRemembered, Core.ISoundSource
+public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsDefinition, Core.ISoundSource
 {
-    /// <inheritdoc/>
-    public virtual bool MustBeRemembered => false;
-
     /// <summary>
     /// The data file its values are read from (<see cref="Values"/>); none for a kind that takes nothing from one, as
     /// an item, which reads its item type, and a map station do: it keeps its kind's own values and reads nothing.
@@ -64,14 +61,13 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsD
     [ForMods]
     protected bool IsRemembered => RememberedAs.Length > 0 && Room.Session.Progress.Has(RememberedAs);
 
-    /// <inheritdoc/>
-    void IReadsDefinition.ReadDefinition(ContentLibrary content, string path)
+    /// <summary>Reads its values from its data file, as <paramref name="content"/> gives it.</summary>
+    private void ReadDefinition(ContentLibrary content)
     {
-        DataFile = path;
         RoomObjectValues values = NewValues();
-        content.ReadData(path, values.Deserialize);
+        content.ReadData(DataFile, values.Deserialize);
         _values = values;
-        ContentLibrary.Made(path, () => ReadValues(content));
+        ContentLibrary.Made(DataFile, () => ReadValues(content));
     }
 
     /// <inheritdoc/>
@@ -80,7 +76,7 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsD
         _room = room;
         Position = EntityNode.StartingPlace(this, Position);
         if (DataFile.Length > 0)
-            ((IReadsDefinition)this).ReadDefinition(room.Content, DataFile);
+            ReadDefinition(room.Content);
         else
             _values = NewValues();
 

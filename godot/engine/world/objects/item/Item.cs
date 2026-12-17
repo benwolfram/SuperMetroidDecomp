@@ -85,9 +85,6 @@ public partial class Item : RoomObject, IFinishesAfterMessages
     public bool LiesInShell => Room.Objects.OfType<Barrier>().Any(barrier => barrier.Covers(Area));
 
     /// <inheritdoc/>
-    public override bool MustBeRemembered => true;
-
-    /// <inheritdoc/>
     protected override void OnEnterRoom()
     {
         if (RememberedAs.Length == 0)

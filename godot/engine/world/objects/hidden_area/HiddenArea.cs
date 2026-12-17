@@ -61,9 +61,6 @@ public partial class HiddenArea : RoomObject
     [Export]
     public Rect2I CoverFrom { get; set; }
 
-    /// <inheritdoc/>
-    public override bool MustBeRemembered => true;
-
     /// <summary>The picture it covers with; null for black.</summary>
     private Texture2D? _coverPicture;
 

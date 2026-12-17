@@ -619,10 +619,6 @@ placed from the `ShownView` and fills the display, not the standard screen.
   #4884, #4885), and an MSU-1 music pack, as a zip or a folder of numbered tracks, into one whose tracks lie under the
   pieces' names (`MusicPackImport`, #4873). A mod the
   game makes is named for what it was made of (`InstalledMods.MadeManifest`).
-- A set of mods is read through before anything is played with it (`ModCheck`, #4974): every data file as the game reads it
-  (by the thing made from it, by what it holds, or by the game's own list, `DataForms`), every file one names found, every
-  file of code run, and, where a mod gives a room, the whole world fitted together. A set found right is remembered and not
-  read through again by that version of the game. A mod that is wrong is left out, and the player told.
 - A failure of a mod, as the mods are laid or in play, is a `ModFailure`: the mod, the file, the line and what is wrong. It
   is caught in one place, `GameSession.Step`, which hands play to the game's screen for it (`ModFailureMode`) and goes on
   with nothing of the game it stopped. Every other exception still ends the program.
@@ -729,8 +725,7 @@ freely for the look; they are only off limits as a clock or as a source of gamep
   ran it says so. A check runs whole in one process, in turn, unless it plays many cases and says so
   (`[Check(SplitsCases = true)]`): then every process runs it and plays the cases `CheckShard.Takes` gives it, as the
   glitch checks' capture runner does; one that says so and never asks fails. Cases restarted one after another in one
-  play are played together by one process (`CheckShard.TakesWhole`). A game started many times in one process checks
-  its rooms' remembered names once for a content library (`GameDefinition.CheckRememberedNames`).
+  play are played together by one process (`CheckShard.TakesWhole`).
 - Engine checks use only the engine's own stand-in content, so they pass with `game/` and `assets/` deleted.
   The stand-ins are in `engine/tests/`: `StandInRoom` (terrain, collision and a mover), `StandInWorld` (a session,
   a player and one room, stepped directly), `StandInGame` (two rooms played through the loop and the engine's

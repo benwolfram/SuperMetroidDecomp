@@ -232,14 +232,13 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// <summary>The gameplay random generator.</summary>
     protected GameRandom Random => Room.Session.Random;
 
-    /// <inheritdoc/>
-    void IReadsDefinition.ReadDefinition(ContentLibrary content, string path)
+    /// <summary>Reads its values from its data file, as <paramref name="content"/> gives it.</summary>
+    private void ReadDefinition(ContentLibrary content)
     {
-        DataFile = path;
         EnemyValues values = NewValues();
-        content.ReadData(path, values.Deserialize);
+        content.ReadData(DataFile, values.Deserialize);
         _values = values;
-        ContentLibrary.Made(path, () => ReadValues(content));
+        ContentLibrary.Made(DataFile, () => ReadValues(content));
     }
 
     /// <inheritdoc/>
@@ -251,7 +250,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
         _room = room;
         Position = EntityNode.StartingPlace(this, Position);
         Facing = StartsFacing;
-        ((IReadsDefinition)this).ReadDefinition(room.Content, DataFile);
+        ReadDefinition(room.Content);
         _health = new Health(Values.MaxHealth);
         Body = EntityNode.ColliderOf(this, ColliderRole.Body);
         Solid = EntityNode.ColliderOf(this, ColliderRole.Solid);

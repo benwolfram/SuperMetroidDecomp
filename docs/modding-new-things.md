@@ -318,10 +318,9 @@ a time, as on the cartridge: a new one cuts off the last.
 
 ## When something is wrong
 
-A mod is read through as it is installed, and whenever the mods switched on change: every data file, every file one names, all
-code, and the rooms fitted to the world. If anything is wrong the game says which mod, which file, which line and what, leaves
-the mod out, and goes on without it. An error in code while the game is played stops it on the same screen, with **TITLE** and
-**MODS** beneath. The whole error is in the game's log.
+A file of a mod is read when the game needs it, and code runs when it is called, so a mistake is met where it is. Play then stops
+on a screen that says which mod, which file, which line where there is one, and what is wrong, with **TITLE** and **MODS**
+beneath. The whole error is in the game's log.
 
 **While you make a mod,** start the game with your mod's folder: `SuperMetroidRebirth.exe --mod="C:\path\to\my-mod"`. It is played
 with where it lies, for that run alone, and nothing is installed. On your mod's page **READ AGAIN** takes its files as they are

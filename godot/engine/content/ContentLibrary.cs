@@ -269,16 +269,6 @@ public sealed class ContentLibrary
     /// <summary>Every definition of what is made from the scene at <paramref name="scene"/>, by its path, in order.</summary>
     internal IReadOnlyList<string> DefinitionsOf(string scene) => [.. _textures.Assets.DataHolding(scene).Where(path => SceneOf(path) == scene).Order(StringComparer.Ordinal)];
 
-    /// <summary>
-    /// Every file of the mods laid over the tree, by its path in it, with each folder laid that holds it, the first first:
-    /// not what a mod's folder holds for itself, its manifest and its options' folders.
-    /// </summary>
-    internal IReadOnlyList<(string Path, string Folder)> HeldByMods => [.. _textures.Assets.Held
-        .Where(file => file.Path != InstalledMods.ManifestFile && !file.Path.StartsWith(InstalledMods.OptionsFolder + "/", StringComparison.Ordinal))];
-
-    /// <summary>Whether the tree, or a folder laid over it, holds a file or a picture whose path is like <paramref name="pattern"/>, a <c>*</c> in it standing for any part of one.</summary>
-    internal bool HasLike(string pattern) => _textures.Assets.HasLike(pattern);
-
     /// <summary>Whether the assets tree holds a file at <paramref name="path"/>, or a picture by that name, or a folder laid over it does.</summary>
     public bool Has(string path) => Replacement(path) is not null || (IsPicture(path) ? Pictures.Has(ForSet(path)) : _textures.Assets.TryGetFile(ForSet(path), out _));
 
@@ -349,10 +339,12 @@ public sealed class ContentLibrary
         if (!forControls && path.StartsWith(Input.ControlScheme.Folder + "/", StringComparison.Ordinal))
             throw new ContentException(path, "is a control scheme's code, and nothing else goes by it.");
         string file = Replacement(path) ?? throw new ContentException(path, "is a file of code that no mod laid over the assets holds.");
-        string full = Path.GetFullPath(file);
-        string folder = _textures.Layers.First(layer => full.StartsWith(layer + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
-        return _textures.Code.Load(path, folder, full);
+        return _textures.Code.Load(path, LaidFolderOf(path)!, Path.GetFullPath(file));
     }
+
+    /// <summary>The folder laid over the tree that <paramref name="path"/>'s file is read from, an absolute path; null where it is the tree's own, or there is none.</summary>
+    internal string? LaidFolderOf(string path) => Replacement(path) is { } file
+        ? _textures.Layers.First(layer => Path.GetFullPath(file).StartsWith(layer + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) : null;
 
     /// <summary>Lets go of what mods' code was given of things that are gone, as a room and what stood in it go.</summary>
     internal void LetGoOfGone() => _textures.Code.LetGoOfGone();
@@ -471,6 +463,9 @@ public sealed class ContentLibrary
             throw new ContentException(path, exception.Message, exception);
         }
     }
+
+    /// <summary>What a file of code a mod holds ends in.</summary>
+    public const string CodeEnding = ".luau";
 
     /// <summary>What a picture's map of regions is named: the picture's own name with this in place of its ending.</summary>
     public const string RegionMapEnding = ".regions.png";

@@ -67,7 +67,6 @@ public sealed partial class InstalledMods
 
     private readonly List<InstalledMod> _mods = [];
     private readonly List<string> _sources = [];
-    private readonly List<string> _checked = [];
 
     /// <summary>The versions kept for saved games that were looked for so far, by what each saved game keeps of it.</summary>
     private readonly Dictionary<(string Id, string Version, string Hash), InstalledMod> _found = [];
@@ -113,7 +112,6 @@ public sealed partial class InstalledMods
         foreach (Rebirth.Values.InstalledModData mod in installed.Mods)
             _mods.Add(Load(mod.Id, mod.Folder ?? KeptByVersion(mod.Id), mod.On, mod.Options ?? []));
         _sources.AddRange(installed.Sources);
-        _checked.AddRange(installed.Checked ?? []);
         if (installed.Mods.Any(mod => mod.Folder is null))
             Save();
     }
@@ -264,7 +262,6 @@ public sealed partial class InstalledMods
     {
         for (int at = 0; at < _mods.Count; at++)
             _mods[at] = LoadFrom(_mods[at].Folder, _mods[at].Id, _mods[at].On, _mods[at].Options.ToDictionary(option => option.Id, option => option.On)) with { IsTemporary = _mods[at].IsTemporary, InPlaceOf = _mods[at].InPlaceOf };
-        _checked.Clear();
         Changed();
     }
 
@@ -327,22 +324,6 @@ public sealed partial class InstalledMods
 
         return null;
     }
-
-    /// <summary>Whether the files of the folders <paramref name="layers"/>, laid in that order, were read through by the running game's version and found right.</summary>
-    internal bool AreChecked(IReadOnlyList<string> layers) => _checked.Contains(SetOf(layers));
-
-    /// <summary>The files of the folders <paramref name="layers"/>, laid in that order, are right.</summary>
-    internal void NoteChecked(IReadOnlyList<string> layers)
-    {
-        // The files of one played with where it lies may be others by the next start, with nothing to tell.
-        if (layers.Any(layer => HolderOf(layer)?.Mod.IsTemporary == true))
-            return;
-        _checked.Add(SetOf(layers));
-        Save();
-    }
-
-    private string SetOf(IReadOnlyList<string> layers) =>
-        $"{NuGetVersion.Running()}|{string.Join('|', layers.Select(layer => Path.GetRelativePath(_folder, layer).Replace(Path.DirectorySeparatorChar, '/')))}";
 
     /// <summary>
     /// Another folder of mods, at <paramref name="folder"/>, with <paramref name="play"/> installed there and switched on,
@@ -468,12 +449,11 @@ public sealed partial class InstalledMods
     }
 
     /// <summary>
-    /// The files of the mod <paramref name="id"/> are others now, or gone: the list is written, every set of mods is to be
-    /// read through again, and the versions of it neither installed nor needed by a saved game are taken away.
+    /// The files of the mod <paramref name="id"/> are others now, or gone: the list is written, and the versions of it
+    /// neither installed nor needed by a saved game are taken away.
     /// </summary>
     private void FilesChanged(string id)
     {
-        _checked.Clear();
         Changed();
         string? installed = _mods.FirstOrDefault(mod => mod.Id == id)?.Folder;
         HashSet<string> needed = [.. _neededBySaves().Where(saved => saved.Id == id).Select(saved => $"{saved.Version}|{saved.Hash}")];
@@ -811,7 +791,6 @@ public sealed partial class InstalledMods
                 Options = mod.Options.Count == 0 ? null : mod.Options.ToDictionary(option => option.Id, option => option.On),
             })],
             Sources = [.. _sources],
-            Checked = _checked.Count == 0 ? null : _checked,
         };
         File.WriteAllText(Path.Combine(_folder, ListFile), installed.Serialize());
     }

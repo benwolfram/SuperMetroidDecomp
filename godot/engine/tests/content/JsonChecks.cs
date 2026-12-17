@@ -88,6 +88,14 @@ public sealed class JsonChecks
     }
 
     [Check]
+    public void EachValueHeldWholeSaysTheLineItBeginsOn()
+    {
+        var held = (JsonObject)JsonValue.Parse("{\n\"a\": 1, \"b\": [\n2,\n\n{ \"c\":\ntrue }],\n// said\n\"d\": \"e\" }");
+        var items = (JsonArray)held["b"]!;
+        Expect.Equal("1 2 2 3 5 6 8", $"{held.Line} {held["a"]!.Line} {items.Line} {items.Items[0].Line} {items.Items[1].Line} {((JsonObject)items.Items[1])["c"]!.Line} {held["d"]!.Line}");
+    }
+
+    [Check]
     public void AnUnknownNameOfAnEnumIsNamedWithTheNamesItMayBe()
     {
         Expect.Equal("\"shade\" is \"red\", which is not one of: deep_blue, light_green (line 1).",
