@@ -162,6 +162,12 @@ public sealed record DisplaySettings
     /// <summary>The weapon readout (#4813) on the HUD styles that are not the cartridge's: small by default.</summary>
     public ReadoutSize WeaponReadout { get; init; } = ReadoutSize.Small;
 
+    /// <summary>
+    /// DARK CORNERS: with the VISOR HUD, whether the glass darkens the room toward its corners, as a curved lens does. On
+    /// by default.
+    /// </summary>
+    public bool DarkCorners { get; init; } = true;
+
     /// <summary>Whether the weapon readout is shown: with WEAPON SELECT MODERN, at its size; with CLASSIC, not at all (#5363).</summary>
     public bool ShowsReadout => WeaponSelect == WeaponSelectStyle.Modern;
 

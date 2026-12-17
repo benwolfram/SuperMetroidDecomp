@@ -2365,11 +2365,29 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// </summary>
     protected override void OnRoomDamage(string source)
     {
+        if (source == HeatName)
+            HeatedAt = Room.Session.UpdateNumber;
         if (Values.RoomDamageSound.Length > 0 && Values.RoomDamageSoundEvery > 0 && Room.Session.Clock.Updates % Values.RoomDamageSoundEvery == 0
             && Inventory.Amount(Inventory.Energy) >= Values.RoomDamageSoundLeastEnergy)
         {
             Room.Session.Sounds.Request(Values.RoomDamageSound, channel: "samus", priority: source == HeatName ? SoundPriority.Normal : SoundPriority.Low);
         }
+    }
+
+    /// <summary>
+    /// The game's update (GameSession.UpdateNumber, which never wraps as the clock does) the room's heat last burned her
+    /// on, a liquid's burning aside; long before any update if it never has.
+    /// </summary>
+    public long HeatedAt { get; private set; } = long.MinValue / 2;
+
+    /// <summary>The game's update (GameSession.UpdateNumber) her suit last kept a room's heat off her; long before any update if it never has.</summary>
+    public long ShieldedAt { get; private set; } = long.MinValue / 2;
+
+    /// <inheritdoc/>
+    protected override void OnRoomDamageCancelled(string source)
+    {
+        if (source == HeatName)
+            ShieldedAt = Room.Session.UpdateNumber;
     }
 
     /// <summary>What her suit divides damage by: a hit's, her ongoing damage's and a Metroid's drain.</summary>

@@ -27,4 +27,33 @@ public sealed class VisorEffectsChecks
         Expect.True(strong > 0.99f && weak > 0.5f && weak < 0.65f && rest < 0.01f);
         Expect.Equal(VisorCues.Beat(5), VisorCues.Beat(5 + VisorCues.BeatUpdates));
     }
+
+    [Check]
+    public void TheGlassDarkensItsCornersUntilDarkCornersIsTurnedOff()
+    {
+        Expect.True(new DisplaySettings().DarkCorners);
+        Expect.False(new DisplaySettings { DarkCorners = false }.DarkCorners);
+    }
+
+    [Check]
+    public void AWarningComesOnOverItsUpdatesAndGoesOverItsOwn()
+    {
+        float level = 0;
+        for (int update = 1; update < VisorCues.HeatOnUpdates; update++)
+            level = VisorCues.Eased(level, true, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates);
+        Expect.True(level < 1);
+        level = VisorCues.Eased(level, true, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates);
+        Expect.Equal(1f, VisorCues.Eased(level, true, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates));
+        for (int update = 1; update < VisorCues.HeatOffUpdates; update++)
+            level = VisorCues.Eased(level, false, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates);
+        Expect.True(level > 0);
+        Expect.Equal(0f, VisorCues.Eased(level, false, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates));
+    }
+
+    [Check]
+    public void TheGlasssShadersCompile()
+    {
+        Expect.True(new Shader { Code = VisorCorners.Code }.GetShaderUniformList().Count > 0, "the corners and warnings on the visor's glass compile");
+        Expect.True(new Shader { Code = VisorHud.FogShader }.GetShaderUniformList().Count > 0, "the fog on the visor's glass compiles");
+    }
 }

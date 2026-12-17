@@ -3048,7 +3048,11 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
             else
             {
                 if (IsCancelled(source))
+                {
+                    if (amount > 0)
+                        OnRoomDamageCancelled(source);
                     continue;
+                }
                 hundredths += amount;
             }
 
@@ -3155,6 +3159,14 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// </summary>
     /// <param name="source">What does the damage, by the name it is cancelled by.</param>
     protected virtual void OnRoomDamage(string source)
+    {
+    }
+
+    /// <summary>
+    /// Told on each update the room would do ongoing damage from <paramref name="source"/> where the player is, other
+    /// than its liquid's, but their equipment cancels it. The engine's player does nothing.
+    /// </summary>
+    protected virtual void OnRoomDamageCancelled(string source)
     {
     }
 

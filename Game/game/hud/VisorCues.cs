@@ -21,4 +21,17 @@ public static class VisorCues
         static float Bump(float at) => Mathf.Exp(-at * at / 0.003f);
         return Math.Max(Math.Max(Bump(phase), Bump(phase - 1)), 0.6f * Bump(phase - 0.2f));
     }
+
+    /// <summary>How many updates the glass's heat takes to come on in full, and to go.</summary>
+    public const int HeatOnUpdates = 20, HeatOffUpdates = 30;
+
+    /// <summary>How many updates the line her suit holds against heat takes to come on in full, and to go.</summary>
+    public const int ShieldUpdates = 40;
+
+    /// <summary>
+    /// A warning's level, from nought to one, an update after <paramref name="level"/>: rising toward one over
+    /// <paramref name="up"/> updates while <paramref name="on"/>, else falling to nought over <paramref name="down"/>.
+    /// </summary>
+    public static float Eased(float level, bool on, int up, int down) =>
+        Math.Clamp(level + (on ? 1f / up : -1f / down), 0, 1);
 }

@@ -425,6 +425,10 @@ public partial class OptionsMenuMode : GameMode
             [
                 new(Words("menu_style"), () => ChoiceWords("hud_style", settings.Get<DisplaySettings>().HudStyle.ToString()),
                     by => settings.Update<DisplaySettings>(group => group with { HudStyle = SettingChoices.Stepped(group.HudStyle, Enum.GetValues<HudStyle>(), by) }), About: About("menu_hud_style")),
+                // The glass's dark corners, the VISOR HUD's alone: on the other styles it is held, and shows OFF.
+                Toggle("menu_dark_corners", () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Visor && settings.Get<DisplaySettings>().DarkCorners,
+                        on => Session.Configuration.Update<DisplaySettings>(group => group with { DarkCorners = on }))
+                    with { Locked = () => settings.Get<DisplaySettings>().HudStyle != HudStyle.Visor, Sub = true },
                 new(Words("menu_weapon_select"), () => ChoiceWords("weapon_select", settings.Get<DisplaySettings>().WeaponSelect.ToString()),
                     by => settings.Update<DisplaySettings>(group => group with { WeaponSelect = SettingChoices.Stepped(group.WeaponSelect, Enum.GetValues<WeaponSelectStyle>(), by) }),
                     () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic, HeldWhy: WordsIfHad("menu_held_hud_classic")),
