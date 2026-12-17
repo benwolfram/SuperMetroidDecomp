@@ -331,10 +331,11 @@ public partial class FxShots : Node
     [
         // The screen the touch controls are moved and resized on (#5084): as it opens; JUMP dragged left and made larger by its
         // handle; and then left by a tap on BACK, the controls so over play; CLASSIC's; and as it lies over the options, at home
-        // and over the paused game, and left for them.
+        // and over the paused game, and left for them. "reset" drags and resizes JUMP as "dragged" does and taps RESET TO DEFAULT.
         ("touchlayout_opens", Landing, "AtGunship", -1, -1, Facing.Right, false, 30),
         ("touchlayout_dragged_swipe20to40x446y218left60_swipe50to70x347y179up20", Landing, "AtGunship", -1, -1, Facing.Right, false, 90),
         ("touchlayout_left_swipe20to40x446y218left60_swipe50to70x347y179up20_touch100to103x240y135_set-touch_controls=true", Landing, "AtGunship", -1, -1, Facing.Right, false, 180),
+        ("touchlayout_reset_swipe20to40x446y218left60_swipe50to70x347y179up20_touch100to103x240y163", Landing, "AtGunship", -1, -1, Facing.Right, false, 180),
         ("touchlayout_classic_set-touch_scheme=CLASSIC", Landing, "AtGunship", -1, -1, Facing.Right, false, 30),
         ("touchlayout_home", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
         ("touchlayout_overgame", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),

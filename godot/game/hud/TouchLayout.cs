@@ -96,6 +96,16 @@ public sealed class TouchLayout
         Stand(laid);
     }
 
+    /// <summary>Puts every control back where its scheme lays it, as large as that has it: the player's changes of this scheme's are gone, and another's stay.</summary>
+    public void Reset()
+    {
+        foreach (Laid laid in _laid)
+        {
+            laid.Setting.Clear(_session.Options.Settings);
+            Stand(laid);
+        }
+    }
+
     /// <summary>Puts a control where it stands: as the player has it, kept whole on the display, or as its scheme lays it.</summary>
     private void Stand(Laid laid)
     {

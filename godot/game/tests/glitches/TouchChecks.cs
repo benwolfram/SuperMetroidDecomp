@@ -279,6 +279,34 @@ public sealed class TouchChecks
         Expect.True(jump.Size.X >= jump.GetNode<Label>("Words").Text.Length * OptionsMenuLook.CellWidth, $"its words fit in it, {jump.Size.X} wide");
     }
 
+    /// <summary>
+    /// RESET TO DEFAULT on the screen the controls are moved on (#5084) puts each of the scheme's back where it was at first, as
+    /// large, and over play too; what the player changed of another scheme's stays.
+    /// </summary>
+    [Check]
+    public void ResetPutsTheSchemesControlsBack()
+    {
+        using GlitchPlay play = Layout("MODERN");
+        Dictionary<string, string> settings = play.Session.Options.Settings;
+        var classic = new TouchPlaceSetting("CLASSIC", Controls.A);
+        classic.Set(settings, new Vector2I(100, 100), 40);
+        Rect2 jump = Laid(play, "jump").GetRect(), shot = Laid(play, "shot").GetRect();
+        DragFrom(play, shot.GetCenter(), new Vector2(-40, -60));
+        DragFrom(play, jump.GetCenter(), new Vector2(-60, -40));
+        DragFrom(play, Handle(play), new Vector2(-20, -20));
+        Expect.True(Laid(play, "jump").GetRect() != jump && Laid(play, "shot").GetRect() != shot, "both were changed");
+
+        play.PointAt(play.Session.Mode.GetNode<Control>("Screen/Reset"), press: true);
+        Expect.True(play.Session.Mode is TouchLayoutMode, "the screen stays");
+        Expect.Equal(jump, Laid(play, "jump").GetRect(), "JUMP as it was at first");
+        Expect.Equal(shot, Laid(play, "shot").GetRect(), "SHOT as it was at first");
+        Expect.True(classic.In(play.Session.Settings) is not null, "CLASSIC's change stays");
+
+        play.PointAt(play.Session.Mode.GetNode<Control>("Screen/Back"), press: true);
+        play.Step();
+        Expect.Equal(jump, Overlay(play, "jump").GetRect(), "over play");
+    }
+
     /// <summary>The stick's zones grow with it (#5084): half as large again, the pull that only turned her turns her yet at half as far again, and the one that moved her moves her.</summary>
     [Check]
     public void TheSticksZonesGrowWithIt()

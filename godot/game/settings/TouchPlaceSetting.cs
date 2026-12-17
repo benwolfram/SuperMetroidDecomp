@@ -33,5 +33,12 @@ public sealed class TouchPlaceSetting(string scheme, string control) : Setting($
         layer[Name] = $"{SettingValues.Written(at.X)} {SettingValues.Written(at.Y)} {SettingValues.Written(width)}";
     }
 
+    /// <summary>Takes the player's change of it out of <paramref name="layer"/>, so that it stands as its scheme lays it.</summary>
+    public void Clear(Dictionary<string, string> layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+        layer.Remove(Name);
+    }
+
     private static int? Whole(string text) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int value) ? value : null;
 }
