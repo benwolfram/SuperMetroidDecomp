@@ -35,8 +35,8 @@ public partial class ParticleRain : OverlayEffect
         public float Left;
     }
 
-    /// <summary>How many drops of each sheet fall at once.</summary>
-    private const int NearDrops = 600, FarDrops = 450;
+    /// <summary>How many drops of each sheet fall at once. The visor's glass catches its share of the nearer sheet (<see cref="GlassDrops"/>).</summary>
+    public const int NearDrops = 600, FarDrops = 450;
 
     /// <summary>How far the steady wind carries a drop across for each pixel it falls.</summary>
     private const float SteadyWind = 0.16f;

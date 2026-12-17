@@ -8,8 +8,8 @@ namespace Game;
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
 /// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
-/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; and it marks the strip's item selected.
-/// At her death her suit powers down, and the HUD with it, and the visor comes away from her face.
+/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; rain gathers and runs on its
+/// glass (<see cref="GlassDrops"/>); and it marks the strip's item selected. At her death her suit powers down, and the HUD with it, and the visor comes away from her face.
 /// </summary>
 public sealed partial class VisorHud : VisorGlass
 {
@@ -32,6 +32,7 @@ public sealed partial class VisorHud : VisorGlass
     public VisorHud(int layer)
     {
         _glass = new CanvasLayer { Name = "Glass", Layer = layer - 1 };
+        _glass.AddChild(_dropsView);
         _glass.AddChild(_corners);
         _glass.AddChild(_lens);
         AddChild(_glass);
@@ -67,6 +68,7 @@ public sealed partial class VisorHud : VisorGlass
             Vector2I moved = _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit);
             _moved = moves ? moved : Vector2I.Zero;
             _hurt = hit ? 1 : Math.Max(0, _hurt - 1f / 14);
+            StepWater(session, samus, hit, moves);
         }
 
         float on = moves ? _updates / 60f : LongOn;
@@ -163,6 +165,7 @@ void fragment() {
     {
         (_session, _dying, _updates, _glass.Layer) = (null, -1, 0, layer);
         (_corners.Visible, _lens.Visible) = (true, false);
+        RestWater();
     }
 
     /// <inheritdoc/>
@@ -216,6 +219,7 @@ void fragment() {
         lens.SetShaderParameter("lift_y", moves ? 0.55f * lift * lift : 0);
         lens.SetShaderParameter("gone", eased);
         _lens.Visible = lift < 1;
+        DryWater(moves ? 1 + 0.3f * eased : 1, moves ? 0.55f * lift * lift : 0, eased);
     }
 
     /// <summary>
