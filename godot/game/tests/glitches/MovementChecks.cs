@@ -1822,7 +1822,7 @@ public sealed class MovementChecks
                 inUse++;
                 return inUse switch
                 {
-                    <= 40 => [Actions.AngleUp],
+                    <= 40 => [Actions.MenuPageRight],
                     200 when switchesOff => [GameAction.MenuDown],
                     210 when switchesOff => [GameAction.Jump, GameAction.Confirm],
                     220 when mode == 2 => [GameAction.Jump, GameAction.Confirm],
@@ -5351,7 +5351,7 @@ public sealed class MovementChecks
                 {
                     inUse++;
                     if (inUse <= 40)
-                        held.Add(Actions.AngleUp);
+                        held.Add(Actions.MenuPageRight);
                     if (inUse > 220)
                         held.Add(GameAction.Pause);
                     if (mode == 1 && inUse == 200)

@@ -281,7 +281,7 @@ public sealed class ReduxSpazerPlasmaChecks
             }
 
             inUse++;
-            GameAction[] now = inUse <= 40 ? [Actions.AngleUp] : presses.GetValueOrDefault(inUse, []);
+            GameAction[] now = inUse <= 10 ? [Actions.MenuPageRight] : presses.GetValueOrDefault(inUse, []);
             play.Step(now);
         }
 

@@ -103,7 +103,7 @@ public sealed class ReduxColouredSamusChecks
                 throw new CheckFailedException("The pause screen did not come into use.");
             bool used = play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse };
             inUse += used ? 1 : 0;
-            play.Step(used && inUse <= 40 ? [Actions.AngleUp] : []);
+            play.Step(used && inUse <= 10 ? [Actions.MenuPageRight] : []);
         }
 
         return play;
