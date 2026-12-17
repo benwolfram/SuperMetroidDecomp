@@ -248,7 +248,9 @@ public partial class Hud : GameHud
         Inventory inventory = samus.Inventory;
         var pictures = new List<(Texture2D, Vector2I, Color)>();
         var marks = new List<(Rect2I, Color)>();
-        void Draw(string picture, Vector2I at) => pictures.Add((content.LoadTexture(picture), at, Colors.White));
+        string style = PlayerSettings.HudStyle.In(session.Settings);
+        // Off the strip its pictures lie over the room without the strip's black behind them.
+        void Draw(string picture, Vector2I at) => pictures.Add((style == PlayerSettings.ClassicHud ? content.LoadTexture(picture) : WithoutBlack(content.LoadTexture(picture)), at, Colors.White));
 
         // On a display wider than the standard screen her energy keeps to its left edge and the map to its right;
         // what she carries stays in the middle. Each part of the strip moves with what lies on it.
@@ -257,7 +259,6 @@ public partial class Hud : GameHud
         var right = new Vector2I(display.Size.X - display.Standard.X - display.Margin.X, 0);
         Vector2I[] sides = [left, Vector2I.Zero, right];
         (Texture2D Picture, int From)[] parts = _templateParts ??= CutTemplate(content);
-        string style = PlayerSettings.HudStyle.In(session.Settings);
         ShowStyle(style);
         if (style == PlayerSettings.ClassicHud)
         {
@@ -265,7 +266,7 @@ public partial class Hud : GameHud
                 pictures.Add((parts[part].Picture, new Vector2I(parts[part].From, 0) + sides[part], Colors.White));
         }
         else
-            pictures.Add((_energyLabel ??= new AtlasTexture { Atlas = content.LoadTexture(_template), Region = new Rect2(0, 24, 48, 8) }, new Vector2I(0, 24) + left, Colors.White));
+            pictures.Add((_energyLabel ??= Unblack(ContentLibrary.PixelsOf(content.LoadTexture(_template)).GetRegion(new Rect2I(0, 24, 48, 8))), new Vector2I(0, 24) + left, Colors.White));
 
         // Her energy's part of the strip and the map's are controls, where they lie on the display.
         (_energyControl.Position, _energyControl.Size) = (new Vector2I(parts[0].From, 0) + sides[0], parts[0].Picture.GetSize());
@@ -417,7 +418,30 @@ public partial class Hud : GameHud
     private ScreenCover? _band;
     private CanvasGroup? _visor;
     private CanvasLayer? _glass;
-    private AtlasTexture? _energyLabel;
+    private Texture2D? _energyLabel;
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Texture2D, Texture2D> Unblacked = [];
+
+    /// <summary>
+    /// <paramref name="picture"/> with its black clear: the strip's pictures are drawn on its black, which off the strip
+    /// would be a dark plate over the room. The light's own edge lies round them instead.
+    /// </summary>
+    internal static Texture2D WithoutBlack(Texture2D picture) => Unblacked.GetValue(picture, static picture => Unblack(ContentLibrary.PixelsOf(picture)));
+
+    // The pixels of image, read at the game's size, with its black clear.
+    private static ImageTexture Unblack(Image image)
+    {
+        image.Convert(Image.Format.Rgba8);
+        for (int y = 0; y < image.GetHeight(); y++)
+        {
+            for (int x = 0; x < image.GetWidth(); x++)
+            {
+                Color colour = image.GetPixel(x, y);
+                if (colour.R + colour.G + colour.B < 0.06f)
+                    image.SetPixel(x, y, Colors.Transparent);
+            }
+        }
+        return ImageTexture.CreateFromImage(image);
+    }
     private string _style = PlayerSettings.ClassicHud;
     private int _styleUpdates;
     private long _seenHurt = long.MinValue / 2;
@@ -545,7 +569,8 @@ public partial class Hud : GameHud
         static Color GreenOf(Texture2D picture)
         {
             Color best = new(0.3f, 0.9f, 0.3f);
-            if (picture.GetImage() is not { } image || image.IsCompressed())
+            Image image = ContentLibrary.PixelsOf(picture);
+            if (image.IsCompressed())
                 return best;
             float most = 0;
             for (int y = 0; y < image.GetHeight(); y++)

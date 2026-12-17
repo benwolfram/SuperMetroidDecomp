@@ -168,6 +168,12 @@ public static class PlayerSettings
     public static readonly ChoiceSetting HudStyle = new("hud_style", [ClassicHud, FloatingHud, VisorHud], new Dictionary<string, string> { ["VISOR_STATIC"] = VisorHud });
 
     /// <summary>
+    /// Whether the game's own light is on the glass of Samus's visor: with the VISOR HUD all of it is, its countdown,
+    /// warnings, game over page and written messages with the HUD; with the others each keeps the cartridge's look.
+    /// </summary>
+    public static bool MessagesOnVisor(SettingValues settings) => HudStyle.In(settings) == VisorHud;
+
+    /// <summary>
     /// The scheme of the controls laid over play (#4814): MODERN, the default (#4839), a stick, shoot and jump; CLASSIC, the
     /// cartridge's controller; or a mod's (<see cref="Schemes.InstalledSchemes"/>).
     /// </summary>

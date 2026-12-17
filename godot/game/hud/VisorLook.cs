@@ -20,9 +20,8 @@ uniform vec2 screen_px = vec2(426.0, 240.0);
 uniform float lit = 1.0;
 uniform float t_on = 0.0;
 uniform float light = 0.7;
-uniform float glow = 0.6;
-uniform float depth = 0.45;
-uniform float cover = 0.7;
+uniform float glow = 0.18;
+uniform float depth = 0.135;
 
 vec2 bend(vec2 q, float k) { vec2 p = q - 0.5; return 0.5 + p * (1.0 + k * dot(p, p)); }
 vec4 H(vec2 q) { return textureLod(hud, q, 0.0); }
@@ -57,8 +56,9 @@ void fragment() {
 		float a = m.a * vis;
 		vec2 px = 1.0 / screen_px;
 		float n = 0.0;
-		for (int j = 0; j < 8; j++) { vec2 d = vec2(cos(float(j) * 0.785), sin(float(j) * 0.785)) * px; n = max(n, max(H(cq + d).a, H(cq + d * 2.0).a * 0.7)); }
-		float halo = min(1.0, cover * 1.4) * n * (1.0 - m.a) * vis;
+		// A dark edge one pixel wide round what it shows, so its light reads over a bright room; lit, a little darker.
+		for (int j = 0; j < 8; j++) { vec2 d = vec2(cos(float(j) * 0.785), sin(float(j) * 0.785)) * px; n = max(n, H(cq + d).a); }
+		float halo = mix(0.55, 0.7, lit) * n * (1.0 - m.a) * vis;
 		vec3 hc = col * vis * g;
 		vec3 b = vec3(0.0);
 		for (int j = 0; j < 12; j++) { vec2 d = vec2(cos(float(j) * 0.5236), sin(float(j) * 0.5236)) * vec2(0.006, 0.011); b += H(cq + d).rgb; }
