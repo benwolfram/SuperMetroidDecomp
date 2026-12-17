@@ -96,17 +96,17 @@ public sealed class VisorMotion
     private Vector2 _at, _speed, _last, _moving, _settled;
     private bool _started, _wasOnGround = true;
     private float _shake;
-    private int _energy, _updates;
+    private int _updates;
 
-    public Vector2I Step(Vector2 position, bool onGround, int energy)
+    public Vector2I Step(Vector2 position, bool onGround, bool hit)
     {
         _updates++;
         if (!_started)
-            (_started, _last, _energy) = (true, position, energy);
+            (_started, _last) = (true, position);
         Vector2 moved = position - _last;
         _last = position;
-        // A door moves her far in one update: no movement to follow.
-        if (moved.Length() > 12)
+        // A door moves her far in one update, further than a shinespark: no movement to follow.
+        if (moved.Length() > 48)
             moved = Vector2.Zero;
         _moving = _moving.Lerp(moved, 0.35f);
         _settled = _settled.Lerp(_moving, 0.08f);
@@ -115,9 +115,9 @@ public sealed class VisorMotion
         var target = new Vector2(Mathf.Clamp(-change.X * 0.8f, -2, 2), Mathf.Clamp(-change.Y * 0.5f, -2, 2));
         if (onGround && !_wasOnGround)
             _speed.Y += Math.Min(2.2f, Math.Max(0, _moving.Y) * 0.5f + 0.5f);
-        if (energy < _energy)
+        if (hit)
             _shake = 12;
-        (_wasOnGround, _energy) = (onGround, energy);
+        _wasOnGround = onGround;
         _speed += (target - _at) * 0.22f;
         _speed *= 0.6f;
         _at += _speed;

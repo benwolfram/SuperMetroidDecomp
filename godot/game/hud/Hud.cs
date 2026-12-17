@@ -154,6 +154,8 @@ public partial class Hud : GameHud
     {
         HudValues data = Values;
         _template = data.Template;
+        // The strip's parts and the energy label are cut from its picture again, which may now be another.
+        (_templateParts, _energyLabel) = (null, null);
         Fill(_digits, data.Digits, "digits");
         Fill(_ammoDigits, data.AmmoDigits, "ammo_digits");
         _tankFull = data.TankFull;
@@ -181,7 +183,7 @@ public partial class Hud : GameHud
         (_timerLabel, _timerLabelWords, _timerFigures, _timerLabelAt) = (timer.Label, timer.LabelWords, timer.Figures, Place(timer.LabelAt));
         if (_timer is not null)
         {
-            RemoveChild(_timer);
+            _timer.GetParent()?.RemoveChild(_timer);
             _timer.QueueFree();
             _timer = null;
         }
@@ -418,6 +420,7 @@ public partial class Hud : GameHud
     private AtlasTexture? _energyLabel;
     private string _style = PlayerSettings.ClassicHud;
     private int _styleUpdates;
+    private long _seenHurt = long.MinValue / 2;
     private VisorMotion _motion = new();
     private Vector2 _markFrom, _markTo, _markAt;
     private int _markUpdates = -1;
@@ -465,6 +468,7 @@ public partial class Hud : GameHud
                 MoveChild(minimap, HudCanvasNode.GetIndex() + 1);
         }
         _band!.Visible = classic;
+        // Her energy is followed afresh: what she lost while another style showed is no hit.
         (_style, _styleUpdates, _motion, _markUpdates) = (style, 0, new VisorMotion(), -1);
         ShowGlass();
     }
@@ -493,8 +497,11 @@ public partial class Hud : GameHud
         // FLOATING is the strip's pictures over the room with only a dark edge round them; VISOR is them as the visor's
         // light, moving with Samus.
         bool lit = style != PlayerSettings.FloatingHud;
+        // A hit shakes the visor, once; energy lost any other way (the room's heat, a liquid, a shinespark) does not.
+        bool hit = samus.HurtAt != _seenHurt && session.Clock.Updates - samus.HurtAt <= 1;
+        _seenHurt = samus.HurtAt;
         Vector2I moved = style == PlayerSettings.VisorHud
-            ? _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, samus.Inventory.Amount(Inventory.Energy))
+            ? _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit)
             : Vector2I.Zero;
         var material = (ShaderMaterial)_visor!.Material;
         material.SetShaderParameter("parts", rects);

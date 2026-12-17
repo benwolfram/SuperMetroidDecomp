@@ -198,6 +198,19 @@ public sealed class PlayerChecks
     }
 
     [Check]
+    public void AHitIsNotedAndEnergyLostAnyOtherWayIsNot()
+    {
+        using var world = new StandInWorld(OpenRoom).StartAt(100, 80).Setup();
+        long before = world.Player.HurtAt;
+        world.Player.Inventory.Lose(Inventory.Energy, 10);
+        world.Step(1);
+        Expect.Equal(before, world.Player.HurtAt);
+
+        world.Player.TakeHit(new Hit(30, HitSide.Enemies, HitKind.Contact), world.Player.Hurtbox);
+        Expect.Equal(world.Player.Room.Session.Clock.Updates, world.Player.HurtAt);
+    }
+
+    [Check]
     public void LosingAllEnergyStartsThePlayerDying()
     {
         using var world = new StandInWorld(OpenRoom).StartAt(100, 80).Setup();
