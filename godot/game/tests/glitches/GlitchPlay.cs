@@ -93,8 +93,8 @@ public sealed class GlitchPlay : IDisposable
             ? ProjectMods.InstallInto(Path.Combine(_saves, Engine.Content.InstalledMods.Folder), ids)
             : Engine.Content.InstalledMods.None;
 
-        // The world of the rooms is worked out first, which makes each room once: what a check keeps of what it furnishes
-        // its room with is then the room's in play, made last.
+        // The world of the rooms is worked out first, which makes a room built by a check once: what the check keeps of what
+        // it furnishes the room with is then the room's in play, made last.
         WorldIndex.Of(definition, content);
         _loop.Start(definition, new NothingPressed(), content, mods, new SaveFile(_saves, definition.SaveSlots), options);
         TestRunner.Stage.AddChild(_loop);

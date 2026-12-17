@@ -1,14 +1,13 @@
 using System.Runtime.CompilerServices;
 using Engine.Content;
 using Engine.Core;
-using Engine.World.Objects;
 using Godot;
 
 namespace Engine.World;
 
 /// <summary>
-/// The world as its rooms' scenes give it: every exit as authored, every place an item lies, the place of every room on
-/// the maps and its shape there, and the room of every entry point, read from every room of the game once. It is the
+/// The world as its rooms' files give it: every exit as authored, every place an item lies, the place of every room on
+/// the maps and its shape there, and the room of every entry point, read from every room's file once (<see cref="RoomOutline"/>). It is the
 /// template a game's layout is made from (<see cref="Authored"/>, <see cref="Laid"/>), and what a passage between rooms
 /// knows of an exit before its room is made (<see cref="Exit"/>).
 /// </summary>
@@ -136,8 +135,8 @@ public sealed class WorldIndex
     }
 
     /// <summary>
-    /// The world of <paramref name="definition"/>'s rooms (<see cref="GameDefinition.RoomsIn"/>), made from
-    /// <paramref name="content"/>: read once for a list of rooms and a library, until other mods are laid over it.
+    /// The world of <paramref name="definition"/>'s rooms (<see cref="GameDefinition.RoomsIn"/>), as
+    /// <paramref name="content"/> gives them: read once for a list of rooms and a library, until other mods are laid over it.
     /// </summary>
     public static WorldIndex Of(GameDefinition definition, ContentLibrary content)
     {
@@ -148,33 +147,22 @@ public sealed class WorldIndex
         Dictionary<string, WorldIndex> made = Made.GetOrCreateValue(content);
         lock (made)
         {
-            if (made.TryGetValue(rooms, out WorldIndex? index))
-                return index;
+            if (made.TryGetValue(rooms, out WorldIndex? known))
+                return known;
         }
 
-        var scanned = new List<(string Scene, Room Room)>();
-        try
-        {
-            foreach (string scene in all)
-                scanned.Add((scene, definition.CreateRoom(scene, content)));
-            WorldIndex index = Of(scanned);
-            lock (made)
-                made[rooms] = index;
-            return index;
-        }
-        finally
-        {
-            foreach ((_, Room room) in scanned)
-                room.Free();
-        }
+        WorldIndex index = Of(all.Select(scene => definition.OutlineOf(scene, content)));
+        lock (made)
+            made[rooms] = index;
+        return index;
     }
 
-    /// <summary>The world of <paramref name="rooms"/>, each made from the scene given beside it and not yet set up.</summary>
+    /// <summary>The world of <paramref name="rooms"/>.</summary>
     /// <exception cref="InvalidOperationException">
     /// An exit leads to an exit the rooms have not, an item has no type or no name to be remembered by, or shares it,
     /// or two rooms have an entry point of one name.
     /// </exception>
-    public static WorldIndex Of(IEnumerable<(string Scene, Room Room)> rooms)
+    public static WorldIndex Of(IEnumerable<RoomOutline> rooms)
     {
         ArgumentNullException.ThrowIfNull(rooms);
         var exits = new Dictionary<ExitRef, AuthoredExit>();
@@ -183,24 +171,24 @@ public sealed class WorldIndex
         var shapes = new Dictionary<string, (IReadOnlyList<Vector2I> Cells, Vector2I CellSize)>(StringComparer.Ordinal);
         var entryRooms = new Dictionary<string, string>(StringComparer.Ordinal);
         var mistakes = new List<string>();
-        foreach ((string scene, Room room) in rooms)
+        foreach (RoomOutline room in rooms)
         {
-            places.Add(scene, new RoomPlace(room.Area, room.MapCell));
-            shapes.Add(scene, ([.. room.MapCells], room.MapCellSize));
-            foreach (Node child in room.GetChildren())
+            places.Add(room.Scene, room.Place);
+            shapes.Add(room.Scene, (room.MapCells, room.MapCellSize));
+            foreach (AuthoredExit exit in room.Exits)
+                exits.Add(exit.Ref, exit);
+            foreach (string entry in room.EntryPoints)
             {
-                if (child is RoomExit exit)
-                    exits.Add(new ExitRef(scene, exit.Name), exit.Authored(scene));
-                else if (child is EntryPoint entry && !entryRooms.TryAdd(entry.Name, scene))
-                    mistakes.Add($"The rooms \"{entryRooms[entry.Name]}\" and \"{scene}\" both have an entry point named \"{entry.Name}\".");
+                if (!entryRooms.TryAdd(entry, room.Scene))
+                    mistakes.Add($"The rooms \"{entryRooms[entry]}\" and \"{room.Scene}\" both have an entry point named \"{entry}\".");
             }
 
-            foreach (Item item in Descendants(room).OfType<Item>())
+            foreach (RoomOutline.OutlinedItem item in room.Items)
             {
                 if (item.RememberedAs.Length == 0 || item.TypeFile.Length == 0)
-                    mistakes.Add($"The item \"{item.Name}\" in the room \"{scene}\" has no name to be remembered by or no item type.");
+                    mistakes.Add($"The item \"{item.Name}\" in the room \"{room.Scene}\" has no name to be remembered by or no item type.");
                 else if (!itemTypes.TryAdd(item.RememberedAs, item.TypeFile))
-                    mistakes.Add($"The item \"{item.Name}\" in the room \"{scene}\" is remembered as \"{item.RememberedAs}\", as another item is.");
+                    mistakes.Add($"The item \"{item.Name}\" in the room \"{room.Scene}\" is remembered as \"{item.RememberedAs}\", as another item is.");
             }
         }
 
@@ -219,15 +207,4 @@ public sealed class WorldIndex
 
     /// <summary>The indexes made so far, by the content they were made from and the list of rooms.</summary>
     private static readonly ConditionalWeakTable<ContentLibrary, Dictionary<string, WorldIndex>> Made = [];
-
-    /// <summary>Every node beneath <paramref name="node"/>, in tree order.</summary>
-    private static IEnumerable<Node> Descendants(Node node)
-    {
-        foreach (Node child in node.GetChildren())
-        {
-            yield return child;
-            foreach (Node below in Descendants(child))
-                yield return below;
-        }
-    }
 }

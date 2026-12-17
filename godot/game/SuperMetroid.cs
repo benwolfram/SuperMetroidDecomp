@@ -47,6 +47,12 @@ public partial class SuperMetroid : GameDefinition
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => Rooms.RoomKinds.All;
 
     /// <inheritdoc/>
+    public override IReadOnlySet<string> ItemScenes => Rooms.RoomKinds.ItemScenes;
+
+    /// <inheritdoc/>
+    public override IReadOnlySet<string> BarrierScenes => Rooms.RoomKinds.BarrierScenes;
+
+    /// <inheritdoc/>
     public override void TakeUpMods(GameSession session) => Settings.ShownSettings.TakeUpMods(session);
 
     /// <inheritdoc/>

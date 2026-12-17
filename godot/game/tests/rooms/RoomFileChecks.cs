@@ -29,6 +29,25 @@ public sealed class RoomFileChecks
         Expect.True(changed.Count == 0, string.Join("\n", changed));
     }
 
+    /// <summary>What the world takes of each room from its file is what the room built from the file has: its place and shape, its exits with the caps at them, its items and its entry points.</summary>
+    [Check]
+    public void EachRoomsOutlineIsThatOfTheRoomBuilt()
+    {
+        ContentLibrary content = ContentLibrary.ForProject();
+        Engine.Core.GameDefinition game = ProjectDefinition.Loaded;
+        foreach (string path in game.RoomsIn(content))
+        {
+            Room room = game.CreateRoom(path, content);
+            string built = Written(Game.Tests.Glitches.GlitchGame.OutlineOf(path, room));
+            room.Free();
+            Expect.Equal(built, Written(game.OutlineOf(path, content)));
+        }
+
+        static string Written(RoomOutline outline) => string.Join("\n",
+            [$"{outline.Scene} {outline.Place.Written} {string.Join(" ", outline.MapCells)} {outline.MapCellSize} {string.Join(" ", outline.EntryPoints)}",
+                .. outline.Exits.Select(exit => $"{exit} {string.Join(" ", ((AuthoredDoor)exit).Caps)}"), .. outline.Items.Select(item => $"{item}")]);
+    }
+
     /// <summary>
     /// Rooms edited as a mod's are saved in its folder as what it has otherwise than the game alone: an enemy moved, a
     /// door leading elsewhere, a thing taken away and a room added, all of it then in the world the game plays.

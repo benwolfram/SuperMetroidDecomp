@@ -120,6 +120,12 @@ public abstract partial class GameDefinition : Resource
     /// <summary>Every kind of thing a room of this game is made of: the engine's and this game's.</summary>
     public IReadOnlyList<PlacedKind> AllPlacedKinds => [.. PlacedKind.Engine, .. PlacedKinds];
 
+    /// <summary>The scenes items are made from, by which one is told in a room's file with nothing made (<see cref="RoomOutline.Read"/>).</summary>
+    public abstract IReadOnlySet<string> ItemScenes { get; }
+
+    /// <summary>The scenes barriers are made from, by which one is told in a room's file with nothing made (<see cref="RoomOutline.Read"/>).</summary>
+    public abstract IReadOnlySet<string> BarrierScenes { get; }
+
     /// <summary>How many save slots the game has.</summary>
     [Export]
     public int SaveSlots { get; set; } = 3;
@@ -475,6 +481,10 @@ public abstract partial class GameDefinition : Resource
     {
         return new RoomBuilder(content, AllPlacedKinds).Build(path);
     }
+
+    /// <summary>What the world's index takes of the room whose file is <paramref name="path"/>, read from the file as <paramref name="content"/> gives it.</summary>
+    /// <exception cref="ContentException">There is no such file, or it cannot be read.</exception>
+    public virtual RoomOutline OutlineOf(string path, ContentLibrary content) => RoomOutline.Read(path, content, this);
 
     /// <summary>
     /// Makes the sequence a new session's random numbers come from.

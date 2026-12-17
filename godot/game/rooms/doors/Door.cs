@@ -44,7 +44,9 @@ public partial class Door : RoomExit
     /// tiles only when both its doors do.
     /// </summary>
     [Export]
-    public bool ShowsTilesThrough { get; set; } = true;
+    public bool ShowsTilesThrough { get; set; } = ShowsTilesUnlessTold;
+
+    private const bool ShowsTilesUnlessTold = true;
 
     /// <summary>
     /// Whether leaving by it into another area exchanges the explored maps the cartridge keeps
@@ -57,12 +59,16 @@ public partial class Door : RoomExit
     /// <summary>The width and height of a tile of this game's rooms, in pixels.</summary>
     private const int TileSize = 16;
 
-    /// <inheritdoc/>
-    public override AuthoredExit Authored(string room)
+    /// <summary>The door <paramref name="door"/> as authored, apart from its room, whose file gives it <paramref name="values"/> and which has <paramref name="barriers"/>.</summary>
+    /// <exception cref="InvalidOperationException">It names a room to lead to and no exit there, or an exit and no room.</exception>
+    public static AuthoredDoor Authored(ExitRef door, PlacedValues values, IReadOnlyList<PlacedBarrier> barriers)
     {
-        AuthoredExit exit = base.Authored(room);
-        return new AuthoredDoor(exit.Ref, exit.LeadsTo, exit.ArrivalPoint, Travel, SamusStep, ShowsTilesThrough,
-            PixelPosition.FromWhole(Mathf.RoundToInt(Position.X), Mathf.RoundToInt(Position.Y)), Size,
-            [.. HeadsOf(GetParent().GetChildren().OfType<Engine.World.Objects.Barrier>(), TileSize).Select(cap => cap.DataFile)]);
+        AuthoredExit exit = Authored(door, values);
+        PixelRect doorway = AreaOf(values);
+        Vector2 at = values.Place;
+        return new AuthoredDoor(exit.Ref, exit.LeadsTo, exit.ArrivalPoint, values.Choice<Way>("travel"), values.Number("samus_step"),
+            values.Flag("shows_tiles_through", missing: ShowsTilesUnlessTold), PixelPosition.FromWhole(Mathf.RoundToInt(at.X), Mathf.RoundToInt(at.Y)),
+            new Vector2I(doorway.Width, doorway.Height),
+            [.. HeadsOf(door.Exit, doorway, barriers, static barrier => barrier, TileSize).Select(cap => cap.DataFile)]);
     }
 }

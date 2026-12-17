@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text;
+using Engine.Shared;
 using Godot;
 
 namespace Engine.World;
@@ -12,7 +13,8 @@ namespace Engine.World;
 /// <param name="Name">What a room's file calls it: the class's name in lower-case words joined by underscores.</param>
 /// <param name="Script">The path of the class's script, by which the editor knows one it has no object of the class for.</param>
 /// <param name="Make">Makes one.</param>
-public sealed record PlacedKind(string Name, string Script, Func<Node> Make)
+/// <param name="Exit">For a kind of exit, how one is read from a room's file as it is authored, by what it is called, its settings there, and the room's barriers; null for any other.</param>
+public sealed record PlacedKind(string Name, string Script, Func<Node> Make, Func<ExitRef, PlacedValues, IReadOnlyList<PlacedBarrier>, AuthoredExit>? Exit = null)
 {
     /// <summary>The kind that is the class <typeparamref name="T"/>.</summary>
     public static PlacedKind Of<T>()

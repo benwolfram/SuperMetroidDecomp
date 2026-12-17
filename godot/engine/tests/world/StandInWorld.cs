@@ -97,7 +97,7 @@ public sealed class StandInWorld : IDisposable
     }
 
     /// <summary>The world of the room as it stands, what is placed in it now included, read afresh each time.</summary>
-    public WorldIndex Index => WorldIndex.Of([(Room.Name.ToString(), Room)]);
+    public WorldIndex Index => WorldIndex.Of([BuiltRooms.OutlineOf(Room.Name.ToString(), Room)]);
 
     /// <summary>Has the room set up in the world <paramref name="laying"/> lays out of its index, in place of the authored one.</summary>
     public StandInWorld LayOut(Func<WorldIndex, WorldLayout> laying)

@@ -11,6 +11,12 @@ public partial class StandInDefinition : GameDefinition
     public override IReadOnlyList<Engine.World.PlacedKind> PlacedKinds => [];
 
     /// <inheritdoc/>
+    public override IReadOnlySet<string> ItemScenes { get; } = new HashSet<string>();
+
+    /// <inheritdoc/>
+    public override IReadOnlySet<string> BarrierScenes { get; } = new HashSet<string>();
+
+    /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.Decision> Decisions => [];
 
     /// <inheritdoc/>

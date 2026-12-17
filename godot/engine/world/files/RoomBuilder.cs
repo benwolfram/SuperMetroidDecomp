@@ -35,7 +35,8 @@ public sealed class RoomBuilder(ContentLibrary content, IReadOnlyList<PlacedKind
     /// <summary>The ending of a room's file.</summary>
     public const string Ending = ".room";
 
-    private const string Kind = "kind", Definition = "definition", At = "at", Parts = "parts", Things = "things";
+    /// <summary>What a room's file calls what a thing is, what defines it, where it stands, what stands on it, and all the room's things.</summary>
+    internal const string Kind = "kind", Definition = "definition", At = "at", Parts = "parts", Things = "things";
 
     /// <summary>
     /// The settings a definition's path is given to, the first of them the thing made from it has: the type it is of, as an

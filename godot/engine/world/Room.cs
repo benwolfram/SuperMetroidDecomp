@@ -37,9 +37,12 @@ public partial class Room : Node2D
     [Export]
     public Godot.Collections.Array<Vector2I> MapCells { get; set; } = [];
 
+    /// <summary>The width and height of one map cell, in room pixels, of a room that says nothing of it.</summary>
+    internal static readonly Vector2I StandardMapCell = new(256, 256);
+
     /// <summary>The width and height of one map cell, in room pixels.</summary>
     [Export]
-    public Vector2I MapCellSize { get; set; } = new(256, 256);
+    public Vector2I MapCellSize { get; set; } = StandardMapCell;
 
     /// <summary>The name the world knows the room by: its scene, or for a room made by code, its node's name.</summary>
     [ForMods("path")]
@@ -1801,7 +1804,7 @@ public partial class Room : Node2D
         {
             PixelRect doorway = exit.Area;
             _terrain.WallUp(new Rect2I(doorway.Left / size, doorway.Top / size, doorway.Width / size, doorway.Height / size));
-            foreach (Objects.Barrier barrier in GetChildren().OfType<Objects.Barrier>().Where(barrier => exit.StandsAt(barrier, size)).ToList())
+            foreach (Objects.Barrier barrier in GetChildren().OfType<Objects.Barrier>().Where(barrier => RoomExit.StandsAt(exit.Area, PlacedBarrier.Of(barrier), size)).ToList())
             {
                 var corner = new Vector2I(Mathf.RoundToInt(((Node2D)barrier).Position.X) / size, Mathf.RoundToInt(((Node2D)barrier).Position.Y) / size);
                 _terrain.ClearToAir(new Rect2I(corner, doorway.Width / size, doorway.Height / size));

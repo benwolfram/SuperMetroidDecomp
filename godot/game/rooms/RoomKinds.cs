@@ -38,11 +38,24 @@ public static class RoomKinds
         Of<Rooms.Crateria.GunshipLanding>(),
         Of<Rooms.Crateria.TourianStatueHall>(),
         Of<Rooms.Crateria.ZebesDeparture>(),
-        Of<Door>(),
+        Of<Door>() with { Exit = Door.Authored },
         Of<Rooms.ShaktoolPath>(),
         Of<Rooms.Maridia.TubeRide>(),
         Of<Rooms.Norfair.CrocomireRoomShaking>(),
         Of<Rooms.Norfair.SpeedBoosterLavaquake>(),
         Of<Rooms.ObjectiveBarriers>(),
     ];
+
+    /// <summary>The scenes whose root is an item (<see cref="Engine.World.Objects.Item"/>).</summary>
+    public static IReadOnlySet<string> ItemScenes { get; } = new HashSet<string>(StringComparer.Ordinal) { "res://game/objects/item/item.tscn" };
+
+    /// <summary>The scenes whose root is a barrier (<see cref="Engine.World.Objects.Barrier"/>).</summary>
+    public static IReadOnlySet<string> BarrierScenes { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "res://game/objects/ceres_door/ceres_door.tscn",
+        "res://game/objects/door_cap/door_cap.tscn",
+        "res://game/objects/gate/gate.tscn",
+        "res://game/objects/gate/gate_switch.tscn",
+        "res://game/objects/item_shell/item_shell.tscn",
+    };
 }

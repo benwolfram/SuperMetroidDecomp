@@ -134,7 +134,7 @@ public static class PlacedSettings
         switch (setting.Type)
         {
             case Variant.Type.Bool:
-                return ((value as JsonBoolean) ?? throw Wrong(at, value, "is not true or false")).Value;
+                return Flag(value, at);
             case Variant.Type.Int when setting.Choices.Count > 0:
                 string word = Text(value, at);
                 foreach ((string choice, long number) in setting.Choices)
@@ -370,9 +370,11 @@ public static class PlacedSettings
             : throw new InvalidDataException($"names \"{text}\", which does not stand beside it");
     }
 
-    private static string Text(JsonValue value, string at) => ((value as JsonText) ?? throw Wrong(at, value, "is not text")).Value;
+    internal static string Text(JsonValue value, string at) => ((value as JsonText) ?? throw Wrong(at, value, "is not text")).Value;
 
-    private static double Number(JsonValue value, string at) => ((value as JsonNumber) ?? throw Wrong(at, value, "is not a number")).Value;
+    internal static bool Flag(JsonValue value, string at) => ((value as JsonBoolean) ?? throw Wrong(at, value, "is not true or false")).Value;
+
+    internal static double Number(JsonValue value, string at) => ((value as JsonNumber) ?? throw Wrong(at, value, "is not a number")).Value;
 
     private static int Whole(JsonValue value, string at)
     {
@@ -380,7 +382,7 @@ public static class PlacedSettings
         return number == Math.Floor(number) && number is >= int.MinValue and <= int.MaxValue ? (int)number : throw Wrong(at, value, "is not a whole number");
     }
 
-    private static IReadOnlyList<JsonValue> Items(JsonValue value, string at) => ((value as JsonArray) ?? throw Wrong(at, value, "is not a list")).Items;
+    internal static IReadOnlyList<JsonValue> Items(JsonValue value, string at) => ((value as JsonArray) ?? throw Wrong(at, value, "is not a list")).Items;
 
     private static IReadOnlyList<KeyValuePair<string, JsonValue>> Members(JsonValue value, string at) =>
         ((value as JsonObject) ?? throw Wrong(at, value, "is not an object")).Members;
@@ -391,7 +393,7 @@ public static class PlacedSettings
         return items.Count == count ? [.. items.Select((item, index) => Number(item, $"{at}[{index}]"))] : throw Wrong(at, value, $"is not {count} numbers");
     }
 
-    private static Vector2I Cell(JsonValue value, string at)
+    internal static Vector2I Cell(JsonValue value, string at)
     {
         int[] numbers = [.. Items(value, at).Select((item, index) => Whole(item, $"{at}[{index}]"))];
         return numbers.Length == 2 ? new Vector2I(numbers[0], numbers[1]) : throw Wrong(at, value, "is not 2 numbers");

@@ -41,6 +41,24 @@ public partial class GlitchGame : SuperMetroid
             ? synthetic.Room.Build(synthetic.Layout)
             : base.CreateRoom(scenePath, content);
 
+    /// <summary>The synthetic room's outline from the room built; any other's, from its file.</summary>
+    public override RoomOutline OutlineOf(string path, Engine.Content.ContentLibrary content)
+    {
+        if (path != GlitchRoom.ScenePath)
+            return base.OutlineOf(path, content);
+        Room room = CreateRoom(path, content);
+        RoomOutline outline = OutlineOf(path, room);
+        room.Free();
+        return outline;
+    }
+
+    /// <summary>The outline of <paramref name="room"/>, known as <paramref name="scene"/>, as it is built, its doors the game's.</summary>
+    public static RoomOutline OutlineOf(string scene, Room room) => Engine.Tests.World.BuiltRooms.OutlineOf(scene, room, (exit, plain) => exit is Door door
+        ? new AuthoredDoor(plain.Ref, plain.LeadsTo, plain.ArrivalPoint, door.Travel, door.SamusStep, door.ShowsTilesThrough,
+            Engine.Shared.PixelPosition.FromWhole(door.Area.Left, door.Area.Top), door.Size,
+            [.. door.HeadsOf(room.GetChildren().OfType<Engine.World.Objects.Barrier>(), 16).Select(cap => cap.DataFile)])
+        : plain);
+
     /// <summary>
     /// A door met in the synthetic room is noted (<see cref="Room.ExitEntered"/>) and gone no further through: there is
     /// no room beyond it, and a check ends its case where it is met. Play stays in the room, so that the play can be

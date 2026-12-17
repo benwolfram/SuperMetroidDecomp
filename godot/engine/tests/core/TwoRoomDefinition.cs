@@ -24,6 +24,15 @@ public partial class TwoRoomDefinition : StandInDefinition
     public override GameMode CreatePauseMode(PlayingMode playing, PauseAsker askedBy) => new StandInPause(playing, this);
 
     /// <inheritdoc/>
+    public override RoomOutline OutlineOf(string path, ContentLibrary content)
+    {
+        Room room = CreateRoom(path, content);
+        RoomOutline outline = Engine.Tests.World.BuiltRooms.OutlineOf(path, room);
+        room.Free();
+        return outline;
+    }
+
+    /// <inheritdoc/>
     public override Room CreateRoom(string scenePath, ContentLibrary content)
     {
         var room = new Room { Name = scenePath };
