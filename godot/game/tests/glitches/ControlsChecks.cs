@@ -282,7 +282,7 @@ public sealed class ControlsChecks
     /// <summary>Holds the sticks at <paramref name="sticks"/> with <paramref name="held"/> long enough for her aim to settle where they point.</summary>
     private static void Settle(GlitchPlay play, Sticks sticks, params GameAction[] held)
     {
-        for (int update = 0; update < 12; update++)
+        for (int update = 0; update < 30; update++)
             play.StepSticks(sticks, held);
     }
 
@@ -320,23 +320,140 @@ public sealed class ControlsChecks
         Expect.True(Near(right * Math.Tau / Turns.PerTurn, Radians(240, -100), Math.Tau / Turns.PerTurn), $"the right stick aims her too: {right}");
     }
 
+    /// <summary>
+    /// Watches the sight's start as she aims freely, update by update: as she aims smoothly it never jumps more than a
+    /// few pixels, and when a change of her pose or side moves her arm cannon it glides there from where it was, nearer
+    /// each update, and is on it within <see cref="Samus.SightGlideUpdates"/> updates. Begin it with her aim settled.
+    /// </summary>
+    private sealed class SightWatch(bool smooth = true)
+    {
+        private int _sinceChange = Samus.SightGlideUpdates;
+
+        /// <summary>
+        /// Whether she is aimed smoothly, a D-pad step an update at most, so the sight moves a few pixels at most. A flick
+        /// of the stick swings her aim faster, and her arm cannon may jump so far as she faces the other way that each
+        /// even step of the sight's glide to it is more than a few pixels.
+        /// </summary>
+        private bool Smooth { get; } = smooth;
+
+        /// <summary>How many changes of her pose or side left the sight gliding to her arm cannon.</summary>
+        public int Glides { get; private set; }
+
+        /// <summary>How many changes of her pose or side it has seen.</summary>
+        public int Changes { get; private set; }
+
+        /// <summary>Runs <paramref name="step"/>, one update of <paramref name="play"/>, and expects the sight to have moved as above.</summary>
+        public void Step(GlitchPlay play, Action step, string how)
+        {
+            Samus samus = play.Samus;
+            Vector2 tip = samus.SightStart;
+            float glide = samus.SightGlide.Length();
+            (Aim, Facing) pose = (samus.Aim, samus.Facing);
+            step();
+            string at = $"{how}, at {samus.FreeHeading} ({pose} to {(samus.Aim, samus.Facing)})";
+            bool changed = (samus.Aim, samus.Facing) != pose;
+            if (Smooth)
+                Expect.True(tip.DistanceTo(samus.SightStart) <= 4, $"{at}, the sight moves on and does not jump: {tip} to {samus.SightStart}");
+            if (changed)
+            {
+                _sinceChange = 0;
+                Changes++;
+                if (samus.SightGlide != Vector2.Zero)
+                    Glides++;
+            }
+            else
+            {
+                _sinceChange++;
+                Expect.True(samus.SightGlide.Length() <= glide + 0.001f,
+                    $"{at}, with her pose and side kept, the sight only nears her arm cannon: {glide} to {samus.SightGlide.Length()}");
+            }
+
+            if (_sinceChange >= Samus.SightGlideUpdates)
+                Expect.Equal(Vector2.Zero, samus.SightGlide, $"{at}, {_sinceChange} updates after her pose or side last changed, the sight is on her arm cannon");
+        }
+    }
+
     [Check]
-    public void HerFreeAimReachesHalfwayFromDiagonallyDownToStraightDown()
+    public void TheSightLeavesHerArmCannonGlidingToItWhenHerPoseOrSideChanges()
+    {
+        GameAction plant = new("pad_plant");
+        var reach = new Dictionary<(Aim, Facing), float>();
+        int glides = 0, changes = 0, settled = 0;
+
+        void Watch(string how, Action<GlitchPlay> setUp, Action<GlitchPlay, int> step, int updates)
+        {
+            using GlitchPlay play = Pad(Floor());
+            setUp(play);
+            var watch = new SightWatch();
+            for (int update = 0; update < updates; update++)
+            {
+                watch.Step(play, () => step(play, update), how);
+                Samus samus = play.Samus;
+                if (samus.SightGlide != Vector2.Zero || samus.ArmBend is not { } bend)
+                    continue;
+                // Settled, the sight starts at her arm cannon's end: looking up, at its top over her helmet; otherwise
+                // as far from her shoulder as her pose holds it, however her arm turns.
+                settled++;
+                if (bend.Leans)
+                    Expect.True(Math.Abs(samus.BarrelTip.Y + 33) <= 0.01f, $"{how}, at {samus.FreeHeading} looking up, the sight starts at the top of her arm cannon: {samus.BarrelTip}");
+                else if (reach.TryGetValue((samus.Aim, samus.Facing), out float far))
+                    Expect.True(Math.Abs(bend.Joint.DistanceTo(samus.BarrelTip) - far) <= 0.01f,
+                        $"{how}, at {samus.FreeHeading}, {samus.Aim} facing {samus.Facing}, the sight starts at her arm cannon's end, {far} from her shoulder: {bend.Joint.DistanceTo(samus.BarrelTip)}");
+                else
+                    reach[(samus.Aim, samus.Facing)] = bend.Joint.DistanceTo(samus.BarrelTip);
+            }
+
+            glides += watch.Glides;
+            changes += watch.Changes;
+        }
+
+        // The D-pad round over the top each way, and down to straight down on either side.
+        foreach ((int x, GameAction ahead, GameAction over) in new[] { (256, GameAction.Right, GameAction.Left), (-256, GameAction.Left, GameAction.Right) })
+            Watch($"the D-pad from {ahead} over the top to {over} and down",
+                play => Settle(play, LeftAt((x, 0)), plant, ahead),
+                (play, update) => play.Step(plant, update < 40 ? GameAction.Up : update < 100 ? over : update < 160 ? GameAction.Down : GameAction.Up),
+                220);
+
+        // The stick swept slowly all the way round each way, across straight up and straight down.
+        foreach (int way in new[] { 1, -1 })
+            Watch($"the stick swept round {(way > 0 ? "clockwise" : "anticlockwise")}",
+                play => Settle(play, LeftAt(Along(0)), plant),
+                (play, update) => play.StepSticks(LeftAt(Along(way * update)), plant),
+                (2 * Turns.PerTurn) + 20);
+
+        Expect.True(changes >= 8, $"her pose and side changed as she aimed round: {changes}");
+        Expect.True(glides > 0, $"a change of her pose or side left the sight gliding to her arm cannon: {glides}");
+        Expect.True(reach.Count >= 3 && settled > 100, $"the sight was seen settled at her arm cannon in her poses: {reach.Count} poses, {settled} updates");
+    }
+
+    [Check]
+    public void HerFreeAimReachesStraightDownAndOnRoundOnEitherSide()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
         Settle(play, LeftAt((0, 256)), plant, GameAction.Down);
-        Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the stick straight down aims her as low as she reaches on the side she faces");
+        Expect.Equal(Turns.PerTurn / 4, play.Samus.FreeHeading, "the stick straight down aims her straight down");
         Settle(play, LeftAt((-40, 250)), plant, GameAction.Down);
-        Expect.Equal(5 * Turns.PerTurn / 16, play.Samus.FreeHeading, "a little to the left of straight down, as low as she reaches to the left");
-        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "her body in its one pose, the arm turned down from it");
+        Expect.Equal(Facing.Right, play.Samus.Facing, "just past straight down, she keeps her side");
+        Settle(play, LeftAt((-100, 236)), plant, GameAction.Down);
+        Expect.Equal(Facing.Left, play.Samus.Facing, "farther to the left of straight down, she faces left");
+        Expect.Equal(Aim.DiagonalDown, play.Samus.Aim, "her body leaning down, the arm turned down from it");
 
         Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
         for (int update = 0; update < 30; update++)
             play.Step(plant, GameAction.Down);
-        Expect.Equal(3 * Turns.PerTurn / 16, play.Samus.FreeHeading, "the D-pad's down stops her aim there");
+        Expect.Equal(Turns.PerTurn / 4, play.Samus.FreeHeading, "the D-pad's down stops her aim straight down");
+        Expect.Equal(Facing.Right, play.Samus.Facing, "facing the way she was");
+        play.Step(plant, GameAction.Right);
+        Expect.Equal((Turns.PerTurn / 4) - 3, play.Samus.FreeHeading, "and right from there turns it back up her right side, not on through straight down");
+
+        Settle(play, LeftAt((-256, 0)), plant, GameAction.Left);
+        for (int update = 0; update < 30; update++)
+            play.Step(plant, GameAction.Down);
+        Expect.Equal(Turns.PerTurn / 4, play.Samus.FreeHeading, "facing left, the D-pad's down stops her aim straight down too");
+        Expect.Equal(Facing.Left, play.Samus.Facing, "facing left still");
         play.Step(plant, GameAction.Left);
-        Expect.Equal(3 * Turns.PerTurn / 16 - 3, play.Samus.FreeHeading, "and left from there turns it back up, over the top, not through straight down");
+        Expect.Equal((Turns.PerTurn / 4) + 3, play.Samus.FreeHeading, "and left from there turns it back up her left side");
     }
 
     /// <summary>
@@ -376,16 +493,362 @@ public sealed class ControlsChecks
         Expect.Equal(0, play.Samus.ArmTurn, "let go of the plant, her arm is her pose's");
     }
 
+    /// <summary>
+    /// Her sight reaches farther the better her suit: the Power Suit's least, the Varia Suit's 112 pixels, the
+    /// Gravity Suit's past the screen's farthest corner, with a tighter glow.
+    /// </summary>
     [Check]
-    public void HerBodyKeepsOnePoseAllRoundAndHerSideHoldsNearStraightUp()
+    public void HerSightReachesFartherTheBetterHerSuit()
     {
+        AimSightRules.Feel power = AimSightRules.FeelOf(AimSightRules.Suit.Power), varia = AimSightRules.FeelOf(AimSightRules.Suit.Varia), gravity = AimSightRules.FeelOf(AimSightRules.Suit.Gravity);
+        Expect.Equal(112, varia.Reach, "the Varia Suit's sight reaches 112 pixels");
+        Expect.True(power.Reach < varia.Reach && varia.Reach < gravity.Reach, $"reach rises with the suit: {power.Reach}, {varia.Reach}, {gravity.Reach}");
+        Expect.Equal(AimSightRules.Endless, gravity.Reach, "the Gravity Suit's sight has no end");
+        Expect.True(AimSightRules.Endless > MathF.Sqrt((256 * 256) + (224 * 224)), "no end on the screen, wherever she stands");
+        Expect.True(gravity.Glow < varia.Glow && gravity.FarStrength > varia.FarStrength, "the Gravity Suit's sight is tighter and holds its strength farther out");
+    }
+
+    /// <summary>
+    /// In the Power Suit her sight wavers and now and then cuts out for a few updates; in the Varia and Gravity Suits it
+    /// never does, though it still breathes; and the same update always shows the same.
+    /// </summary>
+    [Check]
+    public void ThePowerSuitsSightWaversAndCutsOutTheOthersHoldSteady()
+    {
+        var cuts = new List<int>();
+        int run = 0;
+        float least = 1, most = 0;
+        for (long update = 0; update < 6000; update++)
+        {
+            float strength = AimSightRules.Strength(AimSightRules.Suit.Power, update);
+            Expect.Equal(strength, AimSightRules.Strength(AimSightRules.Suit.Power, update), "the same update shows the same");
+            if (strength == 0)
+            {
+                run++;
+                continue;
+            }
+
+            if (run > 0)
+                cuts.Add(run);
+            run = 0;
+            (least, most) = (Math.Min(least, strength), Math.Max(most, strength));
+        }
+
+        Expect.True(cuts.Count is > 15 and < 40, $"the Power Suit's sight cuts out now and then: {cuts.Count} times in 6000 updates");
+        Expect.True(cuts.All(length => length is >= 2 and <= 5), $"for two to five updates: {string.Join(",", cuts)}");
+        Expect.True(most - least > 0.2f && least > 0.6f, $"lit, it wavers but stays strong: {least} to {most}");
+
+        foreach (AimSightRules.Suit suit in (AimSightRules.Suit[])[AimSightRules.Suit.Varia, AimSightRules.Suit.Gravity])
+        {
+            float low = 1, high = 0;
+            for (long update = 0; update < 6000; update++)
+            {
+                float strength = AimSightRules.Strength(suit, update);
+                (low, high) = (Math.Min(low, strength), Math.Max(high, strength));
+            }
+
+            Expect.True(low > 0.85f && high - low is > 0.02f and < 0.16f, $"the {suit} Suit's sight never cuts out and breathes a little: {low} to {high}");
+        }
+    }
+
+    /// <summary>Each suit's sight has a colour of its own.</summary>
+    [Check]
+    public void EachSuitsSightHasItsOwnColour()
+    {
+        var colours = Enum.GetValues<AimSightRules.Suit>().Select(AimSightRules.ColourOf).ToList();
+        Expect.Equal(colours.Count, colours.Distinct().Count(), $"three colours: {string.Join(", ", colours)}");
+        (byte red, byte green, byte blue) power = AimSightRules.ColourOf(AimSightRules.Suit.Power), varia = AimSightRules.ColourOf(AimSightRules.Suit.Varia);
+        Expect.True(power.red > varia.red && power.green > varia.green && power.blue > varia.blue, $"the Power Suit's a lighter red, the Varia Suit's a darker: {power}, {varia}");
+        Expect.True(AimSightRules.FeelOf(AimSightRules.Suit.Varia).Brightness > AimSightRules.FeelOf(AimSightRules.Suit.Power).Brightness, "the Varia Suit's darker red is drawn stronger, so it does not look the weaker");
+    }
+
+    /// <summary>
+    /// The sight lights the room along it: lights evenly spaced along it, at most so far apart while few enough, the last
+    /// at its end, and no more than a handful however long it reaches.
+    /// </summary>
+    [Check]
+    public void HerSightLightsTheRoomAlongIt()
+    {
+        foreach (float length in (float[])[5, 40, 88, 112, 190, 512])
+        {
+            var shares = AimSightRules.LightsAlong(length).ToList();
+            Expect.True(shares.Count is >= 1 and <= AimSightRules.MostLights, $"{length} px: {shares.Count} lights");
+            Expect.Equal(1f, shares[^1], $"{length} px: the last at its end");
+            float gap = length / shares.Count;
+            Expect.True(shares.Count == AimSightRules.MostLights || gap <= AimSightRules.LightEvery, $"{length} px: {gap} px apart");
+            Expect.True(shares.Zip(shares.Skip(1)).All(pair => MathF.Abs(pair.Second - pair.First - (1f / shares.Count)) < 0.001f), $"{length} px: evenly spaced");
+        }
+
+        Expect.Equal(4, AimSightRules.LightsAlong(112).Count(), "the Varia Suit's whole reach holds four");
+    }
+
+    /// <summary>
+    /// Where the sight lands on something it throws sparks back the way it came, which fly out, fall and fade, a few
+    /// at a time, and the same on the same update.
+    /// </summary>
+    [Check]
+    public void WhereHerSightLandsItThrowsSparksBack()
+    {
+        var back = new Godot.Vector2(-1, 0);
+        for (long update = 100; update < 400; update++)
+        {
+            var sparks = AimSightRules.Sparks(back, update).ToList();
+            Expect.Equal(AimSightRules.SparkLife / AimSightRules.SparkEvery, sparks.Count, $"update {update}: a spark each update, each living its life");
+            Expect.True(sparks.All(spark => spark.Strength is > 0 and <= 1), $"update {update}: each fading");
+            Expect.True(sparks.Any(spark => spark.At.Length() > 4), $"update {update}: they fly out");
+            Expect.True(sparks.All(spark => spark.At.X <= 0.01f), $"update {update}: back the way the line came");
+            Expect.Equal(sparks.Count, AimSightRules.Sparks(back, update).Zip(sparks).Count(pair => pair.First == pair.Second), "the same update shows the same");
+        }
+
+        // Thrown level, as many rise as dip, so they sag on the whole as they fall.
+        float sag = Enumerable.Range(0, 600).SelectMany(update => AimSightRules.Sparks(back, update)).Average(spark => spark.At.Y);
+        Expect.True(sag > 0.3f, $"they fall as they fly: {sag} px down on the whole");
+    }
+
+    /// <summary>
+    /// Light moves along every suit's sight, faintly: a grain that differs pixel to pixel and update to update in the
+    /// Power Suit, ripples running out from the barrel in the Varia and Gravity Suits.
+    /// </summary>
+    [Check]
+    public void LightMovesAlongEverySuitsSight()
+    {
+        foreach (AimSightRules.Suit suit in Enum.GetValues<AimSightRules.Suit>())
+        {
+            float most = Enumerable.Range(0, 400).SelectMany(update => Enumerable.Range(0, 112).Select(gone => MathF.Abs(AimSightRules.Shimmer(suit, update, gone)))).Max();
+            Expect.True(most is > 0.03f and < 0.2f, $"the {suit} Suit's moves, faintly: at most {most}");
+        }
+
+        float Grain(long update, int gone) => AimSightRules.Shimmer(AimSightRules.Suit.Power, update, gone);
+        Expect.True(Enumerable.Range(0, 40).Select(gone => Grain(10, gone)).Distinct().Count() > 30, "the Power Suit's grain differs pixel to pixel");
+        Expect.True(Enumerable.Range(0, 40).Count(gone => Grain(10, gone) != Grain(12, gone)) > 30, "and changes as the updates go");
+        Expect.Equal(Grain(10, 5), Grain(11, 5), "every other update");
+
+        foreach (AimSightRules.Suit suit in (AimSightRules.Suit[])[AimSightRules.Suit.Varia, AimSightRules.Suit.Gravity])
+        {
+            // Running outward, light falls where it rises farther out: as time goes the slope along it comes in.
+            float S(long update, int gone) => AimSightRules.Shimmer(suit, update, gone);
+            float drift = Enumerable.Range(0, 112).Sum(gone => (S(31, gone) - S(30, gone)) * (S(30, gone + 1) - S(30, gone)));
+            Expect.True(drift < 0, $"the {suit} Suit's ripples run outward: {drift}");
+        }
+    }
+
+    /// <summary>In the Varia Suit a faint pulse runs out along her sight from the barrel; in the others, none.</summary>
+    [Check]
+    public void TheVariaSuitsSightHasAPulseRunningOutAlongIt()
+    {
+        float Peak(long update) => Enumerable.Range(0, 112).MaxBy(gone => AimSightRules.Pulse(AimSightRules.Suit.Varia, update, gone));
+        Expect.True(Peak(5) < Peak(10) && Peak(10) < Peak(20), $"it runs outward: {Peak(5)}, {Peak(10)}, {Peak(20)}");
+        Expect.True(AimSightRules.Pulse(AimSightRules.Suit.Varia, 10, Peak(10)) is > 0.1f and < 0.3f, "faintly");
+        foreach (AimSightRules.Suit suit in (AimSightRules.Suit[])[AimSightRules.Suit.Power, AimSightRules.Suit.Gravity])
+            Expect.True(Enumerable.Range(0, 200).All(update => AimSightRules.Pulse(suit, update, 20) == 0), $"the {suit} Suit's sight has none");
+    }
+
+    /// <summary>
+    /// Her sight flares as her beam charges, stronger the fuller the charge, and once full it throbs; its glow widens
+    /// with it. With no charge it is as it was.
+    /// </summary>
+    [Check]
+    public void HerSightFlaresAsHerBeamChargesAndThrobsWhenFull()
+    {
+        Expect.Equal(0.8f, AimSightRules.Charged(0.8f, 0, false, 10), "no charge, no change");
+        float half = AimSightRules.Charged(0.8f, 0.5f, false, 10), most = AimSightRules.Charged(0.8f, 1, false, 10);
+        Expect.True(0.8f < half && half < most, $"fuller, stronger: {half}, {most}");
+        Expect.True(AimSightRules.Charged(0, 0.5f, false, 10) > 0.5f, "a Power Suit line cut out shows while she charges");
+        var full = Enumerable.Range(0, 16).Select(update => AimSightRules.Charged(0.8f, 1, true, update)).ToList();
+        Expect.True(full.Max() - full.Min() > 0.15f, $"full, it throbs: {full.Min()} to {full.Max()}");
+        Expect.True(AimSightRules.ChargeWidens(1, far: false) > AimSightRules.ChargeWidens(0.5f, far: false) && AimSightRules.ChargeWidens(0, far: true) == 1, "its glow widens with the charge");
+    }
+
+    /// <summary>
+    /// At the water's surface her sight bends as light does: going in, toward the straight down; coming out, away from
+    /// it; too slant to come out, back under. Straight down it goes on straight. Under water it reaches less far, short
+    /// of the Gravity Suit, and its glow scatters wider.
+    /// </summary>
+    [Check]
+    public void HerSightBendsAtTheWatersSurface()
+    {
+        Godot.Vector2 Way(float degrees) => Godot.Vector2.Right.Rotated(Godot.Mathf.DegToRad(degrees));
+        (Godot.Vector2 into, bool under) = AimSightRules.Bend(Way(45), fromUnder: false);
+        Expect.True(under && MathF.Abs(into.X) < Way(45).X && into.Y > 0, $"into the water, steeper: {into}");
+        Expect.True(MathF.Abs(into.Length() - 1) < 0.001f, "still a pixel long");
+        (Godot.Vector2 straight, _) = AimSightRules.Bend(Way(90), fromUnder: false);
+        Expect.True(MathF.Abs(straight.X) < 0.001f && straight.Y > 0.999f, "straight down, straight on");
+        (Godot.Vector2 outOf, bool stillUnder) = AimSightRules.Bend(Way(-60), fromUnder: true);
+        Expect.True(!stillUnder && MathF.Abs(outOf.X) > Way(-60).X && outOf.Y < 0, $"out of it, flatter: {outOf}");
+        (Godot.Vector2 back, bool backUnder) = AimSightRules.Bend(Way(-20), fromUnder: true);
+        Expect.True(backUnder && back.Y > 0 && back.X > 0, $"too slant to leave, back under: {back}");
+        Expect.Equal(1f, AimSightRules.UnderwaterCost(AimSightRules.Suit.Gravity), "the Gravity Suit sees as far under water");
+        Expect.True(AimSightRules.UnderwaterCost(AimSightRules.Suit.Power) > 1 && AimSightRules.UnderwaterCost(AimSightRules.Suit.Varia) > 1, "the others less far");
+        Expect.True(AimSightRules.UnderwaterScatter > 1, "under water its glow is wider");
+    }
+
+    /// <summary>
+    /// The water's surface throws a little of her sight back where it goes through: hardly any head on, more and more
+    /// the slanter it meets it, all of it where it is too slant to leave. The line thrown back leaves as it came, mirrored.
+    /// </summary>
+    [Check]
+    public void HerSightGlancesOffTheWaterMoreTheSlanterItMeetsIt()
+    {
+        Godot.Vector2 Way(float degrees) => Godot.Vector2.Right.Rotated(Godot.Mathf.DegToRad(degrees));
+        float headOn = AimSightRules.Reflects(Way(90), fromUnder: false);
+        Expect.True(headOn is > 0.01f and < 0.03f, $"head on, hardly any: {headOn}");
+        float[] slanter = [.. new[] { 60f, 40f, 20f, 5f }.Select(degrees => AimSightRules.Reflects(Way(degrees), fromUnder: false))];
+        Expect.True(slanter.Zip(slanter.Skip(1)).All(pair => pair.Second > pair.First), $"more the slanter: {string.Join(", ", slanter)}");
+        Expect.True(AimSightRules.Reflects(Way(40), fromUnder: false) < 0.05f, "barely any at a middling slant");
+        Expect.True(AimSightRules.Reflects(Way(5), fromUnder: false) > 0.5f, "most of it, grazing");
+        Expect.Equal(1f, AimSightRules.Reflects(Way(-20), fromUnder: true), "all of it, too slant to leave the water");
+        Expect.True(AimSightRules.Reflects(Way(-90), fromUnder: true) < 0.03f, "hardly any, straight up out of it");
+        Godot.Vector2 back = AimSightRules.Mirrored(Way(30));
+        Expect.True(MathF.Abs(back.X - Way(30).X) < 0.001f && MathF.Abs(back.Y + Way(30).Y) < 0.001f, $"mirrored: {back}");
+    }
+
+    /// <summary>
+    /// Under water her sight fades with depth as red light does, the Gravity Suit's green hardly at all; the surface it
+    /// meets swells in the real water look's waves and tilts the way it bends.
+    /// </summary>
+    [Check]
+    public void HerSightFadesWithDepthAndBendsWithTheWaves()
+    {
+        Expect.Equal(1f, AimSightRules.UnderwaterFade(AimSightRules.Suit.Power, 0), "none faded at the surface");
+        float red = AimSightRules.UnderwaterFade(AimSightRules.Suit.Power, 60), green = AimSightRules.UnderwaterFade(AimSightRules.Suit.Gravity, 60);
+        Expect.True(red is > 0.3f and < 0.6f, $"red half gone 60 pixels down: {red}");
+        Expect.True(green > 0.85f, $"green barely faded: {green}");
+        Expect.Equal(red, AimSightRules.UnderwaterFade(AimSightRules.Suit.Varia, 60), "the Varia's red fades as the Power Suit's");
+        Expect.True(AimSightRules.UnderwaterFade(AimSightRules.Suit.Power, 120) < red, "less left deeper");
+
+        float[] heights = [.. Enumerable.Range(0, 600).Select(update => AimSightRules.SurfaceWave(40, update))];
+        Expect.True(heights.Max() > 0.8f && heights.Min() < -0.8f, $"swells about a pixel each way: {heights.Min()}..{heights.Max()}");
+        Expect.True(heights.All(height => MathF.Abs(height) <= 1.3f), "never more than its waves");
+        Expect.True(heights.Zip(heights.Skip(1)).All(pair => MathF.Abs(pair.Second - pair.First) < 0.1f), "swells slowly");
+        const float x = 70, step = 0.01f;
+        float measured = (AimSightRules.SurfaceWave(x + step, 33) - AimSightRules.SurfaceWave(x - step, 33)) / (2 * step);
+        Expect.True(MathF.Abs(measured - AimSightRules.SurfaceSlope(x, 33)) < 0.001f, $"its slope is its waves': {measured}");
+
+        Godot.Vector2 down = Godot.Vector2.Down;
+        (Godot.Vector2 flat, _) = AimSightRules.Bend(down, fromUnder: false);
+        (Godot.Vector2 tilted, bool under) = AimSightRules.Bend(down, fromUnder: false, slope: 0.08f);
+        Expect.True(under && MathF.Abs(flat.X) < 0.001f && tilted.X < -0.005f, $"a tilted surface bends even the straight down: {tilted}");
+        float surfaceDown = -MathF.Sin(MathF.Atan(0.08f));
+        Expect.True(tilted.X > surfaceDown + 0.01f, $"but only part way to the tilted surface's straight down: {tilted}");
+        Expect.True(MathF.Abs(tilted.Length() - 1) < 0.001f, "still a pixel long");
+        Godot.Vector2 back = AimSightRules.Mirrored(down, 0.08f);
+        Expect.True(back.Y < 0 && back.X > 0.1f, $"thrown back off a tilted surface, aslant: {back}");
+    }
+
+    /// <summary>
+    /// Her sight does not pop on and off: it shoots out from the barrel over a few updates when she plants, and runs out
+    /// over as many when she lets go.
+    /// </summary>
+    [Check]
+    public void HerSightShootsOutAndRunsOut()
+    {
+        var growing = Enumerable.Range(0, AimSightRules.SnapUpdates).Select(update => AimSightRules.Grown(update)).ToList();
+        Expect.True(growing[0] > 0 && growing[0] < 1, $"on the first update, part of it: {growing[0]}");
+        Expect.True(growing.Zip(growing.Skip(1)).All(pair => pair.First < pair.Second), "growing");
+        Expect.Equal(1f, growing[^1], $"whole after {AimSightRules.SnapUpdates} updates");
+        Expect.True(AimSightRules.SnapUpdates <= 4, "quickly: it is still a sight");
+        var leaving = Enumerable.Range(0, AimSightRules.SnapUpdates).Select(update => AimSightRules.Left(update)).ToList();
+        Expect.True(leaving[0] > 0 && leaving[0] < 1, $"on letting go, part of it left: {leaving[0]}");
+        Expect.True(leaving.Zip(leaving.Skip(1)).All(pair => pair.First > pair.Second), "running out");
+        Expect.Equal(0f, leaving[^1], "gone after as many");
+    }
+
+    /// <summary>
+    /// Her sight shows what her weapon would do there: a diamond where a missile would land, the grapple's flashing
+    /// blue on what it would latch to, and sparks bright off an enemy her shots hurt, dull off what they cannot.
+    /// </summary>
+    [Check]
+    public void HerSightShowsWhatHerWeaponWouldDoWhereItLands()
+    {
+        Expect.Equal(12, AimSightRules.MissileMark.Distinct().Count(), "a diamond of twelve pixels");
+        Expect.True(AimSightRules.MissileMark.All(pixel => MathF.Abs(pixel.X) + MathF.Abs(pixel.Y) == 3), "its edge, three out, the middle clear");
+        var flashes = Enumerable.Range(0, 32).Select(update => AimSightRules.GrappleFlash(update)).Distinct().ToList();
+        Expect.True(flashes.Count == 2 && flashes.Min() < 0.8f, "the grapple's blue flashes");
+        (float hurtWhite, float hurt) = AimSightRules.SparkLook(true);
+        (float dullWhite, float dull) = AimSightRules.SparkLook(false);
+        Expect.True(hurt > dull && hurtWhite > dullWhite, "bright off what her shots hurt, dull off what they cannot");
+    }
+
+    /// <summary>The light her sight adds keeps to the SNES's colours: each part one of 32 steps.</summary>
+    [Check]
+    public void HerSightKeepsToTheSnessColours()
+    {
+        for (int n = 0; n <= 1000; n++)
+        {
+            float value = n / 1000f, step = AimSightRules.FiveBit(value) * 31;
+            Expect.True(MathF.Abs(step - MathF.Round(step)) < 0.001f, $"{value}: one of 32 steps");
+            Expect.True(MathF.Abs(AimSightRules.FiveBit(value) - value) <= 0.5f / 31 + 0.0001f, $"{value}: the nearest");
+        }
+
+        Expect.Equal(1f, AimSightRules.FiveBit(1.4f), "more light than full is full");
+    }
+
+    /// <summary>
+    /// Her body follows her aim: looking up, her arm cannon over her helmet, near straight up; leaning down past a
+    /// little under level; diagonally up between. She holds each pose a little past where she takes it, and her light
+    /// is thrown along her aim.
+    /// </summary>
+    [Check]
+    public void HerBodyFollowsHerAimLookingUpAndLeaningDownAndHerSideHoldsNearStraightUp()
+    {
+        int up = -Turns.PerTurn / 4;
+        foreach ((int fromAhead, Aim held, Aim pose) in new[]
+        {
+            (up, Aim.DiagonalUp, Aim.Up), (up + 8, Aim.DiagonalUp, Aim.Up), (up + 9, Aim.DiagonalUp, Aim.DiagonalUp),
+            (up - 8, Aim.DiagonalUp, Aim.Up), (up + 10, Aim.Up, Aim.Up), (up + 11, Aim.Up, Aim.DiagonalUp),
+            (0, Aim.DiagonalUp, Aim.DiagonalUp), (16, Aim.DiagonalUp, Aim.DiagonalUp), (17, Aim.DiagonalUp, Aim.DiagonalDown),
+            (12, Aim.DiagonalDown, Aim.DiagonalDown), (11, Aim.DiagonalDown, Aim.DiagonalUp), (48, Aim.Up, Aim.DiagonalDown),
+        })
+            Expect.Equal(pose, Samus.FreeAimPose(fromAhead, held), $"aimed {fromAhead} from ahead, having held {held}");
+
+        Expect.True(Near(VisorLight.Looking(Aim.DiagonalDown, 1, 200), 200 * Math.Tau / Turns.PerTurn, 0.0001), "aiming freely her light is thrown along her aim");
+        Expect.True(Near(VisorLight.Looking(Aim.DiagonalDown, -1, null), 3 * Math.Tau / 8, 0.0001), "and out of it the way her pose aims");
+
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
         Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        var poses = new List<Aim>();
         for (int update = 0; update < 120; update++)
         {
             play.Step(plant, update < 60 ? GameAction.Up : GameAction.Down);
-            Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, $"her body keeps its pose as her aim turns, at {play.Samus.FreeHeading}");
+            if (poses.Count == 0 || poses[^1] != play.Samus.Aim)
+                poses.Add(play.Samus.Aim);
+            if (play.Samus.FreeHeading == 3 * Turns.PerTurn / 4)
+                Expect.Equal(0, play.Samus.ArmTurn, $"straight up, her picture's own arm cannon points along her aim, unturned: {play.Samus.ArmBend}");
+        }
+
+        Expect.Equal("DiagonalUp Up DiagonalUp DiagonalDown", string.Join(" ", poses), "from level up, and down to her lowest, her body follows");
+
+        // As her body takes another pose her arm is drawn by another picture, at her shoulder, and the sight glides to
+        // its end: as far from her shoulder as the pose holds it, and, looking up, at the top of her arm cannon over her
+        // helmet.
+        var reach = new Dictionary<Aim, float>();
+        foreach ((int x, int y) in new[] { (256, 0), (256, 160) })
+        {
+            Settle(play, LeftAt((x, y)), plant);
+            reach[play.Samus.Aim] = play.Samus.ArmBend!.Value.Joint.DistanceTo(play.Samus.BarrelTip);
+        }
+
+        Expect.Equal(2, reach.Count, "level she aims diagonally up, and further down she leans down");
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        foreach (GameAction way in new[] { GameAction.Down, GameAction.Up })
+        {
+            var watch = new SightWatch();
+            for (int update = 0; update < 70; update++)
+            {
+                watch.Step(play, () => play.Step(plant, way), $"the D-pad held {way}");
+                Samus samus = play.Samus;
+                // Where her arm cannon's end is drawn: the sight's start less how far it has still to glide.
+                Vector2 tip = samus.BarrelTip;
+                if (samus.Aim == Aim.Up)
+                    Expect.True(Math.Abs(tip.Y + 33f) <= 0.01f, $"at {samus.FreeHeading} her arm cannon ends at its top over her helmet: {tip}");
+                else if (samus.ArmBend is { } bend)
+                    Expect.True(Math.Abs(bend.Joint.DistanceTo(tip) - reach[samus.Aim]) <= 0.01f, $"at {samus.FreeHeading} her arm cannon ends as far from her shoulder as her pose holds it: {tip}");
+            }
+
+            Expect.True(watch.Glides > 0, $"the sight glides to her arm cannon as her pose changes: {watch.Glides}");
+
+            Expect.Equal(way == GameAction.Down ? Aim.DiagonalDown : Aim.Up, play.Samus.Aim, "having taken each pose on the way");
         }
 
         Settle(play, LeftAt((10, -256)), plant, GameAction.Up);
@@ -396,81 +859,114 @@ public sealed class ControlsChecks
         Expect.Equal(Facing.Left, play.Samus.Facing, "further left, she turns");
     }
 
-    [Check]
-    public void TurningOverTheTopSheTurnsAsTheCartridgeDoesHerArmCannonHeldUpWhereSheStands()
-    {
-        using GlitchPlay play = Pad(Floor());
-        GameAction plant = new("pad_plant");
-        Settle(play, LeftAt((40, -256)), plant, GameAction.Up);
-        Expect.Equal(Facing.Right, play.Samus.Facing, "aimed just right of straight up, she faces right");
-        var place = play.Samus.Position;
-        int turning = 0;
-        for (int update = 0; update < 40; update++)
-        {
-            play.Step(plant, GameAction.Left);
-            Expect.Equal(place, play.Samus.Position, "planted, she stays where she stands as she turns");
-            if (!play.Samus.TurnsOverTop)
-                continue;
-            turning++;
-            Expect.Equal(Facing.Left, play.Samus.Facing, "she turns to face left");
-            Expect.True(play.Samus.ArmBend is null, "her turning pictures hold her arm cannon up as they are");
-            Expect.True(play.Samus.BarrelTip.Y < -26, $"the sight starts up over her, between her two arms' ends: {play.Samus.BarrelTip}");
-        }
-
-        Expect.Equal(6, turning, "her turn lasts as long as her turning pictures");
-        Expect.True(play.Samus.ArmBend is not null, "and then her arm turns to the angle again");
-    }
-
     /// <summary>
     /// Steps <paramref name="play"/> once with <paramref name="sticks"/> and <paramref name="held"/>, and expects her aim
-    /// and her sight's start to have moved on smoothly from <paramref name="was"/>: the aim a D-pad step at most, the
-    /// barrel's end as far as her arm's turn takes it and a share of the way from one arm's end to the other's, no more.
+    /// to have moved on smoothly from <paramref name="was"/>, a D-pad step at most, and the sight to move on a few pixels
+    /// at most, gliding to her arm cannon as <paramref name="watch"/> expects.
     /// </summary>
-    private static (int Heading, Vector2 Tip) StepSmoothly(GlitchPlay play, (int Heading, Vector2 Tip) was, Sticks sticks, string how, params GameAction[] held)
+    private static int StepSmoothly(GlitchPlay play, SightWatch watch, int was, Sticks sticks, string how, params GameAction[] held)
     {
-        play.StepSticks(sticks, held);
+        watch.Step(play, () => play.StepSticks(sticks, held), how);
         int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
-        Vector2 tip = play.Samus.BarrelTip;
-        int turned = Math.Abs(Turns.Wrap(heading - was.Heading + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2));
-        Expect.True(turned <= 3, $"{how}, her aim steps on by a D-pad step at most: {was.Heading} to {heading}");
-        // Her arms reach about 21 pixels from the shoulder; held up, their ends are under 12 apart, crossed in 7 shares.
-        float far = (turned * 21 * Mathf.Tau / Turns.PerTurn) + 1.75f;
-        Expect.True(tip.DistanceTo(was.Tip) < far, $"{how}, her sight's start moves on with no jump at {heading}: {was.Tip} to {tip}, more than {far}");
-        return (heading, tip);
+        int turned = Math.Abs(Turns.Wrap(heading - was + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2));
+        Expect.True(turned <= 3, $"{how}, her aim steps on by a D-pad step at most: {was} to {heading}");
+        return heading;
     }
 
     [Check]
-    public void CrossingStraightUpHerSightMovesOnSmoothlyEitherWayWithStickOrDPad()
+    public void CrossingStraightUpHerAimMovesOnSmoothlyAndSheFacesTheOtherWayAtOnceTheSightGlidingOntoHerArmCannon()
     {
         using GlitchPlay play = Pad(Floor());
         GameAction plant = new("pad_plant");
         foreach ((int from, int to, GameAction way) in new[] { (60, -60, GameAction.Left), (-60, 60, GameAction.Right) })
         {
             Settle(play, LeftAt((from, -256)), plant, GameAction.Up);
-            var was = (play.Samus.FreeHeading ?? 0, play.Samus.BarrelTip);
+            int was = play.Samus.FreeHeading ?? 0;
             Facing facing = play.Samus.Facing;
+            var watch = new SightWatch();
             // The stick swept slowly over the top.
             for (int x = from; x != to; x += Math.Sign(to - from))
-                was = StepSmoothly(play, was, LeftAt((x, -256)), $"the stick swept to {x}", plant, GameAction.Up);
+                was = StepSmoothly(play, watch, was, LeftAt((x, -256)), $"the stick swept to {x}", plant, GameAction.Up);
             for (int update = 0; update < 12; update++)
-                was = StepSmoothly(play, was, LeftAt((to, -256)), "the stick held as she turns", plant, GameAction.Up);
-            Expect.False(facing == play.Samus.Facing, "swept over the top, she turns");
-            Expect.False(play.Samus.TurnsOverTop, "and her turn ends");
+                was = StepSmoothly(play, watch, was, LeftAt((to, -256)), "the stick held over the top", plant, GameAction.Up);
+            Expect.False(facing == play.Samus.Facing, "swept over the top, she faces the other way");
+            Expect.Equal(Vector2.Zero, play.Samus.SightGlide, "the stick held, the sight is on her arm cannon");
 
-            // The D-pad back over the top, and back again halfway through her turn.
+            // The D-pad back over the top, and then round again.
             GameAction back = way == GameAction.Left ? GameAction.Right : GameAction.Left;
-            int turning = 0;
-            for (int update = 0; update < 40 && turning < 3; update++)
+            foreach (GameAction held in new[] { back, way })
             {
-                was = StepSmoothly(play, was, Sticks.None, "the D-pad held back over the top", plant, back);
-                if (play.Samus.TurnsOverTop)
-                    turning++;
+                Facing before = play.Samus.Facing;
+                int flips = 0;
+                for (int update = 0; update < 40; update++)
+                {
+                    Facing faced = play.Samus.Facing;
+                    was = StepSmoothly(play, watch, was, Sticks.None, $"the D-pad held {held} over the top", plant, held);
+                    if (play.Samus.Facing != faced)
+                        flips++;
+                }
+
+                Expect.Equal(1, flips, $"the D-pad held {held} over the top, she faces the other way once");
+                Expect.False(before == play.Samus.Facing, "and stays facing it");
             }
 
-            Expect.Equal(3, turning, "she starts to turn back");
-            for (int update = 0; update < 30; update++)
-                was = StepSmoothly(play, was, Sticks.None, "the D-pad turned round as she turns", plant, way);
-            Expect.False(play.Samus.TurnsOverTop, "turned round, she turns again and ends it");
+            Expect.True(watch.Glides > 0, "facing the other way over the top left the sight gliding to her arm cannon");
+        }
+    }
+
+    /// <summary>
+    /// As she faces the other way about straight up or straight down her arm cannon jumps across with her, and the sight
+    /// glides from where it was onto it within a few updates, never jumping. Past the side she holds about straight up or
+    /// down, she faces the angle's side at once, with no turn over several updates.
+    /// </summary>
+    [Check]
+    public void AsSheFacesTheOtherWaySheFlipsAtOnceAndTheSightGlidesOntoHerArmCannon()
+    {
+        GameAction plant = new("pad_plant");
+        int held = Turns.PerTurn / 32;
+
+        void Watch(string how, Action<GlitchPlay> setUp, Action<GlitchPlay, int> step, int updates, bool smooth = true)
+        {
+            using GlitchPlay play = Pad(Floor());
+            setUp(play);
+            var watch = new SightWatch(smooth);
+            int flips = 0;
+            for (int update = 0; update < updates; update++)
+            {
+                Samus samus = play.Samus;
+                Facing faced = samus.Facing;
+                watch.Step(play, () => step(play, update), how);
+                int heading = samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+                int upright = Math.Abs((heading % (Turns.PerTurn / 2)) - (Turns.PerTurn / 4));
+                (int across, _) = FreeAim.Along(heading);
+                if (upright <= held)
+                    Expect.Equal(faced, samus.Facing, $"{how}, at {heading}, within the side she holds about straight up or down, she does not turn");
+                else if (across != 0)
+                    Expect.Equal(across > 0 ? Facing.Right : Facing.Left, samus.Facing, $"{how}, at {heading}, past the side she holds, she faces the angle's side in the update it gets there");
+                if (samus.Facing != faced)
+                    flips++;
+            }
+
+            Expect.True(flips > 0, $"{how}, she faces the other way: {flips}");
+            Expect.True(watch.Glides > 0, $"{how}, the sight glides to her arm cannon at some change: {watch.Glides}");
+        }
+
+        foreach ((GameAction across, int x) in new[] { (GameAction.Left, 120), (GameAction.Right, -120) })
+            Watch($"the D-pad held {across} over the top",
+                play => Settle(play, LeftAt((x, -256)), plant, GameAction.Up),
+                (play, _) => play.Step(plant, across),
+                40);
+        foreach ((int from, int to) in new[] { (210, 170), (170, 210), (40, 90), (90, 40) })
+        {
+            Watch($"the stick swept from {from} to {to}",
+                play => Settle(play, LeftAt(Along(from)), plant),
+                (play, update) => play.StepSticks(LeftAt(Along(from + (Math.Sign(to - from) * Math.Min(update, Math.Abs(to - from))))), plant),
+                Math.Abs(to - from) + 10);
+            Watch($"the stick flicked from {from} to {to}",
+                play => Settle(play, LeftAt(Along(from)), plant),
+                (play, _) => play.StepSticks(LeftAt(Along(to)), plant),
+                20,
+                smooth: false);
         }
     }
 
@@ -504,14 +1000,13 @@ public sealed class ControlsChecks
         {
             Expect.Equal(null, play.Samus.FreeHeading, $"{how}, she does not aim freely");
             Expect.Equal(null, play.Samus.ArmBend, $"{how}, her arm is not turned");
-            Expect.False(play.Samus.TurnsOverTop, $"{how}, she is not turning over the top");
         }
 
-        // Turning over the top, the X-ray scope.
+        // Just turned to face the other way over the top, the X-ray scope.
         Settle(play, LeftAt((60, -256)), plant, GameAction.Up);
-        for (int update = 0; update < 12 && !play.Samus.TurnsOverTop; update++)
+        for (int update = 0; update < 12 && play.Samus.Facing == Facing.Right; update++)
             play.StepSticks(LeftAt((-120, -256)), plant, GameAction.Up);
-        Expect.True(play.Samus.TurnsOverTop, "she turns over the top");
+        Expect.Equal(Facing.Left, play.Samus.Facing, "swept over the top, she faces left");
         for (int update = 0; update < 10; update++)
         {
             play.Step(plant, new GameAction("pad_angle"));
@@ -554,6 +1049,204 @@ public sealed class ControlsChecks
             play.StepSticks(LeftAt((240, -100)), grapple);
         Expect.True(!line.IsOut || line.Anchor.Y.Whole >= end.Y.Whole,
             $"PLANT let go, the line fired along the free aim does not go on along it: {end} to {line.Anchor}");
+    }
+
+    /// <summary>
+    /// The stick rolled round underneath takes her aim the shorter way, through straight down: her arm reaches on past
+    /// it to the side she faces away from, and a little further she faces the other way.
+    /// </summary>
+    [Check]
+    public void TheStickRolledUnderneathTakesHerAimThroughStraightDown()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        int down = Turns.PerTurn / 4;
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        var seen = new List<int>();
+        for (int update = 0; update < 20; update++)
+        {
+            play.StepSticks(LeftAt((-181, 181)), plant, GameAction.Down);
+            seen.Add(play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely."));
+        }
+
+        Expect.Equal(3 * Turns.PerTurn / 8, seen[^1], "the stick pushed diagonally down to the left of her settles her aim there");
+        Expect.True(seen.All(angle => angle <= 3 * Turns.PerTurn / 8), $"her aim goes round underneath, never over the top: {string.Join(" ", seen)}");
+        Expect.True(seen.Contains(down) || seen.Any(angle => angle < down) && seen.Any(angle => angle > down), "through straight down");
+        Expect.Equal(Facing.Left, play.Samus.Facing, "and she faces left");
+
+        Settle(play, LeftAt((181, 181)), plant, GameAction.Down);
+        Expect.Equal(Turns.PerTurn / 8, play.Samus.FreeHeading, "and back the same way to the right");
+        Expect.Equal(Facing.Right, play.Samus.Facing, "facing right again");
+    }
+
+    /// <summary>
+    /// Every one of the 256 ways round her is hers to aim along, the stick pushed there from either side of her: no
+    /// way is lost to her poses, her turns or her reach.
+    /// </summary>
+    [Check]
+    public void TheStickAimsHerAlongEveryWayRoundFromEitherSide()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        var missed = new List<string>();
+        foreach (int start in new[] { 0, Turns.PerTurn / 2 })
+        {
+            for (int target = 0; target < Turns.PerTurn; target++)
+            {
+                Settle(play, LeftAt(Along(start)), plant);
+                Settle(play, LeftAt(Along(target)), plant);
+                if (play.Samus.FreeHeading != target)
+                    missed.Add($"{target} from {start}: {play.Samus.FreeHeading}");
+            }
+        }
+
+        Expect.Equal(0, missed.Count, $"every way round: {string.Join(", ", missed)}");
+    }
+
+    /// <summary>
+    /// A shot leaves along the aim of its own update, the stick swinging or not, as she faces the other way over the top
+    /// and round underneath too: never along a way her aim has left.
+    /// </summary>
+    [Check]
+    public void AShotLeavesAlongTheAimOfItsOwnUpdateEvenAsSheTurns()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant"), shot = new("pad_shot");
+        int shots = 0, flipShots = 0;
+        foreach ((int from, int to) in new[] { (210, 170), (40, 90), (0, 128) })
+        {
+            for (int pressAt = 0; pressAt < 10; pressAt++)
+            {
+                Settle(play, LeftAt(Along(from)), plant);
+                for (int update = 0; update < 30; update++)
+                    play.StepSticks(LeftAt(Along(from)), plant);
+                for (int update = 0; update <= pressAt; update++)
+                {
+                    var before = play.Room.Projectiles.ToHashSet();
+                    Facing faced = play.Samus.Facing;
+                    play.StepSticks(LeftAt(Along(to)), update == pressAt ? [plant, shot] : [plant]);
+                    if (update < pressAt)
+                        continue;
+                    Projectile fired = play.Room.Projectiles.FirstOrDefault(projectile => projectile.Launcher == play.Samus && !before.Contains(projectile))
+                        ?? throw new CheckFailedException($"a shot is fired {pressAt} updates into the swing from {from} to {to}");
+                    int heading = play.Samus.FreeHeading ?? throw new CheckFailedException("PLANT held, she aims freely.");
+                    PixelOffset way = fired.Velocity.OverOneUpdate;
+                    static double Of(Pixels pixels) => pixels.Whole + (pixels.Fraction / (double)Pixels.FractionsPerPixel);
+                    double leaves = Math.Atan2(Of(way.Y), Of(way.X));
+                    Expect.True(Near(leaves, heading * Math.Tau / Turns.PerTurn, Math.Tau / Turns.PerTurn),
+                        $"{pressAt} updates into the swing from {from} to {to}, the shot leaves along her aim {heading}: {way}");
+                    shots++;
+                    if (play.Samus.Facing != faced)
+                        flipShots++;
+                }
+            }
+        }
+
+        Expect.True(shots == 30 && flipShots > 0, $"shots fired, some in the update she faces the other way: {shots}, {flipShots}");
+    }
+
+    /// <summary>
+    /// As she faces the other way the sight's start glides to her arm cannon, but a shot fired as it glides leaves from
+    /// her arm cannon's end as her picture draws it, not from where the sight starts.
+    /// </summary>
+    [Check]
+    public void AShotFiredAsTheSightGlidesLeavesFromHerArmCannonNotFromTheSightsStart()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant"), shot = new("pad_shot");
+        Settle(play, LeftAt(Along(40)), plant);
+        Facing faced = play.Samus.Facing;
+        for (int update = 0; update < 10 && play.Samus.Facing == faced; update++)
+            play.StepSticks(LeftAt(Along(90)), plant);
+        Expect.True(play.Samus.Facing != faced, "the stick pushed down past her other side, she faces the other way");
+
+        var before = play.Room.Projectiles.ToHashSet();
+        play.StepSticks(LeftAt(Along(90)), plant, shot);
+        Samus samus = play.Samus;
+        Expect.True(samus.SightGlide.Length() > 8, $"the sight's start is still gliding to her arm cannon: {samus.SightGlide}");
+        Projectile fired = play.Room.Projectiles.FirstOrDefault(projectile => projectile.Launcher == samus && !before.Contains(projectile))
+            ?? throw new CheckFailedException("a shot is fired as the sight glides");
+        var at = new Vector2(fired.Position.X.Whole - samus.Position.X.Whole, fired.Position.Y.Whole - samus.Position.Y.Whole);
+        Expect.True(at.DistanceTo(samus.BarrelTip) < at.DistanceTo(samus.SightStart),
+            $"the shot, at {at}, is nearer her arm cannon's end, {samus.BarrelTip}, than the sight's start, {samus.SightStart}");
+    }
+
+    /// <summary>
+    /// On the update her landing ends, what she asks takes effect on the update after: PLANT pressed then turns her free
+    /// aim's angle, so a shot would leave along it, but her pose waits for the next update.
+    /// </summary>
+    [Check]
+    public void PlantedOnTheUpdateHerLandingEndsHerPoseWaitsForTheUpdateAfter()
+    {
+        using GlitchPlay play = Standing(Floor(), "PAD", new ProjectMod("pad_controls"));
+        GameAction plant = new("pad_plant");
+        for (int update = 0; update < 120 && play.Samus.State is not StandingState { LandingEndsNow: true }; update++)
+            play.Step();
+        Expect.True(play.Samus.State is StandingState { LandingEndsNow: true }, "she lands, and her landing's end comes");
+        (Aim aim, Facing facing) = (play.Samus.Aim, play.Samus.Facing);
+        Expect.Equal(Aim.Forward, aim, "she lands aiming ahead");
+
+        play.Step(plant);
+        Expect.True(play.Samus.FreeHeading is not null, "PLANT held, her free aim's angle is taken");
+        Expect.Equal((aim, facing), (play.Samus.Aim, play.Samus.Facing), "on the update her landing ends, her pose and side stay as she landed");
+        play.Step(plant);
+        Expect.Equal(Aim.DiagonalUp, play.Samus.Aim, "on the update after, her body follows her free aim");
+    }
+
+    /// <summary>
+    /// From straight down the D-pad turns her aim up the side held, the short way, whichever side she faces; down held,
+    /// she stays there. From straight up it turns down the side held, or with down alone down the side she faces.
+    /// </summary>
+    [Check]
+    public void FromStraightDownTheDPadTurnsHerAimUpTheSideHeldTheShortWay()
+    {
+        var free = new FreeAim([new GameAction("plant")], GameAction.Up, GameAction.Down, GameAction.Left, GameAction.Right, 3, Sight: false);
+        int down = Turns.PerTurn / 4, up = 3 * Turns.PerTurn / 4;
+        foreach (bool facesRight in new[] { true, false })
+        {
+            int Turned(int angle, params GameAction[] held) => free.Turned(angle, new GameInput(held, []), facesRight);
+            string facing = facesRight ? "facing right" : "facing left";
+            Expect.Equal(down + 3, Turned(down, GameAction.Down, GameAction.Left), $"{facing}, from straight down, down and left turn her toward down and left");
+            Expect.Equal(down - 3, Turned(down, GameAction.Down, GameAction.Right), $"{facing}, from straight down, down and right turn her toward down and right");
+            Expect.Equal(down + 3, Turned(down, GameAction.Left), $"{facing}, from straight down, left turns her up the left");
+            Expect.Equal(down - 3, Turned(down, GameAction.Right), $"{facing}, from straight down, right turns her up the right");
+            Expect.Equal(down, Turned(down, GameAction.Down), $"{facing}, down held, she stays at straight down");
+            Expect.Equal(up - 3, Turned(up, GameAction.Up, GameAction.Left), $"{facing}, from straight up, up and left turn her toward up and left");
+            Expect.Equal(up + 3, Turned(up, GameAction.Up, GameAction.Right), $"{facing}, from straight up, up and right turn her toward up and right");
+            Expect.Equal(facesRight ? up + 3 : up - 3, Turned(up, GameAction.Down), $"{facing}, down from straight up turns her down the side she faces");
+        }
+    }
+
+    /// <summary>The stick pushed along <paramref name="angle"/>, in 256ths of a turn, as far as it goes.</summary>
+    private static (int X, int Y) Along(int angle) =>
+        ((int)Math.Round(256 * Math.Cos(angle * Math.Tau / Turns.PerTurn)), (int)Math.Round(256 * Math.Sin(angle * Math.Tau / Turns.PerTurn)));
+
+    /// <summary>
+    /// Facing left her arm cannon is on her far side: what her picture shows of it is taken out and her whole arm, her
+    /// right-facing picture's mirrored, is drawn behind her. Facing right her picture's own arm turns in front.
+    /// </summary>
+    [Check]
+    public void FacingLeftHerWholeArmIsDrawnBehindHerFromHerOtherSidesPicture()
+    {
+        using GlitchPlay play = Pad(Floor());
+        GameAction plant = new("pad_plant");
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        Expect.True(play.Samus.ArmBend is { From: null, Behind: false }, "facing right her picture's own arm turns, in front of her");
+        foreach ((int x, int y, string pose) in new[] { (-256, 0, "standing_right_diagonal_up"), (-181, -181, "standing_right_diagonal_up"), (-181, 181, "standing_right_diagonal_down") })
+        {
+            Settle(play, LeftAt((x, y)), plant, GameAction.Left);
+            Expect.True(play.Samus.ArmBend is { Behind: true, From: { Mirrored: true } from }
+                && from.Picture == play.Samus.Timelines.Get(pose).Steps[0].Picture,
+                $"facing left at ({x}, {y}) the arm of {pose}, mirrored, is drawn behind her");
+        }
+
+        Settle(play, LeftAt((-40, -250)), plant, GameAction.Up);
+        Expect.True(play.Samus.ArmBend is { Behind: true, From: null, Leans: true }, "looking up, her picture's own arm cannon leans behind her helmet");
+        Expect.True(play.Samus.BarrelTip is { } tip && Math.Abs(tip.Y + 33) <= 0.01f && tip.X < -1.5f,
+            $"its end, at the top of her arm cannon, leans across behind her helmet, no lower: {play.Samus.BarrelTip}");
+        Settle(play, LeftAt((256, 0)), plant, GameAction.Right);
+        Settle(play, LeftAt((40, -250)), plant, GameAction.Up);
+        Expect.True(play.Samus.Facing == Facing.Right && play.Samus.ArmBend is { Behind: true, From: null, Leans: true }, "and facing right the same");
     }
 
     [Check]

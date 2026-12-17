@@ -103,7 +103,7 @@ public partial class SamusVisual : Node2D
         if (_cover is null)
         {
             // Behind her body to begin with, in front of her echoes.
-            _cover = new ActorVisual { Name = "ArmCannon", Visible = false };
+            _cover = new ActorVisual { Name = "ArmCannon", Visible = false, ThrowsLight = true };
             AddChild(_cover);
             if (GetNodeOrNull<ActorVisual>("Picture") is { } picture)
                 MoveChild(_cover, picture.GetIndex());
@@ -140,9 +140,6 @@ public partial class SamusVisual : Node2D
 
         string look = SamusLooks.Of(samus);
         string name = TimelineFor(samus, look);
-        // Turning over the top in the free aim, she shows her turning pictures with her arm cannon held up.
-        if (samus.TurnsOverTop && look == _look)
-            name = $"turning_{(samus.Facing == Facing.Right ? "right" : "left")}_up";
         if (look != _look)
         {
             // A change of look may pass through a picture or two of its own before the new look's are shown.
@@ -231,7 +228,11 @@ public partial class SamusVisual : Node2D
     public void Bind(ContentLibrary content)
     {
         foreach (ActorVisual visual in GetChildren().OfType<ActorVisual>())
+        {
             visual.Bind(content);
+            // Her visor's beam is thrown out ahead of her and does not light her own body.
+            visual.ThrowsLight = true;
+        }
     }
 
     /// <summary>
@@ -410,7 +411,7 @@ public partial class SamusVisual : Node2D
         cover.PictureOffset = _coverOffset;
         cover.Position = place.At;
         // Her arm's bend is from her place, the cover's from its own.
-        cover.Bend = samus.ArmBend is { } bend ? bend with { Joint = bend.Joint - place.At } : null;
+        cover.Bend = samus.ArmCoverBend is { } bend ? bend with { Joint = bend.Joint - place.At } : null;
         cover.Show(_coverPictures[place.Aim][_coverPicture]);
         samus.Colours.ShowOn(cover);
         cover.SetShown(shown);
@@ -478,18 +479,30 @@ public partial class SamusVisual : Node2D
         // the suit she wears (she faces out of the screen in another pose) or for being short of energy (she
         // breathes faster), which is tried first; such a one never takes the place of a more exact timeline, so
         // short of energy she still shows her aim.
-        bool suited = samus.SuitWorn != "power", low = samus.Inventory.Amount(Amounts.Energy) <= samus.Values.LowEnergy;
         foreach (string name in (string[])[$"{look}_{facing}_{aim}", $"{look}_{facing}", look])
         {
-            string[] inItsStead = [name + "_suited_low", name + "_low", name + "_suited", name];
-            bool[] applies = [suited && low, low, suited, true];
-            for (int index = 0; index < inItsStead.Length; index++)
-            {
-                if (applies[index] && samus.Timelines.Has(inItsStead[index]))
-                    return inItsStead[index];
-            }
+            if (Worn(samus, name) is { } shown)
+                return shown;
         }
 
         return "";
+    }
+
+    /// <summary>
+    /// The timeline of <paramref name="name"/> she shows as she is now: the one for her suit and for being short of
+    /// energy in its stead where her data has it, else its own; none where her data has neither.
+    /// </summary>
+    internal static string? Worn(Samus samus, string name)
+    {
+        bool suited = samus.SuitWorn != "power", low = samus.Inventory.Amount(Amounts.Energy) <= samus.Values.LowEnergy;
+        string[] inItsStead = [name + "_suited_low", name + "_low", name + "_suited", name];
+        bool[] applies = [suited && low, low, suited, true];
+        for (int index = 0; index < inItsStead.Length; index++)
+        {
+            if (applies[index] && samus.Timelines.Has(inItsStead[index]))
+                return inItsStead[index];
+        }
+
+        return null;
     }
 }

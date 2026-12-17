@@ -77,6 +77,22 @@ public partial class ParticleRain : OverlayEffect
     private Room? _room;
     private bool _started;
 
+    /// <summary>
+    /// Each drop shown falling now, its tip in the room, the way back along it and its length, for light it passes
+    /// through to catch: none while the cartridge's rain shows in its place, and none past the room's sides.
+    /// </summary>
+    internal IEnumerable<(Vector2 Tip, Vector2 Back, float Length)> FallingDrops()
+    {
+        if (!IsActive || !_started || !ShowsOwn || _room is not { } room)
+            yield break;
+        Vector2 back = new Vector2(_wind, 1).Normalized();
+        foreach (Drop drop in _drops)
+        {
+            if (AcrossRoom(room, drop.At.X))
+                yield return (drop.At, back, drop.Near ? NearLength : FarLength);
+        }
+    }
+
     /// <summary>When it always falls, whatever the weather: the beginning, when the cartridge rains.</summary>
     [Export]
     public Condition? AlwaysWhen { get; set; }

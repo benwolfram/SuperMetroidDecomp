@@ -177,16 +177,12 @@ public sealed record ControlScheme(string Name, string Words, ItemChoice Choice,
 /// held and Samus stands on the ground, out of the morph ball, her aim is an angle in 256ths of a turn (<see cref="Turns"/>),
 /// 0 to the right and a quarter turn straight down, which <see cref="Up"/>, <see cref="Down"/>, <see cref="Left"/> and
 /// <see cref="Right"/> turn toward their way by <see cref="TurnPerUpdate"/> each update, and a stick of <see cref="LeftStick"/> or <see cref="RightStick"/>
-/// pushed sets at once. It reaches only where her arm does standing, her body leaning past her lowest pose: from halfway
-/// between diagonally down and straight down on one side, up through straight up, to the same on the other (<see cref="Reachable"/>).
+/// pushed sets at once. It reaches the whole turn: her arm turns on past her lowest pose to straight down and beyond.
 /// </summary>
 public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, GameAction Down, GameAction Left, GameAction Right, int TurnPerUpdate, bool Sight, bool LeftStick = false, bool RightStick = false)
 {
-    /// <summary>Past diagonally down to the right by her body's lean, the lowest she aims on that side.</summary>
-    private const int LowRight = 3 * Turns.PerTurn / 16;
-
-    /// <summary>Past diagonally down to the left by her body's lean, the lowest she aims on that side.</summary>
-    private const int LowLeft = 5 * Turns.PerTurn / 16;
+    /// <summary>Straight down, which the D-pad never turns her aim through.</summary>
+    private const int StraightDown = Turns.PerTurn / 4;
 
     /// <summary>The free aim a style's data gives, its actions checked against <paramref name="known"/>.</summary>
     /// <exception cref="InvalidDataException">It names an action the game does not know, holds none, or turns by other than 1 through 64.</exception>
@@ -227,23 +223,21 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
     /// <summary>
     /// The angle <paramref name="angle"/> as <paramref name="input"/> moves it in one update: where a stick of
     /// <see cref="LeftStick"/> or <see cref="RightStick"/> is pushed, half the way (and at least a 256th) to the angle it
-    /// points along, so a flick swings her arm over a few updates and settles where pushed, the left stick before the right; else turned
-    /// toward the way held by <see cref="TurnPerUpdate"/> and no further than that way, over the top, never through
-    /// straight down; as it is where nothing is held, or the ways held cancel. Always within <see cref="Reachable"/>;
-    /// straight down from straight up goes to the side <paramref name="facesRight"/> says she faces.
+    /// points along by the shorter way, so a flick swings her arm over a few updates and settles where pushed, the left
+    /// stick before the right; else turned toward the way held by <see cref="TurnPerUpdate"/> and no further than that
+    /// way, over the top, never through straight down, straight down itself reached on the side
+    /// <paramref name="facesRight"/> says she faces, and left from it up the side held; as it is where nothing is held,
+    /// or the ways held cancel.
     /// </summary>
     public int Turned(int angle, GameInput input, bool facesRight)
     {
         ArgumentNullException.ThrowIfNull(input);
-        // Measured along her reach from as low as she aims on the left, over the top, to the same on the right.
-        int at = Turns.Wrap(angle - LowLeft);
-        int Toward(int target) => Turns.Wrap(Reachable(target, angle, facesRight) - LowLeft) - at;
         (int X, int Y)? pushed = LeftStick && input.Sticks.Left != default ? input.Sticks.Left
             : RightStick && input.Sticks.Right != default ? input.Sticks.Right
             : null;
         if (pushed is { } stick)
         {
-            int left = Toward(AngleOf(stick));
+            int left = Turns.Wrap(AngleOf(stick) - angle + (Turns.PerTurn / 2)) - (Turns.PerTurn / 2);
             return Turns.Wrap(angle + ((left + Math.Sign(left)) / 2));
         }
 
@@ -251,22 +245,16 @@ public sealed record FreeAim(IReadOnlyList<GameAction> Held, GameAction Up, Game
         int down = (input.IsHeld(Down) ? 1 : 0) - (input.IsHeld(Up) ? 1 : 0);
         if (across == 0 && down == 0)
             return angle;
-        return Turns.Wrap(angle + Math.Clamp(Toward(AngleOf(across, down)), -TurnPerUpdate, TurnPerUpdate));
-    }
 
-    /// <summary>
-    /// <paramref name="angle"/> where she can aim it standing, from diagonally down on one side up and over to diagonally
-    /// down on the other; else the low diagonal nearest it, on the side <paramref name="from"/> lies where it is straight
-    /// down, or the side she faces (<paramref name="facesRight"/>) where that is straight up too.
-    /// </summary>
-    public static int Reachable(int angle, int from, bool facesRight)
-    {
-        angle = Turns.Wrap(angle);
-        return angle <= LowRight || angle >= LowLeft ? angle
-            : angle < Turns.PerTurn / 4 ? LowRight
-            : angle > Turns.PerTurn / 4 ? LowLeft
-            : Along(from).Across is int across and not 0 ? (across > 0 ? LowRight : LowLeft)
-            : facesRight ? LowRight : LowLeft;
+        // Measured from straight down round over the top, from her left to her right: the D-pad turns along it. From
+        // straight down it turns up the side asked for, or the side she faces where none is.
+        int to = Turns.Wrap(AngleOf(across, down) - StraightDown);
+        int at = Turns.Wrap(angle - StraightDown);
+        if (at == 0 && (to > Turns.PerTurn / 2 || ((to == 0 || to == Turns.PerTurn / 2) && facesRight)))
+            at = Turns.PerTurn;
+        if (to == 0 && (at > Turns.PerTurn / 2 || (at == Turns.PerTurn / 2 && facesRight)))
+            to = Turns.PerTurn;
+        return Turns.Wrap(angle + Math.Clamp(to - at, -TurnPerUpdate, TurnPerUpdate));
     }
 
     /// <summary>The angle of the way one step <paramref name="across"/> and one <paramref name="down"/>, each -1, 0 or 1, not both 0.</summary>

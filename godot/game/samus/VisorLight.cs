@@ -123,9 +123,11 @@ public partial class VisorLight : Node2D
         // inside her helmet, it never falls on what is drawn in front of her (a door's frame and rim, a tube she is inside).
         // Her beam's two lights share that between them: one lights what it falls on, the other shows in the air.
         BehindFront.Throw(_front);
+        // The glint on her glass, and her glow facing the screen, light her; her beam, thrown out ahead, does not.
+        _front.RangeItemCullMask |= BehindFront.Thrower;
         BehindFront.ShowInAir(_beamInAir);
         // The glint on the glass shows on what it falls on alone, not in the air.
-        _point.RangeItemCullMask = BehindFront.Mask;
+        _point.RangeItemCullMask = BehindFront.Mask | BehindFront.Thrower;
 
         LightPictures.Cast(_beam, LightPictures.Cone(Across), BeamReach);
         LightPictures.Cast(_beamInAir, LightPictures.Cone(Across), BeamReach * ShownInAir);
@@ -170,16 +172,26 @@ public partial class VisorLight : Node2D
         // and her visor's cone, thrown the same way, made the X-ray's beam glow.
         _beam.Enabled = _beamInAir.Enabled = !facesScreen && samus.State is not SpinJumpingState && samus.Xray is not { IsOpen: true };
         _front.Enabled = facesScreen;
-        // The cone turns to the way she looks: the way she aims, ahead of the way she faces, up, down or slanting.
-        int down = samus.Aim switch
+        _beam.Rotation = _beamInAir.Rotation = Looking(samus.Aim, facing, samus.FreeHeading);
+    }
+
+    /// <summary>
+    /// The way her cone of light is thrown, in radians clockwise from the right: the way she aims
+    /// (<paramref name="aim"/>), ahead of the way she faces (<paramref name="facing"/>, 1 right and -1 left), up, down
+    /// or slanting; aiming freely (<paramref name="freeHeading"/>, in 256ths of a turn) along her aim, as she looks
+    /// where she points.
+    /// </summary>
+    public static float Looking(Aim aim, int facing, int? freeHeading)
+    {
+        if (freeHeading is { } heading)
+            return heading * Mathf.Tau / Turns.PerTurn;
+        int down = aim switch
         {
             Aim.Up or Aim.DiagonalUp => -1,
             Aim.Down or Aim.DiagonalDown => 1,
             _ => 0,
         };
-        int across = samus.Aim is Aim.Up or Aim.Down ? 0 : facing;
-        float looking = new Vector2(across, down).Angle();
-        _beam.Rotation = _beamInAir.Rotation = looking;
+        return new Vector2(aim is Aim.Up or Aim.Down ? 0 : facing, down).Angle();
     }
 
     /// <summary>
