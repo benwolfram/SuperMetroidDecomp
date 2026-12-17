@@ -353,8 +353,10 @@ What the player does becomes what they want in five layers, each of which knows 
 - **A control scheme** (`ControlScheme`) says which inputs it has, which is what the Mapping page lists, and once an update is
   given what each is doing and answers intents. It keeps what state it needs and knows nothing of the game, so an intent is
   a wish, and what comes of it is the consumer's to settle (`Samus.Settles`): whether she has the item, or is in the air.
-  One that answers an intent it does not hold (`GameInput.Answers`) says something too: an item a scheme can ready is put away
+  One that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
   while it does not.
+- **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. Samus
+  takes note of them and they are not among what is held, so that they break no code of actions held together.
 - This game's own are CLASSIC, the cartridge's controls, and MODERN, for the player's buttons and for a touch screen
   (`game/schemes/`); the rest are mods' (`ScriptedScheme`, section Mods). Each keeps buttons of its own
   (`Options.SchemeBindings`), and begins on the player's for each input the game's own controls have too. CLASSIC is on the

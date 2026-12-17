@@ -75,27 +75,6 @@ public sealed class SchemeChecks
     }
 
     [Check]
-    public void GbaArmHeldPutsTheChosenItemInHand()
-    {
-        using GlitchPlay play = Play("gba", null, new ProjectMod("gba"));
-        play.StepInputs("item_select");
-        Expect.Equal("", play.Samus.Selected, "chosen without ARM, the item stays out of her hand");
-        Expect.Equal(Amounts.Missiles, play.Samus.ShownSelected, "the HUD shows the item chosen");
-        play.StepInputs("arm");
-        Expect.Equal(Amounts.Missiles, play.Samus.Selected, "ARM held puts it in her hand");
-        play.StepInputs("arm");
-        Expect.Equal(Amounts.Missiles, play.Samus.Selected, "and it stays while ARM is held");
-        int before = play.Samus.Inventory.Amount(Amounts.Missiles);
-        for (int update = 0; update < 4; update++)
-            play.StepInputs("arm", "attack");
-        Expect.Equal(before - 1, play.Samus.Inventory.Amount(Amounts.Missiles), "and the shot fires it");
-        play.StepInputs();
-        Expect.Equal("", play.Samus.Selected, "letting go of ARM puts it away");
-        play.StepInputs("super_missile");
-        Expect.Equal(Amounts.SuperMissiles, play.Samus.ShownSelected, "a SELECT button chooses its item");
-    }
-
-    [Check]
     public void GbaIsOfferedAndItsWordsAreThere()
     {
         using GlitchPlay play = Play("gba", null, new ProjectMod("gba"));

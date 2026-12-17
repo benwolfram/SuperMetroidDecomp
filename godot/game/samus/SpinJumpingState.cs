@@ -14,7 +14,8 @@ namespace Game;
 /// </summary>
 /// <remarks>
 /// What the input asks of a spin is the first of these that holds, as the cartridge has it: the attack pressed afresh
-/// straightens her out with her arm held out level, whatever else is held; the attack held with up, with down, with
+/// straightens her out with her arm held out level, whatever else is held, unless the control scheme has her shoot as she is
+/// asked to aim (<see cref="Samus.ShootsAsAimed"/>); the attack held with up, with down, with
 /// the angle-up action or with the angle-down action straightens her out aiming up, down, diagonally up or diagonally
 /// down; the jump and the way she faces held keep the spin; up, the angle-up action, the angle-down action or down
 /// straightens her out aiming so; the way she faces keeps the spin; the other way turns it.
@@ -199,7 +200,12 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
 
         // Straightened out, she is in a jump once this update is done.
         if (input.WasPressed(GameAction.Attack))
-            return Straightened(new AirStance(Aim.Forward, AirArm.Out));
+        {
+            Aim asked = up ? (forward || backward ? Aim.DiagonalUp : Aim.Up) : down ? (forward || backward ? Aim.DiagonalDown : Aim.Down)
+                : angleUp ? Aim.DiagonalUp : angleDown ? Aim.DiagonalDown : Aim.Forward;
+            return Straightened(asked != Aim.Forward && ((Samus)owner).ShootsAsAimed ? new AirStance(asked) : new AirStance(Aim.Forward, AirArm.Out));
+        }
+
         if (attack && up)
             return Straightened(new AirStance(Aim.Up));
         if (attack && down)

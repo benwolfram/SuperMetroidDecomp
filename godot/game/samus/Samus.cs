@@ -143,6 +143,9 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     private bool _chargeSounds;
     private string? _liquidLastEntered;
     private string _selectedShown = "";
+
+    /// <summary>What was in her hand as the HUD last came to show what she has selected.</summary>
+    private string _inHandShown = "";
     private Aim _aimAtUpdateStart;
 
     /// <summary>The jump from the ground she is in while it gathers itself; none once it has gathered.</summary>
@@ -1669,7 +1672,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // moonwalk and the aim straight up wait an update, as a run and a turn do. A press of down crouches her
                 // before the moonwalk is tried, as the cartridge's list has it: the standing state crouches her.
                 bool crouchAsked = Values.CanCrouch && input.WasPressed(GameAction.Down);
-                if (current is StandingState { LandingEndsNow: false } && !crouchAsked && PlayerSettings.Moonwalk.In(Room.Session.Settings) &&
+                if (current is StandingState { LandingEndsNow: false } && !crouchAsked && MayMoonwalk &&
                     input.IsHeld(GameAction.Attack) && Intent != 0 && Intent > 0 != (Facing == Facing.Right))
                 {
                     // The moonwalk is taken up aiming as asked, angle-down tested first whichever way she faces.
@@ -2237,19 +2240,19 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         if (State.InAnothersHands || (State is XrayState && !CartridgePlay.Holds(Room.Session)))
             return;
 
-        // A scheme with a button for having the item out chooses apart from what is in her hand (Samus.Controls.cs).
-        _choosesApart = Input.Answers(Actions.ReadyItem) && !CartridgePlay.Holds(Room.Session);
-        if (_choosesApart)
+        // A scheme with a button for readying ammunition has the next item choose what that readies (Samus.Controls.cs).
+        if (_canReady)
         {
-            ChooseApart();
-            return;
+            if (AsksSpecialAttack())
+                return;
+            ChooseMissiles();
         }
 
         if (Input.WasPressed(Actions.ItemCancel))
         {
             SelectBeam();
         }
-        else if (Input.WasPressed(Actions.ItemSelect))
+        else if (Input.WasPressed(Actions.ItemSelect) && !_canReady)
         {
             Selected = NextOnRing(Selected);
             _autoCancel = Selected.Length > 0 && Input.IsHeld(Actions.ItemCancel);
@@ -2267,13 +2270,16 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
     /// <summary>
     /// Sounds a change of what she has selected as the HUD comes to show it, however it came about, as the cartridge's
-    /// HUD does: silently in a spin or a wall jump, with the grapple beam out, or while the X-ray holds time still.
+    /// HUD does: silently in a spin or a wall jump, with the grapple beam out, or while the X-ray holds time still. Under a
+    /// scheme that readies ammunition what is put in her hand is sounded, though the HUD showed it already, as Zero Mission
+    /// sounds it, and what is put away again is not.
     /// </summary>
     private void ShowSelection()
     {
-        if (ShownSelected == _selectedShown)
+        bool sounds = _canReady && Selected != _inHandShown ? Selected.Length > 0 : ShownSelected != _selectedShown;
+        (_selectedShown, _inHandShown) = (ShownSelected, Selected);
+        if (!sounds)
             return;
-        _selectedShown = ShownSelected;
         if (State is not (SpinJumpingState or WallJumpingState or XrayState) && Grapple is not { IsOut: true })
             Room.Session.Sounds.Request(Sounds.ItemSelect, channel: "hud");
     }

@@ -3,9 +3,10 @@
     "gba": {
       "name": "GBA Controls",
       "author": "MrJackSpade",
-      "description": "A control style: the item you choose stays put away until you hold ARM, as in the Game Boy Advance games. Switch the mod on, then choose GBA as the STYLE in OPTIONS, CONTROLS.",
+      "description": "Controls as in Metroid Fusion and Zero Mission: hold ARM to have missiles ready. Switch the mod on, then choose GBA as the STYLE in OPTIONS, CONTROLS.",
       "versions": {
-        "1.0.0": "2.1.0-unstable.5"
+        "1.0.0": "[2.1.0-unstable.5, 2.1.0-unstable.9)",
+        "1.1.0": "2.1.0-unstable.9"
       },
       "tags": [
         "controls",

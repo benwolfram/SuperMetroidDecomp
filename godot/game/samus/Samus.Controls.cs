@@ -14,23 +14,35 @@ namespace Game;
 public partial class Samus
 {
     /// <summary>
-    /// Whether the scheme keeps what she has chosen apart from her hand, as one with a button for having it out does
-    /// (<see cref="Actions.ReadyItem"/>), as she last chose; and the item chosen so, which that button puts in her hand.
+    /// Whether the scheme has a button that readies ammunition (<see cref="Actions.ReadyAmmunition"/>), whether it is held, and
+    /// which of the Missiles and the Super Missiles it has out when she is not in the ball.
     /// </summary>
-    private bool _choosesApart;
-    private string _chosen = "";
+    private bool _canReady, _readies;
+    private string _missiles = Amounts.Missiles;
 
-    /// <summary>What was in her hand before an item used at once took its place, given back as that is let go.</summary>
+    /// <summary>What was in her hand before an item used at once, or ammunition readied, took its place, given back as that is let go.</summary>
     private string? _beforeUsed;
+
+    /// <summary>Whether the scheme has her run unasked, or not; none where it says nothing of it, and the player's AUTO RUN does.</summary>
+    private bool? _runsUnasked;
+
+    /// <summary>Whether a shot out of a spin leaves the way she is asked to aim (<see cref="Actions.ShootAsAimed"/>).</summary>
+    internal bool ShootsAsAimed { get; private set; }
+
+    /// <summary>Whether the scheme has the way behind her always turn her (<see cref="Actions.NoMoonwalk"/>).</summary>
+    private bool _neverMoonwalks;
+
+    /// <summary>Whether she may walk backwards: the player's MOONWALK, unless the scheme never has her do it.</summary>
+    internal bool MayMoonwalk => !_neverMoonwalks && PlayerSettings.Moonwalk.In(Room.Session.Settings);
 
     /// <summary>Whether a jump toward a wall jumps off it on this update, as a touch scheme asks with its jump (#4853).</summary>
     internal bool WallJumpsEasily { get; private set; }
 
     /// <summary>
     /// Whether the run action is held: as the player holds it, or always with AUTO RUN, which is a Game Boy Advance
-    /// game's run. The X-ray scope still goes by the run button itself.
+    /// game's run, unless the scheme says when (<see cref="Actions.AutoRun"/>). The X-ray scope still goes by the run button itself.
     /// </summary>
-    public override bool DashIsHeld => base.DashIsHeld || CartridgePlay.Allows(Room.Session, PlayerSettings.AutoRun);
+    public override bool DashIsHeld => base.DashIsHeld || (_runsUnasked ?? CartridgePlay.Allows(Room.Session, PlayerSettings.AutoRun));
 
     /// <summary>For how many updates the touch controls' wall jump holds the way away from its wall for her: 300 ms (#4854).</summary>
     private const int HeldAwayUpdates = 18;
@@ -48,6 +60,7 @@ public partial class Samus
     /// <summary>
     /// The input of a played update as she plays it, from what is wanted: what she settles is an intent her states know. Using
     /// an item at once, or whatever is in her hand, is the shot, or for the X-ray scope the run it is looked through by.
+    /// Keeping to a diagonal, up and down do no aiming (<see cref="KeepingAngle"/>).
     /// Standing still, on the ground, makes a way held a turn to face it, and a way held with up or down an aim that way. And
     /// the way away from a wall is held where it is held for her (<see cref="HeldAwayIn"/>). Asked once each played update.
     /// </summary>
@@ -55,7 +68,17 @@ public partial class Samus
     {
         ArgumentNullException.ThrowIfNull(input);
         WallJumpsEasily = input.IsHeld(Actions.EasyWallJump);
-        input = input.Without(Actions.EasyWallJump);
+        ShootsAsAimed = input.IsHeld(Actions.ShootAsAimed);
+        _neverMoonwalks = input.IsHeld(Actions.NoMoonwalk);
+        _runsUnasked = input.Answers(Actions.AutoRun) ? input.IsHeld(Actions.AutoRun) : null;
+        (_canReady, _readies) = (input.Answers(Actions.ReadyAmmunition), input.IsHeld(Actions.ReadyAmmunition));
+        bool keepsAngle = input.IsHeld(Actions.KeepAngle), aimsRunning = input.IsHeld(Actions.AimRunning);
+        foreach (GameAction manner in Actions.Manners)
+            input = input.Without(manner);
+        if (aimsRunning)
+            input = AimingAsSheRuns(input);
+        if (keepsAngle)
+            input = KeepingAngle(input);
         foreach ((GameAction uses, string item) in Actions.ItemUses)
             input = Meaning(input, uses, UsedBy(item));
         input = Meaning(input, Actions.UseInHand, UsedBy(Selected)).Without(Actions.UseInHand);
@@ -67,6 +90,60 @@ public partial class Samus
     {
         bool held = input.IsHeld(intent), pressed = input.WasPressed(intent);
         return held || pressed ? input.With(held ? [means] : [], pressed ? [means] : []) : input;
+    }
+
+    /// <summary>
+    /// <paramref name="input"/> as she keeps to the diagonal it asks for (<see cref="Actions.KeepAngle"/>), as Zero Mission and
+    /// Fusion do with their one button for aiming: up and down are only the choosing of the diagonal, which is the scheme's, but
+    /// for a press of the way she aims already. That one crouches her, curls her up or stands her up; with a way held it does not
+    /// crouch a runner. In the air they do nothing. A spin goes on, until a shot or up or down with no way across straightens it out on the diagonal.
+    /// Doing anything else, as looking through the scope or hanging from the grapple beam, she is asked as ever.
+    /// </summary>
+    private GameInput KeepingAngle(GameInput input)
+    {
+        if (Form == Crawling)
+            return input.With([Actions.AngleUp, Actions.AngleDown], []);
+        switch (State)
+        {
+            case StandingState or TurningState or WallStoppedState:
+                return PressedAlone(PressedAlone(input, GameAction.Up, counts: true), GameAction.Down, counts: Aim == Aim.DiagonalDown);
+            case RunningState:
+                return PressedAlone(PressedAlone(input, GameAction.Up, counts: true), GameAction.Down, counts: !GoesAcross(input));
+            case CrouchingState:
+                return PressedAlone(PressedAlone(input, GameAction.Up, counts: Aim == Aim.DiagonalUp), GameAction.Down, counts: Aim == Aim.DiagonalDown);
+            case JumpingState or FallingState or AirTurningState:
+                return input.Without(GameAction.Up).Without(GameAction.Down);
+            case SpinJumpingState or WallJumpingState:
+                bool straightens = input.WasPressed(GameAction.Attack) || (!GoesAcross(input) && (input.IsHeld(GameAction.Up) || input.IsHeld(GameAction.Down)));
+                input = input.Without(GameAction.Up).Without(GameAction.Down);
+                return straightens ? input : input.Without(Actions.AngleUp).Without(Actions.AngleDown);
+            default:
+                return input;
+        }
+    }
+
+    /// <summary>
+    /// <paramref name="input"/> as she aims down and runs (<see cref="Actions.AimRunning"/>), as in Zero Mission and Fusion: down
+    /// pressed with a way held is down held, and as a runner at full boost has the way let go, down held is down pressed.
+    /// </summary>
+    private GameInput AimingAsSheRuns(GameInput input)
+    {
+        if (!input.IsHeld(GameAction.Down))
+            return input;
+        if (GoesAcross(input))
+            return State is StandingState or RunningState or TurningState ? input.Without(GameAction.Down).With([GameAction.Down], []) : input;
+        return State is RunningState && IsBoosting ? input.With([], [GameAction.Down]) : input;
+    }
+
+    /// <summary>Whether <paramref name="input"/> has a way across held.</summary>
+    private static bool GoesAcross(GameInput input) => input.IsHeld(GameAction.Left) || input.IsHeld(GameAction.Right);
+
+    /// <summary><paramref name="input"/> with <paramref name="way"/> not held, and pressed only where a press of it <paramref name="counts"/>.</summary>
+    private static GameInput PressedAlone(GameInput input, GameAction way, bool counts)
+    {
+        bool pressed = counts && input.WasPressed(way);
+        input = input.Without(way);
+        return pressed ? input.With([], [way]) : input;
     }
 
     /// <summary>What uses <paramref name="item"/> once it is in hand: the run for the X-ray scope, the shot for every other.</summary>
@@ -105,8 +182,8 @@ public partial class Samus
         return input.Without(GameAction.Left).Without(GameAction.Right).With([away], []);
     }
 
-    /// <summary>What the HUD shows as selected: the item chosen where that is kept apart from her hand, otherwise the one in it.</summary>
-    public string ShownSelected => _choosesApart ? _chosen : Selected;
+    /// <summary>What the HUD shows as selected: what is in her hand, or with nothing there, the missiles a button of the scheme's would ready.</summary>
+    public string ShownSelected => Selected.Length == 0 && _canReady && CanSelect(_missiles) ? _missiles : Selected;
 
     /// <summary>The next thing she can select after <paramref name="from"/>, round the ring of them.</summary>
     private string NextOnRing(string from)
@@ -121,36 +198,53 @@ public partial class Samus
         return ring[at];
     }
 
+    /// <summary>The other of the two kinds of missiles.</summary>
+    private string OtherMissiles => _missiles == Amounts.Missiles ? Amounts.SuperMissiles : Amounts.Missiles;
+
     /// <summary>
-    /// The choice kept apart from her hand: cancel, select and the choosing of an item choose, and what is chosen is in her
-    /// hand only while the scheme has it readied; let go, it is put away. A change of what is in her hand forgets the charge,
-    /// as the cartridge's choice does, unless the grapple beam stays in hand with its line out.
+    /// Which missiles a button that readies ammunition has out: the next item is the other kind, an item chosen that is one of them
+    /// is that one, and a kind she has none of gives way to the other for good, as in Zero Mission.
     /// </summary>
-    private void ChooseApart()
+    private void ChooseMissiles()
     {
-        string before = Selected;
-        if (Input.WasPressed(Actions.ItemCancel))
-            _chosen = "";
-        else if (Input.WasPressed(Actions.ItemSelect))
-            _chosen = NextOnRing(_chosen);
-        else if (ChosenItem() is { } item)
-            _chosen = _chosen == item ? "" : CanSelect(item) ? item : _chosen;
-        Selected = Input.IsHeld(Actions.ReadyItem) && CanSelect(_chosen) ? _chosen : "";
-        _autoCancel = false;
-        if (Selected != before && (!InHand(Abilities.Grapple) || Grapple is not { IsOut: true }))
-            ForgetCharge();
+        if (ChosenItem() is Amounts.Missiles or Amounts.SuperMissiles)
+            _missiles = ChosenItem()!;
+        if ((Input.WasPressed(Actions.ItemSelect) || !CanSelect(_missiles)) && CanSelect(OtherMissiles))
+            _missiles = OtherMissiles;
+    }
+
+    /// <summary>The ammunition readied now: in the ball the Power Bombs, otherwise her missiles; none where none is asked for, or she has none.</summary>
+    private string? ReadiedAmmunition()
+    {
+        string ammunition = Form == Crawling ? Amounts.PowerBombs : _missiles;
+        return _readies && CanSelect(ammunition) ? ammunition : null;
     }
 
     /// <summary>
-    /// The items used at once: one whose use is held is in her hand, and as it is let go what was there before comes back.
-    /// Returns whether what is in her hand changed.
+    /// The next item, asked for with a full charge by a scheme that readies ammunition, puts the Power Bombs in her hand for the
+    /// update, which lets loose the special attack of the one beam she carries, and keeps the charge for it: no choice of such a scheme's has them in
+    /// her hand as she stands. Returns whether it did: not where she has no such attack, or no Power Bomb.
+    /// </summary>
+    private bool AsksSpecialAttack()
+    {
+        if (!Input.WasPressed(Actions.ItemSelect) || !Input.IsHeld(GameAction.Attack) || Form == Crawling || WeaponInHand() != Arsenal.Beam
+            || Weapons.ChargedFor < Values.SpecialAttackUpdates || !CanSelect(Amounts.PowerBombs) || SpecialAttackBeam() is null)
+            return false;
+        _beforeUsed ??= Selected;
+        Selected = Amounts.PowerBombs;
+        return true;
+    }
+
+    /// <summary>
+    /// The items used at once: one whose use is held, or ammunition readied, is in her hand, and as it is let go what was there
+    /// before comes back. Returns whether what is in her hand changed.
     /// </summary>
     private bool UseItems()
     {
         if (CartridgePlay.Holds(Room.Session))
             return false;
         string before = Selected;
-        if (Actions.ItemUses.Where(use => Input.IsHeld(use.Action) && CanSelect(use.Item)).Select(use => use.Item).FirstOrDefault() is { } held)
+        if ((Actions.ItemUses.Where(use => Input.IsHeld(use.Action) && CanSelect(use.Item)).Select(use => use.Item).FirstOrDefault() ?? ReadiedAmmunition()) is { } held)
         {
             _beforeUsed ??= Selected;
             Selected = held;
