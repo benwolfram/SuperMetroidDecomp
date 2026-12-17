@@ -22,6 +22,15 @@ public sealed record WrittenMessage(string Title, IReadOnlyList<IReadOnlyList<Wr
 
     /// <summary>Whether the message is shown on Samus's visor (<see cref="VisorBand"/>), not in the cartridge's box.</summary>
     public bool OnVisor { get; init; }
+
+    /// <summary>
+    /// Whether the message is a notice, a station's or the gunship's, not an item's: on the visor it is laid as one
+    /// (<see cref="VisorBand.LayNotice"/>).
+    /// </summary>
+    public bool Notice { get; init; }
+
+    /// <summary>The words of its two answers, where it asks a question answered yes or no; null where it asks none.</summary>
+    public (string Yes, string No)? Answers { get; init; }
 }
 
 /// <summary>

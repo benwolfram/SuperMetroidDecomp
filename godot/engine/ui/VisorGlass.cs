@@ -196,6 +196,7 @@ public static class VisorGlass
         uniform float rim;
         uniform float roll;
         uniform float grain;
+        uniform float warm;
         uniform float spark;
         uniform float spark_glow;
         uniform float spark_share;
@@ -320,13 +321,16 @@ public static class VisorGlass
             text += words(q) * vec3(0.4, 1.0, 0.72) * ghost * (1.0 - min(lit, 1.0));
             text *= 0.84 + 0.16 * sin(FRAGCOORD.y * 3.14159 / 1.6);
 
-            vec3 outc = room * (1.0 - 0.7 * inside) * (1.0 - 0.7 * inside) + band + text * 1.15;
+            vec3 seen = room * (1.0 - 0.7 * inside) * (1.0 - 0.7 * inside);
+            vec3 outc = band + text * 1.15;
             if (open_y > 0.0 && open_y < 1.0) {
                 float line = smoothstep(0.0025, 0.0, abs(d - half_height * open_y)) * step(abs(q.x - 0.5), across);
                 outc += vec3(0.68, 1.0, 0.97) * line * (1.0 - open_y) * 1.5 * shown;
             }
             float r = length((q - middle) * vec2(1.0, 0.5625));
             outc += vec3(0.68, 1.0, 0.97) * dot_glow * (smoothstep(0.006, 0.0, r) * 1.5 + smoothstep(0.05, 0.0, r) * 0.35);
+            // A notice's glass is orange: the visor's light, not the room behind it, turned from cyan to amber.
+            outc = mix(outc, vec3(outc.g, outc.g * 0.62, outc.r * 0.2), warm) + seen;
             vec2 p = s - 0.5;
             outc *= 1.0 - 0.55 * presence * smoothstep(0.25, 0.62, length(p * vec2(1.0, 0.8)));
             COLOR = vec4(outc, 1.0);

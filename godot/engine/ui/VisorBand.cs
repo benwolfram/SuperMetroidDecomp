@@ -7,6 +7,7 @@ namespace Engine.Ui;
 /// A written message shown on the glass of Samus's visor: a band across the whole display, the room behind it darkened.
 /// In it the item, in the pause screen's options box, beside its title; under it how the item is used, and its
 /// description smaller under a faint rule. The glass's shader (<see cref="VisorGlass"/>) draws it all in the visor's cyan.
+/// A station's notice is laid otherwise, its words from the left on orange glass (<see cref="LayNotice"/>).
 /// </summary>
 /// <remarks>
 /// It powers on as the box's window first opens, pulls into focus and types its lines out; it shuts as the window closes
@@ -145,6 +146,111 @@ public partial class VisorBand : Control
         band._inside.AddChild(band._content);
         inked.AddRange(placed.Concat(described8).Select(piece => new Rect2(piece.At, piece.Node.GetCombinedMinimumSize())));
         band._rows.AddRange(Rows(inked.Select(rect => new Rect2(rect.Position + words, rect.Size)), VisorGlass.MostRows));
+        band.OnGlass();
+        (band._sound.Stream, band._sound.VolumeLinear) = (VisorSounds.Closing, loudness);
+        band.AddChild(band._sound);
+        band._inside.Visible = false;
+        return band;
+    }
+
+    // A notice's glass is orange, not cyan; its answers, where it asks, are the words chosen in place and the arrow before
+    // the one chosen.
+    private float _warm;
+    private (PixelText Yes, PixelText No, Control Arrow, int YesAt, int NoAt)? _answers;
+
+    /// <summary>How an answer not chosen is dimmed.</summary>
+    private static readonly Color Unchosen = new(0.5f, 0.5f, 0.5f);
+
+    /// <summary>Whether the band asks a question whose answer is chosen in place (<see cref="Choose"/>), as a notice's is.</summary>
+    public bool Chooses => _answers is not null;
+
+    /// <summary>Chooses the answer <paramref name="yes"/>: the arrow moves before it and it lights, the other dimmed.</summary>
+    public void Choose(bool yes)
+    {
+        if (_answers is not { } answers)
+            return;
+        answers.Arrow.Position = answers.Arrow.Position with { X = yes ? answers.YesAt : answers.NoAt };
+        (answers.Yes.Modulate, answers.No.Modulate) = yes ? (Colors.White, Unchosen) : (Unchosen, Colors.White);
+    }
+
+    /// <summary>Where the answer <paramref name="yes"/> is written in the band, for a pointer to take it; none where it asks nothing.</summary>
+    public Rect2? AnswerArea(bool yes) =>
+        _answers is { } answers && (yes ? answers.Yes : answers.No) is var words
+            // The words are in the band's own viewport, whose canvas is laid as the band is, so where they stand in it is
+            // where they stand in the band.
+            ? new Rect2(words.GlobalPosition, words.GetCombinedMinimumSize())
+            : null;
+
+    /// <summary>
+    /// Lays a notice (<see cref="WrittenMessage.Notice"/>), a station's or the gunship's, out as an orange band about the
+    /// line <paramref name="centreY"/> pixels down the screen, kept below <paramref name="dimTop"/>: its lines in amber,
+    /// from the left of a column centred on the standard screen, and under them, where it asks, its two answers, the one
+    /// chosen lit with an arrow before it (<see cref="Choose"/>), YES at first.
+    /// </summary>
+    /// <param name="loudness">How loud the band's closing sound (<see cref="VisorSounds"/>) is heard, from nought to one.</param>
+    public static VisorBand LayNotice(WrittenMessage message, MessageLettering lettering, ContentLibrary content, int centreY, int dimTop, float loudness)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(lettering);
+        ArgumentNullException.ThrowIfNull(content);
+        Vector2I screen = Engine.Core.GameSession.StandardScreen;
+        PixelFont text = PixelFont.Read(content, lettering.TextFont);
+        var band = new VisorBand { Name = "VisorBand", Size = screen, _warm = 1 };
+        band._title = new PixelText { Name = "Title", Font = text, Text = "" };
+        var placed = new List<(Control Node, Vector2I At, Color Colour)>();
+        int y = 0, bottom = 0;
+        foreach (IReadOnlyList<WrittenPiece> paragraph in message.Lines)
+        {
+            var laid = new List<(Control Node, Vector2I At)>();
+            bottom = MessageLettering.LayRows(Keyed(paragraph, lettering, content), text, content, new Vector2I(0, y), WordsWidth, centred: false, laid, 0, Ink);
+            placed.AddRange(laid.Select(piece => (piece.Node, piece.At, Amber)));
+            y = bottom + UseGap;
+        }
+
+        var inked = new List<Rect2>();
+        if (message.Answers is { } answers)
+        {
+            // The arrow, then the answers three cells apart; the one not chosen dimmed.
+            int cell = text.Cell.X, at = bottom + UseGap + 3, noAt = cell + Math.Max(3, answers.Yes.Length) * cell + 3 * cell;
+            var arrow = new Control { Name = "Arrow", MouseFilter = MouseFilterEnum.Ignore };
+            arrow.Draw += () => arrow.DrawColoredPolygon([new Vector2(1, 1), new Vector2(6, 4), new Vector2(1, 7)], Amber);
+            var yes = new PixelText { Name = "Yes", Font = text, Text = answers.Yes };
+            var no = new PixelText { Name = "No", Font = text, Text = answers.No };
+            placed.Add((arrow, new Vector2I(0, at), Amber));
+            placed.Add((yes, new Vector2I(cell, at), Colors.White));
+            placed.Add((no, new Vector2I(noAt, at), Unchosen));
+            band._answers = (yes, no, arrow, 0, noAt - cell);
+            inked.Add(new Rect2(0, at, noAt + text.WidthOf(answers.No), text.Cell.Y));
+            bottom = at + text.Cell.Y;
+        }
+
+        int width = 0;
+        foreach ((Control node, Vector2I at, _) in placed)
+        {
+            if (node is not PixelText words)
+                continue;
+            inked.Add(new Rect2(at, words.GetCombinedMinimumSize()));
+            width = Math.Max(width, at.X + (int)words.GetCombinedMinimumSize().X);
+        }
+
+        width = Math.Min(width, WordsWidth);
+        band._height = Pad + bottom + Pad;
+        band._top = Math.Max(dimTop + Inset, Math.Min(centreY - band._height / 2, screen.Y - Inset - band._height));
+        var origin = new Vector2I((screen.X - width) / 2, band._top + Pad);
+        band._title.Position = origin;
+        band._words.Position = origin;
+        foreach ((Control node, Vector2I at, Color colour) in placed)
+        {
+            node.Position = at;
+            if (node is PixelText)
+                node.Modulate = colour;
+            band._words.AddChild(node);
+        }
+
+        band._content.AddChild(band._title);
+        band._content.AddChild(band._words);
+        band._inside.AddChild(band._content);
+        band._rows.AddRange(Rows(inked.Select(rect => new Rect2(rect.Position + origin, rect.Size)), VisorGlass.MostRows));
         band.OnGlass();
         (band._sound.Stream, band._sound.VolumeLinear) = (VisorSounds.Closing, loudness);
         band.AddChild(band._sound);
@@ -330,7 +436,7 @@ public partial class VisorBand : Control
         Vector2 pixel = At(Vector2.One) - At(Vector2.Zero);
         foreach ((string name, Variant value) in new (string, Variant)[]
                  {
-                     ("open_y", state.Open), ("across", state.Across), ("gain", state.Gain), ("blur", state.Blur),
+                     ("open_y", state.Open), ("across", state.Across), ("warm", _warm), ("gain", state.Gain), ("blur", state.Blur),
                      ("pull", state.Scale), ("picture", _item is null ? 1f : state.Picture), ("ghost", state.Ghost), ("dot_glow", state.Dot),
                      ("presence", state.Presence), ("shown", state.Shown ? 1f : 0f), ("jolt", state.Jolt), ("breath", state.Breath), ("rim", state.Rim), ("roll", state.Roll), ("grain", state.Grain),
                      ("spark", state.Letters.Turn), ("spark_glow", state.Letters.Glow), ("spark_share", VisorGlass.SparkShare),

@@ -171,16 +171,36 @@ public partial class MessageBoxMode : GameMode
     {
         MessageBox box = _box ?? throw NotShown();
         MessageBoxStyle style = _style ?? throw NotShown();
-        (string, bool?) showing = (_shown, _asks ? _yes : null);
+        (string Message, bool? Answer) showing = (_shown, _asks ? _yes : null);
+
+        // A band that chooses its answer in place chooses the other, not laid again.
+        if (_showing is { } was && was != showing && was.Message == showing.Message && box.Shown is VisorBand { Chooses: true } chooser)
+        {
+            _showing = showing;
+            chooser.Choose(_yes);
+        }
+
         if (_showing != showing)
         {
             _showing = showing;
-            box.Show(Session.Definition.WritesMessage(Session, _shown, style.Lettering) is { } written
-                ? !written.OnVisor ? style.Lettering.Lay(written, Session.Content) : VisorBand.Lay(written, style.Lettering, Session.Content, style.CentreY, (_returnsTo as PlayingMode)?.Hud?.StripHeight ?? 0, Session.Definition.Volumes(Session).Sounds)
-                : style.Notice(_shown, _asks ? _yes : null, Session.Content, Session.Text));
+            box.Show(Session.Definition.WritesMessage(Session, _shown, style.Lettering) is { } written ? Laid(written) : style.Notice(_shown, _asks ? _yes : null, Session.Content, Session.Text));
+            if (_asks && box.Shown is VisorBand { Chooses: true } laid)
+                laid.Choose(_yes);
         }
 
         box.Open(style.CentreY, _radius, style.FullRadius);
+
+        // A written message in the style's lettering, or on the visor: a notice as one, an item's as its band.
+        Godot.Control Laid(WrittenMessage written)
+        {
+            if (!written.OnVisor)
+                return style.Lettering.Lay(written, Session.Content);
+            int dimTop = (_returnsTo as PlayingMode)?.Hud?.StripHeight ?? 0;
+            float loudness = Session.Definition.Volumes(Session).Sounds;
+            return written.Notice
+                ? VisorBand.LayNotice(written, style.Lettering, Session.Content, style.CentreY, dimTop, loudness)
+                : VisorBand.Lay(written, style.Lettering, Session.Content, style.CentreY, dimTop, loudness);
+        }
     }
 
     private static InvalidOperationException NotShown() => new("The message has not been shown.");

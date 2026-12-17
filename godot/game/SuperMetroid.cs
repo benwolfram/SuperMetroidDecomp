@@ -206,9 +206,12 @@ public partial class SuperMetroid : GameDefinition
     /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);
 
-    /// <summary>The item messages are written out, the manual's description of each item under its name (<see cref="Menus.ItemMessages"/>).</summary>
+    /// <summary>
+    /// The item messages are written out, the manual's description of each item under its name (<see cref="Menus.ItemMessages"/>),
+    /// and with the VISOR HUD the stations' notices too (<see cref="Menus.StationMessages"/>).
+    /// </summary>
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>
-        Menus.ItemMessages.Write(session, message, lettering);
+        Menus.ItemMessages.Write(session, message, lettering) ?? Menus.StationMessages.Notice(session, message);
 
     /// <summary>Samus's death is played by its own mode, and the game over screen comes after it.</summary>
     public override GameMode CreateDeathMode(PlayingMode playing) => new DeathMode(playing);
