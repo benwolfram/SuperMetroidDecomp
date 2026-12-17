@@ -4,6 +4,7 @@ using Engine.Content;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests.Actors;
+using Engine.Tests.Core;
 using Engine.World;
 using Engine.World.Objects;
 using Godot;
@@ -325,6 +326,48 @@ public sealed class ObjectsChecks
         (string Room, string EntryPoint)? request = world.Session.TakeSaveRequest();
         Expect.True(request is not null);
         Expect.Equal("Save", request?.EntryPoint ?? "");
+    }
+
+    /// <summary>
+    /// A station that pauses the game after its work: where the game shows that its work is done, it asks for its message and
+    /// its pause on the update its work ends; where the game does not, for no message, and for its pause after a wait of its own.
+    /// </summary>
+    [Check]
+    public void AStationWhoseDoneMessageIsNotShownWaitsBeforeItPauses()
+    {
+        foreach (bool shown in new[] { true, false })
+        {
+            using var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+            world.Assets.With("objects/refill.json", """{ "refills": ["energy"], "works_when_full": true }""");
+            var station = world.Place(new Station
+            {
+                Name = "Refill", DataFile = "objects/refill.json", Kind = Station.Does.Refills, Size = new Vector2I(32, 48),
+                WorkUpdates = 10, DoneMessage = "refilled", PausesAfter = true, PauseWaitUpdates = 7,
+            }, 84, 32);
+            world.Setup();
+            ((StandInDefinition)world.Session.Definition).DoneMessagesShow = shown;
+            Expect.True(station.WorkDone is null, "at rest it shows no work");
+            world.Step(2);
+            for (int update = 0; update < 9; update++)
+            {
+                float before = station.WorkDone ?? throw new CheckFailedException("At work it shows none.");
+                world.Step(1);
+                Expect.True(station.WorkDone > before && station.WorkDone < 1, $"its work goes on, at {station.WorkDone}");
+            }
+
+            world.Room.Step(GameInput.None);
+            Expect.Equal(1f, station.WorkDone ?? 0);
+            Expect.Equal(shown, world.Session.TakeMessage() is not null);
+            int waited = 0;
+            while (world.Session.TakePauseRequest() is null)
+            {
+                Expect.True(world.Player.State is UsingStationState, "it keeps hold of the player until the pause");
+                Expect.True(++waited <= 7, "it asks for its pause");
+                world.Room.Step(GameInput.None);
+            }
+
+            Expect.Equal(shown ? 0 : 7, waited);
+        }
     }
 
     [Check]

@@ -371,6 +371,8 @@ public sealed class CombatChecks
         world.Press(GameAction.Attack);
         Expect.Equal(2, world.Room.Projectiles.Count);
         Expect.Equal(3, world.Player.Inventory.Amount("missiles"));
+        // Two shots were fired, and those that were not are not counted.
+        Expect.Equal((2, "launcher"), world.Player.Weapons.Firings);
     }
 
     [Check]

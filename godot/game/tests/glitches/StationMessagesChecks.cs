@@ -149,7 +149,7 @@ public sealed class StationMessagesChecks
     }
 
     /// <summary>
-    /// With TAS SYNC on, a missile station holds Samus, and a map station works until the pause screen opens, the same number
+    /// With TAS SYNC on, and in a movie, a missile station holds Samus, and a map station works until the pause screen opens, the same number
     /// of updates with every HUD: the visor's bar and band take no update of play.
     /// </summary>
     [Check]
@@ -160,16 +160,20 @@ public sealed class StationMessagesChecks
                      ("rooms/brinstar/green_brinstar_missile_refill.room", 130, GameAction.Left), ("rooms/crateria/crateria_map.room", 110, GameAction.Right),
                  })
         {
-            int classic = Took(room, x, toward, PlayerSettings.ClassicHud);
-            Expect.Equal(classic, Took(room, x, toward, PlayerSettings.FloatingHud), $"{room} with the FLOATING HUD");
-            Expect.Equal(classic, Took(room, x, toward, PlayerSettings.VisorHud), $"{room} with the VISOR HUD");
+            int classic = Took(room, x, toward, PlayerSettings.ClassicHud, movie: false);
+            foreach (bool movie in new[] { false, true })
+            {
+                Expect.Equal(classic, Took(room, x, toward, PlayerSettings.FloatingHud, movie), $"{room} with the FLOATING HUD, as a movie {movie}");
+                Expect.Equal(classic, Took(room, x, toward, PlayerSettings.VisorHud, movie), $"{room} with the VISOR HUD, as a movie {movie}");
+            }
         }
     }
 
     /// <summary>How many updates pass from a station in <paramref name="room"/> taking Samus until it lets her go or the game pauses, every message dismissed as soon as it can be.</summary>
-    private static int Took(string room, int x, GameAction toward, string style)
+    private static int Took(string room, int x, GameAction toward, string style, bool movie)
     {
-        using var play = new GlitchPlay(room, PixelPosition.FromWhole(x, 150), toward == GameAction.Left ? Facing.Left : Facing.Right);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(x, 150), toward == GameAction.Left ? Facing.Left : Facing.Right, tasSync: !movie);
+        ((GlitchGame)play.Session.Definition).Movie = movie;
         PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
         play.Samus.Inventory.Restore(Amounts.Missiles, 2);

@@ -19,6 +19,12 @@ public partial class GlitchGame : SuperMetroid
     /// <summary>The synthetic room play is begun in, with its layout's path within the assets; none for a scene of the game's.</summary>
     private (GlitchRoom Room, string Layout)? _synthetic;
 
+    /// <summary>Whether it is played as a movie, for a check of what is held to the cartridge's play in one.</summary>
+    public bool Movie { get; set; }
+
+    /// <inheritdoc/>
+    public override bool PlaysMovie => Movie;
+
     /// <summary>
     /// The definition <paramref name="game"/>, everything it was given kept, with play begun in <paramref name="room"/>
     /// as <paramref name="entry"/> says.

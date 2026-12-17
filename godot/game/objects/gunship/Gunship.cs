@@ -154,7 +154,7 @@ public partial class Gunship : RoomObject, IShowsWork, ITriggerTarget
     public bool HasHerAboard => _phase is not (Phase.Idle or Phase.FinishLanding or Phase.FinishExit or Phase.WaitForHatchToOpen);
 
     /// <inheritdoc/>
-    public float? WorkDone => _phase == Phase.Saving ? 1 - _timer / (float)Values.SavingUpdates : null;
+    public float? WorkDone => _phase != Phase.Saving ? null : _timer == 0 ? 1 : 1 - _timer / (float)Values.SavingUpdates;
 
     /// <inheritdoc/>
     public string DoneMessage => SavedMessage;
@@ -449,7 +449,7 @@ public partial class Gunship : RoomObject, IShowsWork, ITriggerTarget
 
             case Phase.Saving:
                 if (_timer == 0)
-                    Answered(yes: true);
+                    LetHerOut();
                 else
                     _timer--;
                 break;
@@ -555,11 +555,17 @@ public partial class Gunship : RoomObject, IShowsWork, ITriggerTarget
     {
         if (yes)
             Save();
+        LetHerOut();
+    }
+
+    /// <summary>The pad opens to let her out.</summary>
+    private void LetHerOut()
+    {
         OpenHatch();
         _phase = Phase.WaitForExitHatch;
     }
 
-    /// <summary>Her answer has come back, where the HUD tells of the saving: a yes begins it, with its sound.</summary>
+    /// <summary>Her answer has come back, where the HUD tells of the saving: a yes saves, as a station does as its work begins, with its sound, and she waits it out.</summary>
     private void BeginSaving(bool yes)
     {
         if (!yes)
@@ -568,6 +574,7 @@ public partial class Gunship : RoomObject, IShowsWork, ITriggerTarget
             return;
         }
 
+        Save();
         if (Values.SavingSound.Length > 0)
             Room.Session.Sounds.Request(Values.SavingSound, channel: "menu");
         (_phase, _timer) = (Phase.Saving, Values.SavingUpdates);
