@@ -327,6 +327,7 @@ public partial class FxShots : Node
         ("start_5088_gbabefore_lang-french", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
         ("touch_5088_set-touch_controls=true", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 140),
         ("touch_5088_set-touch_controls=true+touch_scheme=CLASSIC", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 140),
+        ("title_t5099_tassync", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
     ];
 
     private int _index = -1;
