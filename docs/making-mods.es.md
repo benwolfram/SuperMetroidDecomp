@@ -151,7 +151,7 @@ aterrizaje.
 
 ## Mientras trabajas
 
-- **Cambia un archivo y míralo.** En la página **MODS** del título, **READ AGAIN** de tu mod toma los archivos como están ahora, sin
+- **Cambia un archivo y míralo.** En la página **MODS** de los ajustes del título, **READ AGAIN** de tu mod toma los archivos como están ahora, sin
   reiniciar.
 - **Cuando algo está mal,** el juego dice qué mod, qué archivo, qué línea y qué pasa. Lee el mod entero antes de jugarlo: cada
   archivo, cada nombre que da, todo el código.

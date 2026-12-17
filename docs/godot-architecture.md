@@ -571,7 +571,7 @@ placed from the `ShownView` and fills the display, not the standard screen.
 - Mods (#4860) are archives of files laid out as the assets are, with a manifest (`mod.json`), installed into the
   game's own folder (`mods`, beside `assets`, `Engine.Content.InstalledMods`, `PlayerFiles.PathWithGame`), never into
   the assets, which updates make again, each copy of the game with its own; they are
-  found, installed, switched, ordered, updated and uninstalled only through the title's MODS page
+  found, installed, switched, ordered, updated and uninstalled only through the MODS page, in the settings at home
   (`Game.Menus.ModsMode`): from a file, or from a GitHub repository's `Mods` folder, the project's own always among them
   and the player's added, each file checked against the git hash GitHub gives of it (`Game.Menus.ModRepository`,
   `GitHub`); a repository's version manifest gives each version of a mod the game versions it is made for, a range as

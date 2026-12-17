@@ -13,7 +13,8 @@ namespace Game.Menus;
 /// and its rows (<see cref="MenuRows"/>) with their settings in a column, the options' cursor beside the row chosen. Where
 /// it is given the picture of the game (<see cref="GraphicsPreview"/>), a page that shows it hides the backdrop and
 /// background, and its rows stand further left on a shade (<see cref="RowsShade"/>) over the picture, which plays an
-/// update for each of the menu's.
+/// update for each of the menu's. The picture is asked for as the first page that shows it is shown, not before: it is
+/// a room of the game, which costs a moment to make and draw first, and most visits never show it.
 /// </summary>
 public sealed class ListedOptionsLook : IOptionsLook
 {
@@ -38,7 +39,11 @@ public sealed class ListedOptionsLook : IOptionsLook
 
     private readonly GameSession _session;
     private readonly OptionsMenuData _data;
-    private readonly GraphicsPreview? _preview;
+    private readonly Func<GraphicsPreview>? _preview;
+
+    /// <summary>The picture of the game, once a page has shown it.</summary>
+    private GraphicsPreview? _shownPreview;
+
     private readonly ScreenLayer _layer;
     private readonly CinematicSprite _cursor;
     private readonly Node2D _backing;
@@ -51,9 +56,10 @@ public sealed class ListedOptionsLook : IOptionsLook
 
     /// <summary>
     /// The look laid over <paramref name="owner"/> at <paramref name="depth"/> among the screen's layers, from the options'
-    /// <paramref name="data"/>, with the picture of the game <paramref name="preview"/> its pages may show, where there is one.
+    /// <paramref name="data"/>, with the picture of the game its pages may show, where there is one, made by
+    /// <paramref name="preview"/> as the first page that shows it is shown.
     /// </summary>
-    public ListedOptionsLook(Node owner, GameSession session, OptionsMenuData data, int depth, GraphicsPreview? preview)
+    public ListedOptionsLook(Node owner, GameSession session, OptionsMenuData data, int depth, Func<GraphicsPreview>? preview)
     {
         ArgumentNullException.ThrowIfNull(owner);
         _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -75,6 +81,8 @@ public sealed class ListedOptionsLook : IOptionsLook
         // A page that shows the picture of the game, where there is one, shows it over the whole display in place of
         // the backdrop, its rows and heading standing on a shade at its left, beneath the cursor.
         _previews = page.Previews && _preview is not null;
+        if (_previews)
+            _shownPreview ??= _preview!();
         _backing.Visible = !_previews;
         if (_previews)
             _layer.MoveChild(Add(new RowsShade { Name = "Shade", RightEdge = PreviewEdge }), _backing.GetIndex() + 1);
@@ -90,7 +98,9 @@ public sealed class ListedOptionsLook : IOptionsLook
 
         MenuRows.Values values = page.ValuesFollowNames ? new MenuRows.AfterNames()
             : new MenuRows.Column(_previews ? PreviewValueX : page.Values ?? ValueX);
-        _rows = Add(new MenuRows([.. rows.Select(each => new MenuRows.Row(each.ShownName, each.Sub))], _previews ? PreviewNameX : page.Names ?? OptionsMenuLook.NameX, values, firstRowY));
+        // A row whose group is not the row above's begins a group, a little apart from it.
+        MenuRows.Row[] laid = [.. rows.Select((each, at) => new MenuRows.Row(each.ShownName, each.Sub, Apart: at > 0 && each.Group != rows[at - 1].Group))];
+        _rows = Add(new MenuRows(laid, _previews ? PreviewNameX : page.Names ?? OptionsMenuLook.NameX, values, firstRowY));
 
         // A row's glyphs stand in a line under its setting, a little apart.
         _glyphLines.Clear();
@@ -147,7 +157,7 @@ public sealed class ListedOptionsLook : IOptionsLook
     public void Step(int row)
     {
         _cursor.Step();
-        if (_previews && _preview is { } preview)
+        if (_previews && _shownPreview is { } preview)
             preview.Play(blasts: _shown[row].Blasts);
     }
 

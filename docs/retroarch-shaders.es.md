@@ -23,7 +23,7 @@ sirve.
 
 ## 2. Impórtalo
 
-En la pantalla de título, elige **MODS**, luego **IMPORT**, y elige el zip que descargaste. No lo descomprimas. El
+En la pantalla de título, abre **AJUSTES**, elige **MODS**, luego **IMPORT**, y elige el zip que descargaste. No lo descomprimas. El
 juego instala el paquete como un mod propio, con el nombre del paquete (`shaders_slang`, `shaders_glsl`). Funciona en
 todas las plataformas, Android incluido, y las actualizaciones del juego lo dejan como está.
 
@@ -41,7 +41,7 @@ importar solo, porque necesita los archivos de shader que nombra: importa el zip
 
 ## 3. Elige un preset
 
-Abre **Options → GRAPHICS → FILTER**:
+Abre **AJUSTES → GRAPHICS → FILTER**:
 
 - Se muestran todos los presets que dan los mods, en el orden de sus carpetas. Cuando dos presets tienen el mismo
   nombre, cada uno muestra delante el de su carpeta (`crt/crt-geom`). La lista muestra `NONE` mientras ningún mod da un

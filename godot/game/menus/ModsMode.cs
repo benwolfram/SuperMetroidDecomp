@@ -13,7 +13,7 @@ using Godot;
 namespace Game.Menus;
 
 /// <summary>
-/// The page of mods (#4860), MODS on the title's own menu, a mod manager in the look of the Godot game's own menus
+/// The page of mods (#4860), MODS on the first page of the settings at home, a mod manager in the look of the Godot game's own menus
 /// (<see cref="OptionsMenuLook"/>): INSTALLED, BROWSE, SEARCH, REPOSITORIES, IMPORT and BACK. It reads what the
 /// repositories offer as it opens, beside it, and on INSTALLED, BROWSE and SEARCH marks a mod installed of which a newer
 /// version is offered with an up arrow before its name (#4904).
@@ -40,7 +40,7 @@ namespace Game.Menus;
 /// Beneath the rows, a line or two say what the row the cursor is on is, what is under way, and what came of it; a failure
 /// says why and leaves what was installed as it was. Whatever changes the mods lays them again over the assets at once
 /// (<see cref="ShownSettings.Apply"/>). Nothing is downloaded but as the player asks: a repository is read as BROWSE opens.
-/// Cancel, or BACK, goes back a page; from the first, to the title at its rest. The pointer marks the row it moves onto and
+/// Cancel, or BACK, goes back a page; from the first, to the settings, on MODS, or to the cartridge's title's menu where the title is the cartridge's (REBIRTH INTRO off). The pointer marks the row it moves onto and
 /// chooses the one it presses (#4627), and a tap flashes what it takes (#4838).
 /// </summary>
 /// <param name="opens">The mod, by its id, whose page it opens on where it is installed, as a failure of it leads here (<see cref="ModFailureMode"/>); null to begin at the first page.</param>
@@ -406,7 +406,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         }
     }
 
-    /// <summary>Goes back a page, the cursor on what it came from; from the first page, to the title at its rest.</summary>
+    /// <summary>Goes back a page, the cursor on what it came from; from the first page, to the settings, on MODS, or to the title's menu where it is the cartridge's.</summary>
     private ModsMode GoBack()
     {
         Sound(menu => menu.SelectSound);
@@ -418,7 +418,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Page.Top:
                 ScreenFade fade = _fade ?? throw NotShown();
                 fade.FadeOut(fade.Levels);
-                _afterFade = static () => new TitleMode(TitleMode.Beginning.FromMods);
+                _afterFade = TitleMode.Remade(Session) ? static () => OptionsMenuMode.AtHome(onMods: true) : static () => new TitleMode(TitleMode.Beginning.AtRest);
                 return this;
             case Page.Installed:
                 Open(Page.Top, null, At(Page.Top, row => row.Act == Act.Installed));

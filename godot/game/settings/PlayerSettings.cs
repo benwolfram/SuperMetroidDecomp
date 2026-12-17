@@ -216,6 +216,19 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting Haptics = new("haptics", fallback: true);
 
+    /// <summary>
+    /// REDUCED MOTION: the title's flickering lights hold steady and its REBIRTH lands without a shake. Off by default.
+    /// </summary>
+    public static readonly FlagSetting ReducedMotion = new("reduced_motion", fallback: false);
+
+    /// <summary>
+    /// REBIRTH INTRO: the title is the game's own (<see cref="Menus.TitleMode.Remade"/>): with the lighting on, its own
+    /// lit scenes, the lab lit from the dark, REBIRTH under the logo and its own sounds; PRESS START at its rest, with
+    /// SETTINGS, which MODS is opened from, and QUIT in its corner. Off, the title is the cartridge's: its cards and moves
+    /// across the unlit lab, and the menu of PLAY, SETTINGS, MODS and QUIT beneath the logo. On by default.
+    /// </summary>
+    public static readonly FlagSetting RebirthIntro = new("rebirth_intro", fallback: true);
+
     /// <summary>BACKGROUND INPUT (#4720): the controller is read while the game's window is not in focus. Off by default (the owner's, 2026-12-08).</summary>
     public static readonly FlagSetting BackgroundInput = new("background_input", fallback: false);
 

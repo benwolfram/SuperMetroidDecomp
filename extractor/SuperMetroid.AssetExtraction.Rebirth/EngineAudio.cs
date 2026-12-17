@@ -104,6 +104,8 @@ internal sealed partial class EngineAudio
     /// <param name="step">Told <see cref="Steps"/> times as the clips are rendered, by how long each takes; null for a writing nobody watches.</param>
     internal static void Write(EngineAssetTree tree, string romFile, Action? step = null)
     {
+        // The title's own sounds are made from code, not read from the cartridge.
+        TitleSounds.Write(tree);
         byte[] rom;
         using (Stream source = File.OpenRead(romFile))
             rom = SupportedCartridge.Read(source);

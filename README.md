@@ -55,7 +55,7 @@ All optional, except the map tiles.
 - Widescreen
 - Dynamic lighting and shadows
 - 3D effects
-- [Mods](docs/mods.md) ([Español](docs/mods.es.md)): music packs, shader filters, sprite sets, languages and physics, installed from the title screen's MODS page
+- [Mods](docs/mods.md) ([Español](docs/mods.es.md)): music packs, shader filters, sprite sets, languages and physics, installed from the MODS page in the title screen's settings
 - [How mods are made](docs/making-mods.md) ([Español](docs/making-mods.es.md)): where to begin, with a first mod made step by step
 - [Making mods](docs/modding.md) ([Español](docs/modding.es.md)): a guide to making, testing and publishing mods, with options, tags and previews
 - [Adding to the game](docs/modding-new-things.md) ([Español](docs/modding-new-things.es.md)): new enemies, items, rooms, rules, bosses and ways to play, as data or as code, with [the reference](docs/mod-api/README.md) of everything a mod reaches

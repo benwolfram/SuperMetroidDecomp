@@ -3,7 +3,7 @@
 **English** · [Español](samus-sprites.es.md)
 
 A sprite set changes how Samus looks: her body in every pose, in every suit and every glow. It is a [mod](mods.md),
-installed, switched on and off and uninstalled on the title screen's **MODS** page. You can import a sprite sheet made
+installed, switched on and off and uninstalled on the **MODS** page of the title screen's settings. You can import a sprite sheet made
 with SpriteSomething, and the game makes the mod for you, or you can make the mod yourself.
 
 ## Importing a SpriteSomething sheet
@@ -12,7 +12,7 @@ Sheets made for the original game with [SpriteSomething](https://github.com/Arth
 are. **IMPORT** takes the sheet as a PNG. If you have a sprite in another format, open it in SpriteSomething and save
 it as a PNG first.
 
-1. On the title screen, choose **MODS**, then **IMPORT**.
+1. On the title screen, open **SETTINGS**, choose **MODS**, then **IMPORT**.
 2. Choose the sheet's `.png`.
 3. The game cuts the sheet into Samus's pictures and installs them as a mod named for the file. A sheet named
    `Dread Samus.png` becomes the mod **Dread Samus**, with the id `sprite-dread-samus`. Samus takes it up at once.

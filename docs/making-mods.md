@@ -149,7 +149,7 @@ Begin a **new** game, as a saved game is played with exactly the mods it was beg
 
 ## As you work
 
-- **Change a file and see it.** On the title's **MODS** page, your mod's **READ AGAIN** takes the files as they are now, with no
+- **Change a file and see it.** On the **MODS** page in the title's settings, your mod's **READ AGAIN** takes the files as they are now, with no
   restart.
 - **When something is wrong,** the game says which mod, which file, which line and what. It reads a mod through before it is
   played: every file, every name one gives, all code.
