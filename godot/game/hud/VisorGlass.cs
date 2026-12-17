@@ -5,9 +5,10 @@ namespace Game;
 
 /// <summary>
 /// A part of what is lit on the visor: where it lies, how long ago it began to power on and to power off, in seconds (less
-/// than nought: not yet), and how far its light is turned to the alarm's red. One of no size is not there.
+/// than nought: not yet), how far its light is turned to the alarm's red, and how bright it is, from one. One of no size is
+/// not there.
 /// </summary>
-public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0);
+public readonly record struct VisorPart(Rect2I Area, float On, float Off = -1, float Red = 0, float Gain = 1);
 
 /// <summary>
 /// What is drawn as light on Samus's visor: what is laid in it (<see cref="Drawn"/>) is drawn off screen, and shown through a
@@ -41,6 +42,8 @@ uniform int part_count = 0;
 uniform vec2 motion;
 uniform vec2 screen_px = vec2(426.0, 240.0);
 uniform float breath = 1.0;
+uniform float sweep = 2.0;
+uniform vec3 sweep_tint = vec3(0.88, 0.94, 1.0);
 varying flat int mine;
 """ + VisorOptics.Shared + """
 const float STRENGTH = 0.7, GLOW = 0.18, DEPTH = 0.135;
@@ -62,6 +65,12 @@ void fragment() {
 		vec4 r = parts[part], state = shown[part];
 		vec2 c = (r.xy + r.zw) * 0.5, hb = (r.zw - r.xy) * 0.5;
 		float vis = step(abs(q.x - c.x), hb.x * state.x) * step(abs(q.y - c.y), hb.y * state.y);
+		// A line sweeping down the glass shows only what lies above it.
+		float swept = 0.0;
+		if (sweep < 1.5) {
+			swept = (1.0 - smoothstep(0.0, 2.0 / screen_px.y, abs(q.y - sweep))) * vis;
+			vis *= step(q.y, sweep);
+		}
 		vec2 cq = vec2(q.x, c.y + (q.y - c.y) / max(state.y, 0.04));
 		float ca = 0.0005 * (1.0 + 2.0 * abs(q.x - 0.5));
 		vec4 m = H(cq);
@@ -80,7 +89,7 @@ void fragment() {
 			float e = (1.0 - smoothstep(0.0, 0.003, abs(abs(q.y - c.y) - hb.y * state.y))) * step(abs(q.x - c.x), hb.x * state.x);
 			light += vec3(1.0, 0.97, 0.85) * e * (1.0 - state.y) * 1.4;
 		}
-		COLOR = vec4(light, clamp(mix(m.a, (1.0 - 0.8 * STRENGTH) * state.z, solid) * vis, 0.0, 1.0));
+		COLOR = vec4(light + sweep_tint * swept * 0.9, clamp(mix(m.a, (1.0 - 0.8 * STRENGTH) * state.z, solid) * vis + swept * 0.9, 0.0, 1.0));
 	}
 }
 """;
@@ -135,7 +144,7 @@ void fragment() {
             Vector2 from = toScreen * (Vector2)(part.Area.Position - new Vector2I(margin, margin)) / screen, to = toScreen * (Vector2)(part.Area.End + new Vector2I(margin, margin)) / screen;
             areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
             (float across, float down, float gain) = part.Off >= 0 ? VisorOptics.Closing(part.Off) : VisorOptics.Opening(part.On);
-            shown[at] = new Vector4(across, down, gain, part.Red);
+            shown[at] = new Vector4(across, down, gain * part.Gain, part.Red);
             if (across > 0)
                 _quads.Add((OnDisplay(from, to, motion / screen, screen), at));
         }
@@ -147,6 +156,16 @@ void fragment() {
         _look.SetShaderParameter("motion", (Vector2)motion);
         _look.SetShaderParameter("breath", breath);
         QueueRedraw();
+    }
+
+    /// <summary>
+    /// Shows what is lit only above a line <paramref name="down"/> the display from its top, as shares of it, the line itself
+    /// drawn in <paramref name="tint"/>; with none, all of it, with no line.
+    /// </summary>
+    public void Sweep(float? down, Color tint = default)
+    {
+        _look.SetShaderParameter("sweep", down ?? 2f);
+        _look.SetShaderParameter("sweep_tint", new Vector3(tint.R, tint.G, tint.B));
     }
 
     /// <summary>What of the display a part from <paramref name="from"/> to <paramref name="to"/>, as shares of it, may show on once the glass has curved it nearer the middle and shifted it.</summary>

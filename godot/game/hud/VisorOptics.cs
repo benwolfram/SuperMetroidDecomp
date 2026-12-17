@@ -25,7 +25,10 @@ float corners(vec2 q) { return 0.55 * smoothstep(0.25, 0.65, length((q - 0.5) * 
     /// <summary>How long a part takes to power on, in seconds: from then it is open, a flare dying away.</summary>
     public const float OpenSeconds = Dot + Opens;
 
-    private const float Dot = 0.07f, Opens = 0.13f, Line = 0.04f;
+    /// <summary>How long a part takes to power off, in seconds.</summary>
+    public const float CloseSeconds = Closes + Shrinks;
+
+    private const float Dot = 0.07f, Opens = 0.13f, Line = 0.04f, Closes = 0.05f, Shrinks = 0.04f;
 
     /// <summary>
     /// How far open a part is across and down <paramref name="seconds"/> after it began to power on, and how bright: a dot
@@ -43,11 +46,10 @@ float corners(vec2 q) { return 0.55 * smoothstep(0.25, 0.65, length((q - 0.5) * 
     /// <summary>How far open a part is <paramref name="seconds"/> after it began to power off: it closes to a line, the line to a dot, and it is gone.</summary>
     public static (float Across, float Down, float Gain) Closing(float seconds)
     {
-        const float closes = 0.05f, shrinks = 0.04f;
         if (seconds <= 0)
             return (1, 1, 1);
-        return seconds >= closes + shrinks ? (0, 0, 1)
-            : (1 - Math.Clamp((seconds - closes) / shrinks, 0, 1), Math.Max(Line, 1 - Math.Clamp(seconds / closes, 0, 1)), 1);
+        return seconds >= CloseSeconds ? (0, 0, 1)
+            : (1 - Math.Clamp((seconds - Closes) / Shrinks, 0, 1), Math.Max(Line, 1 - Math.Clamp(seconds / Closes, 0, 1)), 1);
     }
 
     /// <summary>Whether what is on the visor moves, as it powers on, shifts with Samus and is typed, and flickers and pulses: not with REDUCED MOTION on.</summary>

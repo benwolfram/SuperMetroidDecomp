@@ -200,6 +200,130 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>How covered the options laid over this screen are as they fade out for play: none to all (1).</summary>
     private float _optionsCovered;
     private CanvasLayer? _layer;
+
+    // On the visor: the glass the screen's pictures are projected on, and how many updates it has shown.
+    private VisorGlass? _projection;
+    private int _projectionUpdates;
+
+    /// <summary>What the screen's pictures lie in: the sheet projected on the visor, else the screen's layer.</summary>
+    private Node Root => (Node?)_sheet ?? _layer ?? throw NotShown();
+
+    // On the visor the pictures but the frame lie on a sheet in the projection. A page turn pushes the sheet showing out to the side
+    // it is turned toward as the next comes in from the other, a gap of glass between them: the sheet leaving, and the
+    // updates the push has gone on for, or -1 while there is none.
+    private Node2D? _sheet, _leavingSheet;
+
+    // On the visor the area's name, which the backdrop names it by, lies on the sheet: it is the page's, and goes with it.
+    private Node2D? _title;
+    private int _pushed = -1;
+    private bool _pushForward;
+
+    /// <summary>How many updates a page pushed out takes to go, the next coming in with it.</summary>
+    private const int PushUpdates = 16;
+
+    /// <summary>How wide the gap of glass between the page pushed out and the next is, in the game's pixels.</summary>
+    private const float PushGap = 40;
+
+    // The room behind the projection, out of focus, and the updates the green line has traced the equipment page for
+    // since it was come to from another page, or -1 while it is not tracing.
+    private ColorRect? _defocus;
+    private int _traceUpdates = -1;
+
+    /// <summary>The room drawn out of focus, by <c>blur</c> from nought (sharp) to one.</summary>
+    private const string DefocusShader = """
+shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+uniform float blur = 0.0;
+void fragment() {
+	float lod = blur * 3.2;
+	vec2 d = SCREEN_PIXEL_SIZE * 6.0 * blur;
+	vec3 c = textureLod(screen, SCREEN_UV, lod).rgb * 0.4;
+	c += (textureLod(screen, SCREEN_UV + vec2(d.x, d.y), lod).rgb + textureLod(screen, SCREEN_UV + vec2(-d.x, d.y), lod).rgb
+		+ textureLod(screen, SCREEN_UV + vec2(d.x, -d.y), lod).rgb + textureLod(screen, SCREEN_UV - d, lod).rgb) * 0.15;
+	COLOR = vec4(c, 1.0);
+}
+""";
+
+    // The projection lit as it now stands, the whole display one part of it, and its coming in: a line sweeps down the
+    // glass and brings the picture in behind it, as the room behind goes out of focus; coming to the equipment page, a
+    // green line traces the page in again. With REDUCED MOTION it is simply there.
+    private void ProjectionStep()
+    {
+        if (_projection is not { } projection || !projection.IsInsideTree())
+            return;
+        float sweep = _traceUpdates >= 0 ? Mathf.SmoothStep(0, 1, _traceUpdates / 40f) : Mathf.SmoothStep(0, 1, (_projectionUpdates - 2) / 18f);
+        bool moves = VisorOptics.Moves(Session.Settings);
+        projection.Sweep(sweep < 1 && moves ? sweep * 1.02f : null, _traceUpdates >= 0 ? new Color(0.66f, 1f, 0.66f) : new Color(0.88f, 0.94f, 1f));
+        projection.Light([new VisorPart((Rect2I)ScreenLayer.WholeDisplayAround(projection).Grow(1), VisorGlass.LongOn)], 0);
+        if (_traceUpdates >= 0)
+            _traceUpdates = _traceUpdates < 40 ? _traceUpdates + 1 : -1;
+        if (_defocus?.Material is ShaderMaterial defocus)
+            defocus.SetShaderParameter("blur", Mathf.SmoothStep(0, 1, _projectionUpdates / 22f));
+        _projectionUpdates++;
+        if (_pushed >= 0)
+            ShowPushed(++_pushed);
+    }
+
+    /// <summary>
+    /// Begins the push of the page showing out to the side the turn is toward (<paramref name="forward"/>, the left): its
+    /// sheet is kept as it is drawn, and a new one is laid for the page turned to, to be drawn on it as any page is.
+    /// </summary>
+    private void BeginPush(bool forward)
+    {
+        Node projection = _projection?.Drawn ?? throw NotShown();
+        Node2D indicator = _indicator ?? throw NotShown();
+        if (_leavingSheet is not null)
+        {
+            _map?.ShowSign(indicator, overMarkers: true);
+            _leavingSheet.QueueFree();
+        }
+
+        _leavingSheet = _sheet;
+        _sheet = new Node2D { Name = "Sheet" };
+        projection.AddChild(_sheet);
+        _title = new Node2D { Name = "Title" };
+        _sheet.AddChild(_title);
+        _wide = new Node2D { Name = "Wide" };
+        _sheet.AddChild(_wide);
+        // The sheet turned to has a map of its own, which takes the sign of where she is at once where it shows, and
+        // else as the push ends: the map leaving keeps it till then.
+        if (_map is not null)
+        {
+            _map = null;
+            ShowMap(_shownArea);
+            if (_lit == Lit.OnMapPage)
+                _map?.ShowSign(indicator, overMarkers: true);
+        }
+
+        _page = new Node2D { Name = "Page" };
+        _sheet.AddChild(_page);
+        _marks = new Node2D { Name = "Marks" };
+        _sheet.AddChild(_marks);
+        MakeArrows();
+        ShowHighlight();
+        (_pushed, _pushForward) = (0, forward);
+        ShowPushed(0);
+    }
+
+    /// <summary>Shows the push <paramref name="pushed"/> updates on, easing out, in whole pixels of the game; at its end the sheet left goes.</summary>
+    private void ShowPushed(int pushed)
+    {
+        if (_sheet is not { } sheet)
+            return;
+        float done = Math.Min(1f, (float)pushed / PushUpdates);
+        float eased = 1 - MathF.Pow(1 - done, 3);
+        float across = _projection is { } glass && glass.IsInsideTree() ? ScreenLayer.WholeDisplayAround(glass).Size.X : 256;
+        float way = _pushForward ? -1 : 1, reach = across + PushGap;
+        sheet.Position = new Vector2(MathF.Round(way * (eased - 1) * reach), 0);
+        if (_leavingSheet is { } leaving)
+            leaving.Position = new Vector2(MathF.Round(way * eased * reach), 0);
+        if (done < 1)
+            return;
+        if (_indicator is not null)
+            _map?.ShowSign(_indicator, overMarkers: true);
+        _leavingSheet?.QueueFree();
+        (_leavingSheet, _pushed) = (null, -1);
+    }
     private Node2D? _frame;
     private Node2D? _page;
     private Node2D? _marks;
@@ -322,6 +446,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <inheritdoc/>
     public override GameMode Step(GameInput input)
     {
+        ProjectionStep();
         switch (Doing)
         {
             case Phase.Darkening:
@@ -581,12 +706,42 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         PauseData data = Data();
         _layer = new ScreenLayer { Name = "Screen", Layer = 10 };
         AddChild(_layer);
-        var backdrop = new ScreenCover { Name = "Backdrop", Color = new Color(data.Backdrop) };
+        // On the visor (HUD style VISOR, with its effects) the screen is projected on Samus's glass over the room, which
+        // shows dimmed behind it: its pictures go through the HUD's group, lit as the HUD is, powering on as it opens.
+        // Samus's eye refocuses from the room far off to the projection near: the room behind blurs as it dims.
+        bool onVisor = PlayerSettings.ShowsVisorEffects(Session.Settings);
+        Color backdropColour = new(data.Backdrop);
+        if (onVisor)
+        {
+            _defocus = new ColorRect
+            {
+                Name = "Defocus", Size = new Vector2(4000, 4000), Position = new Vector2(-2000, -2000), MouseFilter = Control.MouseFilterEnum.Ignore,
+                Material = new ShaderMaterial { Shader = KeptShaders.Of(DefocusShader) },
+            };
+            _layer.AddChild(_defocus);
+        }
+        var backdrop = new ScreenCover { Name = "Backdrop", Color = onVisor ? backdropColour with { A = 0.55f } : backdropColour };
         _layer.AddChild(backdrop);
+        // Nothing of it shows until it is first lit.
+        _projection = onVisor ? new VisorGlass { Name = "Projection" } : null;
+        // On the visor the frame, the area's backdrop and the bar, lies under the sheet and stays put as a page is pushed.
         _frame = new Node2D { Name = "Frame" };
-        _layer.AddChild(_frame);
+        if (_projection is not null)
+        {
+            _projectionUpdates = 0;
+            _layer.AddChild(_projection);
+            _projection.Drawn.AddChild(_frame);
+            _sheet = new Node2D { Name = "Sheet" };
+            _projection.Drawn.AddChild(_sheet);
+            _title = new Node2D { Name = "Title" };
+            _sheet.AddChild(_title);
+        }
+        else
+        {
+            _layer.AddChild(_frame);
+        }
         _wide = new Node2D { Name = "Wide" };
-        _layer.AddChild(_wide);
+        Root.AddChild(_wide);
 
         // The map lies in the plane of the backdrop's picture, whose opening it shows through, about where Samus is.
         // A room that is in no area has no map to show, and the screen is then its equipment page alone.
@@ -604,9 +759,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         }
 
         _page = new Node2D { Name = "Page" };
-        _layer.AddChild(_page);
+        Root.AddChild(_page);
         _marks = new Node2D { Name = "Marks" };
-        _layer.AddChild(_marks);
+        Root.AddChild(_marks);
         if (_playing.Hud is { } hud)
         {
             _hudLayer = hud.Layer;
@@ -614,17 +769,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         }
 
         (_look, _lookLeft) = (0, map.Highlight.FirstUpdates);
-        foreach ((string way, _, _) in ScrollingMap.Ways)
-        {
-            PlacedPicturesData arrow = Arrow(way);
-            var sprite = new Sprite2D
-            {
-                Name = $"Arrow{way}", Centered = false, Position = new Vector2(arrow.X, arrow.Y), Visible = false,
-                TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            };
-            _marks.AddChild(sprite);
-            _arrows[way] = sprite;
-        }
+        MakeArrows();
 
         ShowHighlight();
 
@@ -643,6 +788,23 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         ShowPage(onMap ? Page.Map : Page.Equipment);
     }
 
+    /// <summary>Lays the map's arrows among the page's marks, one each way it scrolls, hidden until it can.</summary>
+    private void MakeArrows()
+    {
+        _arrows.Clear();
+        foreach ((string way, _, _) in ScrollingMap.Ways)
+        {
+            PlacedPicturesData arrow = Arrow(way);
+            var sprite = new Sprite2D
+            {
+                Name = $"Arrow{way}", Centered = false, Position = new Vector2(arrow.X, arrow.Y), Visible = false,
+                TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            };
+            (_marks ?? throw NotShown()).AddChild(sprite);
+            _arrows[way] = sprite;
+        }
+    }
+
     /// <summary>
     /// Lays the map of the area <paramref name="name"/> behind the page, where any map shown before lay, and puts its
     /// backdrop up: Samus's own area's about where she is, another's about its middle (#3032).
@@ -651,7 +813,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     {
         PauseData data = Data();
         PauseMapData map = data.Map;
-        CanvasLayer layer = _layer ?? throw NotShown();
+        Node layer = _layer is null ? throw NotShown() : Root;
         Area area = ReadArea(name);
         PlacedPictureData picture = BackdropOf(name);
         var plane = new Vector2I(picture.X, picture.Y);
@@ -717,7 +879,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         CanvasLayer layer = _layer ?? throw NotShown();
         RemoveChild(layer);
         layer.QueueFree();
-        (_layer, _frame, _page, _marks, _map, _indicator, _selector, _reserveArrow) = (null, null, null, null, null, null, null, null);
+        (_layer, _frame, _page, _marks, _map, _indicator, _selector, _reserveArrow, _projection, _defocus) = (null, null, null, null, null, null, null, null, null, null);
+        (_sheet, _leavingSheet, _title, _pushed) = (null, null, null, -1);
         _wide = null;
         _arrows.Clear();
     }
@@ -1054,8 +1217,12 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 return InUse.Stays;
 
             case PageTurn.Pressed:
-                // The screen as drawn last, the pressed side lit, slides away.
-                HoldForSlide(_slide.Forward, keepsTop: _lit != Lit.OnOptionsPage);
+                // On the visor the page showing is pushed away, but for the options, which lie off the glass; elsewhere
+                // the screen as drawn last, the pressed side lit, slides away.
+                if (_sheet is not null && _lit != Lit.OnOptionsPage)
+                    BeginPush(_slide.Forward);
+                else
+                    HoldForSlide(_slide.Forward, keepsTop: _lit != Lit.OnOptionsPage);
                 goto case PageTurn.Loading;
 
             case PageTurn.FadingOut:
@@ -1090,6 +1257,12 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
                 if (StartSlide())
                 {
                     _turn = PageTurn.None;
+                    return InUse.Stays;
+                }
+
+                if (_pushed >= 0)
+                {
+                    (_turn, _slideLeft) = (PageTurn.None, PushUpdates);
                     return InUse.Stays;
                 }
 
@@ -1576,8 +1749,21 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
             child.QueueFree();
         }
 
+        if (_title is { } title)
+        {
+            foreach (Node child in title.GetChildren())
+            {
+                title.RemoveChild(child);
+                child.QueueFree();
+            }
+        }
+
         if (_shownArea.Length > 0)
-            Show(BackdropOf(_shownArea), parent: frame);
+        {
+            PlacedPictureData backdrop = BackdropOf(_shownArea);
+            Show(backdrop, backdrop.Picture, frame);
+            ShowWords(_title ?? frame, At(backdrop), backdrop.Words);
+        }
 
         // As the screen is left only the way out is lit; until then each side names the page its button turns to.
         _sides = null;
@@ -1836,6 +2022,9 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
 
         // The selector begins again on its first look each time the page is come to.
         (_selectorLook, _selectorLeft) = (0, data.Equipment.Selector.FirstUpdates);
+        // Come to from another page, not as the screen opens on it: then the sweep brings it in.
+        if (_projection is not null && _projectionUpdates > 0 && _pushed < 0)
+            _traceUpdates = 0;
         ShowEquipment();
     }
 

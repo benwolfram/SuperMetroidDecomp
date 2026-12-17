@@ -448,6 +448,20 @@ public partial class Hud : GameHud
 
         if (_visor is { } visor)
         {
+            // Once she has begun to die her suit powers down, and the HUD with it, over the cover that darkens all but her and
+            // her own layer above it; a death cut short, as play goes on after all, powers it back up.
+            bool dies = room.EnergySettled == EmptyEnergy.Dying || visor.Dying && session.Mode is DeathMode;
+            if (dies && !visor.Dying)
+            {
+                (_restingLayer, Layer) = (Layer, DyingLayer + 1);
+                visor.BeginDeath(session, DyingLayer);
+            }
+            else if (!dies && visor.Dying)
+            {
+                Layer = _restingLayer;
+                visor.EndDeath(Layer - 1);
+            }
+
             visor.Mark(drawing, readout ? null : MarkAbout(content, styles, selected), new Color(styles.Selection), VisorOptics.Moves(session.Settings));
             // It lights its parts in turn: her energy, the weapon readout or the strip's items, and the map; and what is at the top as that comes.
             visor.Light(session, samus, [PartArea(0), itemsArea, PartArea(2)], centre, countdownShows ? centre?.On : null,
@@ -541,6 +555,10 @@ public partial class Hud : GameHud
     private ScreenCover? _band;
     private string _style = PlayerSettings.ClassicHud;
     private VisorHud? _visor;
+
+    /// <summary>The layer the visor's glass lies on while she dies, over DeathMode's cover (20) and her own layer above it, the HUD over it; and the layer the HUD goes back to.</summary>
+    private const int DyingLayer = 22;
+    private int _restingLayer;
 
     /// <summary>The update the escape's countdown was first shown on, since it last was not; none while it is not.</summary>
     private long? _countdownFrom;

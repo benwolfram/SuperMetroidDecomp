@@ -79,6 +79,9 @@ public partial class DeathMode : GameMode
     private ActorVisual? _figure;
     private Stage _stage = Stage.LastPass;
 
+    /// <summary>Whether her suit has begun to break up, for the visor to come away from her face as it does.</summary>
+    public bool SuitBreaksUp => _stage is Stage.BreakingUp or Stage.FinalBlackOut;
+
     /// <summary>How many steps the black-out of everything but her has taken.</summary>
     private int _fadeSteps;
 

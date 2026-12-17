@@ -34,4 +34,8 @@ public sealed class VisorEffectsChecks
         Expect.True(strong > 0.99f && weak > 0.5f && weak < 0.65f && rest < 0.01f);
         Expect.Equal(VisorCues.Beat(5), VisorCues.Beat(5 + VisorCues.BeatUpdates));
     }
+
+    [Check]
+    public void TheLensLeftAtHerDeathCompiles() =>
+        Expect.True(new Shader { Code = VisorHud.LensCode }.GetShaderUniformList().Count > 0, "the visor's lens at her death compiles");
 }
