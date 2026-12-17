@@ -259,7 +259,7 @@ public sealed class WeaponReadout
     /// <summary>How far the sheet reaches past the column each way, for the dark edge, the shake and the kick.</summary>
     public const int Margin = 4;
 
-    /// <summary>A readout shown <paramref name="scale"/> screen pixels each way for each of its pixels (<see cref="Game.Settings.PlayerSettings.ReadoutSize"/>).</summary>
+    /// <summary>A readout shown <paramref name="scale"/> screen pixels each way for each of its pixels (<see cref="Game.Settings.PlayerSettings.Weapon"/>).</summary>
     public WeaponReadout(int scale = 1) =>
         Sheet = new PixelSheet(WeaponReadoutRules.Column + 2 * Margin, WeaponReadoutRules.Height + 2 * Margin, scale);
 

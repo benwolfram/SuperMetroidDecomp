@@ -1,4 +1,7 @@
+using Engine.Actors;
 using Engine.Core;
+using Engine.Shared;
+using Engine.Ui;
 using Engine.Tests;
 using Game.Data;
 using Game.Settings;
@@ -154,21 +157,49 @@ public sealed class WeaponReadoutChecks
     }
 
     [Check]
-    public void TheSizeSetIsTheSizeDrawnAndLargeIsTwiceSmall()
+    public void LargeIsDrawnTwiceTheSizeOfSmall()
     {
-        var layer = new Dictionary<string, string>();
-        var settings = new SettingValues(layer);
-        // Unset, it is the machine's: SMALL off Android, where the checks run.
-        Expect.Equal(Godot.OS.HasFeature("android") ? PlayerSettings.LargeReadout : PlayerSettings.SmallReadout, PlayerSettings.ReadoutSizeOf(settings));
-        PlayerSettings.ReadoutSize.Set(layer, PlayerSettings.LargeReadout);
-        Expect.Equal(PlayerSettings.LargeReadout, PlayerSettings.ReadoutSizeOf(settings));
-        PlayerSettings.ReadoutSize.Set(layer, PlayerSettings.SmallReadout);
-        Expect.Equal(PlayerSettings.SmallReadout, PlayerSettings.ReadoutSizeOf(settings));
-
         Vector2I small = new WeaponReadout(PlayerSettings.ReadoutScaleOf(PlayerSettings.SmallReadout)).Sheet.Picture().GetSize();
         Vector2I large = new WeaponReadout(PlayerSettings.ReadoutScaleOf(PlayerSettings.LargeReadout)).Sheet.Picture().GetSize();
         Expect.Equal(new Vector2I(WeaponReadoutRules.Column + 2 * WeaponReadout.Margin, WeaponReadoutRules.Height + 2 * WeaponReadout.Margin), small);
         Expect.Equal(small * 2, large);
+    }
+
+    /// <summary>
+    /// In FLOATING the HUD shows the readout at the size WEAPON sets, LARGE twice SMALL and inside the screen, and with
+    /// WEAPON OFF no readout but the strip's own items; in CLASSIC no readout whatever WEAPON is.
+    /// </summary>
+    [Check]
+    public void TheHudShowsTheReadoutAsWeaponIsSetAndTheStripsItemsWhileItIsOff()
+    {
+        using var play = new GlitchPlay(GlitchRoom.Open("readout", 32, 16, (_, row) => row == 12), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
+        play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
+        GameHud hud = (play.Session.Mode as PlayingMode ?? throw new CheckFailedException("The game is not in play.")).Hud
+            ?? throw new CheckFailedException("Play shows no HUD.");
+        Dictionary<string, string> layer = play.Session.Options.Settings;
+
+        (bool Readout, Vector2 Size, bool Items) Shown(string style, string weapon)
+        {
+            PlayerSettings.HudStyle.Set(layer, style);
+            PlayerSettings.Weapon.Set(layer, weapon);
+            play.Steps(2);
+            var readout = hud.GetNode<Control>("ReadoutControl");
+            if (readout.Visible)
+                Expect.True(readout.Position.X >= 0 && readout.Position.Y >= 0 && readout.Position.X + readout.Size.X <= play.Session.Shown.Size.X
+                    && readout.Position.Y + readout.Size.Y <= play.Session.Shown.Size.Y, $"the readout at {readout.Position} is inside the screen");
+            return (readout.Visible, readout.Size, hud.GetNode<Control>($"{Amounts.Missiles}Control").Visible);
+        }
+
+        (bool Readout, Vector2 Size, bool Items) small = Shown(PlayerSettings.FloatingHud, PlayerSettings.SmallReadout);
+        Expect.True(small.Readout && !small.Items, "SMALL shows the readout and not the strip's items");
+        Expect.Equal(new Vector2(WeaponReadoutRules.Column, WeaponReadoutRules.Height), small.Size);
+        (bool Readout, Vector2 Size, bool Items) large = Shown(PlayerSettings.FloatingHud, PlayerSettings.LargeReadout);
+        Expect.True(large.Readout && !large.Items, "LARGE shows the readout and not the strip's items");
+        Expect.Equal(small.Size * 2, large.Size);
+        (bool Readout, Vector2 _, bool Items) off = Shown(PlayerSettings.FloatingHud, PlayerSettings.NoReadout);
+        Expect.True(!off.Readout && off.Items, "OFF shows the strip's items and no readout");
+        (bool Readout, Vector2 _, bool Items) classic = Shown(PlayerSettings.ClassicHud, PlayerSettings.LargeReadout);
+        Expect.True(!classic.Readout && classic.Items, "CLASSIC shows the strip's items and no readout");
     }
 
     [Check]

@@ -392,11 +392,11 @@ public partial class OptionsMenuMode : GameMode
                 new(Words(FilterPage), () => OnOff(PlayerSettings.Filter.In(settings) is not null), Opens: FilterPage),
                 new(Words("menu_hud_style"), () => ChoiceWords(PlayerSettings.HudStyle, PlayerSettings.HudStyle.In(settings)),
                     by => PlayerSettings.HudStyle.Step(settings, Session.Options.Settings, by)),
-                // The weapon readout's size, a sub-item of the HUD's: CLASSIC has no readout. Of its two sizes each step
-                // gives the other.
-                new(Words("menu_readout_size"), () => ChoiceWords(PlayerSettings.ReadoutSize, PlayerSettings.ReadoutSizeOf(settings)),
-                    _ => PlayerSettings.ReadoutSize.Set(Session.Options.Settings, PlayerSettings.ReadoutSizeOf(settings) == PlayerSettings.LargeReadout ? PlayerSettings.SmallReadout : PlayerSettings.LargeReadout),
-                    () => PlayerSettings.HudStyle.In(settings) == PlayerSettings.ClassicHud, Sub: true),
+                // The weapon readout, a sub-item of the HUD's: CLASSIC shows the strip whatever it is set to, so the row
+                // is held while CLASSIC is set.
+                new(Words("menu_weapon_readout"), () => ChoiceWords(PlayerSettings.Weapon, PlayerSettings.Weapon.In(settings)),
+                    by => PlayerSettings.Weapon.Step(settings, Session.Options.Settings, by),
+                    () => PlayerSettings.HudStyle.In(settings) == PlayerSettings.ClassicHud, Sub: true, HeldWhy: WordsIfHad("menu_held_hud_classic")),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
             ]),
             Page(LightingPage,

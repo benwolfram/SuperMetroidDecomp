@@ -103,4 +103,23 @@ public sealed class PlayerSettingsChecks
         PlayerSettings.HudStyle.Step(settings, values, 1);
         Expect.Equal(PlayerSettings.ClassicHud, PlayerSettings.HudStyle.In(settings));
     }
+
+    [Check]
+    public void TheWeaponReadoutIsSmallUntilSetAndEachChoiceIsKeptInTheOptionsFile()
+    {
+        Expect.Equal(PlayerSettings.SmallReadout, PlayerSettings.Weapon.In(new SettingValues(new Dictionary<string, string>())));
+        Expect.True(PlayerSettings.Weapon.Choices.Order(StringComparer.Ordinal).SequenceEqual([PlayerSettings.LargeReadout, PlayerSettings.NoReadout, PlayerSettings.SmallReadout]),
+            $"WEAPON's choices are {string.Join(", ", PlayerSettings.Weapon.Choices)}");
+
+        using var assets = new Engine.Tests.Content.TempAssets();
+        string file = Path.Combine(assets.Folder, "options.json");
+        foreach (string choice in new[] { PlayerSettings.NoReadout, PlayerSettings.LargeReadout, PlayerSettings.SmallReadout })
+        {
+            Options options = Options.Load(file, new Dictionary<string, List<string>>());
+            PlayerSettings.Weapon.Set(options.Settings, choice);
+            options.Save();
+            Options read = Options.Load(file, new Dictionary<string, List<string>>());
+            Expect.Equal(choice, PlayerSettings.Weapon.In(new SettingValues(read.Settings)));
+        }
+    }
 }
