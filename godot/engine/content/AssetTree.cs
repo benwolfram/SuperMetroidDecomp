@@ -103,8 +103,11 @@ internal sealed class AssetTree
         return new AssetTree(files, data, tree.Pictures.LaidOver(names), tree);
     }
 
-    /// <summary>Whether the file at <paramref name="path"/> is a data file: one written as JSON, but the pictures' names, which are the pictures' own form.</summary>
-    private static bool IsData(string path) => path.EndsWith(DataEnding, StringComparison.Ordinal) && path != PictureNames.File;
+    /// <summary>
+    /// Whether the file at <paramref name="path"/> is a data file: one written as JSON, but the pictures' names, which are
+    /// the pictures' own form, and the pictures' tags, which are for tools and never read (<see cref="PictureNames.TagsFile"/>).
+    /// </summary>
+    private static bool IsData(string path) => path.EndsWith(DataEnding, StringComparison.Ordinal) && path is not (PictureNames.File or PictureNames.TagsFile);
 
     /// <summary>Every file under <paramref name="folder"/>, by its path below the folder, its folders parted by "/", with its absolute path.</summary>
     private static IEnumerable<(string Path, string File)> FilesOf(string folder) =>

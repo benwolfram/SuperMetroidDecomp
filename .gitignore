@@ -82,8 +82,6 @@ test-temp/
 
 # Godot project: extracted ROM assets dropped in for the editor; never committed
 godot/assets/
-# The pictures' tags the extractor writes beside the assets folder (#4755)
-godot/pictures.tags.json
 # What a diagnostic run started from the editor writes beside the assets folder (#4907)
 godot/diagnostics/
 godot/.godot/
