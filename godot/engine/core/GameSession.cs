@@ -88,9 +88,6 @@ public sealed class GameSession
     /// <summary>What the mods were last laid for: their changes till then, and whether play was held. Null before they were.</summary>
     private (int Changes, bool Held)? _laidFor;
 
-    /// <summary>The mods' files as last laid over the assets (<see cref="InstalledMods.Revision"/>).</summary>
-    private int _laidRevision;
-
     /// <summary>Whether the session has been made, so that mods laid now are laid in place of others.</summary>
     private bool _begun;
 
@@ -106,20 +103,28 @@ public sealed class GameSession
     /// <remarks>
     /// One that cannot be laid, or lacks what it needs, is left out, and the player told of it as the update ends.
     /// </remarks>
-    public bool LayMods()
+    public bool LayMods() => LayMods(filesChanged: false);
+
+    /// <summary>
+    /// Lays the mods as <see cref="LayMods()"/> does, their files read again though the folders are those laid already: for
+    /// who has just installed or updated a mod, which keeps its folder.
+    /// </summary>
+    public void LayModsAgain() => LayMods(filesChanged: true);
+
+    private bool LayMods(bool filesChanged)
     {
         bool changed = false, held = Definition.HoldsPlayToItsOwn(this);
         while (true)
         {
             // Asked on every update of play: nothing is worked out where nothing has changed since.
-            if (_laidFor == (Mods.Changes, held))
+            if (!filesChanged && _laidFor == (Mods.Changes, held))
                 return changed;
             try
             {
                 if (Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
                     throw new ModException(unfit);
-                changed |= Lay(Mods.Layers(held));
-                (_laidFor, _laidRevision) = ((Mods.Changes, held), Mods.Revision);
+                changed |= Lay(Mods.Layers(held), filesChanged);
+                _laidFor = (Mods.Changes, held);
                 return changed;
             }
             catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
@@ -138,13 +143,13 @@ public sealed class GameSession
     public void ReadModsAgain()
     {
         Mods.ReadAgain();
-        LayMods();
+        LayModsAgain();
     }
 
-    /// <summary>Lays the folders <paramref name="layers"/> over the assets, read again where the mods' files are others than were laid, as a mod updated keeps its folder.</summary>
-    private bool Lay(IReadOnlyList<string> layers)
+    /// <summary>Lays the folders <paramref name="layers"/> over the assets, their files read again though they are laid already where <paramref name="filesChanged"/>.</summary>
+    private bool Lay(IReadOnlyList<string> layers, bool filesChanged)
     {
-        if (Mods.Revision != _laidRevision)
+        if (filesChanged)
             Content.LayOverChanged(layers);
         else if (!Content.LayOver(layers))
             return false;

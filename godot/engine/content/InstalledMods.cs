@@ -69,13 +69,6 @@ public sealed partial class InstalledMods
     /// </summary>
     internal int Changes { get; private set; }
 
-    /// <summary>
-    /// How many times the files in the mods' folders have been made others: by a mod installed, in place of another of its
-    /// id or not, and by the files read again (<see cref="ReadAgain"/>). A mod's folder stays where it was through an update,
-    /// so what is laid is read again where this has changed (<see cref="Core.GameSession.LayMods"/>).
-    /// </summary>
-    internal int Revision { get; private set; }
-
     /// <summary>The mods switched on that cannot be played with as they are, each by its id with what is wrong (<see cref="SetAside"/>).</summary>
     private readonly Dictionary<string, ModFailure> _setAside = new(StringComparer.Ordinal);
 
@@ -172,7 +165,6 @@ public sealed partial class InstalledMods
     {
         for (int at = 0; at < _mods.Count; at++)
             _mods[at] = LoadFrom(_mods[at].Folder, _mods[at].Id, _mods[at].On, _mods[at].Options.ToDictionary(option => option.Id, option => option.On)) with { IsTemporary = _mods[at].IsTemporary, InPlaceOf = _mods[at].InPlaceOf };
-        Revision++;
         Changed();
     }
 
@@ -461,7 +453,6 @@ public sealed partial class InstalledMods
             _mods.Add(placed);
         else
             _mods[at] = placed;
-        Revision++;
         Changed();
         return placed;
     }

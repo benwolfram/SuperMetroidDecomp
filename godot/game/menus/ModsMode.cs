@@ -322,12 +322,18 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Act.Update when _page == Page.InstalledMod:
                 InstalledMod updated = Mods.Find(KeyShown());
                 BeginMeasured(progress => Then(ModRepository.Update(Mods, updated, _running, GetTree(), progress),
-                    mod => Changed(mod is null ? Session.Text.Get("mods_up_to_date") : Installed(mod))));
+                    mod =>
+                    {
+                        if (mod is null)
+                            Changed(Session.Text.Get("mods_up_to_date"));
+                        else
+                            Took(mod);
+                    }));
                 return;
             case Act.Update:
             case Act.Install:
                 RepositoryMod installing = OfferedShown();
-                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), mod => Changed(Installed(mod))));
+                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), Took));
                 return;
             case Act.Uninstall:
                 string id = _page == Page.InstalledMod ? KeyShown() : OfferedShown().Id;
@@ -464,6 +470,13 @@ public partial class ModsMode(string? opens = null) : GameMode
         ShowRows(_row);
     }
 
+    /// <summary>Lays the mods again with <paramref name="mod"/>, just installed or updated, read from its files, and shows the page again, saying so.</summary>
+    private void Took(InstalledMod mod)
+    {
+        Session.LayModsAgain();
+        Changed(Installed(mod));
+    }
+
     /// <summary>Begins reading the mods the repositories offer, beside the page, in place of those read before.</summary>
     private void Read()
     {
@@ -561,7 +574,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         {
             using (chosen)
                 return Mods.Install(folder => MakeOf(chosen, address, file, name, running, folder));
-        }), mod => Changed(Installed(mod))));
+        }), Took));
     }
 
     /// <summary>Makes the mod of what <paramref name="chosen"/> holds, the file <paramref name="file"/> at <paramref name="address"/>, in <paramref name="folder"/>.</summary>

@@ -63,6 +63,7 @@ public sealed class GameModsChecks
 
         Expect.Equal("1 False", Played());
         Install("2");
+        session.LayModsAgain();
         Expect.Equal("2 False", Played());
         session.Mods.SwitchOption("mod", "part", on: true);
         Expect.Equal("2 True", Played());

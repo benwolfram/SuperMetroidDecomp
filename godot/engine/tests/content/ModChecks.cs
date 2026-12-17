@@ -155,8 +155,8 @@ public sealed class ModChecks
     }
 
     /// <summary>
-    /// A mod updated in place, its folder where it was, is read again where the mods' files have changed: its data is the
-    /// new version's, not what was read of the old one when it was first laid.
+    /// A mod updated in place, its folder where it was, is read again as it is laid again: its data is the new version's, not
+    /// what was read of the old one when it was first laid.
     /// </summary>
     [Check]
     public void AModUpdatedInItsFolderIsReadAgain()
@@ -165,11 +165,9 @@ public sealed class ModChecks
         using var store = new ModStore();
         InstalledMod first = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack"), ("data/thing.json", "{\"value\": 1}"u8.ToArray())), folder));
         Expect.Equal(Path.Combine(store.Folder, "pack"), first.Folder);
-        int laid = store.Mods.Revision;
         assets.Library.LayOver(store.Mods.Layers(playHeld: false));
         InstalledMod second = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
         Expect.Equal(first.Folder, second.Folder);
-        Expect.True(store.Mods.Revision != laid, "the update changes the mods' files");
         assets.Library.LayOverChanged(store.Mods.Layers(playHeld: false));
         string read = "";
         assets.Library.ReadData("data/thing.json", text => read = text);
