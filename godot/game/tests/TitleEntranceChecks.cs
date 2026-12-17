@@ -105,7 +105,7 @@ public sealed class TitleEntranceChecks
         Expect.Equal(1f, end.Copyright);
         Expect.Equal(1f, end.Corners);
         Expect.Equal(1f, end.Update);
-        Expect.True(end.Ambient is > 0 and <= 0.1f);
+        Expect.True(end.Ambient is > 0 and <= 0.3f);
         TitleEntranceLook later = TitleEntrance.At(TitleEntrance.Updates + 20);
         Expect.True(later.Time > end.Time);
         Expect.True(later.Glow != end.Glow);

@@ -214,7 +214,7 @@ public static class TitleEntrance
         return new TitleEntranceLook(
             Time: (float)t,
             // A little of the room shows about the tank from the first, so the lab is never quite black.
-            Ambient: (float)Math.Max(0.1 * Fade(t, 5.0, 2.2), 0.05 * Fade(t, 0, 0.6)),
+            Ambient: (float)Math.Max(0.3 * Fade(t, 5.0, 2.2), 0.05 * Fade(t, 0, 0.6)),
             // The tank comes out of the dark first, a dark shape in its glass, and stands empty a while before the
             // larva comes up in it by its own glow.
             Larva: (float)Fade(t, LarvaRises, 1.2),
