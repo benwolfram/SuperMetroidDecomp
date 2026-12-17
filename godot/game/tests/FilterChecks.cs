@@ -419,7 +419,7 @@ public sealed class FilterChecks
         string store = assets.Folder + ".mods";
         try
         {
-            var mods = new InstalledMods(store, _ => true, static () => []);
+            var mods = new InstalledMods(store, _ => true);
             System.IO.Compression.ZipArchive slang = Zip("shaders_slang/crt/royale.slangp", "shaders_slang/crt/shaders/royale.slang", "shaders_slang/include/common.inc");
             mods.Install(folder => ShaderImport.MakeOfPack(slang, "download", folder));
             mods.Install(folder => ShaderImport.MakeOfPack(Zip("crt/zfast.glslp", "crt/zfast.glsl", "README.md"), "shaders_glsl", folder));
@@ -451,7 +451,7 @@ public sealed class FilterChecks
         string store = assets.Folder + ".mods";
         try
         {
-            var mods = new InstalledMods(store, _ => true, static () => []);
+            var mods = new InstalledMods(store, _ => true);
             byte[] shader = System.Text.Encoding.UTF8.GetBytes(StockGlsl);
             mods.Install(folder => ShaderImport.MakeOfShader(shader, "crt-pi.glsl", folder));
             mods.Install(folder => ShaderImport.MakeOfShader(shader, "crt-pi.glsl", folder));

@@ -85,11 +85,8 @@ public sealed class GameSession
     /// <summary>The mods installed, whose switched-on ones are laid over the assets (<see cref="LayMods"/>).</summary>
     public InstalledMods Mods { get; }
 
-    /// <summary>The mods the game being played was begun with; null while none is, as at the title, when the player's mods are laid as they are switched.</summary>
-    private IReadOnlyList<SavedMod>? _gameMods;
-
-    /// <summary>What the mods were last laid for: their changes till then, the game's own mods, and whether play was held. Null before they were.</summary>
-    private (int Changes, IReadOnlyList<SavedMod>? Game, bool Held)? _laidFor;
+    /// <summary>What the mods were last laid for: their changes till then, and whether play was held. Null before they were.</summary>
+    private (int Changes, bool Held)? _laidFor;
 
     /// <summary>Whether the session has been made, so that mods laid now are laid in place of others.</summary>
     private bool _begun;
@@ -97,53 +94,14 @@ public sealed class GameSession
     /// <summary>What went wrong in a mod as the mods were laid and the player has not been told of; null while nothing has.</summary>
     private ModFailure? _untold;
 
-    /// <summary>The mods the game being played is played with, or a game begun now would be.</summary>
-    public IReadOnlyList<SavedMod> GameMods => _gameMods ?? Mods.InPlay(Definition.HoldsPlayToItsOwn(this));
-
     /// <summary>
-    /// The game in the save slot is to be played: it has the mods it was begun with from now on, as they are
-    /// installed now, whatever the player switches (#4974). A game saved before mods were kept with it has those it is now played with, and is saved with
-    /// them at once; with nothing in the slot, so does the new game.
-    /// </summary>
-    /// <exception cref="ModException">
-    /// A mod it was begun with is not here; or it was saved before mods were kept with it and one switched on is wrong, so
-    /// that what it is to be played with cannot be settled.
-    /// </exception>
-    public void TakeUpGameMods()
-    {
-        IReadOnlyList<SavedMod> now = Mods.InPlay(Definition.HoldsPlayToItsOwn(this));
-        if (!Saves.Has(Slot))
-        {
-            _gameMods = now;
-            return;
-        }
-
-        SaveData save = Saves.Read(Slot);
-        if (save.Mods is null)
-        {
-            if (Mods.AllSetAside.FirstOrDefault() is { } wrong)
-                throw new ModException(wrong);
-            save.Mods = [.. now];
-            Saves.Write(Slot, save);
-        }
-
-        _gameMods = [.. save.Mods.Select(Mods.AsItIsNow)];
-        LayMods();
-    }
-
-    /// <summary>No game is being played any more: the player's mods are laid as they are switched, from the next time they are laid (<see cref="LayMods"/>).</summary>
-    public void LeaveGameMods() => _gameMods = null;
-
-    /// <summary>
-    /// Lays the mods over the assets: those the game being played was begun with, or, while none is, those switched on,
-    /// but for the parts that change play while play is held to the game's own
-    /// (<see cref="GameDefinition.HoldsPlayToItsOwn"/>). It does so as the session begins, and again whenever the mods, the
-    /// game or the hold may have changed. Where that changes what is laid, the words and their font are read again as next
-    /// asked. Returns whether it changed what is laid.
+    /// Lays the mods switched on over the assets, whatever game is played, but for the parts that change play while play is
+    /// held to the game's own (<see cref="GameDefinition.HoldsPlayToItsOwn"/>). It does so as the session begins, and again
+    /// whenever the mods or the hold may have changed. Where that changes what is laid, the words and their font are read
+    /// again as next asked. Returns whether it changed what is laid.
     /// </summary>
     /// <remarks>
-    /// One of the player's mods that cannot be laid, or lacks what it needs, is left out, and the player told of it as the
-    /// update ends; a game begun with one that cannot be is not played, and fails here.
+    /// One that cannot be laid, or lacks what it needs, is left out, and the player told of it as the update ends.
     /// </remarks>
     public bool LayMods()
     {
@@ -151,25 +109,18 @@ public sealed class GameSession
         while (true)
         {
             // Asked on every update of play: nothing is worked out where nothing has changed since.
-            if (_laidFor == (Mods.Changes, _gameMods, held))
+            if (_laidFor == (Mods.Changes, held))
                 return changed;
             try
             {
-                if (_gameMods is null && Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
+                if (Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
                     throw new ModException(unfit);
-                changed |= Lay(_gameMods is { } play ? Mods.LayersFor(play) : Mods.Layers(held));
-                _laidFor = (Mods.Changes, _gameMods, held);
+                changed |= Lay(Mods.Layers(held));
+                _laidFor = (Mods.Changes, held);
                 return changed;
             }
             catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
             {
-                if (_gameMods is not null)
-                {
-                    _gameMods = null;
-                    LayMods();
-                    throw;
-                }
-
                 GD.PrintErr($"The mod \"{failure.Mod}\" is not laid: {exception}");
                 Mods.SetAside(failure);
                 (_untold, changed) = (failure, true);
@@ -179,7 +130,7 @@ public sealed class GameSession
 
     /// <summary>
     /// Reads the mods' files again as they are in their folders now and lays them, their code begun afresh (#4979): for who
-    /// makes a mod, to see a change of it with no restart. No game is being played then (<see cref="LeaveGameMods"/>).
+    /// makes a mod, to see a change of it with no restart.
     /// </summary>
     public void ReadModsAgain()
     {
@@ -352,7 +303,6 @@ public sealed class GameSession
     /// </summary>
     public SaveData? LoadSlot()
     {
-        TakeUpGameMods();
         BeginAgain();
         if (!Saves.Has(Slot))
             return null;

@@ -96,7 +96,7 @@ public sealed class InputRecording : IDisposable
     /// <paramref name="playerFolder"/>, the options in <paramref name="options"/> and the saves in <paramref name="saves"/>
     /// as they stand now, of the game's version <paramref name="version"/>, with the mods <paramref name="mods"/>.
     /// </summary>
-    public static InputRecording Begin(string file, string playerFolder, string options, string saves, string version, IReadOnlyList<Content.SavedMod> mods)
+    public static InputRecording Begin(string file, string playerFolder, string options, string saves, string version, IReadOnlyList<Content.RecordedMod> mods)
     {
         ArgumentNullException.ThrowIfNull(mods);
         ArgumentException.ThrowIfNullOrWhiteSpace(file);

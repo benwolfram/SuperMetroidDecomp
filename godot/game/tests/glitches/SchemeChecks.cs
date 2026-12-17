@@ -96,13 +96,12 @@ public sealed class SchemeChecks
     }
 
     [Check]
-    public void GbaIsOfferedItsWordsAreThereAndItLocksNoSavedGame()
+    public void GbaIsOfferedAndItsWordsAreThere()
     {
         using GlitchPlay play = Play("gba", null, new ProjectMod("gba"));
         GameSession session = play.Session;
         Expect.Equal("CLASSIC MODERN gba", string.Join(' ', InstalledSchemes.Of(session).For(session, SchemeFor.Physical).Select(scheme => scheme.Name)), "the STYLE row steps through them");
         Expect.Equal("CLASSIC MODERN", string.Join(' ', InstalledSchemes.Of(session).For(session, SchemeFor.Touch).Select(scheme => scheme.Name)), "a touch screen's does not offer it");
-        Expect.Equal(0, session.GameMods.Count, "a saved game does not keep it");
         foreach (SchemeInput input in session.Schemes.Play.Inputs)
             Expect.True(session.Text.Has(input.Words), $"{input.Name} has no words");
         foreach (string item in new[] { "missile_tank", "super_missile_tank", "power_bomb_tank", "xray_scope", "grapple_beam" })

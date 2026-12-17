@@ -432,7 +432,6 @@
   "mod_failure_line": "{file}, LÍNEA {line}",
   "mod_failure_title": "TÍTULO",
   "mod_hung": "SIGUE EN MARCHA Y NO RESPONDE. PARA DETENERLO: ESC, START O UN TOQUE.",
-  "mod_missing": "ESTA PARTIDA SE EMPEZÓ CON {name} {version}, QUE NO ESTÁ INSTALADO. SOLO SE JUEGA CON LOS MODS CON LOS QUE SE EMPEZÓ.",
   "mod_needs": "NECESITA {mod} {versions} ACTIVADO.",
   "mod_other_api": "SU CÓDIGO ES PARA LA VERSIÓN {api} DE LO QUE EL JUEGO OFRECE A LOS MODS. ESTE JUEGO TIENE LA VERSIÓN {offered}.",
   "modes_game": "EL JUEGO",

@@ -7,7 +7,7 @@ using Game.Menus;
 namespace Game.Tests;
 
 /// <summary>
-/// The mods left out while they lack what they need, and the mods a game was begun with kept with it (#4974), each in the
+/// The mods left out while they lack what they need, and what a saved game and a recording have to do with mods (#4974), each in the
 /// game itself, its title in control.
 /// </summary>
 public sealed class GameModsChecks
@@ -38,130 +38,46 @@ public sealed class GameModsChecks
     }
 
     /// <summary>
-    /// A game has the mods that change play it was begun with, whatever the player has since switched off or taken away, and
-    /// each at the version installed now, updated or edited; and one saved before they were kept has those it is first loaded with; the
-    /// mods of look and sound alone are the player's.
+    /// A saved game holds nothing of mods, and is played with them as they are now: updated, switched, its options switched
+    /// and taken away; and what a save of an earlier build holds of them is passed over.
     /// </summary>
     [Check]
-    public void AGameIsPlayedWithTheModsItWasBegunWith()
+    public void ASavedGameHoldsNothingOfModsAndIsPlayedWithThemAsTheyAre()
     {
         using var play = new ModPlay();
-        play.Install("physics", "1", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics));
+        void Install(string version) => play.Install("mod", version, folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics);
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "options/part/rules.json"), "{}");
+        }, "\"options\": [{ \"id\": \"part\", \"name\": \"Part\", \"on\": false }]");
+        Install("1");
         play.Start();
         GameSession session = play.Session;
-        session.TakeUpGameMods();
-        Expect.Equal("physics 1", Playing(session));
         NewGameData begins = GameLoad.NewGame(session.Content);
-        session.Saves.Write(1, SaveData.Capture(session, begins.Room, begins.EntryPoint));
-        session.LeaveGameMods();
+        SaveData save = SaveData.Capture(session, begins.Room, begins.EntryPoint);
+        string text = save.Serialize();
+        Expect.False(text.Contains("mod", StringComparison.OrdinalIgnoreCase), text);
+        var earlier = new SaveData();
+        earlier.Deserialize(text.Insert(1, "\"Mods\": [ { \"Id\": \"gone\", \"Version\": \"1\" } ],"));
+        session.Saves.Write(1, earlier);
 
-        // Updated: the title has the new version, and so has the game.
-        play.Install("physics", "2", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{}"));
-        session.LayMods();
-        Expect.Equal("physics 2", Playing(session));
-        Expect.False(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}1-", StringComparison.Ordinal), "the title has the new version's file");
-        session.TakeUpGameMods();
-        Expect.Equal("physics 2", Playing(session));
-        Expect.True(session.Content.FileOf("decisions.json").Contains($"{Path.DirectorySeparatorChar}2-", StringComparison.Ordinal), session.Content.FileOf("decisions.json"));
-        Expect.Equal("physics 2", string.Join(" ", SaveData.Capture(session, begins.Room, begins.EntryPoint).Mods!.Select(mod => $"{mod.Id} {mod.Version}")), "it is saved with the version it is played with");
-        Expect.Equal(1, Directory.GetDirectories(Path.Combine(play.Folder, InstalledMods.Folder, "physics")).Length, "the old version's files are gone");
+        Expect.Equal("1 False", Played());
+        Install("2");
+        Expect.Equal("2 False", Played());
+        session.Mods.SwitchOption("mod", "part", on: true);
+        Expect.Equal("2 True", Played());
+        session.Mods.Switch("mod", on: false);
+        Expect.Equal("none", Played());
+        session.Mods.Switch("mod", on: true);
+        Expect.Equal("2 True", Played());
+        session.Mods.Uninstall("mod");
+        Expect.Equal("none", Played());
 
-        // Its files are the player's to change: the game, started again, is played with them as they are now, and what a
-        // saved game once held of them is passed over.
-        File.WriteAllText(session.Content.FileOf("decisions.json"), "{\"quick_morph\": false}");
-        var saved = new SavedMod();
-        saved.Deserialize("{ \"Id\": \"physics\", \"Name\": \"physics\", \"Version\": \"1\", \"Hash\": \"00\", \"Options\": [] }");
-        var again = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, () => play.Saves.ModsNeeded);
-        Expect.Equal(Path.GetDirectoryName(session.Content.FileOf("decisions.json")), string.Join(" ", again.LayersFor([saved])));
-
-        // Asked on every update of play, the mods are worked out once: nothing is looked for on the disk again.
-        string kept = Path.GetDirectoryName(session.Content.FileOf("decisions.json"))!, away = kept + ".away";
-        Directory.Move(kept, away);
-        Expect.False(session.LayMods(), "nothing has changed");
-        Directory.Move(away, kept);
-
-        // Taken away: the game has it still; a game begun now has none.
-        session.LeaveGameMods();
-        session.Mods.Uninstall("physics");
-        session.LayMods();
-        Expect.False(session.Content.Has("decisions.json"), "the title has none");
-        session.TakeUpGameMods();
-        Expect.Equal("physics 2", Playing(session));
-        Expect.True(session.Content.Has("decisions.json"), "the game has it");
-        session.Slot = 2;
-        session.LeaveGameMods();
-        session.TakeUpGameMods();
-        Expect.Equal("", Playing(session));
-
-        // Saved before mods were kept: it has those it is first loaded with, from then on.
-        SaveData old = session.Saves.Read(1);
-        old.Mods = null;
-        session.Saves.Write(3, old);
-        session.Slot = 3;
-        session.LeaveGameMods();
-        session.TakeUpGameMods();
-        Expect.Equal(0, session.Saves.Read(3).Mods?.Count ?? -1, "it is saved with them at once");
-
-        // Needed by no game, its files go as it is taken away; and a game that needs it then is not played until it is installed, at any version.
-        SaveData needing = session.Saves.Read(1);
-        session.Saves.Clear(1);
-        session.LeaveGameMods();
-        play.Install("physics", "2", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{}"));
-        session.Mods.Uninstall("physics");
-        session.LayMods();
-        session.Saves.Write(1, needing);
-        session.Slot = 1;
-        Expect.Throws<ModException>(session.TakeUpGameMods);
-        Expect.Equal("", Playing(session));
-        play.Install("physics", "3", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{}"));
-        session.TakeUpGameMods();
-        Expect.Equal("physics 3", Playing(session));
-
-        static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
-    }
-
-    /// <summary>
-    /// A game has its mods' options as they were as it was begun, whatever the player has switched since; one that came with
-    /// an update is as the mod's manifest has it, and is kept so from then on.
-    /// </summary>
-    [Check]
-    public void AnOptionAnUpdateBringsIsInAGameAsTheModHasIt()
-    {
-        using var play = new ModPlay();
-        void Install(string version, params (string Id, bool On)[] options) => play.Install("mod", version, folder =>
+        string Played()
         {
-            foreach ((string id, _) in options)
-                File.WriteAllText(InstalledMods.PlaceIn(folder, $"options/{id}/decisions.json"), "{}");
-        }, $"\"options\": [{string.Join(", ", options.Select(option => $"{{ \"id\": \"{option.Id}\", \"name\": \"{option.Id}\", \"on\": {(option.On ? "true" : "false")} }}"))}]");
-
-        Install("1", ("kept", true), ("left", true));
-        play.Mods.SwitchOption("mod", "left", on: false);
-        play.Start();
-        GameSession session = play.Session;
-        session.TakeUpGameMods();
-        NewGameData begins = GameLoad.NewGame(session.Content);
-        void Save() => session.Saves.Write(1, SaveData.Capture(session, begins.Room, begins.EntryPoint));
-        Save();
-        session.LeaveGameMods();
-
-        Install("2", ("kept", true), ("left", true), ("wanted", true), ("offered", false));
-        session.Mods.SwitchOption("mod", "kept", on: false);
-        session.TakeUpGameMods();
-        Expect.Equal("kept wanted / left offered", Options());
-        string Laid() => string.Join(" ", session.Mods.LayersFor(session.GameMods).Select(folder => Path.GetFileName(folder)).Where(name => name is "kept" or "left" or "wanted" or "offered"));
-        Expect.Equal("kept wanted", Laid());
-        Save();
-        session.LeaveGameMods();
-
-        // Another default since changes nothing of an option the game has.
-        Install("3", ("kept", false), ("left", true), ("wanted", false), ("offered", true));
-        session.TakeUpGameMods();
-        Expect.Equal("kept wanted / left offered", Options());
-
-        string Options()
-        {
-            SavedMod mod = session.GameMods.Single();
-            return $"{string.Join(" ", mod.Options)} / {string.Join(" ", mod.Off ?? [])}";
+            session.LayMods();
+            Expect.True(session.LoadSlot() is not null, "the game is loaded");
+            return session.Content.Has("decisions.json") ? $"{Path.GetFileName(Path.GetDirectoryName(session.Content.FileOf("decisions.json")))![..1]} {session.Content.Has("rules.json")}" : "none";
         }
     }
 
@@ -223,7 +139,7 @@ public sealed class GameModsChecks
         play.Mods.PlayWith(lies);
         play.Start();
         GameSession session = play.Session;
-        Expect.Equal($"mine 2 {code}", $"{string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"))} {Path.GetFullPath(session.Content.FileOf("code/mine.luau"))}");
+        Expect.Equal($"mine 2 {code}", $"{string.Join(" ", session.Mods.ForRecording().Select(mod => $"{mod.Id} {mod.Version}"))} {Path.GetFullPath(session.Content.FileOf("code/mine.luau"))}");
         Expect.Equal(listed, File.ReadAllText(list));
 
         File.WriteAllText(code, "return { quick_morph = 1 }");
@@ -233,14 +149,14 @@ public sealed class GameModsChecks
         File.WriteAllText(code, "return { quick_morph = function() return true end }");
         session.ReadModsAgain();
 
-        play.Mods.CopyTo(Path.Combine(play.Folder, "copied"), play.Mods.InPlay(playHeld: false), []);
-        var copied = new InstalledMods(Path.Combine(play.Folder, "copied"), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
-        Expect.Equal("mine 2", string.Join(" ", copied.InPlay(playHeld: false).Select(mod => $"{mod.Id} {mod.Version}")));
+        play.Mods.CopyTo(Path.Combine(play.Folder, "copied"), play.Mods.ForRecording());
+        var copied = new InstalledMods(Path.Combine(play.Folder, "copied"), ProjectDefinition.Loaded.IsLookOrSound);
+        Expect.Equal("mine 2", string.Join(" ", copied.ForRecording().Select(mod => $"{mod.Id} {mod.Version}")));
 
         play.Mods.Uninstall("mine");
         Expect.True(File.Exists(code), "its folder is left as it is");
         Expect.Equal("1 False", $"{play.Mods.Find("mine").Manifest.Version} {play.Mods.Find("mine").IsTemporary}");
-        var next = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+        var next = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
         Expect.Equal("1", string.Join(" ", next.All.Select(mod => mod.Manifest.Version)));
     }
 
@@ -263,16 +179,14 @@ public sealed class GameModsChecks
         InstalledMods mods = play.Mods;
         mods.Switch("other", on: false);
         play.Install("controls", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "controls/mine.luau"), "return {}"));
-        Expect.Equal("physics", string.Join(" ", mods.InPlay(playHeld: false).Select(mod => mod.Id)), "a saved game does not keep a mod of controls alone");
         string file = Path.Combine(play.Folder, "made.jsonl");
         using (InputRecording recording = InputRecording.Begin(file, play.Folder, Path.Combine(play.Folder, "options.json"), Path.Combine(play.Folder, "saves"), "2.1.0", mods.ForRecording()))
             recording.Played(1, InputSample.None);
-        string unpacked = InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "playback"), mods, slots: 3);
-        var with = new InstalledMods(Path.Combine(unpacked, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
-        Expect.Equal("physics 1", string.Join(" ", with.InPlay(playHeld: false).Select(mod => $"{mod.Id} {mod.Version}")));
-        Expect.Equal("controls physics", string.Join(" ", with.All.Select(mod => mod.Id).Order(StringComparer.Ordinal)), "a recording has it beside the ones that change play");
+        string unpacked = InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "playback"), mods);
+        var with = new InstalledMods(Path.Combine(unpacked, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
+        Expect.Equal("physics 1 controls 1", string.Join(" ", with.All.Select(mod => $"{mod.Id} {mod.Manifest.Version}")));
         play.Install("physics", "2", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics));
-        Expect.Throws<ModException>(() => InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "again"), mods, slots: 3));
+        Expect.Throws<InvalidDataException>(() => InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "again"), mods));
     }
 
     /// <summary>The game started from its title with the mods a check makes, in a folder of its own.</summary>
@@ -288,7 +202,7 @@ public sealed class GameModsChecks
         {
             Saves = new SaveFile(Path.Combine(Folder, "saves"), ProjectDefinition.Loaded.SaveSlots);
             string folder = Path.Combine(Folder, InstalledMods.Folder);
-            Mods = mods.Length > 0 ? Glitches.ProjectMods.InstallInto(folder, mods) : new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound, () => Saves.ModsNeeded);
+            Mods = mods.Length > 0 ? Glitches.ProjectMods.InstallInto(folder, mods) : new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound);
         }
 
         /// <summary>The saved games.</summary>

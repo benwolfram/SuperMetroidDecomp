@@ -300,8 +300,8 @@ return Scheme
   también los menús. Uno sin ninguna deja los menús al juego.
 - Las palabras `<objeto>_controls_<nombre>`, como `missile_tank_controls_aim_lock`, dicen en el mensaje de un objeto cómo se usa con
   tu esquema.
-- Todo lo de un esquema va en `controls/`, que nada más de tu mod puede usar. No cambia el juego: una partida guardada no lo
-  conserva, y TAS SYNC se juega con CLASSIC.
+- Todo lo de un esquema va en `controls/`, que nada más de tu mod puede usar. No cambia el juego, y TAS SYNC se juega
+  con CLASSIC.
 
 El mod GBA del propio proyecto ([`Mods/gba`](../Mods/gba)) es uno completo.
 
@@ -330,14 +330,13 @@ está. El juego se detiene entonces en una pantalla que dice qué mod, qué arch
 
 **Mientras haces un mod,** inicia el juego con la carpeta de tu mod: `SuperMetroidRebirth.exe --mod="C:\ruta\a\mi-mod"`. Se juega
 con él donde está, solo esa vez, y no se instala nada. En la página de tu mod, **READ AGAIN** toma sus archivos como están ahora,
-código incluido, sin reiniciar. (Está en el lugar de **UPDATE**, en un mod sin `source`.) Una partida guardada se juega con
-los archivos de tu mod como están ahora, y la que empezó así no se juega sin el mod.
+código incluido, sin reiniciar. (Está en el lugar de **UPDATE**, en un mod sin `source`.)
 
 ## Partidas guardadas
 
-Una partida guardada se juega con los mods que cambian el juego con los que empezó, y con las opciones que tenían, aunque el
-jugador los haya desactivado o desinstalado después. Se juega con la versión instalada ahora, así que **una actualización de tu
-mod llega a las partidas ya empezadas**, y una opción nueva está ahí activada o no según el `on` de tu manifiesto. Los mods que son solo de aspecto o sonido siguen la página MODS.
+Una partida guardada no lleva nada de los mods. Se juega con ellos como los tiene la página MODS del jugador: tu mod activado o no, sus
+opciones como están ahí, en la versión instalada. Así, una actualización de tu mod llega a todas las partidas, y una partida puede seguir
+sin él: la guardada en una sala tuya no se puede jugar hasta que el mod vuelva a estar activado.
 
 ## Mods que se necesitan
 

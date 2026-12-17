@@ -77,12 +77,6 @@ public sealed partial class SaveData
     /// </summary>
     public SavedLayout? Layout { get; set; }
 
-    /// <summary>
-    /// The mods the game was begun with, first first (<see cref="GameSession.TakeUpGameMods"/>); none for a game played
-    /// with no mod that changes play; missing in a save made before they were kept.
-    /// </summary>
-    public List<SavedMod>? Mods { get; set; }
-
     /// <summary>The layout of the saved game's world, of the world <paramref name="index"/> gives: its own, or the authored one where it keeps none.</summary>
     /// <exception cref="InvalidOperationException">The layout kept does not fit the world (<see cref="SavedLayout.Restore"/>).</exception>
     public WorldLayout LayoutIn(WorldIndex index)
@@ -110,7 +104,6 @@ public sealed partial class SaveData
             Room = room,
             EntryPoint = entryPoint,
             Layout = session.Layout.IsAuthored ? null : SavedLayout.Of(session.Layout),
-            Mods = [.. session.GameMods],
         };
     }
 

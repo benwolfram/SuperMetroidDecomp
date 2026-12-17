@@ -159,9 +159,8 @@ SYNC, when every file in it is one of these (code, `.luau`, never is, but a cont
 - the pictures' names (`pictures.json`);
 - control schemes (`controls/`), though TAS SYNC plays by CLASSIC.
 
-A mod with any other part shows CHANGES PLAY among its details. A game already begun with a mod keeps it, TAS SYNC or not
-([Saved games](modding-new-things.md#saved-games)). To let players keep a mod's looks under TAS SYNC, put
-what changes play in an option.
+A mod with any other part shows CHANGES PLAY among its details. To let players keep a mod's looks
+under TAS SYNC, put what changes play in an option.
 
 ## Game versions
 

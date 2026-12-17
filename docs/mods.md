@@ -67,13 +67,8 @@ it.
 
 ## Saved games
 
-From game version 2.1.0, a saved game keeps the mods that change play it was begun with, and the options they had. Updating a mod
-updates it in your saved games too, and an option the update brings is on or off there as the mod has it at first. Switching or uninstalling one reaches the games you begin after, not those already begun.
-Mods of look and sound are as you have them now, in every game. A game saved before 2.1.0 keeps the mods that are on when you
-first play it.
-
-A saved game whose mod is missing, as when you carry the file to another computer without its mods, does not start: the game says
-which mod it needs. Any version of it will do.
+A saved game holds nothing of your mods. It is played with them as the MODS page has them now: what you switch, update or uninstall
+there is so in every game. A game saved in a room that only a mod gives needs that mod on.
 
 ## When a mod is wrong
 

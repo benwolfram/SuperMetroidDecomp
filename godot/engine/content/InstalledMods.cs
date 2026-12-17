@@ -10,8 +10,7 @@ namespace Engine.Content;
 /// order with each switched on or off, in <c>installed.json</c> beside them, with the places the player added to find
 /// mods in. They are installed, switched, ordered and taken
 /// away only through the game, and nothing else writes where they lie, so the assets made again with an update leave
-/// them as they are. A mod's files lie in a folder of their version's within the mod's own, and stay there when the mod is
-/// taken away while a saved game needs it (#4974). The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
+/// them as they are. A mod's files lie in a folder of their version's within the mod's own. The switched-on mods are laid over the assets (<see cref="ContentLibrary.LayOver"/>), the first over
 /// the rest.
 /// </summary>
 /// <remarks>
@@ -62,14 +61,8 @@ public sealed partial class InstalledMods
     /// <summary>Whether a file, by its path in a mod, is only look or sound.</summary>
     private readonly Func<string, bool> _isLookOrSound;
 
-    /// <summary>The mods the saved games were begun with.</summary>
-    private readonly Func<IEnumerable<SavedMod>> _neededBySaves;
-
     private readonly List<InstalledMod> _mods = [];
     private readonly List<string> _sources = [];
-
-    /// <summary>The mods taken away and kept for saved games that were looked for so far, by their ids.</summary>
-    private readonly Dictionary<string, InstalledMod> _found = [];
 
     /// <summary>
     /// How many times anything of the mods has changed, so that what is made of them is made again only where it is another:
@@ -85,7 +78,6 @@ public sealed partial class InstalledMods
     {
         _folder = "";
         _isLookOrSound = static _ => false;
-        _neededBySaves = static () => [];
     }
 
     /// <summary>Whether mods can be installed here: not in <see cref="None"/>.</summary>
@@ -93,16 +85,15 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// The mods installed in <paramref name="folder"/>, made if it is not there, each judged as changing play or not by
-    /// <paramref name="isLookOrSound"/>, the files of those <paramref name="neededBySaves"/> gives kept when they are taken away.
+    /// <paramref name="isLookOrSound"/>.
     /// </summary>
     /// <exception cref="ContentException">The list or a mod's manifest cannot be read, or a mod listed has no folder.</exception>
-    public InstalledMods(string folder, Func<string, bool> isLookOrSound, Func<IEnumerable<SavedMod>> neededBySaves)
+    public InstalledMods(string folder, Func<string, bool> isLookOrSound)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
         ArgumentNullException.ThrowIfNull(isLookOrSound);
-        ArgumentNullException.ThrowIfNull(neededBySaves);
         _folder = Path.GetFullPath(folder);
-        (_isLookOrSound, _neededBySaves) = (isLookOrSound, neededBySaves);
+        _isLookOrSound = isLookOrSound;
         Directory.CreateDirectory(_folder);
         string list = Path.Combine(_folder, ListFile);
         if (!File.Exists(list))
@@ -175,100 +166,19 @@ public sealed partial class InstalledMods
             .SelectMany(mod => mod.Parts(option => option.On && !(playHeld && option.ChangesPlay), own: !(playHeld && mod.OwnFilesChangePlay)))];
 
     /// <summary>
-    /// The folders to lay over the assets for a game begun with the mods <paramref name="play"/> (#4974), first first: exactly
-    /// the parts of them that change play, in their order, and the player's own mods of look and sound as the player has
-    /// them now. Where a mod of both is the player's too, each stands where the player's does, so that a game begun with
-    /// the mods as they now are is laid just as they are.
+    /// The mods a recording made now is played again with, first first: the parts that change play of those switched on, and
+    /// those that give control schemes, as a recording is of the schemes' inputs (#5088).
     /// </summary>
-    /// <exception cref="ModException">A mod of them is not here.</exception>
-    public IReadOnlyList<string> LayersFor(IReadOnlyList<SavedMod> play)
-    {
-        ArgumentNullException.ThrowIfNull(play);
-        var layers = new List<string>();
-        var left = new Queue<(SavedMod Saved, InstalledMod Version)>(play.Select(saved => (saved, VersionOf(saved))));
-        HashSet<string> places = [.. play.Select(saved => saved.Id)];
-        foreach (InstalledMod mod in _mods)
-        {
-            bool shown = mod.On && !_setAside.ContainsKey(mod.Id);
-            (SavedMod Saved, InstalledMod Version)? here = places.Contains(mod.Id) ? left.Dequeue() : null;
-            if (here is { } same && same.Version.Folder == mod.Folder)
-            {
-                layers.AddRange(mod.Parts(option => option.ChangesPlay ? same.Saved.Options.Contains(option.Id) : shown && option.On, own: mod.OwnFilesChangePlay || shown));
-                continue;
-            }
-
-            if (here is { } other)
-                layers.AddRange(PlayOf(other.Saved, other.Version));
-            if (shown)
-                layers.AddRange(mod.Parts(option => option.On && !option.ChangesPlay, own: !mod.OwnFilesChangePlay));
-        }
-
-        layers.AddRange(left.SelectMany(mod => PlayOf(mod.Saved, mod.Version)));
-        return layers;
-
-        static IEnumerable<string> PlayOf(SavedMod saved, InstalledMod version) =>
-            version.Parts(option => option.ChangesPlay && saved.Options.Contains(option.Id), own: version.OwnFilesChangePlay);
-    }
-
-    /// <summary>The mods a game begun now is played with, first first: the parts that change play of those switched on; none while <paramref name="playHeld"/>.</summary>
-    public IReadOnlyList<SavedMod> InPlay(bool playHeld) => playHeld ? [] :
-    [
-        .. from mod in _mods
-           where mod.On && !_setAside.ContainsKey(mod.Id)
-           let options = mod.Options.Where(option => option.On && option.ChangesPlay).Select(option => option.Id).ToList()
-           where mod.OwnFilesChangePlay || options.Count > 0
-           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options, Off = OffBeside(options, mod) },
-    ];
-
-    /// <summary>
-    /// The mods a recording made now is played again with, first first: those a game begun now is played with, and those that
-    /// give control schemes, which a saved game does not keep and a recording, being of the schemes' inputs, needs (#5088).
-    /// </summary>
-    public IReadOnlyList<SavedMod> ForRecording() =>
+    public IReadOnlyList<RecordedMod> ForRecording() =>
     [
         .. from mod in _mods
            where mod.On && !_setAside.ContainsKey(mod.Id)
            let options = mod.Options.Where(option => option.On && (option.ChangesPlay || GivesControls(option.Folder))).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || GivesControls(mod.Folder) || options.Count > 0
-           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options, Off = OffBeside(options, mod) },
+           select new RecordedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
     ];
 
-    /// <summary>The options of <paramref name="mod"/> that change play and are none of those <paramref name="on"/>.</summary>
-    private static List<string> OffBeside(IReadOnlyList<string> on, InstalledMod mod) =>
-        [.. mod.Options.Where(option => option.ChangesPlay).Select(option => option.Id).Except(on)];
-
     private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
-
-    /// <summary>
-    /// The mod <paramref name="saved"/> is, at the version there is now: the one installed, whatever version the game was
-    /// begun with, so that a mod updated is updated in every game (#5096); or the files kept of one taken away.
-    /// </summary>
-    /// <exception cref="ModException">It is not here.</exception>
-    private InstalledMod VersionOf(SavedMod saved)
-    {
-        if ((_mods.FirstOrDefault(mod => mod.Id == saved.Id) ?? _found.GetValueOrDefault(saved.Id)) is { } here)
-            return here;
-        string versions = Path.Combine(_folder, saved.Id);
-        if (!Directory.Exists(versions) || Directory.GetDirectories(versions).FirstOrDefault() is not { } kept)
-            throw Missing(saved);
-        return _found[saved.Id] = Load(saved.Id, Path.GetFileName(kept), on: true, new Dictionary<string, bool>());
-    }
-
-    private static ModException Missing(SavedMod saved) =>
-        new(new ModFailure(saved.Id, saved.Name, saved.Version, null, 0, null, ("mod_missing", [("name", saved.Name), ("version", saved.Version)])));
-
-    /// <summary>
-    /// <paramref name="saved"/> at the version a game is played with now (<see cref="VersionOf"/>): its options as they were,
-    /// and each that came with an update since on or off as the mod's manifest has it.
-    /// </summary>
-    /// <exception cref="ModException">It is not here.</exception>
-    internal SavedMod AsItIsNow(SavedMod saved)
-    {
-        InstalledMod now = VersionOf(saved);
-        IReadOnlyList<string> others = OffBeside(saved.Options, now), added = [.. others.Except(saved.Off ?? others)];
-        List<string> on = [.. saved.Options, .. (now.Manifest.Options ?? []).Where(option => option.On).Select(option => option.Id).Intersect(added)];
-        return new SavedMod { Id = saved.Id, Name = now.Manifest.Name, Version = now.Manifest.Version, Options = on, Off = [.. (saved.Off ?? []).Union(others).Except(on)] };
-    }
 
     /// <summary>Takes the mods' files as they are in their folders now, whatever was known of them: for one whose maker changes them there as the game runs.</summary>
     /// <exception cref="ContentException">A mod's manifest cannot be read any more.</exception>
@@ -341,24 +251,23 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// Another folder of mods, at <paramref name="folder"/>, with <paramref name="play"/> installed there and switched on,
-    /// and nothing else, and the others <paramref name="kept"/> names beside them, all copied from here: what a recording
-    /// is played with, which plays as it was made only with the versions it was made with.
+    /// and nothing else, copied from here: what a recording is played with, which plays as it was made only with the
+    /// versions it was made with.
     /// </summary>
-    /// <exception cref="ModException">A mod of them is not here, or one of <paramref name="play"/> is at another version.</exception>
-    public void CopyTo(string folder, IReadOnlyList<SavedMod> play, IEnumerable<SavedMod> kept)
+    /// <exception cref="InvalidDataException">A mod of them is not installed at its version.</exception>
+    public void CopyTo(string folder, IReadOnlyList<RecordedMod> play)
     {
         ArgumentNullException.ThrowIfNull(play);
-        ArgumentNullException.ThrowIfNull(kept);
-        if (play.FirstOrDefault(saved => VersionOf(saved).Manifest.Version != saved.Version) is { } other)
-            throw Missing(other);
+        (RecordedMod Recorded, InstalledMod Here)[] mods = [.. play.Select(recorded => (recorded,
+            _mods.FirstOrDefault(mod => mod.Id == recorded.Id && mod.Manifest.Version == recorded.Version)
+                ?? throw new InvalidDataException($"The recording was made with the mod {recorded.Name} {recorded.Version}, which is not installed at that version.")))];
         string to = Path.GetFullPath(folder);
         Directory.CreateDirectory(to);
-        foreach (SavedMod saved in play.Concat(kept).DistinctBy(saved => saved.Id))
+        foreach ((_, InstalledMod here) in mods)
         {
-            InstalledMod version = VersionOf(saved);
-            foreach (string file in Directory.EnumerateFiles(version.Folder, "*", SearchOption.AllDirectories))
+            foreach (string file in Directory.EnumerateFiles(here.Folder, "*", SearchOption.AllDirectories))
             {
-                string copy = Path.Combine(to, saved.Id, KeptAs(version), Path.GetRelativePath(version.Folder, file));
+                string copy = Path.Combine(to, here.Id, KeptAs(here), Path.GetRelativePath(here.Folder, file));
                 Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
                 File.Copy(file, copy, overwrite: true);
             }
@@ -366,12 +275,12 @@ public sealed partial class InstalledMods
 
         var list = new Rebirth.Values.InstalledModsData
         {
-            Mods = [.. play.Select(saved => (Saved: saved, Version: VersionOf(saved))).Select(mod => new Rebirth.Values.InstalledModData
+            Mods = [.. mods.Select(mod => new Rebirth.Values.InstalledModData
             {
-                Id = mod.Saved.Id,
-                Folder = KeptAs(mod.Version),
+                Id = mod.Here.Id,
+                Folder = KeptAs(mod.Here),
                 On = true,
-                Options = mod.Version.Options.ToDictionary(option => option.Id, option => mod.Saved.Options.Contains(option.Id)),
+                Options = mod.Here.Options.ToDictionary(option => option.Id, option => mod.Recorded.Options.Contains(option.Id)),
             })],
         };
         File.WriteAllText(Path.Combine(to, ListFile), list.Serialize());
@@ -443,7 +352,7 @@ public sealed partial class InstalledMods
     }
 
     /// <summary>
-    /// Takes the mod <paramref name="id"/> away, its files with it unless a saved game was begun with it. One played
+    /// Takes the mod <paramref name="id"/> away, its files with it. One played
     /// with where it lies (<see cref="PlayWith"/>) is only played with no more, and what was installed in its place is there again.
     /// </summary>
     public void Uninstall(string id)
@@ -461,7 +370,7 @@ public sealed partial class InstalledMods
         }
 
         _mods.Remove(mod);
-        FilesChanged(id, _neededBySaves().Any(saved => saved.Id == id) ? mod.Folder : null);
+        FilesChanged(id, kept: null);
     }
 
     /// <summary>
@@ -718,7 +627,6 @@ public sealed partial class InstalledMods
     private void Changed()
     {
         _setAside.Clear();
-        _found.Clear();
         Changes++;
         Save();
     }

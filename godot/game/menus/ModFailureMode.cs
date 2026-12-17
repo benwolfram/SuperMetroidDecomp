@@ -92,9 +92,8 @@ public partial class ModFailureMode(ModFailure failure) : GameMode
     {
         Sound(menu => menu.SelectSound);
 
-        // The game it stopped is left for good, and its mods with it: either page is come to with no game.
+        // The game it stopped is left for good: either page is come to with no game.
         Session.BeginAgain();
-        Session.LeaveGameMods();
         Settings.ShownSettings.Apply(Session);
         return row == TitleRow ? new TitleMode(TitleMode.Beginning.Afresh) : new ModsMode(failure.Mod);
     }

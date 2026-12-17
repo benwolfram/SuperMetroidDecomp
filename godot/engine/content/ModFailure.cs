@@ -63,7 +63,7 @@ public sealed partial record ModFailure(
     private static partial Regex CodePlace();
 }
 
-/// <summary>A mod that cannot be played with as it is, whatever its files hold: it is not installed, or lacks what it needs.</summary>
+/// <summary>A mod that cannot be played with as it is, whatever its files hold: it lacks what it needs.</summary>
 public sealed class ModException(ModFailure failure) : Exception($"{failure.Name} {failure.Version}: {failure.Words?.Name} {string.Join(", ", (failure.Words?.Given ?? []).Select(given => given.Item2))}")
 {
     /// <summary>What is wrong with it.</summary>

@@ -622,12 +622,9 @@ placed from the `ShownView` and fills the display, not the standard screen.
 - A failure of a mod, as the mods are laid or in play, is a `ModFailure`: the mod, the file, the line and what is wrong. It
   is caught in one place, `GameSession.Step`, which hands play to the game's screen for it (`ModFailureMode`) and goes on
   with nothing of the game it stopped. Every other exception still ends the program.
-- A saved game is played with the mods it was begun with (`SaveData.Mods`, `GameSession.TakeUpGameMods`): each that changes
-  play, by its id and options, at the version installed now, so that a mod updated or edited is so in every game, an option
-  the update brought on or off as the mod's manifest has it. One taken
-  away has its files kept in the player's `mods/<id>/` while a saved game needs it. `InstalledMods.LayersFor` lays a game's
-  own, with the player's own mods of look and sound. The title lays the mods as the player has them switched. A game begun with mods is
-  played with them whether TAS SYNC is on or not; TAS SYNC sets mods aside for every other.
+- A saved game holds nothing of mods. Every game is played with them as the MODS page has them, on or off, with their options
+  as they are there, at the version installed; TAS SYNC sets aside what changes play in every game. A recording names the
+  mods it was made with (`RecordedMod`), and is played with those alone.
 - A mod's code is Luau, run by `core/Rebirth.Scripting` and linked into the game ahead of time. Only numbers, true and
   false, text and handles cross between the two, so that another language could stand behind the same boundary, and no
   exception crosses either way. Each folder laid has its own instance (`ModCode`), with no files, network, clock or

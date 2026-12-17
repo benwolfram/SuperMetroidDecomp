@@ -2083,7 +2083,7 @@ public partial class FxShots : Node
         bool shaderImport = row.Contains("_shaderimport", StringComparison.Ordinal), spriteImport = row.Contains("_spriteimport", StringComparison.Ordinal);
         if (shaderImport || spriteImport)
         {
-            var imported = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+            var imported = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
             static IEnumerable<string> Downloaded(string under) => Directory.EnumerateFiles(
                 Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", "test-temp", under))).Order(StringComparer.Ordinal);
             foreach (string file in shaderImport ? Downloaded("shaders") : [])
@@ -2113,7 +2113,7 @@ public partial class FxShots : Node
             return Glitches.ProjectMods.InstallInto(Path.Combine(temp, InstalledMods.Folder), [new Glitches.ProjectMod("redux", "physics", "weapon_cooldown")]);
         if (row.Contains("_previews", StringComparison.Ordinal))
         {
-            var previewed = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+            var previewed = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
             static byte[] Picture(int width, int height, Color one, Color other)
             {
                 Image image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
@@ -2148,7 +2148,7 @@ public partial class FxShots : Node
 
         if (!row.Contains("_mods", StringComparison.Ordinal) && !row.Contains("_modwords", StringComparison.Ordinal) && !row.Contains("_oldexample", StringComparison.Ordinal))
             return InstalledMods.None;
-        var mods = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+        var mods = new InstalledMods(Path.Combine(temp, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
         static System.IO.Compression.ZipArchive Zip(string manifest, string file, string content)
         {
             var bytes = new MemoryStream();

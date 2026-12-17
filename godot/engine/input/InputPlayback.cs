@@ -24,9 +24,9 @@ public sealed class InputPlayback : IInputSource
     private int _given;
 
     /// <summary>The mods that change play the session started with.</summary>
-    private readonly IReadOnlyList<Content.SavedMod> _mods;
+    private readonly IReadOnlyList<Content.RecordedMod> _mods;
 
-    private InputPlayback(string file, Dictionary<string, string> files, IReadOnlyList<Content.SavedMod> mods, List<(string[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
+    private InputPlayback(string file, Dictionary<string, string> files, IReadOnlyList<Content.RecordedMod> mods, List<(string[], string[], Pointer, Touch[])> updates, List<(long, int, int)> screens)
     {
         File = file;
         _files = files;
@@ -129,11 +129,10 @@ public sealed class InputPlayback : IInputSource
 
     /// <summary>
     /// Puts the player's files the recording starts from in a new folder of their own under <paramref name="parent"/>,
-    /// with the mods its session and its saved games, of which there are up to <paramref name="slots"/>, had, copied from
-    /// <paramref name="mods"/>, and says which.
+    /// with the mods its session had, copied from <paramref name="mods"/>, and says which.
     /// </summary>
-    /// <exception cref="Content.ModException">A mod it was made with is not among <paramref name="mods"/>, at that version with those files.</exception>
-    public string Unpack(string parent, Content.InstalledMods mods, int slots)
+    /// <exception cref="InvalidDataException">A mod it was made with is not among <paramref name="mods"/> at that version.</exception>
+    public string Unpack(string parent, Content.InstalledMods mods)
     {
         ArgumentNullException.ThrowIfNull(mods);
         string folder = Path.Combine(parent, $"{Path.GetFileNameWithoutExtension(File)}-{DateTime.Now:yyyyMMdd-HHmmss}");
@@ -146,7 +145,7 @@ public sealed class InputPlayback : IInputSource
             System.IO.File.WriteAllText(path, text);
         }
 
-        mods.CopyTo(Path.Combine(folder, Content.InstalledMods.Folder), _mods, new Core.SaveFile(Path.Combine(folder, InputRecording.SavesFolder), slots).ModsNeeded);
+        mods.CopyTo(Path.Combine(folder, Content.InstalledMods.Folder), _mods);
 
         return folder;
     }

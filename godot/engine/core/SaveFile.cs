@@ -105,10 +105,6 @@ public sealed class SaveFile
         }
     }
 
-    /// <summary>The mods the saved games were begun with.</summary>
-    /// <exception cref="InvalidDataException">A slot's file cannot be read as a saved game.</exception>
-    public IEnumerable<Content.SavedMod> ModsNeeded => Enumerable.Range(1, Slots).Where(Has).SelectMany(slot => Read(slot).Mods ?? []);
-
     /// <summary>Whether any slot holds a saved game.</summary>
     public bool HoldsAny => Enumerable.Range(1, Slots).Any(Has);
 

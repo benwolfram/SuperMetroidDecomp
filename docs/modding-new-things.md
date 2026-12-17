@@ -293,8 +293,8 @@ return Scheme
 - A scheme with inputs named `menu_up`, `menu_down`, `menu_left`, `menu_right`, `confirm` and `cancel`, all of them, moves about the
   menus too. One with none leaves the menus to the game.
 - The words `<item>_controls_<name>`, as `missile_tank_controls_aim_lock`, say in an item's message how it is used under your scheme.
-- Everything of a scheme lies in `controls/`, which nothing else of your mod may use. It does not change play: a saved game does
-  not keep it, and TAS SYNC plays by CLASSIC.
+- Everything of a scheme lies in `controls/`, which nothing else of your mod may use. It does not change play, and TAS SYNC
+  plays by CLASSIC.
 
 The project's own GBA mod ([`Mods/gba`](../Mods/gba)) is one whole.
 
@@ -324,14 +324,13 @@ beneath. The whole error is in the game's log.
 
 **While you make a mod,** start the game with your mod's folder: `SuperMetroidRebirth.exe --mod="C:\path\to\my-mod"`. It is played
 with where it lies, for that run alone, and nothing is installed. On your mod's page **READ AGAIN** takes its files as they are
-now, code and all, with no restart. (It stands in **UPDATE**'s place, for a mod with no `source`.) A saved game is played with
-your mod's files as they are now, and one begun so is not played without the mod.
+now, code and all, with no restart. (It stands in **UPDATE**'s place, for a mod with no `source`.)
 
 ## Saved games
 
-A saved game is played with the mods that change play it was begun with, and the options they had, whether the player has since
-switched them off or uninstalled them. It plays with the version installed now, so **an update of your mod reaches games already
-begun**, and an option new in it is on or off there as your manifest's `on` says. Mods of look and sound alone follow the MODS page.
+A saved game holds nothing of mods. It is played with them as the player's MODS page has them: your mod on or off, its options as
+they are there, at the version installed. So an update of your mod reaches every game, and a game may go on without it: one saved in a
+room of yours cannot be played until the mod is on again.
 
 ## Mods that need each other
 

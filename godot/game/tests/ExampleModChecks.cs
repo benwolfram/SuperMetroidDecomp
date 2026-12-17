@@ -359,7 +359,7 @@ public sealed class ExampleModChecks
         public ModPlaying(Func<GameMode> first, Action<InstalledMods> installs)
             : this(first, (folder, _) =>
             {
-                var mods = new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+                var mods = new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound);
                 installs(mods);
                 return mods;
             })

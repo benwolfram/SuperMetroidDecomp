@@ -17,7 +17,7 @@ public static class ProjectMods
     public static InstalledMods InstallInto(string folder, IReadOnlyList<ProjectMod> wanted)
     {
         ArgumentNullException.ThrowIfNull(wanted);
-        var mods = new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound, static () => []);
+        var mods = new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound);
         string top = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", ModRepository.Folder));
         var manifest = new Rebirth.Values.ModRepositoryData();
         manifest.Deserialize(File.ReadAllText(Path.Combine(top, ModRepository.Manifest)));

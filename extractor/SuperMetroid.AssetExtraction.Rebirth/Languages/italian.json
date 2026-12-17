@@ -432,7 +432,6 @@
   "mod_failure_line": "{file}, RIGA {line}",
   "mod_failure_title": "TITOLO",
   "mod_hung": "CONTINUA A GIRARE E NON RISPONDE. PER FERMARLA: ESC, START O UN TOCCO.",
-  "mod_missing": "QUESTA PARTITA È STATA INIZIATA CON {name} {version}, CHE NON È INSTALLATA. SI GIOCA SOLO CON LE MOD CON CUI È STATA INIZIATA.",
   "mod_needs": "RICHIEDE {mod} {versions} ATTIVA.",
   "mod_other_api": "IL SUO CODICE È SCRITTO PER LA VERSIONE {api} DI CIÒ CHE IL GIOCO OFFRE ALLE MOD. QUESTO GIOCO HA LA VERSIONE {offered}.",
   "modes_game": "IL GIOCO",

@@ -432,7 +432,6 @@
   "mod_failure_line": "{file}, LIGNE {line}",
   "mod_failure_title": "TITRE",
   "mod_hung": "IL TOURNE SANS RÉPONDRE. POUR L'ARRÊTER : ESC, START OU UN TOUCHER.",
-  "mod_missing": "CETTE PARTIE A ÉTÉ COMMENCÉE AVEC {name} {version}, QUI N'EST PAS INSTALLÉ. ELLE NE SE JOUE QU'AVEC LES MODS DE SON DÉBUT.",
   "mod_needs": "IL LUI FAUT {mod} {versions} ACTIVÉ.",
   "mod_other_api": "SON CODE EST ÉCRIT POUR LA VERSION {api} DE CE QUE LE JEU OFFRE AUX MODS. CE JEU A LA VERSION {offered}.",
   "modes_game": "LE JEU",

@@ -28,7 +28,7 @@ public sealed class RecordingChecks
         Expect.True(playback.TakeInputsDown(game.Session.Schemes).SetEquals([GameAction.Jump.Name, GameAction.Right.Name]));
         Expect.Equal("pad:0", string.Join(",", playback.TakeButtonsPressed()));
         Expect.Equal(0, playback.TakeInputsDown(game.Session.Schemes).Count);
-        string unpacked = playback.Unpack(folder.Path, Engine.Content.InstalledMods.None, slots: 3);
+        string unpacked = playback.Unpack(folder.Path, Engine.Content.InstalledMods.None);
         Expect.Equal("{\"Volume\": 3}", File.ReadAllText(System.IO.Path.Combine(unpacked, "options.json")));
         Expect.Equal("{}", File.ReadAllText(System.IO.Path.Combine(unpacked, "saves", "completed")));
     }
@@ -45,7 +45,7 @@ public sealed class RecordingChecks
         InputPlayback playback = InputPlayback.Read(file);
 
         Expect.Equal(1, playback.Updates);
-        string unpacked = playback.Unpack(folder.Path, Engine.Content.InstalledMods.None, slots: 3);
+        string unpacked = playback.Unpack(folder.Path, Engine.Content.InstalledMods.None);
         Expect.False(File.Exists(System.IO.Path.Combine(unpacked, "options.json")));
         Expect.Equal("{}", File.ReadAllText(System.IO.Path.Combine(unpacked, "saves", "completed")));
     }
@@ -75,7 +75,7 @@ public sealed class RecordingChecks
         Expect.Equal(2, playback.Updates);
         Expect.True(playback.TakeInputsDown(game.Session.Schemes).SetEquals([GameAction.Right.Name]));
         Expect.Equal("key:68", string.Join(",", playback.TakeButtonsPressed()));
-        string unpacked = playback.Unpack(folder.Path, Engine.Content.InstalledMods.None, slots: 3);
+        string unpacked = playback.Unpack(folder.Path, Engine.Content.InstalledMods.None);
         Expect.Equal("{\n  \"Volume\": 3\n}", File.ReadAllText(System.IO.Path.Combine(unpacked, "options.json")));
     }
 

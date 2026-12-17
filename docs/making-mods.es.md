@@ -146,8 +146,7 @@ Inicia el juego con tu carpeta. No se instala nada:
 SuperMetroidRebirth.exe --mod="C:\ruta\a\hopper"
 ```
 
-Empieza una partida **nueva**, porque una guardada se juega con los mods con los que empezó, y ahí está, en el lugar de
-aterrizaje.
+Juega cualquier partida, y ahí está, en el lugar de aterrizaje.
 
 ## Mientras trabajas
 

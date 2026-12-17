@@ -227,12 +227,12 @@ public partial class GameLoop : Node
             if (InputPlayback.AskedFile(arguments) is { } played)
             {
                 _playback = InputPlayback.Read(played);
-                PlayerFiles.PlayFrom(_playback.Unpack(PlayerFiles.PathOf("playback"), ModsOf(definition, SavesOf(definition)), definition.SaveSlots));
+                PlayerFiles.PlayFrom(_playback.Unpack(PlayerFiles.PathOf("playback"), ModsOf(definition)));
                 GD.Print($"Playing the recording {_playback.File}, {_playback.Updates} updates, from the player's files in {PlayerFiles.Folder}");
             }
 
             SaveFile saves = SavesOf(definition);
-            InstalledMods mods = ModsOf(definition, saves);
+            InstalledMods mods = ModsOf(definition);
 
             // Started with --record, the session is recorded from the player's files it starts with, as they stand
             // before anything of the game reads or writes them.
@@ -294,10 +294,10 @@ public partial class GameLoop : Node
     /// <summary>The saved games kept with the game.</summary>
     private static SaveFile SavesOf(GameDefinition definition) => new(PlayerFiles.PathOfPlay(InputRecording.SavesFolder), definition.SaveSlots);
 
-    /// <summary>The mods installed with the game, the files of those <paramref name="saves"/> were begun with kept when they are taken away, and the one the command line names.</summary>
-    private static InstalledMods ModsOf(GameDefinition definition, SaveFile saves)
+    /// <summary>The mods installed with the game, and the one the command line names.</summary>
+    private static InstalledMods ModsOf(GameDefinition definition)
     {
-        var mods = new InstalledMods(PlayerFiles.PathOfPlay(InstalledMods.Folder), definition.IsLookOrSound, () => saves.ModsNeeded);
+        var mods = new InstalledMods(PlayerFiles.PathOfPlay(InstalledMods.Folder), definition.IsLookOrSound);
         if (InstalledMods.AskedFolder([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]) is { } folder)
             mods.PlayWith(folder);
         return mods;

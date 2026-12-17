@@ -191,7 +191,7 @@ public sealed class ModChecks
         Expect.Equal(1, store.Mods.Layers(playHeld: false).Count);
 
         // The list is kept: another store over the same folder finds them as they were left.
-        var again = new InstalledMods(store.Folder, _ => true, static () => []);
+        var again = new InstalledMods(store.Folder, _ => true);
         Expect.Equal("second first", Ids(again));
         Expect.False(again.Find("second").On);
         Expect.Equal("someone/mods", again.Sources.Single());
@@ -216,7 +216,7 @@ public sealed class ModChecks
         Expect.Equal(old, Path.GetDirectoryName(folder));
         Expect.True(Path.GetFileName(folder).StartsWith("1.2-beta-", StringComparison.Ordinal), folder);
         Expect.Equal("1", File.ReadAllText(Path.Combine(folder, "data", "a.txt")));
-        Expect.Equal(folder, new InstalledMods(store.Folder, static _ => true, static () => []).Find("old").Folder);
+        Expect.Equal(folder, new InstalledMods(store.Folder, static _ => true).Find("old").Folder);
     }
 
     /// <summary>A name in the list of the mods installed that the game does not know is passed over, its own and a mod's (#5096).</summary>
@@ -324,7 +324,7 @@ public sealed class ModChecks
         store.Mods.SwitchOption("m", "a", on: false);
         Expect.Equal(string.Join("|", b, own), string.Join("|", store.Mods.Layers(playHeld: false)), "the options as switched");
         Expect.True(store.Mods.Find("m").ChangesPlay, "a mod with an option that changes play changes play");
-        Expect.Equal(string.Join("|", b, own), string.Join("|", new InstalledMods(store.Folder, _ => true, static () => []).Layers(playHeld: false)), "the choices kept in the list");
+        Expect.Equal(string.Join("|", b, own), string.Join("|", new InstalledMods(store.Folder, _ => true).Layers(playHeld: false)), "the choices kept in the list");
         store.Mods.Install(folder => InstalledMods.Unpack(Mod(), folder));
         Expect.Equal(string.Join("|", b, own), string.Join("|", store.Mods.Layers(playHeld: false)), "the choices kept through the mod installed again");
         store.Mods.Switch("m", on: false);
@@ -343,7 +343,7 @@ public sealed class ModChecks
         Directory.Delete(Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "a"), recursive: true);
         Directory.CreateDirectory(Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "mine"));
         File.Delete(Path.Combine(mod.Folder, "a.png"));
-        var again = new InstalledMods(store.Folder, static _ => true, static () => []);
+        var again = new InstalledMods(store.Folder, static _ => true);
         Expect.Equal("b", string.Join(" ", again.Find("m").Options.Select(option => option.Id)));
         Expect.Equal(string.Join("|", Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "b"), mod.Folder), string.Join("|", again.Layers(playHeld: false)));
     }
@@ -438,7 +438,7 @@ public sealed class ModChecks
 
         private InstalledMods? _mods;
 
-        public InstalledMods Mods => _mods ??= new InstalledMods(Folder, isLookOrSound ?? (_ => true), static () => []);
+        public InstalledMods Mods => _mods ??= new InstalledMods(Folder, isLookOrSound ?? (_ => true));
 
         public void Dispose()
         {

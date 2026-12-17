@@ -161,8 +161,7 @@ aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son 
 - esquemas de control (`controls/`), aunque TAS SYNC se juega con CLASSIC.
 
 Un mod con cualquier otra parte muestra CHANGES PLAY entre sus detalles. Para que los jugadores conserven el aspecto de
-un mod con TAS SYNC, pon lo que cambia el juego en una opción. Una partida ya empezada con un mod lo conserva, con TAS SYNC o sin
-él ([Partidas guardadas](modding-new-things.es.md#partidas-guardadas)).
+un mod con TAS SYNC, pon lo que cambia el juego en una opción.
 
 ## Versiones del juego
 

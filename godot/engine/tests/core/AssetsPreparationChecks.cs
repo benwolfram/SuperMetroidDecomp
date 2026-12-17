@@ -50,7 +50,7 @@ public sealed class AssetsPreparationChecks
     {
         using var place = new Place();
         string folder = Path.Combine(place.Root, InstalledMods.Folder);
-        var mods = new InstalledMods(folder, _ => true, static () => []);
+        var mods = new InstalledMods(folder, _ => true);
         using (var bytes = new MemoryStream())
         {
             using (var zip = new System.IO.Compression.ZipArchive(bytes, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
@@ -70,7 +70,7 @@ public sealed class AssetsPreparationChecks
 
         Expect.Equal(0, code);
         Expect.Equal(2, place.Maker.Makings);
-        var again = new InstalledMods(folder, _ => true, static () => []);
+        var again = new InstalledMods(folder, _ => true);
         Expect.Equal("pack", again.All.Single().Id);
         Expect.Equal("MSU1", File.ReadAllText(Path.Combine(again.Find("pack").Folder, "music", "hum.pcm")));
     }

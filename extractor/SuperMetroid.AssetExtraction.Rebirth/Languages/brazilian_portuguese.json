@@ -432,7 +432,6 @@
   "mod_failure_line": "{file}, LINHA {line}",
   "mod_failure_title": "TÍTULO",
   "mod_hung": "ELE CONTINUA E NÃO RESPONDE. PARA PARAR: ESC, START OU UM TOQUE.",
-  "mod_missing": "ESTE JOGO FOI COMEÇADO COM {name} {version}, QUE NÃO ESTÁ INSTALADO. ELE SÓ É JOGADO COM OS MODS COM QUE COMEÇOU.",
   "mod_needs": "PRECISA DE {mod} {versions} LIGADO.",
   "mod_other_api": "SEU CÓDIGO É PARA A VERSÃO {api} DO QUE O JOGO OFERECE AOS MODS. ESTE JOGO TEM A VERSÃO {offered}.",
   "modes_game": "O JOGO",
