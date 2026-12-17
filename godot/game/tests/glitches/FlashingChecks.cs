@@ -6,7 +6,7 @@ using Game.Settings;
 
 namespace Game.Tests.Glitches;
 
-/// <summary>FLASHING (#5082): what is shown by turns on and about Samus flashes with it on, and holds steady with it off.</summary>
+/// <summary>FLASHING (#5082): Samus is drawn on every other update after a hit and on an elevator with it on, and on them all with it off.</summary>
 public sealed class FlashingChecks
 {
     /// <summary>While she cannot be hurt again she is gone from every other update; with FLASHING off she is there on them all, half seen through, and whole once it is over.</summary>
@@ -37,7 +37,7 @@ public sealed class FlashingChecks
         }
     }
 
-    /// <summary>Riding an elevator she is drawn on every other update, and its pad goes from unlit to lit; with FLASHING off she is drawn on them all, and its pad stays as it is.</summary>
+    /// <summary>Riding an elevator she is drawn on every other update, or with FLASHING off on them all; its pad goes from unlit to lit either way.</summary>
     [Check]
     public void AnElevatorsRideFlashesOnlyWithFlashingOn()
     {
@@ -65,7 +65,7 @@ public sealed class FlashingChecks
 
             for (int update = 1; update < shown.Count; update++)
                 Expect.Equal(!flashing || !shown[update - 1], shown[update], $"flashing {flashing}, update {update}: she is shown");
-            Expect.Equal(flashing ? "objects/elevator/elevator_pad_lit.png objects/elevator/elevator_pad_unlit.png" : "objects/elevator/elevator_pad_lit.png",
+            Expect.Equal("objects/elevator/elevator_pad_lit.png objects/elevator/elevator_pad_unlit.png",
                 string.Join(" ", pads.Order(StringComparer.Ordinal)), $"flashing {flashing}: the pad's pictures");
         }
     }

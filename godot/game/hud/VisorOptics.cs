@@ -50,11 +50,9 @@ float corners(vec2 q) { return 0.55 * smoothstep(0.25, 0.65, length((q - 0.5) * 
             : (1 - Math.Clamp((seconds - closes) / shrinks, 0, 1), Math.Max(Line, 1 - Math.Clamp(seconds / closes, 0, 1)), 1);
     }
 
-    /// <summary>Whether what is on the visor moves, as it powers on, shifts with Samus and is typed: not with REDUCED MOTION on.</summary>
+    /// <summary>Whether what is on the visor moves, as it powers on, shifts with Samus and is typed, and flickers and pulses: not with REDUCED MOTION on.</summary>
     public static bool Moves(SettingValues settings) => !PlayerSettings.ReducedMotion.In(settings);
 
-    /// <summary>Whether what is on the visor flickers and pulses: not with REDUCED MOTION on, nor with FLASHING off.</summary>
-    public static bool Flickers(SettingValues settings) => Moves(settings) && PlayerSettings.Flashing.In(settings);
 
     /// <summary>How far a change has come at <paramref name="t"/> of it, quick at first and slow at its end.</summary>
     internal static float EaseOut(float t) => 1 - MathF.Pow(1 - Math.Clamp(t, 0, 1), 3);

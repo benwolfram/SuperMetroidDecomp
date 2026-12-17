@@ -4,8 +4,8 @@ using Godot;
 namespace Game;
 
 /// <summary>
-/// The corners of Samus's visor: the room darkens toward them, and in an escape they glow the alarm's red. It covers the
-/// display only where the room is darkened, about the clear middle.
+/// The corners of Samus's visor: the room darkens toward them, and in an escape its edges glow the alarm's red, over half as
+/// much of the display as is darkened. It covers the display only where the room is darkened, about the clear middle.
 /// </summary>
 public partial class VisorCorners : Node2D
 {
@@ -15,8 +15,15 @@ render_mode unshaded;
 uniform float strength = 1.0;
 uniform float alarm = 0.0;
 """ + VisorOptics.Shared + """
+// The alarm's red is as strong at the display's edge as the dark is, and fades out this many times nearer it, which has it
+// cover half of what the dark does.
+const float NEARER = 2.409;
+
 void fragment() {
-	float dark = corners(SCREEN_UV) * strength, red = corners(SCREEN_UV) / 0.55 * alarm;
+	vec2 p = SCREEN_UV - 0.5;
+	// How far the middle is from the display's edge this way, as the corners measure it.
+	float at = length(p * vec2(1.0, 0.8)), edge = at / max(2.0 * max(abs(p.x), abs(p.y)), 0.001);
+	float dark = corners(SCREEN_UV) * strength, red = smoothstep(0.25, 0.65, edge - (edge - at) * NEARER) * alarm;
 	COLOR = vec4(vec3(1.0, 0.16, 0.08) * red / max(dark + red, 0.001), dark + red);
 }
 """;

@@ -73,13 +73,6 @@ public sealed partial class StationBar : Node2D
         AddChild(_percent);
     }
 
-    /// <summary>The letters its words are in: the large ones where both its words fit across it in them, else the small ones, so that one bar keeps to one size of letters.</summary>
-    internal static PixelFont Letters(ContentLibrary content, HudStationData data, string working, string finished)
-    {
-        PixelFont large = PixelFont.Read(content, data.Letters);
-        return large.WidthOf(working) <= 2 * Half && large.WidthOf(finished) <= 2 * Half ? large : PixelFont.Read(content, data.SmallLetters);
-    }
-
     /// <summary>Where its percentage ends at 100, in <paramref name="figures"/>: the figures, a pixel, then the sign.</summary>
     internal static int FiguresEnd(PixelFont figures) => FiguresX + figures.WidthOf("100") + 1 + 5;
 
@@ -89,14 +82,14 @@ public sealed partial class StationBar : Node2D
     /// <summary>
     /// One update has passed, its station <paramref name="done"/> so far, or at no work now; where it
     /// <paramref name="tells"/> that the work is done, it plays its finish. Its words are typed and its bar flashes where the
-    /// visor <paramref name="moves"/> and <paramref name="flickers"/>.
+    /// visor <paramref name="moves"/>.
     /// </summary>
-    public void Step(float? done, bool tells, bool moves, bool flickers)
+    public void Step(float? done, bool tells, bool moves)
     {
         Clock = Clock.Step(done, tells);
         Write(_words, Clock.Finished ? _finished : moves ? Typed(_working, Clock.Updates - 6, 3) : _working);
         Write(_percent, Clock.Updates < StationBarClock.PowerOn + 2 ? "" : $"{Clock.Percent}");
-        _flashes = flickers && Clock.Flashing;
+        _flashes = moves && Clock.Flashing;
 
         void Write(PixelText on, string text)
         {

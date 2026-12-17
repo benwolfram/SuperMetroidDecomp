@@ -320,7 +320,7 @@
   "menu_about_enable_lights": "LUMIÈRE ET OMBRE DANS CHAQUE SALLE.",
   "menu_about_fast_doors": "LES PORTES S'OUVRENT ET LES SALLES DÉFILENT PLUS VITE.",
   "menu_about_fast_elevators": "LES ASCENSEURS VONT PLUS VITE.",
-  "menu_about_flashing": "SAMUS CLIGNOTE BLESSÉE ET DANS LES ASCENSEURS, ET LA VISIÈRE SCINTILLE.",
+  "menu_about_flashing": "SAMUS CLIGNOTE QUAND ELLE EST BLESSÉE ET DANS LES ASCENSEURS.",
   "menu_about_hud_style": "L'ASPECT DU HUD. LA VISIÈRE CHANGE AUSSI LA DURÉE DES STATIONS ET DU GAME OVER SANS TAS SYNC.",
   "menu_about_weapon_readout": "LA TAILLE DE L'AFFICHAGE DE L'ARME. SANS LUI, LES ICÔNES S'AFFICHENT.",
   "menu_about_full_screen": "REMPLIR TOUT L'ÉCRAN.",

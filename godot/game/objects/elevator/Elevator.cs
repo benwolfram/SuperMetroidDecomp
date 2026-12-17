@@ -237,20 +237,8 @@ public partial class Elevator : RoomObject
         // Its first update is the first of its first picture's.
         _showing ??= new TimelinePlayer(_timelines.Get("rest"));
         _showing.Step();
-        TimelineStep shown = PadLook(_showing, Room.Session);
         foreach (ActorVisual visual in GetChildren().OfType<ActorVisual>())
-            visual.Show(shown);
-    }
-
-    /// <summary>
-    /// What an elevator's pad shows of <paramref name="look"/>, its timeline, which goes round from its unlit picture to its lit
-    /// one: where that stands, or with FLASHING off its last step, the pad lit (<see cref="Settings.PlayerSettings.Flashing"/>).
-    /// </summary>
-    public static TimelineStep PadLook(TimelinePlayer look, GameSession session)
-    {
-        ArgumentNullException.ThrowIfNull(look);
-        ArgumentNullException.ThrowIfNull(session);
-        return Settings.PlayerSettings.Flashing.In(session.Settings) ? look.Shown : look.Timeline.Steps[^1];
+            visual.Show(_showing.Shown);
     }
 
     private void Sound(string sound, string channel)

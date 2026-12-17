@@ -88,7 +88,7 @@ public partial class CeresArrival : RoomSequence
         TimelinePlayer platformLook = _platform ?? throw new InvalidOperationException("The arrival has not begun.");
         padLook.Step();
         platformLook.Step();
-        pad.Show(Elevator.PadLook(padLook, room.Session));
+        pad.Show(padLook.Shown);
         platform.Show(platformLook.Shown);
         // The pad is put under where she stands before she is lowered; the wait's last update is the first that lowers her.
         pad.Position = new Vector2(samus.Position.X.Whole, samus.Position.Y.Whole + PadBelow);

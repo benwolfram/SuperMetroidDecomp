@@ -35,9 +35,9 @@ public static class VisorBandGlass
     /// The glass at <paramref name="opened"/> seconds since the band first showed, closing for
     /// <paramref name="closing"/> seconds (none while it has not begun to close), for lines of words
     /// <paramref name="rows"/> (each its rectangle, in pixels; a line under three pixels tall is a rule); where it
-    /// <paramref name="moves"/> and <paramref name="flickers"/>.
+    /// <paramref name="moves"/>.
     /// </summary>
-    public static GlassState At(float opened, float? closing, IReadOnlyList<Rect2> rows, bool moves = true, bool flickers = true)
+    public static GlassState At(float opened, float? closing, IReadOnlyList<Rect2> rows, bool moves = true)
     {
         ArgumentNullException.ThrowIfNull(rows);
         var typed = new float[rows.Count];
@@ -53,9 +53,7 @@ public static class VisorBandGlass
         // The light about the words and the letters' sparks hold as they were when the closing began, so it does not pop.
         float lived = closing is { } began ? Math.Max(0, opened - began) : opened;
         (float breath, float rim, float roll, float grain) = Life(lived);
-        Sparks sparks = SparksAt(flickers ? lived : 0);
-        if (!flickers)
-            (breath, grain) = (0, 0);
+        Sparks sparks = SparksAt(lived);
         if (closing is { } real)
         {
             float tc = real * ClosingPace, drift = VisorOptics.EaseOut(tc / 0.2f);
@@ -85,7 +83,7 @@ public static class VisorBandGlass
         float pull = Math.Min(1.06f, 1 - MathF.Exp(-since * 4.5f) * MathF.Cos(since * 7));
         float settle = Between(to, 0.2f, 1.05f);
         (float across, float open, float gain) = VisorOptics.Opening(to);
-        if (flickers && to is (> 0.27f and < 0.3f) or (> 0.37f and < 0.39f))
+        if (to is (> 0.27f and < 0.3f) or (> 0.37f and < 0.39f))
             gain *= 0.3f;
         for (int row = 0; row < rows.Count; row++)
         {

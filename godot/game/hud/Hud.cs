@@ -619,7 +619,7 @@ public partial class Hud : GameHud
             _barTells = Menus.StationMessages.BarReplacesMessage(session, working.DoneMessage);
         }
 
-        _stationBar.Step(working?.WorkDone, _barTells, VisorOptics.Moves(session.Settings), VisorOptics.Flickers(session.Settings));
+        _stationBar.Step(working?.WorkDone, _barTells, VisorOptics.Moves(session.Settings));
         if (_stationBar.Clock.Gone)
             End();
 

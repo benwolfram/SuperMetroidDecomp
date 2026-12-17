@@ -320,7 +320,7 @@
   "menu_about_enable_lights": "LUZ Y SOMBRA EN CADA SALA.",
   "menu_about_fast_doors": "LAS PUERTAS ABREN Y LAS SALAS SE DESPLAZAN MÁS RÁPIDO.",
   "menu_about_fast_elevators": "LOS ASCENSORES VAN MÁS RÁPIDO.",
-  "menu_about_flashing": "SAMUS PARPADEA AL RECIBIR DAÑO Y EN LOS ASCENSORES, Y EL VISOR TITILA.",
+  "menu_about_flashing": "SAMUS PARPADEA AL RECIBIR DAÑO Y EN LOS ASCENSORES.",
   "menu_about_hud_style": "EL ASPECTO DEL HUD. EL VISOR TAMBIÉN CAMBIA EL RITMO DE ESTACIONES Y GAME OVER SIN SINCRONÍA TAS.",
   "menu_about_weapon_readout": "EL TAMAÑO DEL INDICADOR DEL ARMA. SIN ÉL SE VEN LOS ICONOS.",
   "menu_about_full_screen": "OCUPAR TODA LA PANTALLA.",

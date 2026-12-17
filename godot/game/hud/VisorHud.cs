@@ -46,7 +46,7 @@ public sealed partial class VisorHud : VisorGlass
         ArgumentNullException.ThrowIfNull(samus);
         if (!IsInsideTree())
             return;
-        bool moves = VisorOptics.Moves(session.Settings), flickers = VisorOptics.Flickers(session.Settings);
+        bool moves = VisorOptics.Moves(session.Settings);
         // The HUD may be shown more than once in an update: the visor moves on once.
         if (session.Clock.Updates != _steppedAt)
         {
@@ -64,11 +64,11 @@ public sealed partial class VisorHud : VisorGlass
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });
-        Light(parts, margin, _moved, flickers ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1);
+        Light(parts, margin, _moved, moves ? 1 + 0.45f * MathF.Cos(seconds * 2 * MathF.Tau) : 1);
 
         // The glass's edges glow red through an escape, breathing slowly, and twice a second as the time runs out.
-        float breath = flickers ? 0.5f + 0.5f * MathF.Cos(seconds * MathF.Tau * (last ? 2 : 0.7f)) : 0.5f;
-        _corners.Show(1, escapeSeconds is null ? 0 : Math.Min(1, seconds / 0.5f) * (0.1f + 0.11f * breath));
+        float breath = moves ? 0.5f + 0.5f * MathF.Cos(seconds * MathF.Tau * (last ? 2 : 0.7f)) : 0.5f;
+        _corners.Show(1, escapeSeconds is null ? 0 : Math.Min(1, seconds / 0.5f) * (0.2f + 0.22f * breath));
     }
 
     /// <summary>
