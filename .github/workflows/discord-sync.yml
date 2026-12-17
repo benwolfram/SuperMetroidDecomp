@@ -8,6 +8,9 @@ name: Discord sync
 # issue the repository's owner opened, External for anyone else's. It is named "#<number> <title>": the forum is this
 # repository's alone, so the repository's name, which Kairo's script puts first for the forum its apps share, is left out.
 #
+# An Internal post is deleted when its issue is closed, where the others' are archived. Its record goes with it, so the
+# issue has no post from then on, reopened or not, until a manual run while it is open makes one.
+#
 # The Discord message IDs are committed to the discord-sync branch, not to main as Kairo's are, so that main's history is
 # the project's own.
 on:
@@ -57,7 +60,7 @@ jobs:
           ref: cb5b005369b693775b198926f8cd4f54838e37b5
           path: kairo
           sparse-checkout: .github/actions/discord-sync
-      - name: Mirror to Discord and tag the post
+      - name: Mirror to Discord and tag the post, or delete it
         if: ${{ steps.mirrored.outputs.run == 'true' }}
         env:
           # Kairo has a second forum for the owner's own issues; here every issue goes to the one.
@@ -71,11 +74,10 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import os
+          import shutil
           import sync
 
           sync.thread_name = lambda issue: sync.clip(f"#{issue['number']} {issue['title']}", 100)
-          sync.main()
-
           issue = sync.github(f"/issues/{os.environ['ISSUE_NUMBER']}")
           if "pull request" in [label["name"] for label in issue["labels"]]:
               kind = "PR"
@@ -83,6 +85,17 @@ jobs:
               kind = "Internal"
           else:
               kind = "External"
+
+          if kind == "Internal" and issue["state"] == "closed":
+              record = sync.thread_path(issue)
+              if record.exists():
+                  thread_id = sync.read(record)["thread_id"]
+                  sync.bot("DELETE", thread_id)
+                  shutil.rmtree(record.parent)
+                  print(f"Issue #{issue['number']} closed: thread {thread_id} deleted")
+              raise SystemExit
+
+          sync.main()
 
           thread_id = sync.read(sync.thread_path(issue))["thread_id"]
           post = sync.bot("GET", thread_id)
