@@ -22,6 +22,12 @@ public sealed partial class SavedMod
     /// <summary>Its version: the one a saved game was last played with, or a recording was made with.</summary>
     public string Version { get; set; } = "";
 
-    /// <summary>The options of it that change play and are switched on, in its manifest's order.</summary>
+    /// <summary>The options of it that change play and are on.</summary>
     public List<string> Options { get; set; } = [];
+
+    /// <summary>
+    /// The options of it that change play and are off: one in neither list came with an update, and is as the mod's manifest
+    /// has it. Missing where they were not kept, when every option not on is off.
+    /// </summary>
+    public List<string>? Off { get; set; }
 }

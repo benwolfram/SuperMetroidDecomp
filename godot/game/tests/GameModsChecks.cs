@@ -120,6 +120,51 @@ public sealed class GameModsChecks
         static string Playing(GameSession session) => string.Join(" ", session.GameMods.Select(mod => $"{mod.Id} {mod.Version}"));
     }
 
+    /// <summary>
+    /// A game has its mods' options as they were as it was begun, whatever the player has switched since; one that came with
+    /// an update is as the mod's manifest has it, and is kept so from then on.
+    /// </summary>
+    [Check]
+    public void AnOptionAnUpdateBringsIsInAGameAsTheModHasIt()
+    {
+        using var play = new ModPlay();
+        void Install(string version, params (string Id, bool On)[] options) => play.Install("mod", version, folder =>
+        {
+            foreach ((string id, _) in options)
+                File.WriteAllText(InstalledMods.PlaceIn(folder, $"options/{id}/decisions.json"), "{}");
+        }, $"\"options\": [{string.Join(", ", options.Select(option => $"{{ \"id\": \"{option.Id}\", \"name\": \"{option.Id}\", \"on\": {(option.On ? "true" : "false")} }}"))}]");
+
+        Install("1", ("kept", true), ("left", true));
+        play.Mods.SwitchOption("mod", "left", on: false);
+        play.Start();
+        GameSession session = play.Session;
+        session.TakeUpGameMods();
+        NewGameData begins = GameLoad.NewGame(session.Content);
+        void Save() => session.Saves.Write(1, SaveData.Capture(session, begins.Room, begins.EntryPoint));
+        Save();
+        session.LeaveGameMods();
+
+        Install("2", ("kept", true), ("left", true), ("wanted", true), ("offered", false));
+        session.Mods.SwitchOption("mod", "kept", on: false);
+        session.TakeUpGameMods();
+        Expect.Equal("kept wanted / left offered", Options());
+        string Laid() => string.Join(" ", session.Mods.LayersFor(session.GameMods).Select(folder => Path.GetFileName(folder)).Where(name => name is "kept" or "left" or "wanted" or "offered"));
+        Expect.Equal("kept wanted", Laid());
+        Save();
+        session.LeaveGameMods();
+
+        // Another default since changes nothing of an option the game has.
+        Install("3", ("kept", false), ("left", true), ("wanted", false), ("offered", true));
+        session.TakeUpGameMods();
+        Expect.Equal("kept wanted / left offered", Options());
+
+        string Options()
+        {
+            SavedMod mod = session.GameMods.Single();
+            return $"{string.Join(" ", mod.Options)} / {string.Join(" ", mod.Off ?? [])}";
+        }
+    }
+
     /// <summary>READ AGAIN takes a mod's files as they are in its folder now, its data and its code, with no restart; code made wrong fails as it is read, and is told of by its file.</summary>
     [Check]
     public void AModsFilesAreReadAgainWithNoRestart()

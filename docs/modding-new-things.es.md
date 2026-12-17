@@ -337,7 +337,7 @@ los archivos de tu mod como están ahora, y la que empezó así no se juega sin 
 
 Una partida guardada se juega con los mods que cambian el juego con los que empezó, y con las opciones que tenían, aunque el
 jugador los haya desactivado o desinstalado después. Se juega con la versión instalada ahora, así que **una actualización de tu
-mod llega a las partidas ya empezadas**. Los mods que son solo de aspecto o sonido siguen la página MODS.
+mod llega a las partidas ya empezadas**, y una opción nueva está ahí activada o no según el `on` de tu manifiesto. Los mods que son solo de aspecto o sonido siguen la página MODS.
 
 ## Mods que se necesitan
 

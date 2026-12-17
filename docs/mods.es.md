@@ -69,7 +69,8 @@ sobre las de debajo.
 ## Partidas guardadas
 
 Desde la versión 2.1.0 del juego, una partida guardada conserva los mods que cambian el juego con los que empezó, y las opciones que
-tenían. Actualizar un mod lo actualiza también en tus partidas guardadas. Activar o desinstalar uno llega a las partidas que empieces
+tenían. Actualizar un mod lo actualiza también en tus partidas guardadas, y una opción que
+traiga la actualización está ahí activada o no según el mod la trae de origen. Activar o desinstalar uno llega a las partidas que empieces
 después, no a las ya empezadas. Los mods de aspecto y sonido están como los tengas ahora, en todas las partidas. Una partida guardada
 antes de la 2.1.0 conserva los mods activados cuando la juegas por primera vez.
 

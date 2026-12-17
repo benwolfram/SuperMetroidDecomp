@@ -217,7 +217,7 @@ public sealed partial class InstalledMods
            where mod.On && !_setAside.ContainsKey(mod.Id)
            let options = mod.Options.Where(option => option.On && option.ChangesPlay).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || options.Count > 0
-           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
+           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options, Off = OffBeside(options, mod) },
     ];
 
     /// <summary>
@@ -230,8 +230,12 @@ public sealed partial class InstalledMods
            where mod.On && !_setAside.ContainsKey(mod.Id)
            let options = mod.Options.Where(option => option.On && (option.ChangesPlay || GivesControls(option.Folder))).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || GivesControls(mod.Folder) || options.Count > 0
-           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
+           select new SavedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options, Off = OffBeside(options, mod) },
     ];
+
+    /// <summary>The options of <paramref name="mod"/> that change play and are none of those <paramref name="on"/>.</summary>
+    private static List<string> OffBeside(IReadOnlyList<string> on, InstalledMod mod) =>
+        [.. mod.Options.Where(option => option.ChangesPlay).Select(option => option.Id).Except(on)];
 
     private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
 
@@ -253,12 +257,17 @@ public sealed partial class InstalledMods
     private static ModException Missing(SavedMod saved) =>
         new(new ModFailure(saved.Id, saved.Name, saved.Version, null, 0, null, ("mod_missing", [("name", saved.Name), ("version", saved.Version)])));
 
-    /// <summary><paramref name="saved"/> at the version a game is played with now (<see cref="VersionOf"/>), its options as they were.</summary>
+    /// <summary>
+    /// <paramref name="saved"/> at the version a game is played with now (<see cref="VersionOf"/>): its options as they were,
+    /// and each that came with an update since on or off as the mod's manifest has it.
+    /// </summary>
     /// <exception cref="ModException">It is not here.</exception>
     internal SavedMod AsItIsNow(SavedMod saved)
     {
-        Rebirth.Values.ModManifestData now = VersionOf(saved).Manifest;
-        return new SavedMod { Id = saved.Id, Name = now.Name, Version = now.Version, Options = saved.Options };
+        InstalledMod now = VersionOf(saved);
+        IReadOnlyList<string> others = OffBeside(saved.Options, now), added = [.. others.Except(saved.Off ?? others)];
+        List<string> on = [.. saved.Options, .. (now.Manifest.Options ?? []).Where(option => option.On).Select(option => option.Id).Intersect(added)];
+        return new SavedMod { Id = saved.Id, Name = now.Manifest.Name, Version = now.Manifest.Version, Options = on, Off = [.. (saved.Off ?? []).Union(others).Except(on)] };
     }
 
     /// <summary>Takes the mods' files as they are in their folders now, whatever was known of them: for one whose maker changes them there as the game runs.</summary>

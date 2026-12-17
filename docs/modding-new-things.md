@@ -331,7 +331,7 @@ your mod's files as they are now, and one begun so is not played without the mod
 
 A saved game is played with the mods that change play it was begun with, and the options they had, whether the player has since
 switched them off or uninstalled them. It plays with the version installed now, so **an update of your mod reaches games already
-begun**. Mods of look and sound alone follow the MODS page.
+begun**, and an option new in it is on or off there as your manifest's `on` says. Mods of look and sound alone follow the MODS page.
 
 ## Mods that need each other
 
