@@ -105,11 +105,7 @@ public partial class Station : RoomObject
     [Export]
     public string AsksFirst { get; set; } = "";
 
-    /// <summary>
-    /// The message shown once it has finished, by name; empty for none. With the VISOR HUD the four stock ones (save
-    /// completed, energy and missiles recharged, map data accessed) give way to a readout of the work on the visor, and
-    /// no message shows.
-    /// </summary>
+    /// <summary>The message shown once it has finished, by name; empty for none.</summary>
     [Export]
     public string DoneMessage { get; set; } = "";
 
@@ -118,9 +114,8 @@ public partial class Station : RoomObject
     public int MessageHoldUpdates { get; set; }
 
     /// <summary>
-    /// Whether the game pauses, on its pause screen, once that message has been dismissed, or where the work is read
-    /// out instead, once its readout has flashed done and held. The station then keeps hold of the player until that
-    /// pause has ended.
+    /// Whether the game pauses, on its pause screen, once that message has been dismissed. The station then keeps
+    /// hold of the player until that pause has ended.
     /// </summary>
     [Export]
     public bool PausesAfter { get; set; }
@@ -188,12 +183,6 @@ public partial class Station : RoomObject
 
     /// <summary>The updates left before it takes anyone again.</summary>
     private Countdown _resting = Countdown.Over;
-
-    /// <summary>
-    /// The updates left before a station that pauses after its work, read out on the visor, asks for its pause: its
-    /// readout's flash and hold done, as the cartridge pauses once its done message is dismissed. Over when none waits.
-    /// </summary>
-    private Countdown _pauseWait = Countdown.Over;
     private bool _busy;
     private bool _asking;
     private bool _usedThisVisit;
@@ -230,7 +219,7 @@ public partial class Station : RoomObject
     protected override void OnEnterRoom()
     {
         (_busy, _asking, _prelude) = (false, false, null);
-        (_doneSoundWait, _resting, _pauseWait) = (Countdown.Over, Countdown.Over, Countdown.Over);
+        (_doneSoundWait, _resting) = (Countdown.Over, Countdown.Over);
         // A game that resumes at a station begins with the player standing in it.
         _usedThisVisit = HowUsed == Use.StandingIn && Room.Entry is { } entry && entry.EntryPoint == (ResumesAt.Length > 0 ? ResumesAt : Name);
         if (HowUsed == Use.RunningAgainst)
@@ -269,15 +258,6 @@ public partial class Station : RoomObject
         if (_asking)
             return;
 
-        // A pause after work read out comes once its readout has shown it done, the player held meanwhile.
-        if (_pauseWait.IsRunning)
-        {
-            _pauseWait = _pauseWait.Stepped();
-            if (_pauseWait.IsOver)
-                Room.Session.RequestPause(Engine.Core.PauseAsker.Room, whenOver: player.Release);
-            return;
-        }
-
         // What it does with the player before it asks goes on until it is done, and then it asks.
         if (_prelude is { } prelude)
         {
@@ -293,9 +273,6 @@ public partial class Station : RoomObject
         if (_busy)
         {
             _working = _working.Stepped();
-            // Each update of its work tells the readout how far along it is, the last at 1.
-            if (_readout is { } readout)
-                Room.Session.StationWork = (readout.Working, readout.Finished, WorkUpdates > 0 ? 1f - _working.Remaining / (float)WorkUpdates : 1f);
             if (_working.IsRunning)
                 return;
             _busy = false;
@@ -307,17 +284,8 @@ public partial class Station : RoomObject
             else
                 Sound(DoneSound);
             _resting = Countdown.Of(RestUpdates);
-            // A station read out on the visor shows its readout done, in place of its message.
-            bool readOut = _readout is not null;
-            if (DoneMessage.Length > 0 && !readOut)
+            if (DoneMessage.Length > 0)
                 Room.Session.RequestMessage(DoneMessage, holdUpdates: MessageHoldUpdates);
-            _readout = null;
-            if (PausesAfter && readOut)
-            {
-                _pauseWait = Countdown.Of(Engine.Ui.StationReadoutClock.Flash + Engine.Ui.StationReadoutClock.Hold);
-                return;
-            }
-
             // A station that pauses the game keeps hold of the player through the pause, and lets them go as it ends.
             // One a pause has let go of meanwhile is not taken from what they now do.
             if (PausesAfter)
@@ -459,15 +427,8 @@ public partial class Station : RoomObject
         player.UseStation(facingOut: standsIn, overWhatTheyDo: !standsIn);
     }
 
-    /// <summary>What the station's work now under way is read out as (<see cref="Engine.Core.GameDefinition.ReadsOutStationWork"/>); null for none.</summary>
-    private (string Working, string Finished)? _readout;
-
     private void BeginWork(string effect)
     {
-        // What it reads out is taken as its work begins, so a setting changed meanwhile changes no work under way.
-        _readout = DoneMessage.Length > 0 ? Room.Session.Definition.ReadsOutStationWork(Room.Session, DoneMessage) : null;
-        if (_readout is { } readout)
-            Room.Session.StationWork = (readout.Working, readout.Finished, 0f);
         // A save is made as the work begins, as the cartridge writes it as its question is answered: what the work
         // then shows and sounds comes after it, and a game ended meanwhile is saved all the same.
         if (Kind == Does.Saves)

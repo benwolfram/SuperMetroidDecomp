@@ -65,9 +65,6 @@ public sealed class MessageLettering
     /// <summary>The picture of the glyph of <paramref name="control"/>; null for a control the lettering draws none of.</summary>
     public string? GlyphOf(string control) => _glyphs.GetValueOrDefault(control);
 
-    /// <summary>Whether <paramref name="picture"/> is an item's icon, not a button's glyph.</summary>
-    public bool IsIcon(string picture) => _icons.ContainsValue(picture);
-
     /// <summary>The picture of the icon of the item <paramref name="message"/> announces.</summary>
     /// <exception cref="InvalidOperationException">The lettering has no icon for the message.</exception>
     public string IconOf(string message) =>
@@ -95,7 +92,24 @@ public sealed class MessageLettering
         {
             // A line left empty before each paragraph.
             y += text.Cell.Y;
-            y = LayRows(paragraph, text, content, new Vector2I(Margin, y), line, centred: true, placed);
+            foreach (List<Word> row in Rows(Words(paragraph, text, content), line, text.Cell.X))
+            {
+                int width = row.Sum(word => word.Width) + (row.Count - 1) * text.Cell.X;
+                int height = row.SelectMany(word => word.Pieces).Max(piece => piece.Height);
+                int x = Margin + (line - width) / 2;
+                foreach (Word word in row)
+                {
+                    foreach (Piece piece in word.Pieces)
+                    {
+                        placed.Add((piece.Node, new Vector2I(x, y + height - piece.Height)));
+                        x += piece.Width;
+                    }
+
+                    x += text.Cell.X;
+                }
+
+                y += height;
+            }
         }
 
         y += Margin;
@@ -113,91 +127,6 @@ public sealed class MessageLettering
 
         return box;
     }
-
-    /// <summary>
-    /// Lays <paramref name="paragraph"/> in rows from <paramref name="at"/> down, each as wide as <paramref name="line"/>
-    /// at most, centred on it or from its left, <paramref name="rowGap"/> apart, adding each piece's node and where it
-    /// lies to <paramref name="placed"/>; a picture or something drawn lies on its row's foot, the row as tall as the
-    /// tallest of its pieces. Says how far down the last row ends.
-    /// <para>
-    /// Given the height of the words' <paramref name="ink"/> (their letters, not the rows under them), the rows are
-    /// the words' height instead and keep one pitch, and a picture is centred on the letters, reaching into the gaps
-    /// about its row; a gap widens only where it would leave less than <see cref="Clearance"/> pixels between a
-    /// picture and the row beside it.
-    /// </para>
-    /// </summary>
-    /// <exception cref="InvalidOperationException">A word, or a picture with the words joined to it, is wider than the line.</exception>
-    internal static int LayRows(IReadOnlyList<WrittenPiece> paragraph, PixelFont text, ContentLibrary content, Vector2I at, int line, bool centred,
-        List<(Control Node, Vector2I At)> placed, int rowGap = 0, int ink = 0)
-    {
-        int y = at.Y, lastBottom = 0;
-        bool first = true;
-        List<List<Word>> rows = Rows(Words(paragraph, text, content), line, text.Cell.X);
-
-        foreach (List<Word> row in rows)
-        {
-            int width = row.Sum(word => word.Width) + (row.Count - 1) * text.Cell.X;
-            List<Piece> pieces = row.SelectMany(word => word.Pieces).ToList();
-            int height = ink > 0 ? text.Cell.Y : pieces.Max(piece => piece.Height);
-            int Offset(Piece piece) => ink > 0
-                ? piece.Node is PixelText ? 0 : (int)Math.Floor((ink - piece.Height) / 2f)
-                : height - piece.Height;
-
-            if (ink > 0)
-            {
-                // The ink of this row and the row above it, each from its own top: letters from nought to the ink's
-                // height, a picture as far as it reaches.
-                int top = pieces.Min(piece => Math.Min(0, Offset(piece)));
-                int bottom = pieces.Max(piece => piece.Node is PixelText ? ink : Offset(piece) + piece.Height);
-                int gap = (first ? text.Cell.Y + rowGap - ink : text.Cell.Y + rowGap - lastBottom) + top;
-                y += Math.Max(0, Clearance - gap);
-                lastBottom = Math.Max(ink, bottom);
-                first = false;
-            }
-
-            int x = at.X + (centred ? (line - width) / 2 : 0);
-            for (int index = 0; index < row.Count; index++)
-            {
-                Piece? previous = null;
-                foreach (Piece piece in row[index].Pieces)
-                {
-                    // Letters joined to a picture ("X." after a key) keep a clear pixel from it, beyond their own blank columns.
-                    if (ink > 0 && previous is not null && (previous.Node is PixelText) != (piece.Node is PixelText))
-                    {
-                        int blank = previous.Node is PixelText { Text: var last } ? text.BlankBeside(last[^1]).After
-                            : piece.Node is PixelText { Text: var next } ? text.BlankBeside(next[0]).Before : 0;
-                        x += Math.Max(0, Joined - blank);
-                    }
-
-                    placed.Add((piece.Node, new Vector2I(x, y + Offset(piece))));
-                    x += piece.Width;
-                    previous = piece;
-                }
-
-                // Words centred on their letters stand half a cell of clear space from a picture beside them, counted
-                // from the letters' lit pixels (a letter carries blank columns of its own) to the picture's edge.
-                if (index + 1 < row.Count)
-                {
-                    Control before = row[index].Pieces[^1].Node, after = row[index + 1].Pieces[0].Node;
-                    x += ink > 0 && (before is not PixelText || after is not PixelText)
-                        ? text.Cell.X / 2 - (before is PixelText { Text: var last } ? text.BlankBeside(last[^1]).After : 0)
-                            - (after is PixelText { Text: var next } ? text.BlankBeside(next[0]).Before : 0)
-                        : text.Cell.X;
-                }
-            }
-
-            y += height + rowGap;
-        }
-
-        // A last row's picture reaching below it pushes its end down as far, keeping the rows' own room under it.
-        return y - rowGap + (ink > 0 ? Math.Max(0, lastBottom - ink) : 0);
-    }
-
-    /// <summary>The fewest pixels left between a picture and the ink of the row beside it, when rows keep one pitch.</summary>
-    private const int Clearance = 2;
-
-    /// <summary>The fewest clear pixels between a picture and the letters joined to it with no space.</summary>
-    private const int Joined = 1;
 
     /// <summary>A piece of a line as it is drawn: its node, its width and its height.</summary>
     private sealed record Piece(Control Node, int Width, int Height);

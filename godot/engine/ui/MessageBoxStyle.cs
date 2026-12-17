@@ -182,8 +182,6 @@ public sealed class MessageBoxStyle
     public Rect2? AnswerArea(string message, Control shown, bool yes)
     {
         ArgumentNullException.ThrowIfNull(shown);
-        if (shown is VisorBand { Chooses: true } band)
-            return band.AnswerArea(yes);
         NoticeData notice = Notices.TryGetValue(message + "_yes", out NoticeData? found) ? found
             : throw new InvalidOperationException($"The message box shows no question \"{message}\".");
         if (notice.Answers.Count != 2)

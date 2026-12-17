@@ -297,7 +297,7 @@ public sealed class GameSession
         Darkness.Restart(0, 0);
         _messages.Clear();
         (_pauseAskedBy, _whenPauseOver) = (null, null);
-        (SaveRequested, StationWork) = (null, null);
+        SaveRequested = null;
         foreach (ISessionService service in Services)
             service.BeginAgain();
     }
@@ -495,13 +495,6 @@ public sealed class GameSession
         _question = null;
         return question;
     }
-
-    /// <summary>
-    /// What a station reads out of its work this update (<see cref="GameDefinition.ReadsOutStationWork"/>): its words at
-    /// work and done, and how far along it is, 1 as it finishes. Set by the station on each update of its work and taken
-    /// by the readout (<see cref="Ui.StationReadout.Follow"/>), so null on an update no station worked on.
-    /// </summary>
-    public (string Working, string Finished, float Done)? StationWork { get; set; }
 
     /// <summary>Where the game was last asked to be saved: the room's scene and the entry point in it. Null until it is asked.</summary>
     public (string Room, string EntryPoint)? SaveRequested { get; private set; }

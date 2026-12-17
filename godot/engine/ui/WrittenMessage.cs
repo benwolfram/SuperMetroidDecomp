@@ -9,29 +9,7 @@ namespace Engine.Ui;
 /// </summary>
 /// <param name="Title">The title, in the title's lettering.</param>
 /// <param name="Lines">Each paragraph under the title: its pieces in order, words and pictures.</param>
-public sealed record WrittenMessage(string Title, IReadOnlyList<IReadOnlyList<WrittenPiece>> Lines)
-{
-    /// <summary>The picture of what the message is about, as it lay in the room (an item's); null for none.</summary>
-    public Texture2D? Picture { get; init; }
-
-    /// <summary>
-    /// How many of the lines, from the first, describe what the message is about (an item's description from the instruction
-    /// manual); the rest say how it is used. A band draws the description smaller and dimmer, under how it is used.
-    /// </summary>
-    public int Described { get; init; }
-
-    /// <summary>Whether the message is shown on Samus's visor (<see cref="VisorBand"/>), not in the cartridge's box.</summary>
-    public bool OnVisor { get; init; }
-
-    /// <summary>
-    /// Whether the message is a notice, a station's or the gunship's, not an item's: on the visor it is laid as one
-    /// (<see cref="VisorBand.LayNotice"/>).
-    /// </summary>
-    public bool Notice { get; init; }
-
-    /// <summary>The words of its two answers, where it asks a question answered yes or no; null where it asks none.</summary>
-    public (string Yes, string No)? Answers { get; init; }
-}
+public sealed record WrittenMessage(string Title, IReadOnlyList<IReadOnlyList<WrittenPiece>> Lines);
 
 /// <summary>
 /// A piece of a written message's paragraph: words, in the lettering's; a picture laid among them (a button's glyph, an
