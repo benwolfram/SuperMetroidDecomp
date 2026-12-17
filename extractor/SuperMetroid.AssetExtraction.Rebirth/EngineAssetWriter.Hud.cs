@@ -37,7 +37,10 @@ public sealed partial class EngineAssetWriter
         }
 
         // What the strip draws as it is drawn off it: its black, the ground it is drawn on, clear; and, where it is edged, a
-        // dark edge a pixel wide about the rest, so that the picture is a pixel larger each way.
+        // dark edge a pixel wide about the rest, so that the picture is a pixel larger each way. Black is the ground and
+        // nothing else: on the cartridge's HUD every black pixel is colour 3 of the digits', the tanks' and AUTO's colour
+        // groups, which paint nothing but that ground, and no picture has black ink. The colour's number alone cannot say so,
+        // as the icons' groups paint their ink in colour 3 (#5157).
         void OffTheStrip(string name, ReadOnlySpan<RgbaPixel> pixels, int width, int height, bool edged)
         {
             int edge = edged ? 1 : 0, across = width + 2 * edge, down = height + 2 * edge;
