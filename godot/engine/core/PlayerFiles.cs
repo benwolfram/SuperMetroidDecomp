@@ -4,19 +4,19 @@ namespace Engine.Core;
 
 /// <summary>
 /// Where the player's own files are kept. What a player would take with the game, their saves, mods and options, is kept
-/// with it (<see cref="PathWithGame"/>): in the game's own folder, so that each copy of the game has its own and takes them
+/// with it (<see cref="PathOfPlay"/>): in the game's own folder, so that each copy of the game has its own and takes them
 /// along where it is moved or copied (#4791). What is this device's alone, its recordings and the like, is kept on the
 /// device (<see cref="PathOf"/>): in Godot's user folder. Started by RecompLauncher, which names a folder of the game's own
 /// in <c>RECOMPLAUNCHER_DATA</c> and moves, backs up and uninstalls the game with what is in it (#4669), the game keeps
 /// everything of the player's in that one folder (#4971). On Android, which deletes the game's own folder with the game,
-/// the player may choose another for the saves and the mods (<see cref="Choice"/>, <see cref="PathOfPlay"/>, #5091).
+/// the player may choose another for all of it (<see cref="Choice"/>, #5091).
 /// </summary>
 public static class PlayerFiles
 {
     /// <summary>The variable RecompLauncher names the game's data folder in.</summary>
     private const string LauncherFolder = "RECOMPLAUNCHER_DATA";
 
-    /// <summary>The file the player's options are kept in, with the game.</summary>
+    /// <summary>The file the player's options are kept in, with the saves and the mods.</summary>
     public const string OptionsFile = "options.json";
 
     /// <summary>The folder RecompLauncher named as it started the game; null when it was started any other way.</summary>
@@ -32,7 +32,7 @@ public static class PlayerFiles
     private static string WithGame { get; set; } = Launchers ?? Content.ContentLibrary.GameFolder;
 
     /// <summary>
-    /// The player's choice of a folder for the saves and the mods; null where there is none to make, anywhere but on Android
+    /// The player's choice of a folder for the saves, the mods and the options; null where there is none to make, anywhere but on Android
     /// and while a recording is played.
     /// </summary>
     public static ChosenFolder? Choice { get; private set; } =
@@ -92,38 +92,51 @@ public static class PlayerFiles
     }
 
     /// <summary>
-    /// Copies the folder <paramref name="from"/> to <paramref name="to"/>, in place of anything there: whole beside it
-    /// before it takes its place.
+    /// Copies the file or folder <paramref name="from"/> to <paramref name="to"/>, in place of anything there: whole beside
+    /// it before it takes its place.
     /// </summary>
     public static void Copy(string from, string to)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(from);
         ArgumentException.ThrowIfNullOrWhiteSpace(to);
         string moving = Path.TrimEndingDirectorySeparator(Path.GetFullPath(to)) + ".moving";
-        if (Directory.Exists(moving))
-            Directory.Delete(moving, recursive: true);
-        Directory.CreateDirectory(moving);
-        foreach (string file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        Delete(moving);
+        Directory.CreateDirectory(Path.GetDirectoryName(moving)!);
+        if (File.Exists(from))
         {
-            string target = Path.Combine(moving, Path.GetRelativePath(from, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
+            File.Copy(from, moving);
+        }
+        else
+        {
+            Directory.CreateDirectory(moving);
+            foreach (string file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            {
+                string target = Path.Combine(moving, Path.GetRelativePath(from, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target);
+            }
         }
 
-        if (Directory.Exists(to))
-            Directory.Delete(to, recursive: true);
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(to))!);
+        Delete(to);
         Directory.Move(moving, to);
     }
 
-    /// <summary>The path of <paramref name="name"/>, a file or folder kept with the game.</summary>
-    public static string PathWithGame(string name)
+    /// <summary>Deletes the file or the folder at <paramref name="place"/>, with all in it, where there is one.</summary>
+    internal static void Delete(string place)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        return Path.Combine(WithGame, name);
+        if (Directory.Exists(place))
+            Directory.Delete(place, recursive: true);
+        else
+            File.Delete(place);
     }
 
-    /// <summary>The path of <paramref name="name"/>, the saves' folder or the mods': in the folder the player chose for them, or with the game.</summary>
+    /// <summary>The path of <paramref name="name"/> in the game's own folder, whatever folder the player chose.</summary>
+    private static string PathWithGame(string name) => Path.Combine(WithGame, name);
+
+    /// <summary>
+    /// The path of <paramref name="name"/>, a file or folder of what a player would take with the game, the saves, the mods
+    /// or the options: in the folder the player chose for them, or in the game's own.
+    /// </summary>
     public static string PathOfPlay(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

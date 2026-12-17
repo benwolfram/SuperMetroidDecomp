@@ -645,16 +645,16 @@ placed from the `ShownView` and fills the display, not the standard screen.
   its own, so that the folder moved or copied takes them along (#4860, #4791). Where earlier versions kept them on the
   device the game takes them in as it starts (`PlayerFiles.TakeIntoGame`): the saves and the mods in place of any there,
   the options where it has none. On Android, which deletes that folder as the game is uninstalled, the player may choose
-  another, of their own, for the saves and the mods (#5091, `ChosenFolder`, `PlayerFiles.PathOfPlay`): the game asks before
+  another, of their own, for all three (#5091, `ChosenFolder`, `PlayerFiles.PathOfPlay`): the game asks before
   anything of them is opened (`ChosenFolderScreen`), the first time it starts, when the player asks from the options, and
   when the folder chosen cannot be reached, and moves what it has into the folder picked. Where that holds the game's
-  saves or mods already, the player says which to go on with, and the others are kept there under another name; a folder
-  with another program's `saves` or `mods` in it is left alone and not taken. The choice is recorded in the game's own
+  saves, mods or options already, the player says which to go on with, and the others are kept there under another name; a
+  folder with another program's `saves`, `mods` or `options.json` in it is left alone and not taken. The choice is recorded in the game's own
   folder, so that a game installed again asks again and finds what is in the folder. The game uses it by its path, which
   needs Android's permission to access all files (`SharedStorage`). What is the device's alone (recordings, the tester's assists, the filters the device
   cannot draw, Godot's logs and compiled shaders) stays in Godot's user folder. Both are named in one place
-  (`Engine.Core.PlayerFiles`): a new kind of the player's file is put with the saves and the mods through `PathOfPlay`,
-  with the game through `PathWithGame` or on the device through `PathOf`, never by `user://`. Started by RecompLauncher, which names a data folder in
+  (`Engine.Core.PlayerFiles`): a new kind of the player's file is put with the saves, the mods and the options through
+  `PathOfPlay` or on the device through `PathOf`, never by `user://`. Started by RecompLauncher, which names a data folder in
   `RECOMPLAUNCHER_DATA` and moves, backs up and uninstalls the game with it (#4669), the game keeps all of it there and
   nothing beside itself (#4971). The renderer's file is not the player's but Godot's, made from the player's RENDERER,
   which is kept with the options: Godot reads its renderer as it starts, before the game runs, from the settings beside
