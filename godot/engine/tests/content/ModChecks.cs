@@ -219,6 +219,20 @@ public sealed class ModChecks
         Expect.Equal(folder, new InstalledMods(store.Folder, static _ => true, static () => []).Find("old").Folder);
     }
 
+    /// <summary>A name in the list of the mods installed that the game does not know is passed over, its own and a mod's (#5096).</summary>
+    [Check]
+    public void WhatTheListOfModsSaysThatIsNotKnownIsPassedOver()
+    {
+        using var store = new ModStore();
+        Directory.CreateDirectory(Path.Combine(store.Folder, "old", "1"));
+        (string name, byte[] manifest) = Manifest("old", "1");
+        File.WriteAllBytes(Path.Combine(store.Folder, "old", "1", name), manifest);
+        File.WriteAllText(Path.Combine(store.Folder, "installed.json"),
+            "{ \"mods\": [ { \"id\": \"old\", \"folder\": \"1\", \"on\": true, \"later\": 1 } ], \"sources\": [ \"a/b\" ], \"checked\": [ \"2.1.0|old/1\" ] }");
+        Expect.True(store.Mods.Find("old").On);
+        Expect.Equal("a/b", string.Join(" ", store.Mods.Sources));
+    }
+
     /// <summary>
     /// The number for a mod's files is the SHA-256 saved games hold of it, whatever works it out (#5090): of each file's
     /// path and its own SHA-256, in order, an empty file's and one longer than is read at a time among them.
