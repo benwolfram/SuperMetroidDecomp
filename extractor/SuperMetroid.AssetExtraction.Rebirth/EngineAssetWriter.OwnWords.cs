@@ -82,6 +82,9 @@ public sealed partial class EngineAssetWriter
         ["menu_about_speedkeep"] = "KEEP DASH SPEED THROUGH A LANDING.",
         ["menu_about_infinite_space_jump"] = "SPACE JUMP AT ANY SPEED OF FALL.",
         ["menu_about_charge_saw"] = "A CHARGED BEAM CUTS WHAT IT TOUCHES AS THE SPIN DOES.",
+        ["menu_about_fast_saves"] = "SAVE STATIONS TAKE ONE SECOND, NOT 2.8.",
+        ["menu_about_no_save_prompt"] = "SAVE STATIONS SAVE WITHOUT ASKING. MOVE TO CANCEL.",
+        ["menu_about_no_save_pause"] = "PLAY GOES ON AS THE SAVE MESSAGE SHOWS.",
         ["menu_about_bgm"] = "HOW LOUD THE MUSIC IS.",
         ["menu_about_sfx"] = "HOW LOUD THE SOUND EFFECTS ARE.",
         ["menu_about_stereo"] = "HEAR A SOUND FROM ITS SIDE OF THE SCREEN.",
@@ -209,6 +212,9 @@ public sealed partial class EngineAssetWriter
         ["menu_speedkeep"] = "SPEEDKEEP",
         ["menu_infinite_space_jump"] = "INFINITE SPACE JUMP",
         ["menu_charge_saw"] = "CHARGE SAW",
+        ["menu_fast_saves"] = "FAST SAVES",
+        ["menu_no_save_prompt"] = "NO SAVE PROMPT",
+        ["menu_no_save_pause"] = "NO SAVE PAUSE",
 
         // Audio and text.
         ["menu_bgm"] = "MUSIC",

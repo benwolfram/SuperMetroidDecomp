@@ -44,6 +44,9 @@ public partial class PlayingMode : GameMode, IRoomPlay
 
     private GameHud? _hud;
 
+    /// <summary>The notice shown over play, where one is (<see cref="GameSession.RequestNotice"/>).</summary>
+    private readonly MessageNotice _notice = new() { Name = "Notice" };
+
     /// <summary>What is shown over play, if the game shows anything.</summary>
     public GameHud? Hud => _hud;
 
@@ -59,6 +62,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
     /// <inheritdoc/>
     protected override void Enter()
     {
+        AddChild(_notice);
         _hud = Session.Definition.CreateHud();
         if (_hud is not null)
         {
@@ -127,6 +131,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
         }
 
         _roomScene = scene;
+        _notice.Close();
         _room.Setup(Session, Session.Player, entry, asksForMusic: true);
         _hud?.Refresh(Session, _room);
 
@@ -205,8 +210,26 @@ public partial class PlayingMode : GameMode, IRoomPlay
         _terms.MayPause && _input.WasPressed(GameAction.Pause) && Session.Player.State.LetsPause && Room.ExitEntered is null &&
         Session.Definition.PauseMayBeAsked(Session, Room);
 
-    /// <summary>Plays one update of play on the terms given, and returns the mode in control next.</summary>
+    /// <summary>
+    /// Plays one update of play on the terms given, and returns the mode in control next. The notice is play's own:
+    /// whatever takes control from play takes it away, as play beneath stops and it would stay up, still, under what
+    /// covers it.
+    /// </summary>
     private GameMode Play(GameInput input, PlayTerms terms)
+    {
+        return KeepingNotice(PlayUpdate(input, terms));
+    }
+
+    /// <summary>Hands on <paramref name="next"/>, taking the notice away where it takes control from play.</summary>
+    private GameMode KeepingNotice(GameMode next)
+    {
+        if (!ReferenceEquals(next, this))
+            _notice.Close();
+        return next;
+    }
+
+    /// <summary>Plays one update of play on the terms given, and returns the mode in control next.</summary>
+    private GameMode PlayUpdate(GameInput input, PlayTerms terms)
     {
         _handedToMessage = false;
 
@@ -251,7 +274,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
         if (!Room.UpdateIsSuspended)
             return this;
         Room.FinishSuspendedUpdate();
-        return AfterRoom(_suspendedInput);
+        return KeepingNotice(AfterRoom(_suspendedInput));
     }
 
     /// <summary>While a message covers play, the room's update opens when the message says so: its liquid, its sequences' and its projectiles' openings, and nothing of the session's.</summary>
@@ -272,6 +295,25 @@ public partial class PlayingMode : GameMode, IRoomPlay
         return box;
     }
 
+    /// <summary>
+    /// Shows, or puts away, the notice asked for this update, and plays an update of the one up: a room's notice goes
+    /// as the player enters an exit of it.
+    /// </summary>
+    private void StepNotice()
+    {
+        if (Session.TakeNotice() is { } asked)
+        {
+            if (asked.Shows)
+                _notice.Show(Session, asked.Message);
+            else
+                _notice.Dismiss(asked.Message);
+        }
+
+        if (Room.ExitEntered is not null)
+            _notice.Close();
+        _notice.Step();
+    }
+
     /// <summary>What play does of an update once the room has played all of its own.</summary>
     private GameMode AfterRoom(GameInput input)
     {
@@ -286,6 +328,7 @@ public partial class PlayingMode : GameMode, IRoomPlay
             Session.Saves.Write(Session.Slot, SaveData.Capture(Session, save.Room.Length > 0 ? save.Room : _roomScene, save.EntryPoint));
         }
         _hud?.Refresh(Session, Room);
+        StepNotice();
 
         // A player who began to die on this update is the game's from the next: it plays their death over this play.
         if (Room.EnergySettled == EmptyEnergy.Dying)

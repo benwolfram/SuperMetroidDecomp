@@ -179,6 +179,14 @@ HUD may tell of it instead. Where it is not, a station that pauses the game afte
 own first. What shows a station's work looks for the things at work in the room (`IShowsWork`); a station knows nothing
 of what shows it.
 
+A station that saves asks the game which of its eases are on (`GameDefinition.SaveEaseOf`, `SaveEase`); the game turns
+them off under cartridge play. Fast, it works for `FastSaveUpdates` in place of `WorkUpdates`. Without a prompt, it
+skips its question and saves as its work ends; a press of left, right or jump before then lets the player go, and
+nothing is saved. Work that ends early removes its effect. Without a pause, its done message is a notice
+(`GameSession.RequestNotice`): the playing mode shows it over play in the message box's look (`MessageNotice`), opening
+and closing at the box's pace and staying open for `MessageNotice.OpenUpdates`. It goes sooner as the room is left, as
+any other mode takes control from play, or when the station puts its message away (the player stepped out and back in).
+
 A state that stops only some things while play goes on is the playing mode's answer to "what is stopped this
 update", which the room is given with the update's input.
 

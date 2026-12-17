@@ -181,6 +181,9 @@ public abstract partial class GameDefinition : Resource
     /// </summary>
     public abstract bool ShowsDoneMessage(GameSession session, string message);
 
+    /// <summary>How the stations that save ease their saves, as <paramref name="session"/> stands now.</summary>
+    public abstract World.Objects.SaveEase SaveEaseOf(GameSession session);
+
     /// <summary>The folder, within the assets tree, of the game's sounds: one file per sound, named for it.</summary>
     [Export]
     public string SoundFolder { get; set; } = "sounds";

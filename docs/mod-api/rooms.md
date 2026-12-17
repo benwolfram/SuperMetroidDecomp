@@ -1733,9 +1733,10 @@ It has all a [RoomObject](#roomobject) has, and:
 | Setting | Written as | What it is |
 | --- | --- | --- |
 | `kind` | `saves`: It asks for the game to be saved, resuming at this station.; `reveals_map`: It reveals the map of the room's area.; `refills`: It fills the listed inventory amounts. | What the station does. |
-| `how_used` | `standing_in`: Standing still with their middle inside it. The station puts the player at the middle of its width and turns them to face out while it works. Used or refused, it cannot be used again until the room is entered anew; nor can it when the room was entered at the place its saved games resume at.; `running_against`: Running against its left or right side, facing it and aiming straight ahead. | How the player comes to use it. |
+| `how_used` | `standing_in`: Standing still with their middle inside it. The station puts the player at the middle of its width and turns them to face out while it works. Used or refused, it cannot be used again until the room is entered anew, nor when the room was entered at the place its saved games resume at. After a save made without asking is left, though, stepping out of the station and back in is enough.; `running_against`: Running against its left or right side, facing it and aiming straight ahead. | How the player comes to use it. |
 | `size` | `[across, down]` | The station's width and height, in pixels; its top-left is where it stands. |
 | `work_updates` | a whole number | How many updates the station works for. |
+| `fast_save_updates` | a whole number | For a station that saves, how many updates it works for in place of work updates where the game has its saves made fast. |
 | `resumes_at` | text | For a station that saves: the entry point of its room a game saved here resumes at. Empty for the station itself. |
 | `asks_first` | text | The message that asks whether to use it, by name, answered yes or no; empty when it does not ask. |
 | `done_message` | text | The message shown once it has finished, by name; empty for none. |

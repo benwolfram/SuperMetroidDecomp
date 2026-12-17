@@ -314,6 +314,23 @@ public static class PlayerSettings
     /// <summary>Fast elevators (#3027), as Super Metroid Redux's are (the class ElevatorPace). Off by default.</summary>
     public static readonly FlagSetting FastElevators = new("fast_elevators", fallback: false);
 
+    /// <summary>
+    /// FAST SAVES: a save station works for one second in place of the cartridge's 2.8. Off by default.
+    /// </summary>
+    public static readonly FlagSetting FastSaves = new("fast_saves", fallback: false);
+
+    /// <summary>
+    /// NO SAVE PROMPT: a save station asks nothing and saves as its work ends; a press of left, right or jump before
+    /// then lets Samus go with nothing saved. Off by default.
+    /// </summary>
+    public static readonly FlagSetting NoSavePrompt = new("no_save_prompt", fallback: false);
+
+    /// <summary>
+    /// NO SAVE PAUSE: that a save is done shows in a notice play goes on under, which closes by itself, as the room is
+    /// left, or as Samus steps back into the station; not a message to dismiss. On by default.
+    /// </summary>
+    public static readonly FlagSetting NoSavePause = new("no_save_pause", fallback: true);
+
     /// <summary>VARIA's no item fanfare (#3026): a short sound in place of an item's fanfare (the class NoItemFanfare). Off by default.</summary>
     public static readonly FlagSetting NoItemFanfare = new("no_item_fanfare", fallback: false);
 

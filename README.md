@@ -66,6 +66,7 @@ All optional, except the map tiles.
 - Hard mode (VARIA)
 - Fast doors (VARIA)
 - Fast elevators (Super Metroid Redux)
+- Save stations: fast saves, no save prompt, and no save pause
 - No item fanfare (VARIA)
 - Respin (VARIA)
 - Speedkeep (VARIA)

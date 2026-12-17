@@ -76,6 +76,33 @@ public sealed class StationMessagesChecks
         }
     }
 
+    /// <summary>
+    /// The save settings ease the game's saves each as it says: by default only NO SAVE PAUSE, and none at all while
+    /// play is held to the cartridge's.
+    /// </summary>
+    [Check]
+    public void EachSaveSettingEasesSavesAsItSaysAndNoneInHeldPlay()
+    {
+        using GlitchPlay play = Standing(PlayerSettings.ClassicHud);
+        GameSession session = play.Session;
+        Expect.Equal(Engine.World.Objects.SaveEase.NoPause, session.Definition.SaveEaseOf(session), "by default");
+        (FlagSetting Setting, Engine.World.Objects.SaveEase Ease)[] each =
+        [
+            (PlayerSettings.FastSaves, Engine.World.Objects.SaveEase.Fast),
+            (PlayerSettings.NoSavePrompt, Engine.World.Objects.SaveEase.NoPrompt),
+            (PlayerSettings.NoSavePause, Engine.World.Objects.SaveEase.NoPause),
+        ];
+        foreach ((FlagSetting setting, Engine.World.Objects.SaveEase ease) in each)
+        {
+            foreach ((FlagSetting other, _) in each)
+                other.Set(session.Options.Settings, other == setting);
+            Expect.Equal(ease, session.Definition.SaveEaseOf(session), $"{setting.Name} alone");
+            PlayerSettings.TasSync.Set(session.Options.Settings, true);
+            Expect.Equal(Engine.World.Objects.SaveEase.None, session.Definition.SaveEaseOf(session), $"{setting.Name} under TAS SYNC");
+            PlayerSettings.TasSync.Set(session.Options.Settings, false);
+        }
+    }
+
     /// <summary>The done messages of the stations whose work the bar tells of.</summary>
     private static readonly string[] Told = ["save_completed", "energy_recharge_completed", "missile_recharge_completed", "map_data_access_completed"];
 

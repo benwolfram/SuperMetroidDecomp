@@ -289,7 +289,9 @@ between rooms, a pause, a death.
   no energy does not begin to die on an update that is going elsewhere: they are asked again on a later one, and the
   update that withheld it does not count toward the play time.
 - **Asking, not reaching.** A room object does not start a mode. It asks the session: `RequestMessage`,
-  `RequestQuestion`, `RequestSave`, `RequestPause`. The mode in control takes the request and acts on it.
+  `RequestQuestion`, `RequestSave`, `RequestPause`. The mode in control takes the request and acts on it. A notice
+  (`RequestNotice`, `DismissNotice`) is no mode: play shows it over itself and goes on, and takes it away as anything
+  else takes control.
 - **Energy gone.** A hit that takes the last of the player's energy is a hit like any other. What follows from having
   none is settled once in each update, by the room, when its sequences have played: the player is saved if what they are
   saves them, and otherwise begins to die.
@@ -576,6 +578,7 @@ Nothing in this section affects play. A look reads gameplay state and is never r
 | `ScreenFade`, `ScreenDarkness` | Fading the whole screen; how dark the screen beneath play is. |
 | `PixelFont`, `PixelText`, `TypedText` | Words in a font of pictures; typed a character at a time. |
 | `ShownMessage` (base), `BoxedMessage`, `MessageBox` | What shows a message while its mode runs; the engine's own, in a box; the box. |
+| `MessageNotice` | A message shown over play as a notice, in the message box's look, while play goes on. Is no mode, and takes no input. |
 | `MessageLettering`, `WrittenMessage` | How a message is laid out; the words the game writes. |
 | `MapView` | Drawing an `Area`'s map from what `Progress` says. |
 | `GameHud` (base), `ScreenControl` | What is shown over play; a control on the screen that holds actions while touched. |
