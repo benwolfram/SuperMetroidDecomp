@@ -1,4 +1,5 @@
 using Engine.Actors;
+using Engine.Collision;
 using Engine.Content;
 using Engine.Shared;
 using Game.Compatibility;
@@ -63,6 +64,17 @@ public partial class Sbug : Enemy
 
     private Doing _doing;
     private Countdown _dash;
+
+    /// <summary>No shot meets it.</summary>
+    public override bool IsHitBy(HitSide side) => false;
+
+    /// <summary>
+    /// It touches nothing: the cartridge gives it a touch that does damage, and then places every one so that it
+    /// passes through Samus.
+    /// </summary>
+    protected override void Touch(Collider part)
+    {
+    }
 
     /// <inheritdoc/>
     protected override void OnEnterRoom() => Play(FacingOf(Heading));
