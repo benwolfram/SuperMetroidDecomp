@@ -14,6 +14,7 @@ using SuperMetroid.Core.Assets;
 using SuperMetroid.Core.Frontend.CeresCinematics;
 using SuperMetroid.Core.Frontend.Ending;
 using SuperMetroid.Core.Frontend.Title;
+using SuperMetroid.Core.Frontend.Title.Artwork;
 using SuperMetroid.AssetExtraction.Fx.Artwork;
 
 namespace SuperMetroid.AssetExtraction.Frontend;
@@ -107,6 +108,9 @@ internal static partial class FrontendFloorSheetComposer
                 [TitleSequenceDefinitions.ConsoleColourEffects.SlowLights, TitleSequenceDefinitions.ConsoleColourEffects.FastLights],
                 light, TitleSheetInks.FloorLight(light), palette));
         }
+        // The Baby shows each pose in other colours as it cries.
+        foreach (TitleBabyPose pose in TitleFloorTileDefinitions.BabyPoses)
+            shades.Add(SheetShade.Run(TitleShades.CryingBaby(pose), TitleSheetInks.BabyFirstInk, palette.BabyCryColours[pose]));
         return floor with { Manifest = floor.Manifest with { Shades = SheetShade.Documents(shades) } };
     }
 

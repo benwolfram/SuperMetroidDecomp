@@ -26,6 +26,17 @@ internal static partial class TitleSourceDefinitions
     internal const int BabyMetroidCharacters = 0x95a5e1;
 
     /// <summary>
+    /// $8B:A2D7, $8B:A2F7 and $8B:A317, TitleSequenceBabyMetroid_Colors: the sixteen colours the Baby Metroid's animation
+    /// loads for each pose as it cries. Those before them, of its pulse, are the floor's own.
+    /// </summary>
+    internal static readonly FrozenDictionary<TitleBabyPose, int> BabyCryColours = new Dictionary<TitleBabyPose, int>
+    {
+        [TitleBabyPose.Closed] = 0x8ba2d7,
+        [TitleBabyPose.Middle] = 0x8ba2f7,
+        [TitleBabyPose.Open] = 0x8ba317,
+    }.ToFrozenDictionary();
+
+    /// <summary>
     /// The bank-$8B instruction list of each title card, initialized by $8B:9CBC, $8B:9D4A, $8B:9DC3 and $8B:9E45.
     /// </summary>
     internal static readonly FrozenDictionary<TitleSequencePhase, int> TextLists = new Dictionary<TitleSequencePhase, int>

@@ -18,7 +18,7 @@ namespace Game.Menus;
 /// which comes back to it at rest) or out of the game. It offers them with TAS SYNC on too, which is switched off among the
 /// options. Left alone for a while it shows its demos, a set of them at a time, and comes back from
 /// its opening once a set has played through, or straight to its rest when a demo is cut short. The larva in its tube
-/// on the backdrop pulses throughout. Not the cartridge's: the Wrecked Ship's low haze lies over the lab's floor (#4536)
+/// on the backdrop pulses throughout, and now and then squirms and cries. Not the cartridge's: the Wrecked Ship's low haze lies over the lab's floor (#4536)
 /// and its green screens give off a flickering light (#4537).
 /// </summary>
 /// <remarks>
@@ -27,7 +27,7 @@ namespace Game.Menus;
 /// title shows goes on around it, for a display wider than the standard screen), how much of it there is to each pixel
 /// of the screen at rest ("floor_per_pixel"), the point of it that stays put
 /// ("floor_centre") and how far it is moved at rest ("floor_scroll"); the "baby" on the floor (where, and its
-/// "timeline"); how many updates it is left alone before it
+/// "timeline", which gives the cues "sound:" and a sound's name); how many updates it is left alone before it
 /// shows a demo ("demo_after_updates"); its "demo_sets", each a list of the files of its demos, and the
 /// "completed_demo_sets" that follow them once the game has been completed; and its "opening":
 /// its "music"; how long each letter of a card but the last shows before the next is typed ("letter_updates") and
@@ -46,6 +46,8 @@ namespace Game.Menus;
 /// </remarks>
 public partial class TitleMode : GameMode
 {
+    private const string SoundCue = "sound:";
+
     private readonly Beginning _beginning;
 
     /// <summary>The title, from its opening, as the game starts or starts again.</summary>
@@ -273,7 +275,7 @@ public partial class TitleMode : GameMode
         // Every update of the old title draws a random number before anything else of it.
         Session.OpenUpdate();
         ScreenFade fade = _fade ?? throw NotShown();
-        (_baby ?? throw NotShown()).Step();
+        StepBaby();
         _cursor?.Step();
         // The pointer pressed anywhere, or asking to go back, cuts the opening short as the buttons do (#4627).
         bool pressed = input.WasPressed(GameAction.Confirm) || input.WasPressed(GameAction.Pause) || input.AsksBack || input.Pointer.Pressed;
@@ -376,6 +378,17 @@ public partial class TitleMode : GameMode
         _skipping = false;
         _doing = Doing.Rebuilding;
         return this;
+    }
+
+    /// <summary>Plays one update of the larva; its cries are heard as its timeline reaches them.</summary>
+    private void StepBaby()
+    {
+        foreach (string cue in (_baby ?? throw NotShown()).Step())
+        {
+            if (!cue.StartsWith(SoundCue, StringComparison.Ordinal))
+                throw new InvalidOperationException($"The larva's timeline gives the cue \"{cue}\", which the title does not know.");
+            Session.Sounds.Request(cue[SoundCue.Length..], channel: "menu");
+        }
     }
 
     /// <summary>Asks for the opening's music, with the set it is in.</summary>

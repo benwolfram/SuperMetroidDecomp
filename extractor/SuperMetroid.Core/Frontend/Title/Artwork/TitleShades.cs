@@ -4,8 +4,8 @@ using SuperMetroid.Core.Assets;
 namespace SuperMetroid.Core.Frontend.Title.Artwork;
 
 /// <summary>
-/// The shades the extractor pre-colours the title's sheets in (#1512): each colouring a title composition draws in, and the
-/// copyright's colours as the title's skip restores them. The floor's console lights are colour-effect shades
+/// The shades the extractor pre-colours the title's sheets in (#1512): each colouring a title composition draws in, the
+/// copyright's colours as the title's skip restores them, and the Baby Metroid's as it cries. The floor's console lights are colour-effect shades
 /// (<see cref="Fx.ColourEffects.ColourEffectShades"/>). Which inks each recolours, and to what, is the extractor's.
 /// </summary>
 public static partial class TitleShades
@@ -31,4 +31,7 @@ public static partial class TitleShades
     /// once the title screen is rebuilt.
     /// </summary>
     public static PictureShade RestoredCopyright { get; } = new("TitleRestoredCopyright", 0);
+
+    /// <summary>The Baby Metroid on the title's floor in the colours <paramref name="pose"/> shows as it cries.</summary>
+    public static PictureShade CryingBaby(TitleBabyPose pose) => new($"TitleBaby{TitleBabyPoseKeys.Written.Of(pose)}Cry", 0);
 }

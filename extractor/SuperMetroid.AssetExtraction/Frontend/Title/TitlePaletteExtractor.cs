@@ -14,7 +14,7 @@ namespace SuperMetroid.AssetExtraction.Frontend.Title;
 /// <summary>Decodes the title screen's colours and its animated colour frames.</summary>
 internal static partial class TitlePaletteExtractor
 {
-    /// <summary>The title's whole CGRAM image, its two ambient palette effects' colours, and the copyright skip's two colours.</summary>
+    /// <summary>The title's whole CGRAM image, its two ambient palette effects' colours, the copyright skip's two colours and the crying Baby's.</summary>
     /// <param name="bus">The cartridge.</param>
     internal static TitlePalettePresentation Decode(ISnesAddressSpace bus)
     {
@@ -35,6 +35,8 @@ internal static partial class TitlePaletteExtractor
                     animated.Add(definition.Color(frame, index), frames[frame][index]);
             }
         }
-        return new TitlePalettePresentation(screen, animated, TitleSkipCopyrightColours.White, TitleSkipCopyrightColours.Tint);
+        var babyCries = TitleSourceDefinitions.BabyCryColours.ToDictionary(cry => cry.Key, cry =>
+            CartridgeColours.Row(bus, cry.Value, TitleSheetInks.GroupColours, $"Title Baby Metroid {cry.Key} cry"));
+        return new TitlePalettePresentation(screen, animated, TitleSkipCopyrightColours.White, TitleSkipCopyrightColours.Tint, babyCries);
     }
 }

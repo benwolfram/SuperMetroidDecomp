@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SuperMetroid.Core.Assets;
+using SuperMetroid.Core.Frontend.Title;
 using SuperMetroid.AssetExtraction.Fx.Artwork;
 using SuperMetroid.AssetExtraction.Fx.PaletteFx;
 
@@ -23,16 +24,19 @@ public sealed partial class TitlePalettePresentation : IPaletteFxColorSource
     /// <param name="animatedColors">Every ambient-program colour the extractor reads.</param>
     /// <param name="skipCopyrightWhite">The selected skip-only white.</param>
     /// <param name="skipCopyrightTint">The selected skip-only copyright tint.</param>
+    /// <param name="babyCryColours">The colours the Baby Metroid shows in each pose as it cries.</param>
     internal TitlePalettePresentation(
         ImmutableArray<RgbColor> colours,
         Dictionary<PaletteFxColorKey, RgbColor> animatedColors,
         RgbColor skipCopyrightWhite,
-        RgbColor skipCopyrightTint)
+        RgbColor skipCopyrightTint,
+        IReadOnlyDictionary<TitleBabyPose, RgbColor[]> babyCryColours)
     {
         this.colours = colours;
         this.animatedColors = animatedColors;
         SkipCopyrightWhite = skipCopyrightWhite;
         SkipCopyrightTint = skipCopyrightTint;
+        BabyCryColours = babyCryColours;
     }
 
     /// <summary>The selected initial colours: the background colours, then the sprite colours, in the cartridge's order.</summary>
@@ -42,6 +46,8 @@ public sealed partial class TitlePalettePresentation : IPaletteFxColorSource
     public RgbColor SkipCopyrightWhite { get; }
     /// <summary>The copyright glyph's tint the fast skip restores.</summary>
     public RgbColor SkipCopyrightTint { get; }
+    /// <summary>The colours the Baby Metroid on the floor shows in each pose as it cries, in place of its colour group's.</summary>
+    internal IReadOnlyDictionary<TitleBabyPose, RgbColor[]> BabyCryColours { get; }
     /// <summary>
     /// The colour the title shows behind its floor and objects, where nothing is drawn: its first background colour (#1512),
     /// which the extractor records in the scene colours.
