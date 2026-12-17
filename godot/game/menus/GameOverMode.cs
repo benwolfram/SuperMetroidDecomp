@@ -68,11 +68,7 @@ public partial class GameOverMode : GameMode
         Node shown = layer;
         if (Game.Settings.PlayerSettings.MessagesOnVisor(Session.Settings))
         {
-            _visor = new CanvasGroup
-            {
-                Name = "Visor", FitMargin = 30, ClearMargin = 30,
-                Material = new ShaderMaterial { Shader = new Shader { Code = VisorLook.GroupShader } },
-            };
+            _visor = VisorLook.Group();
             layer.AddChild(_visor);
             // Nothing of the page shows until its lines begin to power on, where it would begin to fade in.
             _visor.Visible = false;
@@ -246,21 +242,12 @@ public partial class GameOverMode : GameMode
         Rect2I noCursor = new(Place("cursor_no").X.Whole - CursorReach, Place("cursor_no").Y.Whole - CursorReach, CursorReach * 2, CursorReach * 2);
         List<Rect2I> parts = VisorLines(lines, egg, [yesCursor, noCursor]);
 
-        var material = (ShaderMaterial)_visor.Material;
-        Vector2 screen = _visor.GetViewport().GetVisibleRect().Size;
-        material.SetShaderParameter("parts", VisorLook.ScreenParts(parts, page.GetGlobalTransformWithCanvas(), screen));
-        material.SetShaderParameter("part_count", parts.Count);
-        material.SetShaderParameter("countdown_part", -1);
-        material.SetShaderParameter("screen_px", screen);
-        material.SetShaderParameter("motion", Vector2.Zero);
-        material.SetShaderParameter("lit", 1f);
-        material.SetShaderParameter("t_on", _musicAsked ? _visorUpdates++ / 60f : -1f);
         _litUpdates = VisorLitUpdates(parts.Count);
         // An answer powers the page off, last line first, in place of fading it out: the fade still counts its updates.
         if (_continues is not null)
             _offUpdates++;
-        material.SetShaderParameter("t_off", _offUpdates < 0 ? -1f : _offUpdates / 60f);
-        material.SetShaderParameter("stagger", _offUpdates < 0 ? VisorStagger : VisorOffStagger);
+        VisorLook.LightPage(_visor, parts, _musicAsked ? _visorUpdates++ / 60f : -1f, _offUpdates < 0 ? VisorStagger : VisorOffStagger,
+            _offUpdates < 0 ? -1f : _offUpdates / 60f);
     }
 
     /// <summary>

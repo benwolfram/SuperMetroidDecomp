@@ -129,6 +129,35 @@ void fragment() {
         return rects;
     }
 
+    /// <summary>A group whose children are lit as light on the visor, by <see cref="GroupShader"/>.</summary>
+    public static CanvasGroup Group() => new()
+    {
+        Name = "Visor", FitMargin = 30, ClearMargin = 30,
+        Material = new ShaderMaterial { Shader = new Shader { Code = GroupShader } },
+    };
+
+    /// <summary>
+    /// Lights a page in <paramref name="group"/> (<see cref="Group"/>), still, with no countdown: its
+    /// <paramref name="areas"/>, in its own pixels, power on in turn <paramref name="stagger"/> seconds apart from
+    /// <paramref name="on"/> seconds in (less than nought: not yet), and power off from <paramref name="off"/> (less
+    /// than nought: not yet).
+    /// </summary>
+    public static void LightPage(CanvasGroup group, IReadOnlyList<Rect2I> areas, float on, float stagger, float off = -1f)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        var material = (ShaderMaterial)group.Material;
+        Vector2 screen = group.GetViewport().GetVisibleRect().Size;
+        material.SetShaderParameter("parts", ScreenParts(areas, group.GetGlobalTransformWithCanvas(), screen));
+        material.SetShaderParameter("part_count", areas.Count);
+        material.SetShaderParameter("countdown_part", -1);
+        material.SetShaderParameter("screen_px", screen);
+        material.SetShaderParameter("motion", Vector2.Zero);
+        material.SetShaderParameter("lit", 1f);
+        material.SetShaderParameter("t_on", on);
+        material.SetShaderParameter("stagger", stagger);
+        material.SetShaderParameter("t_off", off);
+    }
+
     // The countdown's figures decode left to right as it powers on: the first shows the time from this update, and each
     // after it this many updates later.
     private const int DecodedFrom = 14, DecodeStep = 3;

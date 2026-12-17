@@ -155,6 +155,19 @@ public sealed class VisorMotionChecks
         Expect.Equal(51, Menus.GameOverMode.VisorLitUpdates(6));
         Expect.True(Menus.GameOverMode.VisorLitUpdates(7) > Menus.GameOverMode.VisorLitUpdates(6));
     }
+
+    [Check]
+    public void TheCeresWarningLightsItsHeadingThenItsWordsWithTheirSubtitle()
+    {
+        Rect2I heading = new(96, 40, 64, 8), words = new(16, 56, 224, 24), subtitle = new(32, 88, 160, 8);
+        List<Rect2I> parts = Game.Rooms.Ceres.CeresGetaway.VisorParts([heading, words], [subtitle]);
+        Expect.Equal(2, parts.Count);
+        Expect.Equal(heading, parts[0]);
+        Expect.Equal(new Rect2I(16, 56, 224, 40), parts[1]);
+        // With no subtitle, as in most languages, the words are lit as they are.
+        Expect.Equal(words, Game.Rooms.Ceres.CeresGetaway.VisorParts([heading, words], [])[1]);
+        Expect.Equal(0, Game.Rooms.Ceres.CeresGetaway.VisorParts([], [subtitle]).Count);
+    }
 }
 
 /// <summary>The game over page with the VISOR HUD.</summary>
