@@ -232,7 +232,8 @@ version's folder that has any: `{ "api": 1, "requires": { "base-mod": "1.2.0" } 
 are paths in each version's folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
 repository.
 
-The game reads the repository at its newest commit. A version's folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod at its
+The game reads the repository at its newest commit. The project's own repository is read on the branch the player's game
+was released from: a release on its release branch (`release/vX.Y.0` for every X.Y.Z), an unstable build on main. A version's folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod at its
 newest version made for the player's game, and **UPDATE** installs a newer one.
 
 ## Sharing it as a file

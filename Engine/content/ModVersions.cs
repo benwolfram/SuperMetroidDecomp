@@ -22,6 +22,15 @@ public sealed partial record NuGetVersion : IComparable<NuGetVersion>
     /// <summary>The version as it was written.</summary>
     public string Text { get; }
 
+    /// <summary>Its first number.</summary>
+    public int Major => _numbers[0];
+
+    /// <summary>Its second number.</summary>
+    public int Minor => _numbers[1];
+
+    /// <summary>Whether it has a pre-release label.</summary>
+    public bool IsPreRelease => _label.Length > 0;
+
     /// <summary>The version written as <paramref name="text"/>.</summary>
     /// <exception cref="FormatException">It is not a version.</exception>
     public static NuGetVersion Parse(string text)

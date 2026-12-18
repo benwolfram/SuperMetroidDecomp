@@ -233,7 +233,9 @@ carpeta de cada versión que los tenga: `{ "api": 1, "requires": { "base-mod": "
 son rutas en la carpeta de cada versión. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
 con `source` el repositorio.
 
-El juego lee el repositorio en su commit más reciente. La carpeta de una versión no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece
+El juego lee el repositorio en su commit más reciente. El repositorio del propio proyecto se lee en la rama de la que salió
+el juego del jugador: una versión publicada en su rama de versión (`release/vX.Y.0` para cada X.Y.Z), una versión
+inestable en main. La carpeta de una versión no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece
 cada mod en su versión más reciente hecha para el juego del jugador, y **UPDATE** instala una más nueva.
 
 ## Compartirlo como archivo
