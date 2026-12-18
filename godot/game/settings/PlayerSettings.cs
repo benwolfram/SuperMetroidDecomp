@@ -152,6 +152,9 @@ public static class PlayerSettings
     /// </summary>
     public static readonly FlagSetting TouchControls = new("touch_controls", fallback: false);
 
+    /// <summary>How solid every touch control laid over play is, from none to as it is drawn, which it starts at (#5196).</summary>
+    public static readonly LevelSetting TouchOpacity = new("touch_opacity", FullLevel, FullLevel, LevelStep);
+
     /// <summary>The HUD as the cartridge has it, on its black strip; the default.</summary>
     public const string ClassicHud = "CLASSIC";
 

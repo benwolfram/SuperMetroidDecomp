@@ -619,7 +619,7 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// On Android, the Touch page (#4814, #4841): the controls laid over play on a touch screen, TOUCH CONTROLS, on or off
-    /// as they are now, their SCHEME, the LAYOUT the player gives that scheme's controls (#5084), and the MAPPING of CLASSIC's
+    /// as they are now, their SCHEME, the LAYOUT the player gives that scheme's controls (#5084), their OPACITY (#5196), and the MAPPING of CLASSIC's
     /// buttons, held while the scheme is another, which has none to map (#4840); and the page that maps them. They are the machine's, as the window's rows are.
     /// </summary>
     private OptionsPage[] TouchPages()
@@ -635,6 +635,7 @@ public partial class OptionsMenuMode : GameMode
                     on => PlayerSettings.TouchControls.Set(Session.Options.Settings, on)),
                 SchemeRow("menu_scheme", SchemeFor.Touch, () => InstalledSchemes.Of(Session).Touch(Session).Name) with { About = About("menu_scheme") },
                 new(Words("menu_touch_layout"), () => "", OnConfirm: () => _opening = new TouchLayoutMode(this), About: About("menu_touch_layout")),
+                Level("menu_touch_opacity", PlayerSettings.TouchOpacity),
                 Opener(TouchMappingPage, MappingPage) with
                 {
                     Locked = () => !InstalledSchemes.Of(Session).Touch(Session).IsMapped, HeldWhy = WordsIfHad("menu_held_unmapped"),

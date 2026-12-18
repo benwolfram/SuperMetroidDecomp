@@ -62,7 +62,8 @@ public partial class TouchOverlay : CanvasLayer
 
     /// <summary>
     /// Shows the controls or not, as the settings now say, and over play the player plays alone
-    /// (<paramref name="playerPlays"/>, #4835), laid out again for another scheme, display, language or layout of the player's.
+    /// (<paramref name="playerPlays"/>, #4835), laid out again for another scheme, display, language or layout of the player's,
+    /// and as solid as the player has them.
     /// </summary>
     public void Refresh(GameSession session, bool playerPlays)
     {
@@ -72,6 +73,14 @@ public partial class TouchOverlay : CanvasLayer
             return;
         if (_layout?.IsCurrent != true)
             Lay(session);
+
+        // Every control as solid as the player has them (#5196).
+        float opacity = PlayerSettings.TouchOpacity.Share(session.Settings);
+        foreach (TouchControl control in _layout!.Controls)
+        {
+            if (control.Modulate.A != opacity)
+                control.Modulate = control.Modulate with { A = opacity };
+        }
     }
 
     /// <summary>
