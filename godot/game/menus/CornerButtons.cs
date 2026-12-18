@@ -33,7 +33,7 @@ public sealed partial class CornerButtons : Node2D
     private readonly MessageLettering? _lettering;
     private readonly PixelFont? _font;
     private readonly List<(string Control, Rect2 Area)> _areas = [];
-    private (TitleMark Mark, Rect2 Display, Button[] Buttons)? _laid;
+    private (TitleMark Mark, Rect2 Display, Vector2I? At, Button[] Buttons)? _laid;
 
     /// <summary>
     /// The corner of <paramref name="session"/>'s menus, with no buttons until a page lays them; on a page that
@@ -62,6 +62,12 @@ public sealed partial class CornerButtons : Node2D
     /// <summary>How the corner is marked now: a controller may have come or gone.</summary>
     public static TitleMark MarkNow() => TitleRest.MarkOf(Godot.Input.GetConnectedJoypads().Count > 0, OS.HasFeature("mobile"));
 
+    /// <summary>
+    /// Where the buttons stand instead of the display's corner, where a page has no room under its foot for them: the
+    /// right edge of the first and the top of their words' cells; null in the corner.
+    /// </summary>
+    public Vector2I? At { get; set; }
+
     /// <summary>Where the words of the buttons at the foot of <paramref name="display"/> stand down: their cells' tops.</summary>
     public static int FootWordsY(Rect2 display) => Mathf.FloorToInt(display.End.Y) - Inset - SmallHeight;
 
@@ -74,9 +80,9 @@ public sealed partial class CornerButtons : Node2D
         ArgumentNullException.ThrowIfNull(buttons);
         Rect2 display = ScreenLayer.WholeDisplayAround(this);
         TitleMark mark = MarkNow();
-        if (_laid is { } laid && laid.Mark == mark && laid.Display == display && laid.Buttons.SequenceEqual(buttons))
+        if (_laid is { } laid && laid.Mark == mark && laid.Display == display && laid.At == At && laid.Buttons.SequenceEqual(buttons))
             return;
-        _laid = (mark, display, [.. buttons]);
+        _laid = (mark, display, At, [.. buttons]);
         foreach (Node child in GetChildren())
         {
             RemoveChild(child);
@@ -84,7 +90,7 @@ public sealed partial class CornerButtons : Node2D
         }
 
         _areas.Clear();
-        int edge = Mathf.FloorToInt(display.End.X) - Inset, y = FootWordsY(display);
+        (int edge, int y) = At is { } at ? (at.X, at.Y) : (Mathf.FloorToInt(display.End.X) - Inset, FootWordsY(display));
         foreach (Button button in buttons)
         {
             (Node2D laidButton, Rect2 area) = Lay(_session, _lettering, _font, button.Control, _session.Text.Get(button.Words), mark, edge, y, paired: button.Paired);

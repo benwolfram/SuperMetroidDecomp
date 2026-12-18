@@ -175,8 +175,23 @@ public static class OptionsMenuLook
         ArgumentNullException.ThrowIfNull(data);
         var layer = new ScreenLayer { Name = "Screen", Layer = depth };
         owner.AddChild(layer);
-        var backing = new Node2D { Name = "Backing" };
+        Node2D backing = Backing(session, data);
         layer.AddChild(backing);
+        CinematicSprite cursor = CinematicSprite.Of(session.Content, ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, data.Timelines)).Get("cursor"), PixelPosition.Origin);
+        cursor.Name = "Cursor";
+        layer.AddChild(cursor);
+        return (layer, cursor, backing);
+    }
+
+    /// <summary>
+    /// The menus' backing: the options' backdrop and background, its planet moved clear of the rows on a wide display
+    /// (<see cref="LeaningBackground"/>), as the title's pages stand over.
+    /// </summary>
+    public static Node2D Backing(GameSession session, OptionsMenuData data)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(data);
+        var backing = new Node2D { Name = "Backing" };
         backing.AddChild(new ScreenCover { Name = "Backdrop", Color = new Color(data.Backdrop) });
         backing.AddChild(new LeaningBackground
         {
@@ -184,9 +199,6 @@ public static class OptionsMenuLook
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest, RepeatedBeyond = SidesBeyond.Left | SidesBeyond.Right,
             RepeatedWidth = data.BackgroundStarsWidth,
         });
-        CinematicSprite cursor = CinematicSprite.Of(session.Content, ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, data.Timelines)).Get("cursor"), PixelPosition.Origin);
-        cursor.Name = "Cursor";
-        layer.AddChild(cursor);
-        return (layer, cursor, backing);
+        return backing;
     }
 }

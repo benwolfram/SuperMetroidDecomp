@@ -9,25 +9,23 @@ namespace Game.Menus;
 
 /// <summary>
 /// The row of tabs of the pause screen's CONFIGURATION page, as the options menu shows it: the tabs' names, a kind of
-/// setting each, and QUIT TO TITLE at the row's end; the tab shown, and whether QUIT TO TITLE is chosen; whether the
-/// cursor is on the row, rather than on a setting; whether the row turns, as it does on a tab and not on a page a tab
-/// opens; and the line at the foot saying what the buttons do (null for none), each part the button's name, empty for
-/// the arrows, and what it does: on the row, what left and right do and what confirm does; on a setting, what left and
-/// right do, what confirm does and what cancel does, named as on the cartridge's controller.
+/// setting each, and QUIT TO TITLE at the row's end where the page has it (null where it has none, as at home, where
+/// B BACK leaves); the tab shown, and whether QUIT TO TITLE is chosen; whether the cursor is on the row, rather than on
+/// a setting; and whether the row turns, as it does on a tab and not on a page a tab opens.
 /// </summary>
-public sealed record OptionsTabs(
-    IReadOnlyList<string> Names, string Quit, int Shown, bool QuitChosen, bool OnRow, bool Turns,
-    IReadOnlyList<(string Button, string Words)>? Hint);
+public sealed record OptionsTabs(IReadOnlyList<string> Names, string? Quit, int Shown, bool QuitChosen, bool OnRow, bool Turns);
 
 /// <summary>
 /// The options menu's pages as a page of the pause screen (#4692), and from the title as the same page, drawn with the
 /// pieces the pause screen's own pictures are cut into and written in its own letterings, the equipment page's
 /// (<see cref="OptionsDress"/>): the pause screen's frame and grid, as wide as the display lets it be and down to the bar
-/// of buttons at the foot, or to the screen's foot where there is no bar, as at home; the page's name in the gap of the frame's top as an area's is; under it a row
-/// of tabs, a kind of setting each, with QUIT TO TITLE at its end; and the tab's rows in a box joined to its tab, in two
-/// columns where they fit, a group of rows under its heading with room above it. The row chosen has the equipment page's red bullet beside it
-/// over a band, its name lit; a setting on or off shows ON in green and OFF dim, a level a slider, any other its words;
-/// a row held is dim. A line at the box's foot says what the buttons do. Nothing of it is the cartridge's.
+/// of buttons at the foot, or where there is no bar, as at home, down to the buttons in the display's corner; the page's
+/// name in the gap of the frame's top as an area's is; under it a row of tabs, a kind of setting each, with QUIT TO TITLE
+/// at its end in game; and the tab's rows in a box joined to its tab, in two columns where they fit, a group of rows
+/// under its heading with room above it. The row chosen is lit across its column on a band, as the mods' lists are; a
+/// setting on or off shows ON in green and OFF dim, a level a slider, any other its words; a row held is dim. Under the
+/// rows, what the row chosen does; the buttons, saying what they do on it, stand in the display's bottom right corner
+/// (<see cref="CornerButtons"/>). Nothing of it is the cartridge's.
 /// </summary>
 public sealed class PauseOptionsLook : IOptionsLook
 {
@@ -58,14 +56,36 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// </summary>
     private const int TabInset = Edge + 2, TabHeight = TabJoin + Edge, TabJoin = 13, TabGap = 3, TabWords = 5;
 
+    /// <summary>
+    /// The room a tab's two sides take beside its name: a pixel past its edge either side; and the least, where tabs are
+    /// short of room, the name against the black inside each edge's lines.
+    /// </summary>
+    private const int TabSides = 2 * (Edge + 1), TightSides = 2 * (Edge - 1);
+
+    /// <summary>How far tabs short of room may overlap, by their edges' lines and no further.</summary>
+    private const int TabOverlap = Edge - 2;
+
     /// <summary>How far apart rows lie, and the room a group's heading has above it, but at the top of a column.</summary>
     private const int Pitch = 11, GroupRoom = 6;
+
+    /// <summary>How far apart the lines about the row chosen lie, closer than rows, and how far under their rule the first stands.</summary>
+    private const int AboutPitch = 9, AboutRoom = 4;
 
     /// <summary>The room around a page's notice within its band, in pixels.</summary>
     private const int NoticeInset = 3;
 
-    /// <summary>The room between the two columns of rows, and where a row's name starts, past its cursor.</summary>
-    private const int Gutter = 10, NameIndent = 10;
+    /// <summary>The room between the two columns of rows, and where a row's name starts within its band.</summary>
+    private const int Gutter = 10, NameIndent = 6;
+
+    /// <summary>With no bar, the room between the frame's foot and the corner's words.</summary>
+    private const int FootRoom = 3;
+
+    /// <summary>
+    /// Over a backing, what the frame's inside is laid on, black that lets a little of the backing through, as the mods'
+    /// pages lay theirs; and how far in from the frame's sides it starts.
+    /// </summary>
+    private static readonly Color Ground = new(0, 0, 0, 0.8f);
+    private const int GroundInset = 4;
 
     /// <summary>The least room between a row's name and its setting; and how long a slider is.</summary>
     private const int SettingRoom = 8, SliderLength = 40;
@@ -80,11 +100,10 @@ public sealed class PauseOptionsLook : IOptionsLook
     private const int SplitInGroup = 2 * Pitch;
 
     /// <summary>
-    /// Small pictures as rows of pixels, 1 their colour: the arrows of the line
-    /// at the foot, those either side of a choice chosen, and the lock before why a row is held.
+    /// Small pictures as rows of pixels, 1 their colour: the arrows either side of a choice chosen, and the lock before
+    /// why a row is held.
     /// </summary>
-    private static readonly string[] Arrows = ["001000100", "011000110", "111000111", "011000110", "001000100"],
-        ChoiceBack = ["001", "011", "111", "011", "001"], ChoiceNext = ["100", "110", "111", "110", "100"],
+    private static readonly string[] ChoiceBack = ["001", "011", "111", "011", "001"], ChoiceNext = ["100", "110", "111", "110", "100"],
         Lock = ["01110", "10001", "10001", "11111", "11011", "11111"];
 
     /// <summary>How many updates each bob of the scroll marks holds.</summary>
@@ -104,6 +123,9 @@ public sealed class PauseOptionsLook : IOptionsLook
     private readonly Color _white, _lit, _dim;
     private readonly ScreenLayer _layer;
     private readonly ScreenCover _backdrop;
+
+    /// <summary>Whether the page stands over a backing that shows through its frame, as at home.</summary>
+    private readonly bool _seeThrough;
     private readonly List<Node> _parts = [];
     private readonly List<Control> _rows = [];
     private readonly List<Rect2I> _rowPlaces = [];
@@ -114,18 +136,20 @@ public sealed class PauseOptionsLook : IOptionsLook
     private Control? _view;
     private Control? _plane;
 
-    /// <summary>The line at the box's foot, saying what the buttons do, or why the row chosen is held; null where there is none.</summary>
+    /// <summary>The lines at the box's foot, saying what the row chosen does, or why it is held; null where there are none.</summary>
     private Control? _hint;
     private int _row;
     private int _scroll;
     private int _viewHeight;
     private int _hintWidth, _aboutLines = 1;
-    private Rect2I? _bulletDot;
     private Image? _boxPixels;
     private int _planeHeight;
 
     /// <summary>How far either side of the middle the frame reaches, which the display's width decides.</summary>
     private int _reach;
+
+    /// <summary>Where the frame's top stood and how tall it was as the page was last laid out, before its foot came up.</summary>
+    private (int Top, int Height) _span;
 
     /// <summary>How far up the frame's foot comes to fit the tab shown, in pixels, whole cells.</summary>
     private int _fitted;
@@ -145,9 +169,10 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>
     /// The look laid over <paramref name="owner"/> at <paramref name="depth"/> among the screen's layers, drawn with
     /// <paramref name="dress"/>, above the bar <paramref name="bar"/> makes where there is one: a page of the pause screen
-    /// shows its bar, the page at home none.
+    /// shows its bar, the page at home none. Over <paramref name="behind"/>, where given, as the title's planet and stars
+    /// at home, the frame shows it through its inside; with none, the dress's backdrop covers what is under the page.
     /// </summary>
-    public PauseOptionsLook(Node owner, GameSession session, OptionsDress dress, Func<Node2D>? bar, int depth)
+    public PauseOptionsLook(Node owner, GameSession session, OptionsDress dress, Func<Node2D>? bar, int depth, Node2D? behind = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(dress);
@@ -161,7 +186,17 @@ public sealed class PauseOptionsLook : IOptionsLook
         owner.AddChild(_layer);
         _backdrop = new ScreenCover { Name = "Backdrop", Color = dress.Backdrop };
         _layer.AddChild(_backdrop);
+        if (behind is not null)
+        {
+            _layer.AddChild(behind);
+            _seeThrough = true;
+        }
+        Corner = new CornerButtons(session, goesBack: true);
+        _layer.AddChild(Corner);
     }
+
+    /// <summary>The buttons in the display's bottom right corner, which the menu shows as they do something on the row chosen.</summary>
+    public CornerButtons Corner { get; }
 
     /// <summary>Shows <paramref name="tabs"/> as the row of tabs, the page laid out again with it where <paramref name="lay"/> and one is shown.</summary>
     public void ShowTabs(OptionsTabs tabs, bool lay = true)
@@ -223,8 +258,9 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <inheritdoc/>
     public void Step(int row)
     {
-        // A window set to another shape gives the frame another width: the page is laid out again for it.
-        if (Reach() != _reach)
+        // A window set to another shape gives the frame another width, or at home another height: the page is laid out
+        // again for it.
+        if (Reach() != _reach || Span() != _span)
             Lay();
         _beat++;
         ShowScrollMarks();
@@ -257,8 +293,8 @@ public sealed class PauseOptionsLook : IOptionsLook
 
     /// <summary>
     /// Where the frame's top stands and how tall it is: over the pause screen, <see cref="FrameCells"/> from the standard
-    /// screen's top, above the bar; with no bar, as at the title, the display's whole height, the bands a whole-number
-    /// scale leaves above and below the standard screen included.
+    /// screen's top, above the bar; with no bar, as at the title, from the display's top, the band a whole-number scale
+    /// leaves above the standard screen included, down to the corner's words, in whole cells, as the mods' pages are.
     /// </summary>
     private (int Top, int Height) Span()
     {
@@ -266,7 +302,7 @@ public sealed class PauseOptionsLook : IOptionsLook
             return (0, FrameCells * Cell);
         Rect2 display = ScreenLayer.WholeDisplayAround(_backdrop);
         int top = (int)Math.Floor(Math.Min(0, display.Position.Y));
-        return (top, (int)Math.Ceiling(Math.Max(OptionsMenuLook.ScreenHeight, display.End.Y)) - top);
+        return (top, (CornerButtons.FootWordsY(display) - FootRoom - top) / Cell * Cell);
     }
 
     /// <summary>Lays out the page shown: the frame and its name, the row of tabs, the box and its rows, the line at its foot and the bar.</summary>
@@ -298,8 +334,17 @@ public sealed class PauseOptionsLook : IOptionsLook
 
         _reach = Reach();
         int left = Middle - _reach, width = 2 * _reach;
-        (int frameTop, int height) = Span();
-        Add(_pieces.Frame(new Rect2I(left, frameTop, width, height - _fitted)));
+        (int frameTop, int height) = _span = Span();
+        // Over a backing, the frame is its edges alone on a ground the backing shows through: the grid its middle holds
+        // would show through behind every row.
+        NinePatchRect frame = _pieces.Frame(new Rect2I(left, frameTop, width, height - _fitted));
+        if (_seeThrough)
+        {
+            Add(OptionsPieces.Rect("Ground", new Rect2I(left + GroundInset, frameTop + GroundInset, width - 2 * GroundInset, height - _fitted - 2 * GroundInset), Ground));
+            frame.DrawCenter = false;
+        }
+
+        Add(frame);
         AddTitle(page.Heading, frameTop);
 
         // The tabs and the box stand within the frame's edges, above the bar, which lies over the frame's last row; with
@@ -323,34 +368,44 @@ public sealed class PauseOptionsLook : IOptionsLook
         AddBox(view, box);
         LayTabs(view, box, behind: false);
 
-        // At the box's foot, under a rule, the line about the row chosen and the line saying what the buttons do, and QUIT
-        // TO TITLE at its end where the row of tabs has no room for it.
+        // At the box's foot, under a rule, the lines about the row chosen, in grey, closer than rows and in line with the
+        // rows' names, as many as the page's longest words take, so
+        // that nothing moves as the cursor goes down the rows; and QUIT TO TITLE at its end where the row of tabs has no
+        // room for it.
         int inner = box.Position.X + Edge + Inside, innerWidth = box.Size.X - 2 * (Edge + Inside);
         int bottom = box.End.Y - Edge - 1;
         _hintWidth = innerWidth;
-        if (_tabs?.Hint is { } hint || quitAtFoot)
-        {
+        // Where the bar lies over the display's foot, as on a screen no taller than the standard one, the corner's buttons
+        // stand at the box's foot instead, at its end or before QUIT TO TITLE there.
+        bool cornerInside = bar is not null && CornerButtons.FootWordsY(ScreenLayer.WholeDisplayAround(_backdrop)) < OptionsMenuLook.ScreenHeight;
+        if (quitAtFoot || cornerInside)
             bottom -= Pitch + 2;
-            int foot = bottom + 3;
-            if (_tabs?.Hint is not null)
-            {
-                // The lines about the row chosen, as many as its longest words take, and the line saying what the buttons
-                // do, which stands above QUIT TO TITLE's where that is at the foot, not on it.
-                _aboutLines = _shown.Select(row => Math.Max(AboutLines(row.About, 0).Count, AboutLines(row.HeldWhy, LockRoom).Count)).Append(1).Max();
-                bottom -= (_aboutLines + (quitAtFoot ? 1 : 0)) * (Pitch + 2);
-                view.AddChild(OptionsPieces.Rect("AboutRule", new Rect2I(inner, bottom + 1, innerWidth, 1), OptionsPieces.GroupLine));
-                _hint = new Control { Name = "Hint", Position = new Vector2(inner, bottom + 3), MouseFilter = Control.MouseFilterEnum.Ignore };
-                view.AddChild(_hint);
-            }
-            if (quitAtFoot && _tabs is { } tabs)
-                _tabPlaces.Add(AddQuit(view, tabs, inner + innerWidth, foot));
+        int foot = bottom + 3;
+        _aboutLines = _shown.Select(row => Math.Max(AboutLines(row.About, 0).Count, AboutLines(row.HeldWhy, LockRoom).Count)).Append(0).Max();
+        if (_aboutLines > 0)
+        {
+            bottom -= _aboutLines * AboutPitch + AboutRoom;
+            view.AddChild(OptionsPieces.Rect("AboutRule", new Rect2I(inner, bottom + 1, innerWidth, 1), OptionsPieces.GroupLine));
+            _hint = new Control { Name = "Hint", Position = new Vector2(inner + NameIndent, bottom + 1 + AboutRoom), MouseFilter = Control.MouseFilterEnum.Ignore };
+            view.AddChild(_hint);
         }
+
+        int cornerEnd = inner + innerWidth;
+        if (quitAtFoot && _tabs is { } tabs)
+        {
+            Rect2I quit = AddQuit(view, tabs, cornerEnd, foot);
+            _tabPlaces.Add(quit);
+            cornerEnd = quit.Position.X - CornerButtons.Gap;
+        }
+
+        Corner.At = cornerInside ? new Vector2I((int)view.Position.X + cornerEnd, (int)view.Position.Y + foot) : null;
+        _layer.MoveChild(Corner, -1);
 
         int top = box.Position.Y + Edge + Inside;
         // What the page says, in the rows' own lettering, under the rows and over the foot, so that the rows stand where
         // they stood when it comes, as after a change that takes effect from the next start.
         // It stands on a band ruled above and below, its words in the groups' colour, so that it is not taken for a row.
-        IReadOnlyList<string> notice = AboutLines(page.Notice, 2 * NoticeInset);
+        IReadOnlyList<string> notice = OptionsPieces.Wrapped(_rowsFont, page.Notice ?? "", innerWidth - 2 * NoticeInset);
         if (notice.Count > 0)
         {
             int noticeHeight = (notice.Count - 1) * (Pitch + 2) + Cell + 2 * NoticeInset;
@@ -373,6 +428,19 @@ public sealed class PauseOptionsLook : IOptionsLook
         _plane = new Control { Name = "Plane", MouseFilter = Control.MouseFilterEnum.Ignore };
         clip.AddChild(_plane);
         LayRows(_plane, innerWidth);
+
+        // Where the rows are more than the box shows, it ends under the last row it shows whole, not through one, and
+        // what stands under it comes up with it.
+        if (Scrolls && _rowPlaces.Select(place => place.End.Y).Where(end => end <= _viewHeight).DefaultIfEmpty(_viewHeight).Max() is var whole
+            && _viewHeight - whole is > 0 and int cut)
+        {
+            (_viewHeight, bottom) = (whole, bottom - cut);
+            clip.Size = clip.Size with { Y = whole };
+            foreach (Control under in view.GetChildren().OfType<Control>().Where(part => part.Position.Y > clip.Position.Y + whole
+                && (part == _hint || part.Name.ToString() is "AboutRule" || part.Name.ToString().StartsWith("Notice", StringComparison.Ordinal))))
+                under.Position = under.Position with { Y = under.Position.Y - cut };
+        }
+
         AddScrollMarks(view, inner, innerWidth, top, bottom, hasRule: _hint is not null);
         if (_shown.Count > 0)
         {
@@ -452,6 +520,7 @@ public sealed class PauseOptionsLook : IOptionsLook
             PatchMarginLeft = Cell, PatchMarginTop = Cell, PatchMarginRight = Cell, PatchMarginBottom = whole ? Cell : 0,
             AxisStretchHorizontal = NinePatchRect.AxisStretchMode.Tile, AxisStretchVertical = NinePatchRect.AxisStretchMode.Tile,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest, MouseFilter = Control.MouseFilterEnum.Ignore,
+            DrawCenter = !_seeThrough,
         };
     }
 
@@ -464,15 +533,25 @@ public sealed class PauseOptionsLook : IOptionsLook
     {
         if (_tabs is not { } tabs)
             return false;
-        int quitWidth = OptionsPieces.WidthOf(_rowsFont, tabs.Quit);
-        int[] widths = [.. tabs.Names.Select(name => OptionsPieces.WidthOf(_rowsFont, name) + 2 * (Edge + 1))];
+        int quitWidth = tabs.Quit is { } quit ? OptionsPieces.WidthOf(_rowsFont, quit) : 0;
+        int[] names = [.. tabs.Names.Select(name => OptionsPieces.WidthOf(_rowsFont, name))];
         int room = box.Size.X - 2 * TabInset;
-        int across = widths.Sum() + TabGap * (widths.Length - 1);
-        bool quitAtFoot = across + 2 * TabGap + quitWidth > room;
+        int Across(int sides, int between) => names.Sum() + sides * names.Length + between * (names.Length - 1);
+        bool quitAtFoot = tabs.Quit is not null && Across(TabSides, TabGap) + 2 * TabGap + quitWidth > room;
 
-        // Where there is no room for the tabs as they are, they close up to one another, then the widest behind the one
-        // shown narrow first, cutting their names short, so the one shown keeps its whole name while it can.
-        int gap = across > room ? 1 : TabGap;
+        // Where there is no room for the tabs as they are, as at 8:7, they close up to one another, their sides come in to
+        // the black inside their edges, they overlap by their edges as a folder's tabs do, each over the one before it,
+        // and their sides close in on their names; only then the widest behind the one shown narrow, cutting their names
+        // short, so the one shown keeps its whole name while it can.
+        int gap = Across(TabSides, TabGap) > room ? 1 : TabGap;
+        int sides = TabSides;
+        while (sides > 2 * Edge && Across(sides, gap) > room)
+            sides--;
+        while (gap > -TabOverlap && Across(sides, gap) > room)
+            gap--;
+        while (sides > TightSides && Across(sides, gap) > room)
+            sides--;
+        int[] widths = [.. names.Select(name => name + sides)];
         int over = widths.Sum() + gap * (widths.Length - 1) - room;
         int narrowest = 2 * Edge + OptionsMenuLook.CellWidth;
         for (; over > 0; over--)
@@ -525,47 +604,23 @@ public sealed class PauseOptionsLook : IOptionsLook
             x += width + gap;
         }
 
-        if (!behind && !quitAtFoot)
+        if (!behind && !quitAtFoot && tabs.Quit is not null)
             _tabPlaces.Add(AddQuit(view, tabs, box.End.X - TabInset, box.Position.Y - TabJoin + TabWords));
         return quitAtFoot;
     }
 
-    /// <summary>QUIT TO TITLE, ending at <paramref name="end"/>, its top at <paramref name="y"/>, with the cursor beside it while it is chosen; gives where it can be pressed.</summary>
+    /// <summary>QUIT TO TITLE, ending at <paramref name="end"/>, its top at <paramref name="y"/>, on a band while it is chosen; gives where it can be pressed.</summary>
     private Rect2I AddQuit(Control view, OptionsTabs tabs, int end, int y)
     {
-        int width = OptionsPieces.WidthOf(_rowsFont, tabs.Quit);
+        string quit = tabs.Quit ?? "";
+        int width = OptionsPieces.WidthOf(_rowsFont, quit);
         bool chosen = tabs.OnRow && tabs.QuitChosen;
         int x = end - width;
         if (chosen)
-        {
             view.AddChild(OptionsPieces.Rect("QuitBand", new Rect2I(x - NameIndent - 1, y - 1, width + NameIndent + 2, Cell + 2), OptionsPieces.Band));
-            view.AddChild(Bullet("QuitCursor", x - NameIndent + 1, y));
-        }
 
-        view.AddChild(_pieces.Written("Quit", tabs.Quit, _rowsFont, chosen ? _lit : tabs.Turns ? _white : _dim, x, y));
+        view.AddChild(_pieces.Written("Quit", quit, _rowsFont, chosen ? _lit : tabs.Turns ? _white : _dim, x, y));
         return new Rect2I(x - NameIndent, y - TabWords, width + NameIndent, TabJoin);
-    }
-
-    /// <summary>The line saying what the buttons do, from <paramref name="x"/>: the arrows and what they do, then A and what it does, then B and what it does.</summary>
-    private void AddHint(Control view, IReadOnlyList<(string Button, string Words)> hint, int x, int y)
-    {
-        for (int part = 0; part < hint.Count; part++)
-        {
-            (string button, string words) = hint[part];
-            if (button.Length > 0)
-            {
-                view.AddChild(_pieces.Written($"HintButton{part}", button, _rowsFont, _white, x, y));
-                x += OptionsPieces.WidthOf(_rowsFont, button) + 3;
-            }
-            else
-            {
-                view.AddChild(_pieces.Dots("Arrows", Arrows, x, y + 2));
-                x += Arrows[0].Length + 3;
-            }
-
-            view.AddChild(_pieces.Written($"Hint{part}", words, _rowsFont, _dim, x, y));
-            x += OptionsPieces.WidthOf(_rowsFont, words) + 2 * Inside + 4;
-        }
     }
 
     /// <summary>
@@ -658,7 +713,7 @@ public sealed class PauseOptionsLook : IOptionsLook
             return null;
         int row = _shown.ToList().FindIndex(shown => shown.Name == split.Row);
         int at = lines.IndexOf(split.AtHeading ? -row - 1 : row);
-        return row < 0 || at <= 0 ? null : at;
+        return row < 0 || at <= 0 || lines[at - 1] < 0 ? null : at;
     }
 
     /// <summary>How tall the lines <paramref name="from"/> up to <paramref name="to"/> of <paramref name="lines"/> stand as a column.</summary>
@@ -680,7 +735,7 @@ public sealed class PauseOptionsLook : IOptionsLook
 
     /// <summary>
     /// Shows <paramref name="row"/> in <paramref name="holder"/>, <paramref name="width"/> across, as it now stands: the
-    /// bullet and band where it is <paramref name="chosen"/>, its name, and at its right its setting: ON in green or OFF
+    /// band where it is <paramref name="chosen"/>, its name, and at its right its setting: ON in green or OFF
     /// dim, a level as a slider, or its words; held, dim.
     /// </summary>
     private void ShowRow(Control holder, OptionsRow row, int width, bool chosen)
@@ -695,10 +750,7 @@ public sealed class PauseOptionsLook : IOptionsLook
         bool held = row.Locked?.Invoke() == true || row.Reports;
         Color ink = held ? _dim : chosen ? _lit : _white;
         if (chosen)
-        {
             holder.AddChild(OptionsPieces.Rect("Band", new Rect2I(0, -1, width, Cell + 2), OptionsPieces.Band));
-            holder.AddChild(Bullet("Cursor", 1, 0));
-        }
 
         holder.AddChild(_pieces.Written("Name", row.ShownName, _rowsFont, ink, NameIndent, 0));
         // Every setting ends short of the right edge by a choice's next arrow, which hangs in that gutter when shown, so
@@ -821,8 +873,8 @@ public sealed class PauseOptionsLook : IOptionsLook
     private static int ChoiceArrows => ChoiceBack[0].Length + ChoiceRoom;
 
     /// <summary>
-    /// Shows what the lines at the box's foot say: on the first, why the row chosen is held, where it is and its words
-    /// say, else what it does, where its words say; on the second, what the buttons do.
+    /// Shows what the lines at the box's foot say: why the row chosen is held, where it is and its words say, else what
+    /// it does, where its words say.
     /// </summary>
     private void ShowHint()
     {
@@ -840,20 +892,13 @@ public sealed class PauseOptionsLook : IOptionsLook
             line.AddChild(_pieces.Dots("Lock", Lock, 0, 1, _white));
             IReadOnlyList<string> held = AboutLines(why, LockRoom);
             for (int at = 0; at < held.Count; at++)
-                line.AddChild(_pieces.Written($"Held{at}", held[at], _rowsFont, _white, LockRoom, at * (Pitch + 2)));
+                line.AddChild(_pieces.Written($"Held{at}", held[at], _rowsFont, _dim, LockRoom, at * AboutPitch));
         }
         else if (chosen?.About is { } about)
         {
             IReadOnlyList<string> lines = AboutLines(about, 0);
             for (int at = 0; at < lines.Count; at++)
-                line.AddChild(_pieces.Written($"About{at}", lines[at], _rowsFont, _white, 0, at * (Pitch + 2)));
-        }
-
-        if (_tabs?.Hint is { } hint)
-        {
-            var below = new Control { Name = "Buttons", Position = new Vector2(0, _aboutLines * (Pitch + 2)), MouseFilter = Control.MouseFilterEnum.Ignore };
-            line.AddChild(below);
-            AddHint(below, hint, 0, 0);
+                line.AddChild(_pieces.Written($"About{at}", lines[at], _rowsFont, _dim, 0, at * AboutPitch));
         }
     }
 
@@ -868,23 +913,8 @@ public sealed class PauseOptionsLook : IOptionsLook
     /// <summary>What the lock before held words takes.</summary>
     private static int LockRoom => Lock[0].Length + 4;
 
-    /// <summary><paramref name="words"/> broken between words into lines that fit the foot's width after <paramref name="indent"/>; none where there are no words.</summary>
-    private IReadOnlyList<string> AboutLines(string? words, int indent) => OptionsPieces.Wrapped(_rowsFont, words ?? "", _hintWidth - indent);
-
-    /// <summary>
-    /// The equipment page's red bullet, as the cartridge marks an item on: the cursor on the row chosen, its left at
-    /// <paramref name="x"/> and its dot centred on the line of words whose top is at <paramref name="y"/>.
-    /// </summary>
-    private Sprite2D Bullet(string name, int x, int y)
-    {
-        Texture2D bullet = _pieces.Picture(_pictures.Label.Lit.Bullet);
-        Rect2I dot = _bulletDot ??= bullet.GetImage().GetUsedRect();
-        return new Sprite2D
-        {
-            Name = name, Texture = bullet, Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            Position = new Vector2(x, y + (Cell - dot.Size.Y) / 2 - dot.Position.Y),
-        };
-    }
+    /// <summary><paramref name="words"/> broken between words into lines that fit the foot's width, in by the rows' names' indent on either side, after <paramref name="indent"/>; none where there are no words.</summary>
+    private IReadOnlyList<string> AboutLines(string? words, int indent) => OptionsPieces.Wrapped(_rowsFont, words ?? "", _hintWidth - 2 * NameIndent - indent);
 
     /// <summary>Adds a part of the page shown to its layer, which goes as the page is laid out again.</summary>
     private T Add<T>(T part)

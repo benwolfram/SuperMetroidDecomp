@@ -28,11 +28,8 @@ public sealed partial class EngineAssetWriter
 
         // The line at the foot of the pause screen's CONFIGURATION page, saying what the buttons do there: on the row of its
         // tabs, and on a setting.
-        ["menu_hint_tab"] = "TAB",
-        ["menu_hint_settings"] = "SETTINGS",
         ["menu_hint_change"] = "CHANGE",
         ["menu_hint_choose"] = "CHOOSE",
-        ["menu_hint_tabs"] = "TABS",
 
         // What that line says instead on a setting that is held, why it is.
         ["menu_held_lights"] = "LOCKED WHILE ENABLE LIGHTS IS OFF",

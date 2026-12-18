@@ -294,6 +294,26 @@ public sealed class PauseRingChecks
         Expect.False(Banded(play, options, "menu_haptics"), "HAPTICS, where the tab was left, is no longer banded");
     }
 
+    /// <summary>
+    /// Over the pause screen, where the rows of GRAPHICS are more than the list shows, the list ends under the last row it
+    /// shows whole: no row's words are cut through by its foot, as 3D EFFECTS was.
+    /// </summary>
+    [Check]
+    public void NoRowIsCutByTheFootOfTheList()
+    {
+        GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
+        OptionsMenuMode options = OpenOptions(play);
+        var rows = (Godot.Control)options.FindChild("Rows", true, false);
+        Godot.Rect2 shown = rows.GetGlobalRect();
+        foreach (Godot.Label label in rows.FindChildren("*", "Label", true, false).OfType<Godot.Label>().Where(label => label.IsVisibleInTree()))
+        {
+            Godot.Rect2 words = label.GetGlobalRect();
+            Expect.False(words.Position.Y < shown.End.Y && words.End.Y > shown.End.Y,
+                $"{label.Text} stands from {words.Position.Y} to {words.End.Y}, through the list's foot at {shown.End.Y}");
+        }
+    }
+
     /// <summary>A row that only reports, the Filter page's NONE, pressed, does nothing: not even to the row the cursor is on, SEARCH, which a press asks words for.</summary>
     [Check]
     public void PressingARowThatOnlyReportsChangesNothing()
@@ -301,7 +321,15 @@ public sealed class PauseRingChecks
         GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
         OptionsMenuMode options = OpenOptions(play);
-        play.PointAt(Shown(play, options, "menu_filter"), press: true);
+        // FILTER is in GRAPHICS' DISPLAY group, under the rows the list shows: the cursor goes down to it.
+        for (int press = 0; press < 20 && !Banded(play, options, "menu_filter"); press++)
+        {
+            play.Step(GameAction.MenuDown);
+            play.Step();
+        }
+
+        Expect.True(Banded(play, options, "menu_filter"), "down on GRAPHICS comes to FILTER");
+        play.Step(GameAction.Confirm);
         play.Step();
         Expect.True(Banded(play, options, "menu_search"), "the cursor is on SEARCH");
         play.PointAt(Shown(play, options, "menu_none"), press: true);

@@ -28,8 +28,9 @@ namespace Game.Menus;
 /// home and as a page of the pause screen it is the CONFIGURATION page, a tab for each kind, the pages a kind opens for
 /// its own settings grouped in its tab, drawn as a page of the pause screen (<see cref="PauseOptionsLook"/>, #4692) in the
 /// pause screen's dress (<see cref="OptionsDress"/>), the same screen in both places: the cursor moves between the row of
-/// tabs and the tab's settings. On the pause screen L and R still turn its pages and its bar stands at the foot; at home
-/// there is no bar, EXIT ends the row of tabs where QUIT TO TITLE does in game, and cancel on the row leaves. The
+/// tabs and the tab's settings, and the display's bottom right corner says what the buttons do on the row chosen
+/// (<see cref="CornerButtons"/>), a tap there pressing its button. On the pause screen L and R still turn its pages, its
+/// bar stands at the foot and QUIT TO TITLE ends the row of tabs; at home there is no bar, and cancel on the row leaves. The
 /// tester's debug page, shown alone, is drawn as a list in the look of the game's own menus (<see cref="ListedOptionsLook"/>).
 /// Nothing of it is the cartridge's.
 /// </summary>
@@ -274,7 +275,8 @@ public partial class OptionsMenuMode : GameMode
         // Over the pause screen and its fade, and covering both; at home, a screen of its own.
         int depth = AtHomeScreen ? 10 : 30;
         _look = Tabbed
-            ? _tabsLook = new PauseOptionsLook(this, Session, Ring?.OptionsDress ?? PauseScreen.OptionsDressOf(Session.Content), Ring is { } ring ? ring.OptionsBar : null, depth)
+            ? _tabsLook = new PauseOptionsLook(this, Session, Ring?.OptionsDress ?? PauseScreen.OptionsDressOf(Session.Content), Ring is { } ring ? ring.OptionsBar : null, depth,
+                behind: AtHomeScreen ? OptionsMenuLook.Backing(Session, data) : null)
             : new ListedOptionsLook(this, Session, data, depth);
 
         // The picture of the game is drawn as the looks are set from the first. The CONFIGURATION page opens on the tab
@@ -283,6 +285,7 @@ public partial class OptionsMenuMode : GameMode
         _pages = Pages();
         _onTabs = Tabbed;
         ShowPage(Tabbed ? Math.Min(LastTab.Value, _tabCount - 1) : 0);
+        _tabsLook?.Corner.Show(CornerShown());
 
         // At home it fades in and out as the options do. As a page of a screen it is turned to and from as that
         // screen's pages are, brightening from the black of the turn, and fades out over itself as Start leaves
@@ -341,8 +344,8 @@ public partial class OptionsMenuMode : GameMode
         OptionsRow[] quit = AtHomeScreen ? [] : [new OptionsRow(Words("menu_quit_to_title"), () => "", OnConfirm: LeaveForTitle)];
         if (Tabbed)
         {
-            // Each kind is a tab of the CONFIGURATION page, in the order of the kinds, and QUIT TO TITLE, or EXIT at
-            // home, is at the end of the row of tabs. A page grouped in a tab is gone back from to
+            // Each kind is a tab of the CONFIGURATION page, in the order of the kinds, and QUIT TO TITLE is at the end
+            // of the row of tabs in game. A page grouped in a tab is gone back from to
             // the tab; one a page of those opens, as TOUCH opens TOUCH MAPPING, still goes back to that page (#4863).
             // A tab left with no rows, every page it groups having none, is left out as any page with none is.
             (OptionsPage Kind, OptionsPage Tab)[] kept = [.. kinds.Select(kind => (Kind: kind, Tab: Tab(kind, under))).Where(each => each.Tab.Rows.Length > 0)];
@@ -982,21 +985,49 @@ public partial class OptionsMenuMode : GameMode
         return page;
     }
 
+    /// <summary>The row of tabs as it now stands: QUIT TO TITLE at its end in game; at home none, B BACK leaving.</summary>
+    private OptionsTabs TabsShown() =>
+        new(_tabNames, AtHomeScreen ? null : Words("menu_quit_to_title"), TabOf(_page), _quitChosen, IsTab(_page) && _onTabs, IsTab(_page));
+
     /// <summary>
-    /// The row of tabs as it now stands, and the line at the foot saying what the buttons do, where the game's words
-    /// have it: on the row, turning and going down to the settings, and at home, where cancel leaves, leaving; on a
-    /// setting, changing it, choosing it and going back up to the row, or on a page a tab opens, back to it.
+    /// The corner's buttons as the cursor now stands, B BACK rightmost: on the row of tabs, A OPEN, or A CHOOSE on QUIT TO
+    /// TITLE, and B BACK at home only, as cancel there leaves nothing in game (#4752); on a setting, B BACK and what the
+    /// row takes: A OPEN on one that opens a page, A CHOOSE on one confirm does something on, ◀▶ CHANGE on one that
+    /// changes, nothing more on one held, one that only reports or the row a page is left by. None while a button is
+    /// being bound, as every press is the binding's.
     /// </summary>
-    private OptionsTabs TabsShown()
+    private CornerButtons.Button[] CornerShown()
     {
-        bool onRow = IsTab(_page) && _onTabs;
-        string[] hint = onRow ? ["menu_hint_tab", "menu_hint_settings", .. AtHomeScreen ? new[] { "menu_exit" } : []]
-            : ["menu_hint_change", "menu_hint_choose", IsTab(_page) ? "menu_hint_tabs" : "menu_back"];
-        // The buttons are named as on the cartridge's controller, as the touch controls and the messages name them:
-        // confirm is A's and cancel B's, whatever key or controller button the player has them on.
-        string[] buttons = ["", "A", "B"];
-        return new OptionsTabs(_tabNames, Words(AtHomeScreen ? "menu_exit" : "menu_quit_to_title"), TabOf(_page), _quitChosen, onRow, IsTab(_page),
-            hint.All(Session.Text.Has) ? [.. hint.Select((name, part) => (buttons[part], Words(name)))] : null);
+        if (_binding is not null)
+            return [];
+        var back = new CornerButtons.Button(Data.Controls.B, "menu_back");
+        if (IsTab(_page) && _onTabs)
+        {
+            var onRow = new CornerButtons.Button(Data.Controls.A, _quitChosen ? "menu_hint_choose" : "mods_open");
+            return AtHomeScreen ? [back, onRow] : [onRow];
+        }
+
+        OptionsRow[] shown = Rows;
+        OptionsRow? row = _row < shown.Length ? shown[_row] : null;
+        CornerButtons.Button? takes = row is null || row.Reports || row.Leaves || row.Locked?.Invoke() == true ? null
+            : row.Opens is not null ? new(Data.Controls.A, "mods_open")
+            : row.Binds is not null || row.OnConfirm is not null ? new(Data.Controls.A, "menu_hint_choose")
+            : row.Changes is not null ? new(GameAction.Left.Name, "menu_hint_change", GameAction.Right.Name)
+            : null;
+        return takes is { } button ? [back, button] : [back];
+    }
+
+    /// <summary>
+    /// <paramref name="input"/> with a tap on a button of the corner pressing what it names: B BACK cancel, A confirm, and
+    /// ◀▶ CHANGE right, as confirm steps a setting.
+    /// </summary>
+    private GameInput WithCornerTaps(GameInput input)
+    {
+        if (_tabsLook is not { } look || !input.Pointer.Tapped)
+            return input;
+        (string Control, GameAction Pressed)[] buttons = [(Data.Controls.B, GameAction.Cancel), (Data.Controls.A, GameAction.Confirm), (GameAction.Left.Name, GameAction.MenuRight)];
+        GameAction[] tapped = [.. buttons.Where(button => look.Corner.Pressed(input, button.Control)).Select(button => button.Pressed)];
+        return tapped.Length == 0 ? input : input.With([], tapped);
     }
 
     /// <summary>Shows the row of tabs again, the page laid out again with it.</summary>
@@ -1010,9 +1041,9 @@ public partial class OptionsMenuMode : GameMode
     }
 
     /// <summary>
-    /// The CONFIGURATION page's row of tabs: a press on a tab turns to it, and on QUIT TO TITLE, or EXIT at home, leaves.
-    /// On the row, left and right turn from tab to tab, the page showing each, and on to the row's end; down or confirm
-    /// go down to the settings, or at the row's end leave; and cancel leaves at home, but in game does nothing, as it
+    /// The CONFIGURATION page's row of tabs: a press on a tab turns to it, and on QUIT TO TITLE, in game, leaves.
+    /// On the row, left and right turn from tab to tab, the page showing each, and on to QUIT TO TITLE in game; down or
+    /// confirm go down to the settings, or on QUIT TO TITLE leave; and cancel leaves at home, but in game does nothing, as it
     /// leaves no menu while the game is paused (#4752). On a setting, cancel and up from the first go back up to the row.
     /// What it does not take (null) the page takes as any other.
     /// </summary>
@@ -1046,7 +1077,8 @@ public partial class OptionsMenuMode : GameMode
         int by = input.WasAsked(GameAction.MenuRight) ? 1 : input.WasAsked(GameAction.MenuLeft) ? -1 : 0;
         if (by != 0)
         {
-            int to = Math.Clamp(stop + by, 0, _tabCount);
+            // At home the row ends at its last tab: there is no QUIT TO TITLE after it.
+            int to = Math.Clamp(stop + by, 0, AtHomeScreen ? _tabCount - 1 : _tabCount);
             if (to == stop)
                 return this;
             Sound(menu => menu.MoveSound);
@@ -1101,12 +1133,10 @@ public partial class OptionsMenuMode : GameMode
     /// <summary>Whether the cursor passes over <paramref name="row"/>: one that only reports, laid over the pause screen, where it shows as such.</summary>
     private bool Passes(OptionsRow row) => _tabsLook is not null && row.Reports;
 
-    /// <summary>The end of the row of tabs: QUIT TO TITLE keeps what was set and fades out to the title; EXIT, at home, leaves.</summary>
+    /// <summary>QUIT TO TITLE, at the end of the row of tabs in game: it keeps what was set and fades out to the title.</summary>
     private GameMode Quit()
     {
         Sound(menu => menu.SelectSound);
-        if (AtHomeScreen)
-            return Leave();
         LeaveForTitle();
         return this;
     }
@@ -1119,6 +1149,8 @@ public partial class OptionsMenuMode : GameMode
             Session.Player.NoteHeld(input);
         IOptionsLook look = _look ?? throw NotShown();
         look.Step(_row);
+        _tabsLook?.Corner.Show(CornerShown());
+        input = WithCornerTaps(input);
         if (_turning is { } turning && Ring is { } turnedFrom)
         {
             _turning = null;
