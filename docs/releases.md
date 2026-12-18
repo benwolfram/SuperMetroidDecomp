@@ -10,7 +10,9 @@ repository runs `.github/workflows/public-sync.yml` (`tools/public-sync.py`), wh
   public main.
 - **What it keeps:** the public repository's own `.github/workflows`, in place of the private one's. The release
   workflow, with its Discord announcement, lives there alone, and the public repository's `discord-sync.yml` mirrors
-  its own issues (its state on the public `discord-sync` branch); the private repository's workflows, this one and its
+  its own issues (its state on the public `discord-sync` branch), and its `private-mirror.yml` copies each of them,
+  with its edits, comments and state, into the private repository and nothing back (its state on the public
+  `private-mirror` branch; the copy's body starts with the public issue, as `MrJackSpade/SuperMetroidDecomp#N`); the private repository's workflows, this one and its
   `discord-sync.yml` among them, are never published.
 - **What releases it:** the same tag, pushed onto the public commit. The public repository's
   `.github/workflows/release.yml` runs on it, as below.
