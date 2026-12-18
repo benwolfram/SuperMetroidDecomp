@@ -8,7 +8,8 @@ repository runs `.github/workflows/public-sync.yml` (`tools/public-sync.py`), wh
   main where main's does, as a branch cut from main holds main's line up to where it was cut. The commit goes on top of that public branch, so it carries every change since the branch was last
   synced. A public branch not there yet is started from the public commit of the nearest earlier tag, or from the
   public main.
-- **What it keeps:** the public repository's own `.github/workflows`, in place of the private one's. The release
+- **What it keeps:** the public repository's own `.github/workflows`, its main's on every branch, in place of the private
+  one's: a branch started from an older tag's commit would otherwise release by that tag's workflows. The release
   workflow, with its Discord announcement, lives there alone, and the public repository's `discord-sync.yml` mirrors
   its own issues (its state on the public `discord-sync` branch), and its `private-mirror.yml` copies each of them,
   with its edits, comments, state and deletion, into the private repository and nothing back (its state on the public
