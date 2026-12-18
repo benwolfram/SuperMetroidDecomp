@@ -239,12 +239,14 @@ public partial class ShotsInDepth : Node2D
             _spitsLayer.Shown.Visible = false;
             foreach (Layer standing in _standingLayers.Values)
                 standing.Shown.Visible = false;
+            DrawOnlyWhatHolds();
             return;
         }
 
         if (!room.Session.Light.Shows(Look.InDepth))
         {
             ShowPictures(samus, room);
+            DrawOnlyWhatHolds();
             return;
         }
 
@@ -402,6 +404,7 @@ public partial class ShotsInDepth : Node2D
         }
 
         (_flare ??= new FlareInDepth(_shotsLayer.Scene, this)).Show(samus, InScene, given);
+        DrawOnlyWhatHolds();
 
         // A pirate's eye beam: a bolt across its picture's length, or the knot of its flare alone, and its light.
         void Zap(Node2D thing, ActorVisual visual)
@@ -566,6 +569,48 @@ public partial class ShotsInDepth : Node2D
         }
     }
 
+    /// <summary>
+    /// Draws each layer's scene only while it is shown and holds something seen. An empty scene is black and adds nothing
+    /// onto the room, yet each is drawn at the window's size, so drawing the empty ones every frame was all waste.
+    /// </summary>
+    private void DrawOnlyWhatHolds()
+    {
+        DrawOnlyWhatHolds(_shotsLayer, warming: false);
+        // The blasts made ready are drawn while they warm, shown or not (_Ready).
+        DrawOnlyWhatHolds(_blastsLayer, warming: _warming is not null);
+        DrawOnlyWhatHolds(_spitsLayer, warming: false);
+        foreach (Layer standing in _standingLayers.Values)
+            DrawOnlyWhatHolds(standing, warming: false);
+    }
+
+    /// <summary>
+    /// Hides <paramref name="layer"/> while its scene holds nothing seen, and draws the scene only while it is shown or,
+    /// <paramref name="warming"/>, drawn for what is made ready in it.
+    /// </summary>
+    private static void DrawOnlyWhatHolds(Layer layer, bool warming)
+    {
+        bool holds = HoldsSomethingSeen(layer.Scene);
+        layer.Shown.Visible &= holds;
+        SubViewport.UpdateMode mode = (layer.Shown.Visible || warming) && holds ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+        if (layer.Scene.RenderTargetUpdateMode != mode)
+            layer.Scene.RenderTargetUpdateMode = mode;
+    }
+
+    /// <summary>Whether anything under <paramref name="node"/> is drawn: a visible 3D form not being freed, under nothing hidden.</summary>
+    private static bool HoldsSomethingSeen(Node node)
+    {
+        foreach (Node child in node.GetChildren())
+        {
+            if (child is GeometryInstance3D { Visible: true } seen && !seen.IsQueuedForDeletion())
+                return true;
+            if (child is Node3D { Visible: false })
+                continue;
+            if (HoldsSomethingSeen(child))
+                return true;
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Whether <paramref name="shot"/>, shown by <paramref name="visual"/>, is one of her beam shots, which are drawn in
