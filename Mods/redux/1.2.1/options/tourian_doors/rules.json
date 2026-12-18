@@ -1,0 +1,4 @@
+{
+  "redux_big_boy_entered": { "on": "room_entered", "by": "rooms/tourian/big_boy.room", "records": ["baby_metroid_music_skipped"] },
+  "redux_baby_metroid_let_samus_go": { "on": "baby_metroid_let_go", "records": ["baby_metroid_let_samus_go"] }
+}

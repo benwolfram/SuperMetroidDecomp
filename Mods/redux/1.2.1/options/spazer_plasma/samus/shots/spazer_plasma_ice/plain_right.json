@@ -1,0 +1,93 @@
+{
+  "steps": [
+    {
+      "picture": "samus/shots/combined/ice/a23f.png",
+      "updates": 2,
+      "offset": {
+        "x": -4,
+        "y": -4
+      },
+      "cues": [
+        "size:8:4"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/ee12.png",
+      "updates": 2,
+      "offset": {
+        "x": -8,
+        "y": -4
+      },
+      "cues": [
+        "size:16:4"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/c3f7.png",
+      "updates": 2,
+      "offset": {
+        "x": -16,
+        "y": -4
+      },
+      "cues": [
+        "size:32:4"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/be3d.png",
+      "updates": 2,
+      "offset": {
+        "x": -16,
+        "y": -8
+      },
+      "cues": [
+        "size:32:10"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/e89f.png",
+      "updates": 2,
+      "offset": {
+        "x": -16,
+        "y": -12
+      },
+      "cues": [
+        "size:32:18"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/e8e2.png",
+      "updates": 2,
+      "offset": {
+        "x": -16,
+        "y": -17
+      },
+      "cues": [
+        "size:32:28"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/e925.png",
+      "updates": 2,
+      "offset": {
+        "x": -16,
+        "y": -19
+      },
+      "cues": [
+        "size:32:32"
+      ]
+    },
+    {
+      "picture": "samus/shots/combined/ice/e968.png",
+      "updates": 2,
+      "offset": {
+        "x": -16,
+        "y": -20
+      },
+      "cues": [
+        "size:32:34"
+      ]
+    }
+  ],
+  "loops_to": 7
+}

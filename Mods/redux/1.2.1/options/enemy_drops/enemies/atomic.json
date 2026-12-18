@@ -1,0 +1,14 @@
+{
+  "drops": {
+    "nothing": 0,
+    "minor": {
+      "pickups/small_energy.json": 0,
+      "pickups/big_energy.json": 75,
+      "pickups/missile.json": 60
+    },
+    "major": {
+      "pickups/super_missile.json": 60,
+      "pickups/power_bomb.json": 60
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "equipment": {
+    "base": {
+      "picture": "pause/redux_equipment_base.png",
+      "words": [
+        { "x": 194, "y": 72, "words": "pause_heading_suit", "lettering": "lettering/cut_13.json", "centred": false },
+        { "x": 42, "y": 72, "words": "pause_heading_supply", "lettering": "lettering/cut_13.json", "centred": false },
+        { "x": 195, "y": 104, "words": "pause_heading_misc", "lettering": "lettering/cut_13.json", "centred": false },
+        { "x": 42, "y": 120, "words": "pause_heading_beam", "lettering": "lettering/cut_13.json", "centred": false },
+        { "x": 192, "y": 152, "words": "pause_heading_boots", "lettering": "lettering/cut_14.json", "centred": false }
+      ]
+    },
+    "controls": {
+      "varia_suit": {
+        "y": 79,
+        "selector": { "y": 83 }
+      },
+      "gravity_suit": {
+        "y": 87,
+        "selector": { "y": 91 }
+      },
+      "morph_ball": {
+        "y": 111,
+        "selector": { "y": 115 }
+      },
+      "bombs": {
+        "y": 119,
+        "selector": { "y": 123 }
+      },
+      "spring_ball": {
+        "y": 127,
+        "selector": { "y": 131 }
+      },
+      "screw_attack": {
+        "y": 135,
+        "selector": { "y": 139 }
+      },
+      "hi_jump_boots": {
+        "y": 159,
+        "selector": { "y": 163 }
+      },
+      "space_jump": {
+        "y": 167,
+        "selector": { "y": 171 }
+      },
+      "speed_booster": {
+        "y": 175,
+        "selector": { "y": 179 }
+      }
+    },
+    "panels": {
+      "redux_items_found": {
+        "x": 16,
+        "y": 47,
+        "picture": "pause/redux_equipment_items_box.png",
+        "words": [
+          { "x": 26, "y": 0, "words": "redux_items_heading", "lettering": "lettering/cut_13.json", "centred": false },
+          { "x": 16, "y": 8, "words": "redux_items_found", "lettering": "pause/equipment_figures.json", "centred": false }
+        ]
+      },
+      "redux_play_time": {
+        "x": 160,
+        "y": 47,
+        "picture": "pause/redux_equipment_time_box.png",
+        "words": [
+          { "x": 34, "y": 0, "words": "redux_time_heading", "lettering": "lettering/cut_13.json", "centred": false },
+          { "x": 16, "y": 8, "words": "redux_play_time", "lettering": "pause/equipment_figures.json", "centred": false }
+        ]
+      }
+    }
+  }
+}

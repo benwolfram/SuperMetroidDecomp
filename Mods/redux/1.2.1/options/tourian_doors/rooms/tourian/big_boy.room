@@ -1,0 +1,37 @@
+{
+ "versions": {
+  "baby_metroid_music_skipped": {
+   "music": "tourian",
+   "music_set": "tourian",
+   "keeps_music": false
+  }
+ },
+ "things": {
+  "BabyMetroid": {
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "baby_metroid_music_skipped"
+     }
+    ]
+   }
+  },
+  "Sidehopper": {
+   "present_when": {
+    "none": [
+     {
+      "fact_recorded": "baby_metroid_music_skipped"
+     }
+    ]
+   }
+  },
+  "BlueCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "held_shut_by": {
+    "fact_recorded": "baby_metroid_let_samus_go"
+   },
+   "remembered": "plain",
+   "remembered_as": "big_boy_grey_door_facing_left"
+  }
+ }
+}

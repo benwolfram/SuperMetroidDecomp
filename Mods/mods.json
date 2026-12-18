@@ -20,7 +20,8 @@
       "versions": {
         "1.0.0": "[1.5.0-test, 2.1.0-unstable)",
         "1.1.0": "[1.5.0-test, 2.1.0-unstable)",
-        "1.2.0": "2.1.0-unstable"
+        "1.2.0": "2.1.0-unstable",
+        "1.2.1": "2.1.0-unstable"
       },
       "options": [
         {
@@ -128,7 +129,7 @@
         {
           "id": "missile_station",
           "name": "Missile Station",
-          "description": "Missile stations refill Super Missiles and Power Bombs too, even when full.",
+          "description": "Missile stations refill Super Missiles and Power Bombs too, so they work when the Missiles alone are full.",
           "on": true
         },
         {

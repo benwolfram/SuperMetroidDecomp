@@ -1,0 +1,12 @@
+{
+ "things": {
+  "BlueCap": {
+   "definition": "objects/door_cap_grey_left.json",
+   "held_shut_by": {
+    "fact_recorded": "baby_metroid_let_samus_go"
+   },
+   "remembered": "plain",
+   "remembered_as": "dust_torizo_grey_door_facing_left"
+  }
+ }
+}
