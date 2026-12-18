@@ -392,7 +392,8 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// <summary>
     /// The input of the update before this one on which the player was to be seen in play: an update of their room's,
     /// whether or not they were played in it, or one of whatever shows them between rooms and says so
-    /// (<see cref="SeeInput"/>). What takes a press made an update too soon reads it here.
+    /// (<see cref="SeeInput"/>): on one they were played in, the input as they were played with it, and otherwise as it
+    /// was given. What takes a press made an update too soon reads it here.
     /// </summary>
     public GameInput InputBefore { get; private set; } = GameInput.None;
 
@@ -404,8 +405,17 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     public void SeeInput(GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        InputBefore = input;
+        InputBefore = _playedNow ? _input : input;
+        _playedNow = false;
     }
+
+    /// <summary>
+    /// Whether the player has been played on this update (<see cref="BeginUpdate"/>), so that the input they were played
+    /// with, as the game settled it (<see cref="Core.GameDefinition.InputOfPlay"/>), is the one a later update reads as
+    /// the one before: a press of a scheme's own button that play reads as the attack is a press of the attack there too
+    /// (#5244).
+    /// </summary>
+    private bool _playedNow;
 
     /// <summary>What the player is doing.</summary>
     public PlayerState State => (PlayerState)States.Current;
@@ -953,6 +963,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         if (Room.Content.Layings != _valuesLaying)
             ReadDataFile(Room.Content);
         _input = input;
+        _playedNow = true;
         AimAsUpdateBegan = Aim;
 
         // An interruption still waiting as an update begins has waited an update more: one a state held off, one
