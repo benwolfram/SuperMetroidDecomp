@@ -145,13 +145,18 @@ public sealed partial class Options
     /// <summary>
     /// The version of the file's layout. 1 from #4747, when the player's directions became controls the player binds:
     /// a file before it holds the directions' standard buttons of then, which no player chose, and they are read as
-    /// unbound, to be given the standard buttons of now.
+    /// unbound, to be given the standard buttons of now. 2 from when the menus' cancel stopped being Z wherever a game's
+    /// standard buttons put it elsewhere: a file before it whose cancel is that standard of then, Z alone, has it read
+    /// as unbound in the same way; one the player bound otherwise is kept.
     /// </summary>
     [JsonName("Version")]
     private int? KeptVersion { get; set; }
 
     /// <summary>The version of the file's layout this game writes (<see cref="Version"/>).</summary>
-    private const int CurrentVersion = 1;
+    private const int CurrentVersion = 2;
+
+    /// <summary>The menus' cancel's standard buttons before version 2 of the file's layout (<see cref="KeptVersion"/>).</summary>
+    private static readonly string[] CancelBeforeVersion2 = ["key:Z"];
 
     /// <summary>
     /// How the controllers' sticks are read as directions, as the game's settings put it while it is played (#4747);
@@ -197,12 +202,16 @@ public sealed partial class Options
                 options.KeptVersion = CurrentVersion;
 
             // A file older than the version's own has none, and is of version 0.
-            if ((options.KeptVersion ?? 0) < CurrentVersion)
+            int kept = options.KeptVersion ?? 0;
+            if (kept < 1)
             {
                 foreach (GameAction direction in GameAction.Directions)
                     options.Bindings.Remove(direction.Name);
-                options.KeptVersion = CurrentVersion;
             }
+
+            if (kept < 2 && options.Bindings.TryGetValue(GameAction.Cancel.Name, out List<string>? cancel) && cancel.SequenceEqual(CancelBeforeVersion2))
+                options.Bindings.Remove(GameAction.Cancel.Name);
+            options.KeptVersion = CurrentVersion;
 
             foreach ((string control, List<string> buttons) in gameStandard)
                 options.Bindings.TryAdd(control, [.. buttons]);

@@ -163,7 +163,7 @@ public static class Actions
     public static Dictionary<string, List<string>> StandardBindings => new()
     {
         [GameAction.Confirm.Name] = ["key:X"],
-        [GameAction.Cancel.Name] = ["key:Z"],
+        [GameAction.Cancel.Name] = ["key:C"],
         [Controls.A] = ["key:X", "face:1"],
         [Controls.B] = ["key:C", "face:0"],
         [Controls.X] = ["key:Z", "face:3"],
