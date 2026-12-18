@@ -27,7 +27,7 @@ internal static partial class Program
     /// <summary>The diagnostic's own build of the game, beside this one.</summary>
     private const string Game = "SuperMetroidRebirthDemos.exe";
 
-    /// <summary>What the game says, before its folder, once its play is over: the engine's DiagnosticHost.PlayedLine.</summary>
+    /// <summary>What the diagnostic's build says, before its folder, once its play is over: its DiagnosticHost.PlayedLine.</summary>
     private const string PlayedLine = "[diagnostic] played ";
 
     /// <summary>The folder within the run's folder the parts to send are written into.</summary>
