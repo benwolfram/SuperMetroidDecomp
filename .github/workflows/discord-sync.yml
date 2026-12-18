@@ -6,7 +6,7 @@ name: Discord sync
 # events are passed over; reopening it, or a manual run, makes one for it. This repository's other issues are not
 # mirrored: the public repository mirrors its own.
 #
-# Each post carries the forum's PR tag. It is named "#<number> <title>": the repository's name, which Kairo's script puts
+# Lines of Claude Code attribution are left out of every post and comment. Each post carries the forum's PR tag. It is named "#<number> <title>": the repository's name, which Kairo's script puts
 # first for the forum its apps share, is left out.
 #
 # The Discord message IDs are committed to the discord-sync branch, not to main as Kairo's are, so that main's history is
@@ -75,9 +75,18 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import os
+          import re
           import sync
 
           sync.thread_name = lambda issue: sync.clip(f"#{issue['number']} {issue['title']}", 100)
+          # Claude Code's attribution is never posted: a line naming Claude Code or linking to it ("Generated with
+          # [Claude Code](https://claude.com/claude-code)"), or a trailer crediting Claude or Anthropic ("Co-Authored-By:
+          # Claude <noreply@anthropic.com>"). Every post and comment is rendered by sync.render.
+          ATTRIBUTION = re.compile(r"claude[ -]?code|claude\.(?:ai|com)/|^\s*[\w-]+-by\s*:.*\b(?:claude|anthropic)\b",
+                                   re.IGNORECASE)
+          render = sync.render
+          sync.render = lambda body, url: render(
+              "\n".join(line for line in (body or "").splitlines() if not ATTRIBUTION.search(line)), url)
           issue = sync.github(f"/issues/{os.environ['ISSUE_NUMBER']}")
           if "pull request" not in [label["name"] for label in issue["labels"]]:
               print(f"Issue #{issue['number']} is not a pull request's ticket: only those are mirrored from here")
