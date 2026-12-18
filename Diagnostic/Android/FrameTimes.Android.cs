@@ -35,6 +35,15 @@ public sealed partial class FrameTimes
         _screen.Say(Words(DiagnosticWords.Intro));
     }
 
+    /// <summary>
+    /// The window takes presses while the run waits to begin and once its report is ready (<see cref="TakesPresses"/>):
+    /// the run's own start shuts it to every press, which would leave nothing to begin the run with.
+    /// </summary>
+    public override void _EnterTree() => TakesPresses(true);
+
+    /// <summary>Whether the window takes presses: never while the demos play, so that none reaches what is played.</summary>
+    private void TakesPresses(bool takes) => GetWindow().GuiDisableInput = !takes;
+
     /// <summary>Any button starts the run before it, and saves its report after it.</summary>
     public override void _Input(InputEvent @event)
     {
@@ -53,6 +62,7 @@ public sealed partial class FrameTimes
     {
         _device = new DeviceRecording();
         AddChild(_device);
+        TakesPresses(false);
         Waits = false;
         _playing = true;
         (_gcPaused, _gcs) = (GC.GetTotalPauseDuration(), GC.CollectionCount(0));
@@ -63,6 +73,7 @@ public sealed partial class FrameTimes
     {
         StopRecording(folder);
         _report = folder;
+        TakesPresses(true);
         _status!.Visible = true;
         _screen!.Say(Words(DiagnosticWords.Ready));
     }

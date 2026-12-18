@@ -30,8 +30,11 @@ public sealed partial class DeviceRecording : Node
 
     private GodotObject? _activity, _power, _battery;
 
-    /// <summary>Whether Android tells how hot it says it is: from Android 10.</summary>
-    private readonly bool _tellsHeat = int.Parse(OS.GetVersion().Split('.')[0], CultureInfo.InvariantCulture) >= 10;
+    /// <summary>The seconds since the last row.</summary>
+    private double _sinceRow;
+
+    /// <summary>Whether Android tells how hot it says it is: from Android 10, its API level 29, which Godot gives first of its version.</summary>
+    private readonly bool _tellsHeat = int.Parse(OS.GetVersion().Split('.')[0], CultureInfo.InvariantCulture) >= 29;
 
     /// <inheritdoc/>
     public override void _Ready()
@@ -50,9 +53,19 @@ public sealed partial class DeviceRecording : Node
             _rows.Append(CultureInfo.InvariantCulture, $",cpu{core}_mhz");
         _rows.Append('\n');
 
-        var every = new Timer { Name = "Second", WaitTime = 1, Autostart = true };
-        every.Timeout += Sample;
-        AddChild(every);
+        Sample();
+    }
+
+    /// <summary>
+    /// A row each second, counted by the frames' own time: the game's Android engine is built without Godot's timer,
+    /// which the game does not use (Tools/AndroidEngine/rebirth.gdbuild). A frame longer than a second gives one row.
+    /// </summary>
+    public override void _Process(double delta)
+    {
+        _sinceRow += delta;
+        if (_sinceRow < 1)
+            return;
+        _sinceRow %= 1;
         Sample();
     }
 
