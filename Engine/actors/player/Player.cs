@@ -1657,7 +1657,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         HurtAt = Room.Session.Clock.Updates;
         OnHurt(hit, SideOf(hit));
         if (Room.AnswersMoments)
-            Room.Happens(RoomMoments.PlayerHurt, hit.Source is Godot.Node source ? source.Name : "");
+            Room.Happens(RoomMoments.PlayerHurt, hit.SourceName);
         return HitResult.Hurt;
     }
 

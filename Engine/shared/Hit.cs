@@ -45,8 +45,25 @@ public sealed record Hit
     /// </summary>
     public PixelPosition? At { get; init; }
 
-    /// <summary>Whoever caused the hit, when its target needs to know: the launcher of a shot, not the shot.</summary>
-    public object? Source { get; init; }
+    /// <summary>
+    /// Whoever caused the hit, when its target needs to know: the launcher of a shot, not the shot. A shot outlives
+    /// its launcher, as a diver's debris goes on after the diver has gone, so the launcher may have left the game by
+    /// the time the hit lands; its name is taken as it is given (<see cref="SourceName"/>).
+    /// </summary>
+    public object? Source
+    {
+        get => _source;
+        init
+        {
+            _source = value;
+            SourceName = value is Godot.Node node ? node.Name : "";
+        }
+    }
+
+    private readonly object? _source;
+
+    /// <summary>The name in the game of whoever caused the hit, as it was when the hit was given it; empty for none, or one that is no node.</summary>
+    public string SourceName { get; private init; } = "";
 
     /// <summary>Where it came from: the place of what delivered it (<see cref="At"/>) or, for a blow of a body, of whoever struck (<see cref="Source"/>); null where neither has one.</summary>
     public PixelPosition? From => At ?? (Source as Collision.ICollisionOwner)?.Position;

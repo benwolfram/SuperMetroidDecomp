@@ -205,6 +205,29 @@ public sealed class CombatChecks
         Expect.Equal(0, world.Room.Projectiles.Count);
     }
 
+    /// <summary>
+    /// #5236: a shot goes on after whoever launched it has left the game, as a diver's debris does once the diver has
+    /// burrowed away; when it hurts the player, the moment is by the name the launcher had.
+    /// </summary>
+    [Check]
+    public void AShotWhoseLauncherIsGoneHurtsThePlayerByTheLaunchersName()
+    {
+        using var world = new StandInWorld(OpenRoom).StartAt(24, 80);
+        world.Room.Rules.Add(new MomentRule { On = "player_hurt", By = "Thrower", Records = ["hurt_by_thrower"] });
+        world.Setup();
+        var thrower = new Godot.Node2D { Name = "Thrower" };
+        var shot = Projectile.Of(
+            new Hit(10, HitSide.Enemies, new HitKind("debris")) { Source = thrower }, PixelPosition.FromWhole(60, 72),
+            new PixelVelocity(Pixels.FromWhole(-4), Pixels.Zero), new ProjectileSettings(), launcher: null);
+        world.Room.Spawn(shot);
+        thrower.Free();
+
+        world.Step(20);
+
+        Expect.Equal(89, world.Player.Inventory.Amount(Inventory.Energy));
+        Expect.True(world.Session.Progress.Has("hurt_by_thrower"));
+    }
+
     [Check]
     public void APiercingShotGoesOnThroughAndHurtsEachEnemyOnce()
     {
