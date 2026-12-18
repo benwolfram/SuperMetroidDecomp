@@ -195,31 +195,77 @@ public partial class GameLoop : Node
         }
     }
 
-    /// <summary>Begins the game the project names, played from the player's devices, its assets being there.</summary>
+    /// <summary>
+    /// Begins the game the project names, played from the player's devices, its assets being there: settles the renderer
+    /// and has the game's shaders drawn, and then opens it (<see cref="Open"/>).
+    /// </summary>
     private void Begin(GameDefinition definition)
     {
         try
         {
             // An exported game takes arguments it does not know of among its own; one started from the editor, after "--".
             string[] arguments = [.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()];
-            string recordings = PlayerFiles.PathOf("recordings");
 
             // Started with --diagnose, or by Android's diagnostic app, the game plays its diagnostic run, from the
             // player's files as ever, unattended, every frame timed (#4907, #4942).
             AndroidDiagnostic? app = AndroidDiagnostic.Asking();
             bool diagnosing = FrameTimes.IsAsked(arguments) || app is not null;
+            if (diagnosing)
+                definition = definition.CreateDiagnosticGame();
 
-            // On Android the player is asked where to keep the saves, the mods and the options before play opens any
-            // (#5091): once, and again as they ask to be or where the folder chosen cannot be reached. A diagnostic run
-            // is unattended, and a recording has a folder of its own.
-            if (!diagnosing && InputPlayback.AskedFile(arguments) is null && PlayerFiles.Choice is { } choice && ChosenFolderScreen.IsDue(choice))
+            // The renderer is settled before anything is drawn, from the player's options as they can be read before the
+            // folder they are kept in is chosen, which is then asked for just before the title (#5169); where the options in
+            // the folder chosen name another, the game starts again with it as it opens. A recording's options are its own,
+            // read as it opens, which settles the renderer from them.
+            Options before = OptionsBeforePlay(definition);
+            if (InputPlayback.AskedFile(arguments) is null && SettleRenderer(definition, before, diagnosing))
+                return;
+
+            // The game's shaders are drawn once before play where what this computer has compiled of them is not what is
+            // used now, so that none is compiled in play: once the renderer is settled, before anything of the game
+            // runs, and outside its updates, so that a recording plays the same whether or not they are drawn.
+            ContentLibrary content = ContentLibrary.ForProject();
+            if (Renderer.Draws)
+                ShaderSetup.KeepMaterials();
+            if (ShaderSetup.IsNeeded)
             {
-                AddChild(ChosenFolderScreen.Of(WordsBeforePlay(definition, OptionsBeforePlay(definition), ContentLibrary.ForProject()), choice, () => Begin(definition)));
+                // A start that ended drawing one says so first, and draws them again as the player goes on (#4970).
+                GameText words = WordsBeforePlay(definition, before, content);
+                void Draw() => AddChild(ShaderSetup.Of(words, () => Open(definition, arguments, app, diagnosing, content), Fail));
+                if (ShaderCrash.OfDevice.Left() is null)
+                    Draw();
+                else
+                    AddChild(ShaderCrashScreen.Of(words, ShaderCrash.OfDevice, Draw));
                 return;
             }
 
-            if (diagnosing)
-                definition = definition.CreateDiagnosticGame();
+            Open(definition, arguments, app, diagnosing, content);
+        }
+        catch (Exception exception)
+        {
+            Fail(exception);
+        }
+    }
+
+    /// <summary>
+    /// Opens the game once its renderer is settled and its shaders drawn: asks where the player's files are kept, where it
+    /// has to, reads them, and plays.
+    /// </summary>
+    private void Open(GameDefinition definition, string[] arguments, AndroidDiagnostic? app, bool diagnosing, ContentLibrary content)
+    {
+        try
+        {
+            // On Android the player is asked where to keep the saves, the mods and the options before play opens any
+            // (#5091), just before the title (#5169): once, and again as they ask to be or where the folder chosen cannot
+            // be reached. A diagnostic run is unattended, and a recording has a folder of its own.
+            if (!diagnosing && InputPlayback.AskedFile(arguments) is null && PlayerFiles.Choice is { } choice && ChosenFolderScreen.IsDue(choice))
+            {
+                AddChild(ChosenFolderScreen.Of(WordsBeforePlay(definition, OptionsBeforePlay(definition), content), choice,
+                    () => Open(definition, arguments, app, diagnosing, content)));
+                return;
+            }
+
+            string recordings = PlayerFiles.PathOf("recordings");
 
             // Started with --play, a recording is played: from the player's files it started from, put in a folder of
             // their own, which the game then keeps its files in.
@@ -243,51 +289,40 @@ public partial class GameLoop : Node
             }
 
             Options options = Options.Load(PlayerFiles.PathOfPlay(PlayerFiles.OptionsFile), definition.StandardBindings);
-
-            // Started with another renderer than one newly chosen, the game starts again with it, before anything of it
-            // is shown or heard: Godot reads its renderer only as it starts. One it started with already, or one Godot
-            // fell back from as it started, is not started again.
-            _choosesRenderer = Renderer.AreChosen;
-            if (_choosesRenderer)
-            {
-                _machineRenderer = Renderer.ForMachine();
-                // A diagnostic run is not: its host would lose the game it started (#4907).
-                if (SetRenderer(definition, new SettingValues(options.Settings)) && Renderer.StartsAsChosen && !diagnosing
-                    && _rendererSet?.Renderer is { } chosen && chosen != Renderer.Running)
-                {
-                    GD.Print($"Starting again with the renderer chosen, {chosen}, in place of {Renderer.Running}.");
-                    Renderer.StartAgain();
-                    return;
-                }
-
-                Renderer.NoteStarted(_rendererSet?.Renderer);
-            }
-
-            // The game's shaders are drawn once before play where what this computer has compiled of them is not what is
-            // used now, so that none is compiled in play: once the renderer is settled, before anything of the game
-            // runs, and outside its updates, so that a recording plays the same whether or not they are drawn.
-            ContentLibrary content = ContentLibrary.ForProject();
-            var started = new Started(definition, options, content, saves, mods, diagnosing, DiagnosticHost.IsAsked(arguments), app);
-            if (Renderer.Draws)
-                ShaderSetup.KeepMaterials();
-            if (ShaderSetup.IsNeeded)
-            {
-                // A start that ended drawing one says so first, and draws them again as the player goes on (#4970).
-                GameText words = WordsBeforePlay(definition, options, content);
-                void Draw() => AddChild(ShaderSetup.Of(words, () => Play(started), Fail));
-                if (ShaderCrash.OfDevice.Left() is null)
-                    Draw();
-                else
-                    AddChild(ShaderCrashScreen.Of(words, ShaderCrash.OfDevice, Draw));
+            if (SettleRenderer(definition, options, diagnosing))
                 return;
-            }
 
-            Play(started);
+            Play(new Started(definition, options, content, saves, mods, diagnosing, DiagnosticHost.IsAsked(arguments), app));
         }
         catch (Exception exception)
         {
             Fail(exception);
         }
+    }
+
+    /// <summary>
+    /// Settles the renderer the game is drawn with from <paramref name="options"/>: where it is another than Godot started
+    /// with, in an exported game, the game starts again with it, before anything of it is shown or heard, as Godot reads its
+    /// renderer only as it starts; one it started with already, or one Godot fell back from as it started, is not started
+    /// again, and neither is a diagnostic run, whose host would lose the game it started (#4907). Answers whether it starts
+    /// again.
+    /// </summary>
+    private bool SettleRenderer(GameDefinition definition, Options options, bool diagnosing)
+    {
+        _choosesRenderer = Renderer.AreChosen;
+        if (!_choosesRenderer)
+            return false;
+        _machineRenderer = Renderer.ForMachine();
+        if (SetRenderer(definition, new SettingValues(options.Settings)) && Renderer.StartsAsChosen && !diagnosing
+            && _rendererSet?.Renderer is { } chosen && chosen != Renderer.Running)
+        {
+            GD.Print($"Starting again with the renderer chosen, {chosen}, in place of {Renderer.Running}.");
+            Renderer.StartAgain();
+            return true;
+        }
+
+        Renderer.NoteStarted(_rendererSet?.Renderer);
+        return false;
     }
 
     /// <summary>The saved games kept with the game.</summary>

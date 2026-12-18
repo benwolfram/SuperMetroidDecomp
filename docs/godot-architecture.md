@@ -666,7 +666,8 @@ placed from the `ShownView` and fills the display, not the standard screen.
   device the game takes them in as it starts (`PlayerFiles.TakeIntoGame`): the saves and the mods in place of any there,
   the options where it has none. On Android, which deletes that folder as the game is uninstalled, the player may choose
   another, of their own, for all three (#5091, `ChosenFolder`, `PlayerFiles.PathOfPlay`): the game asks before
-  anything of them is opened (`ChosenFolderScreen`), the first time it starts, when the player asks from the options, and
+  anything of them is opened (`ChosenFolderScreen`), just before the title, once the assets are made and the shaders drawn
+  (#5169), the first time it starts, when the player asks from the options, and
   when the folder chosen cannot be reached, and moves what it has into the folder picked. Where that holds the game's
   saves, mods or options already, the player says which to go on with, and the others are kept there under another name; a
   folder with another program's `saves`, `mods` or `options.json` in it is left alone and not taken. The choice is recorded in the game's own
