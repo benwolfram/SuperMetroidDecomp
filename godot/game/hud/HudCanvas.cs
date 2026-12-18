@@ -50,12 +50,14 @@ public partial class HudCanvas : Node2D
         /// <summary>How far a glow reaches past what it is about, in the HUD's pixels, as the glow maps are made; and the light of a rectangle's each copy.</summary>
         private const int Reach = 2;
 
-        /// <summary>How bright the glow is at most, which a glow map holds its light as a share of; and how much of it shows.</summary>
-        private const float Most = 0.6f, Strength = 0.252f;
+        /// <summary>How bright the glow is at most, which a glow map holds its light as a share of.</summary>
+        private const float Most = 0.6f;
 
+        /// <summary>The glow as light added to what lies under it, tinted, as much of it as shows (<c>STRENGTH</c>).</summary>
         private const string Code = """
             shader_type canvas_item;
             render_mode blend_premul_alpha, unshaded;
+            const float STRENGTH = 0.252;
             varying vec4 tint;
             void vertex() { tint = COLOR; }
             void fragment() { COLOR = vec4(texture(TEXTURE, UV).rgb * tint.rgb * STRENGTH, 0.0); }
@@ -63,10 +65,7 @@ public partial class HudCanvas : Node2D
 
         private HudDrawing _drawing = new();
 
-        public HudGlow() => Material = new ShaderMaterial
-        {
-            Shader = KeptShaders.Of(Code.Replace("STRENGTH", Strength.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)),
-        };
+        public HudGlow() => Material = new ShaderMaterial { Shader = KeptShaders.Of(Code) };
 
         public void Show(HudDrawing drawing)
         {
