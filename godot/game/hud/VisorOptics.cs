@@ -13,14 +13,21 @@ public static class VisorOptics
 {
     /// <summary>
     /// What the visor's shaders share: where what is seen at a place of the screen lies on the glass, curved by so much; and
-    /// how dark the room is there, none of it in the middle.
+    /// how dark the room is there, none of it in the middle. The glass is seen from inside, so it curves around the eye: what
+    /// is on it bows toward the middle of each edge, and its corners stay in the screen's corners.
     /// </summary>
     public const string Shared = """
 
-vec2 bend(vec2 q, float k) { vec2 p = q - 0.5; return 0.5 + p * (1.0 + k * dot(p, p)); }
+vec2 bend(vec2 q, float k) { vec2 p = q - 0.5; return 0.5 + p * (1.0 - k * dot(p, p)) / (1.0 - 0.5 * k); }
 float corners(vec2 q) { return 0.55 * smoothstep(0.25, 0.65, length((q - 0.5) * vec2(1.0, 0.8))); }
 
 """;
+
+    /// <summary>
+    /// How much nearer the middle the glass curved by <paramref name="k"/> shows what lies at its middle; nothing in its
+    /// corners moves, so this is the furthest it moves anything.
+    /// </summary>
+    public static float Nearest(float k) => 1 - 0.5f * k;
 
     /// <summary>How long a part takes to power on, in seconds: from then it is open, a flare dying away.</summary>
     public const float OpenSeconds = Dot + Opens;

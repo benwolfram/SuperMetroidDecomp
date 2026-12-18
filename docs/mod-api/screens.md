@@ -401,6 +401,7 @@ What the HUD styles other than CLASSIC show the HUD by: FLOATING over the room, 
 | `map_border` | a [PlacedPictureData](#placedpicturedata) | The edges of the map the strip draws, its top and its right, and where they lie. |
 | `edge` | text | The colour of the dark edge drawn about what has no picture of its own: a bar, a dot, the map. |
 | `light_margin` | a whole number | How far past each part of the HUD the visor lights, in pixels. |
+| `visor_inset` | a whole number | How much further in from the display's edges the VISOR style lays the HUD than FLOATING does, in pixels, each way: a visor's HUD sits inside its rim, not against the edge of what is seen. |
 | `selection` | text | The colour of the mark about the item selected. |
 | `marker` | a [HudMarkerData](#hudmarkerdata) | Where the mark about the item selected lies. |
 | `countdown` | a [HudCountdownData](#hudcountdowndata) | Where the visor shows the escape's countdown. |

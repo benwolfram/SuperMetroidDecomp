@@ -19,6 +19,12 @@ public sealed partial class HudStylesData
     /// <summary>How far past each part of the HUD the visor lights, in pixels.</summary>
     public int LightMargin { get; set; }
 
+    /// <summary>
+    /// How much further in from the display's edges the VISOR style lays the HUD than FLOATING does, in pixels, each way: a
+    /// visor's HUD sits inside its rim, not against the edge of what is seen.
+    /// </summary>
+    public int VisorInset { get; set; }
+
     /// <summary>The colour of the mark about the item selected.</summary>
     public string Selection { get; set; } = "";
 

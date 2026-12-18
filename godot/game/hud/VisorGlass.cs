@@ -30,12 +30,16 @@ public partial class VisorGlass : Node2D
     /// <summary>How long a part powered on long ago has been on, for one that is simply there.</summary>
     public const float LongOn = 10;
 
-    /// <summary>How much nearer the middle the glass shows what lies in the display's corners, the furthest it moves anything.</summary>
-    private const float Nearest = 1 / (1 + 0.22f * 0.5f);
+    /// <summary>How much the glass curves what is lit on it, its shader's <c>curve</c>.</summary>
+    private const float Curve = 0.12f;
+
+    /// <summary>How much nearer the middle the glass shows what lies at its middle, the furthest it moves anything.</summary>
+    private static readonly float Nearest = VisorOptics.Nearest(Curve);
 
     private const string Code = """
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
+uniform float curve;
 uniform sampler2D drawn : filter_linear, repeat_disable;
 uniform vec4 parts[8];
 uniform vec4 shown[8];
@@ -53,7 +57,7 @@ vec4 H(vec2 q) { return textureLod(drawn, q, 0.0); }
 void vertex() { mine = int(COLOR.r * 255.0 + 0.5); }
 
 void fragment() {
-	vec2 q = bend(SCREEN_UV - motion / screen_px, 0.22);
+	vec2 q = bend(SCREEN_UV - motion / screen_px, curve);
 	int part = -1;
 	for (int i = 0; i < part_count; i++) {
 		vec4 R = parts[i];
@@ -109,6 +113,7 @@ void fragment() {
         (Name, Material) = ("Visor", _look);
         AddChild(_drawn);
         _look.SetShaderParameter("drawn", _drawn.GetTexture());
+        _look.SetShaderParameter("curve", Curve);
     }
 
     /// <summary>What is laid in this is what it shows, placed as it would be beside the glass.</summary>
@@ -160,7 +165,7 @@ void fragment() {
         QueueRedraw();
     }
 
-    /// <summary>What of the display a part from <paramref name="from"/> to <paramref name="to"/>, as shares of it, may show on once the glass has curved it nearer the middle and shifted it.</summary>
+    /// <summary>What of the display a part from <paramref name="from"/> to <paramref name="to"/>, as shares of it, may show on once the glass has curved it nearer the middle (or not at all, in a corner) and shifted it.</summary>
     private static Rect2 OnDisplay(Vector2 from, Vector2 to, Vector2 motion, Vector2 screen)
     {
         var middle = new Vector2(0.5f, 0.5f);
