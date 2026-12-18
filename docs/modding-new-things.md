@@ -5,8 +5,8 @@
 [How mods are made](making-mods.md) is where to begin. [Making mods](modding.md) says what a mod is, how its files are laid over the game's and how it is published. This guide is
 for what a mod adds: enemies, items, rooms, rules and code. It needs game version 2.1.0 or later.
 
-The project's own **Example** mod ([`Mods/example/1.1.0`](../Mods/example/1.1.0)) does each thing this guide tells of, with
-comments. Its folder is the best place to start from.
+The project's **Example** mod ([`csharp/test-fixtures/example-mod/example/1.1.0`](../csharp/test-fixtures/example-mod/example/1.1.0)), kept with the game's checks and offered to no one,
+does each thing this guide tells of, with comments. Its folder is the best place to start from.
 
 Most of it is data, with no code. Try data first: it is shorter, and it cannot hang or fail while the game is played.
 

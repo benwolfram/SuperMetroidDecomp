@@ -13,41 +13,6 @@
         "code"
       ]
     },
-    "example": {
-      "name": "Example",
-      "author": "MrJackSpade",
-      "description": "An example of each thing a mod can do, and of how to publish one. Its files say how each is done.",
-      "versions": {
-        "1.0.0": "[1.5.0-test, 2.1.0-unstable)",
-        "1.1.0": "2.1.0-unstable"
-      },
-      "options": [
-        {
-          "id": "new_things",
-          "name": "New Things",
-          "description": "A room past the Landing Site, with a new enemy and a new item in it. All data, no code.",
-          "on": true
-        },
-        {
-          "id": "rules",
-          "name": "Rules",
-          "description": "Decisions of play answered otherwise, and something that follows an enemy's death. All data.",
-          "on": false
-        },
-        {
-          "id": "code",
-          "name": "Code",
-          "description": "A boss, its arena, a way to play and a page of its own, whose behaviour is Luau code.",
-          "on": true
-        }
-      ],
-      "tags": [
-        "example",
-        "words",
-        "rooms",
-        "code"
-      ]
-    },
     "redux": {
       "name": "Super Metroid Redux",
       "author": "ShadowOne333",

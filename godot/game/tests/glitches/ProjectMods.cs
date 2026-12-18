@@ -5,26 +5,37 @@ using Godot;
 namespace Game.Tests.Glitches;
 
 /// <summary>
-/// The project's own mods, its repository's <c>Mods</c> folder (#4860), installed for a check: each at its newest
-/// version, its files and its manifest as the game installs it from the repository, so that what the check plays is what
-/// the players install, with the options the check names switched on and the rest off (#4859).
+/// The project's own mods, its repository's <c>Mods</c> folder (#4860), and the example mod kept with the checks'
+/// fixtures, offered to no player (#5199), installed for a check: each at its newest version, its files and its manifest
+/// as the game installs it from the repository, so that what the check plays is what the players install, with the
+/// options the check names switched on and the rest off (#4859).
 /// </summary>
 public static class ProjectMods
 {
+    /// <summary>The folders, from the repository's top, that hold mods and their version manifest: the project's, and the example mod's.</summary>
+    private static readonly string[] Repositories = [ModRepository.Folder, Path.Combine("csharp", "test-fixtures", "example-mod")];
+
     /// <summary>Installs the project's mods <paramref name="wanted"/> into <paramref name="folder"/>, the first laid over the rest.</summary>
-    /// <exception cref="InvalidDataException">The project's version manifest holds no mod of one of the ids.</exception>
+    /// <exception cref="InvalidDataException">Not one of the version manifests holds a mod of one of the ids, or more than one does.</exception>
     /// <exception cref="KeyNotFoundException">A mod has no option named.</exception>
     public static InstalledMods InstallInto(string folder, IReadOnlyList<ProjectMod> wanted)
     {
         ArgumentNullException.ThrowIfNull(wanted);
         var mods = new InstalledMods(folder, ProjectDefinition.Loaded.IsLookOrSound);
-        string top = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", ModRepository.Folder));
-        var manifest = new Rebirth.Values.ModRepositoryData();
-        manifest.Deserialize(File.ReadAllText(Path.Combine(top, ModRepository.Manifest)));
+        (string Top, Rebirth.Values.ModRepositoryData Manifest)[] repositories = [.. Repositories.Select(repository =>
+        {
+            string top = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"), "..", repository));
+            var manifest = new Rebirth.Values.ModRepositoryData();
+            manifest.Deserialize(File.ReadAllText(Path.Combine(top, ModRepository.Manifest)));
+            return (top, manifest);
+        })];
         foreach ((string id, IReadOnlyList<string> on) in wanted)
         {
-            Rebirth.Values.RepositoryModData mod = manifest.Mods.TryGetValue(id, out Rebirth.Values.RepositoryModData? found) ? found
-                : throw new InvalidDataException($"The project's {ModRepository.Manifest} holds no mod \"{id}\".");
+            (string top, Rebirth.Values.ModRepositoryData manifest)[] holding = [.. repositories.Where(repository => repository.Manifest.Mods.ContainsKey(id))];
+            if (holding.Length != 1)
+                throw new InvalidDataException($"{holding.Length} of the checks' mod repositories hold a mod \"{id}\", not one.");
+            (string top, Rebirth.Values.ModRepositoryData manifest) = holding[0];
+            Rebirth.Values.RepositoryModData mod = manifest.Mods[id];
             (string version, string range) = mod.Versions.MaxBy(each => NuGetVersion.Parse(each.Key));
             Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, version, range, GitHub.Project);
             string files = Path.Combine(top, id, version);

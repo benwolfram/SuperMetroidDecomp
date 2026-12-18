@@ -165,4 +165,4 @@ Juega cualquier partida, y ahí está, en el lugar de aterrizaje.
 | cambiar lo que hay: imágenes, música, palabras, valores | [Hacer mods](modding.es.md) |
 | darle opciones, vistas previas y etiquetas, y publicarlo | [Hacer mods](modding.es.md) |
 | buscar una función, un archivo, un ajuste o un nombre | [La referencia](mod-api/README.md) |
-| leer un mod que hace cada cosa | [El mod Example](../Mods/example/1.1.0) |
+| leer un mod que hace cada cosa | [El mod Example](../csharp/test-fixtures/example-mod/example/1.1.0), guardado con las comprobaciones del juego |

@@ -5,8 +5,8 @@
 [Cómo se hacen los mods](making-mods.es.md) es por donde se empieza. [Crear mods](modding.es.md) explica qué es un mod, cómo se ponen sus archivos sobre los del juego y cómo se publica. Esta guía
 trata de lo que un mod añade: enemigos, objetos, salas, reglas y código. Necesita la versión 2.1.0 del juego o una posterior.
 
-El mod **Example** del propio proyecto ([`Mods/example/1.1.0`](../Mods/example/1.1.0)) hace cada una de las cosas de esta guía,
-con comentarios (en inglés). Su carpeta es el mejor punto de partida.
+El mod **Example** del proyecto ([`csharp/test-fixtures/example-mod/example/1.1.0`](../csharp/test-fixtures/example-mod/example/1.1.0)), guardado con las comprobaciones del juego y que no
+se ofrece a nadie, hace cada una de las cosas de esta guía, con comentarios (en inglés). Su carpeta es el mejor punto de partida.
 
 Casi todo son datos, sin código. Prueba primero con datos: es más corto, y no puede colgarse ni fallar durante el juego.
 

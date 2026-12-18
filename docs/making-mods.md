@@ -164,4 +164,4 @@ Play any game, and it is there at the Landing Site.
 | change what is there: pictures, music, words, values | [Making mods](modding.md) |
 | give it options, previews and tags, and publish it | [Making mods](modding.md#options) |
 | look up a function, a file, a setting or a name | [The reference](mod-api/README.md) |
-| read one mod that does each thing | [The Example mod](../Mods/example/1.1.0) |
+| read one mod that does each thing | [The Example mod](../csharp/test-fixtures/example-mod/example/1.1.0), kept with the game's checks |
