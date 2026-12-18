@@ -1,16 +1,14 @@
 name: Discord sync
 
 # Mirrors each newly opened pull request's ticket (an issue labelled "pull request", which pull-request-ticket.yml opens)
-# into the Discord bugs forum, as the Kairo repositories do and with their script: the ticket becomes a post, and its
-# edits, comments, closing and reopening follow it there. A ticket opened before this workflow has no post, and its
-# events are passed over; reopening it, or a manual run, makes one for it. This repository's other issues are not
-# mirrored: the public repository mirrors its own.
+# into the Discord bugs forum with tools/discord-sync/sync.py: the ticket becomes a post, and its edits, comments,
+# closing and reopening follow it there. A ticket opened before this workflow has no post, and its events are passed
+# over; reopening it, or a manual run, makes one for it. This repository's other issues are not mirrored: the public
+# repository mirrors its own.
 #
-# Lines of Claude Code attribution are left out of every post and comment. Each post carries the forum's PR tag. It is named "#<number> <title>": the repository's name, which Kairo's script puts
-# first for the forum its apps share, is left out.
+# Lines of Claude Code attribution are left out of every post and comment. Each post carries the forum's PR tag.
 #
-# The Discord message IDs are committed to the discord-sync branch, not to main as Kairo's are, so that main's history is
-# the project's own.
+# The Discord message IDs are committed to the discord-sync branch, so that main's history is the project's own.
 on:
   issues:
     types: [opened, edited, closed, reopened]
@@ -57,36 +55,33 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: ${{ steps.mirrored.outputs.run == 'true' }}
         with:
-          repository: MrJackSpade/Kairo
-          ref: cb5b005369b693775b198926f8cd4f54838e37b5
-          path: kairo
-          sparse-checkout: .github/actions/discord-sync
+          path: code
+          sparse-checkout: tools/discord-sync
       - name: Mirror to Discord and tag the post
         if: ${{ steps.mirrored.outputs.run == 'true' }}
         env:
-          # Kairo has a second forum for the owner's own issues; here every ticket goes to the one.
           DISCORD_FORUM_WEBHOOK: ${{ secrets.DISCORD_BUGS_WEBHOOK_URL }}
-          DISCORD_OWNER_WEBHOOK: ${{ secrets.DISCORD_BUGS_WEBHOOK_URL }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_SYNC_STATE: state/issues
           GITHUB_TOKEN: ${{ github.token }}
+          # The tickets show only this repository's uploads, which its own token reads.
+          GITHUB_ATTACHMENT_TOKEN: ${{ github.token }}
           SYNC_ISSUE: ${{ inputs.issue }}
-          PYTHONPATH: kairo/.github/actions/discord-sync
+          PYTHONPATH: code/tools/discord-sync
         run: |
           python3 - <<'PYTHON'
           import os
           import re
           import sync
 
-          sync.thread_name = lambda issue: sync.clip(f"#{issue['number']} {issue['title']}", 100)
           # Claude Code's attribution is never posted: a line naming Claude Code or linking to it ("Generated with
           # [Claude Code](https://claude.com/claude-code)"), or a trailer crediting Claude or Anthropic ("Co-Authored-By:
           # Claude <noreply@anthropic.com>"). Every post and comment is rendered by sync.render.
           ATTRIBUTION = re.compile(r"claude[ -]?code|claude\.(?:ai|com)/|^\s*[\w-]+-by\s*:.*\b(?:claude|anthropic)\b",
                                    re.IGNORECASE)
           render = sync.render
-          sync.render = lambda body, url: render(
-              "\n".join(line for line in (body or "").splitlines() if not ATTRIBUTION.search(line)), url)
+          sync.render = lambda item: render({**item, "body": "\n".join(
+              line for line in (item["body"] or "").splitlines() if not ATTRIBUTION.search(line))})
           issue = sync.github(f"/issues/{os.environ['ISSUE_NUMBER']}")
           if "pull request" not in [label["name"] for label in issue["labels"]]:
               print(f"Issue #{issue['number']} is not a pull request's ticket: only those are mirrored from here")
