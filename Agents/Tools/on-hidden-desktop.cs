@@ -2,7 +2,7 @@
 //
 // A Godot capture run started through it draws there, without taking the focus or showing over the owner's windows:
 //
-//   dotnet run Agents/Tools/on-hidden-desktop.cs -- <godot> --path Game res://game/tests/fx_shots.tscn --windowed --resolution 1920x1080 -- --out=<dir>
+//   dotnet run Agents/Tools/on-hidden-desktop.cs -- <godot> --path Tests/Windows res://game_tests/fx_shots.tscn --windowed --resolution 1920x1080 -- --out=<dir>
 //
 // The desktop is a Windows desktop object named "HiddenShots" in the caller's window station, made the first time and
 // kept for the session. The program's output goes where this tool's goes; its exit code is this tool's.
@@ -111,9 +111,13 @@ internal static class OnHiddenDesktop
 
         // The program is handed this tool's environment, with the hints that keep it from reading controllers.
         string hints = Path.Combine(ToolsFolder(), "..", "..", "Tools", "no-controllers.json");
-        foreach ((string name, JsonElement value) in JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(File.ReadAllText(hints, Encoding.UTF8))
-                 ?? throw new InvalidDataException($"{hints} holds no hints."))
-            Environment.SetEnvironmentVariable(name, value.GetString());
+        using (JsonDocument read = JsonDocument.Parse(File.ReadAllText(hints, Encoding.UTF8)))
+        {
+            if (read.RootElement.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException($"{hints} holds no hints.");
+            foreach (JsonProperty hint in read.RootElement.EnumerateObject())
+                Environment.SetEnvironmentVariable(hint.Name, hint.Value.GetString());
+        }
 
         var command = new StringBuilder(CommandLine(args));
         string shown = command.ToString();
