@@ -73,6 +73,22 @@
     "fact_recorded": "spore_spawn_defeated"
    }
   },
+  "HiddenAboveSporeSpawn": {
+   "kind": "hidden_area",
+   "hides": [[0, 0, 256, 488]],
+   "reveals": [],
+   "revealed_when": {
+    "any": [
+     {
+      "fact_recorded": "spore_spawn_defeated"
+     },
+     {
+      "fact_recorded": "all_items_spawn"
+     }
+    ]
+   },
+   "remembered_as": "spore_spawn_hidden_above"
+  },
   "AboveSporeSpawn": {
    "kind": "view_floor",
    "at": [0, 464],
