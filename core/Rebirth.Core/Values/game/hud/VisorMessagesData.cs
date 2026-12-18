@@ -16,9 +16,6 @@ public sealed partial class VisorMessagesData
     /// <summary>The lettering of the marks that has not.</summary>
     public string SmallMarks { get; set; } = "";
 
-    /// <summary>The sound of a message closing.</summary>
-    public string CloseSound { get; set; } = "";
-
     /// <summary>Where it lays what it holds.</summary>
     public VisorBandLayoutData Layout { get; set; } = new();
 

@@ -1284,7 +1284,6 @@ What the messages shown on Samus's visor are drawn with.
 | `frame` | text | The frame about an item's picture. |
 | `small_letters` | text | The lettering of an item's description, small. |
 | `small_marks` | text | The lettering of the marks that has not. |
-| `close_sound` | text | The sound of a message closing. |
 | `layout` | a [VisorBandLayoutData](#visorbandlayoutdata) | Where it lays what it holds. |
 | `colours` | a [VisorBandColoursData](#visorbandcoloursdata) | Its colours. |
 | `notices` | a list, each text | The messages that are a station's or the gunship's notices, laid from the left on orange glass. |

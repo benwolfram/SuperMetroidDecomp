@@ -23,7 +23,6 @@
  "frame": "pause/options_box.png",
  "small_letters": "lettering/cut_7.json",
  "small_marks": "hud/visor_marks.json",
- "close_sound": "sounds/hud_message_close.ogg",
  "layout": {
   "pad": 10,
   "frame_size": 24,

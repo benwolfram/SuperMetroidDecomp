@@ -22,13 +22,9 @@ public sealed partial class VisorBand : ShownMessage
     /// <summary>The data file of what the messages on the visor are drawn with.</summary>
     public const string DataFile = "hud/visor_messages.json";
 
-    /// <summary>The channel of the sound of it closing.</summary>
-    private const string CloseChannel = "hud_message_close";
-
     private readonly GameSession _session;
     private readonly VisorBandLayoutData _layout;
     private readonly Color _unchosen;
-    private readonly string _closeSound;
     private readonly bool _warm;
     private readonly Control _content = new() { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
     private readonly int _top, _height;
@@ -59,7 +55,7 @@ public sealed partial class VisorBand : ShownMessage
         (_session, _warm) = (session, message.IsNotice);
         (Name, Size, MouseFilter, TextureFilter) = ("VisorBand", GameSession.StandardScreen, MouseFilterEnum.Ignore, TextureFilterEnum.Nearest);
         VisorMessagesData data = DataOf(session.Content);
-        (_closeSound, _layout) = (data.CloseSound, data.Layout);
+        _layout = data.Layout;
         VisorBandLayoutData at = data.Layout;
         // The colours the words are drawn in, which the glass turns to the visor's: the pause screen's lit labels' amber, the
         // brightest; white; its panels' grey, dim; and an answer not chosen.
@@ -193,18 +189,15 @@ public sealed partial class VisorBand : ShownMessage
     }
 
     /// <summary>
-    /// Follows the window: its first opening starts the band's clock, and its closing from its fullest shuts the band, with
-    /// its sound.
+    /// Follows the window: its first opening starts the band's clock, and its closing from its fullest shuts the band,
+    /// silently, as the cartridge's box closes (#5178).
     /// </summary>
     public override void Open(int centreY, int radius, int fullRadius)
     {
         if (_updates < 0 && radius > 0)
             _updates = 0;
         if (radius < _lastRadius && _closedAt < 0)
-        {
-            _session.Sounds.PlayMade(CloseChannel, _session.Content.LoadSound(_closeSound));
             _closedAt = _updates;
-        }
 
         _lastRadius = radius;
         QueueRedraw();
