@@ -57,8 +57,12 @@ public static class TitleEntrance
     /// </summary>
     public const int OpeningThemeStart = 1;
 
-    /// <summary>The folder of the title's own sounds, the project's and not the cartridge's.</summary>
-    public const string Sounds = "res://game/menus/title_sounds/";
+    /// <summary>
+    /// The folder of the title's own sounds in the assets, the project's and not the cartridge's: kept with the extractor,
+    /// which writes them into the assets as it does the project's other own sounds (#5129), and read as any sound of the
+    /// assets is (#5168).
+    /// </summary>
+    public const string Sounds = "sounds/title/";
 
     /// <summary>The screens' buzz as they flicker on, heard under the theme, which has none of the entrance's own sounds.</summary>
     public const string BuzzPath = Sounds + "title_entrance_buzz.ogg";

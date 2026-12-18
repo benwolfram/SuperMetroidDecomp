@@ -242,13 +242,13 @@ public partial class TitleMode : GameMode
     private string ThemeFile => $"{Session.Definition.MusicFolder}/{TitleEntrance.ThemeMusic}.ogg";
 
     /// <summary>
-    /// Plays the title's own sound at <paramref name="path"/>, one of the project's, on <paramref name="channel"/>: read
-    /// once and kept, so that no update of the opening reads a file again.
+    /// Plays the title's own sound at <paramref name="path"/> in the assets, one of the project's, on
+    /// <paramref name="channel"/>: read once and kept, so that no update of the opening reads a file again.
     /// </summary>
     private void PlayOwn(string channel, string path)
     {
         if (!_ownSounds.TryGetValue(path, out AudioStream? sound))
-            _ownSounds[path] = sound = GD.Load<AudioStream>(path) ?? throw new InvalidOperationException($"The title's sound {path} cannot be loaded.");
+            _ownSounds[path] = sound = Session.Content.LoadSound(path);
         Session.Sounds.PlayMade(channel, sound);
     }
 
