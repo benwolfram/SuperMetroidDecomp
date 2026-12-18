@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What runs the code a mod carries (#4973): Luau, behind a boundary that another language can stand behind too. It
+       knows nothing of the game, nor of Godot. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Optimize Condition=" '$(Configuration)' == 'ExportRelease' ">true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The program that compiles Luau (native/build.cs) runs on its own, and is no part of this library. -->
+    <Compile Remove="native/**" />
+  </ItemGroup>
+</Project>

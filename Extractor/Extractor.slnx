@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Libraries/">
+    <Project Path="Core/SuperMetroid.Core.csproj" />
+    <Project Path="AssetExtraction/SuperMetroid.AssetExtraction.csproj" />
+    <Project Path="Engine/AssetExtraction/SuperMetroid.AssetExtraction.Rebirth.csproj" />
+    <Project Path="OggVorbisEncoder/OggVorbisEncoder.csproj" />
+    <Project Path="Generators/CodeIdentity/SuperMetroid.Generators.csproj" />
+    <Project Path="../Shared/Core/Rebirth.Core.csproj" />
+    <Project Path="../Shared/Generators/Json/Rebirth.Json.Generator.csproj" />
+  </Folder>
+  <Folder Name="/Tools/">
+    <Project Path="Assets/SuperMetroid.RebirthAssets.csproj" />
+  </Folder>
+</Solution>

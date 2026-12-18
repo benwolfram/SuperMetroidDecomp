@@ -1,0 +1,27 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.5">
+  <!-- The checks, on a computer: the engine's and the game's (res://engine_tests, res://game_tests), the capture scenes and
+       the recorded movies, run against the shared engine and the game, which are folders of its res:// (project.godot,
+       filesystem/resource_folders). The game's own start is the game's: the checks start the loop themselves. -->
+  <Import Project="../../Engine/GodotProject.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Engine</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Engine/**/*.cs" />
+    <Compile Include="../../Game/game/**/*.cs" Exclude="../../Game/game/GameStart.cs" />
+    <Compile Include="../Engine/**/*.cs" />
+    <!-- The device's movie is the Android tests' own. -->
+    <Compile Include="../Game/**/*.cs" Exclude="../Game/movies/AndroidMovie.cs" />
+    <!-- The checks of the diagnostic (Tests/Diagnostic), and what they check of it: plain C#, which no scene names. -->
+    <Compile Include="../Diagnostic/**/*.cs" />
+    <Compile Include="../../Diagnostic/Shared/FrameTime.cs;../../Diagnostic/Shared/FrameSummary.cs;../../Diagnostic/Windows/DiagnosticWords.cs;../../Diagnostic/Windows/DiagnosticHost.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
+    <ProjectReference Include="../../Shared/Scripting/Rebirth.Scripting.csproj" />
+  </ItemGroup>
+  <Import Project="../../Shared/Scripting/Rebirth.Luau.targets" />
+  <Import Project="../../Engine/GodotProject.targets" />
+</Project>

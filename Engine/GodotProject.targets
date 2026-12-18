@@ -1,0 +1,19 @@
+<Project>
+  <!-- What every Godot project of the repository builds with, imported at its end (GodotProject.props says which). -->
+  <Target Name="SummariseLibraryAotFindings" AfterTargets="PrepareForILLink" Condition=" $(Configuration.StartsWith('Export')) ">
+    <ItemGroup>
+      <ManagedAssemblyToLink Condition=" '%(ManagedAssemblyToLink.ProjectReferenceOriginalItemSpec)' != '' ">
+        <TrimmerSingleWarn>true</TrimmerSingleWarn>
+      </ManagedAssemblyToLink>
+    </ItemGroup>
+  </Target>
+  <!-- The ahead-of-time compiler hands the linker its runtime's libraries by unquoted paths, which a space in the path
+       of the NuGet packages (a Windows user's folder) breaks apart. Each such library is quoted. -->
+  <Target Name="QuoteNativeLibrariesWithSpaces" AfterTargets="SetupOSSpecificProps" Condition=" '$(GodotTargetPlatform)' == 'android' ">
+    <ItemGroup>
+      <_SpacedNativeLibrary Include="@(LinkerArg)" Condition=" $([System.String]::Copy('%(Identity)').Contains(' ')) and Exists('%(Identity)') " />
+      <LinkerArg Remove="@(_SpacedNativeLibrary)" />
+      <LinkerArg Include="@(_SpacedNativeLibrary->'&quot;%(Identity)&quot;')" />
+    </ItemGroup>
+  </Target>
+</Project>

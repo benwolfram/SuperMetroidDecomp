@@ -29,7 +29,7 @@ EOF
 
 # Refuse a tag that is neither a full version (vX.Y.Z) nor an unstable build of one (vX.Y.Z-unstable.N): the owner's rule,
 # 2026-12-14, "Add a hook to force us to only tag with full versions or test tags, but the new test word is "unstable" and
-# not test, so like "*-unstable.1" or whatever". tools/require-tag-name.py refuses making one.
+# not test, so like "*-unstable.1" or whatever". Agents/Tools/require-tag-name.cs refuses making one.
 while read -r local_ref local_sha remote_ref remote_sha; do
     [ -z "$local_sha" ] && continue
     [ "$local_sha" = "$zero" ] && continue

@@ -2,7 +2,7 @@ name: Public sync
 
 # A pushed version tag is published to the public repository, MrJackSpade/SuperMetroidDecomp, as one commit of the tag's
 # files on the public branch named as the branch the tag is on here, and tagged there with the same tag, which releases
-# it there. This repository releases nothing itself. See tools/public-sync.py and docs/releases.md.
+# it there. This repository releases nothing itself. See tools/public-sync.py and Docs/releases.md.
 on:
   push:
     tags: ['v*']
@@ -43,4 +43,4 @@ jobs:
           printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
           git remote add public git@github.com:MrJackSpade/SuperMetroidDecomp.git
-          python tools/public-sync.py "$GITHUB_REF_NAME"
+          python .github/workflows/tools/public-sync.py "$GITHUB_REF_NAME"

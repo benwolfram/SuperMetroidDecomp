@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The extractor's library: what the Godot game's assets (SuperMetroid.AssetExtraction.Rebirth) decode from the
+       cartridge. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/SuperMetroid.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Code the extractor runs that is compiled elsewhere, whose tokens make part of its code's identity (CodeIdentity,
+         #4566): the generators that write part of it and of the old game's code. -->
+    <AdditionalFiles Include="../Generators/CodeIdentity/**/*.cs"
+                     Exclude="../Generators/CodeIdentity/obj/**;../Generators/CodeIdentity/bin/**"
+                     CodeIdentity="true" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="CodeIdentity" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- VARIA's map (#3032): its area maps and map tiles, which the extractor carries in itself (Frontend/Map/VariaMap.cs). -->
+    <EmbeddedResource Include="Frontend/Map/Varia/*.bin;Frontend/Map/Varia/*.gfx;Frontend/Map/Varia/*.png" LogicalName="Varia.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

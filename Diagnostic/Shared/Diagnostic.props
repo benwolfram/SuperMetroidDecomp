@@ -1,0 +1,28 @@
+<Project>
+  <!-- What both diagnostic builds compile (Diagnostic/Windows, Diagnostic/Android): the shared engine; of the game, its play
+       and the title's demos, none of its title, menus, pause screen or other screens around play, which it shows its own
+       (SuperMetroid.Diagnostic.cs); and what the diagnostics share. Each builds its own part beside it. -->
+  <PropertyGroup>
+    <RootNamespace>Engine</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../Engine/**/*.cs" />
+    <!-- The game's own start, its front end, and its making of assets are the game's: a diagnostic starts as it does. -->
+    <Compile Include="$(MSBuildThisFileDirectory)../../Game/game/**/*.cs"
+             Exclude="$(MSBuildThisFileDirectory)../../Game/game/GameStart.cs;$(MSBuildThisFileDirectory)../../Game/game/SuperMetroid.FrontEnd.cs;$(MSBuildThisFileDirectory)../../Game/game/ExtractorAssets.cs;$(MSBuildThisFileDirectory)../../Game/game/ExtractorProgramAssets.cs;$(MSBuildThisFileDirectory)../../Game/game/RomAssets.cs;$(MSBuildThisFileDirectory)../../Game/game/samus/DeathMode.cs;$(MSBuildThisFileDirectory)../../Game/game/cinematics/Ending.Title.cs;$(MSBuildThisFileDirectory)../../Game/game/pause/**;$(MSBuildThisFileDirectory)../../Game/game/musicpacks/**;$(MSBuildThisFileDirectory)../../Game/game/saves/**;$(MSBuildThisFileDirectory)../../Game/game/menus/**" />
+    <!-- Of the menus' folder, the demos and what play shows and reads there. -->
+    <Compile Include="$(MSBuildThisFileDirectory)../../Game/game/menus/AttractDemoMode.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/DemoSchedule.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/ItemMessages.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/StationMessages.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/GameLoad.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/DeathBlackOut.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/Arrival.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/OptionsMenuLook.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/LeaningBackground.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/ButtonMapping.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/MenuRows.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/CursorRows.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/RowsShade.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/PageFade.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/IPageRing.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/LitLab.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/RebirthLettering.cs;$(MSBuildThisFileDirectory)../../Game/game/menus/SaveMapFile.cs;$(MSBuildThisFileDirectory)../../Game/game/pause/PauseFile.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)**/*.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition=" $(Configuration.StartsWith('Export')) ">
+    <!-- The editor's own code runs in the editor's builds, never in an exported build: the engine's, and the diagnostics'
+         export plugin, which leaves out what none of the title's demos uses. -->
+    <Compile Remove="$(MSBuildThisFileDirectory)../../Engine/editor/**;$(MSBuildThisFileDirectory)addons/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Shared/Scripting/Rebirth.Scripting.csproj" />
+  </ItemGroup>
+</Project>

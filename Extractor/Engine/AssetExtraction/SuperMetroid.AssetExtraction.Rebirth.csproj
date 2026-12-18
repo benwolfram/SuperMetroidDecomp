@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Godot game's assets, made from the cartridge by the extractor's shared library alone. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SuperMetroid.AssetExtraction.Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../AssetExtraction/SuperMetroid.AssetExtraction.csproj" />
+    <!-- Encodes the Godot game's sounds and music as Ogg Vorbis (#4081). -->
+    <ProjectReference Include="../../OggVorbisEncoder/OggVorbisEncoder.csproj" />
+    <!-- The classes the Godot game reads its files as, which the files are written from (#4793). -->
+    <ProjectReference Include="../../../Shared/Core/Rebirth.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The translations made by hand, each a language the game offers beside the cartridge's two (#4834): adding a file
+         here adds a language. -->
+    <EmbeddedResource Include="Languages/*.json" LogicalName="Languages.%(Filename)%(Extension)" />
+    <!-- The styles of lettering the cartridge's letterings are completed from (#4834): written from Patrick H. Lauke's
+         FontStruct collection by Tools/Fonts (write-styles), and drawn for the game (thin, narrow). -->
+    <EmbeddedResource Include="Styles/*.txt" LogicalName="Styles.%(Filename)%(Extension)" />
+    <!-- The project's own pictures and sounds, laid out as the assets are and written into them as they stand, so that a
+         mod replaces them as it does any other (#5129); and the shapes it draws in the cartridge's colours, white on
+         clear (#5135). -->
+    <EmbeddedResource Include="Own/**/*.*" LogicalName="Own/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Shapes/*.png" LogicalName="Shapes.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Rebirth.Shared" />
+    <Using Include="Rebirth.Values" />
+    <Using Include="System.Collections.Generic.Dictionary&lt;string, System.Collections.Generic.Dictionary&lt;string, string&gt;&gt;" Alias="ColourChangeData" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Code this runs that is compiled elsewhere, whose tokens make part of its code's identity (CodeIdentity, #4566):
+         the encoder, the shared core the files are written with, and the generators that write part of it. -->
+    <AdditionalFiles Include="../../OggVorbisEncoder/**/*.cs;../../Generators/CodeIdentity/**/*.cs;../../../Shared/**/*.cs"
+                     Exclude="../../OggVorbisEncoder/obj/**;../../OggVorbisEncoder/bin/**;../../Generators/CodeIdentity/obj/**;../../Generators/CodeIdentity/bin/**;../../../Shared/**/obj/**;../../../Shared/**/bin/**"
+                     CodeIdentity="true" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="CodeIdentity" />
+  </ItemGroup>
+</Project>

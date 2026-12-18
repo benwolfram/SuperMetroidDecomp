@@ -2,13 +2,11 @@
 *.smc
 *.sfc
 *.smstate
-/standalone-assets/
-/csharp/standalone-assets/
-/debug-states/
-/input-recordings/
-/csharp/test-fixtures/**/*.png
-/csharp/test-fixtures/**/*.wav
-/csharp/test-fixtures/**/*.spcu
+/Tests/DebugStates/
+/Tests/InputRecordings/
+/Tests/TestFixtures/**/*.png
+/Tests/TestFixtures/**/*.wav
+/Tests/TestFixtures/**/*.spcu
 *.dll
 *.exe
 *.pdb
@@ -18,28 +16,32 @@
 __pycache__/
 *.pyc
 build/
-out/
+/Tests/Out/
 
 # Disposable IDE/compiler state.
 .vs/
-extractor/.vs/
-extractor/**/bin/
-core/**/bin/
-extractor/**/obj/
-core/**/obj/
-extractor/**/altbin/
-tools/**/bin/
-tools/**/obj/
-# Map Rando's trained model and room list, which the map maker fetches from its authors (tools/map-maker/ModelFiles.cs).
-/tools/map-maker/model/
-/tools/map-maker/making/
-diagnostic/**/bin/
-diagnostic/**/obj/
+Extractor/.vs/
+Extractor/**/bin/
+Shared/**/bin/
+Extractor/**/obj/
+Shared/**/obj/
+Extractor/**/altbin/
+Tools/**/bin/
+Tools/**/obj/
+Tests/Tools/**/bin/
+Tests/Tools/**/obj/
+# Map Rando's trained model and room list, which the map maker fetches from its authors (Tools/MapMaker/ModelFiles.cs).
+/Tools/MapMaker/model/
+/Tools/MapMaker/making/
+Diagnostic/**/bin/
+Diagnostic/**/obj/
 *.csproj.user
 # Godot's Android build template, installed by each Android export (--install-android-build-template).
-/godot/android/
-# Our fork's engine, which the export presets build from (tools/release.py prepare-android-template, fetch-template).
-/godot/.rebirth-engine/
+/Game/android/
+/Diagnostic/Android/android/
+/Tests/Android/android/
+# Our fork's engine, which the export presets build from (Tools/AndroidEngine/BuildTemplate.cs, and the release's fetch-template).
+/Game/.rebirth-engine/
 # Android signing identities are machine/private backup material, never source artifacts.
 *.keystore
 *.jks
@@ -56,18 +58,15 @@ diagnostic/**/obj/
 *.smrec.tmp
 # Ad-hoc BaseOutputPath/BaseIntermediateOutputPath names used to evade IDE-held DLL locks
 # during isolated regression builds. They are compiler products, never source artifacts.
-extractor/**/.*-build/
-extractor/**/.*-obj/
+Extractor/**/.*-build/
+Extractor/**/.*-obj/
 
 # Separate reference checkouts/builds. Their reproducible origins and pinned revisions are
 # documented in README.md; embedding their nested .git directories would create accidental
 # gitlinks instead of a useful self-contained snapshot.
-upstream-sm/
-upstream-disassembly/
-standalone-native/
+UpstreamSm/
 # Persistent local caches reused across runs (extracted installation, suite-duration hints,
 # built diagnostic probes).
-/csharp/.cache/
 *.log
 # Executable-relative session diagnostics may contain private paths and error context.
 **/logs/
@@ -75,16 +74,26 @@ stderr.txt
 stdout.txt
 
 # Private native emulator captures consumed by verifiers (never committed).
-/native-captures/
+/Tests/NativeCaptures/
 # Player-supplied native snapshots contain emulated game memory, not just inputs.
-/csharp/test-fixtures/issue-445-player-cwj/
-test-temp/
+/Tests/TestFixtures/issue-445-player-cwj/
+/Tests/TestTemp/
 
 # Godot project: extracted ROM assets dropped in for the editor; never committed
-godot/assets/
+Game/assets/
 # What a diagnostic run started from the editor writes beside the assets folder (#4907)
-godot/diagnostics/
-godot/.godot/
-/godot/saves/
-/godot/mods/
-/godot/options.json
+Game/diagnostics/
+Game/.godot/
+/Game/saves/
+/Tests/Saves/
+/Game/mods/
+/Game/options.json
+
+# What Godot makes for the projects beside the game, and their export templates, fetched or made as the game's are.
+/Diagnostic/Windows/.godot/
+/Diagnostic/Windows/.rebirth-engine/
+/Diagnostic/Android/.godot/
+/Diagnostic/Android/.rebirth-engine/
+/Tests/Windows/.godot/
+/Tests/Android/.godot/
+/Tests/Android/.rebirth-engine/

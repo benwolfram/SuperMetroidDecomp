@@ -1,0 +1,69 @@
+<Project>
+  <!-- What every Godot project of the repository builds with: the game (Game) and the projects beside it, each of which
+       names our Godot SDK (Godot.NET.Sdk/4.7.2-rebirth.N, from Game/packages: Docs/releases.md) and its target framework,
+       which Godot's editor rewrites a project file to have where the file itself does not, imports this, and imports
+       GodotProject.targets at its end. A project lists the C# it compiles itself, the game all of its own and the others
+       only what they need. -->
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Whether the project writes the reference of what mods reach (Rebirth.Mods.Generator): the game alone does. -->
+    <CompilerVisibleProperty Include="WritesModReference" />
+  </ItemGroup>
+  <PropertyGroup Condition=" $(Configuration.StartsWith('Export')) ">
+    <!-- Every exported build, on every platform, is compiled ahead of time to native code (NativeAOT), and runs on no JIT
+         (#4778, #4865): Godot loads the build's library in place of a .NET runtime. Exports alone build in the Export
+         configurations; the editor's builds do not. -->
+    <PublishAot>true</PublishAot>
+    <!-- The ahead-of-time compiler holds the project's own code to every finding, as errors. The libraries it is linked
+         with, Godot's bindings and on Android the asset extractor, each report theirs as one warning
+         (SummariseLibraryAotFindings): Godot's are Godot's own (#4778). -->
+    <WarningsNotAsErrors>IL2104;IL3053</WarningsNotAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(GodotTargetPlatform)' == 'android' ">
+    <!-- On Android the build is compiled for linux-bionic (#4778): the asset extractor it carries made the assets in
+         176-186 s under Mono on the RP6, and in 85 s compiled ahead of time. It is .NET 10's compiler that builds it
+         (.NET 9's stalls on the game), which Godot's Android export takes only from its gradle build
+         (export_presets.cfg). The linker is the Android NDK's clang, found on the PATH, which the build that exports
+         it is given. -->
+    <PublishAotUsingRuntimePack>true</PublishAotUsingRuntimePack>
+    <DisableUnsupportedError>true</DisableUnsupportedError>
+    <!-- Nothing on the device reads debug symbols or documentation, so none is published beside the build's library,
+         where Godot's export would pack it into the APK (#4816): not the compiled build's symbols (which the compiler
+         still writes, and the release keeps as its own asset), not the project's or its references' .pdb and .xml files. -->
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The files the game reads and writes are JSON, written and read by the shared core's generated code (#4793). -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Shared/Core/Rebirth.Core.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Shared/Generators/Json/Rebirth.Json.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- What joins mods' code to the game, written from what the game's classes mark for mods (#4979). -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Shared/Generators/Mods/Rebirth.Mods.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- Every shader the game's code holds, and its version, written into the class that draws them before play (#4951). -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Shared/Generators/Shaders/Rebirth.Shaders.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup Condition=" $(Configuration.StartsWith('Export')) ">
+    <!-- Godot finds a project's scripts and their members by reflection, so the project's own code is kept whole. Godot's
+         bindings are not (#4817): it wraps an object of the engine through a table that names the constructor of every
+         class's wrapper (Godot.Constructors), and calls a script's methods through the methods its source generator
+         writes into the script, which the project being whole keeps. The one thing it read from them by reflection, the
+         NativeName of the class a script is made from, our GodotSharp names without reflection (Docs/releases.md). Each
+         wrapper's methods that nothing calls are left out. -->
+    <TrimmerRootAssembly Include="$(TargetName)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- System.Threading has a Barrier of its own; the engine's Barrier is the one meant everywhere in these projects. -->
+    <Using Include="Rebirth.Shared" />
+    <Using Include="Rebirth.Values" />
+    <Using Include="System.Collections.Generic.Dictionary&lt;string, System.Collections.Generic.Dictionary&lt;string, string&gt;&gt;" Alias="ColourChangeData" />
+    <Using Remove="System.Threading" />
+    <Using Remove="System.Threading.Tasks" />
+  </ItemGroup>
+</Project>

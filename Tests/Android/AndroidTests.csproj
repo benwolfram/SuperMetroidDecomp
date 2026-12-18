@@ -1,0 +1,33 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.5">
+  <!-- The checks on an Android device (#4815): a recorded movie played through the game on the device's own GPU and runtime,
+       as the game's Android package runs (Tests/android-movie.ps1). The shared engine, the game and the checks' movies are
+       folders of its res:// (project.godot, filesystem/resource_folders); it compiles only what the movie needs of them.
+       The game's own start is the game's: the movie starts the loop itself. -->
+  <Import Project="../../Engine/GodotProject.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Engine</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Engine/**/*.cs" />
+    <Compile Include="../../Game/game/**/*.cs" Exclude="../../Game/game/GameStart.cs" />
+    <!-- A movie, as it is played on the device, given its folders there: not the checkout's, nor how a computer runs one. -->
+    <Compile Include="../Game/movies/**/*.cs" Exclude="../Game/movies/MovieFolders.Checkout.cs;../Game/movies/MovieRunner.cs;../Game/movies/MovieShots.cs;../Game/movies/MovieTiming.cs" />
+    <Compile Include="../Game/ProjectDefinition.cs;../Game/tools/recorder/RecordedLook.cs" />
+  </ItemGroup>
+  <ItemGroup Condition=" '$(GodotTargetPlatform)' == 'android' ">
+    <!-- On the device the movie makes the game's assets from the ROM as the game does (Game.RomAssets). -->
+    <ProjectReference Include="../../Extractor/Engine/AssetExtraction/SuperMetroid.AssetExtraction.Rebirth.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition=" $(Configuration.StartsWith('Export')) ">
+    <!-- The editor's own code runs in the editor's builds, never in an exported build. -->
+    <Compile Remove="../../Engine/editor/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
+    <ProjectReference Include="../../Shared/Scripting/Rebirth.Scripting.csproj" />
+  </ItemGroup>
+  <Import Project="../../Shared/Scripting/Rebirth.Luau.targets" />
+  <Import Project="../../Engine/GodotProject.targets" />
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Converts an unchanged SMV or lsnes movie plus an instrumented native trace to the port's input updates (Program.cs),
+       and reads an lsnes movie's frames for the native capture (LsmvMovie.cs). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>SmvUpdates</RootNamespace>
+    <!-- The Windows no-dialog policy uses LibraryImport, whose generated stubs are unsafe. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SmvUpdatesTests" />
+  </ItemGroup>
+</Project>

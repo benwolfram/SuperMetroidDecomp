@@ -1,0 +1,21 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.5">
+  <!-- The Android diagnostic (#4942): an app of its own, its own build of the game, which makes its assets from the ROM as
+       the game does on a handheld, plays the title's demos with the player's options and mods, times every frame and
+       records the device meanwhile, and saves its report where the player chooses. The shared engine, the game and what
+       the diagnostics share are folders of its res:// (project.godot, filesystem/resource_folders); it compiles what both
+       diagnostics compile of them (Diagnostic.props), the game's making of assets on a handheld, and its own part here. -->
+  <Import Project="../../Engine/GodotProject.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <Import Project="../Shared/Diagnostic.props" />
+  <ItemGroup>
+    <Compile Include="../../Game/game/ExtractorAssets.cs;../../Game/game/RomAssets.cs" />
+  </ItemGroup>
+  <ItemGroup Condition=" '$(GodotTargetPlatform)' == 'android' ">
+    <!-- On the device it makes its assets from the ROM as the game does (Game.RomAssets). -->
+    <ProjectReference Include="../../Extractor/Engine/AssetExtraction/SuperMetroid.AssetExtraction.Rebirth.csproj" />
+  </ItemGroup>
+  <Import Project="../../Shared/Scripting/Rebirth.Luau.targets" />
+  <Import Project="../../Engine/GodotProject.targets" />
+</Project>

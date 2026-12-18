@@ -1,7 +1,7 @@
 name: Discord sync
 
 # Mirrors each newly opened pull request's ticket (an issue labelled "pull request", which pull-request-ticket.yml opens)
-# into the Discord bugs forum with tools/discord-sync/sync.py: the ticket becomes a post, and its edits, comments,
+# into the Discord bugs forum with tools/discord_sync.py: the ticket becomes a post, and its edits, comments,
 # closing and reopening follow it there. A ticket opened before this workflow has no post, and its events are passed
 # over; reopening it, or a manual run, makes one for it. This repository's other issues are not mirrored: the public
 # repository mirrors its own.
@@ -56,7 +56,7 @@ jobs:
         if: ${{ steps.mirrored.outputs.run == 'true' }}
         with:
           path: code
-          sparse-checkout: tools/discord-sync
+          sparse-checkout: .github/workflows/tools
       - name: Mirror to Discord and tag the post
         if: ${{ steps.mirrored.outputs.run == 'true' }}
         env:
@@ -67,12 +67,12 @@ jobs:
           # The tickets show only this repository's uploads, which its own token reads.
           GITHUB_ATTACHMENT_TOKEN: ${{ github.token }}
           SYNC_ISSUE: ${{ inputs.issue }}
-          PYTHONPATH: code/tools/discord-sync
+          PYTHONPATH: code/.github/workflows/tools
         run: |
           python3 - <<'PYTHON'
           import os
           import re
-          import sync
+          import discord_sync as sync
 
           # Claude Code's attribution is never posted: a line naming Claude Code or linking to it ("Generated with
           # [Claude Code](https://claude.com/claude-code)"), or a trailer crediting Claude or Anthropic ("Co-Authored-By:
