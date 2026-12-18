@@ -8,6 +8,8 @@ name: Pull request tickets
 # The ticket is named in a comment on the pull request, "Ticket: #123", by this workflow or by the repository's owner:
 # the last such comment is the one that counts, so the owner can give a pull request another ticket by commenting.
 #
+# GitHub starts no workflow for what another workflow does to an issue, so this one starts the Discord sync itself.
+#
 # pull_request_target runs this file as main holds it, for pull requests from forks too: it checks out nothing, and
 # takes the pull request's words only as text. GitHub allows it through a policy of this repository's for this path
 # (Settings, Actions, Policies).
@@ -16,6 +18,7 @@ on:
     types: [opened, ready_for_review, closed, reopened]
 
 permissions:
+  actions: write
   issues: write
   pull-requests: write
 
@@ -40,6 +43,8 @@ jobs:
       - name: Open, close or reopen the ticket
         shell: bash
         run: |
+          sync() { gh workflow run discord-sync.yml --ref main -f issue="$1"; }
+
           # The first open ticket the description says it closes, if it names one.
           named_ticket() {
             local open number
@@ -66,6 +71,7 @@ jobs:
               ticket="${address##*/}"
             fi
             gh pr comment "$PR_NUMBER" --body "Ticket: #$ticket"
+            sync "$ticket"
             exit 0
           fi
 
@@ -77,3 +83,4 @@ jobs:
             reopened:*:true) gh issue reopen "$ticket" ;;
             *) echo "Ticket #$ticket stays as it is."; exit 0 ;;
           esac
+          sync "$ticket"

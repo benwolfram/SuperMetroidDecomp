@@ -9,9 +9,9 @@ repository runs `.github/workflows/public-sync.yml` (`tools/public-sync.py`), wh
   synced. A public branch not there yet is started from the public commit of the nearest earlier tag, or from the
   public main.
 - **What it keeps:** the public repository's own `.github/workflows`, in place of the private one's. The release
-  workflow, with its Discord announcement, and the Discord mirror of the public repository's issues (`discord-sync.yml`,
-  its state on the public `discord-sync` branch) live there alone; the private repository's workflows, this one among
-  them, are never published.
+  workflow, with its Discord announcement, lives there alone, and the public repository's `discord-sync.yml` mirrors
+  its own issues (its state on the public `discord-sync` branch); the private repository's workflows, this one and its
+  `discord-sync.yml` among them, are never published.
 - **What releases it:** the same tag, pushed onto the public commit. The public repository's
   `.github/workflows/release.yml` runs on it, as below.
 - **How it gets in:** a deploy key of the public repository with write access, its private half the private
@@ -76,7 +76,8 @@ tagged. Pushes to `main` that change what a build fetches (a project file, our G
 packages, `release.py`, the workflow), and a weekly run, build it too and publish nothing: they
 keep its caches (NuGet's packages, the Godot download, the .NET SDK) filled on `main`, which runs
 of every tag read. A cache saved by a tag's run is read only by that tag's runs, so before these,
-every release fetched everything afresh. Their builds are kept for a day. It is the one workflow that builds anything. The private repository's others sync tags (`public-sync.yml`), open a ticket for a pull request (`pull-request-ticket.yml`) and ask for a report's
+every release fetched everything afresh. Their builds are kept for a day. It is the one workflow that builds anything. The private repository's others sync tags (`public-sync.yml`), mirror its pull requests' tickets, and no other
+issue, to Discord (`discord-sync.yml`), open a ticket for a pull request (`pull-request-ticket.yml`) and ask for a report's
 files (`missing-files-reply.yml`). Tag builds require the persistent signing secrets.
 
 Every build's game is compiled ahead of time (NativeAOT), Windows, Linux and Android alike (#4778, #4865): Godot loads
