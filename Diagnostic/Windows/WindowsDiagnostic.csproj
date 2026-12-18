@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.5">
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.6">
   <!-- The Windows diagnostic's build of the game (#4907): the title's demos played unattended, every frame timed, which the
        launcher (Diagnostic/Diagnostic) starts and records the CPU around. The shared engine, the game and what the
        diagnostics share are folders of its res:// (project.godot, filesystem/resource_folders); it compiles what both

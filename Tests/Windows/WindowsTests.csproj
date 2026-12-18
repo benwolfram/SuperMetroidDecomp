@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.5">
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.6">
   <!-- The checks, on a computer: the engine's and the game's (res://engine_tests, res://game_tests), the capture scenes and
        the recorded movies, run against the shared engine and the game, which are folders of its res:// (project.godot,
        filesystem/resource_folders). The game's own start is the game's: the checks start the loop themselves. -->

@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.5">
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.6">
   <!-- The Android diagnostic (#4942): an app of its own, its own build of the game, which makes its assets from the ROM as
        the game does on a handheld, plays the title's demos with the player's options and mods, times every frame and
        records the device meanwhile, and saves its report where the player chooses. The shared engine, the game and what

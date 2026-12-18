@@ -292,11 +292,13 @@ builds the editor for Windows x86_64 and Linux x86_64 and ARM64, the machines th
 with its C# assemblies, and Godot's four C# packages (`Godot.NET.Sdk`, `Godot.SourceGenerators`, `GodotSharp`,
 `GodotSharpEditor`) at the version `<Godot version>-rebirth.<n>`, and publishes them as the tag's release with their
 SHA-256. The numbers go on from the GodotSharp packages built before the editor was (`4.7.2-rebirth.1` to `.4`): the
-first editor tag was `rebirth-4.7.2-editor-5`. A changed package always takes a new version, as NuGet caches a version
+first editor tag was `rebirth-4.7.2-editor-5`, and the one in use is `rebirth-4.7.2-editor-6`, whose Linux editors are built on
+the oldest runners, as the game's Linux releases are, an editor running only on its glibc or a later one. A changed
+package always takes a new version, as NuGet caches a version
 once. Godot's own version stays `4.7.2.stable`, by which the editor finds its export templates.
 
 **Where it is used.** The packages are in `Game/packages`, which the repository's `NuGet.config` names as a package
-source, and every Godot project names the SDK at that version (`Godot.NET.Sdk/4.7.2-rebirth.5`) and its own
+source, and every Godot project names the SDK at that version (`Godot.NET.Sdk/4.7.2-rebirth.6`) and its own
 `TargetFramework`: the editor rewrites a project file whose SDK is not its own or that names no target framework
 itself. The editor goes where `GODOT4_BIN` names it, at user scope. A new editor: tag the fork, put the release's
 packages in `Game/packages` in place of the last ones, name their version in the projects, and install the editor.
