@@ -20,14 +20,35 @@ public sealed class MusicPackChecks
         using var store = new Store();
         using ZipArchive pack = Zip(
             ("Pack/supermetroid_msu1.msu", []), ("Pack/cover.jpg", [1]), ("Pack/supermetroid_msu1-1.pcm", Track(1)), ("Pack/supermetroid_msu1-10.pcm", Track(10)),
-            ("Pack/supermetroid_msu1-021.pcm", Track(21)), ("Pack/supermetroid_msu1-101.pcm", Track(101)), ("Pack/alt/supermetroid_msu1-1.pcm", Track(99)));
+            ("Pack/supermetroid_msu1-021.pcm", Track(21)), ("Pack/supermetroid_msu1-77.pcm", Track(77)), ("Pack/alt/supermetroid_msu1-1.pcm", Track(99)));
         Expect.True(MusicPackImport.IsPack(pack));
         InstalledMod mod = store.Mods.Install(folder => MusicPackImport.MakeOfArchive(pack, "My Pack", folder));
         Expect.Equal("music-my-pack", mod.Id);
         Expect.Equal(
             "samus_fanfare.pcm=1 samus_theme.pcm=10 samus_theme_upper_crateria/samus_theme.pcm=10 torizo_awakening.pcm=21",
-            string.Join(" ", Directory.GetFiles(Path.Combine(mod.Folder, "music"), "*", SearchOption.AllDirectories)
-                .Select(file => $"{Path.GetRelativePath(Path.Combine(mod.Folder, "music"), file).Replace('\\', '/')}={Msu1Track.Read(File.ReadAllBytes(file)).Frames[0]}").Order(StringComparer.Ordinal)));
+            LaidTracks(mod));
+    }
+
+    /// <summary>
+    /// A pack of the opening's two spoken lines alone, tracks 100 and 101 of the MSU-1 hack as Cubear updated it, is made
+    /// into a mod whose tracks lie under the two lines' pieces (#5195).
+    /// </summary>
+    [Check]
+    public void APackOfTheOpeningsSpokenLinesIsLaidUnderTheirPieces()
+    {
+        using var store = new Store();
+        using ZipArchive pack = Zip(("supermetroid_msu1-100.pcm", Track(100)), ("supermetroid_msu1-101.pcm", Track(101)));
+        Expect.True(MusicPackImport.IsPack(pack));
+        InstalledMod mod = store.Mods.Install(folder => MusicPackImport.MakeOfArchive(pack, "SM Voice Line", folder));
+        Expect.Equal("galaxy_at_peace.pcm=101 last_metroid_in_captivity.pcm=100", LaidTracks(mod));
+    }
+
+    /// <summary>The tracks laid in <paramref name="mod"/>'s music folder, each by its path there and its first sample.</summary>
+    private static string LaidTracks(InstalledMod mod)
+    {
+        string music = Path.Combine(mod.Folder, "music");
+        return string.Join(" ", Directory.GetFiles(music, "*", SearchOption.AllDirectories)
+            .Select(file => $"{Path.GetRelativePath(music, file).Replace('\\', '/')}={Msu1Track.Read(File.ReadAllBytes(file)).Frames[0]}").Order(StringComparer.Ordinal));
     }
 
     /// <summary>A pack unpacked in a folder is made into a mod named for the folder.</summary>

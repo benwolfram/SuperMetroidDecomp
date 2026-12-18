@@ -35,6 +35,7 @@ where the original's MSU-1 patch does:
 | 13 | Upper Norfair | 28 | Introduction |
 | 14 | Lower Norfair | 29 | Samus's death |
 | 15 | East Maridia | 30 | Credits |
+| 100 | "The last Metroid is in captivity" | 101 | "The galaxy is at peace" |
 
 A piece whose track the pack leaves out keeps the game's own music.
 

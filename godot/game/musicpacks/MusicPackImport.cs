@@ -26,8 +26,9 @@ public static partial class MusicPackImport
     /// <summary>
     /// The pieces each track is played for, by its number: the hack's own table of the cartridge's music sets and their
     /// songs (<c>MusicMapping</c> in its <c>supermetroid_msu1.asm</c>). Its notes have 20 and 21 the other way round; the
-    /// table is what it plays. What the hack leaves to the cartridge (Zebes awake, the hall of statues, the station's and
-    /// the planet's ends) has no track.
+    /// table is what it plays. 100 and 101 are the opening's two spoken lines, which the hack left to the cartridge until
+    /// Cubear's update of January 2024 gave them tracks of their own (#5195). What the hack leaves to the cartridge (Zebes
+    /// awake, the hall of statues, the station's and the planet's ends) has no track.
     /// </summary>
     private static readonly IReadOnlyDictionary<int, string[]> Pieces = new Dictionary<int, string[]>
     {
@@ -61,6 +62,8 @@ public static partial class MusicPackImport
         [28] = [Music.Introduction],
         [29] = [Music.SamusDeath],
         [30] = [Music.Credits],
+        [100] = [Music.LastMetroidInCaptivity],
+        [101] = [Music.GalaxyAtPeace],
     };
 
     /// <summary>Every piece a pack may replace.</summary>
@@ -120,7 +123,7 @@ public static partial class MusicPackImport
             .OrderByDescending(pack => pack.Select(file => file.Number).Distinct().Count()).ThenBy(pack => pack.Key.Length == 0 ? 0 : pack.Key.Count(c => c == '/') + 1)
             .ThenBy(pack => pack.Key, StringComparer.Ordinal).ToList();
         if (packs.Count == 0)
-            throw new InvalidDataException($"There is no MSU-1 track numbered 1 to {Pieces.Count} ({Msu1Track.Ending}) there.");
+            throw new InvalidDataException($"There is no MSU-1 track numbered 1 to 30, 100 or 101 ({Msu1Track.Ending}) there.");
         foreach (var numbered in packs[0].GroupBy(file => file.Number!.Value))
         {
             if (numbered.Count() > 1)

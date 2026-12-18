@@ -35,6 +35,7 @@ reproduce donde lo hace el parche MSU-1 del original:
 | 13 | Norfair superior | 28 | Introducción |
 | 14 | Norfair inferior | 29 | Muerte de Samus |
 | 15 | Maridia este | 30 | Créditos |
+| 100 | "The last Metroid is in captivity" | 101 | "The galaxy is at peace" |
 
 Una pieza cuya pista falta en el pack conserva la música del propio juego.
 
