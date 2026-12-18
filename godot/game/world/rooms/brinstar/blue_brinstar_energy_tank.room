@@ -159,6 +159,12 @@
    "picture": "backdrops/{graphics}/brinstar_varied_small_pattern.png",
    "scroll_share": [0.75, 0.75]
   },
+  "HiddenShaft": {
+   "kind": "hidden_area",
+   "hides": [[512, 256, 256, 280]],
+   "reveals": [[624, 560, 32, 96], [512, 0, 256, 512]],
+   "remembered_as": "blue_brinstar_energy_tank_hidden_shaft"
+  },
   "Plants": {
    "kind": "samus_eaters",
    "data_file": "objects/samus_eater.json",
