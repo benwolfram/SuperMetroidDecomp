@@ -156,6 +156,8 @@ public sealed class GameSession
         _text = null;
         _font = null;
         _worldIndex = null;
+        lock (_areas)
+            _areas.Clear();
         if (layers.Count > 0 && Text.Has("mod_hung"))
             (Engine.Mods.HungScript.Words, Engine.Mods.HungScript.NameOf) = (Text.Get("mod_hung"), folder => Mods.HolderOf(folder)?.Mod.Manifest.Name ?? folder);
         _player?.Inventory.GoBy(Definition.ReadAbilities(Content));
@@ -231,6 +233,25 @@ public sealed class GameSession
     public WorldIndex WorldIndex => _worldIndex ??= WorldIndex.Of(Definition, Content);
 
     private WorldIndex? _worldIndex;
+
+    /// <summary>
+    /// The map of an area in the file at <paramref name="path"/> (<see cref="Area"/>): read from its file once, the first time
+    /// it is asked for, and kept until other mods are laid, as the world is. The HUD and the cartridge's kept explored maps ask
+    /// for theirs every update as the player moves, and reading the file each time cost most of an update at a boost (#5247).
+    /// </summary>
+    public Area AreaAt(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        lock (_areas)
+        {
+            if (!_areas.TryGetValue(path, out Area? map))
+                _areas[path] = map = Area.Read(Content, path);
+            return map;
+        }
+    }
+
+    /// <summary>The areas' maps read so far, by their files' paths (<see cref="AreaAt"/>).</summary>
+    private readonly Dictionary<string, Area> _areas = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Reads the world now (<see cref="WorldIndex"/>), before the first update, so that the first thing that needs it does

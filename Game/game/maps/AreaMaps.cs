@@ -51,7 +51,7 @@ public static class AreaMaps
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(layout);
         if (layout.IsAuthored)
-            return Area.Read(session.Content, FileOf(folder, area));
+            return session.AreaAt(FileOf(folder, area));
         Dictionary<string, Area> made = Made.GetOrCreateValue(layout);
         IReadOnlyList<Randomizer.Objective> objectives = Randomizer.GameObjectives.Of(session);
         string key = KeyOf(folder, area, objectives);
@@ -115,7 +115,7 @@ public static class AreaMaps
     /// <summary>The map of <paramref name="area"/> made of the pieces of the rooms <paramref name="layout"/> puts on it.</summary>
     private static Area Compose(GameSession session, WorldIndex index, WorldLayout layout, string folder, string area, IReadOnlyList<Randomizer.Objective> objectives)
     {
-        Area own = Area.Read(session.Content, FileOf(folder, area));
+        Area own = session.AreaAt(FileOf(folder, area));
         var cells = new List<AreaCell>();
         var markers = new List<AreaMarker>();
         var labels = new List<AreaLabel>();
@@ -127,7 +127,7 @@ public static class AreaMaps
                 continue;
             RoomPlace authored = index.PlaceOf(room);
             if (!sources.TryGetValue(authored.Area, out Source? source))
-                sources[authored.Area] = source = new Source(Area.Read(session.Content, FileOf(folder, authored.Area)), index, authored.Area);
+                sources[authored.Area] = source = new Source(session.AreaAt(FileOf(folder, authored.Area)), index, authored.Area);
             Vector2I moved = placed.MapCell - authored.MapCell;
             Vector2I movedPixels = moved * source.Map.TileSize;
             var shape = new HashSet<Vector2I>(index.ShapeOf(room, layout.Shapes).Select(cell => authored.MapCell + cell));
@@ -246,7 +246,7 @@ public static class AreaMaps
         if (now == named)
             return shown;
         AreaLabel? template = index.Rooms.Select(other => index.PlaceOf(other).Area).Distinct().Where(other => other.Length > 0)
-            .SelectMany(other => Area.Read(session.Content, FileOf(folder, other)).Labels)
+            .SelectMany(other => session.AreaAt(FileOf(folder, other)).Labels)
             .FirstOrDefault(other => NamedArea(other) == now);
         return template is null ? null : shown with { Picture = template.Picture, Words = template.Words };
     }
