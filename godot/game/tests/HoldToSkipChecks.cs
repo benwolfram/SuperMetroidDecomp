@@ -3,18 +3,18 @@ using Game.Cinematics;
 
 namespace Game.Tests;
 
-/// <summary>The opening's hold to skip (#3034).</summary>
+/// <summary>A cinematic's hold to skip (#3034).</summary>
 public sealed class HoldToSkipChecks
 {
     [Check]
-    public void FiveSecondsHeldInARowSkipsAndLettingGoStartsTheCountAgain()
+    public void TheHoldHeldItsUpdatesInARowSkipsAndLettingGoStartsTheCountAgain()
     {
-        var hold = new HoldToSkip();
+        var hold = new HoldToSkip { HeldUpdates = 180 };
         try
         {
             Expect.False(hold.Step(holding: false));
             Expect.False(hold.Visible);
-            for (int update = 1; update < HoldToSkip.HeldUpdates; update++)
+            for (int update = 1; update < hold.HeldUpdates; update++)
                 Expect.False(hold.Step(holding: true));
             Expect.True(hold.Visible);
 
@@ -22,7 +22,7 @@ public sealed class HoldToSkipChecks
             Expect.False(hold.Step(holding: false));
             Expect.False(hold.Visible);
             Expect.Equal(0, hold.Held);
-            for (int update = 1; update < HoldToSkip.HeldUpdates; update++)
+            for (int update = 1; update < hold.HeldUpdates; update++)
                 Expect.False(hold.Step(holding: true));
             Expect.True(hold.Step(holding: true));
         }

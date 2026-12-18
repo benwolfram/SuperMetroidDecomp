@@ -171,6 +171,9 @@ public partial class Ending : Cinematic
     /// <summary>The circle that fills as shoot or start is held to skip the credits.</summary>
     private HoldToSkip? _skip;
 
+    /// <summary>How many updates in a row shoot or start is held to end the credits' roll: five seconds.</summary>
+    private const int SkipHeldUpdates = 300;
+
     private CanvasLayer? _picture;
     private ColorRect? _backdrop;
     private TurningFloor? _floor;
@@ -276,7 +279,7 @@ public partial class Ending : Cinematic
         // The hold to skip's circle lies over everything, the fade's black included.
         var skipLayer = new ScreenLayer { Name = "Skip", Layer = 6 };
         AddChild(skipLayer);
-        _skip = new HoldToSkip { Name = "HoldToSkip", Visible = false };
+        _skip = new HoldToSkip { Name = "HoldToSkip", Visible = false, HeldUpdates = SkipHeldUpdates };
         skipLayer.AddChild(_skip);
         (_phase, _setupWaited) = (Phase.Setup, 0);
     }

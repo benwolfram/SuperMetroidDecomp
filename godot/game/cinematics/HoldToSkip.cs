@@ -3,15 +3,15 @@ using Godot;
 namespace Game.Cinematics;
 
 /// <summary>
-/// The opening's hold to skip (#3034): a small circle in the screen's lower right corner that fills while shoot or
-/// start is held, and once it has been held for <see cref="HeldUpdates"/> updates (five seconds) says the opening is
-/// to be skipped. Let go before then, the circle goes and the count begins again. Its cinematic says each update
-/// whether the hold goes on.
+/// A cinematic's hold to skip (#3034): a small circle in the screen's lower right corner that fills while shoot or
+/// start is held, and once it has been held for <see cref="HeldUpdates"/> updates says the cinematic is to be skipped.
+/// Let go before then, the circle goes and the count begins again. Its cinematic says each update whether the hold goes
+/// on, and how long it takes.
 /// </summary>
 public partial class HoldToSkip : Node2D
 {
-    /// <summary>How many updates in a row the hold takes to skip: five seconds.</summary>
-    public const int HeldUpdates = 300;
+    /// <summary>How many updates in a row the hold takes to skip.</summary>
+    public required int HeldUpdates { get; init; }
 
     /// <summary>Where the circle's middle is on the standard screen, and its size, in pixels.</summary>
     private static readonly Vector2 Middle = new(240, 208);
