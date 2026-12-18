@@ -74,9 +74,11 @@ public sealed class GameDefinitionChecks
         foreach ((string item, _, _) in Schemes.PlayInputs.Items)
             Expect.Equal(0, options.ButtonsOf(item).Count);
 
-        // Every input of the menus has a button, the cartridge's L, R and SELECT among them whatever play has on them.
+        // Every input of the menus has a button, as the game maps them: the cartridge's L, R and SELECT are the
+        // controller's own, fixed whatever play has on them (#5227).
+        var mapping = new InputMapping(options);
         foreach (SchemeInput input in Schemes.PlayInputs.Menus.Inputs)
-            Expect.True(options.ButtonsOf(input.Name).Count > 0, $"the menus' {input.Name} has no button");
+            Expect.True(mapping.ButtonsOf(Schemes.PlayInputs.Menus, input.Name).Count > 0, $"the menus' {input.Name} has no button");
     }
 
     [Check]
