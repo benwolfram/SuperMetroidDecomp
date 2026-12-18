@@ -68,6 +68,9 @@ public partial class StandInDefinition : GameDefinition
     /// <summary>The stand-in game's picture is shown as it is.</summary>
     public override PictureFilter? FiltersPicture(GameSession session) => null;
 
+    /// <inheritdoc/>
+    public override Godot.Texture2D? ShownOverPicture(GameSession session) => null;
+
     /// <summary>The stand-in game draws nothing of its own that a lost context could be laid to.</summary>
     public override void ContextLost(GameSession session)
     {

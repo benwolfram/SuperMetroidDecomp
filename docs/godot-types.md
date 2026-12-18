@@ -256,7 +256,7 @@ the engine's drop table, with their numbers in the game's data.
 | --- | --- | --- |
 | `GameSession` | `Progress`, `GameRandom`, `GameClock`, `SoundRequests`, the current `Room`, the player, `Camera`, `ShownView`, the world's index and layout, and the game's session services. Builds everything a play session needs and hands each object what it depends on. | Hold gameplay rules, or name anything of a particular game. |
 | `GameLoop` | The fixed order of phases, and which of them run this update. | Know what any participant does inside its call. |
-| `GamePicture`, `PictureFilter` (base) | The picture a session is drawn into, and what the window shows of it. | Know what a filter draws. |
+| `GamePicture`, `PictureFilter` (base) | The picture a session is drawn into, and what the window shows of it: through its filter, with a picture the filter leaves alone shown over that. | Know what a filter draws. |
 | `Renderer` | The rendering method and driver a game runs on. | Know which renderer a game chooses, or why. |
 | `GameMode` (base) | One top-level state of the game, and its screen. | Reach into another mode's state. |
 | `Progress` | Every remembered fact, by name, the map explored, and play time. | Decide consequences. |

@@ -36,6 +36,17 @@ public partial class GamePicture : SubViewport
     }
 
     /// <summary>
+    /// A picture shown over this one as it is, after its filter, which does not touch it: of this one's size, drawn as
+    /// this one is, and showing this one wherever it leaves clear; none for none. A HUD that a player's filter is to
+    /// leave alone is drawn there (#5174).
+    /// </summary>
+    public Texture2D? Over
+    {
+        get => _shown.Over;
+        set => _shown.Over = value;
+    }
+
+    /// <summary>
     /// Fits the picture to a window that shows <paramref name="size"/> of the game's pixels, each
     /// <paramref name="scale"/> of the window's across, the standard screen <paramref name="margin"/> from its top left.
     /// </summary>
@@ -81,7 +92,20 @@ public partial class GamePicture : SubViewport
     {
         private readonly GamePicture _picture;
         private readonly Action _filterLeaving;
+
+        /// <summary>
+        /// What draws the picture shown over, over the filter's. That picture is drawn on a clear background, so what it
+        /// holds is premultiplied, light added with no cover among it, and it is laid on as such.
+        /// </summary>
+        private readonly Node2D _overShown = new()
+        {
+            Name = "Over",
+            ZIndex = 1,
+            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha },
+        };
+
         private PictureFilter? _filter;
+        private Texture2D? _over;
         private Vector2I _size;
         private int _scale;
 
@@ -89,6 +113,26 @@ public partial class GamePicture : SubViewport
         {
             _picture = picture;
             _filterLeaving = LetFilterGo;
+            _overShown.Draw += DrawOver;
+            AddChild(_overShown);
+        }
+
+        public Texture2D? Over
+        {
+            get => _over;
+            set
+            {
+                if (ReferenceEquals(_over, value))
+                    return;
+                _over = value;
+                _overShown.QueueRedraw();
+            }
+        }
+
+        private void DrawOver()
+        {
+            if (_over is not null && _scale > 0)
+                _overShown.DrawTextureRect(_over, new Rect2(Vector2.Zero, _size), tile: false);
         }
 
         /// <summary>
@@ -141,6 +185,7 @@ public partial class GamePicture : SubViewport
             (_size, _scale) = (size, scale);
             _filter?.Show(_picture.GetTexture(), size, scale);
             QueueRedraw();
+            _overShown.QueueRedraw();
         }
 
         public override void _Draw()

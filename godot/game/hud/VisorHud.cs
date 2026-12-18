@@ -34,6 +34,13 @@ public sealed partial class VisorHud : VisorGlass
     /// <summary>Shows the glass with the HUD or hides it with it: a hidden layer hides no layer within it.</summary>
     public void ShowGlass(bool shown) => _glass.Visible = shown;
 
+    /// <summary>Has the glass drawn in <paramref name="picture"/>, the HUD's own, or with none in the picture the HUD lies in.</summary>
+    public void DrawGlassIn(Viewport? picture)
+    {
+        if (_glass.CustomViewport != picture)
+            _glass.CustomViewport = picture;
+    }
+
     /// <summary>
     /// Lights the HUD as it now stands: the <paramref name="areas"/> it always shows, in the order they power on, each saying
     /// whether what is drawn in it brings its own glow (<see cref="HudDrawing.Glows"/>); and <paramref name="centre"/>, what it

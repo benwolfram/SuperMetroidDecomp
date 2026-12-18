@@ -94,6 +94,12 @@ public partial class Hud : GameHud
     /// </summary>
     private static bool HasWordsFor(HudStationData station, string doneMessage) => station.Works.ContainsKey(doneMessage);
 
+    /// <summary>
+    /// The picture the HUD over <paramref name="session"/>'s play is drawn in, which is shown over the game's picture after
+    /// the player's filter (#5174); none in CLASSIC, drawn in the game's picture, or while there is no play.
+    /// </summary>
+    public static Texture2D? OwnPictureOf(GameSession session) => Over(session)?._ownPicture?.GetTexture();
+
     /// <summary>The HUD over <paramref name="session"/>'s play, whatever lies over play now; none while there is no play.</summary>
     private static Hud? Over(GameSession session)
     {
@@ -586,6 +592,7 @@ public partial class Hud : GameHud
         _style = style;
         ScreenCover band = _band ?? throw new InvalidOperationException("The HUD has not been presented.");
         band.Visible = style == PlayerSettings.ClassicHud;
+        DrawOwnPicture(style != PlayerSettings.ClassicHud);
         _stationBar?.QueueFree();
         _stationBar = null;
         bool onVisor = style == PlayerSettings.VisorHud;
@@ -618,6 +625,81 @@ public partial class Hud : GameHud
 
         gone?.QueueFree();
     }
+
+    /// <summary>
+    /// The picture the HUD is drawn in, with its visor's glass, in every style but CLASSIC: shown over the game's picture
+    /// after the player's filter, which leaves it alone (#5174). None in CLASSIC, whose HUD is drawn in the game's picture
+    /// and filtered with the room, as the cartridge's strip is part of its screen.
+    /// </summary>
+    private SubViewport? _ownPicture;
+
+    /// <summary>Has the HUD drawn in a picture of its own, or in the game's picture.</summary>
+    private void DrawOwnPicture(bool own)
+    {
+        if (own == _ownPicture is not null)
+            return;
+        if (_ownPicture is { } drawn)
+        {
+            CustomViewport = null;
+            _visor?.DrawGlassIn(null);
+            drawn.QueueFree();
+            _ownPicture = null;
+            FollowAgain();
+            return;
+        }
+
+        _ownPicture = new SubViewport
+        {
+            Name = "OwnPicture",
+            TransparentBg = true,
+            Disable3D = true,
+            Size2DOverrideStretch = true,
+            CanvasItemDefaultTextureFilter = Viewport.DefaultCanvasItemTextureFilter.Nearest,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+        };
+        AddChild(_ownPicture);
+        FitOwnPicture();
+        CustomViewport = _ownPicture;
+        FollowAgain();
+    }
+
+    /// <summary>
+    /// Keeps the HUD's own picture the size of the game's and laid out as it is, the standard screen where the display
+    /// places it, and the visor's glass drawn in it.
+    /// </summary>
+    /// <remarks>Out of the tree, as its style is first shown, it has no picture yet, and is fitted as it is next processed.</remarks>
+    /// <exception cref="InvalidOperationException">The HUD is not in a picture of the game's own.</exception>
+    private void FitOwnPicture()
+    {
+        if (_ownPicture is not { } own || !IsInsideTree())
+            return;
+        var picture = GetViewport() as SubViewport
+            ?? throw new InvalidOperationException("The HUD is drawn in a picture of its own only within the game's picture.");
+        if (own.Size != picture.Size)
+            own.Size = picture.Size;
+        if (own.Size2DOverride != picture.Size2DOverride)
+            own.Size2DOverride = picture.Size2DOverride;
+        if (own.CanvasTransform != picture.CanvasTransform)
+        {
+            own.CanvasTransform = picture.CanvasTransform;
+            FollowAgain();
+        }
+
+        _visor?.DrawGlassIn(own);
+    }
+
+    /// <summary>
+    /// Has the HUD's layer take up its picture's layout again: a layer that follows its picture takes that up only as it is
+    /// set to follow, not as the picture it is drawn in or that picture's layout changes.
+    /// </summary>
+    private void FollowAgain()
+    {
+        FollowViewportEnabled = false;
+        FollowViewportEnabled = true;
+    }
+
+    /// <inheritdoc/>
+    public override void _Process(double delta) => FitOwnPicture();
 
     /// <summary>What marks the strip's item <paramref name="selected"/> on the visor goes about: its icon, and its count under it where it has one.</summary>
     private (int Left, int Right, int Top, int Bottom)? MarkAbout(ContentLibrary content, HudStylesData styles, string selected) =>

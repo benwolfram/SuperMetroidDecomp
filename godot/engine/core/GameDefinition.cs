@@ -278,6 +278,12 @@ public abstract partial class GameDefinition : Resource
     public abstract PictureFilter? FiltersPicture(GameSession session);
 
     /// <summary>
+    /// The picture shown over the game's picture as it is, after its filter (<see cref="GamePicture.Over"/>), or none:
+    /// asked each update.
+    /// </summary>
+    public abstract Texture2D? ShownOverPicture(GameSession session);
+
+    /// <summary>
     /// Called as Godot's rendering context was lost, with everything in it, drawing the session's picture, just before
     /// the program starts again (#4934): the game keeps what it needs so as not to draw the same again.
     /// </summary>

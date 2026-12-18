@@ -193,6 +193,9 @@ public partial class SuperMetroid : GameDefinition
     /// <summary>The picture is shown through the RetroArch preset the player's settings name, if any (#4288).</summary>
     public override PictureFilter? FiltersPicture(GameSession session) => session.Service<Settings.ShownSettings>().Filter(session);
 
+    /// <summary>The HUD of every style but CLASSIC, whose strip is the cartridge's and is filtered with the room, is left alone by the player's filter (#5174).</summary>
+    public override Godot.Texture2D? ShownOverPicture(GameSession session) => Game.Hud.OwnPictureOf(session);
+
     /// <summary>A RetroArch preset whose filter was drawing the picture is not drawn on this device again (#4934).</summary>
     public override void ContextLost(GameSession session)
     {

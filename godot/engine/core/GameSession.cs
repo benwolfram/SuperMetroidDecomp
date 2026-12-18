@@ -595,6 +595,7 @@ public sealed class GameSession
         Sounds.OpenUpdate(Mode.GivesMusicItsTurn);
         Darkness.OpenUpdate();
         _host.Filter = Definition.FiltersPicture(this);
+        _host.Over = Definition.ShownOverPicture(this);
         GameMode next;
         try
         {
