@@ -13,8 +13,8 @@ namespace Game.Menus;
 /// <summary>
 /// The page a new game opens on after its difficulty while the Randomizer mod gives the randomizer
 /// (<see cref="RandomizerSettings.AreIn"/>): RANDOMIZER, ITEMS, a toggle, ROOM RANDOMIZE, a choice of NONE, MAP and
-/// AREAS (#4930), OBJECTIVES, Map Rando's choice of what must be done before the way to Mother Brain opens, BOSSES at first as
-/// its is (#5068), and DIFFICULTY, a choice of EASY, MEDIUM and HARD (#5011), the others beginning as the settings have them, then
+/// AREAS (#4930), OBJECTIVES, Map Rando's choice of what must be done before the way to Mother Brain opens, NONE at first
+/// (#5068, #5175), and DIFFICULTY, a choice of EASY, MEDIUM and HARD (#5011), the others beginning as the settings have them, then
 /// START and BACK, in the look of the page of difficulties.
 /// Confirm flips the toggle and steps a choice on, left and right step a choice back and on; START with nothing
 /// randomized begins the game in the world as its scenes give it, with its opening, and with anything makes a
@@ -78,7 +78,7 @@ public partial class RandomizerMode : GameMode
     private bool _items;
     private RoomRandomizing _rooms;
     private RandomizerDifficulty _difficulty;
-    private ObjectiveChoice _objectives = ObjectiveChoice.Bosses;
+    private ObjectiveChoice _objectives = ObjectiveChoice.None;
     private Task<Generation>? _making;
     private string? _said;
 
