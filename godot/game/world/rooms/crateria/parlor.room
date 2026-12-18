@@ -710,6 +710,10 @@
    "kind": "camera_zone",
    "at": [1024, 1024]
   },
+  "ShownToDisplay4x0": {
+   "kind": "screen_shown_to_display",
+   "at": [1024, 0]
+  },
   "Scroll": {
    "kind": "trigger",
    "at": [1008, 176],
