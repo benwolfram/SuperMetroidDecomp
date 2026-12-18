@@ -121,7 +121,7 @@ public sealed class GameSession
                 return changed;
             try
             {
-                if (Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
+                if (Mods.Unfit(Engine.Mods.ModThings.Api, NuGetVersion.Running()) is { } unfit)
                     throw new ModException(unfit);
                 changed |= Lay(Mods.Layers(held), filesChanged);
                 _laidFor = (Mods.Changes, held);

@@ -500,6 +500,7 @@
   "mod_no_folder": "NO SE ENCUENTRA SU CARPETA, MODS/{folder}. PUEDES JUGAR SIN ÉL O VOLVER A INSTALARLO.",
   "mod_no_manifest": "FALTA MOD.JSON EN SU CARPETA, MODS/{folder}. PUEDES JUGAR SIN ÉL O VOLVER A INSTALARLO.",
   "mod_other_api": "SU CÓDIGO ES PARA LA VERSIÓN {api} DE LO QUE EL JUEGO OFRECE A LOS MODS. ESTE JUEGO TIENE LA VERSIÓN {offered}.",
+  "mod_other_game": "ESTÁ HECHO PARA LAS VERSIONES {versions} DEL JUEGO. ESTE JUEGO ES LA VERSIÓN {running}. ACTUALÍZALO EN LA PÁGINA DE MODS.",
   "modes_game": "EL JUEGO",
   "modes_game_description": "EL JUEGO TAL COMO ES,\nDESDE EL PRINCIPIO.",
   "modes_heading": "JUGAR",

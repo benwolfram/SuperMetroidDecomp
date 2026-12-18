@@ -199,10 +199,13 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// What keeps a mod switched on from being played with whatever its other files hold: that its manifest cannot be read,
-    /// that its code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod
-    /// it needs is not on, or that one it cannot be beside is. Null where nothing does.
+    /// that it is made for game versions that do not take <paramref name="running"/>, the player to update it (#5180), that its
+    /// code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod it needs
+    /// is not on, or that one it cannot be beside is. Null where nothing does.
     /// </summary>
-    internal ModFailure? Unfit(int api)
+    /// <param name="api">The version of what the game offers mods' code.</param>
+    /// <param name="running">The version of the game running; null for a developer's build, which every range takes.</param>
+    internal ModFailure? Unfit(int api, NuGetVersion? running)
     {
         InstalledMod[] on = [.. _mods.Where(mod => mod.On && !_setAside.ContainsKey(mod.Id))];
         if (on.FirstOrDefault(mod => mod.Unread is not null) is { } unread)
@@ -210,6 +213,9 @@ public sealed partial class InstalledMods
         foreach (InstalledMod mod in on)
         {
             ModFailure Wrong(string words, params (string, string)[] given) => new(mod.Id, mod.Manifest.Name, mod.Manifest.Version, null, 0, null, (words, given));
+            // A mod that names no game versions is held to none.
+            if (mod.Manifest.GameVersions.Trim().Length > 0 && !VersionRange.Parse(mod.Manifest.GameVersions).Takes(running))
+                return Wrong("mod_other_game", ("versions", mod.Manifest.GameVersions), ("running", $"{running}"));
             if (mod.Manifest.Api is { } written && written != api)
                 return Wrong("mod_other_api", ("api", $"{written}"), ("offered", $"{api}"));
             foreach ((string id, string versions) in mod.Manifest.Requires ?? [])

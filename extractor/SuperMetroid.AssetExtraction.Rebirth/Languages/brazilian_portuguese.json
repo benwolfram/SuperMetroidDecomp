@@ -500,6 +500,7 @@
   "mod_no_folder": "A PASTA DELE, MODS/{folder}, NÃO FOI ENCONTRADA. VOCÊ PODE JOGAR SEM ELE OU INSTALÁ-LO DE NOVO.",
   "mod_no_manifest": "NÃO HÁ MOD.JSON NA PASTA DELE, MODS/{folder}. VOCÊ PODE JOGAR SEM ELE OU INSTALÁ-LO DE NOVO.",
   "mod_other_api": "SEU CÓDIGO É PARA A VERSÃO {api} DO QUE O JOGO OFERECE AOS MODS. ESTE JOGO TEM A VERSÃO {offered}.",
+  "mod_other_game": "FOI FEITO PARA AS VERSÕES {versions} DO JOGO. ESTE JOGO É A VERSÃO {running}. ATUALIZE-O NA PÁGINA DE MODS.",
   "modes_game": "O JOGO",
   "modes_game_description": "O JOGO COMO ELE É,\nDESDE O COMEÇO.",
   "modes_heading": "JOGAR",

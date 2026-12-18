@@ -37,6 +37,25 @@ public sealed class GameModsChecks
         static string Told(ModPlay play) => string.Join(" ", play.Session.Mods.AllSetAside.Select(wrong => $"{wrong.Mod} {wrong.Words?.Name}"));
     }
 
+    /// <summary>
+    /// A mod installed for other versions of the game than the one running is told of before anything of it is read, the
+    /// player to update it, as Redux 1.1.0, made for games before 2.1.0-unstable, is on 2.1.0-unstable.11; the version made
+    /// for this game is played (#5180).
+    /// </summary>
+    [Check]
+    public void AModMadeForOtherVersionsOfTheGameIsToldOfAndLeftOut()
+    {
+        using var play = new ModPlay();
+        NuGetVersion running = NuGetVersion.Parse("2.1.0-unstable.11");
+        play.Install("older", "1.1.0", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "samus/samus.json"), "{ \"rules\": [] }"), gameVersions: "[1.5.0-test, 2.1.0-unstable)");
+        play.Install("current", "1.2.0", static _ => { }, gameVersions: "2.1.0-unstable");
+        ModFailure? wrong = play.Mods.Unfit(Engine.Mods.ModThings.Api, running);
+        Expect.Equal("older mod_other_game versions=[1.5.0-test, 2.1.0-unstable) running=2.1.0-unstable.11",
+            wrong is null ? "nothing" : $"{wrong.Mod} {wrong.Words?.Name} {string.Join(" ", wrong.Words?.Given.Select(given => $"{given.Item1}={given.Item2}") ?? [])}");
+        play.Mods.Uninstall("older");
+        Expect.Equal("nothing", play.Mods.Unfit(Engine.Mods.ModThings.Api, running)?.Mod ?? "nothing");
+    }
+
     /// <summary>The game started with a mod whose manifest is gone says so before its title, and goes on without the mod, which can be uninstalled (#5113).</summary>
     [Check]
     public void TheGameStartsWithoutAModThatCannotBeRead()
@@ -239,11 +258,14 @@ public sealed class GameModsChecks
         /// <summary>The session, once started.</summary>
         public GameSession Session => (_loop ?? throw new InvalidOperationException("The play has not been started.")).Session;
 
-        /// <summary>Installs a mod whose files <paramref name="fill"/> puts in the folder it is given, its manifest saying <paramref name="says"/> besides.</summary>
-        public void Install(string id, string version, Action<string> fill, string says = "\"tags\": []") => Mods.Install(folder =>
+        /// <summary>
+        /// Installs a mod whose files <paramref name="fill"/> puts in the folder it is given, its manifest saying
+        /// <paramref name="says"/> besides, made for the game versions <paramref name="gameVersions"/>.
+        /// </summary>
+        public void Install(string id, string version, Action<string> fill, string says = "\"tags\": []", string gameVersions = "0") => Mods.Install(folder =>
         {
             fill(folder);
-            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), $"{{ \"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"{version}\", \"game_versions\": \"0\", {says} }}");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), $"{{ \"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"{version}\", \"game_versions\": \"{gameVersions}\", {says} }}");
         });
 
         /// <summary>Starts the game at its title.</summary>
