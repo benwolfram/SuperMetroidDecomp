@@ -68,6 +68,34 @@
    "at": [16, 2144],
    "closes_behind_entry": "ToSporeSpawnFarming"
   },
+  "ShownToDisplay0x1": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 256]
+  },
+  "ShownToDisplay0x2": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 512]
+  },
+  "ShownToDisplay0x3": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 768]
+  },
+  "ShownToDisplay0x4": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 1024]
+  },
+  "ShownToDisplay0x5": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 1280]
+  },
+  "ShownToDisplay0x6": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 1536]
+  },
+  "ShownToDisplay0x7": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 1792]
+  },
   "Screen1x0": {
    "kind": "camera_zone",
    "at": [256, 0]
