@@ -7,10 +7,10 @@ namespace Game.Tools;
 /// the game cleared in an hour with every item and the animals saved, and plays as the cartridge plays, with none of the
 /// tester's assists.
 /// </summary>
-public partial class EndingGame : SuperMetroid
+public partial class EndingGame : SuperMetroid, Tests.Movies.IPlaysMovie
 {
     /// <inheritdoc/>
-    public override bool PlaysMovie => true;
+    public bool PlaysMovie => true;
 
     /// <summary>It begins on the ending.</summary>
     public override GameMode CreateFirstMode() =>

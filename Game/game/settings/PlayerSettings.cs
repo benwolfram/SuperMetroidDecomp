@@ -239,7 +239,7 @@ public static class PlayerSettings
     /// <summary>
     /// The player's choice of play held to the cartridge's frame for frame (#4375): play goes by the cartridge's own view,
     /// and the options that change what happens in play are set aside (<see cref="CartridgePlay"/>). Off by default. A
-    /// movie is held to it by a flag of its own (<see cref="SuperMetroid.PlaysMovie"/>, #5102).
+    /// movie is held to it by a flag of its own (<see cref="CartridgePlay.PlaysMovie"/>, #5102).
     /// </summary>
     public static readonly FlagSetting TasSync = new("tas_sync", fallback: false);
 

@@ -10,7 +10,7 @@ public partial class DemoGame : SuperMetroid
     /// <summary>The definition <paramref name="game"/>, everything it was given kept, with the demo in the file <paramref name="demo"/> shown first.</summary>
     public static DemoGame Of(GameDefinition game, string demo)
     {
-        DemoGame shown = Hosting<DemoGame>(game);
+        DemoGame shown = GameHosting.Of<DemoGame>(game);
         shown._demo = demo;
         return shown;
     }

@@ -10,7 +10,7 @@ using Godot;
 namespace Game.Tests;
 
 /// <summary>A one-off for #3999: screenshots of rooms with the lighting and effects. Not committed.</summary>
-public partial class FxShotsDefinition : SuperMetroid
+public partial class FxShotsDefinition : SuperMetroid, Movies.IPlaysMovie
 {
     public Func<GameMode>? First { get; set; }
 
@@ -20,7 +20,7 @@ public partial class FxShotsDefinition : SuperMetroid
     /// <summary>Whether a row is shown as in a movie, where it names one ("_movie").</summary>
     public bool Movie { get; set; }
 
-    public override bool PlaysMovie => Movie;
+    public bool PlaysMovie => Movie;
 
     public override GameMode CreateFirstMode() => (First ?? throw new InvalidOperationException("No first mode."))();
 

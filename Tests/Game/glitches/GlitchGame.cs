@@ -7,7 +7,7 @@ namespace Game.Tests.Glitches;
 /// The game as a glitch check begins it: the game's own definition, with play begun at once in the room the check
 /// names, Samus arriving at its place, and none of the tester's assists, whatever they last kept.
 /// </summary>
-public partial class GlitchGame : SuperMetroid
+public partial class GlitchGame : SuperMetroid, Movies.IPlaysMovie
 {
     private string _room = "";
     private RoomEntry? _entry;
@@ -23,7 +23,7 @@ public partial class GlitchGame : SuperMetroid
     public bool Movie { get; set; }
 
     /// <inheritdoc/>
-    public override bool PlaysMovie => Movie;
+    public bool PlaysMovie => Movie;
 
     /// <summary>
     /// The definition <paramref name="game"/>, everything it was given kept, with play begun in <paramref name="room"/>
@@ -32,7 +32,7 @@ public partial class GlitchGame : SuperMetroid
     public static GlitchGame Of(GameDefinition game, string room, RoomEntry entry,
         (GlitchRoom Room, string Layout)? synthetic = null, Func<GameMode>? first = null)
     {
-        GlitchGame glitch = Hosting<GlitchGame>(game);
+        GlitchGame glitch = GameHosting.Of<GlitchGame>(game);
         (glitch._room, glitch._entry, glitch._synthetic, glitch._first) = (room, entry, synthetic, first);
         return glitch;
     }

@@ -16,7 +16,7 @@ public sealed class EndingPlay : UnattendedPlay
     /// <paramref name="look"/>.
     /// </summary>
     public EndingPlay(Node host, ISoundOutput sound, RecordedLook look)
-        : base(host, sound, SuperMetroid.Hosting<EndingGame>(ProjectGame()), "ending-movie", look, new NothingPressed())
+        : base(host, sound, Tests.GameHosting.Of<EndingGame>(ProjectGame()), "ending-movie", look, new NothingPressed())
     {
     }
 

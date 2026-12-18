@@ -11,7 +11,7 @@ namespace Game.Tests.Movies;
 /// pace the console did (<see cref="CapturedRoomLoadPace"/>), and its sets of music take the frames the console's
 /// did (<see cref="CapturedMusicLoadTime"/>).
 /// </summary>
-public partial class MovieGame : SuperMetroid
+public partial class MovieGame : SuperMetroid, IPlaysMovie
 {
     /// <summary>The pace its doors load their rooms at.</summary>
     internal CapturedRoomLoadPace Loads { get; } = new();
@@ -20,7 +20,7 @@ public partial class MovieGame : SuperMetroid
     internal CapturedMusicLoadTime MusicLoads { get; } = new();
 
     /// <inheritdoc/>
-    public override bool PlaysMovie => true;
+    public bool PlaysMovie => true;
 
     /// <inheritdoc/>
     protected override IRoomLoadPace RoomLoadPace => Loads;
@@ -32,7 +32,7 @@ public partial class MovieGame : SuperMetroid
     internal CapturedSoundProgram? Program { get; private set; }
 
     /// <summary>The definition <paramref name="game"/>, everything it was given kept, as a movie's host begins it.</summary>
-    public static MovieGame Of(GameDefinition game) => Hosting<MovieGame>(game);
+    public static MovieGame Of(GameDefinition game) => GameHosting.Of<MovieGame>(game);
 
     /// <inheritdoc/>
     public override ISoundFlow CreateSoundFlow(Engine.Content.ContentLibrary content)

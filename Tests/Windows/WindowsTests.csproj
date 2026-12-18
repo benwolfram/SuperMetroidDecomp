@@ -10,7 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Engine/**/*.cs" />
-    <Compile Include="../../Game/game/**/*.cs" Exclude="../../Game/game/GameStart.cs" />
+    <!-- The game is never played as a movie; in the checks a game says it is (Tests/Game/movies/CartridgePlay.Movies.cs). -->
+    <Compile Include="../../Game/game/**/*.cs" Exclude="../../Game/game/GameStart.cs;../../Game/game/settings/CartridgePlay.Game.cs" />
     <Compile Include="../Engine/**/*.cs" />
     <!-- The device's movie is the Android tests' own. -->
     <Compile Include="../Game/**/*.cs" Exclude="../Game/movies/AndroidMovie.cs" />

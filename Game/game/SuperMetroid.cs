@@ -21,26 +21,6 @@ public partial class SuperMetroid : GameDefinition
     /// <summary>The definition, with this game's actions.</summary>
     public SuperMetroid() => Actions = [.. Data.Actions.All.Select(action => action.Name)];
 
-    /// <summary>
-    /// The game as <typeparamref name="T"/> runs it, everything <paramref name="game"/> was given kept: the game hosted
-    /// another way, by what plays a recording through it or renders it, or a check that begins it its own way.
-    /// </summary>
-    public static T Hosting<T>(GameDefinition game) where T : SuperMetroid, new()
-    {
-        ArgumentNullException.ThrowIfNull(game);
-        var hosted = new T();
-        foreach (Godot.Collections.Dictionary property in game.GetPropertyList())
-        {
-            var usage = (PropertyUsageFlags)property["usage"].AsInt64();
-            if (!usage.HasFlag(PropertyUsageFlags.ScriptVariable) || !usage.HasFlag(PropertyUsageFlags.Storage))
-                continue;
-            StringName name = property["name"].AsStringName();
-            hosted.Set(name, game.Get(name));
-        }
-
-        return hosted;
-    }
-
     /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.Decision> Decisions => Data.Decisions.All;
 
@@ -64,13 +44,6 @@ public partial class SuperMetroid : GameDefinition
 
     /// <summary>The seven actions of play are on the cartridge's own controller's buttons, as a new file has them.</summary>
     public override IReadOnlyDictionary<string, string> StandardControls => Data.Actions.StandardControls;
-
-    /// <summary>
-    /// Whether the game is played as a movie (#5102): begun by what plays a recording of the cartridge or renders one,
-    /// never by a player. Play is then held to the cartridge's whatever the player's TAS SYNC is, and the title offers no
-    /// menu, as the cartridge's has none (<see cref="Settings.CartridgePlay"/>).
-    /// </summary>
-    public virtual bool PlaysMovie => false;
 
     /// <summary>
     /// The pause is not asked for while a power bomb's blast is under way, as on the cartridge. On Ceres the cartridge

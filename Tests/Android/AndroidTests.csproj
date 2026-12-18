@@ -11,10 +11,11 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Engine/**/*.cs" />
-    <Compile Include="../../Game/game/**/*.cs" Exclude="../../Game/game/GameStart.cs" />
+    <!-- The game is never played as a movie; in the checks a game says it is (Tests/Game/movies/CartridgePlay.Movies.cs). -->
+    <Compile Include="../../Game/game/**/*.cs" Exclude="../../Game/game/GameStart.cs;../../Game/game/settings/CartridgePlay.Game.cs" />
     <!-- A movie, as it is played on the device, given its folders there: not the checkout's, nor how a computer runs one. -->
     <Compile Include="../Game/movies/**/*.cs" Exclude="../Game/movies/MovieFolders.Checkout.cs;../Game/movies/MovieRunner.cs;../Game/movies/MovieShots.cs;../Game/movies/MovieTiming.cs" />
-    <Compile Include="../Game/ProjectDefinition.cs;../Game/tools/recorder/RecordedLook.cs" />
+    <Compile Include="../Game/ProjectDefinition.cs;../Game/GameHosting.cs;../Game/tools/recorder/RecordedLook.cs" />
   </ItemGroup>
   <ItemGroup Condition=" '$(GodotTargetPlatform)' == 'android' ">
     <!-- On the device the movie makes the game's assets from the ROM as the game does (Game.RomAssets). -->

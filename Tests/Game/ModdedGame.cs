@@ -10,7 +10,7 @@ public partial class ModdedGame : SuperMetroid
     /// <summary>The project's game, begun in the mode <paramref name="first"/> makes.</summary>
     public static ModdedGame Of(Func<GameMode> first)
     {
-        ModdedGame game = Hosting<ModdedGame>(ProjectDefinition.Loaded);
+        ModdedGame game = GameHosting.Of<ModdedGame>(ProjectDefinition.Loaded);
         game._first = first;
         return game;
     }

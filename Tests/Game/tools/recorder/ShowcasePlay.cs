@@ -22,7 +22,7 @@ public sealed class ShowcasePlay : UnattendedPlay
     }
 
     private ShowcasePlay(Node host, ISoundOutput sound, RecordedLook look, ShowcaseScript script)
-        : base(host, sound, SuperMetroid.Hosting<ShowcaseGame>(ProjectGame()), "showcase-movie", look, script) =>
+        : base(host, sound, Tests.GameHosting.Of<ShowcaseGame>(ProjectGame()), "showcase-movie", look, script) =>
         script.Session = Session;
 
     /// <inheritdoc/>
