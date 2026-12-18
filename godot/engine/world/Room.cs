@@ -332,12 +332,20 @@ public partial class Room : Node2D
             step();
     }
 
-    /// <summary>Chooses the room's version as things stand, and loads its terrain for it, its shadows built on a worker thread.</summary>
+    /// <summary>
+    /// Chooses the room's version as things stand, and begins loading its terrain for it, its shadows built on a worker
+    /// thread: the first part of the load now, and each of the rest a step of its own, ahead of the steps already waiting
+    /// (#5187).
+    /// </summary>
     private void PrepareTerrain()
     {
         RoomVersion? version = Versions.FirstOrDefault(version => version.When is null || version.When.IsTrue(this));
-        LoadTerrain(version, ahead: true);
-        (_loadedFor, _terrainLoaded) = (version, true);
+        Action[] parts = [.. TerrainFor(version).LoadAhead(Session.Content), () => (_loadedFor, _terrainLoaded) = (version, true)];
+        parts[0]();
+        Action[] waiting = [.. _preparing];
+        _preparing.Clear();
+        foreach (Action step in parts.Skip(1).Concat(waiting))
+            _preparing.Enqueue(step);
     }
 
     /// <summary>
@@ -352,18 +360,18 @@ public partial class Room : Node2D
     }
 
     /// <summary>
-    /// Loads the room's terrain, in the layout of <paramref name="version"/> where it gives one: <paramref name="ahead"/>
-    /// of the room's entering, its shadows built on a worker thread until it is settled (<see cref="Terrain.LoadAhead"/>).
+    /// Loads the room's terrain whole, in the layout of <paramref name="version"/> where it gives one; one made ready ahead
+    /// is loaded in parts instead (<see cref="PrepareTerrain"/>).
     /// </summary>
-    private void LoadTerrain(RoomVersion? version, bool ahead)
+    private void LoadTerrain(RoomVersion? version) => TerrainFor(version).Load(Session.Content);
+
+    /// <summary>The room's terrain, given the layout of <paramref name="version"/>, where it names one.</summary>
+    private Terrain TerrainFor(RoomVersion? version)
     {
         Terrain terrain = _terrain ?? throw new InvalidOperationException($"The room \"{Name}\" has no terrain.");
         if (version is not null && version.LayoutFile.Length > 0)
             terrain.LayoutFile = version.LayoutFile;
-        if (ahead)
-            terrain.LoadAhead(Session.Content);
-        else
-            terrain.Load(Session.Content);
+        return terrain;
     }
 
     public void Setup(GameSession session, Player player, RoomEntry entry, bool asksForMusic = false)
@@ -407,7 +415,7 @@ public partial class Room : Node2D
         // What is left of its preparation is done here as it is for any room.
         _preparing.Clear();
         if (!_terrainLoaded || _loadedFor != Version)
-            LoadTerrain(Version, ahead: false);
+            LoadTerrain(Version);
         _terrain.Settle();
         (_loadedFor, _terrainLoaded) = (null, false);
         ObjectPlaces = new RoomObjectPlaces(Session.Definition.RoomObjectPlaces);

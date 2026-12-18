@@ -148,13 +148,21 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     public IReadOnlyList<Block> Blocks => _blocks;
 
     /// <summary>
-    /// Loads it as <see cref="Load"/> does, for a room made ready ahead of its entering (#4938): its shadows built whole
-    /// on a worker thread, and its light on its tiles following them once it is settled (<see cref="Settle"/>).
+    /// The parts of loading it as <see cref="Load"/> does, each to be done in turn, for a room made ready ahead of its
+    /// entering (#4938): its shadows built whole on a worker thread, and its light on its tiles following them once it
+    /// is settled (<see cref="Settle"/>).
     /// </summary>
-    public void LoadAhead(ContentLibrary content)
+    /// <remarks>
+    /// Its parts, each one step of the preparation of a room made ready ahead, which takes one an update (#5187): the
+    /// layout read and its pictures packed, the layers made and the pieces showing something new found, the pieces made,
+    /// and the light on the tiles followed. Done all at once, a large room's tiles held up the update a ride into it
+    /// began its passage on.
+    /// </remarks>
+    public IEnumerable<Action> LoadAhead(ContentLibrary content)
     {
+        ArgumentNullException.ThrowIfNull(content);
         _lightsLater = true;
-        Load(content);
+        return LoadInParts(content);
     }
 
     /// <summary>
@@ -179,6 +187,21 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     public void Load(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
+        foreach (Action part in LoadInParts(content))
+            part();
+    }
+
+    /// <summary>The parts of loading the layout this terrain names, each done in turn (<see cref="Load"/>, <see cref="LoadAhead"/>).</summary>
+    private IEnumerable<Action> LoadInParts(ContentLibrary content)
+    {
+        yield return () => ReadLayout(content);
+        foreach (Action part in ShowTilesInPlaceInParts())
+            yield return part;
+    }
+
+    /// <summary>Reads the layout this terrain names and puts every tile and block in its starting state, not yet shown.</summary>
+    private void ReadLayout(ContentLibrary content)
+    {
         if (LayoutFile.Length == 0)
             throw new InvalidOperationException($"The terrain \"{Name}\" names no layout file.");
         _layout = TerrainLayout.Read(content, LayoutFile);
@@ -209,7 +232,6 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
         _openMadeSolid.Clear();
         _blocks.Clear();
         _halfwayReactions.Clear();
-        ShowTilesInPlace();
     }
 
     /// <summary>
@@ -367,14 +389,25 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// </summary>
     private void ShowTilesInPlace()
     {
-        TileChanges++;
-        _continuedBy = null;
-        _movingTiles = [.. AllTiles().Where(at => _tiles[at.Row][at.Column].Frames.Count > 0)];
-        _showsPicturesIn.Clear();
-        RebuildBlocks();
-        PackPictures();
-        _changedSinceShown.Clear();
-        Redraw();
+        foreach (Action part in ShowTilesInPlaceInParts())
+            part();
+    }
+
+    /// <summary>The parts of <see cref="ShowTilesInPlace"/>, each done in turn: its blocks built and its pictures packed, then each part of its drawing.</summary>
+    private IEnumerable<Action> ShowTilesInPlaceInParts()
+    {
+        yield return () =>
+        {
+            TileChanges++;
+            _continuedBy = null;
+            _movingTiles = [.. AllTiles().Where(at => _tiles[at.Row][at.Column].Frames.Count > 0)];
+            _showsPicturesIn.Clear();
+            RebuildBlocks();
+            PackPictures();
+            _changedSinceShown.Clear();
+        };
+        foreach (Action part in RedrawInParts(null))
+            yield return part;
     }
 
     /// <summary>
@@ -2235,13 +2268,33 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// </summary>
     private void Redraw(IReadOnlyCollection<(int Row, int Column)>? only = null)
     {
-        TilesChanged?.Invoke();
-        MakeLayers();
-        IReadOnlyCollection<Vector2I>? changed = ChangedPieces(only);
-        if (changed is null || changed.Count > 0)
-            PiecesChanged?.Invoke(changed);
-        FollowLight(only);
-        ShowBackdropColour();
+        foreach (Action part in RedrawInParts(only))
+            part();
+    }
+
+    /// <summary>
+    /// The parts of <see cref="Redraw"/>, each done in turn: the layers made and the pieces showing something new found,
+    /// those pieces drawn again, and the light on the tiles followed.
+    /// </summary>
+    private IEnumerable<Action> RedrawInParts(IReadOnlyCollection<(int Row, int Column)>? only)
+    {
+        IReadOnlyCollection<Vector2I>? changed = null;
+        yield return () =>
+        {
+            TilesChanged?.Invoke();
+            MakeLayers();
+            changed = ChangedPieces(only);
+        };
+        yield return () =>
+        {
+            if (changed is null || changed.Count > 0)
+                PiecesChanged?.Invoke(changed);
+        };
+        yield return () =>
+        {
+            FollowLight(only);
+            ShowBackdropColour();
+        };
     }
 
     /// <summary>
