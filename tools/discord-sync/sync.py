@@ -2,7 +2,7 @@
 
 Each issue becomes a post named "#<number> <title>"; each comment, close and reopen becomes a message in that post, sent
 under the GitHub user's name and avatar. Images and videos uploaded to GitHub are attached to the message instead of
-linked. Run by each repository's .github/workflows/discord-sync.yml, which imports it and chooses which issues it posts
+linked. No message shows a preview of its links. Run by each repository's .github/workflows/discord-sync.yml, which imports it and chooses which issues it posts
 and how each post is tagged.
 
 A run does not replay its event: it reconciles the whole issue with GitHub as it is now, posting, editing and deleting
@@ -50,6 +50,8 @@ if not ATTACHMENT_TOKEN:
 REPO = os.environ["GITHUB_REPOSITORY"]
 OWNER = REPO.split("/")[0]
 NO_MENTIONS = {"parse": []}
+# Discord shows no preview of the links in a message sent or edited with this flag.
+SUPPRESS_EMBEDS = 1 << 2
 MESSAGE_LIMIT = 2000
 # Discord's per-message limits for a webhook in a server without boosts.
 ATTACHMENT_LIMIT = 10 * 1024 * 1024
@@ -210,12 +212,12 @@ def as_user(user):
 
 
 def new_message(user, content):
-    return {"content": content, **as_user(user), "allowed_mentions": NO_MENTIONS}
+    return {"content": content, **as_user(user), "allowed_mentions": NO_MENTIONS, "flags": SUPPRESS_EMBEDS}
 
 
 def changed_message(content):
     # Clearing embeds also converts messages posted before the sync used plain text.
-    return {"content": content, "embeds": [], "allowed_mentions": NO_MENTIONS}
+    return {"content": content, "embeds": [], "allowed_mentions": NO_MENTIONS, "flags": SUPPRESS_EMBEDS}
 
 
 def status(issue):
