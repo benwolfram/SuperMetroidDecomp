@@ -128,6 +128,12 @@
    "at": [16, 1632],
    "closes_behind_entry": "ToLowerMushrooms"
   },
+  "HiddenShaftTop": {
+   "kind": "hidden_area",
+   "hides": [[0, 0, 256, 24]],
+   "reveals": [],
+   "remembered_as": "green_pirates_shaft_hidden_top"
+  },
   "Screen0x3": {
    "kind": "camera_zone",
    "at": [0, 768]
