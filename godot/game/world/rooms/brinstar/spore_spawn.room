@@ -76,7 +76,6 @@
   "HiddenAboveSporeSpawn": {
    "kind": "hidden_area",
    "hides": [[0, 0, 256, 488]],
-   "reveals": [],
    "revealed_when": {
     "any": [
      {

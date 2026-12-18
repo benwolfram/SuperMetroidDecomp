@@ -131,7 +131,6 @@
   "HiddenShaftTop": {
    "kind": "hidden_area",
    "hides": [[0, 0, 256, 24]],
-   "reveals": [],
    "remembered_as": "green_pirates_shaft_hidden_top"
   },
   "Screen0x3": {
