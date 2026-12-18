@@ -18,8 +18,12 @@ namespace Game;
 [GlobalClass]
 public partial class SuperMetroid : GameDefinition
 {
-    /// <summary>The definition, with this game's actions.</summary>
-    public SuperMetroid() => Actions = [.. Data.Actions.All.Select(action => action.Name)];
+    /// <summary>The definition, with this game's actions and the manners among them.</summary>
+    public SuperMetroid()
+    {
+        Actions = [.. Data.Actions.All.Select(action => action.Name)];
+        Manners = Data.Actions.Manners.ToHashSet();
+    }
 
     /// <inheritdoc/>
     public override IReadOnlyList<Engine.World.Decision> Decisions => Data.Decisions.All;

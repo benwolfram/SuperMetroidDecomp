@@ -34,6 +34,13 @@ public abstract partial class GameDefinition : Resource
     /// </summary>
     public abstract IReadOnlyDictionary<string, string> StandardControls { get; }
 
+    /// <summary>
+    /// This game's intents that say how it is played and are pressed by no one, as that its player runs unasked: a scheme
+    /// may answer them held for as long as they hold. Play reads them as any other; they are not among what the player
+    /// holds or presses (<see cref="Engine.Input.GameInput.AnyHeld"/>, <see cref="Engine.Input.GameInput.AnyPressed"/>).
+    /// </summary>
+    public IReadOnlySet<Engine.Input.GameAction> Manners { get; protected init; } = new HashSet<Engine.Input.GameAction>();
+
     /// <summary>Every intent there is: the engine's own and this game's.</summary>
     public IReadOnlyList<Engine.Input.GameAction> AllActions =>
         [.. Engine.Input.GameAction.Standard, .. Actions.Select(name => new Engine.Input.GameAction(name))];
