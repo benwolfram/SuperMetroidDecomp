@@ -10,7 +10,12 @@ public readonly record struct InputState(bool Held, bool Pressed, float X = 0, f
 /// <param name="Name">Its name, which the player's buttons for it are kept by, and a recording writes.</param>
 /// <param name="Words">What the player knows it by: the name of some of the game's words, or the words themselves.</param>
 /// <param name="Buttons">The buttons it has until the player chooses others, each as a binding writes it (<see cref="Core.Options.Bindings"/>).</param>
-public sealed record SchemeInput(string Name, string Words, IReadOnlyList<string> Buttons);
+/// <param name="Fixed">
+/// Whether it is always on <paramref name="Buttons"/>, which no player's binding changes: a button a controller has one of,
+/// as the menus' L, R and SELECT are the controller's own (#5227). A controller that reports it wrongly is set right by its
+/// layout (<see cref="ControllerInput"/>).
+/// </param>
+public sealed record SchemeInput(string Name, string Words, IReadOnlyList<string> Buttons, bool Fixed = false);
 
 /// <summary>What each input of a control scheme is doing in an update, by name: one nothing was read for does nothing.</summary>
 public sealed class SchemeInputs(IReadOnlyDictionary<string, InputState> states)

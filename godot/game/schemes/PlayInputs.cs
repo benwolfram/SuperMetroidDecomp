@@ -46,13 +46,15 @@ public static class PlayInputs
 
     /// <summary>
     /// The menus' own controls: the directions, which are never only the player's (#4747), confirming and going back, the
-    /// cartridge's START, and its L, R and SELECT as the pause screen and others read them.
+    /// cartridge's START, and its L, R and SELECT as the pause screen and others read them. Those three are the controller's
+    /// own L, R and Select, and their standard keys, whatever any scheme's buttons are (#5227): a controller has one of each.
     /// </summary>
     public static ControlScheme Menus { get; } = new DirectScheme(
         "MENUS",
-        [.. new[]
-        {
-            GameAction.MenuUp, GameAction.MenuDown, GameAction.MenuLeft, GameAction.MenuRight, GameAction.Confirm, GameAction.Cancel, GameAction.Pause,
-            Actions.MenuPageLeft, Actions.MenuPageRight, Actions.MenuOther,
-        }.Select(action => new SchemeInput(action.Name, action.Name, []))]);
+        [
+            .. new[] { GameAction.MenuUp, GameAction.MenuDown, GameAction.MenuLeft, GameAction.MenuRight, GameAction.Confirm, GameAction.Cancel, GameAction.Pause }
+                .Select(action => new SchemeInput(action.Name, action.Name, [])),
+            .. new[] { (Actions.MenuPageLeft, Controls.L), (Actions.MenuPageRight, Controls.R), (Actions.MenuOther, Controls.Select) }
+                .Select(menu => new SchemeInput(menu.Item1.Name, menu.Item1.Name, Actions.StandardBindings[menu.Item2], Fixed: true)),
+        ]);
 }

@@ -281,4 +281,25 @@ public sealed class SchemeChecks
         play.Step();
         Expect.True(session.Mode is TitleMode, $"once: then the title, and not {session.Mode.GetType().Name}");
     }
+
+    /// <summary>
+    /// The menus' L, R and SELECT are the controller's own (#5227): under GBA, whose own buttons play reads, with CLASSIC's L, R
+    /// and SELECT on other buttons, the controller's L, R and Select still turn the pause screen's pages and give its other
+    /// button, and the buttons CLASSIC's rows have do not.
+    /// </summary>
+    [Check]
+    public void TheMenusLRAndSelectAreTheControllersOwnUnderAnyScheme()
+    {
+        using GlitchPlay play = Play("gba", null, new ProjectMod("gba"));
+        GameSession session = play.Session;
+        Expect.Equal("gba", session.Schemes.Play.Name, "play goes by GBA");
+        session.Options.Bindings[Controls.L] = ["pad:7"];
+        session.Options.Bindings[Controls.R] = ["pad:8"];
+        session.Options.Bindings[Controls.Select] = ["pad:5"];
+        string[] menus = [Actions.MenuPageLeft.Name, Actions.MenuPageRight.Name, Actions.MenuOther.Name];
+        IReadOnlySet<string> own = session.Schemes.InputsGivenBy(new HashSet<string> { "pad:9", "pad:10", "pad:4" });
+        Expect.True(menus.All(own.Contains), $"the controller's L, R and Select give the menus' L, R and SELECT: {string.Join(' ', own)}");
+        IReadOnlySet<string> classic = session.Schemes.InputsGivenBy(new HashSet<string> { "pad:7", "pad:8", "pad:5" });
+        Expect.False(menus.Any(classic.Contains), $"CLASSIC's buttons for them do not: {string.Join(' ', classic)}");
+    }
 }

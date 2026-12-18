@@ -385,6 +385,9 @@ What the player does becomes what they want in five layers, each of which knows 
 - **The menus have a scheme of their own** (`GameDefinition.MenuScheme`), read beside the one of play. It answers each intent of
   the menus the other has no input for, so a mod's may take its place. The screen a mod's failure is told on goes by the game's
   own alone (`GameMode.IsOnGameControls`), and a scheme whose code fails is set aside with its mod.
+- **An input may be fixed** (`SchemeInput.Fixed`): always on its own buttons, which no binding of the player's changes. The menus'
+  L, R and SELECT are so, on the controller's own L, R and Select (#5227): a controller has one of each, and one that reports
+  them wrongly is set right by its layout, not by a second mapping. A scheme's buttons, whatever play reads, do not move them.
 - The player moves and resizes the touch controls on a screen of their own (`TouchLayoutMode`, #5084), opened from the TOUCH
   page's LAYOUT. It knows no scheme: whatever controls the one chosen lays, a mod's too, are moved there, and each the player
   changed is kept as a setting of that scheme's (`TouchPlaceSetting`), from the corner its scheme places it from. One not changed

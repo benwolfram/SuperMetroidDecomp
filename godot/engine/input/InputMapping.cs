@@ -19,11 +19,13 @@ public sealed class InputMapping(Options options)
     /// <summary>Each key's binding as it has been checked, as the devices write it.</summary>
     private readonly Dictionary<string, string> _checked = new(StringComparer.Ordinal);
 
-    /// <summary>The buttons that give <paramref name="scheme"/>'s input <paramref name="input"/>.</summary>
+    /// <summary>The buttons that give <paramref name="scheme"/>'s input <paramref name="input"/>: a fixed one's own (<see cref="SchemeInput.Fixed"/>), or else the player's.</summary>
     /// <exception cref="InvalidDataException">A binding is not written in a way that can be read.</exception>
     public IReadOnlyList<string> ButtonsOf(ControlScheme scheme, string input)
     {
         ArgumentNullException.ThrowIfNull(scheme);
+        if (scheme.Inputs.FirstOrDefault(each => each.Name == input) is { Fixed: true } fixedInput)
+            return [.. fixedInput.Buttons.Select(Checked)];
         return scheme.IsOnGameControls ? OnGameControls(input) : [.. Kept(scheme)[input].Select(Checked)];
     }
 

@@ -93,14 +93,13 @@ public sealed class CartridgeSave
     /// <summary>The special settings and the language the cartridge keeps with this file, set as <see cref="FileControls"/> are.</summary>
     public Dictionary<string, string> FileSettings { get; }
 
-    /// <summary>Makes this file's controls and settings the player's in <paramref name="options"/>; what the file puts on no control is on the one <paramref name="standard"/> gives it.</summary>
-    public void ApplySettings(Options options, IReadOnlyDictionary<string, string> standard)
+    /// <summary>Makes this file's controls and settings the player's in <paramref name="options"/>.</summary>
+    public void ApplySettings(Options options)
     {
         ArgumentNullException.ThrowIfNull(options);
         foreach ((string name, string value) in FileSettings)
             options.Settings[name] = value;
         options.Controls = new Dictionary<string, string>(FileControls);
-        options.AddMissingControls(standard);
     }
 
     /// <summary>What the cartridge's saved game holds that the game has no way to hold.</summary>
