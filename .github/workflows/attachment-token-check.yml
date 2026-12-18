@@ -1,7 +1,7 @@
 name: Attachment token check
 
-# Temporary, deleted once run: whether an issue's attachments can be downloaded through the links GitHub signs when the
-# API renders the issue as HTML. Prints only status codes and hosts, never an issue's text.
+# Temporary, deleted once run: how the API's rendered HTML writes an issue's attachments, to match each attachment link
+# in the text to its signed link. Prints only attachment IDs and link paths, never a signature or an issue's text.
 on:
   workflow_dispatch:
 
@@ -12,42 +12,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    environment: restricted
     steps:
       - env:
-          WORKFLOW_TOKEN: ${{ github.token }}
-          ISSUES_TOKEN: ${{ secrets.PRIVATE_ISSUES_TOKEN }}
+          TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PYTHON'
           import json
           import os
           import re
-          import urllib.error
           import urllib.request
 
-          def get(url, token=None, accept=None):
-              headers = {"User-Agent": "attachment-check"}
-              if token:
-                  headers["Authorization"] = f"Bearer {token}"
-              if accept:
-                  headers["Accept"] = accept
-              try:
-                  with urllib.request.urlopen(urllib.request.Request(url, headers=headers)) as response:
-                      return response.status, response.read()
-              except urllib.error.HTTPError as error:
-                  return error.code, b""
-
-          def check(label, repo, number, token):
-              status, data = get(f"https://api.github.com/repos/{repo}/issues/{number}", token, "application/vnd.github.html+json")
-              print(f"{label}: rendering -> {status}")
-              if status != 200:
-                  return
-              sources = re.findall(r'src="([^"]+)"', json.loads(data)["body_html"])
-              for source in sources:
-                  host = re.match(r"https://[^/]+", source).group(0)
-                  status, body = get(source.replace("&amp;", "&"))
-                  print(f"{label}: {host} -> {status}, {len(body)} bytes")
-
-          check("A workflow token, private #5222", "MrJackSpade/SuperMetroidDecomp-Private", 5222, os.environ["WORKFLOW_TOKEN"])
-          check("B issues token, public #15", "MrJackSpade/SuperMetroidDecomp", 15, os.environ["ISSUES_TOKEN"])
+          for number in (5214, 5222):
+              request = urllib.request.Request(
+                  f"https://api.github.com/repos/MrJackSpade/SuperMetroidDecomp-Private/issues/{number}",
+                  headers={"Authorization": f"Bearer {os.environ['TOKEN']}", "User-Agent": "attachment-check",
+                           "Accept": "application/vnd.github.full+json"})
+              issue = json.load(urllib.request.urlopen(request))
+              print(f"#{number} text attachments:", re.findall(r"user-attachments/assets/([\w-]+)", issue["body"]))
+              for tag, attribute, link in re.findall(r'<(\w+)\b[^>]*?\b(src|href)="(https://[^"]+)"', issue["body_html"]):
+                  if "user-images" in link or "user-attachments" in link:
+                      print(f"#{number} html: <{tag} {attribute}> {link.split('?')[0]}")
           PYTHON
