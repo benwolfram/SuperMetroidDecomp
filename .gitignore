@@ -89,3 +89,5 @@ godot/.godot/
 /godot/saves/
 /godot/mods/
 /godot/options.json
+/.agents/
+/.claude/
