@@ -267,6 +267,8 @@ jobs:
 
   android:
     needs: version
+    # The signing key is the restricted environment's, which only main and v* tags may use.
+    environment: restricted
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -397,6 +399,8 @@ jobs:
   publish:
     needs: [version, windows, linux, android]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    # The Discord webhooks are the restricted environment's, which only main and v* tags may use.
+    environment: restricted
     runs-on: ubuntu-latest
     permissions:
       contents: write

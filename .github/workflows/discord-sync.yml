@@ -33,6 +33,8 @@ jobs:
     # issue_comment also fires for pull request comments; only issues are mirrored.
     if: ${{ !github.event.issue.pull_request }}
     runs-on: ubuntu-24.04
+    # The bot token and webhook are the restricted environment's, which only main and v* tags may use.
+    environment: restricted
     # Runs for one issue wait for each other. One that a newer one replaces is not lost: each reconciles the whole issue.
     concurrency:
       group: discord-sync-${{ github.event.issue.number || inputs.issue }}

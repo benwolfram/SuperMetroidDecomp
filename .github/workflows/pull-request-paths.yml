@@ -20,6 +20,8 @@ permissions:
 jobs:
   paths:
     runs-on: ubuntu-24.04
+    # The secret is the restricted environment's, which only main and v* tags may use; pull_request_target runs as main.
+    environment: restricted
     concurrency:
       group: pull-request-paths-${{ github.event.pull_request.number }}
       cancel-in-progress: true
