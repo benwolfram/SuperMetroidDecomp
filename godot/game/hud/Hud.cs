@@ -157,6 +157,13 @@ public partial class Hud : GameHud
     /// <inheritdoc/>
     protected override GameInput WithTouchControls(GameInput input) => _overlay?.WithFingers(input) ?? input;
 
+    /// <summary>How much further in from the display's edges the HUD lies in <paramref name="style"/> than FLOATING lays it, in pixels: on the visor, by <paramref name="styles"/>' inset; nothing otherwise.</summary>
+    public static int EdgeInsetOf(string style, HudStylesData styles)
+    {
+        ArgumentNullException.ThrowIfNull(styles);
+        return style == PlayerSettings.VisorHud ? styles.VisorInset : 0;
+    }
+
     /// <summary>
     /// How many digits a count of <paramref name="value"/> is shown in, where it has <paramref name="digits"/> and
     /// widens, for a count that needs them, as far as <paramref name="mostDigits"/>: VARIA's max ammo display (#3031)
@@ -303,8 +310,14 @@ public partial class Hud : GameHud
         // On a display wider than the standard screen her energy keeps to its left edge and the map to its right;
         // what she carries stays in the middle. Each part of the strip moves with what lies on it.
         ShownView display = session.Shown;
-        var left = new Vector2I(-display.Margin.X, 0);
-        var right = new Vector2I(display.Size.X - display.Standard.X - display.Margin.X, 0);
+        // On the visor the HUD keeps further in from the edges, inside the visor's rim. Where the weapon readout leaves nothing
+        // in the middle, the parts move in and down. Else the strip's three parts are cut flush with each other: her energy and
+        // the map stay in the items' row, and move in only as far as the display's room beside the standard screen lets them
+        // without reaching the items.
+        int visorInset = EdgeInsetOf(style, styles);
+        Vector2I inset = readout ? new Vector2I(visorInset, visorInset) : new Vector2I(Math.Clamp(display.Margin.X, 0, visorInset), 0);
+        var left = new Vector2I(-display.Margin.X + inset.X, inset.Y);
+        var right = new Vector2I(display.Size.X - display.Standard.X - display.Margin.X - inset.X, inset.Y);
         Vector2I[] sides = [left, Vector2I.Zero, right];
         (Texture2D Picture, int From)[] parts = _templateParts ??= CutTemplate(content);
         Rect2I PartArea(int part) => new(new Vector2I(parts[part].From, 0) + sides[part], (Vector2I)parts[part].Picture.GetSize());
@@ -351,7 +364,7 @@ public partial class Hud : GameHud
         _readoutControl.Visible = readout;
         if (readout)
         {
-            itemsArea = DrawReadouts(session, samus, drawing, look, left, (energy, tanks), selected, weapon, steps);
+            itemsArea = DrawReadouts(session, samus, drawing, look, left, visorInset, (energy, tanks), selected, weapon, steps);
         }
         else
         {
@@ -408,7 +421,7 @@ public partial class Hud : GameHud
         // What the visor shows at the top of the display, in its middle, where the weapon readout leaves the strip's items'
         // place free, and else under the map, which the cartridge's countdown settles under: a station's work, or while there
         // is none the escape's countdown, which powers on again as that goes.
-        var top = new Vector2I(readout ? display.Size.X / 2 - display.Margin.X : Escape.SettledX + right.X, 0);
+        var top = new Vector2I(readout ? display.Size.X / 2 - display.Margin.X : Escape.SettledX + right.X, right.Y);
         Vector2I countdownAt = top + new Vector2I(0, readout ? styles.Countdown.Top : styles.Countdown.UnderMap);
         Rect2I countdownArea = new(countdownAt + new Vector2I(styles.Countdown.Corner.X, styles.Countdown.Corner.Y), new Vector2I(styles.Countdown.Width, styles.Countdown.Height));
         VisorPart? centre = null;
@@ -419,7 +432,7 @@ public partial class Hud : GameHud
             StepStationBar(session, room, barLook, steps);
             if (_stationBar is { } bar)
             {
-                var barAt = new Vector2I(readout ? top.X : countdownArea.End.X - styles.Station.Bar.Half, readout ? styles.Station.Top : styles.Station.UnderMap);
+                var barAt = new Vector2I(readout ? top.X : countdownArea.End.X - styles.Station.Bar.Half, top.Y + (readout ? styles.Station.Top : styles.Station.UnderMap));
                 bar.DrawOn(drawing, barAt);
                 centre = new VisorPart(new Rect2I(bar.Covers.Position + barAt, bar.Covers.Size), bar.Clock.Updates / 60f, bar.Clock.OffSince / 60f);
             }
@@ -665,16 +678,16 @@ public partial class Hud : GameHud
 
     /// <summary>
     /// Has the readouts read play, where it <paramref name="steps"/>, and draws them: her energy at the top left, and what
-    /// she has selected at the bottom right, at the size <paramref name="weapon"/> sets, clear of the touch controls. Gives the
+    /// she has selected at the bottom right, at the size <paramref name="weapon"/> sets, <paramref name="visorInset"/> further in on the visor, clear of the touch controls. Gives the
     /// column's place.
     /// </summary>
     private Rect2I DrawReadouts(
-        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, (int Energy, int Tanks) energy, string selected, string weapon, bool steps)
+        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, int visorInset, (int Energy, int Tanks) energy, string selected, string weapon, bool steps)
     {
         Inventory inventory = samus.Inventory;
         int scale = PlayerSettings.ReadoutScaleOf(weapon);
         Vector2I size = new Vector2I(WeaponReadoutRules.Column, WeaponReadoutRules.Height) * scale;
-        int inset = look.Data.Inset;
+        int inset = look.Data.Inset + visorInset;
         Rect2I place = new(new Vector2I(session.Shown.Size.X - session.Shown.Margin.X - inset, session.Shown.Size.Y - inset) - size, size);
         place = _overlay?.Clear(place) ?? place;
         // The readout is a control too: pressing it steps what she has selected, as Select does.

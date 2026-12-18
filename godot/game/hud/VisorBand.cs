@@ -391,7 +391,7 @@ public sealed partial class VisorBand : ShownMessage
 
         void fragment() {
             vec2 s = SCREEN_UV;
-            vec2 q = bend(s - jolt, 0.18);
+            vec2 q = bend(s - jolt, 0.10);
             vec2 middle = vec2(0.5, centre_y);
             q = middle + (q - middle) / pull;
             float d = abs(q.y - centre_y);

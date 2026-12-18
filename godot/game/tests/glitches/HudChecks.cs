@@ -5,7 +5,7 @@ namespace Game.Tests.Glitches;
 
 /// <summary>
 /// The HUD's counts: VARIA's max ammo display (#3031) widens a two-digit count to three from a hundred. Off the strip
-/// its pictures are copies of their own.
+/// its pictures are copies of their own. On the visor the HUD sits further in from the display's edges, inside its rim.
 /// </summary>
 public sealed class HudChecks
 {
@@ -28,5 +28,15 @@ public sealed class HudChecks
         Expect.True(styles.Pictures.Count > 0, "there are copies");
         foreach ((string strip, string copy) in styles.Pictures)
             Expect.Equal(content.LoadTexture(strip).GetSize() + new Vector2(2, 2), content.LoadTexture(copy).GetSize(), $"{copy} is {strip} with an edge");
+    }
+
+    /// <summary>VISOR lays the HUD further in from the display's edges than FLOATING; FLOATING and CLASSIC keep to where they were.</summary>
+    [Check]
+    public void TheVisorLaysTheHudInsideItsRim()
+    {
+        HudStylesData styles = Hud.StylesOf(Engine.Content.ContentLibrary.ForProject());
+        Expect.True(Hud.EdgeInsetOf(Game.Settings.PlayerSettings.VisorHud, styles) > 0, "VISOR's HUD is inset");
+        Expect.Equal(0, Hud.EdgeInsetOf(Game.Settings.PlayerSettings.FloatingHud, styles));
+        Expect.Equal(0, Hud.EdgeInsetOf(Game.Settings.PlayerSettings.ClassicHud, styles));
     }
 }

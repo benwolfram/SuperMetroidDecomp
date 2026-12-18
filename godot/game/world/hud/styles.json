@@ -69,6 +69,7 @@
  },
  "edge": "00000099",
  "light_margin": 6,
+ "visor_inset": 2,
  "selection": "8cef10",
  "marker": {
   "top": 6,
