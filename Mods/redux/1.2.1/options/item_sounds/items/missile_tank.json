@@ -1,8 +1,0 @@
-{
-  "sound": "samus_charged_plasma",
-  "fanfare": "",
-  "in_shell": {
-    "sound": "",
-    "fanfare": "item_fanfare"
-  }
-}

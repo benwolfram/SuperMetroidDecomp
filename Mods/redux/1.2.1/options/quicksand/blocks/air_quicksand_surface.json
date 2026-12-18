@@ -1,5 +1,0 @@
-{
-  "moving_contact_speed": 0,
-  "rise_limit": 6,
-  "eased": { "moving_contact_speed": 0.00390625, "rise_limit": 6 }
-}

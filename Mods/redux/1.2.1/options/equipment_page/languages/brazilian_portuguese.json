@@ -1,6 +1,0 @@
-{
-  "redux_items_heading": "ITENS",
-  "redux_items_found": "{items_found_percent}%",
-  "redux_time_heading": "TEMPO",
-  "redux_play_time": "{play_hours}:{play_minutes}:{play_seconds}"
-}
