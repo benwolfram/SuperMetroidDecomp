@@ -2342,6 +2342,9 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// <summary>The colour shown wherever nothing of the room is drawn, where the layout gives one: one pixel of it, spread over the room.</summary>
     private Sprite2D? _backdropColour;
 
+    /// <summary>The colour <see cref="_backdropColour"/>'s picture is of; none before it has one.</summary>
+    private Color? _backdropShown;
+
     /// <summary>
     /// Shows the layout's backdrop colour behind everything, over the whole of the room, or takes it away for a
     /// layout that gives none. It is a picture of that one colour, so it takes the terrain's changes of colour with
@@ -2365,9 +2368,16 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
             AddChild(_backdropColour, forceReadableName: false, InternalMode.Back);
         }
 
-        var pixel = Image.CreateEmpty(1, 1, false, Image.Format.Rgba8);
-        pixel.SetPixel(0, 0, colour);
-        _backdropColour.Texture = ImageTexture.CreateFromImage(pixel);
+        // Its picture is made again only as the colour changes, not each time the tiles are drawn again: a run through a
+        // row of speed blocks drew them again on nearly every update (#5237, #5247).
+        if (_backdropShown != colour)
+        {
+            var pixel = Image.CreateEmpty(1, 1, false, Image.Format.Rgba8);
+            pixel.SetPixel(0, 0, colour);
+            _backdropColour.Texture = ImageTexture.CreateFromImage(pixel);
+            _backdropShown = colour;
+        }
+
         _backdropColour.Scale = new Vector2(_tiles.Length == 0 ? 0 : _tiles[0].Length * TileSize, _tiles.Length * TileSize);
         _backdropColour.Show();
     }

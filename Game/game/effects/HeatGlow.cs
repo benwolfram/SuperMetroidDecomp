@@ -154,7 +154,7 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
         foreach (Glowing glow in AllGlows)
         {
             float strength = (GlowsRedAsShown ? plain.R : Glow * given) * glow.Brightness * glow.Share;
-            glow.Shine.SelfModulate = glow.FrontShine.SelfModulate = new Color(strength, strength, strength);
+            glow.Shine.Modulate = glow.FrontShine.Modulate = new Color(strength, strength, strength);
             glow.Throw(ThrowStrength * glow.Brightness * glow.Share * given);
         }
     }
@@ -166,17 +166,15 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
         if (_room is not { } room)
             throw new InvalidOperationException($"The heat glow \"{Name}\" is shown colours before it is in a room.");
 
-        // Its colours taken back as the effect ends, the effect's glow goes out. A step of a running effect that changes
-        // no colour shows them as pictured, at their brightest: Mother Brain's room's red orbs at the top of their pulse,
-        // which went dark there.
+        // Its colours taken back as the effect ends, the effect's glow goes out, until the effect runs again: it is kept,
+        // not made again each time (#5237, #5247). A step of a running effect that changes no colour shows them as
+        // pictured, at their brightest: Mother Brain's room's red orbs at the top of their pulse, which went dark there.
         if (swaps.Count == 0 && !(_effects.TryGetValue(source, out ColourEffect? running) && running.IsActive))
         {
-            if (_glows.Remove(source, out Glowing? gone))
-                gone.Free();
-            if (_backdropGlows.Remove(source, out List<Glowing>? backdrops))
+            if (_glows.TryGetValue(source, out Glowing? gone))
             {
-                foreach (Glowing backdrop in backdrops)
-                    backdrop.Free();
+                foreach (Glowing goneToo in _backdropGlows[source].Prepend(gone))
+                    goneToo.TurnOn(false);
             }
 
             return;
@@ -189,7 +187,7 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
                 : throw new InvalidOperationException($"The heat glow \"{Name}\" is shown colours by \"{source}\", which it does not glow with.");
             string layout = room.Terrain.LayoutFile;
             string written = $"{layout[..^".json".Length]}.{effect}";
-            glow = new Glowing(this, this, source, room.Session.Content.ReadPicture($"{written}.glow.png"), room.Session.Content.ReadPicture($"{written}.glow_front.png"));
+            glow = new Glowing(this, this, source, room.Session.Content.ReadPicture($"{written}.glow.png"), room.Session.Content.ReadPicture($"{written}.glow_front.png"), room.Terrain.TileSize);
             _glows[source] = glow;
             _backdropGlows[source] = [.. BackdropGlows(room, source, effect)];
             int size = room.Terrain.TileSize;
@@ -210,6 +208,8 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
 
         foreach (Glowing shown in _backdropGlows[source].Prepend(glow))
         {
+            if (!shown.IsOn)
+                shown.TurnOn(true);
             if (GlowsRedAsShown)
             {
                 // Its pixels show as red as the effect shows them, at full strength.
@@ -241,7 +241,7 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             if (backdrop.MovingFile.Length > 0)
                 throw new InvalidOperationException($"The backdrop \"{backdrop.Name}\" of \"{room.Name}\" glows in \"{effect}\" and steps through pictures; its glow is of one picture.");
             yield return new Glowing(this, backdrop, $"{source}{backdrop.Name}", room.Session.Content.ReadPicture($"{written}.glow.png"),
-                room.Session.Content.ReadPicture($"{written}.glow_front.png"));
+                room.Session.Content.ReadPicture($"{written}.glow_front.png"), room.Terrain.TileSize);
         }
     }
 
@@ -306,28 +306,38 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
     /// </summary>
     private sealed class Glowing
     {
-        private readonly Image _behind, _front, _behindNow, _frontNow;
-        private readonly ImageTexture _behindShown, _frontShown;
+        /// <summary>The pictures as written: what glows of every tile, behind the room's things and in front.</summary>
+        private readonly Image _behind, _front;
+
+        /// <summary>
+        /// Each part's pieces (<see cref="Piece"/>), by their place among the pieces: only where anything of the part
+        /// glows. A tile glow's pieces are each <see cref="TileChunks.Size"/> tiles square; a backdrop's glow is one piece,
+        /// its whole picture, laid as the backdrop lays it.
+        /// </summary>
+        private readonly Dictionary<Vector2I, Piece> _behindPieces, _frontPieces;
+
+        /// <summary>The pieces' size in pixels; a backdrop's glow is one piece as large as its picture.</summary>
+        private readonly Vector2I _pieceSize;
 
         /// <summary>
         /// The glow of <paramref name="on"/>: the heat glow itself for the room's tiles, drawn over them where they lie;
         /// or a backdrop, drawn under it, laid as its picture is and at the depth of its part in front for what lies in front.
         /// </summary>
-        public Glowing(HeatGlow of, Node2D on, string name, Image behind, Image front)
+        public Glowing(HeatGlow of, Node2D on, string name, Image behind, Image front, int tileSize)
         {
             (_behind, _front) = (behind, front);
-            _behindNow = (Image)behind.Duplicate();
-            _frontNow = (Image)front.Duplicate();
-            _behindShown = ImageTexture.CreateFromImage(_behindNow);
-            _frontShown = ImageTexture.CreateFromImage(_frontNow);
+            var whole = new Vector2I(behind.GetWidth(), behind.GetHeight());
             Vector2 at = Vector2.Zero;
             if (on is Backdrop backdrop)
             {
-                // Over the backdrop, as it lays its picture; what lies in front with its part in front.
-                Shine = new LaidGlow { Name = $"{name}Shine", Of = backdrop, Map = _behindShown, Material = of.Material };
+                // Over the backdrop, as it lays its picture; what lies in front with its part in front. A backdrop's
+                // tiles never change, so its glow is its one picture.
+                _pieceSize = whole;
+                (_behindPieces, _frontPieces) = (PiecesOf(behind), PiecesOf(front));
+                Shine = new LaidGlow { Name = $"{name}Shine", Of = backdrop, Map = OnePictureOf(_behindPieces, whole), Material = of.Material };
                 FrontShine = new LaidGlow
                 {
-                    Name = $"{name}FrontShine", Of = backdrop, Map = _frontShown, Material = of.Material,
+                    Name = $"{name}FrontShine", Of = backdrop, Map = OnePictureOf(_frontPieces, whole), Material = of.Material,
                     ZIndex = RoomDepth.BackdropInFront, ZAsRelative = false,
                 };
                 at = backdrop.LaidAt;
@@ -335,12 +345,14 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             }
             else
             {
-                Shine = new Sprite2D { Name = $"{name}Shine", Texture = _behindShown, Centered = false, UseParentMaterial = true };
-                FrontShine = new Sprite2D
-                {
-                    Name = $"{name}FrontShine", Texture = _frontShown, Centered = false, UseParentMaterial = true,
-                    ZIndex = RoomDepth.TilesInFront, ZAsRelative = false,
-                };
+                _pieceSize = new Vector2I(TileChunks.Size * tileSize, TileChunks.Size * tileSize);
+                (_behindPieces, _frontPieces) = (PiecesOf(behind), PiecesOf(front));
+                Shine = new Node2D { Name = $"{name}Shine", UseParentMaterial = true };
+                FrontShine = new Node2D { Name = $"{name}FrontShine", UseParentMaterial = true, ZIndex = RoomDepth.TilesInFront, ZAsRelative = false };
+                foreach ((Vector2I place, Piece piece) in _behindPieces)
+                    Shine.AddChild(new Sprite2D { Texture = piece.Shown, Centered = false, UseParentMaterial = true, Position = place * _pieceSize });
+                foreach ((Vector2I place, Piece piece) in _frontPieces)
+                    FrontShine.AddChild(new Sprite2D { Texture = piece.Shown, Centered = false, UseParentMaterial = true, Position = place * _pieceSize });
             }
 
             if (of.GlowsRedAsShown)
@@ -360,11 +372,11 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             // softening is never drawn, and has no picture to read back (#4903).
             if (!of.Throws || !Engine.Core.Renderer.Draws || !Glows(behind) && !Glows(front))
                 return;
-            var bake = new Baked(of, name, _behindShown, _frontShown);
+            var bake = new Baked(of, name, whole, Laid(_behindPieces), Laid(_frontPieces));
             // Dark until its first softening is finished.
             var light = new PointLight2D
             {
-                Name = $"{name}Light", Position = at + new Vector2(behind.GetWidth(), behind.GetHeight()) / 2, Height = 30,
+                Name = $"{name}Light", Position = at + new Vector2(whole.X, whole.Y) / 2, Height = 30,
                 // The light is the glowing rock's own, spread from it: no rock stands between the two.
                 ShadowEnabled = false, Enabled = false,
             };
@@ -372,6 +384,47 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             on.AddChild(light);
             _thrown = (light, bake);
         }
+
+        /// <summary>
+        /// One piece of a part of the glow: what glows there as written, as it is now with the tiles that glow no more
+        /// taken out, and the picture drawn of it, made again only as a tile of it changes.
+        /// </summary>
+        private sealed class Piece(Image written)
+        {
+            public Image Written { get; } = written;
+
+            public Image Now { get; } = (Image)written.Duplicate();
+
+            public ImageTexture Shown { get; } = ImageTexture.CreateFromImage(written);
+
+            /// <summary>Whether a tile of it has changed since it was last drawn.</summary>
+            public bool Changed { get; set; }
+        }
+
+        /// <summary>The pieces of <paramref name="picture"/> that anything glows in, by their place among the pieces.</summary>
+        private Dictionary<Vector2I, Piece> PiecesOf(Image picture)
+        {
+            var pieces = new Dictionary<Vector2I, Piece>();
+            for (int top = 0; top < picture.GetHeight(); top += _pieceSize.Y)
+            {
+                for (int left = 0; left < picture.GetWidth(); left += _pieceSize.X)
+                {
+                    Image written = picture.GetRegion(new Rect2I(left, top, Math.Min(_pieceSize.X, picture.GetWidth() - left), Math.Min(_pieceSize.Y, picture.GetHeight() - top)));
+                    if (!written.IsInvisible())
+                        pieces[new Vector2I(left / _pieceSize.X, top / _pieceSize.Y)] = new Piece(written);
+                }
+            }
+
+            return pieces;
+        }
+
+        /// <summary>A backdrop glow's one picture: its one piece's, or one with nothing on it where nothing of the part glows.</summary>
+        private static Texture2D OnePictureOf(Dictionary<Vector2I, Piece> pieces, Vector2I size) =>
+            pieces.TryGetValue(Vector2I.Zero, out Piece? piece) ? piece.Shown : ImageTexture.CreateFromImage(Image.CreateEmpty(size.X, size.Y, false, Image.Format.Rgba8));
+
+        /// <summary>A part's pieces' pictures, each where it lies.</summary>
+        private IReadOnlyList<(Texture2D Picture, Vector2 At)> Laid(Dictionary<Vector2I, Piece> pieces) =>
+            [.. pieces.Select(piece => ((Texture2D)piece.Value.Shown, (Vector2)(piece.Key * _pieceSize)))];
 
         /// <summary>The light it throws and what softens it; none for a glow that throws no light.</summary>
         private readonly (PointLight2D Light, Baked Bake)? _thrown;
@@ -391,6 +444,21 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             return false;
         }
 
+        /// <summary>
+        /// Whether its effect has it out: an effect that ends takes its glow out, and its light, until it runs again. The
+        /// glow is kept, following the tiles, so that it comes on again as it is; it is not made again each time.
+        /// </summary>
+        public bool IsOn { get; private set; } = true;
+
+        /// <summary>Takes the glow out, as its effect ends, or puts it on again, as its effect runs again.</summary>
+        public void TurnOn(bool on)
+        {
+            IsOn = on;
+            Shine.Visible = FrontShine.Visible = on;
+            if (_thrown is { } thrown)
+                thrown.Light.Enabled = on && thrown.Bake.Lit is not null;
+        }
+
         /// <summary>Throws its light, if it throws one, as strongly as <paramref name="energy"/>, softened as it is now.</summary>
         public void Throw(float energy)
         {
@@ -402,7 +470,7 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             // A light keeps a copy of its picture, made as it is handed one: handed the finished softening, fitted to
             // what of it is lit and laid where that lay about the map's middle, where the light stands (#4714), the
             // light copies it as it is now. A softening with nothing lit leaves the light off until one has.
-            thrown.Light.Enabled = thrown.Bake.Lit is not null;
+            thrown.Light.Enabled = IsOn && thrown.Bake.Lit is not null;
             if (thrown.Bake.Lit is { } lit)
                 LightPictures.Cast(thrown.Light, lit, 1);
         }
@@ -445,65 +513,62 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             return found;
         }
 
-        /// <summary>Shows a tile's glow as written, or takes it out; returns whether anything of it glows in its colours.</summary>
+        /// <summary>
+        /// Shows a tile's glow as written, or takes it out, in the piece of each part it lies in; returns whether anything
+        /// of it glows in its colours. The pieces are drawn again as the tiles have changed (<see cref="Changed"/>).
+        /// </summary>
         public bool Show(int row, int column, int size, bool glows)
         {
             var area = new Rect2I(column * size, row * size, size, size);
+            var place = new Vector2I(area.Position.X / _pieceSize.X, area.Position.Y / _pieceSize.Y);
+            var within = new Rect2I(area.Position - place * _pieceSize, area.Size);
             bool any = false;
-            foreach ((Image written, Image now) in ((Image, Image)[])[(_behind, _behindNow), (_front, _frontNow)])
+            foreach (Dictionary<Vector2I, Piece> pieces in (Dictionary<Vector2I, Piece>[])[_behindPieces, _frontPieces])
             {
-                if (!written.GetRegion(area).IsInvisible())
-                    any = true;
+                if (!pieces.TryGetValue(place, out Piece? piece) || piece.Written.GetRegion(within).IsInvisible())
+                    continue;
+                any = true;
                 if (glows)
-                    now.BlitRect(written, area, area.Position);
+                    piece.Now.BlitRect(piece.Written, within, within.Position);
                 else
-                    now.FillRect(area, new Color(0, 0, 0, 0));
+                    piece.Now.FillRect(within, new Color(0, 0, 0, 0));
+                piece.Changed = true;
             }
 
             return any;
         }
 
-        /// <summary>Shows what glows as it is now, and softens its light again.</summary>
+        /// <summary>Draws again the pieces whose tiles have changed, and softens its light again.</summary>
         public void Changed()
         {
-            _behindShown.Update(_behindNow);
-            _frontShown.Update(_frontNow);
+            foreach (Piece piece in _behindPieces.Values.Concat(_frontPieces.Values).Where(piece => piece.Changed))
+            {
+                piece.Shown.Update(piece.Now);
+                piece.Changed = false;
+            }
+
             _thrown?.Bake.Again();
         }
 
         /// <summary>Has its softening's second pass let go of the first's picture, before either is freed.</summary>
         public void LetGo() => _thrown?.Bake.LetGo();
-
-        public void Free()
-        {
-            LetGo();
-            Shine.QueueFree();
-            FrontShine.QueueFree();
-            _thrown?.Light.QueueFree();
-            _thrown?.Bake.Free();
-        }
     }
 
     /// <summary>
-    /// The light of a glow: what glows, both parts, softened on the graphics card in two passes, across then down
-    /// (a bell's falloff some <c>Reach</c> pixels about each glowing pixel), brightened as so few pixels glow, and
-    /// drawn again only when what glows changes. Each softening finished is read back, and cut to what of it is lit, into
-    /// the picture its light is handed (<see cref="Lit"/>): a light handed a viewport's picture held its frame 17 to 120
-    /// ms each time (#4326), one handed a picture of its own a fraction of a millisecond, and the reading back takes one
-    /// to four.
+    /// The light of a glow: what glows, both parts, gathered into one picture of the whole (each piece where it lies), then
+    /// softened on the graphics card in two passes, across then down (a bell's falloff some <c>Reach</c> pixels about each
+    /// glowing pixel), brightened as so few pixels glow, and drawn again only when what glows changes. Each softening
+    /// finished is read back, and cut to what of it is lit, into the picture its light is handed (<see cref="Lit"/>): a
+    /// light handed a viewport's picture held its frame 17 to 120 ms each time (#4326), one handed a picture of its own a
+    /// fraction of a millisecond, and the reading back takes one to four.
     /// </summary>
     private sealed class Baked
     {
         /// <summary>How much brighter than the glowing pixels' own colours their softened light is laid down, as so few pixels glow.</summary>
         private const float Gain = 4f;
 
-        private const string Code = "shader_type canvas_item;\n" + Body;
-
-        /// <summary>The softening added over what the first pass has drawn: its second part's.</summary>
-        private const string AddedCode = "shader_type canvas_item;\nrender_mode blend_add;\n" + Body;
-
-        /// <summary>The softening's code but for its first lines, which say how it is laid down.</summary>
-        private const string Body = """
+        private const string Code = """
+            shader_type canvas_item;
             uniform vec2 way;
             uniform float gain = 1.0;
             void fragment() {
@@ -520,28 +585,42 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             }
             """;
 
+        /// <summary>
+        /// How each piece of both parts is gathered: its colour as much as it is shown, added to what is there, so the
+        /// softening reads the sum of the parts as it read each part's picture whole.
+        /// </summary>
+        private const string GatheringCode = """
+            shader_type canvas_item;
+            render_mode blend_add;
+            void fragment() {
+                vec4 seen = texture(TEXTURE, UV);
+                COLOR = vec4(seen.rgb * seen.a, 1.0);
+            }
+            """;
+
         private static readonly Shader Softening = KeptShaders.Of(Code);
 
-        /// <summary>The softening added over what the first pass has drawn: its second part's, made once.</summary>
-        private static readonly Shader AddedSoftening = KeptShaders.Of(AddedCode);
+        private static readonly Shader Gathering = KeptShaders.Of(GatheringCode);
 
-        private readonly SubViewport _across, _down;
+        private readonly SubViewport _gathered, _across, _down;
         private int _toDraw;
 
-        public Baked(Node of, string name, Texture2D behind, Texture2D front)
+        public Baked(Node of, string name, Vector2I size, IReadOnlyList<(Texture2D Picture, Vector2 At)> behind, IReadOnlyList<(Texture2D Picture, Vector2 At)> front)
         {
-            var size = new Vector2I(behind.GetWidth(), behind.GetHeight());
+            _gathered = new SubViewport { Name = $"{name}Gathered", Size = size, TransparentBg = true, Disable3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled };
             _across = new SubViewport { Name = $"{name}Across", Size = size, TransparentBg = true, Disable3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled };
             _down = new SubViewport { Name = $"{name}Down", Size = size, TransparentBg = true, Disable3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled };
+            var gathering = new ShaderMaterial { Shader = Gathering };
+            foreach ((Texture2D picture, Vector2 at) in behind.Concat(front))
+                _gathered.AddChild(new Sprite2D { Texture = picture, Centered = false, Material = gathering, Position = at });
             var acrossLook = new ShaderMaterial { Shader = Softening };
             acrossLook.SetShaderParameter(WayUniform, new Vector2(1, 0));
-            // Both parts are softened together: the first pass draws the part behind, and the part in front added over it.
-            _across.AddChild(new Sprite2D { Texture = behind, Centered = false, Material = acrossLook });
-            _across.AddChild(new Sprite2D { Texture = front, Centered = false, Material = Added(acrossLook) });
+            _across.AddChild(new Sprite2D { Texture = _gathered.GetTexture(), Centered = false, Material = acrossLook });
             var downLook = new ShaderMaterial { Shader = Softening };
             downLook.SetShaderParameter(WayUniform, new Vector2(0, 1));
             downLook.SetShaderParameter(GainUniform, Gain);
             _down.AddChild(new Sprite2D { Texture = _across.GetTexture(), Centered = false, Material = downLook });
+            of.AddChild(_gathered);
             of.AddChild(_across);
             of.AddChild(_down);
         }
@@ -556,10 +635,10 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
         public FittedPicture? Lit { get; private set; }
 
         /// <summary>
-        /// Has the light softened again: across on the next update, down on that and the one after, so the second pass
-        /// reads the first's, and finished on the update after those.
+        /// Has the light softened again: the parts gathered on the next update, softened across on the one after and down
+        /// on the one after that, each pass reading the one before, and finished on the update after those.
         /// </summary>
-        public void Again() => _toDraw = 3;
+        public void Again() => _toDraw = 4;
 
         /// <summary>
         /// Draws what is still to be drawn of a softening, an update at a time; returns whether the softening was finished
@@ -570,37 +649,31 @@ public partial class HeatGlow : Node2D, IPlaced, IRecoloured
             if (_toDraw <= 0)
                 return false;
             _toDraw--;
-            if (_toDraw == 0)
+            switch (_toDraw)
             {
-                Image softened = _down.GetTexture().GetImage();
-                if (softened.GetFormat() != LightFormat)
-                    throw new InvalidOperationException($"A glow's softened light was drawn as {softened.GetFormat()}, not {LightFormat}.");
-                Lit = LightPictures.Fitted(softened, new Vector2(softened.GetWidth(), softened.GetHeight()) / 2);
-                return true;
+                case 3:
+                    _gathered.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+                    return false;
+                case 2:
+                    _across.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+                    return false;
+                case 1:
+                    _down.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+                    return false;
+                default:
+                    Image softened = _down.GetTexture().GetImage();
+                    if (softened.GetFormat() != LightFormat)
+                        throw new InvalidOperationException($"A glow's softened light was drawn as {softened.GetFormat()}, not {LightFormat}.");
+                    Lit = LightPictures.Fitted(softened, new Vector2(softened.GetWidth(), softened.GetHeight()) / 2);
+                    return true;
             }
-
-            if (_toDraw == 2)
-                _across.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
-            _down.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
-            return false;
         }
 
-        /// <summary>Has the second pass let go of the first's picture, before the first is freed.</summary>
-        public void LetGo() => _down.GetChild<Sprite2D>(0).Texture = null;
-
-        public void Free()
+        /// <summary>Has each pass let go of the picture of the pass before it, before any is freed.</summary>
+        public void LetGo()
         {
-            LetGo();
-            _across.QueueFree();
-            _down.QueueFree();
-        }
-
-        /// <summary>The second part's look: the same softening, added over the first part's.</summary>
-        private static ShaderMaterial Added(ShaderMaterial softening)
-        {
-            var look = new ShaderMaterial { Shader = AddedSoftening };
-            look.SetShaderParameter(WayUniform, softening.GetShaderParameter(WayUniform));
-            return look;
+            _down.GetChild<Sprite2D>(0).Texture = null;
+            _across.GetChild<Sprite2D>(0).Texture = null;
         }
     }
 }

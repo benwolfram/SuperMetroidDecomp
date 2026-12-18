@@ -329,11 +329,10 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The game started with a mod whose manifest is gone (#5113): the screen that says so, in English and in French, and the mod's
-        // page, come to from it by MODS.
-        ("titlemods_unreadmod", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
-        ("titlemods_unreadmod_lang-french", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
-        ("titlemods_unreadmod_then_dc", Landing, "AtGunship", -1, -1, Facing.Right, false, 320),
+        // The heat glow in pieces, kept through its effect's ends (#5247, #5237): the tiles' glow and its light in Crocomire
+        // Speedway by the speed blocks, and a backdrop's glow in Double Chamber, as they were.
+        ("heatglow_speedway", "rooms/norfair/crocomire_speedway.room", "ToCrocomire", -1, -1, Facing.Left, false, 240),
+        ("heatglow_double_chamber", "rooms/norfair/double_chamber.room", "ToSingleChamberUpper", -1, -1, Facing.Right, false, 240),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
