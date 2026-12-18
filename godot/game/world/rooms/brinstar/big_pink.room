@@ -12,6 +12,7 @@
   }
  },
  "player_in_view": [96, 160],
+ "shown_against_right": true,
  "view_above_while_rising": 160,
  "things": {
   "Terrain": {

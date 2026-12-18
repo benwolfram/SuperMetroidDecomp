@@ -430,7 +430,7 @@ public partial class Room : Node2D
         Session.ScrollCells.Load(columns, rows, screens, Version?.ScrollLayout ?? "", Session.Content);
         Session.Camera.EnterRoom(Session.ScrollCells, columns, rows);
         // A room that holds the view at one place is a framed shot: its view is shown in the display's middle.
-        Session.Shown.EnterRoom(Session.ScrollCells, columns, rows, viewOnly: ViewHeld, hidesBelowViewRest: HidesBelowViewRest, priority: PriorityScreens);
+        Session.Shown.EnterRoom(Session.ScrollCells, columns, rows, viewOnly: ViewHeld, hidesBelowViewRest: HidesBelowViewRest, againstRight: ShownAgainstRight, priority: PriorityScreens);
         _reach = new ViewReach(_terrain, Name);
         _playerInView = PlayerInView;
         // What stands in the room is drawn with the graphics the room's layout is drawn with.
@@ -1879,6 +1879,15 @@ public partial class Room : Node2D
     /// </summary>
     [Export]
     public Godot.Collections.Array<Vector2I> PriorityScreens { get; set; } = [];
+
+    /// <summary>
+    /// Whether a stretch of the room narrower than a wide display, that reaches the room's right edge, is shown against
+    /// the display's right edge, not in its middle (<see cref="ShownView"/>): for a door on the room's right edge reached
+    /// by a way too narrow to fill the display, which stays at the display's edge as Samus goes to it and through it (Big
+    /// Pink's door to the Spore Spawn Farming room, #5191). Not the cartridge's, whose screen is no wider than its view.
+    /// </summary>
+    [Export]
+    public bool ShownAgainstRight { get; set; }
 
     /// <summary>How many pixels above the player the view's top makes for while they move up.</summary>
     [Export]

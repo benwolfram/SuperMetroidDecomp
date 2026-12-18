@@ -125,10 +125,22 @@ public sealed class ShownViewChecks
         shown.CloseToDisplay(new Vector2I(0, 0));
         shown.Follow(camera, null);
 
-        shown.EnterRoom(cells, 3, 1, viewOnly: false, hidesBelowViewRest: false, priority: []);
+        shown.EnterRoom(cells, 3, 1, viewOnly: false, hidesBelowViewRest: false, againstRight: false, priority: []);
         shown.Follow(camera, null);
 
         Expect.Equal(Vector2I.Zero, shown.Shift);
+    }
+
+    /// <summary>A room narrower than the display, shown against its right edge, which its stretch reaches, has its right edge at the display's (#5191).</summary>
+    [Check]
+    public void ARoomShownAgainstTheRightHasItsRightEdgeAtTheDisplays()
+    {
+        using var assets = new TempAssets();
+        (Camera camera, ShownView shown, RoomScrollCells cells) = Room(assets.Library, 1, 1, left: 0);
+        shown.EnterRoom(cells, 1, 1, viewOnly: false, hidesBelowViewRest: false, againstRight: true, priority: []);
+        shown.Follow(camera, null);
+
+        Expect.Equal(Standard.X, shown.RectOf(camera).Right);
     }
 
     [Check]
@@ -139,7 +151,7 @@ public sealed class ShownViewChecks
         shown.Follow(camera, null);
 
         cells.Load(3, 1, [ScreenScroll.Open, ScreenScroll.Open, ScreenScroll.Closed], "", assets.Library);
-        shown.EnterRoom(cells, 3, 1, viewOnly: false, hidesBelowViewRest: false, priority: []);
+        shown.EnterRoom(cells, 3, 1, viewOnly: false, hidesBelowViewRest: false, againstRight: false, priority: []);
         shown.Follow(camera, null);
 
         Expect.Equal(new Vector2I(-72, 0), shown.Shift);
@@ -313,7 +325,7 @@ public sealed class ShownViewChecks
         camera.Place(0, 256 + camera.LowerRest);
         var shown = new ShownView(Standard);
         shown.Resize(new Vector2I(256, 270));
-        shown.EnterRoom(cells, 1, 3, viewOnly: false, hidesBelowViewRest: true, priority: []);
+        shown.EnterRoom(cells, 1, 3, viewOnly: false, hidesBelowViewRest: true, againstRight: false, priority: []);
 
         shown.Follow(camera, null);
 
@@ -333,7 +345,7 @@ public sealed class ShownViewChecks
         camera.Place(32, 256 + camera.LowerRest);
         var shown = new ShownView(Standard);
         shown.Resize(new Vector2I(256, 270));
-        shown.EnterRoom(cells, 2, 3, viewOnly: false, hidesBelowViewRest: true, priority: []);
+        shown.EnterRoom(cells, 2, 3, viewOnly: false, hidesBelowViewRest: true, againstRight: false, priority: []);
 
         shown.Follow(camera, null);
 
@@ -369,7 +381,7 @@ public sealed class ShownViewChecks
         camera.Place(0, 0);
         var shown = new ShownView(Standard);
         shown.Resize(new Vector2I(256, 270));
-        shown.EnterRoom(cells, 1, 2, viewOnly: false, hidesBelowViewRest, priority: []);
+        shown.EnterRoom(cells, 1, 2, viewOnly: false, hidesBelowViewRest, againstRight: false, priority: []);
         return (camera, shown, assets);
     }
 
@@ -445,7 +457,7 @@ public sealed class ShownViewChecks
         camera.Place(left, 0);
         var shown = new ShownView(Standard);
         shown.Resize(Wide);
-        shown.EnterRoom(cells, columns, rows, viewOnly, hidesBelowViewRest: false, priority: []);
+        shown.EnterRoom(cells, columns, rows, viewOnly, hidesBelowViewRest: false, againstRight: false, priority: []);
         return (camera, shown, cells);
     }
 }

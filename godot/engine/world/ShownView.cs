@@ -29,6 +29,12 @@ public sealed class ShownView
     /// <summary>Whether the room is a framed shot, its view always in the display's middle.</summary>
     private bool _viewOnly;
 
+    /// <summary>
+    /// Whether a stretch of the room narrower than the display that reaches the room's right edge is shown against the
+    /// display's right edge, not in its middle (<see cref="Room.ShownAgainstRight"/>).
+    /// </summary>
+    private bool _againstRight;
+
     /// <summary>Whether the room shows nothing lower than the camera's own view can reach.</summary>
     private bool _hidesBelowViewRest;
 
@@ -129,13 +135,13 @@ public sealed class ShownView
     /// the room's edges are; whoever frames it covers what lies beside it. A room that
     /// <paramref name="hidesBelowViewRest"/> shows nothing lower than the camera's own view can reach.
     /// </summary>
-    public void EnterRoom(IScrollCells cells, int columns, int rows, bool viewOnly, bool hidesBelowViewRest, IEnumerable<Vector2I> priority)
+    public void EnterRoom(IScrollCells cells, int columns, int rows, bool viewOnly, bool hidesBelowViewRest, bool againstRight, IEnumerable<Vector2I> priority)
     {
         ArgumentNullException.ThrowIfNull(cells);
         ArgumentNullException.ThrowIfNull(priority);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
-        (_cells, _columns, _rows, _viewOnly, _hidesBelowViewRest) = (cells, columns, rows, viewOnly, hidesBelowViewRest);
+        (_cells, _columns, _rows, _viewOnly, _hidesBelowViewRest, _againstRight) = (cells, columns, rows, viewOnly, hidesBelowViewRest, againstRight);
         _priority = [.. priority];
         _closedToDisplay.Clear();
         _shownToDisplay.Clear();
@@ -273,7 +279,7 @@ public sealed class ShownView
         if (_viewOnly)
             return Vector2I.Zero;
         return new Vector2I(
-            Along(view.Left, view.Width, Size.X, Margin.X, across, hidesPastEnd: false),
+            Along(view.Left, view.Width, Size.X, Margin.X, across, hidesPastEnd: false, againstEnd: _againstRight),
             Along(view.Top, view.Height, Size.Y, Margin.Y, down, hidesPastEnd: _hidesBelowViewRest));
     }
 
@@ -383,7 +389,7 @@ public sealed class ShownView
     /// room's start, where there is nothing of the room, and otherwise before the stretch (#4091). Never so far that the
     /// view is off it.
     /// </summary>
-    private static int Along(int viewStart, int viewLength, int shownLength, int margin, Stretch stretch, bool hidesPastEnd)
+    private static int Along(int viewStart, int viewLength, int shownLength, int margin, Stretch stretch, bool hidesPastEnd, bool againstEnd = false)
     {
         int start = viewStart - margin;
         if (stretch.Length >= shownLength)
@@ -395,6 +401,8 @@ public sealed class ShownView
         else if (stretch.PriorityBefore && !stretch.PriorityAfter)
             start = stretch.Start;
         else if (stretch.PriorityAfter && !stretch.PriorityBefore)
+            start = stretch.End - shownLength;
+        else if (againstEnd && stretch.AtRoomEnd)
             start = stretch.End - shownLength;
         else
             start = stretch.Start - (shownLength - stretch.Length) / 2;
