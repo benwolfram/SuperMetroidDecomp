@@ -91,6 +91,9 @@ public partial class Room : Node2D
 
     private GameSession? _session;
     private Player? _player;
+
+    /// <summary>Whether the player has entered the room, not only been put in it: entering can fail, a mod's values for them unreadable (#5181).</summary>
+    private bool _playerEntered;
     private Terrain? _terrain;
     private CollisionWorld? _world;
     private Mover? _mover;
@@ -365,6 +368,7 @@ public partial class Room : Node2D
 
     public void Setup(GameSession session, Player player, RoomEntry entry, bool asksForMusic = false)
     {
+        _playerEntered = false;
         // The room before is gone, and what stood in it: mods' code lets go of it.
         ArgumentNullException.ThrowIfNull(session);
         session.Content.LetGoOfGone();
@@ -448,8 +452,10 @@ public partial class Room : Node2D
 
         // The player has a depth of their own, so nothing is in front of them or behind them by when it came in.
         player.ZIndex = RoomDepth.Player;
+        _playerEntered = false;
 
         Join(player);
+        _playerEntered = true;
 
         // Said on the console, so that whoever plays can name the room when they report something, and kept by the
         // session for a recording of it to write.
@@ -1568,11 +1574,19 @@ public partial class Room : Node2D
         Session.PlaceLeftovers = _places.Leftovers();
         if (_player is not null && _player.GetParent() == this)
         {
-            _player.OnLeavingRoom(this);
-            foreach (Collider collider in EntityNode.CollidersOf(_player))
-                Collision.Unregister(collider);
+            // A player whose entering failed, a mod's values for them unreadable, never entered, and has nothing to
+            // leave (#5181).
+            if (_playerEntered)
+            {
+                _player.OnLeavingRoom(this);
+                foreach (Collider collider in EntityNode.CollidersOf(_player))
+                    Collision.Unregister(collider);
+            }
+
             RemoveChild(_player);
         }
+
+        _playerEntered = false;
 
         foreach ((Node2D node, _, _) in _arriving)
             node.Free();

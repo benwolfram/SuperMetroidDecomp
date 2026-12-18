@@ -820,7 +820,6 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         _medium = null;
         if (!_valuesLoaded)
         {
-            _valuesLoaded = true;
             _readings = room.Session.Definition.CreateSpeedReadings();
             _bodyReadings = room.Session.Definition.CreateBodyReadings();
             ReadDataFile(room.Content);
@@ -836,6 +835,8 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
             PublishForm();
             _states = new StateMachine<Player>(this, new StandingState(), AdmitAndTell);
             OnReady();
+            // Loaded only once all of it is: values a mod could not give are read again on entering the next room (#5181).
+            _valuesLoaded = true;
         }
 
         // Her pictures are shown in every room: the library keeps them, never reading one again (#4439).

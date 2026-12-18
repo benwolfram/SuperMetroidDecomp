@@ -16,7 +16,7 @@ namespace Game.Tests;
 /// The project's example mod (<c>Mods/example</c>) played as it is published, each thing a mod can do with it: things that
 /// are data alone (#4975, #4977), rooms (#4976), answers to decisions and moments (#4978) and code of every kind (#4979).
 /// </summary>
-public sealed class ExampleModChecks
+public sealed partial class ExampleModChecks
 {
     /// <summary>A room, an enemy and an item of a mod's that are data alone are in the world: the doors lead there and back, the enemy is the one it is made from but for what it says, and the item grants what its equipment says.</summary>
     [Check]
@@ -276,6 +276,25 @@ public sealed class ExampleModChecks
         Expect.True(play.Session.Mode is ModsMode, $"{play.Session.Mode.GetType().Name} follows");
     }
 
+    /// <summary>
+    /// A mod whose values for Samus cannot be read stops play on the screen of its failure as the graphics preview's room
+    /// is set up, and the room is left behind with Samus taken out of it, never having entered (#5181).
+    /// </summary>
+    [Check]
+    public void SamusWhoseModdedValuesCannotBeReadIsTakenOutOfTheRoomSheNeverEntered()
+    {
+        using var play = new ModPlaying(static () => new HandsOver(static () => new GraphicsPreview()), mods => mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"older\", \"name\": \"Older\", \"version\": \"1\", \"game_versions\": \"0\" }");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, "samus/samus.json"), "{ \"rules\": [] }");
+        }));
+        play.Run(1);
+        Expect.True(play.Session.Mode is ModFailureMode, $"{play.Session.Mode.GetType().Name} is in control");
+        Player samus = play.Session.Player;
+        Expect.True(samus.GetParent() is not Room, $"Samus is in {samus.GetParent()?.Name}");
+        play.Run(2);
+    }
+
     /// <summary>A preview larger than the screen is shown at its own size, and one the player has taken away stops play on the screen that names it.</summary>
     [Check]
     public void APreviewIsShownWhateverItsSizeAndOneThatIsGoneIsNamed()
@@ -340,6 +359,14 @@ public sealed class ExampleModChecks
 
         Expect.Equal("code/hung.luau:3: stopped by the player", stopped?.Problem ?? "nothing");
         Expect.Equal(1, hung.Call(hung.Find(module, "fine")!.Value, [], new ModValue[1]), "what is called next runs");
+    }
+
+    /// <summary>A mode that hands control on at its first update, as a menu hands it to the next.</summary>
+    private sealed partial class HandsOver(Func<GameMode> next) : GameMode
+    {
+        public HandsOver() : this(() => throw new InvalidOperationException("No next mode.")) { }
+
+        public override GameMode Step(GameInput input) => next();
     }
 
     private static IEnumerable<Godot.Node> Everything(Godot.Node node) => node.GetChildren().SelectMany(child => Everything(child).Prepend(child));
