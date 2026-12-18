@@ -1,7 +1,7 @@
 name: Attachment token check
 
-# Temporary, deleted once run: whether this repository's workflow token can download one of its issue attachments.
-# Prints only status codes and the redirect's host.
+# Temporary, deleted once run: whether an issue's attachments can be downloaded through the links GitHub signs when the
+# API renders the issue as HTML. Prints only status codes and hosts, never an issue's text.
 on:
   workflow_dispatch:
 
@@ -12,10 +12,42 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    environment: restricted
     steps:
       - env:
-          TOKEN: ${{ github.token }}
+          WORKFLOW_TOKEN: ${{ github.token }}
+          ISSUES_TOKEN: ${{ secrets.PRIVATE_ISSUES_TOKEN }}
         run: |
-          url=https://github.com/user-attachments/assets/319957e5-a74c-4b39-b909-774457011345
-          echo "anonymous: $(curl -s -o /dev/null -w '%{http_code}' "$url")"
-          echo "workflow token: $(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' -H "Authorization: Bearer $TOKEN" "$url" | sed -E 's#(https://[^/]+).*#\1#')"
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          def get(url, token=None, accept=None):
+              headers = {"User-Agent": "attachment-check"}
+              if token:
+                  headers["Authorization"] = f"Bearer {token}"
+              if accept:
+                  headers["Accept"] = accept
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=headers)) as response:
+                      return response.status, response.read()
+              except urllib.error.HTTPError as error:
+                  return error.code, b""
+
+          def check(label, repo, number, token):
+              status, data = get(f"https://api.github.com/repos/{repo}/issues/{number}", token, "application/vnd.github.html+json")
+              print(f"{label}: rendering -> {status}")
+              if status != 200:
+                  return
+              sources = re.findall(r'src="([^"]+)"', json.loads(data)["body_html"])
+              for source in sources:
+                  host = re.match(r"https://[^/]+", source).group(0)
+                  status, body = get(source.replace("&amp;", "&"))
+                  print(f"{label}: {host} -> {status}, {len(body)} bytes")
+
+          check("A workflow token, private #5222", "MrJackSpade/SuperMetroidDecomp-Private", 5222, os.environ["WORKFLOW_TOKEN"])
+          check("B issues token, public #15", "MrJackSpade/SuperMetroidDecomp", 15, os.environ["ISSUES_TOKEN"])
+          PYTHON
