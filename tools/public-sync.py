@@ -3,7 +3,8 @@
 The commit holds the tag's files, and goes on top of the public branch named as the branch the tag is on here, so that
 it carries every change since that branch was last synced; a public branch not there yet is started from the public
 commit of the nearest earlier tag, or from the public main. It is tagged there with the same tag, which is what releases
-it: the public repository's own workflows, kept by every sync in place of this one's, build it. See docs/releases.md.
+it: the public repository's own workflows, its main's, put by every sync in place of this one's, build it. See
+docs/releases.md.
 
 Run by .github/workflows/public-sync.yml as: python tools/public-sync.py TAG, with the public repository as the remote
 `public`, the tag's Git LFS files fetched, and the author given by Git's GIT_AUTHOR_* and GIT_COMMITTER_* variables.
@@ -13,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-#: The public repository's own, kept by every sync: it releases on tags, where this one syncs.
+#: The public repository's own, its main's, put in every sync: it releases on tags, where this one syncs.
 WORKFLOWS = ".github/workflows"
 
 
@@ -62,14 +63,15 @@ def parent_of(branch, commit, tag):
     return git("rev-parse", "refs/public/heads/main")
 
 
-def tree_of(commit, parent):
-    # The tag's files, with the public repository's own workflows in place of this one's.
+def tree_of(commit):
+    # The tag's files, with the public repository's own workflows in place of this one's: its main's, whatever branch the
+    # commit goes on, as a branch started from an older tag's commit has that tag's workflows, which its release would
+    # otherwise run (v2.0.6, its release.yml before RELEASE_CODE_BASE).
     with tempfile.TemporaryDirectory() as folder:
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(folder, "index"))
         git("read-tree", commit, env=env)
         git("rm", "-r", "--cached", "-q", "--ignore-unmatch", "--", WORKFLOWS, env=env)
-        if has(f"{parent}:{WORKFLOWS}"):
-            git("read-tree", f"--prefix={WORKFLOWS}/", f"{parent}:{WORKFLOWS}", env=env)
+        git("read-tree", f"--prefix={WORKFLOWS}/", f"refs/public/heads/main:{WORKFLOWS}", env=env)
         return git("write-tree", env=env)
 
 
@@ -81,7 +83,7 @@ def main():
         raise ValueError(f"The public repository already has {tag}.")
     branch = branch_of(commit)
     parent = parent_of(branch, commit, tag)
-    synced = git("commit-tree", tree_of(commit, parent), "-p", parent, "-m", f"{tag} sync")
+    synced = git("commit-tree", tree_of(commit), "-p", parent, "-m", f"{tag} sync")
     print(f"{tag} ({commit}, on {branch}) is {synced} on the public {branch}, after {parent}.")
     # The Git LFS files the commit's tree points to go first, so that nothing public points to a file not there.
     objects = [line.split()[0] for line in git("lfs", "ls-files", "--long", synced).splitlines()]
