@@ -142,21 +142,36 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(manifest["start"]["program"][0], release.REBIRTH_WINDOWS_FILES)
 
     def test_android_version_is_stamped_once_and_only_from_a_release_version(self):
-        game = '[preset.1]\n\nname="Android"\nplatform="Android"\n\n[preset.1.options]\n\nversion/code=1\nversion/name="0.0.0"\npackage/signed=false\n\n'
+        game = ('[preset.1]\n\nname="Android"\nplatform="Android"\n\n[preset.1.options]\n\nversion/code=1\nversion/name="0.0.0"\n'
+                'package/unique_name="org.supermetroid.rebirth"\npackage/name="Super Metroid Rebirth"\npackage/signed=false\n'
+                'launcher_icons/main_192x192="res://game/icon/launcher_192.png"\n'
+                'launcher_icons/adaptive_foreground_432x432="res://game/icon/adaptive_foreground_432.png"\n\n')
         movie = '[preset.3]\n\nname="Android Movie"\nplatform="Android"\n\n[preset.3.options]\n\nversion/code=1\nversion/name="0.0.0"\n'
         with tempfile.TemporaryDirectory() as root:
             presets = Path(root) / "export_presets.cfg"
             presets.write_text(game + movie)
-            release.stamp_android(presets, "1.2.3-rc.1", "45")
+            release.stamp_android(presets, "1.2.3", "45")
             # Only the game's own preset is stamped: the movie's (#4815) is never released.
             self.assertEqual(presets.read_text(), game.replace("version/code=1", "version/code=45")
-                             .replace('version/name="0.0.0"', 'version/name="1.2.3-rc.1"') + movie)
+                             .replace('version/name="0.0.0"', 'version/name="1.2.3"') + movie)
+            # An unstable build is an app of its own beside the full release, with its name and its blue icon.
+            presets.write_text(game + movie)
+            release.stamp_android(presets, "1.2.3-unstable.7", "46")
+            self.assertEqual(presets.read_text(), game.replace("version/code=1", "version/code=46")
+                             .replace('version/name="0.0.0"', 'version/name="1.2.3-unstable.7"')
+                             .replace('"org.supermetroid.rebirth"', '"org.supermetroid.rebirth.unstable"')
+                             .replace('"Super Metroid Rebirth"', '"Rebirth Unstable"')
+                             .replace("launcher_192.png", "launcher_192_unstable.png")
+                             .replace("adaptive_foreground_432.png", "adaptive_foreground_432_unstable.png") + movie)
             for version, code in [("1.2", "45"), ("1.2.3", "0"), ("1.2.3", "4;x"), ('1.2.3"\nx', "4")]:
                 with self.assertRaises(ValueError):
                     release.stamp_android(presets, version, code)
             presets.write_text(game.replace("version/code=1\n", "version/code=1\nversion/code=2\n"))
             with self.assertRaisesRegex(ValueError, "2 times"):
                 release.stamp_android(presets, "1.2.3", "45")
+            presets.write_text(game.replace('package/name="Super Metroid Rebirth"\n', ""))
+            with self.assertRaisesRegex(ValueError, "package/name 0 times"):
+                release.stamp_android(presets, "1.2.3-unstable.7", "46")
             presets.write_text(movie)
             with self.assertRaisesRegex(ValueError, "no preset named"):
                 release.stamp_android(presets, "1.2.3", "45")
@@ -194,6 +209,45 @@ class ReleaseTests(unittest.TestCase):
                     archive.writestr(release.ANDROID_PUBLISHED + "arm64/" + carried, "debug")
                 with self.assertRaisesRegex(ValueError, "debug symbols or documentation"):
                     release.package("rebirth-android", apk, root / "out")
+
+    def test_the_build_templates_game_activity_is_made_single_task(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            godots = '<activity android:name=".GodotApp" android:launchMode="singleInstancePerTask" android:exported="false" />'
+
+            def template(name, manifest):
+                path = root / name
+                with zipfile.ZipFile(path, "w") as source:
+                    if manifest is not None:
+                        source.writestr(release.ANDROID_MANIFEST, manifest)
+                    source.writestr("src/instrumented/AndroidManifest.xml", 'android:launchMode="singleInstancePerTask"')
+                    source.writestr("build.gradle", "gradle")
+                return path
+
+            def prepare(source, out):
+                with patch.object(release, "fetch_android_engine"), patch.object(release, "swap_android_engine"):
+                    release.prepare_android_template(source, root / "engine", out)
+
+            prepared = root / "prepared" / "android_source.zip"
+            prepare(template("godots.zip", godots), prepared)
+            with zipfile.ZipFile(prepared) as source:
+                self.assertEqual(source.read(release.ANDROID_MANIFEST).decode(),
+                                 '<activity android:name=".GodotApp" android:launchMode="singleTask" android:exported="false" />')
+                self.assertEqual(source.read("src/instrumented/AndroidManifest.xml"), b'android:launchMode="singleInstancePerTask"')
+                self.assertEqual(source.read("build.gradle"), b"gradle")
+
+            # A template whose manifest does not set Godot's launch mode just once is refused and left as it was.
+            for manifest, why in (('<activity android:name=".GodotApp" />', "0 times"), (godots + godots, "2 times"), (None, "has no")):
+                refused = template("refused.zip", manifest)
+                before = refused.read_bytes()
+                with self.assertRaisesRegex(ValueError, why):
+                    release.launch_one_game(refused)
+                self.assertEqual(refused.read_bytes(), before)
+
+                # And a template made from it is not left behind for an export to build from.
+                with self.assertRaisesRegex(ValueError, why):
+                    prepare(refused, prepared)
+                self.assertFalse(prepared.exists())
 
     def test_android_engine_is_checked_and_swapped_into_the_build_template(self):
         with tempfile.TemporaryDirectory() as root:

@@ -1,7 +1,26 @@
 # Tagged application releases
 
-Push a tag such as `v1.0.0` or `v1.1.0-unstable.1` to run `.github/workflows/release.yml`.
-The workflow builds the tagged source, stages the download in a draft GitHub
+The project is worked on in a private repository, `MrJackSpade/SuperMetroidDecomp-Private`, and released from the
+public one, `MrJackSpade/SuperMetroidDecomp`. A tag such as `v1.0.0` or `v1.1.0-unstable.1` pushed to the private
+repository runs `.github/workflows/public-sync.yml` (`tools/public-sync.py`), which releases nothing itself:
+- **What it publishes:** one commit, `<tag> sync`, of the tag's files, on the public branch named as the branch the tag
+  is on in the private repository: the branch whose own line of commits (its first parents) holds the tagged commit,
+  main where main's does, as a branch cut from main holds main's line up to where it was cut. The commit goes on top of that public branch, so it carries every change since the branch was last
+  synced. A public branch not there yet is started from the public commit of the nearest earlier tag, or from the
+  public main.
+- **What it keeps:** the public repository's own `.github/workflows`, in place of the private one's. The release
+  workflow, with its Discord announcement, lives there alone, and the public repository's `discord-sync.yml` mirrors
+  its own issues (its state on the public `discord-sync` branch), and its `private-mirror.yml` copies each of them,
+  with its edits, comments, state and deletion, into the private repository and nothing back (its state on the public
+  `private-mirror` branch; the copy's body starts with the public issue, as `MrJackSpade/SuperMetroidDecomp#N`); the private repository's workflows, this one and its
+  `discord-sync.yml` among them, are never published.
+- **What releases it:** the same tag, pushed onto the public commit. The public repository's
+  `.github/workflows/release.yml` runs on it, as below.
+- **How it gets in:** a deploy key of the public repository with write access, its private half the private
+  repository's `PUBLIC_DEPLOY_KEY` secret in the `restricted` environment. It pushes the tag's Git LFS files first, the
+  test fixtures among them.
+
+The release workflow builds the tagged source, stages the download in a draft GitHub
 Release, and publishes it only after the build and asset checks pass. Tags with a
 suffix become prereleases. Ordinary branch pushes and pull requests do not publish.
 
@@ -44,6 +63,11 @@ not a compressed PDB. Both are packaged by `release.py package-symbols <build> <
 naming each build's asset; a build's symbols are added there.
 - **Which preset is stamped:** only the preset named `Android` gets the release's version. The movie's
   `Android Movie` preset (#4815) is never released.
+- **An unstable build is an app of its own:** a `vX.Y.Z-unstable.N` tag's Android game is stamped with its own package,
+  `org.supermetroid.rebirth.unstable`, the name `Rebirth Unstable`, and the icon in blue
+  (`godot/game/icon/launcher_192_unstable.png`, `adaptive_foreground_432_unstable.png`: the same design, its hues turned
+  half way round), so that a player has it beside the full release; its log is kept in its own folder
+  (`release.py stamp-android`, `stamp-version`).
 
 Packaging checks: `python -m unittest discover -s tests -p test_release.py` checks what
 each build must carry and that no archive holds private game data or signing material.
@@ -54,8 +78,8 @@ tagged. Pushes to `main` that change what a build fetches (a project file, our G
 packages, `release.py`, the workflow), and a weekly run, build it too and publish nothing: they
 keep its caches (NuGet's packages, the Godot download, the .NET SDK) filled on `main`, which runs
 of every tag read. A cache saved by a tag's run is read only by that tag's runs, so before these,
-every release fetched everything afresh. Their builds are kept for a day. It is the one workflow that builds anything: the others mirror tickets
-to Discord (`discord-sync.yml`), open a ticket for a pull request (`pull-request-ticket.yml`) and ask for a report's
+every release fetched everything afresh. Their builds are kept for a day. It is the one workflow that builds anything. The private repository's others sync tags (`public-sync.yml`), mirror its pull requests' tickets, and no other
+issue, to Discord (`discord-sync.yml`), open a ticket for a pull request (`pull-request-ticket.yml`) and ask for a report's
 files (`missing-files-reply.yml`). Tag builds require the persistent signing secrets.
 
 Every build's game is compiled ahead of time (NativeAOT), Windows, Linux and Android alike (#4778, #4865): Godot loads
@@ -186,6 +210,10 @@ use, and five changes to Godot's code, below.
   (`gradle_build/android_source_template` in `export_presets.cfg`); Godot installs the build template from it and
   refuses to export from a build template installed from anything else, so an Android export without it fails: it
   is never built on Godot's own engine.
+- It also makes the game's activity `singleTask` in that copy's `src/main/AndroidManifest.xml`, in place of
+  Godot's `singleInstancePerTask`. A launcher that asks for another task even when the game's is open (the AYN
+  Thor's) otherwise starts a second copy; Godot runs one engine a process, so the app force quits instead of coming
+  back.
 - The release workflow does this before its Android export, and `godot/android-movie.ps1` before the movie's, so the
   movie plays on the engine players get. The installed templates are not touched.
 
@@ -254,6 +282,10 @@ go, and the game takes Godot's own package again.
 
 ## One-time GitHub configuration
 
+The private repository's `restricted` environment holds `PUBLIC_DEPLOY_KEY`, the private half of the public
+repository's write deploy key. The public repository holds the variable `RELEASE_CODE_BASE` and, in its `restricted`
+environment, the secrets below.
+
 Repository Actions secrets:
 
 - `ANDROID_KEYSTORE_BASE64`: base64 bytes of the existing compatible Android keystore.
@@ -270,9 +302,10 @@ passes passwords using MSBuild's `env:` mechanism, and deletes its temporary cop
 `finally`. No secret belongs in a workflow file, Git commit, release asset, or log.
 
 This workflow does not submit the APK to an app store.
-Android version codes use the workflow run number plus one (reruns retain the same code).
-Keep using this workflow for monotonically increasing codes; recreating it with a reset
-run counter would require choosing a higher code before shipping another update.
+Android version codes are the workflow's run number plus the public repository's variable `RELEASE_CODE_BASE`
+(reruns retain the same code). It is 229: the private repository's last release run was 228, its code 229, and the
+public repository's runs are counted from 1. Recreating the workflow resets the run counter: raise the variable above
+the last released code before shipping another update.
 
 ## Discord delivery and retries
 

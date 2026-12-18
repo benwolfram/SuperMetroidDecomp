@@ -403,6 +403,36 @@ def swap_android_engine(template, engine):
     print(f"Android engine swapped into {template.name}: {', '.join(ANDROID_ENGINE_LIBRARIES)}")
 
 
+ANDROID_MANIFEST = "src/main/AndroidManifest.xml"
+GODOT_LAUNCH_MODE = 'android:launchMode="singleInstancePerTask"'
+GAME_LAUNCH_MODE = 'android:launchMode="singleTask"'
+
+
+def launch_one_game(template):
+    # The game's activity is made singleTask in the build template's manifest, in place of Godot's
+    # singleInstancePerTask. A launcher that starts it with FLAG_ACTIVITY_MULTIPLE_TASK (the AYN Thor's does) gets a
+    # second copy of a singleInstancePerTask activity; Godot runs one engine a process, so the new copy tears down the
+    # running game's and force quits the app. A singleTask activity runs one at a time: the launcher brings it back.
+    template = Path(template)
+    found = []
+
+    def in_template(name, data):
+        if name != ANDROID_MANIFEST:
+            return data
+        text = data.decode("utf-8")
+        found.append(text.count(GODOT_LAUNCH_MODE))
+        return text.replace(GODOT_LAUNCH_MODE, GAME_LAUNCH_MODE).encode("utf-8")
+
+    rebuilt = rewrite_zip(template.read_bytes(), in_template)
+    if not found:
+        raise ValueError(f"The Android build template has no {ANDROID_MANIFEST}.")
+    if found != [1]:
+        raise ValueError(f"The Android build template's {ANDROID_MANIFEST} should set {GODOT_LAUNCH_MODE} once; "
+                         f"it sets it {found[0]} times.")
+    template.write_bytes(rebuilt)
+    print(f"Android build template's activity made singleTask in {template.name}")
+
+
 def prepare_android_template(source, folder, out):
     # Godot's Android build template `source` with our engine in it, written to `out`, the game's
     # godot/.rebirth-engine/android_source.zip, which the Android presets name as their source template
@@ -411,12 +441,36 @@ def prepare_android_template(source, folder, out):
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, out)
-    swap_android_engine(out, folder)
+    try:
+        swap_android_engine(out, folder)
+        launch_one_game(out)
+    except Exception:
+        # A half-made template is not left for an export to build from.
+        out.unlink(missing_ok=True)
+        raise
+
+
+# An unstable build (vX.Y.Z-unstable.N, the one prerelease a tag may be) is an Android app of its own, so that a player
+# has it beside the full release: its own package, its name, and its icon in blue, the same design with its hues turned
+# half way round (godot/game/icon/*_unstable.png).
+UNSTABLE_PACKAGE = "org.supermetroid.rebirth.unstable"
+UNSTABLE_NAME = "Rebirth Unstable"
+UNSTABLE_ICONS = {
+    "launcher_icons/main_192x192": "res://game/icon/launcher_192_unstable.png",
+    "launcher_icons/adaptive_foreground_432x432": "res://game/icon/adaptive_foreground_432_unstable.png",
+}
+STABLE_PACKAGE = "org.supermetroid.rebirth"
+
+
+def is_unstable(version_name):
+    match = TAG.fullmatch("v" + version_name)
+    return match is not None and match.group(4) is not None
 
 
 def stamp_android(presets, version_name, code):
     # The Android package's version is the release's: Android takes an update only with a higher code. Only the game's
-    # own preset, "Android", is stamped: the movie's ("Android Movie", #4815) is never released.
+    # own preset, "Android", is stamped: the movie's ("Android Movie", #4815) is never released. An unstable build is
+    # stamped as an app of its own beside the full release.
     if not TAG.fullmatch("v" + version_name) or not re.fullmatch(r"[1-9]\d*", code):
         raise ValueError("The Android version must be the release's version and a positive whole code.")
     path = Path(presets)
@@ -428,12 +482,16 @@ def stamp_android(presets, version_name, code):
     if options is None:
         raise ValueError('The "Android" preset has no options.')
     section = options.group(0)
-    for key, value in (("version/code", code), ("version/name", f'"{version_name}"')):
-        section, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f"{key}={value}", section)
+    stamped = [("version/code", code), ("version/name", f'"{version_name}"')]
+    if is_unstable(version_name):
+        stamped += [("package/unique_name", f'"{UNSTABLE_PACKAGE}"'), ("package/name", f'"{UNSTABLE_NAME}"'),
+                    *((key, f'"{icon}"') for key, icon in UNSTABLE_ICONS.items())]
+    for key, value in stamped:
+        section, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", lambda _: f"{key}={value}", section)
         if count != 1:
             raise ValueError(f'The "Android" preset sets {key} {count} times; exactly once is expected.')
     path.write_text(text[:options.start()] + section + text[options.end():], encoding="utf-8")
-    print(f"Android version {version_name} ({code})")
+    print(f"Android version {version_name} ({code}){f', as {UNSTABLE_NAME} ({UNSTABLE_PACKAGE})' if is_unstable(version_name) else ''}")
 
 
 def stamp_windows(presets, version_name, code):
@@ -470,6 +528,12 @@ def stamp_version(project, version_name):
     text, count = re.subn(r"(?m)^(config/name=.*)$", lambda m: f'{m.group(1)}\nconfig/version="{version_name}"', text)
     if count != 1:
         raise ValueError(f"The project names itself {count} times; exactly one [application] config/name is expected.")
+    # An unstable build's Android app keeps its log in its own folder, which is named by its own package.
+    if is_unstable(version_name):
+        text, count = re.subn(rf"(?m)^(file_logging/log_path\.android=.*/Android/data/){re.escape(STABLE_PACKAGE)}/",
+                              lambda m: f"{m.group(1)}{UNSTABLE_PACKAGE}/", text)
+        if count != 1:
+            raise ValueError(f"The project sets the Android log's path {count} times in the game's folder; exactly once is expected.")
     path.write_text(text, encoding="utf-8")
     print(f"Game version {version_name}")
 
@@ -654,7 +718,9 @@ def main():
     if command == "version":
         run = int(os.environ["RELEASE_RUN"])
         tag = os.environ["RELEASE_REF"].removeprefix("refs/tags/") if os.environ["RELEASE_EVENT"] == "push" else f"v0.0.0-ci.{run}"
-        values = f"tag={tag}\nversion={version(tag)}\ncode={run + 1}\n"
+        # Android takes an update only with a higher code. The public repository's runs are counted from 1, so its codes
+        # start from the repository variable RELEASE_CODE_BASE, above every code the private one released.
+        values = f"tag={tag}\nversion={version(tag)}\ncode={run + int(os.environ['RELEASE_CODE_BASE'])}\n"
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             output.write(values)
     elif command == "package-symbols":

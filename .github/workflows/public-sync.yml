@@ -1,0 +1,46 @@
+name: Public sync
+
+# A pushed version tag is published to the public repository, MrJackSpade/SuperMetroidDecomp, as one commit of the tag's
+# files on the public branch named as the branch the tag is on here, and tagged there with the same tag, which releases
+# it there. This repository releases nothing itself. See tools/public-sync.py and docs/releases.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    # The public repository's deploy key is the restricted environment's, which only main and v* tags may use.
+    environment: restricted
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Fetch the tag's Git LFS files
+        run: |
+          set -euo pipefail
+          # .lfsconfig leaves the test fixtures out of a fetch; the public repository is given them all.
+          git config lfs.fetchexclude ""
+          git lfs fetch origin "$GITHUB_REF_NAME"
+          # The checkout's credential is this repository's: nothing sent to the public one carries it.
+          git config --local --unset-all 'http.https://github.com/.extraheader'
+      - name: Sync the tag to the public repository
+        env:
+          PUBLIC_DEPLOY_KEY: ${{ secrets.PUBLIC_DEPLOY_KEY }}
+          GIT_AUTHOR_NAME: MrJackSpade
+          GIT_AUTHOR_EMAIL: loffredo.ap@gmail.com
+          GIT_COMMITTER_NAME: MrJackSpade
+          GIT_COMMITTER_EMAIL: loffredo.ap@gmail.com
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/public-deploy-key"
+          printf '%s\n' "$PUBLIC_DEPLOY_KEY" > "$key"
+          chmod 600 "$key"
+          # GitHub's published SSH host key.
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          git remote add public git@github.com:MrJackSpade/SuperMetroidDecomp.git
+          python tools/public-sync.py "$GITHUB_REF_NAME"
