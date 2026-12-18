@@ -598,7 +598,78 @@ internal sealed partial class EngineLayouts
         }
 
         FillRows(tiles, room, level, tileset, path);
+        LayOverWall(tiles, room, level, tileset, path);
         return tiles;
+    }
+
+    /// <summary>
+    /// Blocks of a room's level the cartridge draws on a square of their own backdrop, a layer of tiles carrying nothing
+    /// beneath it, laid instead over the room's wall about them (#5190). Each cell of the area shows the wall the level
+    /// has the given number of rows below it, which repeats as the wall does, with the block's own pixels over it but for
+    /// those in the colours of the block's backdrop; it stays open as it was. By room: the area's first column and row, its
+    /// size in blocks across and down, how many rows below it the wall it takes lies, and the colours of its backdrop.
+    /// </summary>
+    private static readonly Dictionary<RoomDefinition, (int Column, int Row, int Columns, int Rows, int From, RgbaPixel[] Backdrop)[]> LaidOverWall = new()
+    {
+        // The root hanging over Spore Spawn: its leaves and vines on the room's back wall, not on a darker square.
+        [RoomDefinitions.SporeSpawn] = [(5, 32, 6, 6, 6, [new(0, 8, 8), new(0, 41, 82), new(8, 74, 90)])],
+    };
+
+    /// <summary>Lays the blocks of <paramref name="room"/> that <see cref="LaidOverWall"/> names over its wall, over <paramref name="tiles"/>.</summary>
+    /// <exception cref="InvalidDataException">A cell of the area holds something or shows nothing, or the wall it takes shows nothing.</exception>
+    private void LayOverWall(Dictionary<int, TileData> tiles, RoomDefinition room, RoomLevel level, string tileset, string path)
+    {
+        if (!LaidOverWall.TryGetValue(room, out (int Column, int Row, int Columns, int Rows, int From, RgbaPixel[] Backdrop)[]? areas))
+            return;
+        foreach ((int column, int row, int columns, int rows, int from, RgbaPixel[] backdrop) in areas)
+        {
+            for (int y = row; y < row + rows; y++)
+            {
+                for (int x = column; x < column + columns; x++)
+                {
+                    int cell = y * level.Size.X + x;
+                    RoomTerrainBlock own = level.Foreground[cell];
+                    RoomBlockAppearance wall = level.Foreground[(y + from) * level.Size.X + x].Appearance;
+                    if (own.Collision != RoomCollisionType.Air || own.Appearance.Shows != RoomBlockShown.Block || wall.Shows != RoomBlockShown.Block || tiles.ContainsKey(cell))
+                        throw new InvalidDataException($"The layout {path} lays its block at column {x}, row {y} over the wall {from} rows below, where one of them holds or shows something else.");
+                    tiles[cell] = EmptyShowing(OverWall(tileset, own.Appearance, wall, backdrop, path));
+                }
+            }
+        }
+    }
+
+    /// <summary>The picture of <paramref name="shown"/> laid over <paramref name="wall"/>, but for its pixels in the colours of <paramref name="backdrop"/>, written once.</summary>
+    /// <exception cref="InvalidDataException">One of the two blocks shows nothing.</exception>
+    private string OverWall(string tileset, RoomBlockAppearance shown, RoomBlockAppearance wall, RgbaPixel[] backdrop, string path)
+    {
+        static string Mirrored(RoomBlockAppearance block) =>
+            $"{block.Block}{(block.Mirroring.HasFlag(BlockMirroring.Horizontal) ? "_h" : "")}{(block.Mirroring.HasFlag(BlockMirroring.Vertical) ? "_v" : "")}";
+        string over = $"tiles/{EngineSheets.FileName(tileset)}/{Mirrored(shown)}_over_{Mirrored(wall)}.png";
+        if (_tree.Holds(over))
+            return over;
+        RgbaPixel[] Pixels(RoomBlockAppearance block) =>
+            EngineRoomObjects.BlockPixels(_sheets, tileset, block.Block, block.Mirroring.HasFlag(BlockMirroring.Horizontal), block.Mirroring.HasFlag(BlockMirroring.Vertical))
+            ?? throw new InvalidDataException($"The layout {path} lays the block {block.Block} over the wall, and it shows nothing.");
+        // The blocks' pixels are the sheet's own, kept for every picture of them: the wall's are copied to be laid over.
+        RgbaPixel[] top = Pixels(shown), laid = [.. Pixels(wall)];
+        int[]? Regions(RoomBlockAppearance block) => EngineRoomObjects.NamedBlockRegions(_sheets, tileset, EngineRoomObjects.BlockFrame(block.Block),
+            block.Mirroring.HasFlag(BlockMirroring.Horizontal), block.Mirroring.HasFlag(BlockMirroring.Vertical));
+        int[]? topRegions = Regions(shown), wallRegions = Regions(wall);
+        // Each pixel keeps the region of the block it is taken from; none (0) where that block tells none.
+        int[]? regions = topRegions is null && wallRegions is null ? null : new int[laid.Length];
+        for (int pixel = 0; pixel < laid.Length; pixel++)
+        {
+            bool fromTop = top[pixel].A != 0 && Array.IndexOf(backdrop, top[pixel] with { A = 255 }) < 0;
+            if (fromTop)
+                laid[pixel] = top[pixel];
+            if (regions is not null)
+                regions[pixel] = (fromTop ? topRegions : wallRegions)?[pixel] ?? 0;
+        }
+
+        _tree.WritePicture(over, Block, Block, laid, PictureSource.Made($"the block {shown.Block} of {tileset} laid over its wall's block {wall.Block}"));
+        if (regions is not null)
+            _tree.WriteRegionMap(over, Block, Block, regions, PictureSource.Made($"the block {shown.Block} of {tileset} laid over its wall's block {wall.Block}"));
+        return over;
     }
 
     /// <summary>
