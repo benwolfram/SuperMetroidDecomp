@@ -544,12 +544,18 @@ public partial class CeresDestruction : Cinematic
         (_engineFlicker ?? throw NotEntered()).ShowOn(Floor());
         _floorOverSprites = true;
         _sliders.Add((Spawn(null, "planet", Pixels.Zero, loops: false), Pixels.FromNumber(0.25), false));
+        // The stars reach on across the wide screen as the standard screen's own, repeated a screen's width apart each way
+        // (#4435, #4518): beyond its left side its right quarters, and beyond its right side its left quarters, so that no
+        // quarter stands beside itself (#5177). Two screens' widths each way fill the widest display.
+        int across = GameSession.StandardScreen.X;
         foreach (string stars in new[] { "stars_upper_left", "stars_upper_right", "stars_lower_left", "stars_lower_right" })
         {
-            CinematicSprite shown = Spawn(null, stars, Pixels.Zero, loops: false);
-            // The stars reach on across the wide screen, each quarter's repeated beyond its own side of the standard one (#4435, #4518).
-            shown.ShownBeyond = stars.EndsWith("_left", StringComparison.Ordinal) ? SidesBeyond.Left : SidesBeyond.Right;
-            _sliders.Add((shown, Pixels.FromNumber(0.125), stars == "stars_lower_right"));
+            foreach (int screens in new[] { -2, -1, 0, 1, 2 })
+            {
+                CinematicSprite shown = Spawn(null, stars, Pixels.Zero, loops: false);
+                shown.Place = PixelPosition.FromWhole(shown.Place.X.Whole + screens * across, shown.Place.Y.Whole);
+                _sliders.Add((shown, Pixels.FromNumber(0.125), stars == "stars_lower_right" && screens == 0));
+            }
         }
         _title = Spawn(null, "title", Pixels.Zero, loops: false);
         Engine.Ui.PlacedWords.Lay(_title, Data().TitleWords, Session.Content, Session.Text);
