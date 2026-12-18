@@ -597,7 +597,43 @@ internal sealed partial class EngineLayouts
             }
         }
 
+        FillRows(tiles, room, level, tileset, path);
         return tiles;
+    }
+
+    /// <summary>
+    /// Rows of a room's level the cartridge leaves showing nothing beside its rock, where its camera, with the HUD's strip
+    /// over the top of its view, never looks; a taller view does, and showed them as empty rows (#5184). Each cell of such
+    /// a row, across its columns, shows the picture of the block beside it in the row it names, and stays open as it was:
+    /// only its look is filled. By room: the first column, how many columns, the row, and the row whose pictures it takes.
+    /// </summary>
+    private static readonly Dictionary<RoomDefinition, (int Column, int Columns, int Row, int From)[]> FilledRows = new()
+    {
+        // The passages to the Landing Site's two doors on its left are rock a screen tall, with nothing above or below
+        // them: the row over each passage, and the row under the upper one (the lower one lies on the room's bottom).
+        [RoomDefinitions.LandingSite] = [(0, 16, 31, 32), (0, 16, 48, 47), (0, 16, 63, 64)],
+    };
+
+    /// <summary>Fills the rows of <paramref name="room"/> that <see cref="FilledRows"/> names, over <paramref name="tiles"/>.</summary>
+    /// <exception cref="InvalidDataException">A cell filled shows or holds something already, or the block it takes shows nothing.</exception>
+    private void FillRows(Dictionary<int, TileData> tiles, RoomDefinition room, RoomLevel level, string tileset, string path)
+    {
+        if (!FilledRows.TryGetValue(room, out (int Column, int Columns, int Row, int From)[]? fills))
+            return;
+        foreach ((int column, int columns, int row, int from) in fills)
+        {
+            for (int x = column; x < column + columns; x++)
+            {
+                int cell = row * level.Size.X + x;
+                RoomTerrainBlock own = level.Foreground[cell];
+                if (own.Collision != RoomCollisionType.Air || own.Appearance.Shows == RoomBlockShown.Block || tiles.ContainsKey(cell))
+                    throw new InvalidDataException($"The layout {path} fills its row {row} at column {x}, where it shows or holds something already.");
+                RoomBlockAppearance beside = level.Foreground[from * level.Size.X + x].Appearance;
+                string picture = (beside.Shows == RoomBlockShown.Block ? Picture(tileset, beside.Block, beside.Mirroring) : null)
+                    ?? throw new InvalidDataException($"The layout {path} fills its row {row} at column {x} from its row {from}, which shows nothing there.");
+                tiles[cell] = EmptyShowing(picture);
+            }
+        }
     }
 
     /// <summary>The block a frame draws at one of its cells and how it is mirrored; none where it draws nothing there.</summary>
