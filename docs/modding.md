@@ -219,8 +219,9 @@ The keys are the manifest's, but for `versions`, which takes the place of `versi
 are paths in each version's folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
 repository.
 
-The game reads the repository at its newest commit, and checks every file it downloads against the hash GitHub gives of
-it. A version's folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod at its
+The game reads the repository at its newest commit. The project's own repository is read on the branch the player's game
+was released from: a release on its release branch (`release/vX.Y.0` for every X.Y.Z), an unstable build on main. It
+checks every file it downloads against the hash GitHub gives of it. A version's folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod at its
 newest version made for the player's game, and **UPDATE** installs a newer one.
 
 ## Sharing it as a file

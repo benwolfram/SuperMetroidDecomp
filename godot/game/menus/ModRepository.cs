@@ -10,8 +10,10 @@ namespace Game.Menus;
 /// (<see cref="Rebirth.Values.ModRepositoryData"/>), names each mod and the versions of it there, each with the game
 /// versions it is made for, a range written as NuGet writes one; a version's files are in
 /// <c>Mods/&lt;id&gt;/&lt;version&gt;/</c>, laid out as a mod's are. A mod is offered at its newest version made for the
-/// running game. Everything is read at the repository's newest commit, and each file downloaded is checked against the git
-/// hash GitHub gives of it, so that what is installed is what the repository holds.
+/// running game. Everything is read at the repository's newest commit, of the project's own repository on the branch the
+/// running game was released from (<see cref="ProjectBranch"/>), so that what main holds for later games never reaches a
+/// released one; and each file downloaded is checked against the git hash GitHub gives of it, so that what is installed
+/// is what the repository holds.
 /// </summary>
 public static class ModRepository
 {
@@ -40,7 +42,8 @@ public static class ModRepository
         found.Deserialize(await Text($"{GitHub.Api}/repos/{named}", frames));
         string repository = found.FullName;
         var commit = new Rebirth.Values.GitHubCommitData();
-        commit.Deserialize(await Text($"{GitHub.Api}/repos/{repository}/commits/HEAD", frames));
+        string read = string.Equals(repository, GitHub.Project, StringComparison.OrdinalIgnoreCase) ? ProjectBranch(running) : "HEAD";
+        commit.Deserialize(await Text($"{GitHub.Api}/repos/{repository}/commits/{Uri.EscapeDataString(read)}", frames));
         var manifest = new Rebirth.Values.ModRepositoryData();
         string path = $"{Folder}/{Manifest}";
         try
@@ -241,6 +244,14 @@ public static class ModRepository
             throw new InvalidDataException($"{repository}'s {Folder}/{Manifest} gives \"{id}\" a wrong version: {wrong.Message}", wrong);
         }
     }
+
+    /// <summary>
+    /// The branch of the project's own repository a game of version <paramref name="running"/> reads its mods from: the one
+    /// its release was made on. A release is tagged on its release branch, <c>release/vX.Y.0</c> for every X.Y.Z; a
+    /// pre-release, and a developer's build with no version, on main.
+    /// </summary>
+    public static string ProjectBranch(NuGetVersion? running) =>
+        running is null || running.IsPreRelease ? "main" : $"release/v{running.Major}.{running.Minor}.0";
 
     /// <summary>The tree <paramref name="sha"/> of <paramref name="repository"/>; <paramref name="whole"/>, with everything beneath it.</summary>
     private static async Task<Rebirth.Values.GitHubTreeData> Tree(string repository, string sha, bool whole, SceneTree frames)

@@ -41,6 +41,17 @@ public sealed class ModRepositoryChecks
             Expect.Throws<FormatException>(() => VersionRange.Parse(wrong));
     }
 
+    /// <summary>The project's mods are read on the branch the game was released from: a release's own branch, main for an unstable build or a developer's.</summary>
+    [Check]
+    public void TheProjectsModsAreReadOnTheBranchTheGameWasReleasedFrom()
+    {
+        Expect.Equal("release/v2.0.0", ModRepository.ProjectBranch(NuGetVersion.Parse("2.0.0")), "2.0.0");
+        Expect.Equal("release/v2.0.0", ModRepository.ProjectBranch(NuGetVersion.Parse("2.0.8")), "2.0.8");
+        Expect.Equal("release/v1.3.0", ModRepository.ProjectBranch(NuGetVersion.Parse("1.3.12")), "1.3.12");
+        Expect.Equal("main", ModRepository.ProjectBranch(NuGetVersion.Parse("2.1.0-unstable.9")), "2.1.0-unstable.9");
+        Expect.Equal("main", ModRepository.ProjectBranch(null), "a developer's build");
+    }
+
     /// <summary>A file downloaded is taken only as the one whose git hash GitHub gave, and never as Git LFS's pointer to one.</summary>
     [Check]
     public void AFileIsTakenOnlyAsTheOneGitHubHashed()
