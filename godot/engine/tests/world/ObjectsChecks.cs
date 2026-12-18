@@ -504,6 +504,24 @@ public sealed class ObjectsChecks
     }
 
     /// <summary>
+    /// A save station that asks again after a no does not ask again after a yes: once its save is done, stepping out and
+    /// back in asks nothing until its room is entered again.
+    /// </summary>
+    [Check]
+    public void AYesToASaveIsNotAskedAgainOnceThePlayerStepsOutAndBackIn()
+    {
+        using var world = QuickSaveWorld(SaveEase.AsksAgain);
+        world.Step(2);
+        (world.Session.TakeQuestion() ?? throw new CheckFailedException("no question")).Answered(true);
+        world.Step(80);
+        Expect.True(world.Session.TakeSaveRequest() is not null, "saved");
+        world.Step(25, GameAction.Right);
+        world.Step(25, GameAction.Left);
+        world.Step(30);
+        Expect.True(world.Session.TakeQuestion() is null, "stepping back in asks nothing");
+    }
+
+    /// <summary>
     /// One who jumps out of a save made unasked has not stepped out while the jump carries them above the station:
     /// landing back in it does not take them again.
     /// </summary>

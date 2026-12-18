@@ -462,7 +462,6 @@ public partial class OptionsMenuMode : GameMode
                     PlayFlag("menu_fast_saves", PlayerSettings.FastSaves),
                     PlayFlag("menu_no_save_prompt", PlayerSettings.NoSavePrompt),
                     PlayFlag("menu_no_save_pause", PlayerSettings.NoSavePause),
-                    PlayFlag("menu_save_asks_again", PlayerSettings.SaveAsksAgain),
                 ]),
             ], values: WideValueX),
 
