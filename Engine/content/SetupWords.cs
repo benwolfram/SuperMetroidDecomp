@@ -25,9 +25,6 @@ public static class SetupWords
     /// <summary>That any button lets the player choose the file again, after a failure.</summary>
     public const string ChooseAgain = "assets_choose_again";
 
-    /// <summary>That the file chooser could not be shown, and the system's <c>{error}</c>.</summary>
-    public const string ChooserFailed = "assets_chooser_failed";
-
     /// <summary>That the file chosen could not be read, and the system's <c>{error}</c>.</summary>
     public const string Unreadable = "assets_unreadable";
 

@@ -187,19 +187,15 @@ public partial class ChosenFolderScreen : Control
         Leave();
     }
 
-    /// <summary>Opens the system's chooser of folders, in the device's documents: it does not let the storage's own top be chosen.</summary>
+    /// <summary>Opens a chooser of folders, in the device's documents (<see cref="FileChooser"/>): the system's does not let the storage's own top be chosen.</summary>
     private void Choose()
     {
         _choosing = true;
-        Error shown = DisplayServer.FileDialogShow(Words.Get(ChooseWords), OS.GetSystemDir(OS.SystemDir.Documents, sharedStorage: true), "", false, DisplayServer.FileDialogMode.OpenDir, [], Callable.From<bool, string[], int>(Chosen));
-        if (shown == Error.Ok)
-            return;
-        _choosing = false;
-        Fail($"{shown}");
+        FileChooser.Show(this, Words.Get(ChooseWords), OS.GetSystemDir(OS.SystemDir.Documents, sharedStorage: true), DisplayServer.FileDialogMode.OpenDir, [], Chosen);
     }
 
     /// <summary>Takes the folder the player picked, or their leaving the chooser without one.</summary>
-    private void Chosen(bool chose, string[] folders, int filter)
+    private void Chosen(bool chose, string[] folders)
     {
         _choosing = false;
         if (!chose || folders.Length == 0)

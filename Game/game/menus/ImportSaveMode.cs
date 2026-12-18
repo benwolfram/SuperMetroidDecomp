@@ -148,14 +148,10 @@ public partial class ImportSaveMode : GameMode
         }
     }
 
-    /// <summary>Opens the system's file chooser for a cartridge's kept memory; its answer is taken up on the next update.</summary>
-    private void Choose()
-    {
-        Error shown = DisplayServer.FileDialogShow(Session.Text.Get("import_choose"), "", "", false, DisplayServer.FileDialogMode.OpenFile,
-            ["*.srm", "*.sav"], Callable.From<bool, string[], int>((chose, files, _) => _chosen = chose ? files : []));
-        if (shown != Error.Ok)
-            Say(Session.Text.Get("menu_chooser_failed", ("error", $"{shown}")));
-    }
+    /// <summary>Opens a chooser for a cartridge's kept memory (<see cref="FileChooser"/>); its answer is taken up on the next update.</summary>
+    private void Choose() =>
+        FileChooser.Show(this, Session.Text.Get("import_choose"), "", DisplayServer.FileDialogMode.OpenFile,
+            ["*.srm", "*.sav"], (chose, files) => _chosen = chose ? files : []);
 
     /// <summary>
     /// Reads the file <paramref name="path"/> names as a cartridge's kept memory: the saved games it holds, by the

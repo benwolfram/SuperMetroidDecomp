@@ -113,6 +113,10 @@ public partial class DeviceInputSource : Node
     /// <inheritdoc/>
     public override void _Input(InputEvent @event)
     {
+        // Godot's own chooser, up, takes the devices itself (#5228).
+        if (FileChooser.GodotsIsUp)
+            return;
+
         if (@event is InputEventJoypadButton or InputEventJoypadMotion)
         {
             // The arrow is in the way of a game played on a controller, in a window or filling the screen.
@@ -226,6 +230,13 @@ public partial class DeviceInputSource : Node
     /// </summary>
     public IReadOnlySet<string> TakeButtonsDown()
     {
+        // Nothing is down for the game while Godot's own chooser is up (#5228).
+        if (FileChooser.GodotsIsUp)
+        {
+            _pressedSinceTaken.Clear();
+            return new HashSet<string>();
+        }
+
         var down = new HashSet<string>(_pressedSinceTaken);
         _keys.RemoveWhere(key => !Godot.Input.IsKeyPressed(key));
         down.UnionWith(_keys.Where(key => !_takenByWindow.Contains(key)).Select(Core.Options.KeyBinding));

@@ -161,7 +161,6 @@ public sealed partial class EngineAssetWriter
         ["menu_renderer_next_start"] = "THE NEW RENDERER IS USED FROM THE NEXT START.",
         ["menu_search"] = "SEARCH",
         ["menu_cant_use"] = "CAN'T USE",
-        ["menu_chooser_failed"] = "THE FILE CHOOSER COULD NOT BE SHOWN: {error}.",
 
         // Controls, and the Mapping, Advanced and Touch Mapping pages under it.
         ["menu_style"] = "STYLE",

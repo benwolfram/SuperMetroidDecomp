@@ -603,7 +603,7 @@ placed from the `ShownView` and fills the display, not the standard screen.
   `ContentLibrary` only: a folder named `assets` beside the exported game's executable, or on Android in the
   game's own folder of the device's storage (`ContentLibrary.InstalledFolder`). An exported game that finds none
   has them made first, as its definition says (`GameDefinition.AssetsMaker`, which every game gives):
-  `AssetsSetup` opens the system's file chooser at once for the file they are made from, keeps it, has the maker
+  `AssetsSetup` opens a file chooser at once (`FileChooser`: the system's, or Godot's own where the system refuses) for the file they are made from, keeps it, has the maker
   make them, showing how far it has come, and then lets the game begin. It does the same, without asking, when the
   assets there were made by another version of the maker, so a new version of the game never plays on an old one's
   assets. What the setup says, on its screen and in the launcher's setup step, is the maker's words

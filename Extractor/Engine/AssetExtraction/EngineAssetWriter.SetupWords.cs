@@ -31,7 +31,6 @@ public sealed partial class EngineAssetWriter
         ["assets_files_written"] = "{files} files written",
         ["assets_failed"] = "The assets could not be made.",
         ["assets_choose_again"] = "Press any button to choose the file again.",
-        ["assets_chooser_failed"] = "The file chooser could not be shown: {error}.",
         ["assets_unreadable"] = "The chosen file could not be read: {error}.",
         ["assets_zip_unreadable"] = "The chosen ZIP could not be read: {error}",
         ["assets_zip_holds_none"] = "The chosen ZIP holds no Super Metroid ROM (.smc or .sfc).",

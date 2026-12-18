@@ -538,21 +538,17 @@ public partial class ModsMode(string? opens = null) : GameMode
         return () => then(done);
     }
 
-    /// <summary>Opens the system's file chooser for a mod's archive, a music pack, a shader or a sprite sheet to install.</summary>
-    private void ChooseFile()
-    {
-        Error shown = DisplayServer.FileDialogShow(Session.Text.Get("mods_choose"), "", "", false, DisplayServer.FileDialogMode.OpenFile,
-            ["*.zip", "*.png", "*.slang", "*.glsl", "*.pcm"], Callable.From<bool, string[], int>(FileChosen));
-        if (shown != Error.Ok)
-            Say(Session.Text.Get("menu_chooser_failed", ("error", $"{shown}")));
-    }
+    /// <summary>Opens a chooser for a mod's archive, a music pack, a shader or a sprite sheet to install (<see cref="FileChooser"/>).</summary>
+    private void ChooseFile() =>
+        FileChooser.Show(this, Session.Text.Get("mods_choose"), "", DisplayServer.FileDialogMode.OpenFile,
+            ["*.zip", "*.png", "*.slang", "*.glsl", "*.pcm"], FileChosen);
 
     /// <summary>
     /// Installs the file the player chose, apart from play: an archive with a manifest as it is, where it is made for the
     /// running game; one without, as the music pack or the shader pack it holds; one track of a music pack, with the rest of
     /// its folder; a single shader with its preset; a sprite sheet as the sprite set it makes.
     /// </summary>
-    private void FileChosen(bool chose, string[] files, int filter)
+    private void FileChosen(bool chose, string[] files)
     {
         if (!chose || files.Length == 0)
             return;

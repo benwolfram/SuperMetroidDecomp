@@ -87,21 +87,15 @@ public partial class AssetsSetup : Control
             Choose();
     }
 
-    /// <summary>Opens the system's file chooser for the file the assets are made from.</summary>
+    /// <summary>Opens a chooser for the file the assets are made from (<see cref="FileChooser"/>).</summary>
     private void Choose()
     {
         _choosing = true;
-        Error shown = DisplayServer.FileDialogShow(
-            Words.Get(SetupWords.Asks), "", "", false, DisplayServer.FileDialogMode.OpenFile, [.. Maker.Filters, InstalledAssets.ZipFilter], Callable.From<bool, string[], int>(Chosen));
-        if (shown != Error.Ok)
-        {
-            _choosing = false;
-            Fail(Words.Get(SetupWords.ChooserFailed, ("error", shown.ToString())));
-        }
+        FileChooser.Show(this, Words.Get(SetupWords.Asks), "", DisplayServer.FileDialogMode.OpenFile, [.. Maker.Filters, InstalledAssets.ZipFilter], Chosen);
     }
 
     /// <summary>Takes the file the player chose, or their leaving the chooser without one, keeps it and starts the making.</summary>
-    private void Chosen(bool chose, string[] files, int filter)
+    private void Chosen(bool chose, string[] files)
     {
         _choosing = false;
         if (!chose || files.Length == 0)

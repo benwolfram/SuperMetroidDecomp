@@ -1,7 +1,6 @@
 {
   "assets_asks": "Scegli la tua ROM di Super Metroid.",
   "assets_choose_again": "Premi un pulsante per scegliere di nuovo il file.",
-  "assets_chooser_failed": "Impossibile mostrare la finestra di scelta dei file: {error}.",
   "assets_empty_file": "Il file {path} è vuoto.",
   "assets_failed": "Impossibile creare i file del gioco.",
   "assets_failed_because": "Impossibile creare i file del gioco: {reason}",
@@ -367,7 +366,6 @@
   "menu_bgm": "MUSICA",
   "menu_cant_use": "INUTILIZZABILE",
   "menu_charge_saw": "SEGA CARICA",
-  "menu_chooser_failed": "IMPOSSIBILE MOSTRARE LA FINESTRA DI SCELTA DEI FILE: {error}.",
   "menu_configuration": "CONFIGURAZIONE",
   "menu_continue": "CONTINUA",
   "menu_control_style_classic": "CLASSICO",
