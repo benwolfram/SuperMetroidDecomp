@@ -1,5 +1,7 @@
 using Engine.Actors;
 using Engine.Core;
+using Game.Data;
+using Game.Settings;
 using Godot;
 
 namespace Game;
@@ -7,7 +9,7 @@ namespace Game;
 /// <summary>
 /// The HUD on Samus's visor, while the VISOR style shows it: what the HUD draws is laid in it, and it lights it
 /// as any glass does (<see cref="VisorGlass"/>), each part powering on in turn, shifting with her as she moves; it darkens the glass's corners
-/// under the HUD, red in an escape; and it marks the strip's item selected.
+/// under the HUD, red in an escape; its energy beats red while low and flashes red as she is hit; and it marks the strip's item selected.
 /// </summary>
 public sealed partial class VisorHud : VisorGlass
 {
@@ -20,6 +22,9 @@ public sealed partial class VisorHud : VisorGlass
     private long _steppedAt = long.MinValue, _hurtAt = long.MinValue / 2;
     private int _updates;
     private Vector2I _moved;
+
+    // How lit a hit's flash on her energy still is.
+    private float _hurt;
     private (Vector2 From, Vector2 To, Vector2 At)? _mark;
     private int _markUpdates;
 
@@ -65,10 +70,19 @@ public sealed partial class VisorHud : VisorGlass
             _hurtAt = samus.HurtAt;
             Vector2I moved = _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit);
             _moved = moves ? moved : Vector2I.Zero;
+            _hurt = hit ? 1 : Math.Max(0, _hurt - 1f / 14);
         }
 
         float on = moves ? _updates / 60f : LongOn;
         List<VisorPart> parts = [.. Page([.. areas.Select(area => area.Area)], on, moves ? Apart : 0).Select((part, at) => part with { OwnGlow = areas[at].OwnGlow })];
+        // Her energy, the first part, beats red while it is low, and a hit flashes it, where the visor's effects show.
+        // With the visor still, the beat is held steady, and the flash is held at full until it would have faded.
+        bool effects = PlayerSettings.ShowsVisorEffects(session.Settings);
+        bool low = effects && samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
+        float beat = low ? 0.5f + 0.5f * (moves ? VisorCues.Beat(session.UpdateNumber) : 1) : 0;
+        float hurt = !effects ? 0 : moves ? _hurt : MathF.Ceiling(_hurt);
+        if (parts.Count > 0)
+            parts[0] = parts[0] with { Red = Math.Max(beat * 0.55f, hurt * (low ? 1 : 0.5f)) };
         float seconds = escapeSeconds ?? 0;
         if (centre is { } shown)
             parts.Add(shown with { On = moves ? shown.On : LongOn, Red = last ? 1 : 0 });

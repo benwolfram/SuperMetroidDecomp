@@ -119,6 +119,12 @@ public partial class StandInDefinition : GameDefinition
     /// <inheritdoc/>
     public override bool ShowsDoneMessage(GameSession session, string message) => DoneMessagesShow;
 
+    /// <summary>How its stations that save ease their saves; a check may have them.</summary>
+    public Engine.World.Objects.SaveEase SaveEase { get; set; }
+
+    /// <inheritdoc/>
+    public override Engine.World.Objects.SaveEase SaveEaseOf(GameSession session) => SaveEase;
+
     /// <summary>The language the stand-in game's words are in.</summary>
     public string Words { get; set; } = "english";
 

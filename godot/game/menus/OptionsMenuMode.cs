@@ -459,6 +459,9 @@ public partial class OptionsMenuMode : GameMode
                     PlayFlag("menu_speedkeep", PlayerSettings.Speedkeep),
                     PlayFlag("menu_infinite_space_jump", PlayerSettings.InfiniteSpaceJump),
                     PlayFlag("menu_charge_saw", PlayerSettings.ChargeSaw),
+                    PlayFlag("menu_fast_saves", PlayerSettings.FastSaves),
+                    PlayFlag("menu_no_save_prompt", PlayerSettings.NoSavePrompt),
+                    PlayFlag("menu_no_save_pause", PlayerSettings.NoSavePause),
                 ]),
             ], values: WideValueX),
 

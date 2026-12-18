@@ -298,6 +298,7 @@ public sealed class GameSession
         _messages.Clear();
         (_pauseAskedBy, _whenPauseOver) = (null, null);
         SaveRequested = null;
+        NoticeAsked = null;
         foreach (ISessionService service in Services)
             service.BeginAgain();
     }
@@ -427,6 +428,35 @@ public sealed class GameSession
         ArgumentNullException.ThrowIfNull(fanfare);
         ArgumentOutOfRangeException.ThrowIfNegative(holdUpdates);
         _messages.Enqueue((message, fanfare, holdUpdates));
+    }
+
+    /// <summary>
+    /// Asks for <paramref name="message"/> to be shown as a notice: play goes on under it, and it goes on its own after
+    /// a while, as its room is left, or as it is put away (<see cref="DismissNotice"/>). A notice still up gives way to
+    /// it.
+    /// </summary>
+    public void RequestNotice(string message)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        NoticeAsked = new NoticeRequest(message, Shows: true);
+    }
+
+    /// <summary>Asks for the notice of <paramref name="message"/> to be put away, if it is the one up.</summary>
+    public void DismissNotice(string message)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(message);
+        NoticeAsked = new NoticeRequest(message, Shows: false);
+    }
+
+    /// <summary>What has been asked of the notice and not yet taken, or null when nothing has.</summary>
+    public NoticeRequest? NoticeAsked { get; private set; }
+
+    /// <summary>Takes what has been asked of the notice (<see cref="NoticeAsked"/>).</summary>
+    public NoticeRequest? TakeNotice()
+    {
+        NoticeRequest? asked = NoticeAsked;
+        NoticeAsked = null;
+        return asked;
     }
 
     /// <summary>Whether a message or a question has been asked for and not yet shown.</summary>

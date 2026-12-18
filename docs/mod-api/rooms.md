@@ -1733,9 +1733,10 @@ It has all a [RoomObject](#roomobject) has, and:
 | Setting | Written as | What it is |
 | --- | --- | --- |
 | `kind` | `saves`: It asks for the game to be saved, resuming at this station.; `reveals_map`: It reveals the map of the room's area.; `refills`: It fills the listed inventory amounts. | What the station does. |
-| `how_used` | `standing_in`: Standing still with their middle inside it. The station puts the player at the middle of its width and turns them to face out while it works. Used or refused, it cannot be used again until the room is entered anew; nor can it when the room was entered at the place its saved games resume at.; `running_against`: Running against its left or right side, facing it and aiming straight ahead. | How the player comes to use it. |
+| `how_used` | `standing_in`: Standing still with their middle inside it. The station puts the player at the middle of its width and turns them to face out while it works. Used or refused, it cannot be used again until the room is entered anew, nor when the room was entered at the place its saved games resume at. Two exceptions: where the game has a refused save asked again (asks again), and after a save made without asking is left, stepping out of the station and back in is enough.; `running_against`: Running against its left or right side, facing it and aiming straight ahead. | How the player comes to use it. |
 | `size` | `[across, down]` | The station's width and height, in pixels; its top-left is where it stands. |
 | `work_updates` | a whole number | How many updates the station works for. |
+| `fast_save_updates` | a whole number | For a station that saves, how many updates it works for in place of work updates where the game has its saves made fast. |
 | `resumes_at` | text | For a station that saves: the entry point of its room a game saved here resumes at. Empty for the station itself. |
 | `asks_first` | text | The message that asks whether to use it, by name, answered yes or no; empty when it does not ask. |
 | `done_message` | text | The message shown once it has finished, by name; empty for none. |
@@ -1750,6 +1751,7 @@ It has all a [RoomObject](#roomobject) has, and:
 | `working_effect_at` | `[across, down]` | Where that effect is left, in pixels from where the station stands. |
 | `working_effect_holds_place` | true or false | Whether that effect holds one of the room's places for what its enemies launch and leave, and so is not left when none is free (spawn). It does not, unless the station says. |
 | `start_sound` | text | The sound of it starting to work, by name; empty for none. |
+| `stop_sound` | text | The sound that cuts its start sound short, by name, asked for as its work ends before that sound would have: as a save made unasked is left, or a fast save is done (save ease). Empty for none. |
 | `done_sound` | text | The sound of it finishing, by name; empty for none. |
 | `done_sound_after` | a whole number | How many updates after it has finished that sound is asked for; none for the update it finishes on. |
 | `rest_updates` | a whole number | How many updates after it has finished it takes no one: until it has come back to rest. |

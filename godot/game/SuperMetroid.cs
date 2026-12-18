@@ -239,6 +239,24 @@ public partial class SuperMetroid : GameDefinition
     /// <summary>A station says that its work is done but where the visor's bar does (<see cref="Menus.StationMessages.BarReplacesMessage"/>).</summary>
     public override bool ShowsDoneMessage(GameSession session, string message) => !Menus.StationMessages.BarReplacesMessage(session, message);
 
+    /// <summary>
+    /// Its save stations ease their saves as FAST SAVES, NO SAVE PROMPT and NO SAVE PAUSE say, and ask again after a no
+    /// once Samus steps out and back in, unless play is held to the cartridge's.
+    /// </summary>
+    public override Engine.World.Objects.SaveEase SaveEaseOf(GameSession session)
+    {
+        Engine.World.Objects.SaveEase ease = Engine.World.Objects.SaveEase.None;
+        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.FastSaves))
+            ease |= Engine.World.Objects.SaveEase.Fast;
+        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.NoSavePrompt))
+            ease |= Engine.World.Objects.SaveEase.NoPrompt;
+        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.NoSavePause))
+            ease |= Engine.World.Objects.SaveEase.NoPause;
+        if (!Settings.CartridgePlay.Holds(session))
+            ease |= Engine.World.Objects.SaveEase.AsksAgain;
+        return ease;
+    }
+
     /// <summary>Samus's death is played by its own mode, and the game over screen comes after it.</summary>
     public override GameMode CreateDeathMode(PlayingMode playing) => new DeathMode(playing);
 

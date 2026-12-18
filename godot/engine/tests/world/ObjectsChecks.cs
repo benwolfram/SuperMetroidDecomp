@@ -1,6 +1,7 @@
 using Engine.Actors;
 using Engine.Collision;
 using Engine.Content;
+using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests.Actors;
@@ -326,6 +327,300 @@ public sealed class ObjectsChecks
         (string Room, string EntryPoint)? request = world.Session.TakeSaveRequest();
         Expect.True(request is not null);
         Expect.Equal("Save", request?.EntryPoint ?? "");
+    }
+
+    /// <summary>
+    /// A station that saves, where the game saves quickly: it asks nothing, and saves as its short hold lets go.
+    /// </summary>
+    [Check]
+    public void ASaveWithNoPromptAsksNothingAndSavesAsItLetsGo()
+    {
+        using var world = QuickSaveWorld();
+        world.Step(2);
+        Expect.True(world.Player.State is UsingStationState, "it takes her without asking");
+        Expect.False(world.Session.HasMessageWaiting, "it asks nothing");
+        world.Step(4);
+        Expect.True(world.Session.TakeSaveRequest() is null, "nothing is saved before its hold ends");
+        world.Step(1);
+        Expect.Equal("Save", world.Session.TakeSaveRequest()?.EntryPoint ?? "");
+        Expect.Equal<NoticeRequest?>(new NoticeRequest("saved", Shows: true), world.Session.TakeNotice());
+        Expect.False(world.Session.HasMessageWaiting, "that it saved is a notice, not a message to dismiss");
+        Expect.True(world.Player.State.InControl);
+    }
+
+    /// <summary>
+    /// A press of right, left or jump through a quick save's hold lets the player go, and nothing is saved; standing on
+    /// in the station does not take them again, but stepping out and back in does.
+    /// </summary>
+    [Check]
+    public void MovingThroughASaveWithNoPromptSavesNothing()
+    {
+        foreach (GameAction leaves in new[] { GameAction.Right, GameAction.Left, GameAction.Jump })
+        {
+            using var world = QuickSaveWorld();
+            world.Step(3);
+            world.Press(leaves);
+            Expect.False(world.Player.State is UsingStationState, $"{leaves.Name} lets her go");
+            world.Step(10);
+            Expect.True(world.Session.TakeSaveRequest() is null, $"{leaves.Name}: nothing is saved");
+            Expect.True(world.Session.TakeNotice() is null, $"{leaves.Name}: no notice");
+        }
+
+        using var again = QuickSaveWorld();
+        again.Step(3);
+        again.Press(GameAction.Jump);
+        again.Step(80);
+        Expect.False(again.Player.State is UsingStationState, "landing in it again does not take her");
+        Expect.True(again.Session.TakeSaveRequest() is null, "landing in it again does not save");
+        again.Step(25, GameAction.Right);
+        again.Step(25, GameAction.Left);
+        again.Step(30);
+        Expect.Equal("Save", again.Session.TakeSaveRequest()?.EntryPoint ?? "", "stepped out and back in, she saves");
+    }
+
+    /// <summary>
+    /// A quick save's notice is put away as the player steps out of the station and back in, and not before.
+    /// </summary>
+    [Check]
+    public void SteppingBackIntoAStationDismissesItsSaveNotice()
+    {
+        using var world = QuickSaveWorld();
+        world.Step(7);
+        Expect.Equal<NoticeRequest?>(new NoticeRequest("saved", Shows: true), world.Session.TakeNotice());
+        Expect.True(world.Session.TakeSaveRequest() is not null, "it saved");
+        world.Step(10);
+        Expect.True(world.Session.TakeNotice() is null, "standing on in it keeps the notice");
+        world.Step(25, GameAction.Right);
+        Expect.True(world.Session.TakeNotice() is null, "stepping out keeps it");
+        world.Step(25, GameAction.Left);
+        Expect.Equal<NoticeRequest?>(new NoticeRequest("saved", Shows: false), world.Session.TakeNotice());
+        Expect.True(world.Session.TakeSaveRequest() is null, "it does not save again");
+    }
+
+    /// <summary>
+    /// Each ease alone: fast, it still asks and saves as answered, for its fast span; without a prompt, it works its
+    /// usual span and saves as that ends; without a pause, it asks, and says it is done in a notice, not a message.
+    /// </summary>
+    [Check]
+    public void EachSaveEaseWorksAlone()
+    {
+        using (var fast = QuickSaveWorld(SaveEase.Fast))
+        {
+            fast.Step(2);
+            Expect.True(fast.Session.TakeQuestion() is not null, "fast: it asks");
+            Expect.False(fast.Player.State is UsingStationState, "fast: it waits for the answer");
+        }
+
+        using (var noPrompt = QuickSaveWorld(SaveEase.NoPrompt))
+        {
+            noPrompt.Step(2 + 5 + 10);
+            Expect.True(noPrompt.Session.TakeSaveRequest() is null, "no prompt: it works its usual span, not the fast one");
+            noPrompt.Step(50);
+            Expect.Equal("Save", noPrompt.Session.TakeSaveRequest()?.EntryPoint ?? "", "no prompt: saved as its usual span ends");
+            Expect.True(noPrompt.Session.TakeMessage() is not null, "no prompt alone: its done message is a message");
+        }
+
+        foreach (SaveEase ease in new[] { SaveEase.None, SaveEase.NoPause })
+        {
+            using var world = QuickSaveWorld(ease | SaveEase.NoPrompt | SaveEase.Fast);
+            world.Step(7);
+            bool notice = world.Session.TakeNotice() is not null, message = world.Session.TakeMessage() is not null;
+            Expect.Equal(ease == SaveEase.NoPause, notice, $"{ease}: a notice");
+            Expect.Equal(ease != SaveEase.NoPause, message, $"{ease}: a message");
+        }
+    }
+
+    /// <summary>
+    /// A save whose work ends before its usual span cuts its sound short: one left unasked, and one made fast, asked or
+    /// not. One that works its usual span lets its sound play out.
+    /// </summary>
+    [Check]
+    public void ASaveEndedShortCutsItsSoundShort()
+    {
+        using (var left = QuickSaveWorld())
+        {
+            left.Step(3);
+            left.Session.Sounds.TakeAccepted();
+            left.Press(GameAction.Right);
+            Expect.True(StopAsked(left), "left unasked: its sound is cut");
+        }
+
+        using (var fast = QuickSaveWorld(SaveEase.Fast))
+        {
+            fast.Step(2);
+            (fast.Session.TakeQuestion() ?? throw new CheckFailedException("fast: no question")).Answered(true);
+            fast.Step(4);
+            Expect.False(StopAsked(fast), "fast: its sound plays through its span");
+            fast.Step(2);
+            Expect.True(StopAsked(fast), "fast and asked: its sound is cut as it is done");
+        }
+
+        using var usual = QuickSaveWorld(SaveEase.NoPrompt);
+        usual.Step(2 + 50 + 2);
+        Expect.Equal("Save", usual.Session.TakeSaveRequest()?.EntryPoint ?? "", "usual: saved");
+        Expect.False(StopAsked(usual), "usual: its sound plays out");
+
+        static bool StopAsked(StandInWorld world) => world.Session.Sounds.TakeAccepted().Any(sound => sound.Sound == "stop");
+    }
+
+    /// <summary>
+    /// A save station run against that asks nothing takes hold of the player as their run meets it: the save lets them
+    /// go, and they move again.
+    /// </summary>
+    [Check]
+    public void ARunAgainstSaveWithNoPromptLetsThePlayerGoOnceSaved()
+    {
+        using var world = RunAgainstSaveWorld();
+        for (int update = 0; update < 60 && world.Player.State is not UsingStationState; update++)
+            world.Step(1, GameAction.Right);
+        Expect.True(world.Player.State is UsingStationState, "running against it takes her");
+        world.Step(30);
+        Expect.Equal("Save", world.Session.TakeSaveRequest()?.EntryPoint ?? "", "saved");
+        Expect.True(world.Player.State.InControl, "let go once saved");
+        float x = world.Player.Position.X.Whole;
+        world.Step(20, GameAction.Left);
+        Expect.True(world.Player.Position.X.Whole < x, "she moves again");
+    }
+
+    /// <summary>
+    /// A no to a save station's question holds while the player stays in it. Where the game has it ask again, stepping
+    /// out and back in asks again; on the cartridge it asks nothing more until its room is entered again.
+    /// </summary>
+    [Check]
+    public void ANoToASaveIsAskedAgainOnceThePlayerStepsOutAndBackIn()
+    {
+        foreach (SaveEase ease in new[] { SaveEase.AsksAgain, SaveEase.None })
+        {
+            using var world = QuickSaveWorld(ease);
+            world.Step(2);
+            (world.Session.TakeQuestion() ?? throw new CheckFailedException($"{ease}: no question")).Answered(false);
+            world.Step(80);
+            Expect.True(world.Session.TakeQuestion() is null, $"{ease}: standing on in it asks nothing");
+            world.Step(25, GameAction.Right);
+            world.Step(25, GameAction.Left);
+            world.Step(30);
+            Expect.Equal(ease == SaveEase.AsksAgain, world.Session.TakeQuestion() is not null, $"{ease}: stepping back in asks again");
+        }
+    }
+
+    /// <summary>
+    /// A save station that asks again after a no does not ask again after a yes: once its save is done, stepping out and
+    /// back in asks nothing until its room is entered again.
+    /// </summary>
+    [Check]
+    public void AYesToASaveIsNotAskedAgainOnceThePlayerStepsOutAndBackIn()
+    {
+        using var world = QuickSaveWorld(SaveEase.AsksAgain);
+        world.Step(2);
+        (world.Session.TakeQuestion() ?? throw new CheckFailedException("no question")).Answered(true);
+        world.Step(80);
+        Expect.True(world.Session.TakeSaveRequest() is not null, "saved");
+        world.Step(25, GameAction.Right);
+        world.Step(25, GameAction.Left);
+        world.Step(30);
+        Expect.True(world.Session.TakeQuestion() is null, "stepping back in asks nothing");
+    }
+
+    /// <summary>
+    /// One who jumps out of a save made unasked has not stepped out while the jump carries them above the station:
+    /// landing back in it does not take them again.
+    /// </summary>
+    [Check]
+    public void JumpingOutOfAnUnaskedSaveAndLandingBackInTakesNothing()
+    {
+        using var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+        world.Place(new Station
+        {
+            Name = "Save", Kind = Station.Does.Saves, Size = new Vector2I(32, 24), WorkUpdates = 50, AsksFirst = "save?",
+        }, 84, 56);
+        world.Setup();
+        ((StandInDefinition)world.Session.Definition).SaveEase = SaveEase.NoPrompt;
+        world.Step(3);
+        Expect.True(world.Player.State is UsingStationState, "it takes her");
+        world.Press(GameAction.Jump);
+        Expect.False(world.Player.State is UsingStationState, "a press of jump lets her go");
+        world.Step(1);
+        world.Press(GameAction.Jump);
+        bool above = false;
+        for (int update = 0; update < 80; update++)
+        {
+            world.Step(1, GameAction.Jump);
+            above |= world.Player.Position.Y.Whole < 56;
+        }
+
+        Expect.True(above, "the jump carries her above the station");
+        world.Step(30);
+        Expect.False(world.Player.State is UsingStationState, "landing back in it does not take her");
+        Expect.True(world.Session.TakeSaveRequest() is null, "nothing saved");
+    }
+
+    /// <summary>
+    /// One who leaves a save made unasked at a station run against, by pressing toward it, is not taken again while
+    /// they push on against it; once they have moved off it, running against it takes them again.
+    /// </summary>
+    [Check]
+    public void LeavingAnUnaskedSaveRunAgainstHoldsUntilThePlayerMovesOff()
+    {
+        using var world = RunAgainstSaveWorld();
+        for (int update = 0; update < 60 && world.Player.State is not UsingStationState; update++)
+            world.Step(1, GameAction.Right);
+        Expect.True(world.Player.State is UsingStationState, "running against it takes her");
+        world.Press(GameAction.Right);
+        Expect.False(world.Player.State is UsingStationState, "a press lets her go");
+        world.Step(30, GameAction.Right);
+        Expect.False(world.Player.State is UsingStationState, "pushing on against it does not take her again");
+        Expect.True(world.Session.TakeSaveRequest() is null, "nothing saved");
+        world.Step(15, GameAction.Left);
+        for (int update = 0; update < 60 && world.Player.State is not UsingStationState; update++)
+            world.Step(1, GameAction.Right);
+        Expect.True(world.Player.State is UsingStationState, "running against it again takes her");
+    }
+
+    /// <summary>
+    /// A save station with no question saves as its work begins, as ever, whether or not the game skips questions.
+    /// </summary>
+    [Check]
+    public void ASaveStationWithNoQuestionSavesAsItBeginsWhateverTheGameSkips()
+    {
+        foreach (SaveEase ease in new[] { SaveEase.None, SaveEase.NoPrompt })
+        {
+            using var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+            world.Place(new Station { Name = "Save", Kind = Station.Does.Saves, Size = new Vector2I(32, 48), WorkUpdates = 50 }, 84, 32);
+            world.Setup();
+            ((StandInDefinition)world.Session.Definition).SaveEase = ease;
+            world.Step(3);
+            Expect.Equal("Save", world.Session.TakeSaveRequest()?.EntryPoint ?? "", $"{ease}: saved as it begins");
+            world.Press(GameAction.Right);
+            Expect.True(world.Player.State is UsingStationState, $"{ease}: a press does not let her go");
+        }
+    }
+
+    private static StandInWorld RunAgainstSaveWorld()
+    {
+        var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+        var station = new Station
+        {
+            Name = "Save", Kind = Station.Does.Saves, HowUsed = Station.Use.RunningAgainst, Size = new Vector2I(16, 48),
+            WorkUpdates = 20, AsksFirst = "save?",
+        };
+        StandInWorld.AddCollider(station, ColliderRole.Solid, new PixelRect(0, 0, 16, 48));
+        world.Place(station, 140, 32);
+        world.Setup();
+        ((StandInDefinition)world.Session.Definition).SaveEase = SaveEase.NoPrompt;
+        return world;
+    }
+
+    private static StandInWorld QuickSaveWorld(SaveEase ease = SaveEase.Fast | SaveEase.NoPrompt | SaveEase.NoPause)
+    {
+        var world = new StandInWorld(OpenRoom).StartAt(100, 80);
+        world.Place(new Station
+        {
+            Name = "Save", Kind = Station.Does.Saves, Size = new Vector2I(32, 48), WorkUpdates = 50, FastSaveUpdates = 5,
+            AsksFirst = "save?", DoneMessage = "saved", StartSound = "saving", StopSound = "stop",
+        }, 84, 32);
+        world.Setup();
+        ((StandInDefinition)world.Session.Definition).SaveEase = ease;
+        return world;
     }
 
     /// <summary>
