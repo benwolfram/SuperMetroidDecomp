@@ -1,0 +1,21 @@
+name: Attachment token check
+
+# Temporary, deleted once run: whether this repository's workflow token can download one of its issue attachments.
+# Prints only status codes and the redirect's host.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url=https://github.com/user-attachments/assets/319957e5-a74c-4b39-b909-774457011345
+          echo "anonymous: $(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          echo "workflow token: $(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' -H "Authorization: Bearer $TOKEN" "$url" | sed -E 's#(https://[^/]+).*#\1#')"
