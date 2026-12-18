@@ -1,0 +1,29 @@
+{
+  "drops": {
+    "nothing": 0,
+    "minor": [
+      {
+        "pickup": "pickups/small_energy.json",
+        "chance": 20
+      },
+      {
+        "pickup": "pickups/big_energy.json",
+        "chance": 10
+      },
+      {
+        "pickup": "pickups/missile.json",
+        "chance": 85
+      }
+    ],
+    "major": [
+      {
+        "pickup": "pickups/super_missile.json",
+        "chance": 70
+      },
+      {
+        "pickup": "pickups/power_bomb.json",
+        "chance": 70
+      }
+    ]
+  }
+}
