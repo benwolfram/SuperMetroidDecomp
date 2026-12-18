@@ -47,7 +47,8 @@ public partial class RealFog : OverlayEffect
     /// <summary>
     /// Where the ground lies beneath each tile of the room, for a low haze: the top of the first solid tile below it in
     /// its column, or for a solid tile the top of the rock it is part of (the solid tiles above it in its column, and
-    /// itself), in the room's pixels, far above the room where there is none (no haze lies over a pit); a slope's top
+    /// itself), in the room's pixels, far above the room where there is none (no haze lies over a pit, nor on rock that
+    /// reaches the room's top, with no air over it, which a haze lying there drew along the screen's top edge, #5183); a slope's top
     /// as its surface falls across it, so the haze lies along a stair, not in steps a tile wide (#4589); by the room's own collision (its
     /// shadows are not yet built as it is set up). One floor for the whole room, found down its middle, left the haze
     /// of a room of several floors ending in a straight line in the air across it, over the floor its middle stood on
@@ -74,13 +75,14 @@ public partial class RealFog : OverlayEffect
                     : new Color(row * size, 0, 0);
             }
 
-            // Rock takes the top of the rock it is part of: a tile buried in the floor is no ground of its own.
+            // Rock takes the top of the rock it is part of: a tile buried in the floor is no ground of its own, and rock
+            // that reaches the room's top has no top within it.
             Color top = none;
             for (int row = 0; row < rows; row++)
             {
                 if (solid[row])
                 {
-                    if (row == 0 || !solid[row - 1])
+                    if (row > 0 && !solid[row - 1])
                         top = TopOf(row);
                     ground.SetPixel(column, row, top);
                 }
