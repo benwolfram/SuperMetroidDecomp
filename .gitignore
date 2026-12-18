@@ -85,9 +85,6 @@ godot/assets/
 # What a diagnostic run started from the editor writes beside the assets folder (#4907)
 godot/diagnostics/
 godot/.godot/
-/AGENTS.md
 /godot/saves/
 /godot/mods/
 /godot/options.json
-/.agents/
-/.claude/

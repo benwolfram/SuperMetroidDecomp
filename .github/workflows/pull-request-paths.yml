@@ -1,0 +1,70 @@
+name: Pull request paths
+
+# A pull request may not change a path the repository does not take from pull requests. Those paths are kept in the
+# repository's RESTRICTED_PATHS secret, on one line, shell patterns parted by spaces, each matched against the whole path
+# of every file the pull request changes, and the old path of one it renames. What matched is not printed. The result
+# is the pull request's "pull-request-paths" status, which main's ruleset requires before a merge; a run that fails
+# before it sets one leaves it missing, which blocks the merge as well.
+#
+# pull_request_target runs this file as main holds it, for pull requests from forks too, so that the secret can be read:
+# it checks out nothing, and reads the pull request only through the API. GitHub allows it through a policy of this
+# repository's for this path (Settings, Actions, Policies).
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  paths:
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: pull-request-paths-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      RESTRICTED_PATHS: ${{ secrets.RESTRICTED_PATHS }}
+    steps:
+      - name: Check the changed paths
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ -z "$RESTRICTED_PATHS" ]; then echo 'The RESTRICTED_PATHS secret is not set.' >&2; exit 1; fi
+          read -ra patterns <<< "$RESTRICTED_PATHS"
+
+          # One line a file: its path, and after a tab its old path if it was renamed.
+          gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100" \
+            --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' > "$RUNNER_TEMP/files.tsv"
+
+          # GitHub lists at most 3000 of a pull request's files; one with more cannot be checked.
+          listed="$(wc -l < "$RUNNER_TEMP/files.tsv")"
+          if [ "$listed" -ne "$PR_CHANGED_FILES" ]; then
+            echo "GitHub listed $listed of the pull request's $PR_CHANGED_FILES files." >&2
+            exit 1
+          fi
+
+          state=success
+          description='Every changed path is accepted.'
+          while IFS=$'\t' read -r path old_path; do
+            for file in "$path" "$old_path"; do
+              [ -n "$file" ] || continue
+              for pattern in "${patterns[@]}"; do
+                if [[ "$file" == $pattern ]]; then
+                  state=failure
+                  description='The pull request changes a path that is not accepted.'
+                fi
+              done
+            done
+          done < "$RUNNER_TEMP/files.tsv"
+
+          gh api "repos/$GH_REPO/statuses/$HEAD_SHA" -f state="$state" -f context=pull-request-paths \
+            -f description="$description" -f target_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          echo "$description"
+          if [ "$state" = failure ]; then exit 1; fi
