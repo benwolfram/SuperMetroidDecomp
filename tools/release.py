@@ -718,7 +718,9 @@ def main():
     if command == "version":
         run = int(os.environ["RELEASE_RUN"])
         tag = os.environ["RELEASE_REF"].removeprefix("refs/tags/") if os.environ["RELEASE_EVENT"] == "push" else f"v0.0.0-ci.{run}"
-        values = f"tag={tag}\nversion={version(tag)}\ncode={run + 1}\n"
+        # Android takes an update only with a higher code. The public repository's runs are counted from 1, so its codes
+        # start from the repository variable RELEASE_CODE_BASE, above every code the private one released.
+        values = f"tag={tag}\nversion={version(tag)}\ncode={run + int(os.environ['RELEASE_CODE_BASE'])}\n"
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             output.write(values)
     elif command == "package-symbols":

@@ -7,7 +7,7 @@ full versions or test tags, but the new test word is "unstable" and not test, so
 push hook (.githooks/pre-push) refuses pushing such a tag; this refuses making one.
 
 It is a rule of this repository alone (the owner, 2026-12-15: "The hook is only supposed to apply to the SuperMetroidDecomp
-repo"): a tag made in another, as our fork of Godot, whose engine builds have names of their own (docs/releases.md), is let
+repo", the private one, named SuperMetroidDecomp-Private since 2026-12-18): a tag made in another, as our fork of Godot, whose engine builds have names of their own (docs/releases.md), is let
 be. Which repository a `git tag` is run in is the folder the command is in by then: the shell's, moved by each `cd` before
 it and by its own -C. A folder that cannot be told from the command's text, as one in a variable, is taken as this one.
 
@@ -32,7 +32,7 @@ CHANGE_FOLDER = re.compile(rf"(?:^|[;&|(\n])\s*cd\s+(?P<folder>{PATH})")
 GIT_FOLDER = re.compile(rf"-C\s+({PATH})")
 
 #: This repository, by the name its remote ends in.
-REPOSITORY = "SuperMetroidDecomp"
+REPOSITORY = "SuperMetroidDecomp-Private"
 
 #: Options of `git tag` that take a value, written apart from it.
 WITH_VALUE = {"-m", "--message", "-F", "--file", "-u", "--local-user", "--cleanup", "--sort", "--format", "--contains",
