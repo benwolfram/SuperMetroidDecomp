@@ -450,9 +450,27 @@ def prepare_android_template(source, folder, out):
         raise
 
 
+# An unstable build (vX.Y.Z-unstable.N, the one prerelease a tag may be) is an Android app of its own, so that a player
+# has it beside the full release: its own package, its name, and its icon in blue, the same design with its hues turned
+# half way round (godot/game/icon/*_unstable.png).
+UNSTABLE_PACKAGE = "org.supermetroid.rebirth.unstable"
+UNSTABLE_NAME = "Rebirth Unstable"
+UNSTABLE_ICONS = {
+    "launcher_icons/main_192x192": "res://game/icon/launcher_192_unstable.png",
+    "launcher_icons/adaptive_foreground_432x432": "res://game/icon/adaptive_foreground_432_unstable.png",
+}
+STABLE_PACKAGE = "org.supermetroid.rebirth"
+
+
+def is_unstable(version_name):
+    match = TAG.fullmatch("v" + version_name)
+    return match is not None and match.group(4) is not None
+
+
 def stamp_android(presets, version_name, code):
     # The Android package's version is the release's: Android takes an update only with a higher code. Only the game's
-    # own preset, "Android", is stamped: the movie's ("Android Movie", #4815) is never released.
+    # own preset, "Android", is stamped: the movie's ("Android Movie", #4815) is never released. An unstable build is
+    # stamped as an app of its own beside the full release.
     if not TAG.fullmatch("v" + version_name) or not re.fullmatch(r"[1-9]\d*", code):
         raise ValueError("The Android version must be the release's version and a positive whole code.")
     path = Path(presets)
@@ -464,12 +482,16 @@ def stamp_android(presets, version_name, code):
     if options is None:
         raise ValueError('The "Android" preset has no options.')
     section = options.group(0)
-    for key, value in (("version/code", code), ("version/name", f'"{version_name}"')):
-        section, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f"{key}={value}", section)
+    stamped = [("version/code", code), ("version/name", f'"{version_name}"')]
+    if is_unstable(version_name):
+        stamped += [("package/unique_name", f'"{UNSTABLE_PACKAGE}"'), ("package/name", f'"{UNSTABLE_NAME}"'),
+                    *((key, f'"{icon}"') for key, icon in UNSTABLE_ICONS.items())]
+    for key, value in stamped:
+        section, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", lambda _: f"{key}={value}", section)
         if count != 1:
             raise ValueError(f'The "Android" preset sets {key} {count} times; exactly once is expected.')
     path.write_text(text[:options.start()] + section + text[options.end():], encoding="utf-8")
-    print(f"Android version {version_name} ({code})")
+    print(f"Android version {version_name} ({code}){f', as {UNSTABLE_NAME} ({UNSTABLE_PACKAGE})' if is_unstable(version_name) else ''}")
 
 
 def stamp_windows(presets, version_name, code):
@@ -506,6 +528,12 @@ def stamp_version(project, version_name):
     text, count = re.subn(r"(?m)^(config/name=.*)$", lambda m: f'{m.group(1)}\nconfig/version="{version_name}"', text)
     if count != 1:
         raise ValueError(f"The project names itself {count} times; exactly one [application] config/name is expected.")
+    # An unstable build's Android app keeps its log in its own folder, which is named by its own package.
+    if is_unstable(version_name):
+        text, count = re.subn(rf"(?m)^(file_logging/log_path\.android=.*/Android/data/){re.escape(STABLE_PACKAGE)}/",
+                              lambda m: f"{m.group(1)}{UNSTABLE_PACKAGE}/", text)
+        if count != 1:
+            raise ValueError(f"The project sets the Android log's path {count} times in the game's folder; exactly once is expected.")
     path.write_text(text, encoding="utf-8")
     print(f"Game version {version_name}")
 

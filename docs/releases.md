@@ -44,6 +44,11 @@ not a compressed PDB. Both are packaged by `release.py package-symbols <build> <
 naming each build's asset; a build's symbols are added there.
 - **Which preset is stamped:** only the preset named `Android` gets the release's version. The movie's
   `Android Movie` preset (#4815) is never released.
+- **An unstable build is an app of its own:** a `vX.Y.Z-unstable.N` tag's Android game is stamped with its own package,
+  `org.supermetroid.rebirth.unstable`, the name `Rebirth Unstable`, and the icon in blue
+  (`godot/game/icon/launcher_192_unstable.png`, `adaptive_foreground_432_unstable.png`: the same design, its hues turned
+  half way round), so that a player has it beside the full release; its log is kept in its own folder
+  (`release.py stamp-android`, `stamp-version`).
 
 Packaging checks: `python -m unittest discover -s tests -p test_release.py` checks what
 each build must carry and that no archive holds private game data or signing material.

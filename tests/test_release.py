@@ -142,21 +142,36 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(manifest["start"]["program"][0], release.REBIRTH_WINDOWS_FILES)
 
     def test_android_version_is_stamped_once_and_only_from_a_release_version(self):
-        game = '[preset.1]\n\nname="Android"\nplatform="Android"\n\n[preset.1.options]\n\nversion/code=1\nversion/name="0.0.0"\npackage/signed=false\n\n'
+        game = ('[preset.1]\n\nname="Android"\nplatform="Android"\n\n[preset.1.options]\n\nversion/code=1\nversion/name="0.0.0"\n'
+                'package/unique_name="org.supermetroid.rebirth"\npackage/name="Super Metroid Rebirth"\npackage/signed=false\n'
+                'launcher_icons/main_192x192="res://game/icon/launcher_192.png"\n'
+                'launcher_icons/adaptive_foreground_432x432="res://game/icon/adaptive_foreground_432.png"\n\n')
         movie = '[preset.3]\n\nname="Android Movie"\nplatform="Android"\n\n[preset.3.options]\n\nversion/code=1\nversion/name="0.0.0"\n'
         with tempfile.TemporaryDirectory() as root:
             presets = Path(root) / "export_presets.cfg"
             presets.write_text(game + movie)
-            release.stamp_android(presets, "1.2.3-rc.1", "45")
+            release.stamp_android(presets, "1.2.3", "45")
             # Only the game's own preset is stamped: the movie's (#4815) is never released.
             self.assertEqual(presets.read_text(), game.replace("version/code=1", "version/code=45")
-                             .replace('version/name="0.0.0"', 'version/name="1.2.3-rc.1"') + movie)
+                             .replace('version/name="0.0.0"', 'version/name="1.2.3"') + movie)
+            # An unstable build is an app of its own beside the full release, with its name and its blue icon.
+            presets.write_text(game + movie)
+            release.stamp_android(presets, "1.2.3-unstable.7", "46")
+            self.assertEqual(presets.read_text(), game.replace("version/code=1", "version/code=46")
+                             .replace('version/name="0.0.0"', 'version/name="1.2.3-unstable.7"')
+                             .replace('"org.supermetroid.rebirth"', '"org.supermetroid.rebirth.unstable"')
+                             .replace('"Super Metroid Rebirth"', '"Rebirth Unstable"')
+                             .replace("launcher_192.png", "launcher_192_unstable.png")
+                             .replace("adaptive_foreground_432.png", "adaptive_foreground_432_unstable.png") + movie)
             for version, code in [("1.2", "45"), ("1.2.3", "0"), ("1.2.3", "4;x"), ('1.2.3"\nx', "4")]:
                 with self.assertRaises(ValueError):
                     release.stamp_android(presets, version, code)
             presets.write_text(game.replace("version/code=1\n", "version/code=1\nversion/code=2\n"))
             with self.assertRaisesRegex(ValueError, "2 times"):
                 release.stamp_android(presets, "1.2.3", "45")
+            presets.write_text(game.replace('package/name="Super Metroid Rebirth"\n', ""))
+            with self.assertRaisesRegex(ValueError, "package/name 0 times"):
+                release.stamp_android(presets, "1.2.3-unstable.7", "46")
             presets.write_text(movie)
             with self.assertRaisesRegex(ValueError, "no preset named"):
                 release.stamp_android(presets, "1.2.3", "45")
