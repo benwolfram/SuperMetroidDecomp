@@ -95,13 +95,20 @@ public sealed class GameSession
     private ModFailure? _untold;
 
     /// <summary>
+    /// What the player has been told of in the mods as they were laid: a mod set aside for it is set aside again, with no
+    /// telling, as the mods are laid again for a switch of another.
+    /// </summary>
+    private readonly HashSet<ModFailure> _told = [];
+
+    /// <summary>
     /// Lays the mods switched on over the assets, whatever game is played, but for the parts that change play while play is
     /// held to the game's own (<see cref="GameDefinition.HoldsPlayToItsOwn"/>). It does so as the session begins, and again
     /// whenever the mods or the hold may have changed. Where that changes what is laid, the words and their font are read
     /// again as next asked. Returns whether it changed what is laid.
     /// </summary>
     /// <remarks>
-    /// One that cannot be laid, or lacks what it needs, is left out, and the player told of it as the update ends.
+    /// One that cannot be laid, or lacks what it needs, is left out, and the player told of it as the update ends, unless
+    /// told of it already in this session.
     /// </remarks>
     public bool LayMods() => LayMods(filesChanged: false);
 
@@ -121,7 +128,7 @@ public sealed class GameSession
                 return changed;
             try
             {
-                if (Mods.Unfit(Engine.Mods.ModThings.Api, NuGetVersion.Running()) is { } unfit)
+                if (Mods.Unfit(Engine.Mods.ModThings.Api) is { } unfit)
                     throw new ModException(unfit);
                 changed |= Lay(Mods.Layers(held), filesChanged);
                 _laidFor = (Mods.Changes, held);
@@ -131,7 +138,9 @@ public sealed class GameSession
             {
                 GD.PrintErr($"The mod \"{failure.Mod}\" is not laid: {exception}");
                 Mods.SetAside(failure);
-                (_untold, changed) = (failure, true);
+                changed = true;
+                if (!_told.Contains(failure))
+                    _untold = failure;
             }
         }
     }
@@ -672,7 +681,12 @@ public sealed class GameSession
     {
         ModFailure? untold = _untold;
         _untold = null;
-        return untold is null ? null : Definition.CreateModFailureMode(untold);
+        if (untold is null)
+            return null;
+        // The others set aside with it are shown on their rows under MODS, and are not told of one by one.
+        _told.UnionWith(Mods.AllSetAside);
+        _told.Add(untold);
+        return Definition.CreateModFailureMode(untold);
     }
 
     /// <summary>Puts <paramref name="next"/> in control, with what it is laid over, and lets go of what it is not.</summary>

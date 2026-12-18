@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Threading;
 using System.Threading.Tasks;
 using Engine.Content;
 using Engine.Core;
@@ -28,7 +29,7 @@ namespace Game.Menus;
 /// is the one they were installed in. A mod chosen shows its rows: to switch it, to switch each of its options (#4859),
 /// named as the mod names them, what each does said beneath while the cursor is on it; X updates it from the repository it
 /// came from and Y uninstalls it, asking first.</item>
-/// <item>BROWSE lists every mod the repositories offer the running game (<see cref="ModRepository"/>): the project's own,
+/// <item>BROWSE lists every mod the repositories offer the running game (<see cref="ModRepository"/>), A to Z: the project's own,
 /// always, and those the player added, under TAG, which narrows them to the mods with one tag, and FIND, to those whose
 /// name, maker, id, description or a tag holds what is typed. A mod chosen shows its page: X installs or updates it, Y
 /// uninstalls it.</item>
@@ -51,11 +52,8 @@ namespace Game.Menus;
 /// <param name="opens">The mod, by its id, whose page it opens on where it is installed, as a failure of it leads here (<see cref="ModFailureMode"/>); null to begin at the first page.</param>
 public partial class ModsMode(string? opens = null) : GameMode
 {
-    /// <summary>Where the lines of a mod's pictures' count stand, and how far apart.</summary>
-    private const int LinesY = 192, LineStep = 10;
-
-    /// <summary>How many characters of the small lettering fit across the screen.</summary>
-    private const int LineLetters = OptionsMenuLook.ScreenWidth / OptionsMenuLook.CellWidth;
+    /// <summary>How far apart the first page's lines stand.</summary>
+    private const int LineStep = 10;
 
     /// <summary>
     /// The frame of the pages under the first: where its middle stands across, as the pause screen's options frame's does;
@@ -77,6 +75,9 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>A mod's picture at the right of the rows, and as it stands under its name where the frame is narrow.</summary>
     private const int PictureWidth = 144, PictureHeight = 81, SmallPictureWidth = 96, SmallPictureHeight = 54;
+
+    /// <summary>How tall the strip over a picture's foot stands, that says which of a mod's pictures it is.</summary>
+    private const int StripHeight = 11;
 
     /// <summary>What the frame's inside is filled with, so its words stand clear of the backdrop, which shows dimly through.</summary>
     private static readonly Color Ground = new(0, 0, 0, 0.8f);
@@ -106,6 +107,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         OpenInstalled,
         Switch,
         SwitchOption,
+        OfferedOption,
         Update,
         Uninstall,
         Search,
@@ -151,11 +153,18 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// <summary>Where each row of a page in the frame stands, by its place among the rows, of those shown.</summary>
     private readonly Dictionary<int, Rect2> _places = [];
 
-    /// <summary>The first pictures of mods made ready to draw, by a mod installed's id or a mod offered's key; none where it has none.</summary>
-    private readonly Dictionary<string, Texture2D?> _firstPictures = [];
+    /// <summary>The pictures of mods made ready to draw, by a mod installed's id or a mod offered's key and the picture's place; none where it cannot be read.</summary>
+    private readonly Dictionary<(string Mod, int At), Texture2D?> _pictures = [];
+
+    /// <summary>The key of the mod whose pictures L and R turn, and the one turned to; a mod reached shows its first.</summary>
+    private string? _pictureOf;
+    private int _pictureAt;
 
     /// <summary>The buttons in the corner: on a mod's page, X to install, update or read it again, and Y to uninstall it.</summary>
     private CornerButtons? _corner;
+
+    /// <summary>The lettering of the game's messages, whose glyphs of L and R mark the strip over a mod's picture.</summary>
+    private MessageLettering? _lettering;
 
     /// <summary>
     /// The page YES or NO is asked from: a mod installed's or a mod offered's, to uninstall it; REPOSITORIES, to remove
@@ -180,7 +189,10 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// beside the page: INSTALLED marks the mods with a newer version as it ends, and BROWSE and SEARCH wait on it. Null
     /// while none is under way.
     /// </summary>
-    private Task<IReadOnlyList<RepositoryMod>>? _reading;
+    private Task<(IReadOnlyList<RepositoryMod> Offered, IReadOnlySet<string> NotFound)>? _reading;
+
+    /// <summary>The repositories the last reading found nothing at, as the player named them; REPOSITORIES says NOT FOUND of each.</summary>
+    private IReadOnlySet<string> _notFound = new HashSet<string>();
 
     /// <summary>Why the last reading failed, said on BROWSE and SEARCH; null where it did not.</summary>
     private string? _readFailed;
@@ -191,8 +203,14 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// <summary>What was last done, said beneath the rows until the cursor moves; null for what the cursor's row is.</summary>
     private string? _said;
 
+    /// <summary>What the bottom left says of the work last begun: that it goes on, failed, or is done; none where nothing is said.</summary>
+    private CornerButtons.Notice? _notice;
+
     /// <summary>The work under way (an install, a download), whose end gives what the page does with what came of it; null while none is.</summary>
     private Task<Action>? _work;
+
+    /// <summary>What stops the work under way, where going back may: what it waits on from GitHub; null where it cannot be left, as files are written.</summary>
+    private CancellationTokenSource? _stop;
 
     /// <summary>
     /// How far a download and install has come, beneath what is said while it runs (#4926), as the assets' setup shows
@@ -208,8 +226,14 @@ public partial class ModsMode(string? opens = null) : GameMode
         Visible = false,
     };
 
-    /// <summary>Where words are typed, while a repository or a search is asked for.</summary>
+    /// <summary>
+    /// Where words are typed, while a repository or a search is asked for: unseen, the words showing in the row they are
+    /// asked by, as they are typed.
+    /// </summary>
     private LineEdit? _entry;
+
+    /// <summary>Puts the asking away as cancelling it does, while words are typed (<see cref="Ask"/>).</summary>
+    private Action? _cancelTyping;
 
     /// <summary>The tag SEARCH finds the mods with; null for none.</summary>
     private string? _tag;
@@ -246,6 +270,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         (_layer, _cursor) = (layer, cursor);
         layer.AddChild(_measure);
         _corner = new CornerButtons(Session, goesBack: true);
+        _lettering = CornerButtons.LetteringOf(Session);
         layer.AddChild(_corner);
         if (opens is not null && Mods.Has(opens))
             Open(Page.InstalledMod, opens, 0);
@@ -279,20 +304,57 @@ public partial class ModsMode(string? opens = null) : GameMode
         foreach ((string key, Task<IReadOnlyList<Image>> bringing) in _bringing.Where(each => each.Value.IsCompleted).ToList())
             Brought(key, bringing);
 
-        // While work is under way, or words are typed, the page waits for it.
+        // While work is under way, or words are typed, the page waits for it; going back stops work that waits on GitHub.
         if (_work is { } work)
         {
             if (work.IsCompleted)
                 Finish(work);
+            else if (_stop is { } stop && (input.AsksBack || (_corner ?? throw NotShown()).Pressed(input, Data.Controls.B)))
+                return Stop(work, stop);
             return this;
         }
 
-        if (_entry is not null)
+        // While words are typed the keys go to them. A controller's cancel, the pointer's back or a tap off the row puts the
+        // asking away as Escape does; a tap on the row brings back a touch screen's keyboard, as the player may have put it
+        // away.
+        if (_entry is { } typing)
+        {
+            if (input.Pointer.Back || (input.WasPressed(GameAction.Cancel) && !input.ButtonsPressed.Any(Options.IsKey))
+                || (input.Pointer.Tapped && input.Pointer.Beside(typing) is { } at && !typing.GetRect().HasPoint(at)))
+                _cancelTyping?.Invoke();
+            else if (input.Pointer.Tapped)
+            {
+                typing.GrabFocus();
+                typing.Unedit();
+                typing.Edit();
+            }
+
             return this;
+        }
+
         if (input.AsksBack)
             return GoBack();
         if (_page == Page.Preview)
             return StepPreview(input);
+
+        // L and R turn the pictures of the mod shown, where it has more than one.
+        int turn = input.WasPressed(Data.Actions.MenuPageLeft) ? -1 : input.WasPressed(Data.Actions.MenuPageRight) ? 1 : 0;
+        if (turn != 0 && _page != Page.Top && ModShown() is { Pictures: > 1 } turned)
+        {
+            Sound(menu => menu.MoveSound);
+            _pictureAt = (turned.At + turn + turned.Pictures) % turned.Pictures;
+            ShowFramed();
+            return this;
+        }
+
+        // TAG's arrows choose the next tag or the one before; the corner's CHANGE is taken by a tap alone.
+        int side = input.WasAsked(GameAction.MenuLeft) ? -1 : input.WasAsked(GameAction.MenuRight) ? 1 : 0;
+        if (side != 0 && _shown[_row].Act == Act.Tag)
+        {
+            Sound(menu => menu.MoveSound);
+            NextTag(side);
+            return this;
+        }
 
         // The corner's buttons, by their own buttons or a tap; a tap on one takes no row.
         CornerButtons corner = _corner ?? throw NotShown();
@@ -325,15 +387,6 @@ public partial class ModsMode(string? opens = null) : GameMode
                 ShowFramed();
             }
 
-            return this;
-        }
-
-        // TAG's arrows choose the next tag or the one before.
-        int side = input.WasAsked(GameAction.MenuLeft) ? -1 : input.WasAsked(GameAction.MenuRight) ? 1 : 0;
-        if (side != 0 && _shown[_row].Act == Act.Tag)
-        {
-            Sound(menu => menu.MoveSound);
-            NextTag(side);
             return this;
         }
 
@@ -376,39 +429,37 @@ public partial class ModsMode(string? opens = null) : GameMode
                 return;
             case Act.Nothing:
                 return;
-            case Act.SwitchListed when _shown[_row] is { Act: Act.OpenInstalled } listed:
-                Mods.Switch(Key(listed), !Mods.Find(Key(listed)).On);
-                Changed(null);
+            case Act.SwitchListed when _shown[_row] is { Act: Act.OpenInstalled } listed && !IsHeldOff(Mods.Find(Key(listed))):
+                Switch(Mods.Find(Key(listed)));
                 return;
             case Act.SwitchListed:
                 return;
             case Act.OpenInstalled:
                 Open(Page.InstalledMod, row.Key, 0);
                 return;
-            case Act.Switch:
-                InstalledMod shown = Mods.Find(KeyShown());
-                Mods.Switch(shown.Id, !shown.On);
-                Changed(null);
+            case Act.Switch when !IsHeldOff(Mods.Find(KeyShown())):
+                Switch(Mods.Find(KeyShown()));
                 return;
-            case Act.SwitchOption:
+            case Act.SwitchOption when IsLive(Mods.Find(KeyShown())):
                 Mods.SwitchOption(KeyShown(), Key(row), !OptionOf(row).On);
                 Changed(null);
                 return;
+            case Act.Switch or Act.SwitchOption or Act.OfferedOption:
+                return;
             case Act.Update when _page == Page.InstalledMod:
                 InstalledMod updated = Mods.Find(KeyShown());
-                BeginMeasured(progress => Then(ModRepository.Update(Mods, updated, _running, GetTree(), progress),
-                    mod =>
+                BeginStoppable(stop => Then(ModRepository.Newer(updated, _running, GetTree(), stop),
+                    newer =>
                     {
-                        if (mod is null)
-                            Changed(Session.Text.Get("mods_up_to_date"));
+                        if (newer is null)
+                            Changed(Done(Session.Text.Get("mods_up_to_date")));
                         else
-                            Took(mod);
+                            Install(newer);
                     }));
                 return;
             case Act.Update:
             case Act.Install:
-                RepositoryMod installing = OfferedShown();
-                BeginMeasured(progress => Then(ModRepository.Install(Mods, installing, GetTree(), progress), Took));
+                Install(OfferedShown());
                 return;
             case Act.Uninstall:
                 // UNINSTALL asks first, NO chosen.
@@ -423,20 +474,30 @@ public partial class ModsMode(string? opens = null) : GameMode
                 Mods.RemoveSource(removed);
                 Read();
                 (_page, _key) = (Page.Repositories, null);
-                Changed(Session.Text.Get("mods_removed", ("repository", removed.ToUpperInvariant())));
+                Changed(Done(Session.Text.Get("mods_removed", ("repository", removed.ToUpperInvariant()))));
                 return;
             case Act.Yes:
                 string id = UninstallingId();
                 string name = NameOf(Mods.Find(id).Manifest);
                 Mods.Uninstall(id);
                 _page = _askFrom == Page.InstalledMod ? Page.Installed : _askFrom;
-                Changed(Session.Text.Get("mods_uninstalled", ("name", name)));
+                Changed(Done(Session.Text.Get("mods_uninstalled", ("name", name))));
                 return;
             case Act.Search:
-                Ask("Search", Session.Text.Get("mods_search_prompt"), _search, typed =>
+                // The mods found change as the words are typed; cancel puts back those found before.
+                string before = _search;
+                Ask("Search", _search, typed =>
                 {
                     _search = typed.Trim();
-                    Open(Page.Browse, null, 0);
+                    ShowRows(_row);
+                }, typed =>
+                {
+                    _search = typed.Trim();
+                    ShowRows(_row);
+                }, () =>
+                {
+                    _search = before;
+                    ShowRows(_row);
                 });
                 return;
             case Act.Repositories:
@@ -453,7 +514,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Act.Repository:
                 return;
             case Act.AddRepository:
-                Ask("Repository", Session.Text.Get("mods_repository"), "", typed => Begin(AddRepository(RepositoryOf(typed))));
+                Ask("Repository", "", _ => ShowLines(), typed => BeginStoppable(stop => AddRepository(RepositoryOf(typed), stop)), ShowLines);
                 return;
             case Act.Tag:
                 NextTag(1);
@@ -470,7 +531,7 @@ public partial class ModsMode(string? opens = null) : GameMode
                 else if ((_offered ?? []).FirstOrDefault(mod => mod.Id == Key(row)) is { } offeredNeeded)
                     Open(Page.Offered, KeyOf(offeredNeeded), 0);
                 else
-                    Changed(Session.Text.Get("mods_needs_none", ("name", NameById(Key(row)))));
+                    Say(Session.Text.Get("mods_needs_none", ("name", NameById(Key(row)))));
                 return;
             case Act.OpenPage:
                 string page = Key(row), of = KeyShown();
@@ -491,7 +552,7 @@ public partial class ModsMode(string? opens = null) : GameMode
                 if (_offeredPreviews.TryGetValue(KeyOf(offered), out IReadOnlyList<Image>? downloaded))
                     OpenPreviews(downloaded);
                 else
-                    Begin(Then(ModRepository.Previews(offered, GetTree()), pictures =>
+                    BeginStoppable(stop => Then(ModRepository.Previews(offered, GetTree(), stop), pictures =>
                     {
                         _offeredPreviews[KeyOf(offered)] = pictures;
                         OpenPreviews(pictures);
@@ -556,24 +617,40 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// <summary>Shows <paramref name="page"/>, of <paramref name="key"/>, the cursor on <paramref name="row"/>; what was said goes.</summary>
     private void Open(Page page, string? key, int row)
     {
-        (_page, _key, _said) = (page, key, null);
+        (_page, _key, _said, _notice) = (page, key, null, null);
         ShowRows(row);
     }
 
-    /// <summary>Lays the mods again over the assets, as they now are, and shows the page again, saying <paramref name="said"/>.</summary>
-    private void Changed(string? said)
+    /// <summary>Lays the mods again over the assets, as they now are, and shows the page again, the bottom left saying <paramref name="notice"/>.</summary>
+    private void Changed(CornerButtons.Notice? notice)
     {
         ShownSettings.Apply(Session);
-        _firstPictures.Clear();
-        _said = said;
+        _pictures.Clear();
+        _notice = notice;
         ShowRows(_row);
     }
+
+    /// <summary>The corner's buttons on the page shown, and the notice at the bottom left.</summary>
+    private void ShowCorner() => (_corner ?? throw NotShown()).Show([.. CornerOf().Select(each => each.Button)], _notice);
+
+    /// <summary>Says <paramref name="notice"/> at the bottom left.</summary>
+    private void Tell(CornerButtons.Notice notice)
+    {
+        _notice = notice;
+        ShowCorner();
+    }
+
+    /// <summary>A notice of work that goes on or is done, in grey.</summary>
+    private CornerButtons.Notice Done(string words) => new(words, (_pieces ?? throw NotShown()).Dim);
+
+    /// <summary>A notice of work that failed, lit, saying in a few words why (<see cref="ModRules.FailureWords"/>).</summary>
+    private CornerButtons.Notice Failed(Exception why) => new(Session.Text.Get(ModRules.FailureWords(why)), (_pieces ?? throw NotShown()).Lit);
 
     /// <summary>Lays the mods again with <paramref name="mod"/>, just installed or updated, read from its files, and shows the page again, saying so.</summary>
     private void Took(InstalledMod mod)
     {
         Session.LayModsAgain();
-        Changed(Installed(mod));
+        Changed(Done(Installed(mod)));
     }
 
     /// <summary>Begins reading the mods the repositories offer, beside the page, in place of those read before.</summary>
@@ -583,31 +660,46 @@ public partial class ModsMode(string? opens = null) : GameMode
         _reading = Offered();
     }
 
-    /// <summary>Reads the mods every repository offers: the project's, then the player's, in the order they were added.</summary>
-    private async Task<IReadOnlyList<RepositoryMod>> Offered()
+    /// <summary>
+    /// Reads the mods every repository offers: the project's, then the player's, in the order they were added; and each
+    /// repository GitHub has nothing at, as one moved or gone, which the others are read without.
+    /// </summary>
+    private async Task<(IReadOnlyList<RepositoryMod> Offered, IReadOnlySet<string> NotFound)> Offered()
     {
         var offered = new List<RepositoryMod>();
+        var notFound = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string repository in Repositories())
-            offered.AddRange((await ModRepository.List(repository, _running, GetTree())).Mods);
-        return offered;
+        {
+            try
+            {
+                offered.AddRange((await ModRepository.List(repository, _running, GetTree())).Mods);
+            }
+            catch (GitHubNotFoundException gone)
+            {
+                GD.PushWarning($"Nothing is at the repository {repository}: {gone.Message}");
+                notFound.Add(repository);
+            }
+        }
+
+        return (offered, notFound);
     }
 
     /// <summary>
     /// Takes the mods offered the reading that ended read, and shows them where the page lists mods; a failure is written
     /// to the log in full, and said on BROWSE and SEARCH.
     /// </summary>
-    private void ReadingEnded(Task<IReadOnlyList<RepositoryMod>> reading)
+    private void ReadingEnded(Task<(IReadOnlyList<RepositoryMod> Offered, IReadOnlySet<string> NotFound)> reading)
     {
         _reading = null;
         if (reading.Exception is { } failed)
         {
             Exception why = failed.InnerException ?? failed;
             GD.PushError($"The mods the repositories offer could not be read: {why}");
-            _readFailed = Session.Text.Get("mods_failed", ("why", why.Message.ToUpperInvariant()));
+            _readFailed = Session.Text.Get(ModRules.FailureWords(why));
         }
         else
         {
-            _offered = reading.Result;
+            (_offered, _notFound) = reading.Result;
         }
 
         if (_page is not Page.Preview && _work is null && _entry is null)
@@ -615,15 +707,15 @@ public partial class ModsMode(string? opens = null) : GameMode
     }
 
     /// <summary>Reads <paramref name="repository"/>, and adds it, as GitHub writes its name, to the places mods are found in.</summary>
-    private async Task<Action> AddRepository(string repository)
+    private async Task<Action> AddRepository(string repository, CancellationToken stop)
     {
-        (string found, _) = await ModRepository.List(repository, _running, GetTree());
+        (string found, _) = await ModRepository.List(repository, _running, GetTree(), stop);
         return () =>
         {
             if (!Repositories().Contains(found, StringComparer.OrdinalIgnoreCase))
                 Mods.AddSource(found);
             Read();
-            Changed(Session.Text.Get("mods_added", ("repository", found.ToUpperInvariant())));
+            Changed(Done(Session.Text.Get("mods_added", ("repository", found.ToUpperInvariant()))));
         };
     }
 
@@ -643,7 +735,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         Error shown = DisplayServer.FileDialogShow(Session.Text.Get("mods_choose"), "", "", false, DisplayServer.FileDialogMode.OpenFile,
             ["*.zip", "*.png", "*.slang", "*.glsl", "*.pcm"], Callable.From<bool, string[], int>(FileChosen));
         if (shown != Error.Ok)
-            Say(Session.Text.Get("menu_chooser_failed", ("error", $"{shown}")));
+            Tell(new(Session.Text.Get("menu_chooser_failed", ("error", $"{shown}")), (_pieces ?? throw NotShown()).Lit));
     }
 
     /// <summary>
@@ -664,7 +756,8 @@ public partial class ModsMode(string? opens = null) : GameMode
         }
         catch (IOException unreadable)
         {
-            Say(Session.Text.Get("mods_file_unreadable", ("error", unreadable.Message)));
+            GD.PushError($"The file {address} could not be read: {unreadable}");
+            Tell(new(Session.Text.Get("mods_file_unreadable"), (_pieces ?? throw NotShown()).Lit));
             return;
         }
 
@@ -754,38 +847,43 @@ public partial class ModsMode(string? opens = null) : GameMode
         Path.GetFileName(Uri.UnescapeDataString(file[(file.LastIndexOfAny(['/', '\\']) + 1)..]));
 
     /// <summary>
-    /// Asks for words, saying <paramref name="prompt"/>, beneath the rows in the frame, <paramref name="typed"/> already
-    /// there; entered, they go to <paramref name="entered"/>, and cancel puts the asking away.
+    /// Asks for words in the row the cursor is on, <paramref name="typed"/> already there: as they are typed they show in
+    /// the row and go to <paramref name="changed"/>; entered, they go to <paramref name="entered"/>; cancel puts the
+    /// asking away and does <paramref name="cancelled"/>.
     /// </summary>
-    private void Ask(string name, string prompt, string typed, Action<string> entered)
+    private void Ask(string name, string typed, Action<string> changed, Action<string> entered, Action cancelled)
     {
         ScreenLayer layer = _layer ?? throw NotShown();
         LineEdit entry = _entry = OptionsMenuLook.Entry(name, 0, 0, 0);
+        (entry.Modulate, entry.MouseFilter) = (Colors.Transparent, Control.MouseFilterEnum.Ignore);
         entry.Text = typed.ToUpperInvariant();
         entry.CaretColumn = entry.Text.Length;
+        entry.TextChanged += _ => changed(entry.Text);
         entry.TextSubmitted += words =>
         {
             PutEntryAway();
-            _said = null;
             entered(words);
         };
+        _cancelTyping = () =>
+        {
+            PutEntryAway();
+            cancelled();
+        };
+        // A controller's cancel is taken with the game's input, as a key's is not.
         entry.GuiInput += pressed =>
         {
-            if (pressed.IsActionPressed("ui_cancel"))
-            {
-                PutEntryAway();
-                Say(null);
-            }
+            if (pressed is InputEventKey && pressed.IsActionPressed("ui_cancel"))
+                _cancelTyping?.Invoke();
         };
         layer.AddChild(entry);
-        Say(prompt);
         entry.GrabFocus();
+        ShowLines();
     }
 
     private void PutEntryAway()
     {
         _entry?.QueueFree();
-        _entry = null;
+        (_entry, _cancelTyping) = (null, null);
     }
 
     /// <summary>The repository <paramref name="typed"/> names: <c>owner/repository</c>, or GitHub's address of one.</summary>
@@ -804,42 +902,83 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// <summary>What is said of a mod installed.</summary>
     private string Installed(InstalledMod mod) => Session.Text.Get("mods_installed", ("name", NameOf(mod.Manifest)), ("version", mod.Manifest.Version.ToUpperInvariant()));
 
-    /// <summary>Begins <paramref name="work"/>, saying so until it ends.</summary>
-    private void Begin(Task<Action> work)
+    /// <summary>Begins <paramref name="work"/>, saying so until it ends; going back stops it by <paramref name="stop"/>, where it is given, and waits for it where not.</summary>
+    private void Begin(Task<Action> work, CancellationTokenSource? stop = null)
     {
-        _work = work;
-        Say(Session.Text.Get("mods_working"));
+        (_work, _stop) = (work, stop);
+        Tell(Done(Session.Text.Get("mods_working")));
+    }
+
+    /// <summary>Begins the work <paramref name="stoppable"/> makes of what stops it, which waits on GitHub alone: going back stops it, and leaves nothing of it.</summary>
+    private void BeginStoppable(Func<CancellationToken, Task<Action>> stoppable)
+    {
+        var stop = new CancellationTokenSource();
+        Begin(stoppable(stop.Token), stop);
     }
 
     /// <summary>
-    /// Begins the work <paramref name="measured"/> makes, saying so until it ends, with the bar beneath that shows how far
-    /// it has come as it tells the progress it is given (#4926).
+    /// Downloads <paramref name="mod"/>, with the bar beneath what is said that shows how far it has come (#4926), going back
+    /// stopping it; then installs it, which going back waits for, as its files are written.
     /// </summary>
-    private void BeginMeasured(Func<IProgress<double>, Task<Action>> measured)
+    private void Install(RepositoryMod mod)
     {
         _measure.Value = 0;
         _measure.Visible = true;
-        Begin(measured(new Progress<double>(done => _measure.Value = done)));
+        var progress = new Progress<double>(done => Measure(_measure, done));
+        BeginStoppable(stop => Then(ModRepository.Download(mod, GetTree(), progress, stop),
+            files => Begin(Then(Task.Run(() => ModRepository.Install(Mods, mod, files)), Took))));
+    }
+
+    /// <summary>Stops <paramref name="work"/> by <paramref name="stop"/>, letting go of what it ends with, and goes back.</summary>
+    private ModsMode Stop(Task<Action> work, CancellationTokenSource stop)
+    {
+        stop.Cancel();
+        _ = work.ContinueWith(ended =>
+        {
+            _ = ended.Exception;
+            stop.Dispose();
+        }, TaskScheduler.Default);
+        (_work, _stop) = (null, null);
+        _measure.Visible = false;
+        return GoBack();
+    }
+
+    /// <summary>
+    /// Shows on <paramref name="bar"/> that the work has come <paramref name="done"/> of the way; progress told after the
+    /// page has closed, as the work goes on without it, has no bar to show on and is let go.
+    /// </summary>
+    internal static void Measure(ProgressBar bar, double done)
+    {
+        if (IsInstanceValid(bar))
+            bar.Value = done;
     }
 
     /// <summary>Does with what came of the work that ended what it asks; a failure is said and written to the log in full.</summary>
     private void Finish(Task<Action> work)
     {
-        _work = null;
+        _stop?.Dispose();
+        (_work, _stop) = (null, null);
         _measure.Visible = false;
         if (work.Exception is { } failed)
         {
             Exception why = failed.InnerException ?? failed;
             GD.PushError($"The mods could not be worked on: {why}");
-            Changed(Session.Text.Get("mods_failed", ("why", why.Message.ToUpperInvariant())));
+            Changed(Failed(why));
             return;
         }
 
         work.Result();
+
+        // The corner's buttons come back as the work ends, but where it begins more.
+        if (_work is null)
+            ShowCorner();
     }
 
     /// <summary>What the page shown is of.</summary>
     private string KeyShown() => _key ?? throw new InvalidOperationException($"The page {_page} is of nothing.");
+
+    /// <summary>The mod <paramref name="id"/> as the mod shown needs it, with how it stands.</summary>
+    private ModNeed NeedShown(string id) => NeedsOf(ManifestShown() ?? throw new InvalidOperationException("A NEEDS row is of no mod.")).First(need => need.Id == id);
 
     /// <summary>The mod offered whose details are shown.</summary>
     private RepositoryMod OfferedShown() => OfferedOf(KeyShown());
@@ -871,15 +1010,86 @@ public partial class ModsMode(string? opens = null) : GameMode
         Page.Browse => [new(Act.Tag), new(Act.Search), .. Found().Any() ? Found().Select(mod => new Row(Act.OpenOffered, KeyOf(mod))) : [new Row(Act.Nothing)]],
         Page.Details or Page.Preview => [new(Act.Nothing)],
         Page.Ask => [new(Act.Yes), new(Act.No)],
-        Page.Offered => [.. NeedsRows(OfferedOf(key ?? throw new InvalidOperationException("A mod's page is of no mod.")).Manifest), .. AboutRows(OfferedOf(key).Manifest)],
+        Page.Offered => OfferedOf(key ?? throw new InvalidOperationException("A mod's page is of no mod.")).Manifest is var offered
+            ? [.. (offered.Options ?? []).Select(option => new Row(Act.OfferedOption, option.Id)), .. NeedsRows(offered), .. AboutRows(offered)]
+            : [],
         _ => [.. Repositories().Select(repository => new Row(Act.Repository, repository)), new(Act.AddRepository)],
     };
 
     /// <summary>A row NEEDS for each mod the mod <paramref name="manifest"/> describes needs, by its id.</summary>
     private static Row[] NeedsRows(Rebirth.Values.ModManifestData manifest) => [.. (manifest.Requires ?? []).Keys.Select(id => new Row(Act.Needs, id))];
 
-    /// <summary>Whether the mod <paramref name="id"/>, needed, is missing: not installed, or installed and switched off.</summary>
-    private bool Missing(string id) => InstalledAs(id) is not { On: true };
+    /// <summary>What the mod <paramref name="manifest"/> describes needs, each with how it stands by the mods installed (<see cref="ModRules.NeedsOf"/>); one held off for another game is off.</summary>
+    private IReadOnlyList<ModNeed> NeedsOf(Rebirth.Values.ModManifestData manifest) =>
+        ModRules.NeedsOf(manifest.Requires, id => InstalledAs(id) is { } installed ? (installed.Manifest.Version, installed.On && Mods.IsMadeForGame(installed)) : null);
+
+    /// <summary>
+    /// Whether <paramref name="mod"/> is held at OFF, as it is made for another game or something it needs could not be met
+    /// by switching it on (<see cref="ModRules.HeldOff"/>).
+    /// </summary>
+    private bool IsHeldOff(InstalledMod mod) => mod.Unread is null && ModRules.HeldOff(mod.On, Mods.IsMadeForGame(mod), SwitchingOn(mod.Id).Mods);
+
+    /// <summary>What switching the mod installed as <paramref name="id"/> on does: the mods it switches on, or what it needs that keeps it off (<see cref="ModRules.SwitchingOn"/>).</summary>
+    private (IReadOnlyList<string>? Mods, ModNeed? Blocking) SwitchingOn(string id) => ModRules.SwitchingOn(id, Mods.All.DistinctBy(each => each.Id).ToDictionary(each => each.Id, each =>
+        new ModStanding(each.Manifest.Version, each.On, each.Unread is null && Mods.IsMadeForGame(each), each.Manifest.Requires,
+            each.Manifest.Api is not { } written || written == Engine.Mods.ModThings.Api, each.Manifest.Conflicts)));
+
+    /// <summary>
+    /// Switches <paramref name="mod"/> off, or on with each mod it needs that is off (<see cref="ModRules.SwitchingOn"/>);
+    /// one whose manifest cannot be read, on its own, to be told of as it is laid.
+    /// </summary>
+    private void Switch(InstalledMod mod)
+    {
+        foreach (string id in mod.On || mod.Unread is not null ? [mod.Id] : SwitchingOn(mod.Id).Mods ?? [])
+            Mods.Switch(id, !mod.On);
+        Changed(null);
+    }
+
+    /// <summary>Whether <paramref name="mod"/> shows ON: switched on, and not held off for another game.</summary>
+    private bool IsShownOn(InstalledMod mod) => mod.On && Mods.IsMadeForGame(mod);
+
+    /// <summary>The versions <paramref name="range"/> takes, in words, as 1.1.0 OR LATER.</summary>
+    private string InWords(VersionRange range) => ModRules.InWords(range, (words, given) => Session.Text.Get(words, given));
+
+    /// <summary>The game versions the mod <paramref name="manifest"/> describes is made for, in words; as written where they are not a range.</summary>
+    private string GameVersionsOf(Rebirth.Values.ModManifestData manifest)
+    {
+        try
+        {
+            return InWords(VersionRange.Parse(manifest.GameVersions));
+        }
+        catch (FormatException)
+        {
+            return manifest.GameVersions.ToUpperInvariant();
+        }
+    }
+
+    /// <summary>A mod needed, with the versions of it that serve, as NEEDS LIT LAB 1.1.0 OR LATER.</summary>
+    private string NeedWords(ModNeed need) => Session.Text.Get("mods_needs", ("name", NameById(need.Id)), ("versions", InWords(need.Versions)));
+
+    /// <summary>Why <paramref name="need"/> is not met: the mod is not installed, another version of it is, or it is switched off.</summary>
+    private string WhyNotMet(ModNeed need) => need.State switch
+    {
+        NeedState.NotInstalled => Session.Text.Get("mods_need_not_installed"),
+        NeedState.OtherVersion => Session.Text.Get("mods_need_other_version", ("version", (need.Installed ?? "").ToUpperInvariant())),
+        NeedState.CannotBeOn => Session.Text.Get("mods_need_cannot_be_on"),
+        NeedState.CannotBeBeside => Session.Text.Get("mods_need_not_beside", ("name", NameById(need.Beside ?? ""))),
+        _ => Session.Text.Get("mods_need_off"),
+    };
+
+    /// <summary>
+    /// The lit lines of what is wrong with the mod <paramref name="manifest"/> describes, as the page says them beside its
+    /// picture: each NEEDS not met and why, and the game versions it is made for where they do not take this one.
+    /// </summary>
+    private IEnumerable<string> WrongOf(Rebirth.Values.ModManifestData manifest, bool forGame) =>
+    [
+        .. NeedsOf(manifest).Where(need => need.State != NeedState.Met).SelectMany(need => new[] { NeedWords(need), WhyNotMet(need) }),
+        .. forGame ? [] : new[]
+        {
+            Session.Text.Get("mods_made_for", ("versions", GameVersionsOf(manifest))),
+            Session.Text.Get("mods_this_is", ("version", (_running?.Text ?? "").ToUpperInvariant())),
+        },
+    ];
 
     /// <summary>A mod's name by its id: the one installed, else the one offered, else the id.</summary>
     private string NameById(string id) => InstalledAs(id) is { } installed ? NameOf(installed.Manifest)
@@ -887,18 +1097,35 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// The corner's buttons on the page shown, each with what it does, and B BACK on every one: on the first, A OPEN and
-    /// SEL IMPORT; on INSTALLED, SEL IMPORT, and A OPEN and X SWITCH on a mod; on BROWSE, A OPEN on a mod; on REPOSITORIES, A REMOVE on one the
-    /// player added (which asks YES or NO first) and A ADD on ADD; on a mod installed's page, X UPDATE for a mod from a repository or X READ AGAIN for
+    /// SEL IMPORT; on INSTALLED, SEL IMPORT, and A OPEN and X SWITCH on a mod; on BROWSE, A OPEN on a mod and ◀▶ CHANGE on TAG; on REPOSITORIES, A REMOVE on one the
+    /// player added (which asks YES or NO first) and A ADD on ADD; on a mod installed's page, X UPDATE, lit, for a mod from a repository where a newer version is offered, or X READ AGAIN for
     /// one from a file, and Y UNINSTALL; on a mod offered's, X INSTALL where none of its id is installed or the one
-    /// installed cannot be read (#5113), X UPDATE where it is newer than the one installed, and Y UNINSTALL where one is
-    /// installed. UNINSTALL's and REMOVE's are A CONFIRM and B CANCEL. The pictures' page has none.
+    /// installed cannot be read (#5113), X UPDATE, lit, where it is newer than the one installed, and Y UNINSTALL where one is
+    /// installed. UNINSTALL's and REMOVE's are A CONFIRM and B CANCEL. The pictures' page has B BACK, and L and R with which of how
+    /// many is shown where there is more than one.
     /// </summary>
     private IReadOnlyList<(CornerButtons.Button Button, Act Act)> CornerOf()
     {
         var buttons = new List<(CornerButtons.Button, Act)>();
         void Add(string control, string words, Act act) => buttons.Add((new CornerButtons.Button(control, words), act));
+        void AddLit(string control, string words, Act act) => buttons.Add((new CornerButtons.Button(control, words, Colour: (_pieces ?? throw NotShown()).Lit), act));
         if (_page == Page.Preview)
+        {
+            Add(Data.Controls.B, "menu_back", Act.Back);
+            if (_previews.Count > 1)
+                buttons.Add((new CornerButtons.Button(Data.Controls.L, "mods_preview_count", Data.Controls.R,
+                    Said: Session.Text.Get("mods_preview_count", ("at", $"{_previewAt + 1}"), ("count", $"{_previews.Count}"))), Act.Nothing));
             return buttons;
+        }
+
+        // While work is under way the page waits for it, but for going back where that stops it.
+        if (_work is not null)
+        {
+            if (_stop is not null)
+                Add(Data.Controls.B, "menu_back", Act.Back);
+            return buttons;
+        }
+
         Add(Data.Controls.B, _page == Page.Ask ? "mods_cancel" : "menu_back", Act.Back);
         Row row = _shown.Length > 0 ? _shown[Math.Clamp(_row, 0, _shown.Length - 1)] : new(Act.Nothing);
         switch (_page)
@@ -911,11 +1138,15 @@ public partial class ModsMode(string? opens = null) : GameMode
                 Add(Data.Controls.Select, "mods_import", Act.Import);
                 if (row.Act != Act.OpenInstalled)
                     break;
-                Add(Data.Controls.X, "mods_on_off", Act.SwitchListed);
+                if (!IsHeldOff(Mods.Find(Key(row))))
+                    Add(Data.Controls.X, "mods_on_off", Act.SwitchListed);
                 Add(Data.Controls.A, "mods_open", Act.Open);
                 break;
             case Page.Browse when row.Act == Act.OpenOffered:
                 Add(Data.Controls.A, "mods_open", Act.Open);
+                break;
+            case Page.Browse when row.Act == Act.Tag:
+                buttons.Add((new CornerButtons.Button(GameAction.Left.Name, "menu_hint_change", GameAction.Right.Name), Act.Tag));
                 break;
             case Page.Repositories when row.Act == Act.AddRepository || !IsProject(row.Key):
                 Add(Data.Controls.A, row.Act == Act.AddRepository ? "mods_add" : "mods_remove", Act.Open);
@@ -924,9 +1155,12 @@ public partial class ModsMode(string? opens = null) : GameMode
                 Add(Data.Controls.A, "mods_confirm", Act.Open);
                 break;
             case Page.InstalledMod:
-                bool fromFile = Mods.Find(KeyShown()) is var mod && (mod.Unread is not null || mod.Manifest.Source is null);
+                InstalledMod mod = Mods.Find(KeyShown());
                 Add(Data.Controls.Y, "mods_uninstall", Act.Uninstall);
-                Add(Data.Controls.X, fromFile ? "mods_reload" : "mods_update", fromFile ? Act.Reload : Act.Update);
+                if (mod.Unread is not null || mod.Manifest.Source is null)
+                    Add(Data.Controls.X, "mods_reload", Act.Reload);
+                else if (NewerOf(mod) is not null)
+                    AddLit(Data.Controls.X, "mods_update", Act.Update);
                 break;
             case Page.Offered:
                 RepositoryMod offered = OfferedShown();
@@ -934,9 +1168,12 @@ public partial class ModsMode(string? opens = null) : GameMode
                 if (installed is not null)
                     Add(Data.Controls.Y, "mods_uninstall", Act.Uninstall);
                 if (installed is null || installed.Unread is not null)
-                    Add(Data.Controls.X, "mods_install", Act.Install);
+                {
+                    if (offered.IsForGame)
+                        Add(Data.Controls.X, "mods_install", Act.Install);
+                }
                 else if (NewerThan(offered, installed))
-                    Add(Data.Controls.X, "mods_update", Act.Update);
+                    AddLit(Data.Controls.X, "mods_update", Act.Update);
                 break;
         }
 
@@ -960,19 +1197,21 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// Whether <paramref name="offered"/> is newer than <paramref name="installed"/>, the mod of its id: never where that
-    /// one came from another repository, or from none.
+    /// one came from another repository, or from none, or where the one offered is not made for this game.
     /// </summary>
     private static bool NewerThan(RepositoryMod offered, InstalledMod installed) =>
-        string.Equals(installed.Manifest.Source, offered.Repository, StringComparison.OrdinalIgnoreCase) && offered.IsNewerThan(installed);
+        string.Equals(installed.Manifest.Source, offered.Repository, StringComparison.OrdinalIgnoreCase) && offered.IsForGame && offered.IsNewerThan(installed);
 
     /// <summary>
     /// The mods offered that BROWSE lists under its TAG and FIND: all of them until a tag is chosen or something found;
-    /// then those with the tag whose name, maker, id, description or a tag holds what was found.
+    /// then those with the tag whose name, maker, id, description or a tag holds what was found. A to Z by name, as
+    /// INSTALLED lists them.
     /// </summary>
     private IEnumerable<RepositoryMod> Found() => (_offered ?? []).Where(mod =>
         (_tag is null || (mod.Manifest.Tags ?? []).Contains(_tag, StringComparer.OrdinalIgnoreCase))
         && (_search.Length == 0 || new[] { mod.Manifest.Name, mod.Manifest.Author, mod.Id, mod.Manifest.Description }.Concat(mod.Manifest.Tags ?? [])
-            .Any(words => words?.Contains(_search, StringComparison.OrdinalIgnoreCase) == true)));
+            .Any(words => words?.Contains(_search, StringComparison.OrdinalIgnoreCase) == true)))
+        .OrderBy(mod => mod.Manifest.Name, StringComparer.OrdinalIgnoreCase).ThenBy(mod => mod.Id, StringComparer.Ordinal).ThenBy(mod => mod.Repository, StringComparer.OrdinalIgnoreCase);
 
     private static bool IsProject(string? repository) => string.Equals(repository, GitHub.Project, StringComparison.OrdinalIgnoreCase);
 
@@ -996,8 +1235,11 @@ public partial class ModsMode(string? opens = null) : GameMode
     private readonly record struct RowLook(string Name, string? Value = null, Color? ValueColour = null, string? Second = null, bool SecondLit = false,
         bool Held = false, string? Group = null, bool Ruled = false);
 
-    /// <summary>What a page shows of a mod beside its rows: what its manifest says, its first picture, the version an update would bring, what is wrong with it, and whether it changes play.</summary>
-    private sealed record ModLook(Rebirth.Values.ModManifestData Manifest, Texture2D? Picture, string? Update, IReadOnlyList<string> Wrong, bool ChangesPlay);
+    /// <summary>
+    /// What a page shows of a mod beside its rows: what its manifest says, the picture L and R turned to, which of how many
+    /// pictures it is, the version an update would bring, what is wrong with it, whether it changes play, and each NEEDS met.
+    /// </summary>
+    private sealed record ModLook(Rebirth.Values.ModManifestData Manifest, Texture2D? Picture, int At, int Pictures, string? Update, IReadOnlyList<string> Wrong, bool ChangesPlay, IReadOnlyList<string> Met);
 
     /// <summary>Lays the page shown, the cursor on <paramref name="row"/>: the first under its heading in the menus' look; the pictures over the whole screen; any other in the frame.</summary>
     private void ShowRows(int row)
@@ -1027,7 +1269,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             return;
         }
 
-        (_corner ?? throw NotShown()).Show([.. CornerOf().Select(each => each.Button)]);
+        ShowCorner();
         _heading = OptionsMenuLook.Heading(Session, _data ?? throw NotShown(), HeadingOf(Page.Top), 0, OptionsMenuLook.ScreenWidth);
         layer.AddChild(_heading);
         _rows = new MenuRows([.. _shown.Select(each => new MenuRows.Row(RowWords(each)))], OptionsMenuLook.NameX, null);
@@ -1053,7 +1295,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         var root = _framed = new Control { Name = "Framed", MouseFilter = Control.MouseFilterEnum.Ignore };
         layer.AddChild(root);
         layer.MoveChild(root, _measure.GetIndex());
-        (_corner ?? throw NotShown()).Show([.. CornerOf().Select(each => each.Button)]);
+        ShowCorner();
 
         const int Cell = OptionsPieces.Cell;
         Rect2 display = ScreenLayer.WholeDisplayAround(root);
@@ -1112,7 +1354,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         int chosen = details ? -1 : _row;
         string words = details ? (ManifestShown()?.Description ?? "").ToUpperInvariant() : _said ?? RowAbout(_shown[_row]) ?? "";
         IReadOnlyList<string> lines = OptionsPieces.Wrapped(pieces.Rows, words, x1 - x0 - 12);
-        int asked = (_entry is not null ? 2 : 0) + (_measure.Visible ? 1 : 0);
+        int asked = _measure.Visible ? 1 : 0;
         int wordsRoom = details ? 2 * WordsStep + 10 : lines.Count + asked > 0 ? (lines.Count + asked) * WordsStep + 10 : 0;
         int fit = looks.Count, first;
         while (true)
@@ -1165,11 +1407,8 @@ public partial class ModsMode(string? opens = null) : GameMode
         for (int k = 0; k < lines.Count; k++)
             root.AddChild(pieces.Written($"Line{k}", lines[k], pieces.Rows, pieces.Dim, x0 + 4, at + 8 + k * WordsStep));
         int after = at + 8 + lines.Count * WordsStep;
-        if (_entry is { } entry)
-        {
-            (entry.Position, entry.Size) = (new Vector2(x0 + 2, after - 2), new Vector2(x1 - x0 - 4, entry.Size.Y));
-            after += 2 * WordsStep;
-        }
+        if (_entry is { } entry && _places.TryGetValue(_row, out Rect2 asking))
+            (entry.Position, entry.Size) = (asking.Position, asking.Size);
 
         (_measure.Position, _measure.Size) = (new Vector2(x0 + 4, after), new Vector2(x1 - x0 - 8, MeasureHeight));
         int middle = (x0 + x1) / 2;
@@ -1235,7 +1474,11 @@ public partial class ModsMode(string? opens = null) : GameMode
     private static void AddHeading(Control root, string heading, int x, int y, int end) =>
         root.AddChild(OptionsMenuLook.Words("Heading", Shortened(heading, (end - x) / OptionsMenuLook.CellWidth), OptionsMenuLook.Lettering.Large, x, y));
 
-    /// <summary>A mod's first picture, filling <paramref name="width"/> by <paramref name="height"/> at (<paramref name="x"/>, <paramref name="y"/>) inside a rule; NO PICTURE where it has none, or none yet.</summary>
+    /// <summary>
+    /// A mod's picture L and R turned to, filling <paramref name="width"/> by <paramref name="height"/> at
+    /// (<paramref name="x"/>, <paramref name="y"/>) inside a rule, NO PICTURE where it has none, or none yet; over its foot,
+    /// where the mod has more than one, a strip with L at its left, which of how many it is in its middle and R at its right.
+    /// </summary>
     private void AddPicture(Control root, ModLook? mod, int x, int y, int width, int height)
     {
         OptionsPieces pieces = _pieces ?? throw NotShown();
@@ -1249,11 +1492,26 @@ public partial class ModsMode(string? opens = null) : GameMode
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Position = new Vector2(x, y), Size = new Vector2(width, height),
                 MouseFilter = Control.MouseFilterEnum.Ignore,
             });
-            return;
+        }
+        else
+        {
+            string none = Session.Text.Get("mods_no_picture");
+            root.AddChild(pieces.Written("NoPicture", none, pieces.Headings, pieces.Dim, x + (width - OptionsPieces.WidthOf(pieces.Headings, none)) / 2, y + height / 2 - 4));
         }
 
-        string none = Session.Text.Get("mods_no_picture");
-        root.AddChild(pieces.Written("NoPicture", none, pieces.Headings, pieces.Dim, x + (width - OptionsPieces.WidthOf(pieces.Headings, none)) / 2, y + height / 2 - 4));
+        if (mod is not { Pictures: > 1 })
+            return;
+        int strip = y + height - StripHeight;
+        root.AddChild(OptionsPieces.Rect("Strip", new Rect2I(x, strip, width, StripHeight), new Color(0, 0, 0, 0.8f)));
+        string count = Session.Text.Get("mods_preview_count", ("at", $"{mod.At + 1}"), ("count", $"{mod.Pictures}"));
+        root.AddChild(pieces.Written("Count", count, pieces.Headings, pieces.White, x + (width - OptionsPieces.WidthOf(pieces.Headings, count)) / 2, strip + 1));
+        TitleMark mark = CornerButtons.MarkNow();
+        foreach ((string control, bool left) in new[] { (Data.Controls.L, true), (Data.Controls.R, false) })
+        {
+            (Node2D cap, Rect2 area, _) = CornerButtons.Lay(Session, _lettering, null, control, "", mark, 0, strip + 1);
+            cap.Position = new Vector2(left ? x + 2 - area.Position.X : x + width - 2 - area.End.X + CornerButtons.MarkGap, 0);
+            root.AddChild(cap);
+        }
     }
 
     /// <summary>
@@ -1282,6 +1540,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         facts.AddRange(mod.Wrong.Select(wrong => (wrong, pieces.Lit)));
         if (mod.ChangesPlay)
             facts.Add((Session.Text.Get("mods_changes_play"), pieces.White));
+        facts.AddRange(mod.Met.Select(met => (met, pieces.White)));
         foreach ((string words, Color colour) in facts)
         {
             if (words.Length == 0)
@@ -1315,60 +1574,89 @@ public partial class ModsMode(string? opens = null) : GameMode
         };
     }
 
-    /// <summary>What a page shows of <paramref name="mod"/>, installed: that it is set aside, as it is wrong, and each mod it needs that is missing.</summary>
+    /// <summary>
+    /// What a page shows of <paramref name="mod"/>, installed: that it is set aside, as it is wrong, each mod it needs that
+    /// is not there and why, the game versions it is made for where they do not take this game, and each NEEDS that is met.
+    /// </summary>
     private ModLook LookOf(InstalledMod mod)
     {
-        bool aside = mod.Unread is not null || Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id);
-        return new ModLook(mod.Manifest, FirstPictureOf(mod), NewerOf(mod)?.Manifest.Version, [.. aside ? [Session.Text.Get("mods_set_aside")] : Array.Empty<string>(), .. MissingOf(mod.Manifest)], mod.ChangesPlay);
+        bool aside = IsSetAside(mod);
+        bool forGame = Mods.IsMadeForGame(mod);
+        (Texture2D? picture, int at, int count) = PictureOf(mod);
+        return new ModLook(mod.Manifest, picture, at, count, NewerOf(mod)?.Manifest.Version,
+            [.. aside ? [Session.Text.Get("mods_failed", ("why", WhyAside(mod)))] : Array.Empty<string>(), .. WrongOf(mod.Manifest, forGame)], mod.ChangesPlay, MetOf(mod.Manifest));
     }
 
-    /// <summary>What a page shows of <paramref name="offered"/>: the version it brings where it is newer than the one installed, and each mod it needs that is missing.</summary>
-    private ModLook LookOf(RepositoryMod offered) => new(offered.Manifest, FirstPictureOf(offered),
-        InstalledAs(offered.Id) is { } installed && NewerThan(offered, installed) ? offered.Manifest.Version : null, [.. MissingOf(offered.Manifest)], false);
+    /// <summary>
+    /// What a page shows of <paramref name="offered"/>: the version it brings where it is newer than the one installed, each
+    /// mod it needs that is not there, the game versions it is made for where it is not for this game, and each NEEDS met.
+    /// </summary>
+    private ModLook LookOf(RepositoryMod offered)
+    {
+        (Texture2D? picture, int at, int count) = PictureOf(offered);
+        return new(offered.Manifest, picture, at, count, InstalledAs(offered.Id) is { } installed && NewerThan(offered, installed) ? offered.Manifest.Version : null,
+            [.. WrongOf(offered.Manifest, offered.IsForGame)], false, MetOf(offered.Manifest));
+    }
 
-    /// <summary>NEEDS and the name of each mod the mod <paramref name="manifest"/> describes needs that is missing.</summary>
-    private IEnumerable<string> MissingOf(Rebirth.Values.ModManifestData manifest) =>
-        (manifest.Requires ?? []).Keys.Where(Missing).Select(id => Session.Text.Get("mods_needs", ("name", NameById(id))));
+    /// <summary>Each NEEDS of the mod <paramref name="manifest"/> describes that is met, with the versions it takes.</summary>
+    private IReadOnlyList<string> MetOf(Rebirth.Values.ModManifestData manifest) => [.. NeedsOf(manifest).Where(need => need.State == NeedState.Met).Select(NeedWords)];
 
     /// <summary>The mod offered that is a newer version of <paramref name="mod"/>, of the mods offered read so far; none where none is.</summary>
     private RepositoryMod? NewerOf(InstalledMod mod) => (_offered ?? []).FirstOrDefault(offered => offered.Id == mod.Id && NewerThan(offered, mod));
 
-    /// <summary>The first picture of <paramref name="mod"/>, installed, read once; none where it has none or it cannot be read.</summary>
-    private Texture2D? FirstPictureOf(InstalledMod mod)
+    /// <summary>Which picture of how many the mod of <paramref name="key"/>, with <paramref name="count"/>, shows: the one L and R turned to, its first where it was not the mod they turned.</summary>
+    private int PictureAt(string key, int count)
     {
-        if (_firstPictures.TryGetValue(mod.Id, out Texture2D? known))
-            return known;
-        Texture2D? picture = null;
-        if (mod.Unread is null && mod.Manifest.Previews is { Count: > 0 } paths)
+        if (_pictureOf != key)
+            (_pictureOf, _pictureAt) = (key, 0);
+        return count == 0 ? 0 : (_pictureAt % count + count) % count;
+    }
+
+    /// <summary>The picture of <paramref name="mod"/>, installed, L and R turned to, read once, which it is and of how many; none where it has none or it cannot be read.</summary>
+    private (Texture2D? Picture, int At, int Count) PictureOf(InstalledMod mod)
+    {
+        IReadOnlyList<string> paths = mod.Unread is null ? mod.Manifest.Previews ?? [] : [];
+        int at = PictureAt(mod.Id, paths.Count);
+        if (paths.Count == 0)
+            return (null, 0, 0);
+        if (!_pictures.TryGetValue((mod.Id, at), out Texture2D? picture))
         {
             try
             {
-                picture = ImageTexture.CreateFromImage(PreviewOf(mod, paths[0]));
+                picture = ImageTexture.CreateFromImage(PreviewOf(mod, paths[at]));
             }
             catch (ContentException)
             {
                 picture = null;
             }
+
+            _pictures[(mod.Id, at)] = picture;
         }
 
-        return _firstPictures[mod.Id] = picture;
+        return (picture, at, paths.Count);
     }
 
-    /// <summary>The first picture of <paramref name="offered"/>, once its pictures are brought, which this begins; none until then, or where it has none.</summary>
-    private Texture2D? FirstPictureOf(RepositoryMod offered)
+    /// <summary>
+    /// The picture of <paramref name="offered"/> L and R turned to, once its pictures are brought, which this begins; which
+    /// it is and of how many, as its manifest counts them until they are brought; none until then, or where it has none.
+    /// </summary>
+    private (Texture2D? Picture, int At, int Count) PictureOf(RepositoryMod offered)
     {
         string key = KeyOf(offered);
-        if (_firstPictures.TryGetValue(key, out Texture2D? known))
-            return known;
-        if (offered.Manifest.Previews is not { Count: > 0 })
-            return null;
+        if (offered.Manifest.Previews is not { Count: > 0 } paths)
+            return (null, PictureAt(key, 0), 0);
         if (!_offeredPreviews.TryGetValue(key, out IReadOnlyList<Image>? brought))
         {
             Bring(offered);
-            return null;
+            return (null, PictureAt(key, paths.Count), paths.Count);
         }
 
-        return _firstPictures[key] = brought.Count > 0 ? ImageTexture.CreateFromImage(brought[0]) : null;
+        int at = PictureAt(key, brought.Count);
+        if (brought.Count == 0)
+            return (null, 0, 0);
+        if (!_pictures.TryGetValue((key, at), out Texture2D? picture))
+            picture = _pictures[(key, at)] = ImageTexture.CreateFromImage(brought[at]);
+        return (picture, at, brought.Count);
     }
 
     /// <summary>Begins bringing the pictures of <paramref name="offered"/> quietly, unless they are being brought already.</summary>
@@ -1437,24 +1725,32 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Act.OpenInstalled:
                 InstalledMod mod = Mods.Find(Key(row));
                 RepositoryMod? newer = NewerOf(mod);
-                return new(NameOf(mod.Manifest), OnOff(mod.On), OnColour(mod.On),
+                if (IsSetAside(mod))
+                    return new(NameOf(mod.Manifest), Words("mods_set_aside"), pieces.Lit);
+                return new(NameOf(mod.Manifest), OnOff(IsShownOn(mod)), OnColour(IsShownOn(mod)),
                     newer is null ? mod.Manifest.Version.ToUpperInvariant() : Session.Text.Get("mods_update_offered", ("name", newer.Manifest.Version.ToUpperInvariant())), newer is not null);
             case Act.OpenOffered:
                 RepositoryMod offered = OfferedOf(Key(row));
                 InstalledMod? installed = InstalledAs(offered.Id);
-                return installed is null ? new(NameOf(offered.Manifest), offered.Manifest.Version.ToUpperInvariant(), pieces.Dim, Ruled: afterFind)
+                return installed is null && !offered.IsForGame ? new(NameOf(offered.Manifest), Session.Text.Get("mods_not_for", ("version", (_running?.Text ?? "").ToUpperInvariant())), pieces.Lit, Ruled: afterFind)
+                    : installed is null ? new(NameOf(offered.Manifest), offered.Manifest.Version.ToUpperInvariant(), pieces.Dim, Ruled: afterFind)
                     : NewerThan(offered, installed) ? new(NameOf(offered.Manifest), Session.Text.Get("mods_update_offered", ("name", offered.Manifest.Version.ToUpperInvariant())), pieces.Lit, Ruled: afterFind)
                     : new(NameOf(offered.Manifest), Words("mods_installed_list"), Ruled: afterFind);
             case Act.Switch:
-                bool on = Mods.Find(KeyShown()).On;
-                return new(Words("mods_switched_on"), OnOff(on), OnColour(on));
+                InstalledMod switched = Mods.Find(KeyShown());
+                return IsSetAside(switched) ? new(Words("mods_switched_on"), Words("mods_set_aside"), pieces.Lit)
+                    : new(Words("mods_switched_on"), OnOff(IsShownOn(switched)), OnColour(IsShownOn(switched)), Held: IsHeldOff(switched));
             case Act.SwitchOption:
                 InstalledOption option = OptionOf(row);
-                return new(option.Name.ToUpperInvariant(), OnOff(option.On), OnColour(option.On), Group: Words("menu_options"));
+                return new(option.Name.ToUpperInvariant(), OnOff(option.On), OnColour(option.On), Held: !IsLive(Mods.Find(KeyShown())), Group: Words("menu_options"));
+            case Act.OfferedOption:
+                Rebirth.Values.ModOptionData offeredOption = OfferedOptionOf(row);
+                return new(offeredOption.Name.ToUpperInvariant(), OnOff(offeredOption.On), Held: true, Group: Words("menu_options"));
             case Act.OpenPage:
                 return new(ScriptedScreen.Read(Session.Content, Key(row)).Name.ToUpperInvariant(), Group: group);
             case Act.Needs:
-                return new(Session.Text.Get("mods_needs", ("name", NameById(Key(row)))), Held: !Missing(Key(row)), Group: group);
+                ModNeed need = NeedShown(Key(row));
+                return new(NeedWords(need), Held: need.State == NeedState.Met, Group: group);
             case Act.Details:
                 return new(Words("mods_details"), Group: group);
             case Act.Previews:
@@ -1462,13 +1758,16 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Act.Tag:
                 return new(Words("mods_tag"), (_tag ?? Words("mods_all")).ToUpperInvariant());
             case Act.Search:
-                return new(Words("mods_find"), _search.Length == 0 ? null : _search.ToUpperInvariant());
+                return new(Words("mods_find"), $"{(_entry is { } searching ? searching.Text : _search.ToUpperInvariant())}_");
             case Act.Repository:
                 int offers = (_offered ?? []).Count(each => string.Equals(each.Repository, Key(row), StringComparison.OrdinalIgnoreCase));
+                if (_offered is not null && _notFound.Contains(Key(row)))
+                    return new(Key(row).ToUpperInvariant(), Words("mods_not_found"), pieces.Lit);
                 return new(Key(row).ToUpperInvariant(), _offered is null ? null
                     : offers == 1 ? Words("mods_repository_mod") : Session.Text.Get("mods_repository_mods", ("count", $"{offers}")), pieces.Dim);
             case Act.AddRepository:
-                return new(Words("mods_add"), Words("mods_owner_name"), pieces.Dim, Ruled: true);
+                return _entry is { } typing ? new(Words("mods_add"), $"{typing.Text}_", Ruled: true)
+                    : new(Words("mods_add"), Words("mods_owner_name"), pieces.Dim, Ruled: true);
             case Act.Yes:
                 return new(Words("title_menu_yes"));
             case Act.No:
@@ -1484,15 +1783,25 @@ public partial class ModsMode(string? opens = null) : GameMode
     /// <summary>What a row of a page in the frame does, said under the rows while the cursor is on it; none where nothing need be said.</summary>
     private string? RowAbout(Row row) => row.Act switch
     {
-        Act.OpenInstalled => Mods.Find(Key(row)) is var mod && (mod.Unread is not null || Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id))
-            ? Session.Text.Get("mods_set_aside") : mod.Manifest.Description?.ToUpperInvariant(),
+        Act.OpenInstalled => Mods.Find(Key(row)) is var mod && IsSetAside(mod)
+            ? $"{Session.Text.Get("mods_failed", ("why", WhyAside(mod)))}." : mod.Manifest.Description?.ToUpperInvariant(),
         Act.OpenOffered => OfferedOf(Key(row)).Manifest.Description?.ToUpperInvariant(),
-        Act.Switch => Session.Text.Get("mods_about_switch"),
-        Act.SwitchOption => OptionOf(row).Description?.ToUpperInvariant(),
+        Act.Switch when IsSetAside(Mods.Find(KeyShown())) => Session.Text.Get("mods_failed_held", ("why", WhyAside(Mods.Find(KeyShown())))),
+        Act.Switch when !Mods.IsMadeForGame(Mods.Find(KeyShown())) => Session.Text.Get("mods_held_game",
+            ("versions", GameVersionsOf(Mods.Find(KeyShown()).Manifest)), ("version", (_running?.Text ?? "").ToUpperInvariant())),
+        Act.Switch => SwitchingOn(KeyShown()).Blocking is { } unmet && IsHeldOff(Mods.Find(KeyShown()))
+            ? Session.Text.Get("mods_held_needs", ("name", NameById(unmet.Id)), ("versions", InWords(unmet.Versions)), ("why", WhyNotMet(unmet)))
+            : Session.Text.Get("mods_about_switch"),
+        Act.SwitchOption => IsLive(Mods.Find(KeyShown())) ? OptionOf(row).Description?.ToUpperInvariant()
+            : Session.Text.Get(IsSetAside(Mods.Find(KeyShown())) ? "mods_option_locked_aside" : "mods_option_locked_off"),
+        Act.OfferedOption => InstalledAs(OfferedShown().Id) is not null ? Session.Text.Get("mods_option_on_its_page")
+            : string.Join(" ", new[] { OfferedOptionOf(row).Description?.ToUpperInvariant(), Session.Text.Get("mods_option_once_installed") }.Where(words => !string.IsNullOrEmpty(words))),
+        Act.Needs => NeedShown(Key(row)) is { State: not NeedState.Met } unmet ? $"{WhyNotMet(unmet)}." : null,
         Act.Details => Session.Text.Get("mods_about_details"),
         Act.Previews => Session.Text.Get("mods_about_pictures"),
         Act.Tag => Session.Text.Get("mods_about_tag"),
         Act.Search => Session.Text.Get("mods_about_find"),
+        Act.Repository when _offered is not null && _notFound.Contains(Key(row)) => Session.Text.Get("mods_nothing_at", ("repository", Key(row).ToUpperInvariant())),
         Act.Repository => Session.Text.Get(IsProject(row.Key) ? "mods_about_project" : "mods_about_repository"),
         Act.AddRepository => Session.Text.Get("mods_about_add"),
         Act.Yes when _askFrom == Page.Repositories => Session.Text.Get("mods_about_remove_yes", ("repository", KeyShown().ToUpperInvariant())),
@@ -1521,13 +1830,14 @@ public partial class ModsMode(string? opens = null) : GameMode
                 looks.Add(new(Session.Text.Get(key), value.ToUpperInvariant(), wrong ? pieces.Lit : pieces.Dim));
         }
 
-        IReadOnlyList<string> needs = [.. (manifest.Requires ?? []).Keys];
+        IReadOnlyList<ModNeed> needs = NeedsOf(manifest);
+        bool forGame = _from == Page.InstalledMod ? Mods.IsMadeForGame(Mods.Find(KeyShown())) : OfferedShown().IsForGame;
         Add("mods_detail_version", manifest.Version);
         Add("mods_detail_by", manifest.Author);
-        Add("mods_detail_game", manifest.GameVersions);
+        Add("mods_detail_game", GameVersionsOf(manifest), wrong: !forGame);
         Add("mods_detail_from", manifest.Source);
         Add("mods_detail_tags", string.Join(", ", manifest.Tags ?? []));
-        Add("mods_detail_needs", string.Join(", ", needs.Select(NameById)), wrong: needs.Any(Missing));
+        Add("mods_detail_needs", string.Join(", ", needs.Select(need => $"{NameById(need.Id)} {InWords(need.Versions)}")), wrong: needs.Any(need => need.State != NeedState.Met));
         Add("mods_detail_not_with", string.Join(", ", (manifest.Conflicts ?? []).Select(NameById)));
         if (_from == Page.InstalledMod && Mods.Find(KeyShown()).ChangesPlay)
             looks.Add(new(Session.Text.Get("mods_changes_play")));
@@ -1548,7 +1858,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         }
     }
 
-    /// <summary>Shows <paramref name="pictures"/>, the previews of the mod shown, from the first; with none, says so and stays.</summary>
+    /// <summary>Shows <paramref name="pictures"/>, the previews of the mod shown, from the one L and R turned to; with none, says so and stays.</summary>
     private void OpenPreviews(IReadOnlyList<Image> pictures)
     {
         // Pictures that could not be brought leave the page as it is, saying so.
@@ -1558,49 +1868,77 @@ public partial class ModsMode(string? opens = null) : GameMode
             return;
         }
 
-        (_from, _previews, _previewAt) = (_page, pictures, 0);
+        (_from, _previews, _previewAt) = (_page, pictures, Math.Clamp(ModShown()?.At ?? 0, 0, pictures.Count - 1));
         Open(Page.Preview, _key, 0);
     }
 
-    /// <summary>On the page of a mod's previews, shows the next on a press, a tap or a swipe, and the one before the other way.</summary>
+    /// <summary>
+    /// On the page of a mod's previews, goes back by the corner's BACK; shows the one before by L, a tap on the corner's L,
+    /// or a swipe or press the other way, and the next by R, a press, any other tap or a swipe; the mod's page then shows
+    /// the one shown last.
+    /// </summary>
     private ModsMode StepPreview(GameInput input)
     {
-        int by = input.WasAsked(GameAction.MenuRight) || input.WasAsked(GameAction.MenuDown) || input.WasPressed(GameAction.Confirm)
-            || input.Pointer.Tapped || input.Pointer.Swiped == Swipe.Left ? 1
-            : input.WasAsked(GameAction.MenuLeft) || input.WasAsked(GameAction.MenuUp) || input.Pointer.Swiped == Swipe.Right ? -1 : 0;
+        CornerButtons corner = _corner ?? throw NotShown();
+        if (corner.Pressed(input, Data.Controls.B))
+            return GoBack();
+        int by = corner.TapsMark(input, Data.Controls.L) ? -1
+            : input.WasPressed(Data.Actions.MenuPageRight) || input.WasAsked(GameAction.MenuRight) || input.WasAsked(GameAction.MenuDown)
+            || input.WasPressed(GameAction.Confirm) || input.Pointer.Tapped || input.Pointer.Swiped == Swipe.Left ? 1
+            : input.WasPressed(Data.Actions.MenuPageLeft) || input.WasAsked(GameAction.MenuLeft) || input.WasAsked(GameAction.MenuUp)
+            || input.Pointer.Swiped == Swipe.Right ? -1 : 0;
         if (by == 0 || _previews.Count < 2)
             return this;
         Sound(menu => menu.MoveSound);
-        _previewAt = (_previewAt + by + _previews.Count) % _previews.Count;
-        ShowRows(0);
+        _pictureAt = _previewAt = (_previewAt + by + _previews.Count) % _previews.Count;
+        ShowPreview();
         return this;
     }
 
     /// <summary>
     /// Shows the preview picture reached over the whole screen, as it is or enlarged the most whole number of times that
-    /// fits, one larger than the screen by its middle, and which of how many it is beneath it.
+    /// fits, one larger than the screen by its middle; the corner says which of how many it is.
     /// </summary>
     private void ShowPreview()
     {
         ScreenLayer layer = _layer ?? throw NotShown();
-        (_corner ?? throw NotShown()).Show([]);
+        ShowCorner();
         Image image = _previews[_previewAt];
         int times = Math.Max(1, Math.Min(OptionsMenuLook.ScreenWidth / image.GetWidth(), OptionsMenuLook.ScreenHeight / image.GetHeight()));
         Vector2I size = image.GetSize() * times;
-        _picture = new TextureRect
+        // Turning to another picture shows it in the place of the one before.
+        if (_picture is null)
         {
-            Name = "Preview",
-            Texture = ImageTexture.CreateFromImage(image),
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.Scale,
-            Size = size,
-            Position = new Vector2((OptionsMenuLook.ScreenWidth - size.X) / 2, (OptionsMenuLook.ScreenHeight - size.Y) / 2),
-        };
-        layer.AddChild(_picture);
-        _said = _previews.Count > 1 ? Session.Text.Get("mods_preview_count", ("at", $"{_previewAt + 1}"), ("count", $"{_previews.Count}")) : null;
-        ShowLines();
+            _picture = new TextureRect
+            {
+                Name = "Preview", TextureFilter = CanvasItem.TextureFilterEnum.Nearest, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.Scale,
+            };
+            layer.AddChild(_picture);
+        }
+
+        (_picture.Texture, _picture.Size) = (ImageTexture.CreateFromImage(image), size);
+        _picture.Position = new Vector2((OptionsMenuLook.ScreenWidth - size.X) / 2, (OptionsMenuLook.ScreenHeight - size.Y) / 2);
     }
+
+    /// <summary>The option of the mod offered shown that <paramref name="row"/> names.</summary>
+    private Rebirth.Values.ModOptionData OfferedOptionOf(Row row) => (OfferedShown().Manifest.Options ?? []).FirstOrDefault(option => option.Id == Key(row))
+        ?? throw new KeyNotFoundException($"The mod offered \"{OfferedShown().Id}\" has no option \"{Key(row)}\".");
+
+    /// <summary>
+    /// What is wrong with <paramref name="mod"/>, set aside, in a line without its last full stop: in the game's words
+    /// where its failure names them, else the first line of the failure's own; none where it has no failure.
+    /// </summary>
+    private string WhyAside(InstalledMod mod) =>
+        ((mod.Unread ?? Mods.AllSetAside.FirstOrDefault(wrong => wrong.Mod == mod.Id)) is not { } failure ? ""
+        : failure.Words is { } words ? Session.Text.Get(words.Name, [.. words.Given.Select(given => (given.Item1, given.Item2.ToUpperInvariant()))])
+        : (failure.Problem ?? "").Split('\n')[0].ToUpperInvariant()).TrimEnd('.');
+
+    /// <summary>Whether <paramref name="mod"/> is set aside: it cannot be read, or something in it is wrong.</summary>
+    private bool IsSetAside(InstalledMod mod) => mod.Unread is not null || Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id);
+
+    /// <summary>Whether <paramref name="mod"/> is played with, so its settings may change: switched on and not set aside.</summary>
+    private bool IsLive(InstalledMod mod) => IsShownOn(mod) && !IsSetAside(mod);
 
     /// <summary>The option of the mod shown that <paramref name="row"/> names.</summary>
     private InstalledOption OptionOf(Row row) => Mods.Find(KeyShown()).Options.FirstOrDefault(option => option.Id == Key(row))
@@ -1610,9 +1948,6 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>A mod's name as the page shows it, in capitals, as the lettering draws them.</summary>
     private static string NameOf(Rebirth.Values.ModManifestData manifest) => manifest.Name.ToUpperInvariant();
-
-    /// <summary>As much of <paramref name="words"/> as <paramref name="letters"/> characters hold.</summary>
-    private static string Fitted(string words, int letters) => words.Length <= letters ? words : words[..letters];
 
     /// <summary>
     /// A name in <paramref name="letters"/> characters: whole where it fits, else as many of its whole words as fit with
@@ -1704,7 +2039,7 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// Writes what was last said, or else what the row the cursor is on is: on the first page, under its rows with how
-    /// many each holds; on the pictures' page, which of how many it shows, beneath it; on a page in the frame, under its
+    /// many each holds; on a page in the frame, under its
     /// rows, as it is drawn again.
     /// </summary>
     private void ShowLines()
@@ -1720,20 +2055,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         }
 
         if (_page != Page.Preview)
-        {
             ShowFramed();
-            return;
-        }
-
-        IReadOnlyList<string> lines = OptionsMenuLook.Wrapped(_said ?? "", LineLetters);
-        for (int at = 0; at < Math.Min(lines.Count, 2); at++)
-        {
-            string text = Fitted(lines[at], LineLetters);
-            int x = (OptionsMenuLook.ScreenWidth - text.Length * OptionsMenuLook.CellWidth) / 2;
-            Label line = OptionsMenuLook.Words($"Line{at}", text, OptionsMenuLook.Lettering.Small, x, LinesY + at * LineStep);
-            layer.AddChild(line);
-            _lines.Add(line);
-        }
     }
 
     /// <summary>Where the first page's rows' block ends across: past its longest name by <see cref="CountRoom"/>, within the screen.</summary>

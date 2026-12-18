@@ -317,6 +317,253 @@ public sealed partial class ExampleModChecks
         Expect.True(Everything(play.Session.Mode).OfType<Godot.Label>().Any(label => label.Text.Contains("A.PNG", StringComparison.Ordinal)), "it names the file");
     }
 
+    /// <summary>
+    /// L and R turn a mod's pictures on its page, the strip over the picture saying which of how many it is; its pictures
+    /// over the whole screen begin from the one turned to, and the page shows the one shown there last.
+    /// </summary>
+    [Check]
+    public void LAndRTurnAModsPicturesOnItsPageAndOverTheScreen()
+    {
+        using var play = new ModPlaying(static () => new ModsMode("m"), mods => mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"m\", \"name\": \"M\", \"version\": \"1\", \"game_versions\": \"0\", \"previews\": [\"a.png\", \"b.png\"] }");
+            File.WriteAllBytes(InstalledMods.PlaceIn(folder, "a.png"), Godot.Image.CreateEmpty(300, 240, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
+            File.WriteAllBytes(InstalledMods.PlaceIn(folder, "b.png"), Godot.Image.CreateEmpty(200, 300, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
+        }));
+        // A page drawn again leaves the one before until the frame ends: what is shown is what nothing above is freed of.
+        static bool Live(Godot.Node node)
+        {
+            for (Godot.Node? at = node; at is not null; at = at.GetParent())
+            {
+                if (at.IsQueuedForDeletion())
+                    return false;
+            }
+
+            return true;
+        }
+
+        string Count() => Everything(play.Session.Mode).OfType<Godot.Label>().Single(label => label.Name == "Count" && Live(label)).Text;
+        play.Run(60);
+        Expect.Equal("1 OF 2", Count());
+        play.Press(Game.Data.Actions.MenuPageRight);
+        Expect.Equal("2 OF 2", Count());
+        play.Press(Game.Data.Actions.MenuPageRight);
+        Expect.Equal("1 OF 2", Count());
+        play.Press(Game.Data.Actions.MenuPageLeft);
+        Expect.Equal("2 OF 2", Count());
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.Confirm);
+        Godot.Vector2 Shown() => Everything(play.Session.Mode).OfType<Godot.TextureRect>().Single(shown => shown.Name == "Preview" && Live(shown)).Size;
+        Expect.Equal(new Godot.Vector2(200, 300), Shown());
+        play.Press(Game.Data.Actions.MenuPageLeft);
+        Expect.Equal(new Godot.Vector2(300, 240), Shown());
+        play.Press(GameAction.Cancel);
+        Expect.Equal("1 OF 2", Count());
+    }
+
+    /// <summary>
+    /// While a repository is typed on ADD, a tap on the row keeps the typing, as it brings back a touch screen's keyboard;
+    /// a controller's cancel or a tap off the row puts it away and gives the page back; a key's cancel is a letter typed.
+    /// </summary>
+    [Check]
+    public void TypingIsPutAwayByAControllersCancelOrATapOffItsRow()
+    {
+        using var play = new ModPlaying(static () => new ModsMode(), static _ => { });
+        Godot.LineEdit? Typing() => Everything(play.Session.Mode).OfType<Godot.LineEdit>().SingleOrDefault(entry => !entry.IsQueuedForDeletion());
+        void Ask()
+        {
+            play.Press(GameAction.MenuDown);
+            play.Press(GameAction.Confirm);
+            play.Run(30);
+            Expect.True(Typing() is not null, "ADD asks for a repository");
+        }
+
+        void Tap(Godot.Vector2 at)
+        {
+            play.Session.Step(new GameInput([], [], pointer: new Pointer(new Godot.Vector2I(Godot.Mathf.FloorToInt(at.X), Godot.Mathf.FloorToInt(at.Y)), Moved: true, Pressed: true, Back: false, Wheel: 0, Tapped: true)));
+            play.Run(1);
+        }
+
+        play.Run(60);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.Confirm);
+        play.Run(30);
+        Ask();
+        Godot.LineEdit entry = Typing()!;
+        Tap(entry.GetGlobalTransformWithCanvas() * (entry.Size / 2));
+        Expect.True(Typing() is not null, "a tap on the row keeps the typing");
+        play.Session.Step(new GameInput([GameAction.Cancel], [GameAction.Cancel], ["key:C"]));
+        play.Run(1);
+        Expect.True(Typing() is not null, "a key's cancel is a letter typed");
+        play.Session.Step(new GameInput([GameAction.Cancel], [GameAction.Cancel], ["face:0"]));
+        play.Run(1);
+        Expect.True(Typing() is null, "a controller's cancel puts it away");
+        Expect.True(play.Session.Mode is ModsMode, $"{play.Session.Mode.GetType().Name} follows");
+        play.Press(GameAction.MenuUp);
+        Ask();
+        Tap(new Godot.Vector2(2, 2));
+        Expect.True(Typing() is null, "a tap off the row puts it away");
+        play.Press(GameAction.MenuUp);
+        Ask();
+        play.Session.Step(new GameInput([], [], pointer: new Pointer(new Godot.Vector2I(2, 2), Moved: false, Pressed: false, Back: true, Wheel: 0)));
+        play.Run(1);
+        Expect.True(Typing() is null, "and so does the pointer's back");
+    }
+
+    /// <summary>Two mods that need each other, both off, are switched on together from either's page, and nothing is set aside.</summary>
+    [Check]
+    public void TwoModsThatNeedEachOtherAreSwitchedOnTogether()
+    {
+        InstalledMods? kept = null;
+        using var play = new ModPlaying(static () => new ModsMode("a"), mods =>
+        {
+            foreach ((string id, string other) in new[] { ("a", "b"), ("b", "a") })
+            {
+                mods.Install(folder => File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                    $"{{ \"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"1.0.0\", \"game_versions\": \"0\", \"requires\": {{ \"{other}\": \"1.0.0\" }} }}"));
+                mods.Switch(id, on: false);
+            }
+
+            kept = mods;
+        });
+        play.Run(60);
+        play.Press(GameAction.Confirm);
+        InstalledMods mods = kept ?? throw new InvalidOperationException("No mods were installed.");
+        Expect.True(mods.Find("a").On && mods.Find("b").On, $"a is {mods.Find("a").On}, b {mods.Find("b").On}");
+        play.Run(2);
+        Expect.Equal("", string.Join("\n", mods.AllSetAside), "nothing is set aside");
+    }
+
+    /// <summary>A controller's confirm, on whatever button its labels put it, opens the row chosen on MODS, and is not taken as the corner's BACK where that button is the cartridge's B.</summary>
+    [Check]
+    public void AControllersConfirmIsNotTakenAsTheCornersBack()
+    {
+        using var play = new ModPlaying(static () => new ModsMode(), static _ => { });
+        play.Run(60);
+        play.Session.Step(new GameInput([GameAction.Confirm], [GameAction.Confirm], ["face:0", Engine.Input.InputMapping.PrintedConfirm]));
+        play.Run(60);
+        Expect.True(play.Session.Mode is ModsMode, $"{play.Session.Mode.GetType().Name} follows");
+        Expect.Equal("Installed", $"{typeof(ModsMode).GetField("_page", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(play.Session.Mode)}", "the page open");
+    }
+
+    /// <summary>
+    /// Going back while a download is under way stops it and goes back, the corner showing BACK while it can; while files are
+    /// written, which cannot be stopped, the corner shows no BACK and going back waits.
+    /// </summary>
+    [Check]
+    public void GoingBackStopsADownloadAndWaitsForFilesWritten()
+    {
+        using var play = new ModPlaying(static () => new ModsMode(), static _ => { });
+        const System.Reflection.BindingFlags Inside = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        string Page() => $"{typeof(ModsMode).GetField("_page", Inside)!.GetValue(play.Session.Mode)}";
+        bool ShowsBack() => Everything(play.Session.Mode).OfType<CornerButtons>().Single(node => !node.IsQueuedForDeletion())
+            .GetChildren().Any(child => child.Name == Game.Data.Controls.B && !child.IsQueuedForDeletion());
+        play.Run(60);
+        play.Press(GameAction.Confirm);
+        Expect.Equal("Installed", Page());
+
+        System.Threading.CancellationToken stopped = default;
+        Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Action>> download = stop =>
+        {
+            stopped = stop;
+            return System.Threading.Tasks.Task.Delay(System.Threading.Timeout.Infinite, stop).ContinueWith<Action>(static _ => static () => { }, System.Threading.CancellationToken.None);
+        };
+        typeof(ModsMode).GetMethod("BeginStoppable", Inside)!.Invoke(play.Session.Mode, [download]);
+        Expect.True(ShowsBack(), "BACK is shown while the download goes on");
+        play.Press(GameAction.Cancel);
+        Expect.True(stopped.IsCancellationRequested, "going back stops the download");
+        Expect.Equal("Top", Page());
+
+        play.Press(GameAction.Confirm);
+        var writing = new System.Threading.Tasks.TaskCompletionSource<Action>();
+        typeof(ModsMode).GetMethod("Begin", Inside)!.Invoke(play.Session.Mode, [writing.Task, null]);
+        Expect.False(ShowsBack(), "no BACK is shown while files are written");
+        play.Press(GameAction.Cancel);
+        Expect.Equal("Installed", Page());
+        writing.SetResult(static () => { });
+        play.Run(1);
+        Expect.True(ShowsBack(), "BACK is shown once they are");
+    }
+
+    /// <summary>A notice too long for the corner beside its buttons is cut short to fit, not left unshown.</summary>
+    [Check]
+    public void ANoticeTooLongForTheCornerIsCutShort()
+    {
+        using var play = new ModPlaying(static () => new ModsMode(), static _ => { });
+        play.Run(60);
+        CornerButtons corner = Everything(play.Session.Mode).OfType<CornerButtons>().Single(node => !node.IsQueuedForDeletion());
+        corner.Show([new CornerButtons.Button(GameAction.Cancel.Name, "menu_back")], new CornerButtons.Notice(new string('W', 400), Godot.Colors.White));
+        Godot.Node2D notice = corner.GetChildren().OfType<Godot.Node2D>().Single(child => child.Name == "Notice");
+        int letters = Everything(notice).Count(node => node.Name == "Letter");
+        Expect.True(letters is > 3 and < 400, $"the notice is cut short to {letters} letters");
+    }
+
+    /// <summary>A mod switched off whose manifest cannot be read can still be switched on from its page, to be told of as it is laid.</summary>
+    [Check]
+    public void AModThatCannotBeReadCanBeSwitchedOn()
+    {
+        InstalledMods? kept = null;
+        using var play = new ModPlaying(static () => new ModsMode("bare"), mods =>
+        {
+            mods.Install(folder => File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+                "{ \"id\": \"bare\", \"name\": \"bare\", \"version\": \"1.0.0\", \"game_versions\": \"0\" }"));
+            mods.Switch("bare", on: false);
+            File.WriteAllText(Path.Combine(mods.Find("bare").Folder, InstalledMods.ManifestFile), "{");
+            mods.ReadAgain();
+            kept = mods;
+        });
+        InstalledMods mods = kept ?? throw new InvalidOperationException("No mods were installed.");
+        Expect.True(mods.Find("bare").Unread is not null, "its manifest cannot be read");
+        play.Run(60);
+        play.Press(GameAction.Confirm);
+        Expect.True(mods.Find("bare").On, "it is switched on");
+    }
+
+    /// <summary>Over the whole screen, a tap on the corner's L shows a mod's picture before, and a tap anywhere else the next.</summary>
+    [Check]
+    public void ATapOnTheCornersLShowsThePictureBefore()
+    {
+        using var play = new ModPlaying(static () => new ModsMode("m"), mods => mods.Install(folder =>
+        {
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"m\", \"name\": \"M\", \"version\": \"1\", \"game_versions\": \"0\", \"previews\": [\"a.png\", \"b.png\", \"c.png\"] }");
+            File.WriteAllBytes(InstalledMods.PlaceIn(folder, "a.png"), Godot.Image.CreateEmpty(300, 240, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
+            File.WriteAllBytes(InstalledMods.PlaceIn(folder, "b.png"), Godot.Image.CreateEmpty(200, 300, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
+            File.WriteAllBytes(InstalledMods.PlaceIn(folder, "c.png"), Godot.Image.CreateEmpty(100, 100, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
+        }));
+        static bool Live(Godot.Node node)
+        {
+            for (Godot.Node? at = node; at is not null; at = at.GetParent())
+            {
+                if (at.IsQueuedForDeletion())
+                    return false;
+            }
+
+            return true;
+        }
+
+        void Tap(Godot.Vector2 at)
+        {
+            play.Session.Step(new GameInput([], [], pointer: new Pointer(new Godot.Vector2I(Godot.Mathf.FloorToInt(at.X), Godot.Mathf.FloorToInt(at.Y)), Moved: true, Pressed: true, Back: false, Wheel: 0, Tapped: true)));
+            play.Run(1);
+        }
+
+        Godot.Vector2 Shown() => Everything(play.Session.Mode).OfType<Godot.TextureRect>().Single(shown => shown.Name == "Preview" && Live(shown)).Size;
+        play.Run(60);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.MenuDown);
+        play.Press(GameAction.Confirm);
+        Expect.Equal(new Godot.Vector2(300, 240), Shown());
+        CornerButtons corner = Everything(play.Session.Mode).OfType<CornerButtons>().Single(Live);
+        Godot.TextureRect left = Everything(corner).OfType<Godot.Node2D>().Single(button => button.Name == Game.Data.Controls.L)
+            .GetChildren().OfType<Godot.Node2D>().First().GetChildren().OfType<Godot.TextureRect>().Last();
+        Tap(left.GetGlobalTransformWithCanvas() * (left.Size / 2));
+        Expect.Equal(new Godot.Vector2(200, 200), Shown());
+        Tap(new Godot.Vector2(20, 20));
+        Expect.Equal(new Godot.Vector2(300, 240), Shown());
+    }
+
     /// <summary>An error in code stops play on the screen of a mod's failure, which names the mod, the file and the line; and so does code the player stops as it goes on without end.</summary>
     [Check]
     public void AFailureOfCodeStopsPlayAndNamesItsLine()
@@ -415,6 +662,17 @@ public sealed partial class ExampleModChecks
             play.Press(GameAction.Confirm);
             Expect.True(session.Mode is TitleMode, $"{says}: {session.Mode.GetType().Name} is in control");
         }
+    }
+
+    /// <summary>Progress a download tells after its page has closed is let go, not shown on the bar freed with the page.</summary>
+    [Check]
+    public void ProgressToldAfterThePageClosesIsLetGo()
+    {
+        var bar = new Godot.ProgressBar { MaxValue = 1, Step = 0 };
+        ModsMode.Measure(bar, 0.25);
+        Expect.Equal(0.25, bar.Value, "the bar shows the progress told while it is there");
+        bar.Free();
+        ModsMode.Measure(bar, 0.5);
     }
 
     private sealed class ModPlaying : IDisposable

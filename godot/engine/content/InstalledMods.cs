@@ -60,6 +60,15 @@ public sealed partial class InstalledMods
     /// <summary>Whether a file, by its path in a mod, is only look or sound.</summary>
     private readonly Func<string, bool> _isLookOrSound;
 
+    /// <summary>
+    /// The version of the game the mods are played in, which a mod not made for is held off; null for a developer's build,
+    /// and for the mods a recording is played with, which take every mod.
+    /// </summary>
+    private readonly NuGetVersion? _running;
+
+    /// <summary>Whether these are the mods a recording is played with, whatever game they are made for (<see cref="CopyTo"/>).</summary>
+    private readonly bool _anyGame;
+
     private readonly List<InstalledMod> _mods = [];
     private readonly List<string> _sources = [];
 
@@ -95,10 +104,11 @@ public sealed partial class InstalledMods
         _isLookOrSound = isLookOrSound;
         Directory.CreateDirectory(_folder);
         string list = Path.Combine(_folder, ListFile);
-        if (!File.Exists(list))
-            return;
         var installed = new Rebirth.Values.InstalledModsData();
-        Read(list, installed.Deserialize);
+        if (File.Exists(list))
+            Read(list, installed.Deserialize);
+        _anyGame = installed.AnyGame == true;
+        _running = _anyGame ? null : NuGetVersion.Running();
         foreach (Rebirth.Values.InstalledModData mod in installed.Mods)
             _mods.Add(LoadFrom(Path.Combine(_folder, mod.Id), mod.Id, mod.On, mod.Options ?? []));
         _sources.AddRange(installed.Sources);
@@ -143,8 +153,37 @@ public sealed partial class InstalledMods
         [.. _mods.Where(IsPlayedWith)
             .SelectMany(mod => mod.Parts(option => option.On && !(playHeld && option.ChangesPlay), own: !(playHeld && mod.OwnFilesChangePlay)))];
 
-    /// <summary>Whether <paramref name="mod"/> is switched on and nothing found wrong with it keeps it out.</summary>
-    private bool IsPlayedWith(InstalledMod mod) => mod.On && mod.Unread is null && !_setAside.ContainsKey(mod.Id);
+    /// <summary>Whether <paramref name="mod"/> is switched on, made for the game running, and nothing found wrong with it keeps it out.</summary>
+    private bool IsPlayedWith(InstalledMod mod) => mod.On && mod.Unread is null && IsMadeForGame(mod) && !_setAside.ContainsKey(mod.Id);
+
+    /// <summary>
+    /// Whether <paramref name="mod"/> is made for the game running: its game versions take the version the game was built
+    /// as. One that is not is held off, whatever its switch, and laid only once a version made for the game takes its place.
+    /// One whose manifest cannot be read is judged by that instead.
+    /// </summary>
+    public bool IsMadeForGame(InstalledMod mod)
+    {
+        ArgumentNullException.ThrowIfNull(mod);
+        return mod.Unread is not null || MadeFor(mod.Manifest.GameVersions, _running);
+    }
+
+    /// <summary>
+    /// Whether a mod made for the game versions <paramref name="gameVersions"/> is made for a game of version
+    /// <paramref name="running"/>: a developer's build, with none, takes every mod; a range that is not a range takes none.
+    /// </summary>
+    public static bool MadeFor(string gameVersions, NuGetVersion? running)
+    {
+        if (running is null)
+            return true;
+        try
+        {
+            return VersionRange.Parse(gameVersions).Takes(running);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// The mods a recording made now is played again with, first first: the parts that change play of those switched on, and
@@ -198,23 +237,17 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// What keeps a mod switched on from being played with whatever its other files hold: that its manifest cannot be read,
-    /// that it is made for game versions that do not take <paramref name="running"/>, the player to update it (#5180), that its
-    /// code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod it needs
-    /// is not on, or that one it cannot be beside is. Null where nothing does.
+    /// that its code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod
+    /// it needs is not on, or that one it cannot be beside is. Null where nothing does.
     /// </summary>
-    /// <param name="api">The version of what the game offers mods' code.</param>
-    /// <param name="running">The version of the game running; null for a developer's build, which every range takes.</param>
-    internal ModFailure? Unfit(int api, NuGetVersion? running)
+    internal ModFailure? Unfit(int api)
     {
-        InstalledMod[] on = [.. _mods.Where(mod => mod.On && !_setAside.ContainsKey(mod.Id))];
+        InstalledMod[] on = [.. _mods.Where(mod => mod.On && IsMadeForGame(mod) && !_setAside.ContainsKey(mod.Id))];
         if (on.FirstOrDefault(mod => mod.Unread is not null) is { } unread)
             return unread.Unread;
         foreach (InstalledMod mod in on)
         {
             ModFailure Wrong(string words, params (string, string)[] given) => new(mod.Id, mod.Manifest.Name, mod.Manifest.Version, null, 0, null, (words, given));
-            // A mod that names no game versions is held to none.
-            if (mod.Manifest.GameVersions.Trim().Length > 0 && !VersionRange.Parse(mod.Manifest.GameVersions).Takes(running))
-                return Wrong("mod_other_game", ("versions", mod.Manifest.GameVersions), ("running", $"{running}"));
             if (mod.Manifest.Api is { } written && written != api)
                 return Wrong("mod_other_api", ("api", $"{written}"), ("offered", $"{api}"));
             foreach ((string id, string versions) in mod.Manifest.Requires ?? [])
@@ -233,7 +266,7 @@ public sealed partial class InstalledMods
     /// <summary>
     /// Another folder of mods, at <paramref name="folder"/>, with <paramref name="play"/> installed there and switched on,
     /// and nothing else, copied from here: what a recording is played with, which plays as it was made only with the
-    /// versions it was made with.
+    /// versions it was made with, whatever game they are made for.
     /// </summary>
     /// <exception cref="InvalidDataException">A mod of them is not installed at its version.</exception>
     public void CopyTo(string folder, IReadOnlyList<RecordedMod> play)
@@ -262,6 +295,7 @@ public sealed partial class InstalledMods
                 On = true,
                 Options = mod.Here.Options.ToDictionary(option => option.Id, option => mod.Recorded.Options.Contains(option.Id)),
             })],
+            AnyGame = true,
         };
         File.WriteAllText(Path.Combine(to, ListFile), list.Serialize());
     }
@@ -590,6 +624,7 @@ public sealed partial class InstalledMods
                 Options = mod.Options.Count == 0 ? null : mod.Options.ToDictionary(option => option.Id, option => option.On),
             })],
             Sources = [.. _sources],
+            AnyGame = _anyGame ? true : null,
         };
         File.WriteAllText(Path.Combine(_folder, ListFile), installed.Serialize());
     }

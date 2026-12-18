@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 using Engine.Content;
 using Godot;
@@ -33,23 +34,25 @@ public static class ModRepository
 
     /// <summary>
     /// The repository <paramref name="named"/>, named in any case, as GitHub writes its name, and the mods it offers to a
-    /// game of version <paramref name="running"/>: each at its newest version made for it, those with none left out.
+    /// game of version <paramref name="running"/>: each at its newest version made for it; one with none made for it at its
+    /// newest version, marked as not for this game (<see cref="RepositoryMod.IsForGame"/>), which is shown but not installed.
     /// </summary>
-    /// <exception cref="IOException">GitHub could not be asked, or did not answer: the repository or its manifest is not there.</exception>
+    /// <exception cref="GitHubNotFoundException">The repository or its manifest is not there.</exception>
+    /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
     /// <exception cref="InvalidDataException">Its manifest is wrong: a mod's id, name, version or range of game versions.</exception>
-    public static async Task<(string Repository, IReadOnlyList<RepositoryMod> Mods)> List(string named, NuGetVersion? running, SceneTree frames)
+    public static async Task<(string Repository, IReadOnlyList<RepositoryMod> Mods)> List(string named, NuGetVersion? running, SceneTree frames, CancellationToken cancel = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(named);
         var found = new Rebirth.Values.GitHubRepositoryData();
-        found.Deserialize(await Text($"{GitHub.Api}/repos/{named}", frames));
+        found.Deserialize(await Text($"{GitHub.Api}/repos/{named}", frames, cancel));
         string repository = found.FullName;
         var commit = new Rebirth.Values.GitHubCommitData();
-        commit.Deserialize(await Text($"{GitHub.Api}/repos/{repository}/commits/HEAD", frames));
+        commit.Deserialize(await Text($"{GitHub.Api}/repos/{repository}/commits/HEAD", frames, cancel));
         var manifest = new Rebirth.Values.ModRepositoryData();
         string path = $"{Folder}/{Manifest}";
         try
         {
-            manifest.Deserialize(await Text(FileOf(repository, commit.Sha, path), frames));
+            manifest.Deserialize(await Text(FileOf(repository, commit.Sha, path), frames, cancel));
         }
         catch (Rebirth.Json.JsonReadException wrong)
         {
@@ -59,13 +62,14 @@ public static class ModRepository
         var offered = new List<RepositoryMod>();
         foreach ((string id, Rebirth.Values.RepositoryModData mod) in manifest.Mods)
         {
-            (NuGetVersion Version, VersionRange Game)[] made = [.. mod.Versions.Select(version => Read(repository, id, version.Key, version.Value)).Where(version => version.Game.Takes(running))];
-            if (made.Length == 0)
+            (NuGetVersion Version, VersionRange Game)[] every = [.. mod.Versions.Select(version => Read(repository, id, version.Key, version.Value))];
+            if (every.Length == 0)
                 continue;
-            (NuGetVersion version, VersionRange game) = made.MaxBy(each => each.Version);
+            (NuGetVersion Version, VersionRange Game)[] made = [.. every.Where(version => version.Game.Takes(running))];
+            (NuGetVersion version, VersionRange game) = (made.Length > 0 ? made : every).MaxBy(each => each.Version);
             try
             {
-                offered.Add(new RepositoryMod(commit.Commit.Tree.Sha, commit.Sha, Described(id, mod, version.Text, game.Text, repository)));
+                offered.Add(new RepositoryMod(commit.Commit.Tree.Sha, commit.Sha, Described(id, mod, version.Text, game.Text, repository)) { IsForGame = made.Length > 0 });
             }
             catch (InvalidDataException wrong)
             {
@@ -102,19 +106,21 @@ public static class ModRepository
     }
 
     /// <summary>
-    /// Installs <paramref name="mod"/> into <paramref name="mods"/>: every file of its version's folder, downloaded at the
-    /// commit it was found at, with its manifest as the repository's gives it. Nothing is changed where it cannot be installed. <paramref name="progress"/> is told how much of it is
-    /// done, from none to all (#4926): the bytes of its files downloaded of all of them, all once they are written.
+    /// Downloads every file of <paramref name="mod"/>'s version's folder, at the commit it was found at, by its path there,
+    /// for <see cref="Install"/>; nothing is changed by it. <paramref name="progress"/> is told how much of it is done, from
+    /// none to all (#4926): the bytes of its files downloaded of all of them.
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">The version's folder is not there, GitHub gave it cut short, it holds a manifest of its own, a submodule or a file Git LFS keeps elsewhere.</exception>
-    public static async Task<InstalledMod> Install(InstalledMods mods, RepositoryMod mod, SceneTree frames, IProgress<double> progress)
+    /// <exception cref="InvalidDataException">It is not made for the running game, the version's folder is not there, GitHub gave it cut short, it holds a manifest of its own, a submodule or a file Git LFS keeps elsewhere.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancel"/> was cancelled before it ended.</exception>
+    public static async Task<IReadOnlyList<(string Path, byte[] Bytes)>> Download(RepositoryMod mod, SceneTree frames, IProgress<double> progress, CancellationToken cancel = default)
     {
-        ArgumentNullException.ThrowIfNull(mods);
         ArgumentNullException.ThrowIfNull(mod);
         ArgumentNullException.ThrowIfNull(progress);
         string repository = mod.Repository;
-        (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames);
+        if (!mod.IsForGame)
+            throw new InvalidDataException($"{repository} offers \"{mod.Id}\" only for game versions {mod.Manifest.GameVersions}.");
+        (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames, cancel);
         if (folder.Tree.FirstOrDefault(entry => entry.Type == "commit") is { } submodule)
             throw new InvalidDataException($"{repository}'s {within}/{submodule.Path} is a submodule, which a mod cannot hold.");
         if (folder.Tree.Any(entry => entry.Path == InstalledMods.ManifestFile))
@@ -131,14 +137,24 @@ public static class ModRepository
             {
                 downloaded += length;
                 progress.Report(total == 0 ? 0 : Math.Min(1, (double)downloaded / total));
-            });
+            }, cancel);
             RefusePointer(bytes, path);
             files.Add((file.Path, bytes));
         }
 
-        InstalledMod installed = await Task.Run(() => mods.Install(staging => Fill(staging, mod.Manifest, files)));
-        progress.Report(1);
-        return installed;
+        return files;
+    }
+
+    /// <summary>
+    /// Installs <paramref name="mod"/> into <paramref name="mods"/> from the <paramref name="files"/> of its version's folder
+    /// (<see cref="Download"/>), with its manifest as the repository's gives it. Nothing is changed where it cannot be installed.
+    /// </summary>
+    /// <exception cref="InvalidDataException">A file lies outside the mod, or what it needs cannot be read.</exception>
+    public static InstalledMod Install(InstalledMods mods, RepositoryMod mod, IReadOnlyList<(string Path, byte[] Bytes)> files)
+    {
+        ArgumentNullException.ThrowIfNull(mods);
+        ArgumentNullException.ThrowIfNull(mod);
+        return mods.Install(staging => Fill(staging, mod.Manifest, files));
     }
 
     /// <summary>
@@ -180,20 +196,20 @@ public static class ModRepository
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
     /// <exception cref="InvalidDataException">A preview is not in the version's folder, is kept by Git LFS, or is no PNG.</exception>
-    public static async Task<IReadOnlyList<Image>> Previews(RepositoryMod mod, SceneTree frames)
+    public static async Task<IReadOnlyList<Image>> Previews(RepositoryMod mod, SceneTree frames, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(mod);
         IReadOnlyList<string> previews = mod.Manifest.Previews ?? [];
         if (previews.Count == 0)
             return [];
-        (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames);
+        (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames, cancel);
         var pictures = new List<Image>();
         foreach (string preview in previews)
         {
             Rebirth.Values.GitHubTreeEntryData file = folder.Tree.FirstOrDefault(entry => entry.Path == preview && entry.Type == "blob")
                 ?? throw new InvalidDataException($"{mod.Repository}'s {within} has no {preview}, which its {Folder}/{Manifest} names as a preview.");
             string path = $"{within}/{preview}";
-            byte[] bytes = await GitHub.Get(FileOf(mod.Repository, mod.Commit, path), frames);
+            byte[] bytes = await GitHub.Get(FileOf(mod.Repository, mod.Commit, path), frames, cancel);
             RefusePointer(bytes, path);
             pictures.Add(PictureOf(bytes, preview));
         }
@@ -213,39 +229,39 @@ public static class ModRepository
     /// <summary>The folder of <paramref name="mod"/>'s version in its repository, by its path there, with everything beneath it.</summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
     /// <exception cref="InvalidDataException">The folder is not there, or GitHub gave it cut short.</exception>
-    private static async Task<(string Within, Rebirth.Values.GitHubTreeData Folder)> VersionFolder(RepositoryMod mod, SceneTree frames)
+    private static async Task<(string Within, Rebirth.Values.GitHubTreeData Folder)> VersionFolder(RepositoryMod mod, SceneTree frames, CancellationToken cancel)
     {
         string repository = mod.Repository;
         string within = $"{Folder}/{mod.Id}/{mod.Manifest.Version}";
         string sha = mod.Tree;
         foreach (string step in within.Split('/'))
         {
-            sha = (await Tree(repository, sha, whole: false, frames)).Tree.FirstOrDefault(entry => entry.Path == step && entry.Type == "tree")?.Sha
+            sha = (await Tree(repository, sha, whole: false, frames, cancel)).Tree.FirstOrDefault(entry => entry.Path == step && entry.Type == "tree")?.Sha
                 ?? throw new InvalidDataException($"{repository} has no folder {within}, which its {Folder}/{Manifest} names.");
         }
 
-        Rebirth.Values.GitHubTreeData folder = await Tree(repository, sha, whole: true, frames);
+        Rebirth.Values.GitHubTreeData folder = await Tree(repository, sha, whole: true, frames, cancel);
         if (folder.Truncated)
             throw new InvalidDataException($"GitHub gave {repository}'s {within} cut short.");
         return (within, folder);
     }
 
     /// <summary>
-    /// Updates <paramref name="mod"/> from the repository its manifest names: installs the version offered there to a game
-    /// of version <paramref name="running"/> where it is newer than the one installed, and gives null where it is not.
-    /// <paramref name="progress"/> is told how much of the install is done (<see cref="Install"/>).
+    /// The version of <paramref name="mod"/> the repository its manifest names offers to a game of version
+    /// <paramref name="running"/>, where it is newer than the one installed; null where it is not.
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">The repository offers no version of it for this game, or it cannot be installed.</exception>
+    /// <exception cref="InvalidDataException">The repository offers no version of it for this game.</exception>
     /// <exception cref="FormatException">The version installed is not a version.</exception>
     /// <exception cref="InvalidOperationException">The mod names no repository.</exception>
-    public static async Task<InstalledMod?> Update(InstalledMods mods, InstalledMod mod, NuGetVersion? running, SceneTree frames, IProgress<double> progress)
+    /// <exception cref="OperationCanceledException"><paramref name="cancel"/> was cancelled before it ended.</exception>
+    public static async Task<RepositoryMod?> Newer(InstalledMod mod, NuGetVersion? running, SceneTree frames, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(mod);
         string repository = mod.Manifest.Source ?? throw new InvalidOperationException($"The mod \"{mod.Id}\" names no repository to update from.");
-        RepositoryMod newest = (await List(repository, running, frames)).Mods.FirstOrDefault(each => each.Id == mod.Id)
+        RepositoryMod newest = (await List(repository, running, frames, cancel)).Mods.FirstOrDefault(each => each.Id == mod.Id && each.IsForGame)
             ?? throw new InvalidDataException($"{repository} offers no version of \"{mod.Id}\" for this game.");
-        return newest.IsNewerThan(mod) ? await Install(mods, newest, frames, progress) : null;
+        return newest.IsNewerThan(mod) ? newest : null;
     }
 
     /// <summary>Refuses <paramref name="bytes"/>, downloaded as the file at <paramref name="path"/>, where they are the pointer Git LFS leaves in a file's place.</summary>
@@ -272,10 +288,10 @@ public static class ModRepository
     }
 
     /// <summary>The tree <paramref name="sha"/> of <paramref name="repository"/>; <paramref name="whole"/>, with everything beneath it.</summary>
-    private static async Task<Rebirth.Values.GitHubTreeData> Tree(string repository, string sha, bool whole, SceneTree frames)
+    private static async Task<Rebirth.Values.GitHubTreeData> Tree(string repository, string sha, bool whole, SceneTree frames, CancellationToken cancel)
     {
         var tree = new Rebirth.Values.GitHubTreeData();
-        tree.Deserialize(await Text($"{GitHub.Api}/repos/{repository}/git/trees/{sha}{(whole ? "?recursive=1" : "")}", frames));
+        tree.Deserialize(await Text($"{GitHub.Api}/repos/{repository}/git/trees/{sha}{(whole ? "?recursive=1" : "")}", frames, cancel));
         return tree;
     }
 
@@ -283,7 +299,7 @@ public static class ModRepository
     private static string FileOf(string repository, string commit, string path) =>
         $"{Files}/{repository}/{commit}/{string.Join('/', path.Split('/').Select(Uri.EscapeDataString))}";
 
-    private static async Task<string> Text(string url, SceneTree frames) => System.Text.Encoding.UTF8.GetString(await GitHub.Get(url, frames));
+    private static async Task<string> Text(string url, SceneTree frames, CancellationToken cancel) => System.Text.Encoding.UTF8.GetString(await GitHub.Get(url, frames, cancel));
 }
 
 /// <summary>A mod a GitHub repository offers (<see cref="ModRepository"/>), at the version offered.</summary>
@@ -294,6 +310,9 @@ public sealed record RepositoryMod(string Tree, string Commit, Rebirth.Values.Mo
 {
     /// <summary>Its id.</summary>
     public string Id => Manifest.Id;
+
+    /// <summary>Whether the version offered is made for the running game; one that is not is shown, and never installed.</summary>
+    public bool IsForGame { get; init; } = true;
 
     /// <summary>The repository that offers it, as GitHub writes its name.</summary>
     public string Repository => Manifest.Source ?? throw new InvalidOperationException($"The repository's mod \"{Id}\" names no repository.");

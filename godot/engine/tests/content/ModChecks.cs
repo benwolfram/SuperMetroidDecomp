@@ -174,6 +174,44 @@ public sealed class ModChecks
         Expect.True(read.Contains('2', StringComparison.Ordinal), $"the new version's data is read, not {read}");
     }
 
+    /// <summary>
+    /// A mod made for another version of the game is held off, though switched on: none of it is laid, nothing that needs it
+    /// finds it on, and it is not set aside as wrong (#5180); a developer's build, of no version, plays with it.
+    /// </summary>
+    [Check]
+    public void AModMadeForAnotherGameIsHeldOff()
+    {
+        static (string, byte[]) Made(string id, string games, string requires = "") => (InstalledMods.ManifestFile, System.Text.Encoding.UTF8.GetBytes(
+            $"{{\"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"1.0.0\", \"game_versions\": \"{games}\"{requires}}}"));
+        string was = ProjectSettings.GetSetting(NuGetVersion.VersionSetting, "").AsString();
+        using var store = new ModStore();
+        try
+        {
+            ProjectSettings.SetSetting(NuGetVersion.VersionSetting, "2.1.0");
+            store.Mods.Install(folder => InstalledMods.Unpack(Archive(Made("old", "[2.0.0, 2.0.9]"), ("data/a.txt", "1"u8.ToArray())), folder));
+            store.Mods.Install(folder => InstalledMods.Unpack(Archive(Made("fits", "2.1.0"), ("data/b.txt", "2"u8.ToArray())), folder));
+            var again = new InstalledMods(store.Folder, _ => true);
+            Expect.True(again.Find("old").On, "its switch is kept as it was");
+            Expect.False(again.IsMadeForGame(again.Find("old")), "2.0.0 TO 2.0.9 is not made for 2.1.0");
+            Expect.True(again.IsMadeForGame(again.Find("fits")), "2.1.0 OR LATER is");
+            Expect.Equal(again.Find("fits").Folder, string.Join("|", again.Layers(playHeld: false)));
+            Expect.Equal<ModFailure?>(null, again.Unfit(Engine.Mods.ModThings.Api));
+
+            store.Mods.Install(folder => InstalledMods.Unpack(Archive(Made("needs", "2.1.0", ", \"requires\": {\"old\": \"1.0.0\"}")), folder));
+            var needing = new InstalledMods(store.Folder, _ => true);
+            Expect.Equal("needs", needing.Unfit(Engine.Mods.ModThings.Api)?.Mod, "a mod that needs it finds it off");
+
+            ProjectSettings.SetSetting(NuGetVersion.VersionSetting, "");
+            var developers = new InstalledMods(store.Folder, _ => true);
+            Expect.True(developers.Layers(playHeld: false).Contains(developers.Find("old").Folder), "a developer's build lays it");
+            Expect.Equal<ModFailure?>(null, developers.Unfit(Engine.Mods.ModThings.Api));
+        }
+        finally
+        {
+            ProjectSettings.SetSetting(NuGetVersion.VersionSetting, was);
+        }
+    }
+
     [Check]
     public void AModIsInstalledSwitchedKeptInTheOrderInstalledAndTakenAway()
     {

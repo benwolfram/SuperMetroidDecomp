@@ -14,6 +14,12 @@ public sealed partial class InstalledModsData
 
     /// <summary>The places the player added to find mods in, beside the game's own, in the order they were added.</summary>
     public List<string> Sources { get; set; } = [];
+
+    /// <summary>
+    /// Whether its mods are played whatever game versions they are made for: so in the copy a recording is played with,
+    /// which plays as it was made; none otherwise.
+    /// </summary>
+    public bool? AnyGame { get; set; }
 }
 
 /// <summary>A mod installed: which, whether it is switched on, and which of its options the player switched.</summary>

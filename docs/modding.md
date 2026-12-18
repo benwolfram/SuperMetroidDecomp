@@ -181,6 +181,9 @@ A square bracket takes its end in, and a round one leaves it out. A test version
 `1.5.0-test.3` is before `1.5.0`: write `1.5.0-test` to take in 1.5.0's test versions too. A game you built yourself
 has no version, and takes every mod.
 
+A mod not made for the game's version stays off. A recording still plays with the mods it was made with, whatever
+game versions they are made for, so that it plays as it was made.
+
 ## Trying it out
 
 Zip the mod's folder, `mod.json` at the top of the zip or at the top of its one folder, and **IMPORT** it on the MODS

@@ -182,6 +182,9 @@ Un corchete incluye su extremo, y un paréntesis lo deja fuera. Una versión de 
 `1.5.0-test.3` va antes que `1.5.0`: escribe `1.5.0-test` para incluir también las versiones de prueba de la 1.5.0. Un
 juego que hayas compilado tú no tiene versión, y acepta cualquier mod.
 
+Un mod que no está hecho para la versión del juego queda desactivado. Aun así, una grabación se reproduce con los mods con
+los que se hizo, sean cuales sean las versiones del juego para las que están hechos, para que se reproduzca tal como se hizo.
+
 ## Probarlo
 
 Comprime la carpeta del mod en un zip, con `mod.json` en la raíz del zip o en la raíz de su única carpeta, e

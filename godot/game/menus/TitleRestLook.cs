@@ -443,7 +443,7 @@ public partial class TitleRestLook : Node2D
     /// </summary>
     private Rect2 LayButton(TitleSpot spot, string control, string words, TitleMark mark, int edge, int y)
     {
-        (Node2D holder, Rect2 area) = CornerButtons.Lay(_session, _lettering, _cornerFont, control, _session.Text.Get(words), mark, edge, y, WordsInk);
+        (Node2D holder, Rect2 area, _) = CornerButtons.Lay(_session, _lettering, _cornerFont, control, _session.Text.Get(words), mark, edge, y, WordsInk);
         holder.Name = spot.ToString();
         _corner.AddChild(holder);
         _buttons.Add(area);
