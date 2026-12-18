@@ -47,7 +47,8 @@ Abre **AJUSTES → GRAPHICS → FILTER**:
   nombre, cada uno muestra delante el de su carpeta (`crt/crt-geom`). La lista muestra `NONE` mientras ningún mod da un
   preset.
 - **SEARCH**, arriba del todo, reduce la lista según escribes a los presets que tienen esas letras en su nombre o en el
-  de sus carpetas: `crt`, por ejemplo. Intro conserva la búsqueda; Escape, o cancelar en un mando, recupera la anterior.
+  de sus carpetas: `crt`, por ejemplo. Intro conserva la búsqueda; Escape, cancelar en un mando o un toque
+  fuera de la búsqueda recupera la anterior. Un toque en la búsqueda vuelve a mostrar el teclado de una pantalla táctil.
 - Elige un preset para dibujar la imagen a través de él; `ON` aparece tras su nombre. Elígelo otra vez para desactivar el
   filtro.
 - `CAN'T USE` aparece en lugar de `ON` cuando el preset no se puede dibujar. El motivo se escribe en el registro del

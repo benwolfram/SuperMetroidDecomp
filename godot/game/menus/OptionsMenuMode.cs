@@ -156,6 +156,9 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>The layer the Filter page's search is typed on while it is asked for; null while it is not.</summary>
     private ScreenLayer? _searchLayer;
+
+    /// <summary>The Filter page's search as it is typed, while it is asked for; null while it is not.</summary>
+    private Typing? _searchTyping;
     private bool _grantedAtEntry;
 
     /// <summary>The screen the row just confirmed opens, laid over the menu, which hands back to it; null for a row that opens none.</summary>
@@ -746,7 +749,7 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// Asks for what the Filter page's list is narrowed to, typed in a strip at the screen's foot: the list narrows as it
-    /// is typed; enter keeps it, cancel puts back what it was. While it is asked for, the menu takes no presses.
+    /// is typed; enter keeps it, cancel puts back what it was (<see cref="Typing"/>). While it is asked for, the menu takes no presses.
     /// </summary>
     private void AskPresetSearch()
     {
@@ -762,18 +765,15 @@ public partial class OptionsMenuMode : GameMode
         entry.Text = _presetSearch.ToUpperInvariant();
         entry.CaretColumn = entry.Text.Length;
         entry.TextChanged += typed => Narrow(typed);
-        entry.TextSubmitted += typed =>
+        _searchTyping = new Typing(entry, typed =>
         {
             PutSearchAway();
             Narrow(typed);
-        };
-        entry.GuiInput += pressed =>
+        }, () =>
         {
-            if (!pressed.IsActionPressed("ui_cancel"))
-                return;
             PutSearchAway();
             Narrow(before);
-        };
+        });
         layer.AddChild(entry);
         entry.GrabFocus();
     }
@@ -788,7 +788,7 @@ public partial class OptionsMenuMode : GameMode
     private void PutSearchAway()
     {
         _searchLayer?.QueueFree();
-        _searchLayer = null;
+        (_searchLayer, _searchTyping) = (null, null);
     }
 
     private ButtonMapping Mapping() => _mapping ?? throw NotShown();
@@ -1170,9 +1170,13 @@ public partial class OptionsMenuMode : GameMode
 
         // A layout being made for a controller takes every update until it is made, and every press is the controller's
         // (#4753); the page says what it asks for as it goes on.
-        // While the Filter page's search is typed, every press is the typing's (#4927).
-        if (_searchLayer is not null)
+        // While the Filter page's search is typed, every key is the typing's (#4927), and the rest of the input only puts the
+        // typing away or brings back the keyboard.
+        if (_searchTyping is { } typing)
+        {
+            typing.Step(input);
             return this;
+        }
 
         if (_setup is { } setup)
         {

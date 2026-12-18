@@ -412,6 +412,83 @@ public sealed partial class ExampleModChecks
         Expect.True(Typing() is null, "and so does the pointer's back");
     }
 
+    /// <summary>
+    /// Words entered with Enter, or put away with Escape, are taken in the next update given to the typing, which takes the
+    /// whole of it: the key is not also a press of the menu's in that update, as Enter is the menus' start.
+    /// </summary>
+    [Check]
+    public void TheKeyThatEndsTypingIsNotAlsoTheMenus()
+    {
+        var entry = new Godot.LineEdit();
+        try
+        {
+            var ended = new List<string>();
+            var typing = new Typing(entry, words => ended.Add($"entered {words}"), () => ended.Add("cancelled"));
+            entry.EmitSignal(Godot.LineEdit.SignalName.TextSubmitted, "FOG");
+            Expect.Equal(0, ended.Count, "nothing is done as Enter is heard");
+            typing.Step(new GameInput([GameAction.Pause], [GameAction.Pause], ["key:Enter"]));
+            Expect.Equal("entered FOG", string.Join(", ", ended), "the update the menu gives the typing takes the words");
+            typing.Step(new GameInput([GameAction.Cancel], [GameAction.Cancel], ["face:1"]));
+            Expect.Equal("entered FOG, cancelled", string.Join(", ", ended), "after, the update is the typing's as before");
+        }
+        finally
+        {
+            entry.Free();
+        }
+    }
+
+    /// <summary>
+    /// The options' Filter search is put away as the MODS page's typing is: a tap on its box keeps it, a key's cancel is a
+    /// letter, and a controller's cancel, a tap off the box or the pointer's back puts it away.
+    /// </summary>
+    [Check]
+    public void TheFilterSearchIsPutAwayByAControllersCancelOrATapOffIt()
+    {
+        using var play = new ModPlaying(OptionsMenuMode.AtHome, static _ => { });
+        static bool Live(Godot.Node node)
+        {
+            for (Godot.Node? at = node; at is not null; at = at.GetParent())
+            {
+                if (at.IsQueuedForDeletion())
+                    return false;
+            }
+
+            return true;
+        }
+
+        Godot.LineEdit? Typing() => Everything(play.Session.Mode).OfType<Godot.LineEdit>().SingleOrDefault(Live);
+        void Ask()
+        {
+            typeof(OptionsMenuMode).GetMethod("AskPresetSearch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(play.Session.Mode, []);
+            play.Run(1);
+            Expect.True(Typing() is not null, "the search is asked for");
+        }
+
+        void Step(GameInput input)
+        {
+            play.Session.Step(input);
+            play.Run(1);
+        }
+
+        static Pointer Tap(Godot.Vector2 at) => new(new Godot.Vector2I(Godot.Mathf.FloorToInt(at.X), Godot.Mathf.FloorToInt(at.Y)), Moved: true, Pressed: true, Back: false, Wheel: 0, Tapped: true);
+        play.Run(120);
+        Ask();
+        Godot.LineEdit entry = Typing()!;
+        Step(new GameInput([], [], pointer: Tap(entry.GetGlobalTransformWithCanvas() * (entry.Size / 2))));
+        Expect.True(Typing() is not null, "a tap on the box keeps the typing");
+        Step(new GameInput([GameAction.Cancel], [GameAction.Cancel], ["key:C"]));
+        Expect.True(Typing() is not null, "a key's cancel is a letter typed");
+        Step(new GameInput([GameAction.Cancel], [GameAction.Cancel], ["face:0"]));
+        Expect.True(Typing() is null, "a controller's cancel puts it away");
+        Expect.True(play.Session.Mode is OptionsMenuMode, $"{play.Session.Mode.GetType().Name} follows");
+        Ask();
+        Step(new GameInput([], [], pointer: Tap(new Godot.Vector2(2, 2))));
+        Expect.True(Typing() is null, "a tap off the box puts it away");
+        Ask();
+        Step(new GameInput([], [], pointer: new Pointer(new Godot.Vector2I(2, 2), Moved: false, Pressed: false, Back: true, Wheel: 0)));
+        Expect.True(Typing() is null, "and so does the pointer's back");
+    }
+
     /// <summary>Two mods that need each other, both off, are switched on together from either's page, and nothing is set aside.</summary>
     [Check]
     public void TwoModsThatNeedEachOtherAreSwitchedOnTogether()

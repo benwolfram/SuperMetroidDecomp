@@ -44,7 +44,8 @@ Open **SETTINGS → GRAPHICS → FILTER**:
 - Every preset the mods give is listed, in order of its folder. Where two presets have the same name, each shows its
   folder's name before it (`crt/crt-geom`). The list shows `NONE` while no mod gives a preset.
 - **SEARCH**, at the top, narrows the list as you type to the presets with those letters in their name or their folders'
-  names: `crt`, for example. Enter keeps the search; Escape, or cancel on a controller, puts back the one before.
+  names: `crt`, for example. Enter keeps the search; Escape, cancel on a controller, or a tap off
+  the search puts back the one before. A tap on the search brings back a touch screen's keyboard.
 - Choose a preset to draw the picture through it; `ON` shows after its name. Choose it again to turn the filter off.
 - `CAN'T USE` shows in place of `ON` when the preset cannot be drawn. The reason is written to the game's log
   (`logs/godot.log`).

@@ -227,13 +227,10 @@ public partial class ModsMode(string? opens = null) : GameMode
     };
 
     /// <summary>
-    /// Where words are typed, while a repository or a search is asked for: unseen, the words showing in the row they are
-    /// asked by, as they are typed.
+    /// The words typed, while a repository or a search is asked for: their box unseen, on the row they are asked by, which
+    /// shows them as they are typed.
     /// </summary>
-    private LineEdit? _entry;
-
-    /// <summary>Puts the asking away as cancelling it does, while words are typed (<see cref="Ask"/>).</summary>
-    private Action? _cancelTyping;
+    private Typing? _typing;
 
     /// <summary>The tag SEARCH finds the mods with; null for none.</summary>
     private string? _tag;
@@ -286,6 +283,7 @@ public partial class ModsMode(string? opens = null) : GameMode
     public override GameMode Step(GameInput input)
     {
         (_cursor ?? throw NotShown()).Step();
+        ShowCorner();
         ScreenFade fade = _fade ?? throw NotShown();
         if (!fade.IsDone)
         {
@@ -314,21 +312,11 @@ public partial class ModsMode(string? opens = null) : GameMode
             return this;
         }
 
-        // While words are typed the keys go to them. A controller's cancel, the pointer's back or a tap off the row puts the
-        // asking away as Escape does; a tap on the row brings back a touch screen's keyboard, as the player may have put it
-        // away.
-        if (_entry is { } typing)
+        // While words are typed the keys go to them, and the rest of the input only to putting the typing away or
+        // bringing back the keyboard; the box stands on the row asking.
+        if (_typing is { } typing)
         {
-            if (input.Pointer.Back || (input.WasPressed(GameAction.Cancel) && !input.ButtonsPressed.Any(Options.IsKey))
-                || (input.Pointer.Tapped && input.Pointer.Beside(typing) is { } at && !typing.GetRect().HasPoint(at)))
-                _cancelTyping?.Invoke();
-            else if (input.Pointer.Tapped)
-            {
-                typing.GrabFocus();
-                typing.Unedit();
-                typing.Edit();
-            }
-
+            typing.Step(input);
             return this;
         }
 
@@ -630,8 +618,16 @@ public partial class ModsMode(string? opens = null) : GameMode
         ShowRows(_row);
     }
 
-    /// <summary>The corner's buttons on the page shown, and the notice at the bottom left.</summary>
-    private void ShowCorner() => (_corner ?? throw NotShown()).Show([.. CornerOf().Select(each => each.Button)], _notice);
+    /// <summary>
+    /// The corner's buttons on the page shown, and the notice at the bottom left: laid for the display the page is shown
+    /// on, so not before the page is, as it is laid first as the menu comes; each update lays it again where it changed.
+    /// </summary>
+    private void ShowCorner()
+    {
+        CornerButtons corner = _corner ?? throw NotShown();
+        if (corner.IsInsideTree())
+            corner.Show([.. CornerOf().Select(each => each.Button)], _notice);
+    }
 
     /// <summary>Says <paramref name="notice"/> at the bottom left.</summary>
     private void Tell(CornerButtons.Notice notice)
@@ -702,7 +698,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             (_offered, _notFound) = reading.Result;
         }
 
-        if (_page is not Page.Preview && _work is null && _entry is null)
+        if (_page is not Page.Preview && _work is null && _typing is null)
             ShowRows(_row);
     }
 
@@ -854,27 +850,20 @@ public partial class ModsMode(string? opens = null) : GameMode
     private void Ask(string name, string typed, Action<string> changed, Action<string> entered, Action cancelled)
     {
         ScreenLayer layer = _layer ?? throw NotShown();
-        LineEdit entry = _entry = OptionsMenuLook.Entry(name, 0, 0, 0);
+        LineEdit entry = OptionsMenuLook.Entry(name, 0, 0, 0);
         (entry.Modulate, entry.MouseFilter) = (Colors.Transparent, Control.MouseFilterEnum.Ignore);
         entry.Text = typed.ToUpperInvariant();
         entry.CaretColumn = entry.Text.Length;
         entry.TextChanged += _ => changed(entry.Text);
-        entry.TextSubmitted += words =>
+        _typing = new Typing(entry, words =>
         {
             PutEntryAway();
             entered(words);
-        };
-        _cancelTyping = () =>
+        }, () =>
         {
             PutEntryAway();
             cancelled();
-        };
-        // A controller's cancel is taken with the game's input, as a key's is not.
-        entry.GuiInput += pressed =>
-        {
-            if (pressed is InputEventKey && pressed.IsActionPressed("ui_cancel"))
-                _cancelTyping?.Invoke();
-        };
+        });
         layer.AddChild(entry);
         entry.GrabFocus();
         ShowLines();
@@ -882,8 +871,8 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     private void PutEntryAway()
     {
-        _entry?.QueueFree();
-        (_entry, _cancelTyping) = (null, null);
+        _typing?.Entry.QueueFree();
+        _typing = null;
     }
 
     /// <summary>The repository <paramref name="typed"/> names: <c>owner/repository</c>, or GitHub's address of one.</summary>
@@ -1407,7 +1396,7 @@ public partial class ModsMode(string? opens = null) : GameMode
         for (int k = 0; k < lines.Count; k++)
             root.AddChild(pieces.Written($"Line{k}", lines[k], pieces.Rows, pieces.Dim, x0 + 4, at + 8 + k * WordsStep));
         int after = at + 8 + lines.Count * WordsStep;
-        if (_entry is { } entry && _places.TryGetValue(_row, out Rect2 asking))
+        if (_typing?.Entry is { } entry && _places.TryGetValue(_row, out Rect2 asking))
             (entry.Position, entry.Size) = (asking.Position, asking.Size);
 
         (_measure.Position, _measure.Size) = (new Vector2(x0 + 4, after), new Vector2(x1 - x0 - 8, MeasureHeight));
@@ -1668,7 +1657,7 @@ public partial class ModsMode(string? opens = null) : GameMode
     {
         _bringing.Remove(key);
         _offeredPreviews[key] = bringing.IsCompletedSuccessfully ? bringing.Result : [];
-        if (_page is not (Page.Top or Page.Preview) && _work is null && _entry is null)
+        if (_page is not (Page.Top or Page.Preview) && _work is null && _typing is null)
             ShowFramed();
     }
 
@@ -1758,7 +1747,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             case Act.Tag:
                 return new(Words("mods_tag"), (_tag ?? Words("mods_all")).ToUpperInvariant());
             case Act.Search:
-                return new(Words("mods_find"), $"{(_entry is { } searching ? searching.Text : _search.ToUpperInvariant())}_");
+                return new(Words("mods_find"), $"{(_typing?.Entry is { } searching ? searching.Text : _search.ToUpperInvariant())}_");
             case Act.Repository:
                 int offers = (_offered ?? []).Count(each => string.Equals(each.Repository, Key(row), StringComparison.OrdinalIgnoreCase));
                 if (_offered is not null && _notFound.Contains(Key(row)))
@@ -1766,7 +1755,7 @@ public partial class ModsMode(string? opens = null) : GameMode
                 return new(Key(row).ToUpperInvariant(), _offered is null ? null
                     : offers == 1 ? Words("mods_repository_mod") : Session.Text.Get("mods_repository_mods", ("count", $"{offers}")), pieces.Dim);
             case Act.AddRepository:
-                return _entry is { } typing ? new(Words("mods_add"), $"{typing.Text}_", Ruled: true)
+                return _typing?.Entry is { } typing ? new(Words("mods_add"), $"{typing.Text}_", Ruled: true)
                     : new(Words("mods_add"), Words("mods_owner_name"), pieces.Dim, Ruled: true);
             case Act.Yes:
                 return new(Words("title_menu_yes"));
