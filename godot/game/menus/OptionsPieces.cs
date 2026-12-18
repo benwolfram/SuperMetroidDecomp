@@ -28,7 +28,7 @@ public sealed class OptionsPieces
 
     /// <summary>
     /// The figures and marks drawn for the equipment page's letterings, as rows of pixels from the top of their letters,
-    /// which stand on a cell's third to seventh rows.
+    /// which stand on a cell's third to seventh rows; a comma reaches the row under them.
     /// </summary>
     private static readonly Dictionary<char, string[]> Drawn = new()
     {
@@ -40,6 +40,8 @@ public sealed class OptionsPieces
         ['>'] = ["100", "110", "111", "110", "100"], ['+'] = ["000", "010", "111", "010", "000"],
         [':'] = ["0", "1", "0", "1", "0"], ['.'] = ["0", "0", "0", "0", "1"], ['/'] = ["0001", "0001", "0010", "0100", "1000"],
         ['('] = ["01", "10", "10", "10", "01"], [')'] = ["10", "01", "01", "01", "10"], ['%'] = ["1001", "0010", "0100", "1001", "0000"],
+        [','] = ["0", "0", "0", "0", "1", "1"], ['\''] = ["1", "1", "0", "0", "0"], ['"'] = ["101", "101", "000", "000", "000"],
+        ['!'] = ["1", "1", "1", "0", "1"], ['?'] = ["110", "001", "010", "000", "010"], [';'] = ["0", "1", "0", "1", "1"],
     };
 
     private readonly GameSession _session;
@@ -187,6 +189,9 @@ public sealed class OptionsPieces
     /// </summary>
     private static FontFile WithDrawn(FontFile font)
     {
+        // The equipment page's letterings kern the pairs its own words were laid with (BOMB's O and M a pixel apart);
+        // these fonts write other words, which keep the lettering's one gap between every pair.
+        font.ClearKerningMap(0, font.FixedSize);
         // The font's own characters, not those of the fonts it falls back on, which it says it has too.
         Rid own = font.GetRids()[0];
         char[] characters = [.. Drawn.Keys.Where(character => !TextServerManager.GetPrimaryInterface().FontHasChar(own, character))];
