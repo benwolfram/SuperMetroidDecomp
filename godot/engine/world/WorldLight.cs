@@ -115,10 +115,14 @@ public sealed class WorldLight
 
     private void TellShadowsChanged(Rect2 area) => ShadowsChanged?.Invoke(area);
 
-    /// <summary>Keeps every light at or under <paramref name="node"/>.</summary>
+    /// <summary>
+    /// Keeps every light at or under <paramref name="node"/> that is in the game already. One still coming in, as the
+    /// host's own room is while the host is, is kept as it comes (<see cref="Joined"/>): kept here as well, it was kept
+    /// twice, and one of the two outlived it (#5194).
+    /// </summary>
     private void Keep(Node node)
     {
-        if (node is Light2D light)
+        if (node is Light2D light && light.IsInsideTree())
             _lights.Add(light);
         foreach (Node child in node.GetChildren(includeInternal: true))
             Keep(child);
