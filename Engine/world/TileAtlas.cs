@@ -188,17 +188,32 @@ public sealed class TileAtlas
         /// <summary>How many cells lie across it, and down it.</summary>
         public int CellsAcross { get; }
 
+        /// <summary>Whether its textures have been made: once, as the page is.</summary>
+        private bool _made;
+
         /// <summary>
-        /// Sends its images as they are now to the graphics card, each drawn at the page's size in the game's pixels. An
-        /// image is set whole: one drawn at a size not its own takes no update of its own size.
+        /// Sends its images as they are now to the graphics card, each drawn at the page's size in the game's pixels. The
+        /// textures are made once, and a page sent again has its images put into them: made anew, they were freed under
+        /// the page's <see cref="Texture"/>, whose look on the graphics card was then freed twice ("Attempted to free
+        /// invalid ID", #5237), on every room's packing and every block broken that showed a picture first. The images go
+        /// in through the rendering server: a texture drawn at a size not its own refuses an image of its own size by its
+        /// own update.
         /// </summary>
         public void Show()
         {
             foreach ((ImageTexture texture, Image image) in ((ImageTexture, Image)[])[(_pictureTexture, Picture), (_surfaceTexture, Surface), (_regionsTexture, Regions)])
             {
+                if (_made)
+                {
+                    RenderingServer.Texture2DUpdate(texture.GetRid(), image, 0);
+                    continue;
+                }
+
                 texture.SetImage(image);
                 texture.SetSizeOverride(new Vector2I(_size, _size));
             }
+
+            _made = true;
         }
 
         public Image Picture { get; }
