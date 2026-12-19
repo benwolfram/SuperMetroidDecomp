@@ -50,6 +50,7 @@ public sealed class SamusSpriteImport
     private readonly Dictionary<string, SheetPixels> _images;
     private readonly SamusColoursData _colours;
     private readonly SamusCartridgeColoursData _cartridge;
+    private readonly ContentLibrary _assets;
     private readonly int _width, _height;
 
     /// <summary>Each ink drawn in the pictures made, with every colour its pixels are stored in.</summary>
@@ -57,6 +58,7 @@ public sealed class SamusSpriteImport
 
     private SamusSpriteImport(SheetPixels sheet, ContentLibrary assets)
     {
+        _assets = assets;
         _layout = SpriteSheetLayout.Read();
         _images = _layout.Cut(sheet);
         SheetPixels block = _images[SpriteSheetLayout.PaletteBlock];
@@ -109,6 +111,53 @@ public sealed class SamusSpriteImport
             if (frames.All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0))
                 continue;
             Write(folder, picture, Composed(picture, frames), ColouringsOf(picture));
+        }
+
+        WriteBallRolled(folder);
+    }
+
+    /// <summary>Her data file, within the assets, which names the pictures her ball shows as it rolls.</summary>
+    private const string SamusFile = "samus/samus.json";
+
+    /// <summary>
+    /// Writes the pictures her ball shows as it rolls (#4830). The game shows the ball by how far it has rolled, in
+    /// pictures the extractor makes by turning the cartridge's ball (her data's "ball_roll"), not in the cartridge's
+    /// rolling pictures, so a sheet that draws its own ball would show the game's own in their place. Each is the sheet's
+    /// own picture of the ball moving on the ground that the cartridge shows at that much of a whole turn: its rolling
+    /// pictures taken in turn over the turn, as it plays them while she rolls (not those of the ball standing still, which
+    /// a sheet may draw unturned). A name several steps show is the first's; one whose picture the sheet does not draw
+    /// stays the game's own.
+    /// </summary>
+    private void WriteBallRolled(string folder)
+    {
+        SamusValues samus = _assets.Data<SamusValues>(SamusFile);
+        if (samus.BallRoll is not { } roll || samus.Timelines is not { } timelines)
+            return;
+
+        foreach (string side in (ReadOnlySpan<string>)["right", "left"])
+        {
+            if (!timelines.TryGetValue($"{roll.Look}_{side}", out TimelineData? rolled))
+                throw new ContentException(SamusFile, $"has no timeline {roll.Look}_{side} for the ball's roll.");
+            string rolling = $"samus/body/morph_ball_moving_{side}_pose_roll_";
+            List<string> pictures = [.. Enumerable.Range(0, Frames.Count)
+                .Select(index => $"{rolling}{index}.png").TakeWhile(Frames.ContainsKey)];
+            if (pictures.Count == 0)
+                continue;
+
+            var written = new HashSet<string>(StringComparer.Ordinal);
+            for (int step = 0; step < rolled.Steps.Count; step++)
+            {
+                if (rolled.Steps[step].Picture is not { } shown || !written.Add(shown))
+                    continue;
+
+                // The roll's steps turn it clockwise, as rolling to the right does, facing either way; the cartridge's
+                // pictures facing left turn it the other way, so they are taken backwards.
+                int turned = step * pictures.Count / rolled.Steps.Count;
+                string picture = pictures[side == "left" ? (pictures.Count - turned) % pictures.Count : turned];
+                if (Frames[picture].All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0))
+                    continue;
+                Write(folder, shown, Composed(picture, Frames[picture]), ColouringsOf(picture));
+            }
         }
     }
 
