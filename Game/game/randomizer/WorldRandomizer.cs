@@ -93,7 +93,9 @@ public static class WorldRandomizer
             IReadOnlyDictionary<string, Godot.Vector2I> joinedAt = chosen.Rooms == RoomRandomizing.Map
                 ? JoinedMap.Offsets(index, leads, places, shapes)
                 : new Dictionary<string, Godot.Vector2I>();
-            return new Generation(index.Laid(leads, laid, places, joinedAt, shapes, doors is null ? null : DoorHeads.Of(index, doors)), rounds, escapeTime, objectives);
+            // A world of MAP holds Samus across her screen as she comes in through a sand entry, as Map Rando does (#4948).
+            IReadOnlyDictionary<ExitRef, ArrivalClamp>? clamps = chosen.Rooms == RoomRandomizing.Map ? SandEntries.Clamps : null;
+            return new Generation(index.Laid(leads, laid, places, joinedAt, shapes, doors is null ? null : DoorHeads.Of(index, doors), clamps), rounds, escapeTime, objectives);
         }
 
         return Generation.Failed;

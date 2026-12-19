@@ -33,9 +33,9 @@ public static class SandEntries
     private static ExitRef Entry(string room, string exit) => new($"{Maridia}{room}.room", exit);
 
     /// <summary>
-    /// The range Samus's place within her screen is clamped into, arriving through <paramref name="entry"/>: the low
-    /// bytes of its least and most X, as <c>clamp_sand</c> compares them; none for a way in that is no sand entry.
+    /// Each sand entry, with the range Samus's place within her screen is clamped into arriving through it: the low bytes
+    /// of its least and most X, as <c>clamp_sand</c> compares them. A world of MAP lays them (<see cref="WorldLayout.ArrivalClamps"/>).
     /// </summary>
-    public static (int Least, int Most)? WithinScreen(ExitRef entry) =>
-        Ranges.TryGetValue(entry, out (int Least, int Most) range) ? (range.Least & 0xFF, range.Most & 0xFF) : null;
+    public static IReadOnlyDictionary<ExitRef, ArrivalClamp> Clamps { get; } =
+        Ranges.ToDictionary(range => range.Key, range => new ArrivalClamp(range.Value.Least & 0xFF, range.Value.Most & 0xFF));
 }

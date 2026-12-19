@@ -154,7 +154,7 @@ public sealed class RandomizerChecks
             [new ExitRef(tank, "ToBotwoonQuicksandRight")] = new ExitRef(hole, "FromEastAqueductQuicksandToEastSandHole"),
         };
         var oneMap = new Dictionary<string, Vector2I> { [index.Authored.Places[hole].Area] = Vector2I.Zero };
-        play.Session.UseLayout(index.Laid(leads, index.Authored.Items, index.Authored.Places, oneMap));
+        play.Session.UseLayout(index.Laid(leads, index.Authored.Items, index.Authored.Places, oneMap, clamps: Game.Randomizer.SandEntries.Clamps));
 
         int? arrivedAcross = null;
         for (int update = 0; update < 1500 && arrivedAcross is null; update++)

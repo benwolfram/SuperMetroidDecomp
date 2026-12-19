@@ -155,16 +155,16 @@ public partial class DoorTransitionMode : GameMode
         Pixels step = Pixels.FromNumber(arrival.SamusStep).Share(_viewStep, CartridgeViewStep);
         _samusStep = Pixels.FromParts(step.Whole, step.Fraction & ~0xFF);
 
-        // A world of MAP clamps her place within her screen arriving through a sand entry, as Map Rando does: through a
-        // sand fall joined to another room's than the cartridge's she came out in the rock beside East Sand Hole's sand
-        // fall, out of sight and stuck (#4948, Randomizer.SandEntries).
-        if (session.Layout.JoinedAt.Count > 0)
-            _sandRange = Randomizer.SandEntries.WithinScreen(to);
+        // The layout may hold her place within her screen arriving through the exit, as a world of MAP does through a sand
+        // entry: through a sand fall joined to another room's than the cartridge's she came out in the rock beside East
+        // Sand Hole's sand fall, out of sight and stuck (#4948, WorldLayout.ArrivalClamps).
+        if (session.Layout.ArrivalClamps.TryGetValue(to, out ArrivalClamp clamp))
+            _sandRange = (clamp.Least, clamp.Most);
     }
 
     /// <summary>
-    /// The range her place within her screen is clamped into as she arrives, in a world of MAP through a sand entry
-    /// (<see cref="Randomizer.SandEntries"/>, #4948); none through any other way in, or in any other world.
+    /// The range her place within her screen is clamped into as she arrives, where the layout holds one for the way she
+    /// comes in (<see cref="WorldLayout.ArrivalClamps"/>, #4948); none through any other.
     /// </summary>
     private readonly (int Least, int Most)? _sandRange;
 

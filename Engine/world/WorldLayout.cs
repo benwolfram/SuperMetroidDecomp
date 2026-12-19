@@ -8,7 +8,8 @@ namespace Engine.World;
 /// layout; any other is made from the index (<see cref="WorldIndex.Laid"/>), which checks it covers the whole world.
 /// A world whose rooms all lie on one map, its areas parts of it rather than maps apart, says where each area's map lies
 /// on the whole (<see cref="JoinedAt"/>, #4928); and one whose rooms do not all take the cells of the map their scenes give
-/// them says which they take (<see cref="Shapes"/>, #4956); what stands at its exits may be the layout's too (<see cref="Heads"/>).
+/// them says which they take (<see cref="Shapes"/>, #4956); what stands at its exits may be the layout's too (<see cref="Heads"/>),
+/// and where a player arriving through one is held across their screen (<see cref="ArrivalClamps"/>, #5242).
 /// </summary>
 public sealed class WorldLayout
 {
@@ -18,13 +19,14 @@ public sealed class WorldLayout
     private readonly IReadOnlyDictionary<string, Godot.Vector2I> _joinedAt;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<Godot.Vector2I>> _shapes;
     private readonly IReadOnlyDictionary<ExitRef, ExitHead> _heads;
+    private readonly IReadOnlyDictionary<ExitRef, ArrivalClamp> _clamps;
 
     internal WorldLayout(
         IReadOnlyDictionary<ExitRef, ExitRef?> leads, IReadOnlyDictionary<string, string> items, IReadOnlyDictionary<string, RoomPlace> places,
         IReadOnlyDictionary<string, Godot.Vector2I> joinedAt, IReadOnlyDictionary<string, IReadOnlyList<Godot.Vector2I>> shapes,
-        IReadOnlyDictionary<ExitRef, ExitHead> heads, bool isAuthored)
+        IReadOnlyDictionary<ExitRef, ExitHead> heads, IReadOnlyDictionary<ExitRef, ArrivalClamp> clamps, bool isAuthored)
     {
-        (_leads, _items, _places, _joinedAt, _shapes, _heads, IsAuthored) = (leads, items, places, joinedAt, shapes, heads, isAuthored);
+        (_leads, _items, _places, _joinedAt, _shapes, _heads, _clamps, IsAuthored) = (leads, items, places, joinedAt, shapes, heads, clamps, isAuthored);
     }
 
     /// <summary>Whether this is the world as its scenes give it.</summary>
@@ -54,6 +56,12 @@ public sealed class WorldLayout
 
     /// <summary>What stands at each exit where it is not what its room's scene puts there, by the exit (#4956).</summary>
     public IReadOnlyDictionary<ExitRef, ExitHead> Heads => _heads;
+
+    /// <summary>
+    /// The range a player's place across their screen is held into as they arrive through each exit that holds it, by the
+    /// exit (<see cref="ArrivalClamp"/>, #5242); the authored world holds none.
+    /// </summary>
+    public IReadOnlyDictionary<ExitRef, ArrivalClamp> ArrivalClamps => _clamps;
 
     /// <summary>
     /// Where the room of the scene <paramref name="room"/> lies on the maps: the area whose map draws it, whose
