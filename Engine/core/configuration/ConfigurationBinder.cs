@@ -14,7 +14,11 @@ namespace Engine.Configuration;
 /// </summary>
 public static class ConfigurationBinder
 {
-    private const DynamicallyAccessedMemberTypes Bindable = DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicProperties;
+    /// <summary>
+    /// What a group of settings must keep of itself to be bound: its parameterless constructor and its public properties. A
+    /// generic member that hands its type on to this class's members says it of its own type with this.
+    /// </summary>
+    public const DynamicallyAccessedMemberTypes Bindable = DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicProperties;
 
     /// <summary>The group of settings of type <typeparamref name="T"/>: the section named as its class, bound as it.</summary>
     /// <exception cref="InvalidDataException">A value held is not one its setting can be.</exception>

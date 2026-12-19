@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
@@ -832,7 +833,7 @@ public partial class OptionsMenuMode : GameMode
     /// <typeparamref name="TGroup"/> that is on or off, as <paramref name="read"/> reads it and <paramref name="written"/>
     /// writes it: any step changes it to the other.
     /// </summary>
-    private OptionsRow Flag<TGroup>(string name, Func<TGroup, bool> read, Func<TGroup, bool, TGroup> written)
+    private OptionsRow Flag<[DynamicallyAccessedMembers(ConfigurationBinder.Bindable)] TGroup>(string name, Func<TGroup, bool> read, Func<TGroup, bool, TGroup> written)
         where TGroup : class, new() =>
         Toggle(name, () => read(Session.Configuration.Get<TGroup>()), on => Session.Configuration.Update<TGroup>(group => written(group, on)));
 
@@ -840,7 +841,7 @@ public partial class OptionsMenuMode : GameMode
     /// A row, named by the words named <paramref name="name"/>, for an option that changes play, which TAS SYNC sets aside (<see cref="CartridgePlay"/>): while play is held
     /// to the cartridge's it is held, and shows OFF, as it does nothing then whatever it is set to (#4825).
     /// </summary>
-    private OptionsRow PlayFlag<TGroup>(string name, Func<TGroup, bool> read, Func<TGroup, bool, TGroup> written)
+    private OptionsRow PlayFlag<[DynamicallyAccessedMembers(ConfigurationBinder.Bindable)] TGroup>(string name, Func<TGroup, bool> read, Func<TGroup, bool, TGroup> written)
         where TGroup : class, new() =>
         Toggle(name, () => CartridgePlay.Allows(Session, read(Session.Configuration.Get<TGroup>())), on => Session.Configuration.Update<TGroup>(group => written(group, on))) with { Locked = HeldToCartridge, HeldWhy = WordsIfHad("menu_held_tas_sync") };
 
@@ -902,7 +903,7 @@ public partial class OptionsMenuMode : GameMode
     /// <typeparamref name="TGroup"/> that is a level up to <paramref name="most"/>, as <paramref name="read"/> reads it and
     /// <paramref name="written"/> writes it: each step moves it <paramref name="step"/> up or down.
     /// </summary>
-    private OptionsRow Level<TGroup>(string name, Func<TGroup, int> read, Func<TGroup, int, TGroup> written, int step, int most)
+    private OptionsRow Level<[DynamicallyAccessedMembers(ConfigurationBinder.Bindable)] TGroup>(string name, Func<TGroup, int> read, Func<TGroup, int, TGroup> written, int step, int most)
         where TGroup : class, new() =>
         new(Words(name), () => $"{read(Session.Configuration.Get<TGroup>())}",
             by => Session.Configuration.Update<TGroup>(group => written(group, read(group) + by * step)),
