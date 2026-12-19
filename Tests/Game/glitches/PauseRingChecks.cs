@@ -221,8 +221,8 @@ public sealed class PauseRingChecks
         play.Step();
         Expect.True(Shows(play, options, "menu_haptics"), "right on the row of tabs turns to CONTROLS");
 
-        // Down to STYLE, then on to HAPTICS, which right switches, the tab staying.
-        for (int row = 0; row < 4; row++)
+        // Down to STYLE, then on past MAPPING, AUTO RUN and DOWN ROLLS UP to HAPTICS, which right switches, the tab staying.
+        for (int row = 0; row < 5; row++)
         {
             play.Step(GameAction.MenuDown);
             play.Step();
@@ -286,8 +286,8 @@ public sealed class PauseRingChecks
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
         OptionsMenuMode options = OpenOptions(play);
 
-        // CONTROLS, down to HAPTICS, its fourth row; back to the tabs; and down again.
-        foreach (GameAction press in (GameAction[])[GameAction.MenuRight, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.Cancel, GameAction.MenuDown])
+        // CONTROLS, down to HAPTICS, its fifth row; back to the tabs; and down again.
+        foreach (GameAction press in (GameAction[])[GameAction.MenuRight, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.Cancel, GameAction.MenuDown])
         {
             play.Step(press);
             play.Step();
