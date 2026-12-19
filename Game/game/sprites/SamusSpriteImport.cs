@@ -124,9 +124,9 @@ public sealed class SamusSpriteImport
     /// pictures the extractor makes by turning the cartridge's ball (her data's "ball_roll"), not in the cartridge's
     /// rolling pictures, so a sheet that draws its own ball would show the game's own in their place. Each is the sheet's
     /// own picture of the ball moving on the ground that the cartridge shows at that much of a whole turn: its rolling
-    /// pictures taken in turn over the turn, as it plays them while she rolls (not those of the ball standing still, which
-    /// a sheet may draw unturned). A name several steps show is the first's; one whose picture the sheet does not draw
-    /// stays the game's own.
+    /// pictures, which turn it once round, shared out over the turn (not those of the ball standing still, which a sheet
+    /// may draw unturned). A name several steps show is the first's. A side the sheet does not draw every rolling picture
+    /// of stays the game's own, so that one roll never shows two balls.
     /// </summary>
     private void WriteBallRolled(string folder)
     {
@@ -141,7 +141,7 @@ public sealed class SamusSpriteImport
             string rolling = $"samus/body/morph_ball_moving_{side}_pose_roll_";
             List<string> pictures = [.. Enumerable.Range(0, Frames.Count)
                 .Select(index => $"{rolling}{index}.png").TakeWhile(Frames.ContainsKey)];
-            if (pictures.Count == 0)
+            if (pictures.Count == 0 || pictures.Any(picture => Frames[picture].All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0)))
                 continue;
 
             var written = new HashSet<string>(StringComparer.Ordinal);
@@ -150,15 +150,22 @@ public sealed class SamusSpriteImport
                 if (rolled.Steps[step].Picture is not { } shown || !written.Add(shown))
                     continue;
 
-                // The roll's steps turn it clockwise, as rolling to the right does, facing either way; the cartridge's
-                // pictures facing left turn it the other way, so they are taken backwards.
-                int turned = step * pictures.Count / rolled.Steps.Count;
-                string picture = pictures[side == "left" ? (pictures.Count - turned) % pictures.Count : turned];
-                if (Frames[picture].All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0))
-                    continue;
+                string picture = pictures[RollingPicture(step, rolled.Steps.Count, pictures.Count, side == "left")];
                 Write(folder, shown, Composed(picture, Frames[picture]), ColouringsOf(picture));
             }
         }
+    }
+
+    /// <summary>
+    /// Which of <paramref name="pictures"/> rolling pictures, that turn the ball once round, shows it at the step
+    /// <paramref name="step"/> of a whole turn of <paramref name="steps"/>: the one nearest that much of the turn. The
+    /// steps turn it clockwise, as rolling to the right does, facing either way; the cartridge's pictures facing left
+    /// (<paramref name="facingLeft"/>) turn it the other way, so they are taken backwards.
+    /// </summary>
+    internal static int RollingPicture(int step, int steps, int pictures, bool facingLeft)
+    {
+        int turned = (int)Math.Round((double)step * pictures / steps, MidpointRounding.AwayFromZero) % pictures;
+        return facingLeft ? (pictures - turned) % pictures : turned;
     }
 
     /// <summary>

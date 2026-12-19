@@ -22,8 +22,8 @@ como PNG.
   juego original con la hoja aplicada.
 - La importación crea su cuerpo. Una imagen que la hoja no dibuja sigue siendo la del juego, igual que su cañón, el rayo
   de enganche, sus disparos y su muerte.
-- Rodando como Morfosfera, muestra por turnos las imágenes de la hoja de la bola rodando, como las muestra el juego
-  original, en lugar de la bola del juego girada mientras rueda.
+- Rodando como Morfosfera, muestra las imágenes de la hoja de la bola rodando, girada tanto como ha rodado, en lugar
+  de la bola del juego. Una hoja que deja alguna sin dibujar conserva la bola del juego.
 - En la página del mod en **INSTALLED**, **ENABLED** lo activa y desactiva. Mientras está desactivado, Samus es la del
   juego.
 - Importar de nuevo una hoja con el mismo nombre de archivo sustituye al mod instalado, conservando su lugar en el orden
