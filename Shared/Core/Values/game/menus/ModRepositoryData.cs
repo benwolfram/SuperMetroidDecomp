@@ -2,9 +2,10 @@ namespace Rebirth.Values;
 
 /// <summary>
 /// A repository's version manifest, <c>Mods/mods.json</c> (#4860): each mod it holds, by its id, with the versions of it
-/// the repository holds and the game versions each is made for. A version's files are in <c>Mods/&lt;id&gt;/&lt;version&gt;/</c>.
-/// Games released before version 2.1.0 read it too, and refuse a name they do not know: none is ever added here. What a
-/// version needs beside it is in its own folder (<see cref="ModNeedsData"/>).
+/// the repository holds and the game versions each is made for. A version's files are in
+/// <c>Mods/&lt;id&gt;/Release/&lt;version&gt;/</c>; what else is kept in <c>Mods/&lt;id&gt;/</c>, beside <c>Release</c>, is never
+/// downloaded. Games released before version 2.1.0 read it too, and refuse a name they do not know: none is ever added
+/// here. What a version needs beside it is in its own folder (<see cref="ModNeedsData"/>).
 /// </summary>
 [Rebirth.Json.JsonSerializable]
 [Rebirth.Json.JsonTolerant]

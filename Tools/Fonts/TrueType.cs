@@ -574,9 +574,9 @@ internal sealed class TrueTypeFont
     private static uint Checksum(byte[] data)
     {
         uint sum = 0;
+        Span<byte> word = stackalloc byte[4];
         for (int at = 0; at < data.Length; at += 4)
         {
-            Span<byte> word = stackalloc byte[4];
             word.Clear();
             data.AsSpan(at, Math.Min(4, data.Length - at)).CopyTo(word);
             sum = unchecked(sum + BinaryPrimitives.ReadUInt32BigEndian(word));

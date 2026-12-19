@@ -1,6 +1,6 @@
 glitch-demos/** filter=lfs diff=lfs merge=lfs -text
-csharp/test-fixtures/** filter=lfs diff=lfs merge=lfs -text
-godot/game/tests/glitches/fixtures/*.zip filter=lfs diff=lfs merge=lfs -text
+Tests/TestFixtures/** filter=lfs diff=lfs merge=lfs -text
+Tests/Game/glitches/fixtures/*.zip filter=lfs diff=lfs merge=lfs -text
 # The Android engine's build profile is compared byte for byte with the one its release was built with (Tools/Release).
 tools/android-engine/rebirth.gdbuild text eol=lf
 # Godot writes a picture's or a font's import settings with plain line ends whenever it imports it.
