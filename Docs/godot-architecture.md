@@ -360,26 +360,33 @@ it is remembered.
 
 ## Input
 
-What the player does becomes what they want in five layers, each of which knows only the one before it (#5088):
+What the player does becomes what they want in five layers, each of which knows only the one before it, except that the
+scheme is also given Samus's state and the player's configuration (#5088):
 
 | Layer | What it is | Where |
 | --- | --- | --- |
 | Hardware | Which keys, buttons, axes and fingers are down, and which went down since the last update. | `DeviceInputSource`, Godot's own state of a controller (`GodotPad`) |
 | Layout | Those as named buttons, whatever the controller: the layout the player made for it, its face buttons where they lie, its sticks as one push each. For a touch screen, where each control laid over play stands, and its size, as the player has them. | `ControllerInput`, `TouchLayout` |
 | Mapping | The player's buttons for each input of the control scheme. | `InputMapping`, `TouchScheme.InputsOf` |
-| Scheme | What those inputs ask for: the intents. | `ControlScheme`, run by `ControlSchemes` |
-| Consumer | Whatever reads the intents: play, the menus, the pause screen, messages. | `GameInput` |
+| Scheme | What the player intends by those inputs, in the state Samus is in and with the player's configuration: the commands. | `ControlScheme`, run by `ControlSchemes` |
+| Consumer | Whatever carries out the commands: Samus, the menus, the pause screen, messages. | `GameInput` |
 
 - **Nothing past the schemes knows a button.** Play and the menus read intents (`GameAction`) alone. Only a page that binds
   buttons, or learns a controller, reads an earlier layer, and a screen shown while the game is not running.
-- **A control scheme** (`ControlScheme`) says which inputs it has, which is what the Mapping page lists, and once an update is
-  given what each is doing and answers intents. It keeps what state it needs. The intents control Samus: an intent is not a
-  suggestion she weighs. The player's configuration is settled by the control scheme, which reads it from `IConfiguration`
-  (section Shared state and services), never by Samus.
-  One that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
+- **A control scheme** (`ControlScheme`) defines the inputs, which is what the Mapping page lists, and what the player
+  means by them. Once an update it is given what each input is doing, Samus's state, and the player's configuration
+  (`IConfiguration`, section Shared state and services), and it settles from them what the player intends: which presses,
+  in which state, trigger which action. The intent is the player's: down pressed while Samus is crouched means the player
+  wants the ball, and the scheme turns that into the command to roll up. It keeps what state of its own it needs.
+- **Samus does what the scheme tells her, and settles nothing of the controls.** She tracks her own state and carries out
+  the commands she is given; what a press does is the scheme's to decide. A command is not a suggestion she weighs. Were
+  Samus to settle input, the rules of the scheme and rules of her own would be reconciled inside the entity they control,
+  two responsibilities in one place; keeping every rule of the controls in the scheme is why the scheme is a layer of its own.
+- A scheme that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
   while it does not.
-- **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. Samus
-  takes note of them and they are not among what is held, so that they break no code of actions held together. The game
+- **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. They
+  are the scheme's to settle into the commands it gives, as the rest of the player's configuration is, and they are not among
+  what is held, so that they break no code of actions held together. The game
   names them to the engine (`GameDefinition.Manners`), and whatever asks whether the player holds or pressed anything at
   all (`GameInput.AnyHeld`, `AnyPressed`), as a message waiting for a press does, leaves them out (#5230).
 - This game's own are CLASSIC, the cartridge's controls, and MODERN, for the player's buttons and for a touch screen
@@ -434,9 +441,9 @@ What the player does becomes what they want in five layers, each of which knows 
 - Play the player does not play, a demo, shows no controls on the screen (`PlayingMode.PlayerPlays`,
   `GameHud.ShowsControls`).
 - With the touch controls' jump, as Samus spins toward a wall within reach she jumps off it, turned from it, with no press
-  of the way away to ready the spin (#4853): too hard on a touch screen. The scheme asks for it (`easy_wall_jump`), and
-  she says whether there is a wall. For 300 ms after, the way away is held for her in place of whatever is held across
-  (#4854), in the input she plays by (`Samus.Settles`), so a thumb still toward the wall does not steer her back into it. Not
+  of the way away to ready the spin (#4853): too hard on a touch screen. The scheme settles it from her state, whether she
+  spins toward a wall within reach, and commands the jump (`easy_wall_jump`). For 300 ms after, the scheme commands the way
+  away in place of whatever is held across (#4854), so a thumb still toward the wall does not steer her back into it. Not
   while play is held to the cartridge's.
 - Turning to face a way without moving is an intent of its own (`GameAction.FaceLeft`, `FaceRight`, read as
   `Player.FaceAsked`): standing or crouched, the player turns as a tap of that way turns them, and does not walk.

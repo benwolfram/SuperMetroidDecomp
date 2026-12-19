@@ -612,7 +612,7 @@ in `game/pause/`, its HUD in `game/hud/`, and what each setting is in `game/sett
 | `AudioDirector` | Playing the music and the sounds the session's `ISoundFlow` has started. | Affect gameplay by its timing. |
 | `InputSampler`, `IInputSource` | Producing one `InputSample` per update, of what the player does, from their devices or a recording. | Let anything else read devices, or say what is meant. |
 | `InputMapping` | The player's buttons for each input of a control scheme. | Know what an input is for. |
-| `ControlScheme` (base), `ControlSchemes` | Turning a scheme's inputs into the intents of one `GameInput`; reading the schemes in use beside each other. | Know anything of the game: what the player has, or where they are. |
+| `ControlScheme` (base), `ControlSchemes` | Settling what the player intends from a scheme's inputs, Samus's state and the player's configuration, into the commands of one `GameInput`; reading the schemes in use beside each other. | Act on Samus or the game itself: it gives commands, and they are carried out. |
 
 **Content** (`engine/content/`)
 
@@ -731,7 +731,8 @@ section 2.
 - **A rule that may go another way:** a `Decision`, asked where the rule is.
 - **A data file of a new kind:** its class in the core, and a line in `DataForms` naming the class, or `[NotForMods]` with the reason.
 - **A way to play with the controls:** a class deriving `ControlScheme` in `game/schemes/`, or a mod's `controls/<name>.json` and
-  its code. What it asks for that nothing yet does is a new intent in `game/data/Actions.cs`, settled where it acts.
+  its code. A command it gives that nothing yet carries out is a new intent in `game/data/Actions.cs`, which the scheme
+  settles and Samus carries out.
 - **A Samus state:** a class deriving `PlayerState` in `game/samus/`.
 - **A mechanic any game would want:** in the engine first, as a property, state, setting or component of the type
   it belongs to, switched on by the game.
