@@ -19,11 +19,8 @@ public abstract class ExtractorAssets : AssetsMaker
     /// <summary>The name of the words that are a language's locale, as Godot names locales.</summary>
     private const string LocaleWords = "locale";
 
-    /// <summary>
-    /// The setup's words in every language the extractor makes, as it gives them: one object of JSON, each language's
-    /// words by name under its name, its locale among them.
-    /// </summary>
-    protected abstract string SetupWords();
+    /// <summary>The setup's words in every language the extractor makes: each language's words by name, by its name, its locale among them.</summary>
+    protected abstract IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SetupWords();
 
     /// <summary>
     /// The setup's words in the language the player chose, or before they have chosen one, in the language whose locale
@@ -34,11 +31,8 @@ public abstract class ExtractorAssets : AssetsMaker
     {
         ArgumentNullException.ThrowIfNull(settings);
         var languages = new SortedDictionary<string, GameText>(StringComparer.Ordinal);
-        var reader = new Rebirth.Json.JsonReader(SetupWords());
-        reader.BeginObject();
-        while (reader.NextProperty(out string language))
-            languages.Add(language, GameText.Read(WordsSource, reader));
-        reader.End();
+        foreach ((string language, IReadOnlyDictionary<string, string> given) in SetupWords())
+            languages.Add(language, GameText.Of(WordsSource, given));
         string chosen = Settings.PlayerSettings.Language.Chosen(settings) ?? NearestTheDevice(languages);
         return languages.TryGetValue(chosen, out GameText? words)
             ? words

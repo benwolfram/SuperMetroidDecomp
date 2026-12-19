@@ -50,14 +50,20 @@ public sealed class GameText
     }
 
     /// <summary>
-    /// Reads the words of the object <paramref name="reader"/> is at, each under its name: words read from somewhere
-    /// other than the assets, which <paramref name="source"/> names when a name is not there.
+    /// The words <paramref name="words"/> gives by name: words from somewhere other than the assets, which
+    /// <paramref name="source"/> names when a name is not there.
     /// </summary>
-    /// <exception cref="Rebirth.Json.JsonReadException">The object is not one of words by name, or gives a name twice.</exception>
-    public static GameText Read(string source, Rebirth.Json.JsonReader reader)
+    public static GameText Of(string source, IReadOnlyDictionary<string, string> words)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
-        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(words);
+        return new(source, new Dictionary<string, string>(words, StringComparer.Ordinal), null);
+    }
+
+    /// <summary>Reads the words of the object <paramref name="reader"/> is at, each under its name, from the file <paramref name="source"/>.</summary>
+    /// <exception cref="Rebirth.Json.JsonReadException">The object is not one of words by name, or gives a name twice.</exception>
+    private static GameText Read(string source, Rebirth.Json.JsonReader reader)
+    {
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
         reader.BeginObject();
         while (reader.NextProperty(out string name))

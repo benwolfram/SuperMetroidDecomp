@@ -99,8 +99,7 @@ public sealed class ControlsChecks
     [Check]
     public void AFaceButtonBoundBeforeIsNamedNothingUntilItIsBoundAgain()
     {
-        GameText text = GameText.Read("the mapping's words", new Rebirth.Json.JsonReader(
-            """{ "mapping_none": "NONE", "mapping_pad": "PAD {number}", "mapping_axis": "AXIS {number}" }"""));
+        GameText text = GameText.Of("the mapping's words", new Dictionary<string, string> { ["mapping_none"] = "NONE", ["mapping_pad"] = "PAD {number}", ["mapping_axis"] = "AXIS {number}" });
         var options = new Options();
         options.Bindings[GameAction.Jump.Name] = ["key:X", "pad:1"];
         Expect.Equal("", ButtonMapping.NameOf(options, text, options.ButtonsOf(GameAction.Jump.Name), onController: true), "a face button bound before is blank");

@@ -329,20 +329,18 @@ public sealed class AssetsPreparationChecks
         public string? Failure { get; set; }
 
         /// <summary>The setup's words in English, whatever the settings.</summary>
-        public override GameText Words(SettingValues settings) => GameText.Read("the stand-in maker's words", new Rebirth.Json.JsonReader(
-            """
-            {
-              "assets_no_file_at": "There is no file at {path}.",
-              "assets_empty_file": "The file at {path} is empty.",
-              "assets_zip_unreadable": "The chosen ZIP could not be read: {error}",
-              "assets_zip_holds_none": "The chosen ZIP holds no file to make the assets from.",
-              "assets_zip_holds_many": "The chosen ZIP holds more than one: {files}.",
-              "assets_zip_too_large": "{file} is too large.",
-              "assets_nothing_kept": "No file was given to make the game's assets from, and none is kept.",
-              "assets_made": "The game's assets are made.",
-              "assets_failed_because": "The game's assets could not be made: {reason}"
-            }
-            """));
+        public override GameText Words(SettingValues settings) => GameText.Of("the stand-in maker's words", new Dictionary<string, string>
+        {
+            ["assets_no_file_at"] = "There is no file at {path}.",
+            ["assets_empty_file"] = "The file at {path} is empty.",
+            ["assets_zip_unreadable"] = "The chosen ZIP could not be read: {error}",
+            ["assets_zip_holds_none"] = "The chosen ZIP holds no file to make the assets from.",
+            ["assets_zip_holds_many"] = "The chosen ZIP holds more than one: {files}.",
+            ["assets_zip_too_large"] = "{file} is too large.",
+            ["assets_nothing_kept"] = "No file was given to make the game's assets from, and none is kept.",
+            ["assets_made"] = "The game's assets are made.",
+            ["assets_failed_because"] = "The game's assets could not be made: {reason}",
+        });
 
         public override void Make(string source, string folder, GameText words, IProgress<MakingProgress> steps)
         {
