@@ -131,10 +131,6 @@ public partial class RandomizerMode : GameMode
             Generation made = making.GetAwaiter().GetResult();
             if (made.Layout is { } layout)
             {
-                // A world of MAP records the time of its own escape, which goes with the game.
-                if (made.EscapeTime is { } escapeTime)
-                    _newGameFacts.Add(Escape.ZebesTimeFact(escapeTime));
-                _newGameFacts.AddRange(GameObjectives.FactsOf(made.Objectives));
                 if (layout.Heads.Count > 0)
                     _newGameFacts.AddRange(DoorHeads.EyesBeaten);
                 FadeOutTo(() => GameLoad.OfNewGameAtGunship(_newGameFacts, layout));

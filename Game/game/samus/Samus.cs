@@ -2014,8 +2014,11 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
             foreach (Engine.Actors.Projectile shot in Weapons.LiveOf(weapon).Except(liveBefore))
             {
                 Colours.ShowOnNew(shot);
-                if (weapon == Arsenal.Beam && Inventory.IsOn(Equipment.HyperBeam) && Randomizer.RandomizerEscape.IsUnderWay(Room.Session))
-                    shot.AlsoCarry(new HitKind(HitKinds.EscapeBeam));
+                if (weapon == Arsenal.Beam && Inventory.IsOn(Equipment.HyperBeam) && Escape.LaidUnderWay(Room.Session) is { } escape)
+                {
+                    foreach (string kind in escape.BeamAlsoCarries)
+                        shot.AlsoCarry(new HitKind(kind));
+                }
                 shot.LeftOnEnding += left =>
                 {
                     if (left is Engine.Ui.IRecoloured hers)

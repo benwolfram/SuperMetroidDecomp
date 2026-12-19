@@ -17,7 +17,7 @@ namespace Game;
 public partial class SaveStation : Station
 {
     /// <inheritdoc/>
-    protected override bool CanBeUsed(Player player) => !Randomizer.RandomizerEscape.IsUnderWay(Room.Session) && base.CanBeUsed(player);
+    protected override bool CanBeUsed(Player player) => Escape.LaidUnderWay(Room.Session) is not { StationsSave: false } && base.CanBeUsed(player);
 
     /// <inheritdoc/>
     public override SaveStationValues Values => (SaveStationValues)base.Values;

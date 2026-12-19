@@ -30,16 +30,41 @@ public sealed class Escape : ISessionService
     /// <summary>What a save made before v2.0.0 kept among its own settings for its world's escape time (<see cref="SaveData.OldSettings"/>).</summary>
     private const string OldZebesTimeSetting = "zebes_escape_time";
 
-    /// <summary>How long Samus has to leave the planet in <paramref name="session"/>'s game, in hundredths of a second.</summary>
+    /// <summary>
+    /// How long Samus has to leave the planet in <paramref name="session"/>'s game, in hundredths of a second: as its
+    /// layout's escape gives it (<see cref="Engine.World.WorldLayout.Escape"/>, #5242), or as a game saved before that
+    /// records it, or the game's own.
+    /// </summary>
     /// <exception cref="InvalidDataException">The game records a time that is not a whole number.</exception>
     public static int ZebesTimeOf(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
+        if (session.Layout.Escape?.Time is { } laid)
+            return laid;
         string? fact = session.Progress.Facts.FirstOrDefault(fact => fact.StartsWith(ZebesTimeFactBegins, StringComparison.Ordinal));
         if (fact is null)
             return ZebesTime;
         return int.TryParse(fact[ZebesTimeFactBegins.Length..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int hundredths)
             ? hundredths : throw new InvalidDataException($"The game records an escape time it cannot read: \"{fact}\".");
+    }
+
+    /// <summary>
+    /// The escape <paramref name="session"/>'s layout gives its game, once it is under way (<see cref="StoryEvents.EscapeStarted"/>);
+    /// none before, and none for a game whose escape is the game's own.
+    /// </summary>
+    public static Engine.World.LayoutEscape? LaidUnderWay(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.Layout.Escape is { } escape && session.Progress.Has(Data.StoryEvents.EscapeStarted) ? escape : null;
+    }
+
+    /// <summary>Records, as the escape begins, what the layout's escape says is so from then on.</summary>
+    public static void BeginLaid(GameSession session)
+    {
+        if (LaidUnderWay(session) is not { } escape)
+            return;
+        foreach (string fact in escape.RecordsAsItBegins)
+            session.Progress.Record(fact);
     }
 
     /// <summary>A game saved before v2.0.0 with its world's escape time among its old settings records it as it is loaded (#4647).</summary>

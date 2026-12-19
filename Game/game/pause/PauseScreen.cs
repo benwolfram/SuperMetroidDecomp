@@ -767,7 +767,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     }
 
     /// <summary>Whether the game has objectives, and the ring the page that lists them.</summary>
-    private bool HasObjectives => Randomizer.GameObjectives.Of(Session).Count > 0;
+    private bool HasObjectives => Session.Layout.Objectives.Count > 0;
 
     /// <summary>The page the ring comes to before the map, or before the equipment where the area has no map: the objectives where the game has any, else the options.</summary>
     private Lit BeforeMap => HasObjectives ? Lit.OnObjectivesPage : Lit.OnOptionsPage;
@@ -1752,19 +1752,19 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
         page.AddChild(Menus.OptionsMenuLook.Words("Heading", heading, Menus.OptionsMenuLook.Lettering.Small,
             (Menus.OptionsMenuLook.ScreenWidth - heading.Length * Menus.OptionsMenuLook.CellWidth) / 2, (int)NameGap.Position.Y));
 
-        var kinds = Randomizer.GameObjectives.Of(Session).GroupBy(Randomizer.GameObjectives.KindOf).ToList();
+        var kinds = Session.Layout.Objectives.GroupBy(objective => objective.Kind).ToList();
         int lines = kinds.Sum(kind => kind.Count() + 1) + kinds.Count - 1;
         int y = (int)within.Position.Y + ((int)within.Size.Y - lines * ObjectivesStep) / 2;
         foreach (var kind in kinds)
         {
             Line(Session.Text.Get(kind.Key), 0);
-            foreach (Randomizer.Objective objective in kind)
+            foreach (Engine.World.LayoutObjective objective in kind)
             {
-                if (Randomizer.GameObjectives.IsDone(Session, objective))
+                if (Session.Progress.Has(objective.Done))
                     Place(page, ObjectiveDone, new Vector2(ObjectivesX, y));
                 else
                     page.AddChild(Menus.OptionsMenuLook.Words("Dash", "-", Menus.OptionsMenuLook.Lettering.Small, ObjectivesX, y));
-                Line(Session.Text.Get(Randomizer.GameObjectives.WordsOf(objective)), 2);
+                Line(Session.Text.Get(objective.Words), 2);
             }
 
             y += ObjectivesStep;

@@ -1,41 +1,25 @@
-using System.Globalization;
-using Engine.Core;
+using Engine.World;
 using Game.Data;
 using Godot;
 
 namespace Game.Randomizer;
 
 /// <summary>
-/// The objectives of the game being played (<see cref="Objective"/>, #5068): each recorded as a fact as the game begins, kept
-/// with its save, and done once play has recorded the fact of the thing it asks for. A game with none records none, as any
-/// game but a randomizer's.
+/// The objectives a randomizer game lays (<see cref="Objective"/>, #5068): each as the layout holds it
+/// (<see cref="LayoutObjective"/>), done once play has recorded the fact of the thing it asks for.
 /// </summary>
 public static class GameObjectives
 {
-    /// <summary>How the fact of each objective of a game begins; its place among them and its name follow.</summary>
-    private const string FactBegins = "objective ";
-
-    /// <summary>What a game with <paramref name="objectives"/> records as it begins.</summary>
-    public static IEnumerable<string> FactsOf(IReadOnlyList<Objective> objectives) =>
-        objectives.Select((objective, at) => $"{FactBegins}{at.ToString(CultureInfo.InvariantCulture)} {objective}");
-
-    /// <summary>The objectives of <paramref name="session"/>'s game, in their order.</summary>
-    /// <exception cref="InvalidDataException">The game records an objective this game does not know.</exception>
-    public static IReadOnlyList<Objective> Of(GameSession session)
+    /// <summary><paramref name="objectives"/> as a layout holds them, in their order.</summary>
+    public static IReadOnlyList<LayoutObjective> Laid(IReadOnlyList<Objective> objectives)
     {
-        ArgumentNullException.ThrowIfNull(session);
-        return [.. session.Progress.Facts.Where(fact => fact.StartsWith(FactBegins, StringComparison.Ordinal)).Select(Read).OrderBy(read => read.At).Select(read => read.Objective)];
+        ArgumentNullException.ThrowIfNull(objectives);
+        return [.. objectives.Select(objective =>
+        {
+            (string room, IReadOnlyList<Vector2I> cells) = MarkedFor(objective);
+            return new LayoutObjective(FactOf(objective), WordsOf(objective), KindOf(objective), room, cells);
+        })];
     }
-
-    /// <summary>Whether <paramref name="objective"/> is done in <paramref name="session"/>'s game.</summary>
-    public static bool IsDone(GameSession session, Objective objective)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        return session.Progress.Has(FactOf(objective));
-    }
-
-    /// <summary>Whether every objective of <paramref name="session"/>'s game is done; so it is in a game with none.</summary>
-    public static bool AllDone(GameSession session) => Of(session).All(objective => IsDone(session, objective));
 
     /// <summary>The fact play records as what <paramref name="objective"/> asks for is done.</summary>
     public static string FactOf(Objective objective) => objective switch
@@ -126,11 +110,4 @@ public static class GameObjectives
     private static (string Room, IReadOnlyList<Vector2I> Cells) Cells(string room, int left, int top, int across, int down) =>
         (PoolMap.SceneOf(room), [.. from row in Enumerable.Range(top, down) from column in Enumerable.Range(left, across) select new Vector2I(column, row)]);
 
-    private static (int At, Objective Objective) Read(string fact)
-    {
-        string[] parts = fact[FactBegins.Length..].Split(' ');
-        return parts.Length == 2 && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int at) && Enum.TryParse(parts[1], out Objective objective) && Enum.IsDefined(objective)
-            ? (at, objective)
-            : throw new InvalidDataException($"The game records an objective this game does not know: \"{fact}\".");
-    }
 }

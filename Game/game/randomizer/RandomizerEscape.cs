@@ -1,4 +1,3 @@
-using Engine.Core;
 using Game.Data;
 
 namespace Game.Randomizer;
@@ -23,19 +22,11 @@ public static class RandomizerEscape
         StoryEvents.ZebesAwake, StoryEvents.MaridiaTubeBroken, StoryEvents.LowerNorfairAcidLowered, StoryEvents.ShaktoolClearedPath,
     ];
 
-    /// <summary>Whether <paramref name="session"/>'s game is a randomizer's whose escape has begun.</summary>
-    public static bool IsUnderWay(GameSession session)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-        return session.Progress.Has(StoryEvents.AllItemsSpawn) && session.Progress.Has(StoryEvents.EscapeStarted);
-    }
-
-    /// <summary>Records what is so of the world as the escape begins in a randomizer game; in any other game it records nothing.</summary>
-    public static void Begin(GameSession session)
-    {
-        if (!IsUnderWay(session))
-            return;
-        foreach (string fact in SoFromItsBeginning)
-            session.Progress.Record(fact);
-    }
+    /// <summary>
+    /// The escape a randomizer game lays (<see cref="Engine.World.WorldLayout.Escape"/>): what is so from its beginning,
+    /// no station saving through it, the hyper beam opening what else takes a super missile, a power bomb or a bomb
+    /// (<see cref="HitKinds.EscapeBeam"/>), and lasting <paramref name="time"/> hundredths of a second, or the game's own
+    /// time where none is given (a world not of MAP).
+    /// </summary>
+    public static Engine.World.LayoutEscape Laid(int? time) => new(SoFromItsBeginning, StationsSave: false, [HitKinds.EscapeBeam], time);
 }

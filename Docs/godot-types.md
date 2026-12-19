@@ -273,7 +273,9 @@ This game's session services are listed in `SuperMetroid.CreateServices`, `Escap
 item lies at each place, and where each room lies on the maps. It is a fixed fact of a game, kept with its save, and never
 changes while it is played. The rooms are its template: `WorldIndex` reads them once and gives the authored world,
 or makes any other, refusing one that leaves out or adds an exit, a place or a room. Play asks the layout, never the
-scene. The randomizer makes a new file's layout, once, as the file is begun.
+scene. The randomizer makes a new file's layout, once, as the file is begun. All play needs of a world laid out anew is
+in its layout: what stands at its exits (`ExitHead`), where a player arriving through one is held across their screen
+(`ArrivalClamp`), its game's objectives (`LayoutObjective`) and its escape (`LayoutEscape`); play never asks what made it.
 
 **The modes.** The engine has `PlayingMode` (owns the room being played and steps it), `MessageBoxMode` and `Cinematic`
 (base). Every other mode is the game's. What play hands over to is the mode the `GameDefinition` makes: for a passage

@@ -184,6 +184,19 @@ public partial class FactThen(string fact, Func<GameMode> next) : GameMode
     }
 }
 
+/// <summary>For a capture: lays the world out as authored with <paramref name="objectives"/> for its game's, then hands over to the mode it is given.</summary>
+public partial class ObjectivesThen(IReadOnlyList<Engine.World.LayoutObjective> objectives, Func<GameMode> next) : GameMode
+{
+    public ObjectivesThen() : this([], () => throw new InvalidOperationException("No next mode.")) { }
+
+    public override GameMode Step(GameInput input)
+    {
+        Engine.World.WorldIndex index = Session.WorldIndex;
+        Session.UseLayout(index.Laid(index.Authored.Leads, index.Authored.Items, index.Authored.Places, new Dictionary<string, Vector2I>(), objectives: objectives));
+        return next();
+    }
+}
+
 /// <summary>
 /// For a probe: lays the world out as the Randomizer mod's map <paramref name="map"/> does (the authored world for a
 /// negative one), with every area's map revealed where asked, then hands over to the mode it is given.
@@ -498,13 +511,14 @@ public partial class FxShots : Node
                 if (room.Name.Contains("_bosses", StringComparison.Ordinal))
                 {
                     Func<GameMode> begun = play;
-                    foreach (string fact in (IEnumerable<string>)[.. Game.Randomizer.GameObjectives.FactsOf(Game.Randomizer.Objectives.Of(Game.Randomizer.ObjectiveChoice.Bosses, new System.Random(1))),
-                        .. room.Name.Contains("_kraid", StringComparison.Ordinal) ? [Game.Randomizer.GameObjectives.FactOf(Game.Randomizer.Objective.Kraid)] : (string[])[]])
+                    if (room.Name.Contains("_kraid", StringComparison.Ordinal))
                     {
-                        Func<GameMode> then = begun;
-                        begun = () => new FactThen(fact, then);
+                        Func<GameMode> unbeaten = begun;
+                        begun = () => new FactThen(Game.Randomizer.GameObjectives.FactOf(Game.Randomizer.Objective.Kraid), unbeaten);
                     }
 
+                    Func<GameMode> withFacts = begun;
+                    begun = () => new ObjectivesThen(Game.Randomizer.GameObjectives.Laid(Game.Randomizer.Objectives.Of(Game.Randomizer.ObjectiveChoice.Bosses, new System.Random(1))), withFacts);
                     play = begun;
                 }
 

@@ -93,8 +93,6 @@ public sealed class ObjectiveChecks
             string fact = GameObjectives.FactOf(objective);
             Expect.True(scenes.Contains($"\"{fact}\"", StringComparison.Ordinal), $"some room records or asks after {fact}");
             using Glitches.GlitchPlay play = Begun([objective]);
-            WorldIndex index = play.Session.WorldIndex;
-            play.Session.UseLayout(index.Laid(index.Authored.Leads, index.Authored.Items, index.Authored.Places, new Dictionary<string, Godot.Vector2I>()));
             (string room, IReadOnlyList<Godot.Vector2I> cells) = GameObjectives.MarkedFor(objective);
             RoomPlace place = play.Session.Layout.PlaceOf(room);
             foreach (string look in new[] { "areas", "hud/areas" })
@@ -109,8 +107,7 @@ public sealed class ObjectiveChecks
     {
         var play = new Glitches.GlitchPlay(MotherBrainsRoom, PixelPosition.FromWhole(48, 180), Facing.Right);
         play.Session.Progress.Record(StoryEvents.AllItemsSpawn);
-        foreach (string fact in GameObjectives.FactsOf(objectives))
-            play.Session.Progress.Record(fact);
+        play.LayOutAsAuthored(GameObjectives.Laid(objectives));
         return play;
     }
 

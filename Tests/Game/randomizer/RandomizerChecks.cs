@@ -347,7 +347,7 @@ public sealed class RandomizerChecks
             Expect.Equal(DoorHeads.ColourOf(head.DataFile), DoorHeads.ColourOf(other.DataFile));
         }
 
-        Expect.Equal(RandomizerFiles.Escape(RandomizerContent()).Hundredths(layout.LeadsTo, settings.Skill), made.EscapeTime);
+        Expect.Equal(RandomizerFiles.Escape(RandomizerContent()).Hundredths(layout.LeadsTo, settings.Skill), layout.Escape?.Time);
         // Its doors between areas not shuffled, it lies on one map, every area of Zebes joined in it (#4928).
         Expect.Equal(string.Join(",", ZebesAreas()), string.Join(",", layout.JoinedAt.Keys.Order(StringComparer.Ordinal)));
     }

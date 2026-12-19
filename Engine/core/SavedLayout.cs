@@ -40,6 +40,12 @@ public sealed partial class SavedLayout
     /// <summary>Where a player arriving through each exit that holds them is held across their screen, each as <see cref="ArrivalClamp.Written"/> writes it, by the exit (<see cref="WorldLayout.ArrivalClamps"/>, #5242); none where there is none.</summary>
     public Dictionary<string, string>? Clamps { get; set; }
 
+    /// <summary>The objectives of its game, in their order (<see cref="WorldLayout.Objectives"/>, #5242); none where there are none.</summary>
+    public List<SavedObjective>? Objectives { get; set; }
+
+    /// <summary>Its escape (<see cref="WorldLayout.Escape"/>, #5242); none where its escape is the game's own.</summary>
+    public SavedEscape? Escape { get; set; }
+
     /// <summary><paramref name="layout"/> as a save keeps it.</summary>
     public static SavedLayout Of(WorldLayout layout)
     {
@@ -53,6 +59,14 @@ public sealed partial class SavedLayout
             Shapes = layout.Shapes.Count == 0 ? null : layout.Shapes.ToDictionary(shape => shape.Key, shape => RoomCells.Written(shape.Value)),
             Heads = layout.Heads.Count == 0 ? null : layout.Heads.ToDictionary(head => head.Key.Written, head => head.Value.Written),
             Clamps = layout.ArrivalClamps.Count == 0 ? null : layout.ArrivalClamps.ToDictionary(clamp => clamp.Key.Written, clamp => clamp.Value.Written),
+            Objectives = layout.Objectives.Count == 0 ? null : [.. layout.Objectives.Select(objective => new SavedObjective
+            {
+                Done = objective.Done, Words = objective.Words, Kind = objective.Kind, Room = objective.Room, Cells = RoomCells.Written(objective.Cells),
+            })],
+            Escape = layout.Escape is not { } escape ? null : new SavedEscape
+            {
+                Records = [.. escape.RecordsAsItBegins], StationsSave = escape.StationsSave, BeamAlsoCarries = [.. escape.BeamAlsoCarries], Time = escape.Time,
+            },
         };
     }
 
@@ -69,7 +83,9 @@ public sealed partial class SavedLayout
             (Joined ?? []).ToDictionary(joined => joined.Key, joined => ReadJoined(joined.Key, joined.Value)),
             (Shapes ?? []).ToDictionary(shape => shape.Key, shape => RoomCells.Read(shape.Value)),
             (Heads ?? []).ToDictionary(head => ExitRef.Read(head.Key), head => ExitHead.Read(head.Value)),
-            (Clamps ?? []).ToDictionary(clamp => ExitRef.Read(clamp.Key), clamp => ArrivalClamp.Read(clamp.Value)));
+            (Clamps ?? []).ToDictionary(clamp => ExitRef.Read(clamp.Key), clamp => ArrivalClamp.Read(clamp.Value)),
+            [.. (Objectives ?? []).Select(objective => new LayoutObjective(objective.Done, objective.Words, objective.Kind, objective.Room, RoomCells.Read(objective.Cells)))],
+            Escape is not { } escape ? null : new LayoutEscape(escape.Records, escape.StationsSave, escape.BeamAlsoCarries, escape.Time));
     }
 
     /// <summary>Where the area <paramref name="area"/> lies on one map of the world, as <paramref name="written"/> writes it.</summary>
@@ -82,4 +98,45 @@ public sealed partial class SavedLayout
             ? new Godot.Vector2I(column, row)
             : throw new InvalidDataException($"The area \"{area}\" is joined at \"{written}\", which is not a column and a row with a bar between them.");
     }
+}
+
+/// <summary>An objective as a save keeps it with its layout (<see cref="LayoutObjective"/>).</summary>
+[JsonSerializable]
+[JsonNaming(JsonCase.Pascal)]
+[Rebirth.Shared.NotForMods("A saved game holds it.")]
+public sealed partial class SavedObjective
+{
+    /// <summary>The fact play records as it is done.</summary>
+    public string Done { get; set; } = "";
+
+    /// <summary>The words that name it.</summary>
+    public string Words { get; set; } = "";
+
+    /// <summary>The words that name its kind.</summary>
+    public string Kind { get; set; } = "";
+
+    /// <summary>The scene of the room the map marks for it.</summary>
+    public string Room { get; set; } = "";
+
+    /// <summary>The cells of that room the map marks, as <see cref="RoomCells"/> writes them.</summary>
+    public string Cells { get; set; } = "";
+}
+
+/// <summary>An escape as a save keeps it with its layout (<see cref="LayoutEscape"/>).</summary>
+[JsonSerializable]
+[JsonNaming(JsonCase.Pascal)]
+[Rebirth.Shared.NotForMods("A saved game holds it.")]
+public sealed partial class SavedEscape
+{
+    /// <summary>The facts recorded as it begins.</summary>
+    public List<string> Records { get; set; } = [];
+
+    /// <summary>Whether a station saves while it is under way.</summary>
+    public bool StationsSave { get; set; }
+
+    /// <summary>The kinds of hit the player's strongest beam carries besides its own while it is under way.</summary>
+    public List<string> BeamAlsoCarries { get; set; } = [];
+
+    /// <summary>How long it lasts, in hundredths of a second; none for the game's own time.</summary>
+    public int? Time { get; set; }
 }

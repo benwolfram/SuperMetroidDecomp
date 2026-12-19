@@ -53,7 +53,7 @@ public static class AreaMaps
         if (layout.IsAuthored)
             return session.AreaAt(FileOf(folder, area));
         Dictionary<string, Area> made = Made.GetOrCreateValue(layout);
-        IReadOnlyList<Randomizer.Objective> objectives = Randomizer.GameObjectives.Of(session);
+        IReadOnlyList<LayoutObjective> objectives = layout.Objectives;
         string key = KeyOf(folder, area, objectives);
         lock (made)
         {
@@ -79,7 +79,7 @@ public static class AreaMaps
         if (!layout.JoinedAt.ContainsKey(area))
             return Of(session, layout, folder, area);
         Dictionary<string, Area> made = Made.GetOrCreateValue(layout);
-        string key = "joined:" + KeyOf(folder, area, Randomizer.GameObjectives.Of(session));
+        string key = "joined:" + KeyOf(folder, area, layout.Objectives);
         lock (made)
         {
             if (made.TryGetValue(key, out Area? map))
@@ -107,13 +107,13 @@ public static class AreaMaps
     }
 
     /// <summary>What a map is kept by: its look's folder, its area and the objectives marked on it.</summary>
-    private static string KeyOf(string folder, string area, IReadOnlyList<Randomizer.Objective> objectives) => $"{folder}/{area} {string.Join(',', objectives)}";
+    private static string KeyOf(string folder, string area, IReadOnlyList<LayoutObjective> objectives) => $"{folder}/{area} {string.Join(',', objectives.Select(objective => objective.Done))}";
 
     /// <summary>The file of <paramref name="area"/>'s map in the look whose files are in <paramref name="folder"/>.</summary>
     private static string FileOf(string folder, string area) => $"{folder}/{area}.json";
 
     /// <summary>The map of <paramref name="area"/> made of the pieces of the rooms <paramref name="layout"/> puts on it.</summary>
-    private static Area Compose(GameSession session, WorldIndex index, WorldLayout layout, string folder, string area, IReadOnlyList<Randomizer.Objective> objectives)
+    private static Area Compose(GameSession session, WorldIndex index, WorldLayout layout, string folder, string area, IReadOnlyList<LayoutObjective> objectives)
     {
         Area own = session.AreaAt(FileOf(folder, area));
         var cells = new List<AreaCell>();
@@ -157,12 +157,11 @@ public static class AreaMaps
     }
 
     /// <summary>The X on each of <paramref name="cells"/>, the map of <paramref name="area"/>'s, that is one <paramref name="objective"/> is marked on, over what else is marked there, until it is done.</summary>
-    private static IEnumerable<AreaMarker> CrossesOf(Randomizer.Objective objective, WorldLayout layout, string area, int tileSize, List<AreaCell> cells)
+    private static IEnumerable<AreaMarker> CrossesOf(LayoutObjective objective, WorldLayout layout, string area, int tileSize, List<AreaCell> cells)
     {
-        (string room, IReadOnlyList<Vector2I> marked) = Randomizer.GameObjectives.MarkedFor(objective);
-        RoomPlace placed = layout.PlaceOf(room);
-        return placed.Area != area ? [] : cells.Where(cell => marked.Contains(cell.Place - placed.MapCell)).Select(cell => new AreaMarker(
-            cell.Place, "", ObjectivePicture, cell.Place * tileSize, AreaMarkerShows.WithCell, [], "", Randomizer.GameObjectives.FactOf(objective)) { Sheet = cell.Sheet });
+        RoomPlace placed = layout.PlaceOf(objective.Room);
+        return placed.Area != area ? [] : cells.Where(cell => objective.Cells.Contains(cell.Place - placed.MapCell)).Select(cell => new AreaMarker(
+            cell.Place, "", ObjectivePicture, cell.Place * tileSize, AreaMarkerShows.WithCell, [], "", objective.Done) { Sheet = cell.Sheet });
     }
 
     /// <summary>

@@ -95,7 +95,9 @@ public static class WorldRandomizer
                 : new Dictionary<string, Godot.Vector2I>();
             // A world of MAP holds Samus across her screen as she comes in through a sand entry, as Map Rando does (#4948).
             IReadOnlyDictionary<ExitRef, ArrivalClamp>? clamps = chosen.Rooms == RoomRandomizing.Map ? SandEntries.Clamps : null;
-            return new Generation(index.Laid(leads, laid, places, joinedAt, shapes, doors is null ? null : DoorHeads.Of(index, doors), clamps), rounds, escapeTime, objectives);
+            return new Generation(
+                index.Laid(leads, laid, places, joinedAt, shapes, doors is null ? null : DoorHeads.Of(index, doors), clamps, GameObjectives.Laid(objectives), RandomizerEscape.Laid(escapeTime)),
+                rounds);
         }
 
         return Generation.Failed;
@@ -120,8 +122,8 @@ public sealed record Features(bool Items, RoomRandomizing Rooms, ObjectiveChoice
 /// <param name="Rounds">The places of the items taken, round by round, in proving it finishable.</param>
 /// <param name="EscapeTime">How long the escape of a world of MAP lasts, in hundredths of a second (<see cref="EscapeTimes"/>); null for any other.</param>
 /// <param name="Objectives">What must be done before the way to Mother Brain opens, in order; none where nothing must.</param>
-public sealed record Generation(WorldLayout? Layout, IReadOnlyList<IReadOnlyList<string>> Rounds, int? EscapeTime, IReadOnlyList<Objective> Objectives)
+public sealed record Generation(WorldLayout? Layout, IReadOnlyList<IReadOnlyList<string>> Rounds)
 {
     /// <summary>No world could be made.</summary>
-    public static Generation Failed { get; } = new(null, [], null, []);
+    public static Generation Failed { get; } = new(null, []);
 }

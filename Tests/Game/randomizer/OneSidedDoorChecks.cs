@@ -140,7 +140,7 @@ public sealed class OneSidedDoorChecks
             using Glitches.GlitchPlay play = Begun("rooms/crateria/parlor.room", randomized);
             HashSet<string> before = [.. play.Session.Progress.Facts];
             play.Session.Progress.Record(StoryEvents.EscapeStarted);
-            RandomizerEscape.Begin(play.Session);
+            Escape.BeginLaid(play.Session);
             string[] so = [.. play.Session.Progress.Facts.Where(fact => !before.Contains(fact) && fact != StoryEvents.EscapeStarted)];
             Expect.Equal(randomized ? 15 : 0, so.Length);
             if (randomized)
@@ -167,7 +167,11 @@ public sealed class OneSidedDoorChecks
     {
         var play = new Glitches.GlitchPlay(room, PixelPosition.FromWhole(128, 128), Facing.Right);
         if (randomized)
+        {
             play.Session.Progress.Record(StoryEvents.AllItemsSpawn);
+            play.LayOutAsAuthored(escape: RandomizerEscape.Laid(null));
+        }
+
         return play;
     }
 

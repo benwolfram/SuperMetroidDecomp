@@ -1,5 +1,4 @@
 using Engine.World;
-using Game.Randomizer;
 using Godot;
 
 namespace Game.Rooms;
@@ -23,11 +22,11 @@ public partial class ObjectiveBarriers : RoomSequence
     protected override void OnStarted()
     {
         Room.Terrain.ApplyPatch(Frame);
-        IReadOnlyList<Objective> objectives = GameObjectives.Of(Room.Session);
+        IReadOnlyList<LayoutObjective> objectives = Room.Session.Layout.Objectives;
         bool together = objectives.Count > Columns.Length;
         for (int column = 0; column < Columns.Length; column++)
         {
-            if (together ? !GameObjectives.AllDone(Room.Session) : column < objectives.Count && !GameObjectives.IsDone(Room.Session, objectives[column]))
+            if (together ? !Room.Session.Layout.ObjectivesDone(Room.Session.Progress) : column < objectives.Count && !Room.Session.Progress.Has(objectives[column].Done))
                 Room.Terrain.ApplyPatch(Columns[column]);
         }
     }

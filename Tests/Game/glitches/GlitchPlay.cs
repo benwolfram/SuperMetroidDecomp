@@ -101,6 +101,18 @@ public sealed class GlitchPlay : IDisposable
         _loop.SetPhysicsProcess(false);
     }
 
+    /// <summary>
+    /// Lays the world out as authored, but with <paramref name="objectives"/> for its game's objectives and
+    /// <paramref name="escape"/> for its escape (<see cref="WorldLayout.Objectives"/>, <see cref="WorldLayout.Escape"/>), as a
+    /// randomizer game lays them.
+    /// </summary>
+    public void LayOutAsAuthored(IReadOnlyList<LayoutObjective>? objectives = null, LayoutEscape? escape = null)
+    {
+        WorldIndex index = Session.WorldIndex;
+        Session.UseLayout(index.Laid(index.Authored.Leads, index.Authored.Items, index.Authored.Places, new Dictionary<string, Godot.Vector2I>(),
+            objectives: objectives, escape: escape));
+    }
+
     /// <summary>The game being played.</summary>
     public GameSession Session => _loop.Session;
 

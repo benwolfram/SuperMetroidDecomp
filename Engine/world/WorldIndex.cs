@@ -32,6 +32,8 @@ public sealed class WorldIndex
             new Dictionary<string, IReadOnlyList<Vector2I>>(StringComparer.Ordinal),
             new Dictionary<ExitRef, ExitHead>(),
             new Dictionary<ExitRef, ArrivalClamp>(),
+            [],
+            escape: null,
             isAuthored: true);
     }
 
@@ -103,7 +105,8 @@ public sealed class WorldIndex
     public WorldLayout Laid(
         IReadOnlyDictionary<ExitRef, ExitRef?> leads, IReadOnlyDictionary<string, string> items, IReadOnlyDictionary<string, RoomPlace> places,
         IReadOnlyDictionary<string, Vector2I> joinedAt, IReadOnlyDictionary<string, IReadOnlyList<Vector2I>>? shapes = null,
-        IReadOnlyDictionary<ExitRef, ExitHead>? heads = null, IReadOnlyDictionary<ExitRef, ArrivalClamp>? clamps = null)
+        IReadOnlyDictionary<ExitRef, ExitHead>? heads = null, IReadOnlyDictionary<ExitRef, ArrivalClamp>? clamps = null,
+        IReadOnlyList<LayoutObjective>? objectives = null, LayoutEscape? escape = null)
     {
         ArgumentNullException.ThrowIfNull(leads);
         ArgumentNullException.ThrowIfNull(items);
@@ -125,6 +128,8 @@ public sealed class WorldIndex
         mistakes.AddRange(heads.Keys.Where(exit => !_exits.ContainsKey(exit)).Select(exit => $"It says what stands at {exit}, which the world has not."));
         clamps ??= new Dictionary<ExitRef, ArrivalClamp>();
         mistakes.AddRange(clamps.Keys.Where(exit => !_exits.ContainsKey(exit)).Select(exit => $"It holds the player arriving through {exit}, which the world has not."));
+        objectives ??= [];
+        mistakes.AddRange(objectives.Where(objective => !_places.ContainsKey(objective.Room)).Select(objective => $"It marks the objective \"{objective.Done}\" in the room \"{objective.Room}\", which the world has not."));
         if (mistakes.Count > 0)
             throw new InvalidOperationException("The layout does not fit the world:\n" + string.Join("\n", mistakes));
         return new WorldLayout(
@@ -135,6 +140,8 @@ public sealed class WorldIndex
             new Dictionary<string, IReadOnlyList<Vector2I>>(shapes, StringComparer.Ordinal),
             new Dictionary<ExitRef, ExitHead>(heads),
             new Dictionary<ExitRef, ArrivalClamp>(clamps),
+            [.. objectives],
+            escape,
             isAuthored: false);
     }
 

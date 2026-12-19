@@ -9,7 +9,9 @@ namespace Engine.World;
 /// A world whose rooms all lie on one map, its areas parts of it rather than maps apart, says where each area's map lies
 /// on the whole (<see cref="JoinedAt"/>, #4928); and one whose rooms do not all take the cells of the map their scenes give
 /// them says which they take (<see cref="Shapes"/>, #4956); what stands at its exits may be the layout's too (<see cref="Heads"/>),
-/// and where a player arriving through one is held across their screen (<see cref="ArrivalClamps"/>, #5242).
+/// and where a player arriving through one is held across their screen (<see cref="ArrivalClamps"/>, #5242). A world laid out
+/// anew may set its game objectives (<see cref="Objectives"/>) and an escape of its own (<see cref="Escape"/>): play reads them
+/// here, never what made the layout.
 /// </summary>
 public sealed class WorldLayout
 {
@@ -20,13 +22,16 @@ public sealed class WorldLayout
     private readonly IReadOnlyDictionary<string, IReadOnlyList<Godot.Vector2I>> _shapes;
     private readonly IReadOnlyDictionary<ExitRef, ExitHead> _heads;
     private readonly IReadOnlyDictionary<ExitRef, ArrivalClamp> _clamps;
+    private readonly IReadOnlyList<LayoutObjective> _objectives;
 
     internal WorldLayout(
         IReadOnlyDictionary<ExitRef, ExitRef?> leads, IReadOnlyDictionary<string, string> items, IReadOnlyDictionary<string, RoomPlace> places,
         IReadOnlyDictionary<string, Godot.Vector2I> joinedAt, IReadOnlyDictionary<string, IReadOnlyList<Godot.Vector2I>> shapes,
-        IReadOnlyDictionary<ExitRef, ExitHead> heads, IReadOnlyDictionary<ExitRef, ArrivalClamp> clamps, bool isAuthored)
+        IReadOnlyDictionary<ExitRef, ExitHead> heads, IReadOnlyDictionary<ExitRef, ArrivalClamp> clamps, IReadOnlyList<LayoutObjective> objectives,
+        LayoutEscape? escape, bool isAuthored)
     {
-        (_leads, _items, _places, _joinedAt, _shapes, _heads, _clamps, IsAuthored) = (leads, items, places, joinedAt, shapes, heads, clamps, isAuthored);
+        (_leads, _items, _places, _joinedAt, _shapes, _heads, _clamps, _objectives, Escape, IsAuthored) =
+            (leads, items, places, joinedAt, shapes, heads, clamps, objectives, escape, isAuthored);
     }
 
     /// <summary>Whether this is the world as its scenes give it.</summary>
@@ -62,6 +67,19 @@ public sealed class WorldLayout
     /// exit (<see cref="ArrivalClamp"/>, #5242); the authored world holds none.
     /// </summary>
     public IReadOnlyDictionary<ExitRef, ArrivalClamp> ArrivalClamps => _clamps;
+
+    /// <summary>The objectives of its game, in their order (<see cref="LayoutObjective"/>, #5242); none for a world that sets none, as the authored one.</summary>
+    public IReadOnlyList<LayoutObjective> Objectives => _objectives;
+
+    /// <summary>Its escape (<see cref="LayoutEscape"/>, #5242); none for a world whose escape is the game's own, as the authored one.</summary>
+    public LayoutEscape? Escape { get; }
+
+    /// <summary>Whether every objective is done in <paramref name="progress"/>: so it is where there are none.</summary>
+    public bool ObjectivesDone(Core.Progress progress)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        return _objectives.All(objective => progress.Has(objective.Done));
+    }
 
     /// <summary>
     /// Where the room of the scene <paramref name="room"/> lies on the maps: the area whose map draws it, whose
