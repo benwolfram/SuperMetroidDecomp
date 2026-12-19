@@ -28,6 +28,8 @@ Shared/**/obj/
 Extractor/**/altbin/
 Tools/**/bin/
 Tools/**/obj/
+Mods/**/bin/
+Mods/**/obj/
 Tests/Tools/**/bin/
 Tests/Tools/**/obj/
 # Map Rando's trained model and room list, which the map maker fetches from its authors (Mods/randomizer/Tools/MapMaker/ModelFiles.cs).
