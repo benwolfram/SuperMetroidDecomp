@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -22,7 +23,7 @@ public sealed class GbaChecks
     private static GlitchPlay Play(int x = 256)
     {
         var play = new GlitchPlay(Floor(), PixelPosition.FromWhole(x, 176), Facing.Right, projectMods: [new ProjectMod("gba")], tasSync: false);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, "gba");
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "gba" });
         foreach (string amount in new[] { Amounts.Missiles, Amounts.SuperMissiles, Amounts.PowerBombs })
         {
             play.Samus.Inventory.SetCapacity(amount, 10);
@@ -157,7 +158,7 @@ public sealed class GbaChecks
         Expect.True(ran > walked + 20, $"she ran to {ran}, and walked to {walked}");
 
         using GlitchPlay play = Play();
-        PlayerSettings.Moonwalk.Set(play.Session.Options.Settings, on: true);
+        play.Session.Configuration.Update<ControlSettings>(group => group with { Moonwalk = true });
         Hold(play, 30, "right");
         Hold(play, 10, "right", "down");
         Expect.True(play.Samus.State is RunningState && play.Samus.Aim == Aim.DiagonalDown, $"down pressed as she runs aims: {play.Samus.State.GetType().Name}, {play.Samus.Aim}");

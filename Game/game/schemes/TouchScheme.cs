@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Input;
 using Game.Data;
@@ -119,7 +120,7 @@ public sealed class ClassicTouchScheme : TouchScheme
         if (!Controls.All.Contains(control))
             return [control];
         string? menus = control == Controls.A ? GameAction.Confirm.Name : control == Controls.B ? GameAction.Cancel.Name : null;
-        return new[] { PlayerSettings.TouchActionOf(session.Settings, session.Options, control), menus }.OfType<string>();
+        return new[] { session.Configuration.Get<ControlSettings>().TouchActionOf(session.Options, control), menus }.OfType<string>();
     }
 
     /// <inheritdoc/>

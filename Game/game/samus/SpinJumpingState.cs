@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Collision;
 using Engine.Input;
@@ -497,7 +498,7 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
         Pixels falling = owner.Velocity.Y;
         // The least speed is the medium's she was in as her last update ended, as the cartridge remembers it.
         bool inWindow = falling >= ((Samus)owner).MediumLastEntered.Speed(SpaceJumpLeastFall) && falling < owner.Medium.Speed(SpaceJumpMostFall);
-        if (!inWindow && !Game.Settings.CartridgePlay.Allows(owner.Room.Session, Game.Settings.PlayerSettings.InfiniteSpaceJump))
+        if (!inWindow && !Game.Settings.CartridgePlay.Allows(owner.Room.Session, owner.Room.Session.Configuration.Get<Game.Settings.PlaySettings>().InfiniteSpaceJump))
             return;
         owner.Rise(owner.LaunchSpeed(offWall: false, owner.Form));
         if (_spin == "space_jumping")

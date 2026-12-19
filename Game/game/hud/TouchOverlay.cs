@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Input;
 using Game.Menus;
@@ -68,14 +69,14 @@ public partial class TouchOverlay : CanvasLayer
     public void Refresh(GameSession session, bool playerPlays)
     {
         ArgumentNullException.ThrowIfNull(session);
-        Visible = playerPlays && PlayerSettings.TouchControlsShown(session.Settings);
+        Visible = playerPlays && session.Configuration.Get<ControlSettings>().TouchControlsShown;
         if (!Visible)
             return;
         if (_layout?.IsCurrent != true)
             Lay(session);
 
         // Every control as solid as the player has them (#5196).
-        float opacity = PlayerSettings.TouchOpacity.Share(session.Settings);
+        float opacity = session.Configuration.Get<ControlSettings>().TouchOpacityShare;
         foreach (TouchControl control in _layout!.Controls)
         {
             if (control.Modulate.A != opacity)

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Input;
 using Engine.Shared;
@@ -200,7 +201,7 @@ public partial class GameLoop : Node
         if (!_choosesRenderer)
             return false;
         _machineRenderer = Renderer.ForMachine();
-        if (SetRenderer(definition, new SettingValues(options.Settings)) && Renderer.StartsAsChosen && startsAgain
+        if (SetRenderer(definition, definition.ConfigurationOf(options)) && Renderer.StartsAsChosen && startsAgain
             && _rendererSet?.Renderer is { } chosen && chosen != Renderer.Running)
         {
             GD.Print($"Starting again with the renderer chosen, {chosen}, in place of {Renderer.Running}.");
@@ -223,7 +224,7 @@ public partial class GameLoop : Node
 
     /// <summary>The game's words the screens before play show, in the language of the player's options.</summary>
     private static GameText WordsBeforePlay(GameDefinition definition, Options options, ContentLibrary content) =>
-        GameText.Read(content, $"{definition.LanguagesFolder}/{definition.Language(new SettingValues(options.Settings))}.json");
+        GameText.Read(content, $"{definition.LanguagesFolder}/{definition.Language(definition.ConfigurationOf(options))}.json");
 
     /// <summary>
     /// Begins play of <paramref name="definition"/>'s game: its session, played from <paramref name="source"/>, its world
@@ -311,7 +312,7 @@ public partial class GameLoop : Node
             ulong taken = Time.GetTicksUsec() - began;
             SetWindow();
             if (_choosesRenderer)
-                SetRenderer(Session.Definition, Session.Settings);
+                SetRenderer(Session.Definition, Session.Configuration);
             Updated(taken);
         }
         catch (Exception exception)
@@ -353,7 +354,7 @@ public partial class GameLoop : Node
     /// Has Godot start with the renderer the game chooses in <paramref name="settings"/>, or the computer's own, when it
     /// is other than it last had: answers whether that changed the renderer Godot starts with.
     /// </summary>
-    private bool SetRenderer(GameDefinition definition, SettingValues settings)
+    private bool SetRenderer(GameDefinition definition, IConfiguration settings)
     {
         var asked = new StartingRenderer(definition.ChosenRenderer(settings) ?? _machineRenderer);
         if (_rendererSet == asked)

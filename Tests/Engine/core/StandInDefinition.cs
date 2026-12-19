@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.World.Objects;
@@ -77,7 +78,7 @@ public partial class StandInDefinition : GameDefinition
     }
 
     /// <inheritdoc/>
-    public override Renderer? ChosenRenderer(SettingValues settings) => null;
+    public override Renderer? ChosenRenderer(IConfiguration settings) => null;
 
     /// <summary>The stand-in game announces every item as its type has it.</summary>
     public override ItemAnnouncement AnnouncesItem(GameSession session, ItemType type) => ItemAnnouncement.Of(type);
@@ -123,7 +124,10 @@ public partial class StandInDefinition : GameDefinition
     public string Words { get; set; } = "english";
 
     /// <inheritdoc/>
-    public override string Language(SettingValues settings) => Words;
+    public override string Language(IConfiguration configuration) => Words;
+
+    /// <inheritdoc/>
+    public override (string Key, string Value)? SettingNow(string key, string value) => (key, value);
 
     /// <summary>The stand-in game's words are laid out as themselves.</summary>
     public override string LayoutLanguage(GameText words) => Words;

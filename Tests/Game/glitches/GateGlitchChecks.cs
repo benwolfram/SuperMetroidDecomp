@@ -1,3 +1,5 @@
+using Game.Settings;
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Input;
 using Engine.Shared;
@@ -118,8 +120,8 @@ public sealed class GateGlitchChecks
         {
             const string acidStatue = "rooms/norfair/acid_statue.room";
             using var play = new GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512));
-            Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-            Game.Settings.PlayerSettings.FastDoors.Set(play.Session.Options.Settings, fast);
+            play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
+            play.Session.Configuration.Update<PlaySettings>(group => group with { FastDoors = fast });
             play.Samus.ChangeState(new RunningState());
             GameAction[] held = [GameAction.Left, GameAction.Right];
             play.Step(held);

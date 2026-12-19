@@ -244,7 +244,7 @@ public sealed partial class VisorBand : ShownMessage
     public override void _Draw()
     {
         float? closing = _closedAt < 0 ? null : (_updates - _closedAt) / 60f;
-        GlassState state = VisorBandGlass.At(_updates / 60f, closing, _rows, VisorOptics.Moves(_session.Settings));
+        GlassState state = VisorBandGlass.At(_updates / 60f, closing, _rows, VisorOptics.Moves(_session.Configuration));
         _band.Visible = _corners.Visible = _updates >= 0 && (state.Shown || state.Ghost > 0.01f || state.Dot > 0.01f);
         if (!_band.Visible)
             return;

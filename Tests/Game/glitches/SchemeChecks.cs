@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Core;
@@ -51,7 +52,7 @@ public sealed class SchemeChecks
         var play = new GlitchPlay(Floor(), PixelPosition.FromWhole(256, 176), Facing.Right, projectMods: [.. mods, .. files is null ? [] : new[] { new ProjectMod("example") }], tasSync: false);
         if (files is not null)
             Install(play.Session, files);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, scheme);
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = scheme });
         foreach (string amount in new[] { Amounts.Missiles, Amounts.SuperMissiles })
         {
             play.Samus.Inventory.SetCapacity(amount, 10);
@@ -86,9 +87,9 @@ public sealed class SchemeChecks
         foreach (string item in new[] { "missile_tank", "super_missile_tank", "power_bomb_tank", "xray_scope", "grapple_beam" })
             Expect.True(session.Text.Has($"{item}_controls_gba"), $"the message of the {item} says nothing of GBA");
 
-        PlayerSettings.TasSync.Set(session.Options.Settings, true);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.Equal("CLASSIC", session.Schemes.Play.Name, "under TAS SYNC the controls are CLASSIC's");
-        PlayerSettings.TasSync.Set(session.Options.Settings, false);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         session.Mods.Switch("gba", on: false);
         session.LayMods();
         Expect.Equal("CLASSIC", session.Schemes.Play.Name, "with the mod off they are CLASSIC's");
@@ -135,14 +136,14 @@ public sealed class SchemeChecks
         Expect.True(mapping.Bind("missile", "key:Q"), "an item's button in CLASSIC");
         Expect.True(mapping.Bind("jump", "key:W"), "and the jump's");
 
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "MODERN");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "MODERN" });
         Expect.Equal("Q", mapping.ButtonOf("missile"), "MODERN begins on the buttons the player has");
         Expect.True(mapping.Bind("jump", "key:E"), "its jump is bound again");
         Expect.False(mapping.Bind("jump", "key:Enter"), "no row takes Start's button");
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "CLASSIC");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "CLASSIC" });
         Expect.Equal("W", mapping.ButtonOf("jump"), "and CLASSIC's is as it was");
 
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "aim");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
         Expect.Equal("left right up jump aim", string.Join(' ', mapping.Rows.Select(row => row.Input)), "a mod's rows are its inputs");
         Expect.Equal("AIM LOCK", mapping.Rows[^1].Words, "named as it says");
         Expect.Equal("F", mapping.ButtonOf("aim"), "on its standard button");
@@ -177,7 +178,7 @@ public sealed class SchemeChecks
         GameInput wanted = Wants(session, "menu_up", "pause");
         Expect.True(wanted.IsHeld(GameAction.MenuDown) && !wanted.IsHeld(GameAction.MenuUp), "the mod's own say goes");
         Expect.True(wanted.IsHeld(GameAction.Pause), "what it has no input for is the game's yet");
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "aim");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
         wanted = Wants(session, "menu_up");
         Expect.True(wanted.IsHeld(GameAction.MenuUp), "a scheme that says nothing of the menus leaves them the game's");
     }
@@ -191,7 +192,7 @@ public sealed class SchemeChecks
         const string Failing = "local Scheme = {}\nfunction Scheme.step(self, inputs)\n\treturn { left = inputs.lef }\nend\nreturn Scheme\n";
         using GlitchPlay play = Play("CLASSIC", [("controls/aim.json", Aiming), ("controls/aim.luau", Failing)]);
         GameSession session = play.Session;
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "aim");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
         play.StepInputs("left");
         Expect.True(session.Mode is ModFailureMode, $"play stops to say so, and is at {session.Mode.GetType().Name}");
         Expect.True(session.Mods.AllSetAside.Single() is { Mod: "made", File: "controls/aim.luau", Line: 3 } failure && failure.Problem!.Contains("lef", StringComparison.Ordinal),
@@ -217,7 +218,7 @@ public sealed class SchemeChecks
             string data = Aiming.Replace(from, to, StringComparison.Ordinal);
             Expect.True(data != Aiming, $"{from} is not in the scheme");
             using GlitchPlay play = Play("CLASSIC", [("controls/aim.json", data), ("controls/aim.luau", AimingCode), ("code/aim.luau", AimingCode)]);
-            PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, "aim");
+            play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
             play.StepInputs("left");
             ModFailure failure = play.Session.Mods.AllSetAside.SingleOrDefault() ?? throw new CheckFailedException($"a scheme with {to} is played");
             Expect.True(failure.Problem?.Contains(says, StringComparison.Ordinal) == true, $"with {to} it is told \"{failure.Problem}\"");
@@ -246,8 +247,8 @@ public sealed class SchemeChecks
             """;
         using GlitchPlay play = Play("CLASSIC", [("controls/one.json", Data.Replace("\"name\": \"\"", "\"name\": \"MOVE\"", StringComparison.Ordinal)), ("controls/one.luau", Code)]);
         GameSession session = play.Session;
-        session.Options.Settings[PlayerSettings.TouchControls.Name] = "true";
-        PlayerSettings.TouchScheme.Set(session.Options.Settings, "one");
+        session.Configuration.Update<ControlSettings>(controls => controls with { TouchControls = true });
+        session.Configuration.Update<ControlSettings>(group => group with { TouchScheme = "one" });
         play.Steps(2);
         Engine.Ui.GameHud hud = ((PlayingMode)session.Mode).Hud ?? throw new CheckFailedException("Play shows no HUD.");
         var stick = hud.GetNode<Godot.Control>("TouchOverlay/move");
@@ -260,7 +261,7 @@ public sealed class SchemeChecks
         Expect.True(play.Samus.Position.X.Whole > at + 20, "pulled three quarters, she walks");
 
         // The player's layout is laid over the mod's as over the game's own (#5084).
-        new TouchPlaceSetting("one", "leap").Set(session.Options.Settings, new Godot.Vector2I(100, 90), 80);
+        session.Configuration.Update<ControlSettings>(controls => controls.WithTouchPlace("one", "leap", new Godot.Vector2I(100, 90), 80));
         play.Step();
         var leap = hud.GetNode<Godot.Control>("TouchOverlay/leap");
         Expect.Equal(new Godot.Vector2(80, 80), leap.Size, "as large as the player made it");
@@ -272,10 +273,10 @@ public sealed class SchemeChecks
     {
         using var play = new GlitchPlay(GlitchRoom.ScenePath, PixelPosition.FromWhole(256, 176), Facing.Right, tasSync: false, first: static () => new TitleMode());
         GameSession session = play.Session;
-        session.Options.Settings[PlayerSettings.ControlStyle.Name] = "GBA";
+        session.Configuration.Update<ControlSettings>(controls => controls with { ControlStyle = "GBA" });
         play.Step();
         Expect.True(session.Mode is GbaMovedMode, $"they are told, and are at {session.Mode.GetType().Name}");
-        Expect.Equal("CLASSIC", PlayerSettings.ControlStyle.In(session.Settings), "and play by CLASSIC");
+        Expect.Equal("CLASSIC", session.Configuration.Get<ControlSettings>().ControlStyle, "and play by CLASSIC");
         play.Step(GameAction.Confirm);
         play.Step();
         play.Step();

@@ -1,3 +1,5 @@
+using Game.Settings;
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -67,8 +69,8 @@ public sealed class ReduxDoorSpeedChecks
     private static Passage Through(IReadOnlyList<ProjectMod> mods, bool fast)
     {
         using var play = new GlitchPlay(MainHall, PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512), mods);
-        Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        Game.Settings.PlayerSettings.FastDoors.Set(play.Session.Options.Settings, fast);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
+        play.Session.Configuration.Update<PlaySettings>(group => group with { FastDoors = fast });
         play.Samus.ChangeState(new RunningState());
         GameAction[] held = [GameAction.Left, GameAction.Right];
         play.Step(held);

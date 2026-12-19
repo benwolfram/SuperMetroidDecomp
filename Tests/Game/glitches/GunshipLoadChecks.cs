@@ -1,3 +1,5 @@
+using Game.Settings;
+using Engine.Configuration;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
@@ -42,7 +44,7 @@ public sealed class GunshipLoadChecks
         foreach (bool held in new[] { false, true })
         {
             using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Facing.Right, tasSync: held);
-            Game.Settings.PlayerSettings.HudStyle.Set(play.Session.Options.Settings, Game.Settings.PlayerSettings.VisorHud);
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = Game.Settings.HudStyle.Visor });
             play.RestartThrough(play.Room.GetNode<Gunship>("Gunship").SavesAt, Facing.Right);
             Gunship ship = play.Room.GetNode<Gunship>("Gunship");
             play.Samus.Appear();

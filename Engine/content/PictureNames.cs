@@ -364,6 +364,7 @@ public sealed record PicturePart(string Picture, Godot.Vector2I At, PictureTurn 
 
 /// <summary>A mod's list of the pictures' names, laid over the tree's (<see cref="PictureNames.LaidOver"/>): each name with what of it the mod gives.</summary>
 [Rebirth.Json.JsonSerializable]
+[Rebirth.Shared.NotForMods("A mod's list of names is the list's own form (PictureNamesData), every part of it given or not; this is how a part of one is read, to lay it over the lists beneath.")]
 internal sealed partial class PictureNamesLayer
 {
     /// <summary>The names it gives, each with what of it it gives.</summary>
@@ -372,6 +373,7 @@ internal sealed partial class PictureNamesLayer
 
 /// <summary>What a mod's list gives of a name (<see cref="PictureNameData"/>): any of it, the rest the lists' beneath.</summary>
 [Rebirth.Json.JsonSerializable]
+[Rebirth.Shared.NotForMods("A name in a mod's list is the list's own form (PictureNameData), every part of it given or not; this is how a part of one is read, to lay it over the lists beneath.")]
 internal sealed partial class PictureNameLayer
 {
     /// <summary>The id of its file, where it is stored in one.</summary>

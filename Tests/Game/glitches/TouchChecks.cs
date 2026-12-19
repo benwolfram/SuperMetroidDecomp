@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -85,8 +86,8 @@ public sealed class TouchChecks
     public void FingersOnTheControlsHoldThem()
     {
         using GlitchPlay play = Play();
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchScheme.Name] = "MODERN";
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchControls = true });
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchScheme = "MODERN" });
         play.Steps(10);
 
         Control stick = Overlay(play, "stick");
@@ -106,7 +107,7 @@ public sealed class TouchChecks
         Expect.True(play.Samus.Position.Y.Whole < y, $"JUMP jumped her, in {play.Samus.State.GetType().Name}");
 
         play.Steps(120);
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchScheme.Name] = "CLASSIC";
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchScheme = "CLASSIC" });
         play.Step();
         Control pad = Overlay(play, "pad");
         int before = play.Samus.Position.X.Whole;
@@ -122,11 +123,11 @@ public sealed class TouchChecks
     public void ClassicsButtonsHoldWhatTheyAreMappedTo()
     {
         using GlitchPlay play = Play();
-        Engine.Core.SettingValues settings = play.Session.Settings;
-        Expect.Equal(GameAction.Jump.Name, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.A), "A jumps until mapped");
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchMappingName(Controls.A)] = Actions.Run.Name;
-        Expect.Equal(Actions.Run.Name, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.A), "A runs, mapped to DASH");
-        Expect.Equal(Actions.Run.Name, Game.Settings.PlayerSettings.TouchActionOf(settings, play.Session.Options, Controls.B), "B keeps the cartridge's dash");
+        Engine.Configuration.IConfiguration settings = play.Session.Configuration;
+        Expect.Equal(GameAction.Jump.Name, settings.Get<ControlSettings>().TouchActionOf(play.Session.Options, Controls.A), "A jumps until mapped");
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls.WithTouchMapping(Controls.A, Actions.Run.Name));
+        Expect.Equal(Actions.Run.Name, settings.Get<ControlSettings>().TouchActionOf(play.Session.Options, Controls.A), "A runs, mapped to DASH");
+        Expect.Equal(Actions.Run.Name, settings.Get<ControlSettings>().TouchActionOf(play.Session.Options, Controls.B), "B keeps the cartridge's dash");
     }
 
     /// <summary>
@@ -137,8 +138,8 @@ public sealed class TouchChecks
     public void AFingerSlidOffTheStickStillPullsIt()
     {
         using GlitchPlay play = Play();
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchScheme.Name] = "MODERN";
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchControls = true });
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchScheme = "MODERN" });
         play.Steps(10);
         Control stick = Overlay(play, "stick");
         int x = play.Samus.Position.X.Whole;
@@ -194,7 +195,7 @@ public sealed class TouchChecks
     {
         const int Wall = 24 * 16;
         var play = new GlitchPlay(GlitchRoom.Open("wall", 32, 16, (column, row) => row == 12 || column == 24), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
-        Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         play.Steps(5);
         for (int update = 0; update < 60 && play.Samus.Position.X.Whole < Wall - 70; update++)
             play.Step(GameAction.Right);
@@ -215,7 +216,7 @@ public sealed class TouchChecks
     public void ModernShotHoldsTheXrayScopeWhileItIsInHand()
     {
         using GlitchPlay play = Play();
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchControls = true });
         play.Steps(5);
         Control shot = Overlay(play, "shot");
         play.TouchAt(shot, shot.Size / 2, 1);
@@ -239,7 +240,7 @@ public sealed class TouchChecks
     public void WhatWouldLieUnderAControlIsRaisedClearOfThem()
     {
         using GlitchPlay play = Play();
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "true";
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchControls = true });
         play.Steps(5);
         Control shot = Overlay(play, "shot");
         var overlay = (TouchOverlay)shot.GetParent();
@@ -252,7 +253,7 @@ public sealed class TouchChecks
 
         var free = new Rect2I(-10, -10, 4, 4);
         Expect.Equal(free, overlay.Clear(free));
-        play.Session.Options.Settings[Game.Settings.PlayerSettings.TouchControls.Name] = "false";
+        play.Session.Configuration.Update<Game.Settings.ControlSettings>(controls => controls with { TouchControls = false });
         play.Steps(2);
         Expect.Equal(under, overlay.Clear(under));
     }
@@ -260,7 +261,7 @@ public sealed class TouchChecks
     /// <summary>Until the player sets the scheme, the touch controls are MODERN (#4839).</summary>
     [Check]
     public void ModernIsTheSchemeUntilSet() =>
-        Expect.Equal(ModernScheme.Called, Game.Settings.PlayerSettings.TouchScheme.In(new Engine.Core.SettingValues(new Dictionary<string, string>())));
+        Expect.Equal(ModernScheme.Called, new Game.Settings.ControlSettings().TouchScheme);
 
     /// <summary>
     /// On the screen the controls are moved on (#5084), a finger drags one, and its handle makes it larger, the corner across
@@ -313,9 +314,7 @@ public sealed class TouchChecks
     public void ResetPutsTheSchemesControlsBack()
     {
         using GlitchPlay play = Layout("MODERN");
-        Dictionary<string, string> settings = play.Session.Options.Settings;
-        var classic = new TouchPlaceSetting("CLASSIC", Controls.A);
-        classic.Set(settings, new Vector2I(100, 100), 40);
+        play.Session.Configuration.Update<ControlSettings>(controls => controls.WithTouchPlace("CLASSIC", Controls.A, new Vector2I(100, 100), 40));
         Rect2 jump = Laid(play, "jump").GetRect(), shot = Laid(play, "shot").GetRect();
         DragFrom(play, shot.GetCenter(), new Vector2(-40, -60));
         DragFrom(play, jump.GetCenter(), new Vector2(-60, -40));
@@ -326,7 +325,7 @@ public sealed class TouchChecks
         Expect.True(play.Session.Mode is TouchLayoutMode, "the screen stays");
         Expect.Equal(jump, Laid(play, "jump").GetRect(), "JUMP as it was at first");
         Expect.Equal(shot, Laid(play, "shot").GetRect(), "SHOT as it was at first");
-        Expect.True(classic.In(play.Session.Settings) is not null, "CLASSIC's change stays");
+        Expect.True(play.Session.Configuration.Get<ControlSettings>().TouchPlaceOf("CLASSIC", Controls.A) is not null, "CLASSIC's change stays");
 
         play.PointAt(play.Session.Mode.GetNode<Control>("Screen/Back"), press: true);
         play.Step();
@@ -338,10 +337,7 @@ public sealed class TouchChecks
     public void TheSticksZonesGrowWithIt()
     {
         using GlitchPlay play = Play();
-        Dictionary<string, string> settings = play.Session.Options.Settings;
-        settings[PlayerSettings.TouchControls.Name] = "true";
-        settings[PlayerSettings.TouchScheme.Name] = "MODERN";
-        new TouchPlaceSetting("MODERN", "stick").Set(settings, new Vector2I(90, 90), 132);
+        play.Session.Configuration.Update<ControlSettings>(controls => controls.WithTouchPlace("MODERN", "stick", new Vector2I(90, 90), 132) with { TouchControls = true, TouchScheme = "MODERN" });
         play.Steps(10);
         Control stick = Overlay(play, "stick");
         Expect.Equal(new Vector2(132, 132), stick.Size, "half as large again");
@@ -360,8 +356,7 @@ public sealed class TouchChecks
         PixelPosition at = PixelPosition.FromWhole(1152, 1088);
         var play = new GlitchPlay(Scene, at, Rebirth.Shared.Facing.Left, tasSync: false,
             first: () => new TouchLayoutMode(new PlayingMode(Scene, new Engine.World.RoomEntry("", PixelVelocity.Zero, Rebirth.Shared.Facing.Left) { At = at })));
-        play.Session.Options.Settings[PlayerSettings.TouchControls.Name] = "true";
-        play.Session.Options.Settings[PlayerSettings.TouchScheme.Name] = scheme;
+        play.Session.Configuration.Update<ControlSettings>(controls => controls with { TouchControls = true, TouchScheme = scheme });
         play.Step();
         return play;
     }

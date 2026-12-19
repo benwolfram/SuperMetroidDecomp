@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -68,8 +69,8 @@ public sealed class InstalledSchemes : ISessionService
     public string Chosen(GameSession session, SchemeFor what)
     {
         Read(session);
-        SchemeSetting setting = SettingOf(what);
-        string written = setting.In(session.Settings);
+        ControlSettings controls = session.Configuration.Get<ControlSettings>();
+        string written = what == SchemeFor.Physical ? controls.ControlStyle : controls.TouchScheme;
         if (written is ClassicScheme.Called or ModernScheme.Called)
             return written;
         return _ofMods.Any(scheme => scheme.For == what && scheme.Name == written) ? written
@@ -82,10 +83,9 @@ public sealed class InstalledSchemes : ISessionService
         ArgumentNullException.ThrowIfNull(session);
         string[] names = [.. For(session, what).Select(scheme => scheme.Name)];
         int at = Array.IndexOf(names, Chosen(session, what));
-        SettingOf(what).Set(session.Options.Settings, names[(((at + by) % names.Length) + names.Length) % names.Length]);
+        string chosen = names[(((at + by) % names.Length) + names.Length) % names.Length];
+        session.Configuration.Update<ControlSettings>(controls => what == SchemeFor.Physical ? controls with { ControlStyle = chosen } : controls with { TouchScheme = chosen });
     }
-
-    private static SchemeSetting SettingOf(SchemeFor what) => what == SchemeFor.Physical ? PlayerSettings.ControlStyle : PlayerSettings.TouchScheme;
 
     /// <summary>Reads which schemes the mods give, where others have been laid since it last did, and lets go of those in use, whose code is gone.</summary>
     private void Read(GameSession session)

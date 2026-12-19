@@ -1,3 +1,5 @@
+using Game.Settings;
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Tests;
@@ -60,7 +62,7 @@ public sealed class ReduxClearTimeChecks
         // The ending's data is not look or sound alone, so the option is laid only with TAS SYNC off.
         using var play = new GlitchPlay(MainHall, PixelPosition.FromWhole(8, 648), Facing.Right, (0, 512), mods, tasSync: false);
         if (endingMinutes is { } minutes)
-            Game.Settings.PlayerSettings.EndingTime.Set(play.Session.Options.Settings, minutes);
+            play.Session.Configuration.Update<PlaySettings>(group => group with { EndingTime = minutes });
         play.Session.Progress.RestorePlayUpdates(PlayUpdates);
         play.Session.Service<Game.Escape>().LeaveZebes();
         var steps = new List<int>();

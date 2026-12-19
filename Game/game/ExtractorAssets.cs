@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Shared;
@@ -27,13 +28,13 @@ public abstract class ExtractorAssets : AssetsMaker
     /// is nearest the device's, English when none is near it.
     /// </summary>
     /// <exception cref="InvalidOperationException">The language the player chose is not one the extractor makes.</exception>
-    public override GameText Words(SettingValues settings)
+    public override GameText Words(IConfiguration settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var languages = new SortedDictionary<string, GameText>(StringComparer.Ordinal);
         foreach ((string language, IReadOnlyDictionary<string, string> given) in SetupWords())
             languages.Add(language, GameText.Of(WordsSource, given));
-        string chosen = Settings.PlayerSettings.Language.Chosen(settings) ?? NearestTheDevice(languages);
+        string chosen = settings.Get<Settings.TextSettings>().Language ?? NearestTheDevice(languages);
         return languages.TryGetValue(chosen, out GameText? words)
             ? words
             : throw new InvalidOperationException($"The language set, \"{chosen}\", is not one the assets are made in: {string.Join(", ", languages.Keys)}.");
@@ -43,7 +44,7 @@ public abstract class ExtractorAssets : AssetsMaker
     private static string NearestTheDevice(IReadOnlyDictionary<string, GameText> languages)
     {
         string device = OS.GetLocale();
-        (string language, int nearness) nearest = (Settings.LanguageSetting.Default, 0);
+        (string language, int nearness) nearest = (Game.Settings.TextSettings.DefaultLanguage, 0);
         foreach ((string language, GameText words) in languages)
         {
             int nearness = TranslationServer.CompareLocales(device, words.Get(LocaleWords));

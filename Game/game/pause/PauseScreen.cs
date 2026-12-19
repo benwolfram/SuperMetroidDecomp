@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Actors.Components;
 using Engine.Content;
@@ -530,7 +531,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// cartridge's pace, nor where the player asked for less motion (<see cref="Settings.PlayerSettings.ReducedMotion"/>),
     /// when it fades.
     /// </summary>
-    private bool Moves => !AtCartridgePace && !Settings.PlayerSettings.ReducedMotion.In(Session.Settings);
+    private bool Moves => !AtCartridgePace && !Session.Configuration.Get<DisplaySettings>().ReducedMotion;
 
     /// <summary>How many updates the fade waits before each step: the cartridge's, or none.</summary>
     private int FadeWait => AtCartridgePace ? Data().Fade.Wait : 0;

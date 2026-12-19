@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.World.Objects;
@@ -20,7 +21,7 @@ public static class StationMessages
     public static bool BarReplacesMessage(GameSession session, string doneMessage)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return PlayerSettings.HudStyle.In(session.Settings) == PlayerSettings.VisorHud && !CartridgePlay.Holds(session)
+        return session.Configuration.Get<DisplaySettings>().HudStyle == HudStyle.Visor && !CartridgePlay.Holds(session)
             && Hud.TellsOfWork(session, doneMessage);
     }
 

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -30,7 +31,7 @@ public sealed class HardModeChecks
         Expect.Equal(60, samus.EnergyLostTo(hit));
         samus.Inventory.Grant(Equipment.VariaSuit);
         Expect.Equal(30, samus.EnergyLostTo(hit));
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.Equal(15, samus.EnergyLostTo(hit));
     }
 
@@ -50,7 +51,7 @@ public sealed class HardModeChecks
         Expect.Equal(200, HardModeRules.LiquidAdds(session, 0, 150));
         Expect.Equal(125, HardModeRules.LiquidAdds(session, 25, 50));
         Expect.Equal(225, HardModeRules.LiquidAdds(session, 25, 150));
-        PlayerSettings.TasSync.Set(session.Options.Settings, true);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.Equal(50, HardModeRules.LiquidAdds(session, 0, 50));
     }
 
@@ -133,7 +134,7 @@ public sealed class HardModeChecks
         GameMode first = session.Definition.CreateModeForNewGame(session);
         Expect.True(first is Menus.DifficultyMode, $"a new game opens on the page of difficulties, not {first.GetType().Name}");
         first.Free();
-        PlayerSettings.TasSync.Set(session.Options.Settings, true);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         first = session.Definition.CreateModeForNewGame(session);
         Expect.True(first is Cinematics.Intro, $"under TAS SYNC a new game opens on the opening, not {first.GetType().Name}");
         first.Free();
@@ -161,7 +162,7 @@ public sealed class HardModeChecks
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(40, 40), Facing.Right);
         if (hard)
             play.Session.Progress.Record(HardModeRules.Fact);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, tasSync);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = tasSync });
         Samus samus = play.Samus;
         Inventory inventory = samus.Inventory;
         string[] amounts = [Amounts.Energy, Amounts.ReserveEnergy, Amounts.Missiles, Amounts.SuperMissiles, Amounts.PowerBombs];
@@ -201,7 +202,7 @@ public sealed class HardModeChecks
     private static GlitchPlay Play(string name)
     {
         var play = new GlitchPlay(GlitchRoom.Open(name, 16, 16, (_, row) => row == 12), PixelPosition.FromWhole(128, 171), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         return play;
     }
 }

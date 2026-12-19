@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Shared;
@@ -36,7 +37,7 @@ public sealed class ElevatorPaceChecks
     [Check]
     public void AFastRideDownReachesItsDoorSooner()
     {
-        Ride fast = RideDown(Game.Settings.PlayerSettings.FastElevators), own = RideDown();
+        Ride fast = RideDown(fast: true), own = RideDown(fast: false);
         Expect.Equal("2 1 2.5", $"{Paces(fast.Leaving)} {Paces(fast.IntoDoor)} {Paces(fast.Arriving)}", "fast: leaving, behind the door and arriving");
         Expect.Equal("1.5 1.5 1.5", $"{Paces(own.Leaving)} {Paces(own.IntoDoor)} {Paces(own.Arriving)}", "the cartridge's");
         Expect.Equal((48, 48), (fast.IntoDoor.Count, own.IntoDoor.Count), "the updates behind the door");
@@ -63,10 +64,10 @@ public sealed class ElevatorPaceChecks
     /// Rides the Green Brinstar elevator down with <paramref name="settingsOn"/> on: how
     /// far it moved on each update of leaving before the door, behind it, and of coming to rest in the room reached.
     /// </summary>
-    private static Ride RideDown(params Game.Settings.FlagSetting[] settingsOn)
+    private static Ride RideDown(bool fast)
     {
         using var play = new GlitchPlay("rooms/crateria/green_brinstar_elevator.room", PixelPosition.FromWhole(128, 136), Facing.Right,
-            tasSync: false, settingsOn: settingsOn);
+            tasSync: false, configured: configuration => configuration.Update<Game.Settings.PlaySettings>(play => play with { FastElevators = fast }));
         Samus samus = play.Samus;
         var journey = ElevatorJourney.Of(play.Session);
         Elevator elevator = play.Room.Objects.OfType<Elevator>().Single();

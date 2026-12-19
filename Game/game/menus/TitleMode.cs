@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -865,7 +866,7 @@ public partial class TitleMode : GameMode
     private static readonly Color RimColour = new(0.35f, 0.55f, 0.9f, 0.05f);
 
     /// <summary>Whether the player asked for less motion (<see cref="PlayerSettings.ReducedMotion"/>): the lights hold steady and nothing shakes.</summary>
-    private bool Still => PlayerSettings.ReducedMotion.In(Session.Settings);
+    private bool Still => Session.Configuration.Get<DisplaySettings>().ReducedMotion;
 
     /// <summary>
     /// Shows the lab lit as <paramref name="look"/> has it, the larva coming up by its own glow, the screens flickering

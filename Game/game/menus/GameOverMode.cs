@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -67,7 +69,7 @@ public partial class GameOverMode : GameMode
         var backdrop = new ScreenCover { Name = "Backdrop", Color = new Color(_data.Backdrop) };
         layer.AddChild(backdrop);
         Node shown = layer;
-        if (Game.Settings.PlayerSettings.MessagesOnVisor(Session.Settings))
+        if (Session.Configuration.Get<DisplaySettings>().OnVisor)
         {
             _visor = new VisorGlass();
             layer.AddChild(_visor);
@@ -87,7 +89,7 @@ public partial class GameOverMode : GameMode
         shown.AddChild(_cursor);
         // On the visor the page powers on in place of fading in: the fade still counts its updates, unseen, until an
         // answer fades the screen out.
-        _powersOn = _visor is not null && VisorOptics.Moves(Session.Settings);
+        _powersOn = _visor is not null && VisorOptics.Moves(Session.Configuration);
         _fade = new ScreenFade { Name = "Fade", Layer = 20, Visible = !_powersOn };
         AddChild(_fade);
         // Its fades go a level of brightness an update, by the engine's own stepped fade.

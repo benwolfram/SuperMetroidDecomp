@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Shared;
@@ -304,7 +305,7 @@ public sealed class AssetsPreparationChecks
         {
             using var output = new StringWriter();
             using var errors = new StringWriter();
-            int code = AssetsPreparation.Run(Assets, Maker.Words(new SettingValues(new Dictionary<string, string>())), arguments, output, errors);
+            int code = AssetsPreparation.Run(Assets, Maker.Words(new Engine.Configuration.ConfigurationRoot([], static (key, value) => (key, value))), arguments, output, errors);
             Errors = errors.ToString();
             return (code, output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
         }
@@ -329,7 +330,7 @@ public sealed class AssetsPreparationChecks
         public string? Failure { get; set; }
 
         /// <summary>The setup's words in English, whatever the settings.</summary>
-        public override GameText Words(SettingValues settings) => GameText.Of("the stand-in maker's words", new Dictionary<string, string>
+        public override GameText Words(IConfiguration settings) => GameText.Of("the stand-in maker's words", new Dictionary<string, string>
         {
             ["assets_no_file_at"] = "There is no file at {path}.",
             ["assets_empty_file"] = "The file at {path} is empty.",

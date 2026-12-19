@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -38,14 +39,14 @@ public partial class GbaMovedMode : GameMode
     public static bool IsDue(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return PlayerSettings.ControlStyle.In(session.Settings) == Before;
+        return session.Configuration.Get<ControlSettings>().ControlStyle == Before;
     }
 
     /// <inheritdoc/>
     protected override void Enter()
     {
         // They are put on CLASSIC as they are told of it.
-        PlayerSettings.ControlStyle.Set(Session.Options.Settings, ClassicScheme.Called);
+        Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = ClassicScheme.Called });
         Session.Options.Save();
         OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);

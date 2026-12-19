@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using Engine.Content;
 using Engine.Core;
 using Engine.Actors;
@@ -85,9 +87,9 @@ public partial class VisorLight : Node2D
     /// default, and brighter or fainter in step with the setting. The air takes a light's colour alone,
     /// not its energy (<see cref="AirLight"/>), so its strength is the colour's.
     /// </summary>
-    private static Color InAir(SettingValues settings)
+    private static Color InAir(IConfiguration settings)
     {
-        float strength = Settings.PlayerSettings.VisorLight.In(settings) / (float)Settings.PlayerSettings.DefaultVisorLight;
+        float strength = settings.Get<DisplaySettings>().VisorLight / (float)Settings.DisplaySettings.DefaultVisorLight;
         return new Color(Visor.R * strength, Visor.G * strength, Visor.B * strength);
     }
 
@@ -159,7 +161,7 @@ public partial class VisorLight : Node2D
         float given = room.Session.Light.Given;
         _point.Energy = GlintStrength * given;
         _beam.Energy = BeamStrength * given;
-        _beamInAir.Color = InAir(room.Session.Settings);
+        _beamInAir.Color = InAir(room.Session.Configuration);
         _front.Energy = FrontStrength * given;
         // Each cone's light stands at the visor, with the cone's picture for the way it is thrown. Facing the screen,
         // she throws her light out toward whoever looks on, not across the room: a soft glow about the glass instead.
@@ -170,7 +172,7 @@ public partial class VisorLight : Node2D
         // and her visor's cone, thrown the same way, made the X-ray's beam glow.
         // With VISOR LIGHT at none she throws no beam at all (#4738): the glint on her glass is what is left.
         _beam.Enabled = _beamInAir.Enabled = !facesScreen && samus.State is not SpinJumpingState && samus.Xray is not { IsOpen: true }
-            && Settings.PlayerSettings.VisorLight.In(room.Session.Settings) > 0;
+            && room.Session.Configuration.Get<DisplaySettings>().VisorLight > 0;
         _front.Enabled = facesScreen;
         // The cone turns to the way she looks: the way she aims, ahead of the way she faces, up, down or slanting.
         int down = samus.Aim switch

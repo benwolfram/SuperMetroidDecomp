@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -640,7 +641,7 @@ public partial class DoorTransitionMode : GameMode
     /// Whether VARIA's fast doors (#3025) hold: the view squared two pixels an update and the scroll taken twice as
     /// fast. The fades, the door's own opening and closing and the room's load are as they are.
     /// </summary>
-    private bool FastDoors => Game.Settings.CartridgePlay.Allows(Session, Game.Settings.PlayerSettings.FastDoors);
+    private bool FastDoors => Game.Settings.CartridgePlay.Allows(Session, Session.Configuration.Get<Game.Settings.PlaySettings>().FastDoors);
 
     /// <summary>
     /// Whether the scroll's step is taken twice an update: by VARIA's fast doors, over the cartridge's own pace alone.

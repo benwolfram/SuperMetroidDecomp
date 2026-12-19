@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using System.Collections.ObjectModel;
 using Engine.Actors;
 using Engine.Collision;
@@ -628,7 +629,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
         // Unless the player has chosen to put items away themselves, a new room finds her with the beam alone
         // selected: the old option of icon cancel, whose one effect this is.
-        if (PlayerSettings.IconCancel.In(room.Session.Settings))
+        if (room.Session.Configuration.Get<PlaySettings>().IconCancel)
             SelectBeam();
     }
 
@@ -1773,7 +1774,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // VARIA's respin (#3028): a fresh press of jump in a plain jump or a fall spins her, unless she aims
                 // down with down held, which keeps the aim.
                 if (current is not SpinJumpingState && JumpPressed && !(Aim == Aim.Down && input.IsHeld(GameAction.Down)) &&
-                    Game.Settings.CartridgePlay.Allows(Room.Session, Game.Settings.PlayerSettings.Respin))
+                    Game.Settings.CartridgePlay.Allows(Room.Session, Room.Session.Configuration.Get<Game.Settings.PlaySettings>().Respin))
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
                 // A spin jump fires no line: the press turns it into an aimed jump, and the line fires on the next
                 // update, from the jump's pose, as the cartridge's spin, out of reach of the line, does.

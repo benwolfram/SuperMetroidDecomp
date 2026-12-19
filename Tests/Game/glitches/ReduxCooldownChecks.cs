@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Tests;
 using Game.Data;
@@ -90,7 +91,7 @@ public sealed class ReduxCooldownChecks
         ShownSettings.Apply(play.Session);
         play.Step();
         Expect.Equal("10 10 8", Waits(), "the option switched on again");
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         ShownSettings.Apply(play.Session);
         play.Step();
         Expect.Equal("15 25 10", Waits(), "TAS SYNC");

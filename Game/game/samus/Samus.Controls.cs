@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Input;
 using Engine.Shared;
@@ -33,7 +34,7 @@ public partial class Samus
     private bool _neverMoonwalks;
 
     /// <summary>Whether she may walk backwards: the player's MOONWALK, unless the scheme never has her do it.</summary>
-    internal bool MayMoonwalk => !_neverMoonwalks && PlayerSettings.Moonwalk.In(Room.Session.Settings);
+    internal bool MayMoonwalk => !_neverMoonwalks && Room.Session.Configuration.Get<ControlSettings>().Moonwalk;
 
     /// <summary>Whether a jump toward a wall jumps off it on this update, as a touch scheme asks with its jump (#4853).</summary>
     internal bool WallJumpsEasily { get; private set; }
@@ -42,7 +43,7 @@ public partial class Samus
     /// Whether the run action is held: as the player holds it, or always with AUTO RUN, which is a Game Boy Advance
     /// game's run, unless the scheme says when (<see cref="Actions.AutoRun"/>). The X-ray scope still goes by the run button itself.
     /// </summary>
-    public override bool DashIsHeld => base.DashIsHeld || (_runsUnasked ?? CartridgePlay.Allows(Room.Session, PlayerSettings.AutoRun));
+    public override bool DashIsHeld => base.DashIsHeld || (_runsUnasked ?? CartridgePlay.Allows(Room.Session, Room.Session.Configuration.Get<Game.Settings.ControlSettings>().AutoRun));
 
     /// <summary>For how many updates the touch controls' wall jump holds the way away from its wall for her: 300 ms (#4854).</summary>
     private const int HeldAwayUpdates = 18;

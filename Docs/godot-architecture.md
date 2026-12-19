@@ -232,7 +232,12 @@ requires it.
 - Dependencies are handed over when an object is built. No service locator, and no "world" object that exposes
   everything.
 - **Configuration.** All configuration is accessed from an instance of `IConfiguration` handed over by dependency
-  injection. Nothing reads configuration any other way.
+  injection. Nothing reads configuration any other way. A distinct group of settings is a record of its own whose
+  properties are the settings, each with its default as its initial value, and it is the section named for its class:
+  `configuration.Get<DisplaySettings>()` reads it whole, and `configuration.Update<DisplaySettings>(...)` writes back what
+  a change of it changes, so that a setting never set keeps following its default. A value is never fetched by its name
+  for the game to go by. A value kept by a name it had before is read once at its group's path, the game saying where
+  (`GameDefinition.SettingNow`).
 - Shared code does not mean shared state. A movement routine can serve every actor while each keeps its own
   position.
 - **Random numbers.** Gameplay uses one shared generator and the order of draws matters. Cosmetic effects and

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Game.Menus;
 using Game.Schemes;
@@ -9,20 +10,19 @@ namespace Game;
 
 /// <summary>
 /// The controls of the touch scheme chosen as they stand on the display: where the scheme lays them, and over that where the
-/// player moved each and how large they made it (#5084, <see cref="TouchPlaceSetting"/>). Play's controls are laid out by it
+/// player moved each and how large they made it (#5084, <see cref="ControlSettings.TouchPlaces"/>). Play's controls are laid out by it
 /// (<see cref="TouchOverlay"/>), and those of the screen they are moved on (<see cref="TouchLayoutMode"/>), for the game's
 /// own schemes and a mod's alike.
 /// </summary>
 public sealed class TouchLayout
 {
-    /// <summary>One control laid out: what its scheme says of it, the control, its size until the player changes it, and where the player's change is kept, as it was read.</summary>
-    private sealed class Laid(TouchPlace place, TouchControl control, TouchPlaceSetting setting)
+    /// <summary>One control laid out: what its scheme says of it, the control, its size until the player changes it, and the player's change of it as it was read.</summary>
+    private sealed class Laid(TouchPlace place, TouchControl control)
     {
         public TouchPlace Place { get; } = place;
         public TouchControl Control { get; } = control;
         public Vector2 Natural { get; } = control.Size;
-        public TouchPlaceSetting Setting { get; } = setting;
-        public string? Read { get; set; }
+        public (Vector2I At, int Width)? Read { get; set; }
     }
 
     /// <summary>The pixels left about the smallest letters a control may be made to hold, on each side.</summary>
@@ -40,13 +40,13 @@ public sealed class TouchLayout
         _session = session ?? throw new ArgumentNullException(nameof(session));
         Scheme = InstalledSchemes.Of(session).Touch(session);
         _display = session.Shown.Size;
-        _language = PlayerSettings.Language.In(session.Settings);
+        _language = session.Configuration.Get<TextSettings>().LanguageNow;
         _strip = strip;
         foreach (TouchPlace place in Scheme.Screen)
         {
             TouchControl control = Made(place, WordsOf(place));
             control.Name = place.Name;
-            var laid = new Laid(place, control, new TouchPlaceSetting(Scheme.Name, place.Name));
+            var laid = new Laid(place, control);
             _laid.Add(laid);
             Stand(laid);
         }
@@ -60,8 +60,8 @@ public sealed class TouchLayout
 
     /// <summary>Whether the scheme, the display, the language and the player's changes are still those it was laid out by.</summary>
     public bool IsCurrent =>
-        Scheme == InstalledSchemes.Of(_session).Touch(_session) && _display == _session.Shown.Size && _language == PlayerSettings.Language.In(_session.Settings)
-        && _laid.TrueForAll(laid => laid.Read == _session.Settings.Find(laid.Setting.Name));
+        Scheme == InstalledSchemes.Of(_session).Touch(_session) && _display == _session.Shown.Size && _language == _session.Configuration.Get<TextSettings>().LanguageNow
+        && _laid.TrueForAll(laid => laid.Read == PlaceOf(laid));
 
     /// <summary>Moves <paramref name="control"/> so that its middle is at <paramref name="middle"/>, or as near as leaves it whole on the display.</summary>
     public void Move(TouchControl control, Vector2 middle)
@@ -92,7 +92,8 @@ public sealed class TouchLayout
     {
         Laid laid = Of(control);
         (Vector2 from, Vector2 inward) = From(laid.Place.Corner);
-        laid.Setting.Set(_session.Options.Settings, (Vector2I)((control.Position + control.Size / 2 - from) * inward).Round(), Mathf.RoundToInt(control.Size.X));
+        var at = (Vector2I)((control.Position + control.Size / 2 - from) * inward).Round();
+        _session.Configuration.Update<ControlSettings>(controls => controls.WithTouchPlace(Scheme.Name, laid.Place.Name, at, Mathf.RoundToInt(control.Size.X)));
         Stand(laid);
     }
 
@@ -101,17 +102,20 @@ public sealed class TouchLayout
     {
         foreach (Laid laid in _laid)
         {
-            laid.Setting.Clear(_session.Options.Settings);
+            _session.Configuration.Update<ControlSettings>(controls => controls.WithoutTouchPlace(Scheme.Name, laid.Place.Name));
             Stand(laid);
         }
     }
+
+    /// <summary>Where the player put <paramref name="laid"/>'s control, and how wide, if they have.</summary>
+    private (Vector2I At, int Width)? PlaceOf(Laid laid) => _session.Configuration.Get<ControlSettings>().TouchPlaceOf(Scheme.Name, laid.Place.Name);
 
     /// <summary>Puts a control where it stands: as the player has it, kept whole on the display, or as its scheme lays it.</summary>
     private void Stand(Laid laid)
     {
         (Vector2 from, Vector2 inward) = From(laid.Place.Corner);
-        laid.Read = _session.Settings.Find(laid.Setting.Name);
-        if (laid.Setting.In(_session.Settings) is { } moved)
+        laid.Read = PlaceOf(laid);
+        if (laid.Read is { } moved)
         {
             laid.Control.Size = Shaped(laid, moved.Width);
             Move(laid.Control, from + moved.At * inward);

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Ui;
 using Engine.World;
@@ -156,7 +157,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
                 // The warning's layer comes up, with nothing on it yet.
                 _warning = new ScreenLayer { Name = "Warning", Layer = 5 };
                 AddChild(_warning);
-                if (Game.Settings.PlayerSettings.MessagesOnVisor(room.Session.Settings))
+                if (room.Session.Configuration.Get<DisplaySettings>().OnVisor)
                 {
                     _visor = new VisorGlass();
                     _warning.AddChild(_visor);
@@ -370,7 +371,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         // The second wording is words, shown only in the languages that have one.
         if (layout.SecondWordings is not { } wordings || !wordings.TryGetValue(Subtitle, out SecondWordingData? second))
             throw new ContentException(layoutFile, $"gives no second wording \"{Subtitle}\".");
-        if (!second.Languages.Contains(LanguageSetting.CartridgeLanguageOf(room.Session)))
+        if (!second.Languages.Contains(Game.Settings.TextSettings.CartridgeLanguageOf(room.Session)))
             return;
         _subtitle = new Node2D { Name = "Subtitle", Visible = false };
         PlacedWords.Lay(_subtitle, second.Words, room.Content, room.Session.Text);
@@ -408,7 +409,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
         List<Rect2I> parts = VisorParts(
             _visor.Drawn.GetChildren().OfType<Control>().Select(written => Area(written, Vector2.Zero)),
             _subtitle?.GetChildren().OfType<Control>().Select(line => Area(line, _subtitle.Position)) ?? []);
-        bool moves = VisorOptics.Moves(Room.Session.Settings);
+        bool moves = VisorOptics.Moves(Room.Session.Configuration);
         _visor.Light(VisorGlass.Page(parts, moves ? _visorUpdates / 60f : VisorGlass.LongOn, moves ? HeadingHeld / 60f : 0), Hud.StylesOf(Room.Content).LightMargin);
         _visorUpdates++;
     }
@@ -416,7 +417,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
     /// <summary>Moves the warning's words onto the visor or off it, as the player changes the HUD's style while they show (#5127).</summary>
     private void FollowStyle()
     {
-        if (_warning is null || Settings.PlayerSettings.MessagesOnVisor(Room.Session.Settings) == _visor is not null)
+        if (_warning is null || Room.Session.Configuration.Get<DisplaySettings>().OnVisor == _visor is not null)
             return;
         Node from = Written();
         VisorGlass? gone = _visor;

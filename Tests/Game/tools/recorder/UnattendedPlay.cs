@@ -37,7 +37,7 @@ public abstract class UnattendedPlay : IRecordedPlay
         _saves = Path.Combine(Path.GetTempPath(), $"{kind}-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_saves);
         Options options = Options.Load(Path.Combine(_saves, "options.json"), definition.StandardBindings);
-        look.Apply(options.Settings);
+        look.Apply(definition.ConfigurationOf(options));
         options.AddMissingControls(definition.StandardControls);
 
         _loop = new GameLoop { Name = "UnattendedLoop" };

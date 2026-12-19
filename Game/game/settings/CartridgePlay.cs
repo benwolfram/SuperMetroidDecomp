@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 
 namespace Game.Settings;
@@ -23,7 +24,7 @@ public static partial class CartridgePlay
     public static bool HoldsThroughout(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return PlayerSettings.TasSync.In(session.Settings) || PlaysMovie(session);
+        return session.Configuration.Get<PlaySettings>().TasSync || PlaysMovie(session);
     }
 
     /// <summary>
@@ -38,11 +39,10 @@ public static partial class CartridgePlay
     /// Whether an option that changes what happens in play takes effect now: it is set on, and play is not held to the
     /// cartridge's.
     /// </summary>
-    public static bool Allows(GameSession session, FlagSetting option)
+    public static bool Allows(GameSession session, bool option)
     {
         ArgumentNullException.ThrowIfNull(session);
-        ArgumentNullException.ThrowIfNull(option);
-        return option.In(session.Settings) && !Holds(session);
+        return option && !Holds(session);
     }
 
     /// <summary>Whether one of the title's demos or the opening is played now, which are recordings of the cartridge.</summary>

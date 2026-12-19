@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.World;
 using Game.Filters;
@@ -45,7 +46,7 @@ public sealed class ShownSettings(UndrawablePresets undrawable) : ISessionServic
         // The tube's filter is let go as soon as nothing is shown on it, the picture setting it aside as it is asked.
         _crt?.QueueFree();
         _crt = null;
-        string? preset = PlayerSettings.Filter.In(session.Settings);
+        string? preset = session.Configuration.Get<DisplaySettings>().Filter;
         if (preset != _preset)
             Make(session, preset);
         _drawn = _filter is null ? null : _preset;
@@ -101,12 +102,12 @@ public sealed class ShownSettings(UndrawablePresets undrawable) : ISessionServic
     public static void Apply(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        SettingValues settings = session.Settings;
-        session.Light.Switch(Look.Lighting, PlayerSettings.Lights.In(settings));
-        session.Light.Switch(Look.InDepth, PlayerSettings.InDepth(settings));
-        session.Light.Darkness = PlayerSettings.DarknessShare(settings);
-        Input.IgnoreJoypadOnUnfocusedApplication = !PlayerSettings.BackgroundInput.In(settings);
-        session.Options.Stick = PlayerSettings.StickReading(settings);
+        IConfiguration settings = session.Configuration;
+        session.Light.Switch(Look.Lighting, settings.Get<DisplaySettings>().Lights);
+        session.Light.Switch(Look.InDepth, settings.Get<DisplaySettings>().InDepth);
+        session.Light.Darkness = settings.Get<DisplaySettings>().DarknessShare;
+        Input.IgnoreJoypadOnUnfocusedApplication = !settings.Get<ControlSettings>().BackgroundInput;
+        session.Options.Stick = settings.Get<ControlSettings>().StickReading;
         session.LayMods();
     }
 

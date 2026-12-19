@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Shared;
@@ -583,7 +584,7 @@ public sealed class FilterChecks
             off.ContextLost();
             Expect.False(File.Exists(undrawable.File));
 
-            PlayerSettings.Filter.Set(session.Options.Settings, "stock.slangp");
+            session.Configuration.Update<DisplaySettings>(group => group with { Filter = "stock.slangp" });
             var shown = new ShownSettings(undrawable);
             Expect.True(shown.Filter(session) is RetroArchFilter, shown.FilterFailure ?? "no filter made");
             shown.ContextLost();
@@ -594,7 +595,7 @@ public sealed class FilterChecks
             Expect.Equal(null, again.Filter(session));
             Expect.True(again.FilterFailure?.Contains("context was lost", StringComparison.Ordinal) == true, again.FilterFailure ?? "no failure");
 
-            PlayerSettings.Filter.Set(session.Options.Settings, null);
+            session.Configuration.Update<DisplaySettings>(group => group with { Filter = null });
             Expect.Equal(null, shown.Filter(session));
         }
         finally
@@ -606,12 +607,11 @@ public sealed class FilterChecks
     [Check]
     public void TheFilterIsOffByDefaultAndSetToNoneIsOff()
     {
-        var values = new Dictionary<string, string>();
-        var settings = new SettingValues(values);
-        Expect.Equal(null, PlayerSettings.Filter.In(settings));
-        PlayerSettings.Filter.Set(values, "crt/royale.slangp");
-        Expect.Equal("crt/royale.slangp", PlayerSettings.Filter.In(settings));
-        PlayerSettings.Filter.Set(values, null);
-        Expect.Equal(null, PlayerSettings.Filter.In(settings));
+        var settings = new Engine.Configuration.ConfigurationRoot([], Game.Settings.SettingNames.Now);
+        Expect.Equal(null, settings.Get<DisplaySettings>().Filter);
+        settings.Update<DisplaySettings>(display => display with { Filter = "crt/royale.slangp" });
+        Expect.Equal("crt/royale.slangp", settings.Get<DisplaySettings>().Filter);
+        settings.Update<DisplaySettings>(display => display with { Filter = null });
+        Expect.Equal(null, settings.Get<DisplaySettings>().Filter);
     }
 }

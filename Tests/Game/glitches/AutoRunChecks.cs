@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Input;
 using Engine.Shared;
@@ -23,9 +24,9 @@ public sealed class AutoRunChecks
     private static int MovedRight(string style, bool autoRun, params GameAction[] held)
     {
         using var play = new GlitchPlay(Floor(), PixelPosition.FromWhole(64, 176), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, style);
-        PlayerSettings.AutoRun.Set(play.Session.Options.Settings, autoRun);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = style });
+        play.Session.Configuration.Update<ControlSettings>(group => group with { AutoRun = autoRun });
         play.Steps(4);
         for (int update = 0; update < Updates; update++)
             play.Step([GameAction.Right, .. held]);

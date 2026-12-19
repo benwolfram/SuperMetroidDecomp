@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Input;
@@ -39,7 +40,7 @@ public sealed class GameSession
         Mods = mods;
         Saves = saves;
         Options = options;
-        Settings = new SettingValues(options.Settings);
+        Configuration = definition.ConfigurationOf(options);
         Schemes = new ControlSchemes(this);
         LayMods();
         Random = new GameRandom(definition.CreateRandomSequence());
@@ -201,7 +202,7 @@ public sealed class GameSession
     {
         get
         {
-            string language = Definition.Language(Settings);
+            string language = Definition.Language(Configuration);
             if (_text is null || _textLanguage != language)
             {
                 GameText words = GameText.Read(Content, $"{Definition.LanguagesFolder}/{language}.json");
@@ -226,8 +227,8 @@ public sealed class GameSession
     /// </summary>
     public PixelFont? Font => Definition.FontFile.Length == 0 ? null : _font ??= PixelFont.Read(Content, Definition.FontFile);
 
-    /// <summary>The game's own settings: the options', one set shared by every game (<see cref="SettingValues"/>).</summary>
-    public SettingValues Settings { get; }
+    /// <summary>The player's configuration: the options', one shared by every game (#5253).</summary>
+    public IConfiguration Configuration { get; }
 
     /// <summary>The world as the game's rooms give it, read from them once when it is first asked for, and again once other mods are laid.</summary>
     public WorldIndex WorldIndex => _worldIndex ??= WorldIndex.Of(Definition, Content);

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -24,8 +25,8 @@ public sealed class ControlsChecks
     private static GlitchPlay Standing(GlitchRoom room, string style)
     {
         var play = new GlitchPlay(room, PixelPosition.FromWhole(256, 176), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, style);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = style });
         foreach (string amount in new[] { Amounts.Missiles, Amounts.SuperMissiles })
         {
             play.Samus.Inventory.SetCapacity(amount, 10);
@@ -42,9 +43,9 @@ public sealed class ControlsChecks
         GlitchRoom room = Floor();
         using GlitchPlay play = Standing(room, "CLASSIC");
         Expect.False(play.Samus.DashIsHeld, "with AUTO RUN off nothing holds the run");
-        PlayerSettings.AutoRun.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<ControlSettings>(group => group with { AutoRun = true });
         Expect.True(play.Samus.DashIsHeld, "with AUTO RUN on the run is held for her");
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.False(play.Samus.DashIsHeld, "under TAS SYNC AUTO RUN is set aside");
     }
 
@@ -90,7 +91,7 @@ public sealed class ControlsChecks
         Expect.False(cycling.Any(ModernScheme.Instance.Has), "the Modern's Mapping page lists item select or cancel");
         Expect.True(cycling.All(ClassicScheme.Instance.Has), "the Classic's lists both");
 
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         play.StepInputs(PlayInputs.Missile);
         Expect.False(play.Samus.Input.IsHeld(GameAction.Attack), "under TAS SYNC an item button fires nothing");
         Expect.Equal("", play.Samus.Selected, "under TAS SYNC an item button selects nothing");

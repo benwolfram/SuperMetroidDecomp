@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
@@ -50,7 +51,7 @@ public static class ItemMessages
         if (!text.Has(message + "_description"))
             return null;
         string title = text.Get(message + "_title");
-        if (!PlayerSettings.ItemDescriptions.In(session.Settings)
+        if (!session.Configuration.Get<TextSettings>().ItemDescriptions
             || (FirstOnly.TryGetValue(message, out string? typeFile) && !FirstOfItsKind(session, typeFile)))
         {
             return new Said(title, [], text.Has(message + "_cartridge") ? [text.Get(message + "_cartridge")] : []);
@@ -145,7 +146,7 @@ public static class ItemMessages
         GameText text = session.Text;
         ControlScheme scheme = session.Schemes.Play;
         string autoRun = message + "_controls_auto_run";
-        string[] names = [.. CartridgePlay.Allows(session, PlayerSettings.AutoRun) ? [autoRun] : (string[])[], $"{message}_controls_{scheme.Name.ToLowerInvariant()}", message + "_controls"];
+        string[] names = [.. CartridgePlay.Allows(session, session.Configuration.Get<Game.Settings.ControlSettings>().AutoRun) ? [autoRun] : (string[])[], $"{message}_controls_{scheme.Name.ToLowerInvariant()}", message + "_controls"];
         return names.FirstOrDefault(name => text.Has(name) && Named(text.Get(name)).All(input => input == IconName || scheme.Has(input) || session.Schemes.Menus.Has(input)));
     }
 

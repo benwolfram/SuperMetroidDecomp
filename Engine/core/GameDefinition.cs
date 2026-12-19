@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Ui;
 using Engine.Actors;
 using Engine.Content;
@@ -146,11 +147,24 @@ public abstract partial class GameDefinition : Resource
     public string LanguagesFolder { get; set; } = "languages";
 
     /// <summary>
-    /// The language the game's words are in under the player's <paramref name="settings"/>, by the name of its file in
-    /// the <see cref="LanguagesFolder"/>: a session's (<see cref="GameSession.Settings"/>), or before one begins, those
-    /// the options hold.
+    /// The language the game's words are in under the player's <paramref name="configuration"/>, by the name of its file
+    /// in the <see cref="LanguagesFolder"/>: a session's (<see cref="GameSession.Configuration"/>), or before one begins,
+    /// the options' (<see cref="ConfigurationOf"/>).
     /// </summary>
-    public abstract string Language(SettingValues settings);
+    public abstract string Language(IConfiguration configuration);
+
+    /// <summary>
+    /// A setting kept as <paramref name="key"/>, <paramref name="value"/> before the configuration was (#5253), as the
+    /// configuration keeps it: where it is now, none to take it away, or as it is.
+    /// </summary>
+    public abstract (string Key, string Value)? SettingNow(string key, string value);
+
+    /// <summary>The player's configuration <paramref name="options"/> keep, as the game reads it.</summary>
+    public IConfiguration ConfigurationOf(Options options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return options.ConfigurationOf(SettingNow);
+    }
 
     /// <summary>
     /// The language whose layouts <paramref name="words"/> are laid out on the game's screens with, by the name of its
@@ -266,13 +280,13 @@ public abstract partial class GameDefinition : Resource
     public abstract void SwitchFullScreen(GameSession session);
 
     /// <summary>
-    /// The renderer the game is drawn with, as <paramref name="settings"/> choose it: one of
+    /// The renderer the game is drawn with, as <paramref name="configuration"/> chooses it: one of
     /// <see cref="Renderer.Offered"/>, or none for the machine's own (<see cref="Renderer.ForMachine"/>). Asked by the
     /// game's own start alone, where the renderer is chosen in the game (<see cref="Renderer.AreChosen"/>): as it starts,
     /// when it starts again with a renderer that has changed, and each update, the game being drawn with one chosen
     /// then from its next start.
     /// </summary>
-    public abstract Renderer? ChosenRenderer(SettingValues settings);
+    public abstract Renderer? ChosenRenderer(IConfiguration configuration);
 
     /// <summary>The filter the game's picture is shown through, or none to show it as it is: asked each update.</summary>
     public abstract PictureFilter? FiltersPicture(GameSession session);

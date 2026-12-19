@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Tests;
 using Game.Settings;
@@ -10,21 +11,13 @@ namespace Game.Tests.Glitches;
 /// </summary>
 public sealed class VisorEffectsChecks
 {
-    private static SettingValues Settings(params (string Name, string Value)[] set)
-    {
-        var home = new Dictionary<string, string>();
-        foreach ((string name, string value) in set)
-            home[name] = value;
-        return new SettingValues(home);
-    }
-
     [Check]
     public void TheEffectsShowWithTheHudOnTheVisorAlone()
     {
-        Expect.False(PlayerSettings.ShowsVisorEffects(Settings()));
-        Expect.False(PlayerSettings.ShowsVisorEffects(Settings(("hud_style", PlayerSettings.FloatingHud))));
-        Expect.False(PlayerSettings.ShowsVisorEffects(Settings(("hud_style", PlayerSettings.ClassicHud))));
-        Expect.True(PlayerSettings.ShowsVisorEffects(Settings(("hud_style", PlayerSettings.VisorHud))));
+        Expect.False(new DisplaySettings().OnVisor);
+        Expect.False(new DisplaySettings { HudStyle = HudStyle.Floating }.OnVisor);
+        Expect.False(new DisplaySettings { HudStyle = HudStyle.Classic }.OnVisor);
+        Expect.True(new DisplaySettings { HudStyle = HudStyle.Visor }.OnVisor);
     }
 
     [Check]
