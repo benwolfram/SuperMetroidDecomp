@@ -155,13 +155,14 @@ public partial class Samus
     /// <summary>
     /// What a press of <see cref="Actions.Morph"/> asks for: the ball, out of standing, a run, a crouch, a turn, a moonwalk, a
     /// stop at a wall, or any jump or fall, where she may curl up; and out of the ball, a crouch, which she takes where there is
-    /// room for it. Null where it is not pressed, or asks nothing of what she is doing, or her input is locked from her state. CLASSIC, which play held to the cartridge's
-    /// goes by, has no MORPH.
+    /// room for it. Null where it is not pressed, or asks nothing of what she is doing, or her input is locked from her state,
+    /// or play is held to the cartridge's, whose CLASSIC has no MORPH.
     /// </summary>
     private PlayerState? MorphAsked(PlayerState current, GameInput input)
     {
         // Locked from her input, as a bomb's throw a knockback cut short leaves her, she is not asked for it.
-        if (!input.WasPressed(Actions.Morph) || IsInputLockedFromState)
+        // Held to the cartridge's, play has no MORPH, whatever a scheme gives.
+        if (!input.WasPressed(Actions.Morph) || IsInputLockedFromState || CartridgePlay.Holds(Room.Session))
             return null;
         if (current is CrawlingState)
             return LeaveLowForm();
