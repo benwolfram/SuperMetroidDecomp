@@ -171,30 +171,10 @@ internal sealed class AssetTree
                 throw Wrong(path, MadeFrom, $"it is made from \"{from}\", which there is not");
             if (!making.Add(path))
                 throw Wrong(path, MadeFrom, $"it is made from itself, by way of {string.Join(", ", making)}");
-            var own = new JsonObject();
-            foreach ((string key, JsonValue value) in given.Members)
-            {
-                if (key != MadeFrom)
-                    own.Add(key, value);
-            }
-
-            whole[path] = WithoutNulls(JsonLayers.Merge([own.ToString(), Make(from, making)]));
+            whole[path] = JsonLayers.MadeFrom(text, Make(from, making), MadeFrom);
             made.Add(path);
             return whole[path];
         }
-    }
-
-    /// <summary>What a data file made from another is once both are laid together: a value it gives as null, which the other has, it is without.</summary>
-    private static string WithoutNulls(string text)
-    {
-        var kept = new JsonObject();
-        foreach ((string key, JsonValue value) in ((JsonObject)JsonValue.Parse(text)).Members)
-        {
-            if (value is not JsonNull)
-                kept.Add(key, value);
-        }
-
-        return kept.ToString();
     }
 
     private JsonObject Parsed(string path)

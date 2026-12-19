@@ -38,6 +38,28 @@ public static class JsonLayers
     }
 
     /// <summary>
+    /// The document a file makes of the one it is made from: <paramref name="own"/> without its key
+    /// <paramref name="naming"/>, which names that one, laid over <paramref name="beneath"/>, and without the keys that
+    /// are then null at its top, which a file gives as null to be without what it is made from has. Each is read once,
+    /// and the document written once, each value not laid over another as it was read.
+    /// </summary>
+    /// <exception cref="JsonReadException">One is not JSON, or <paramref name="own"/> is not an object; the exception names it by its place, 0 for <paramref name="own"/>.</exception>
+    public static string MadeFrom(string own, string beneath, string naming)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(beneath);
+        if (Parse(own, 0) is not ObjectNode given)
+            throw new JsonReadException("", 1, "is not an object") { Layer = 0 };
+        var kept = new ObjectNode([.. given.Members.Where(member => member.Key != naming)]);
+        Node laid = Lay([kept, Parse(beneath, 1)]);
+        if (laid is ObjectNode whole)
+            laid = new ObjectNode([.. whole.Members.Where(member => member.Value is not TextNode { Text: "null" })]);
+        var written = new StringBuilder();
+        Write(laid, written);
+        return written.ToString();
+    }
+
+    /// <summary>
     /// The layer that makes <paramref name="wanted"/> of <paramref name="beneath"/> laid under it, each the text of an object:
     /// the keys it has otherwise, object by object, those beneath has and it has not given as null.
     /// </summary>
