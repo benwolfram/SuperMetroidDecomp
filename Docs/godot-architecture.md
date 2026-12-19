@@ -231,6 +231,8 @@ requires it.
   renderer the game started with and the controller pressed last are statics.
 - Dependencies are handed over when an object is built. No service locator, and no "world" object that exposes
   everything.
+- **Configuration.** All configuration is accessed from an instance of `IConfiguration` handed over by dependency
+  injection. Nothing reads configuration any other way.
 - Shared code does not mean shared state. A movement routine can serve every actor while each keeps its own
   position.
 - **Random numbers.** Gameplay uses one shared generator and the order of draws matters. Cosmetic effects and
@@ -371,8 +373,9 @@ What the player does becomes what they want in five layers, each of which knows 
 - **Nothing past the schemes knows a button.** Play and the menus read intents (`GameAction`) alone. Only a page that binds
   buttons, or learns a controller, reads an earlier layer, and a screen shown while the game is not running.
 - **A control scheme** (`ControlScheme`) says which inputs it has, which is what the Mapping page lists, and once an update is
-  given what each is doing and answers intents. It keeps what state it needs and knows nothing of the game, so an intent is
-  a wish, and what comes of it is the consumer's to settle (`Samus.Settles`): whether she has the item, or is in the air.
+  given what each is doing and answers intents. It keeps what state it needs. The intents control Samus: an intent is not a
+  suggestion she weighs. The player's configuration is settled by the control scheme, which reads it from `IConfiguration`
+  (section Shared state and services), never by Samus.
   One that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
   while it does not.
 - **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. Samus
