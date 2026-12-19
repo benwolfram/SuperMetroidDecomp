@@ -243,6 +243,72 @@ public sealed class SchemeChecks
         Expect.Equal("", string.Join(' ', session.Schemes.Mapping.ButtonsOf(session.Schemes.Play, "morph")), "MORPH is on no button again");
     }
 
+    /// <summary>Presses down once and lets go for 20 updates.</summary>
+    private static void PressDown(GlitchPlay play)
+    {
+        Hold(play, 1, "down");
+        Hold(play, 20);
+    }
+
+    /// <summary>Expects two presses of down, as on the cartridge, to crouch her and then roll her up.</summary>
+    private static void ExpectDownTwiceRollsHerUp(GlitchPlay play, string why)
+    {
+        PressDown(play);
+        Expect.True(play.Samus.State is CrouchingState, $"{why}: down crouches her, and not into {play.Samus.State.GetType().Name}");
+        PressDown(play);
+        Expect.True(play.Samus.State is CrawlingState, $"{why}: down again rolls her up, and not into {play.Samus.State.GetType().Name}");
+    }
+
+    [Check]
+    public void DownRollsUpIsOnByDefaultAndChangesNothing()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        Expect.False(PlayerSettings.DownKeepsCrouch.In(play.Session.Settings), "DOWN ROLLS UP is on by default");
+        Expect.False(DownRollsUp.IsHeld(play.Session), "and not held, with MORPH on a button");
+        Expect.True(DownRollsUp.Now(play.Session), "so down rolls her up");
+        ExpectDownTwiceRollsHerUp(play, "on by default");
+    }
+
+    [Check]
+    public void DownRollsUpOffKeepsHerCrouchedAndMorphRollsHerUp()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        PlayerSettings.DownKeepsCrouch.Set(play.Session.Options.Settings, true);
+        Expect.False(DownRollsUp.IsHeld(play.Session), "MORPH is on a button, so DOWN ROLLS UP may be off");
+        Samus samus = play.Samus;
+        PressDown(play);
+        Expect.True(samus.State is CrouchingState, $"down still crouches her from standing, and not into {samus.State.GetType().Name}");
+        PressDown(play);
+        Expect.True(samus.State is CrouchingState, $"down again keeps her crouched, and not in {samus.State.GetType().Name}");
+        PressMorph(play);
+        Expect.True(samus.State is CrawlingState, $"MORPH rolls her up, and not into {samus.State.GetType().Name}");
+    }
+
+    [Check]
+    public void DownRollsUpIsHeldOnWhereNothingElseRollsHerUpAndUnderTasSync()
+    {
+        using (GlitchPlay classic = Play("CLASSIC"))
+        {
+            classic.Samus.Inventory.Grant(Equipment.MorphBall);
+            PlayerSettings.DownKeepsCrouch.Set(classic.Session.Options.Settings, true);
+            Expect.True(DownRollsUp.IsHeld(classic.Session), "CLASSIC has no MORPH: DOWN ROLLS UP is held on");
+            ExpectDownTwiceRollsHerUp(classic, "CLASSIC, with it set off");
+        }
+
+        using (GlitchPlay unbound = Play("MODERN"))
+        {
+            unbound.Samus.Inventory.Grant(Equipment.MorphBall);
+            PlayerSettings.DownKeepsCrouch.Set(unbound.Session.Options.Settings, true);
+            Expect.True(DownRollsUp.IsHeld(unbound.Session), "MODERN with MORPH on no button: DOWN ROLLS UP is held on");
+            ExpectDownTwiceRollsHerUp(unbound, "MODERN with MORPH on no button, with it set off");
+        }
+
+        using GlitchPlay tasSync = MorphPlay("MODERN", tasSync: true);
+        PlayerSettings.DownKeepsCrouch.Set(tasSync.Session.Options.Settings, true);
+        Expect.True(DownRollsUp.IsHeld(tasSync.Session), "TAS SYNC holds DOWN ROLLS UP on");
+        ExpectDownTwiceRollsHerUp(tasSync, "TAS SYNC, with it set off and MORPH on a button");
+    }
+
     [Check]
     public void ASchemeMayMoveAboutTheMenusAndOneThatDoesNotLeavesThemTheGames()
     {

@@ -93,7 +93,8 @@ All optional, except the map tiles.
   ([how](docs/modding-new-things.md#controls)).
 
 Modern has a MORPH input, on no button until you give it one on the Mapping page: a press rolls Samus
-up, or out. It does nothing with TAS SYNC on.
+up, or out. It does nothing with TAS SYNC on. Once MORPH has a button, DOWN ROLLS UP on the Controls page can be turned
+off, so that down while crouched keeps her crouched.
 
 A controller that reports its buttons wrongly (L read as R, A and B swapped) can be given a
 [custom controller layout](docs/custom-controller-layout.md) (Windows).

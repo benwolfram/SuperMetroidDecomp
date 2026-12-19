@@ -432,6 +432,7 @@ public partial class OptionsMenuMode : GameMode
                 },
                 Opener(MappingPage, sub: true),
                 PlayFlag("menu_auto_run", PlayerSettings.AutoRun),
+                DownRollsUpRow(),
                 Flag("menu_haptics", PlayerSettings.Haptics),
 
                 // The gamepad's own settings, and the touch screen's on Android, have pages of their own, so that every
@@ -839,6 +840,19 @@ public partial class OptionsMenuMode : GameMode
     /// </summary>
     private OptionsRow PlayFlag(string name, FlagSetting setting) =>
         Toggle(name, () => CartridgePlay.Allows(Session, setting), on => setting.Set(Session.Options.Settings, on)) with { Locked = HeldToCartridge, HeldWhy = WordsIfHad("menu_held_tas_sync") };
+
+    /// <summary>
+    /// DOWN ROLLS UP (<see cref="DownRollsUp"/>): on, as the cartridge has it, unless the player turns it off. It is held on,
+    /// and shows ON, while play is held to the cartridge's, or while the style has no MORPH on a button, so that the player
+    /// never loses every way to roll up. TAS SYNC is not set on this page, so why it is held is chosen as the page is made;
+    /// the style and MORPH's button may change while it is shown, and are said together.
+    /// </summary>
+    private OptionsRow DownRollsUpRow() =>
+        Toggle("menu_down_rolls_up", () => DownRollsUp.Now(Session), on => PlayerSettings.DownKeepsCrouch.Set(Session.Options.Settings, !on)) with
+        {
+            Locked = () => DownRollsUp.IsHeld(Session),
+            HeldWhy = WordsIfHad(HeldToCartridge() ? "menu_held_tas_sync" : "menu_held_no_morph"),
+        };
 
     /// <summary>
     /// The words named <paramref name="name"/>, as why a row is held or what it does, where the game's words have them:

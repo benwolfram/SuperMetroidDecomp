@@ -38,6 +38,7 @@ public sealed partial class EngineAssetWriter
         ["menu_held_lights"] = "LOCKED WHILE ENABLE LIGHTS IS OFF",
         ["menu_held_hud_classic"] = "LOCKED WHILE HUD IS CLASSIC",
         ["menu_held_tas_sync"] = "LOCKED WHILE TAS SYNC IS ON",
+        ["menu_held_no_morph"] = "LOCKED WHILE THE STYLE HAS NO MORPH BUTTON",
         ["menu_held_full_screen"] = "LOCKED WHILE FULL SCREEN IS ON",
         ["menu_held_unmapped"] = "LOCKED FOR THIS SCHEME",
 
@@ -63,6 +64,7 @@ public sealed partial class EngineAssetWriter
         ["menu_about_style"] = "THE SET OF CONTROLS TO PLAY WITH.",
         ["menu_about_mapping"] = "CHOOSE WHICH BUTTON DOES WHAT.",
         ["menu_about_auto_run"] = "RUN WITHOUT HOLDING THE RUN BUTTON.",
+        ["menu_about_down_rolls_up"] = "PRESS DOWN WHILE CROUCHED TO ROLL INTO A BALL.",
         ["menu_about_haptics"] = "FEEL THE BIG EXPLOSIONS AS A RUMBLE.",
         ["menu_about_touch"] = "THE CONTROLS SHOWN ON THE TOUCH SCREEN.",
         ["menu_about_touch_controls"] = "SHOW BUTTONS ON THE TOUCH SCREEN.",
@@ -165,6 +167,7 @@ public sealed partial class EngineAssetWriter
         // Controls, and the Mapping, Advanced and Touch Mapping pages under it.
         ["menu_style"] = "STYLE",
         ["menu_auto_run"] = "AUTO RUN",
+        ["menu_down_rolls_up"] = "DOWN ROLLS UP",
         ["menu_haptics"] = "HAPTICS",
         ["menu_reduced_motion"] = "REDUCED MOTION",
         ["menu_flashing"] = "FLASHING",

@@ -44,6 +44,12 @@ public partial class Samus
     /// </summary>
     public override bool DashIsHeld => base.DashIsHeld || (_runsUnasked ?? CartridgePlay.Allows(Room.Session, PlayerSettings.AutoRun));
 
+    /// <summary>
+    /// Whether down while she is crouched rolls her up: as on the cartridge, unless the player has turned DOWN ROLLS UP off
+    /// where MORPH still rolls her up (<see cref="DownRollsUp"/>).
+    /// </summary>
+    public override bool DownFromCrouchCurls => DownRollsUp.Now(Room.Session);
+
     /// <summary>For how many updates the touch controls' wall jump holds the way away from its wall for her: 300 ms (#4854).</summary>
     private const int HeldAwayUpdates = 18;
 
