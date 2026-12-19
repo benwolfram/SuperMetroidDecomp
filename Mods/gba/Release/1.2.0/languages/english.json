@@ -1,0 +1,11 @@
+{
+  "grapple_beam_controls_gba": "PRESS & HOLD {grapple}.",
+  "mapping_aim": "AIM",
+  "mapping_arm": "ARM",
+  "mapping_walk": "WALK",
+  "missile_tank_controls_gba": "HOLD {ready} & PRESS {attack}.",
+  "power_bomb_tank_controls_gba": "ROLL UP, HOLD {ready} & PRESS {attack}.",
+  "speed_booster_controls_gba": "RUN.",
+  "super_missile_tank_controls_gba": "HOLD {ready} & PRESS {attack}. SWITCH MISSILES WITH {item_select}.",
+  "xray_scope_controls_gba": "PRESS & HOLD {xray}."
+}

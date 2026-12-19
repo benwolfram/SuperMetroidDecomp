@@ -92,7 +92,7 @@ All optional, except the map tiles.
 - **Others:** from 2.1.0 a mod can give a style of its own, for buttons or for a touch screen
   ([how](docs/modding-new-things.md#controls)).
 
-Modern has a MORPH input, on no button until you give it one on the Mapping page: a press rolls Samus
+Modern and GBA (1.2.0) have a MORPH input, on no button until you give it one on the Mapping page: a press rolls Samus
 up, or out. It does nothing with TAS SYNC on. Once MORPH has a button, DOWN ROLLS UP on the Controls page can be turned
 off, so that down while crouched keeps her crouched.
 
