@@ -4,6 +4,7 @@ using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
+using Engine.Ui;
 using Game.Data;
 using Game.Menus;
 using Game.Schemes;
@@ -282,6 +283,26 @@ public sealed class SchemeChecks
         Expect.True(samus.State is CrouchingState, $"down again keeps her crouched, and not in {samus.State.GetType().Name}");
         PressMorph(play);
         Expect.True(samus.State is CrawlingState, $"MORPH rolls her up, and not into {samus.State.GetType().Name}");
+    }
+
+    /// <summary>With DOWN ROLLS UP off, the Morph Ball's message names MORPH's button, not down pressed twice, which no longer rolls her up.</summary>
+    [Check]
+    public void TheMorphBallsMessageNamesMorphWhereDownRollsUpIsOff()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        GameSession session = play.Session;
+        Expect.Equal("PRESS DOWN TWICE TO ROLL UP.", MorphBallsUse(session), "with DOWN ROLLS UP on, as the cartridge writes it");
+        PlayerSettings.DownKeepsCrouch.Set(session.Options.Settings, true);
+        Expect.True(MorphBallsUse(session).EndsWith(" TO ROLL INTO A BALL.", StringComparison.Ordinal), $"turned off, MORPH's button, and not \"{MorphBallsUse(session)}\"");
+
+        static string MorphBallsUse(GameSession session)
+        {
+            MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
+            WrittenMessage written = ItemMessages.Write(session, "morph_ball", lettering) ?? throw new InvalidOperationException("The Morph Ball has no written message.");
+            string words = string.Concat(written.Lines[^1].Select(piece => piece.Words));
+            lettering.Lay(written, session.Content).Free();
+            return words;
+        }
     }
 
     [Check]

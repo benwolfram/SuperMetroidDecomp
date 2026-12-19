@@ -107,7 +107,8 @@ public sealed partial class EngineAssetWriter
     /// <summary>
     /// Gives the words of each item message: <c>&lt;message&gt;_title</c>, <c>&lt;message&gt;_description</c> (its lines
     /// apart), and <c>&lt;message&gt;_controls</c> or <c>&lt;message&gt;_controls_&lt;style&gt;</c> where it is used by a
-    /// button. The speed booster's controls with AUTO RUN on (#4290) are <c>speed_booster_controls_auto_run</c>. The
+    /// button. The speed booster's controls with AUTO RUN on (#4290) are <c>speed_booster_controls_auto_run</c>, and the morph
+    /// ball's with DOWN ROLLS UP turned off <c>morph_ball_controls_down_keeps_crouch</c>. The
     /// cartridge's line under the title, where it has one, is <c>&lt;message&gt;_cartridge</c> (#4523, #4787).
     /// </summary>
     private void GiveItemMessageWords()
@@ -126,5 +127,6 @@ public sealed partial class EngineAssetWriter
         }
 
         Words(MessageName(GameplayMessageId.SpeedBooster) + "_controls_auto_run", "RUN.");
+        Words(MessageName(GameplayMessageId.MorphBall) + "_controls_down_keeps_crouch", "PRESS {morph} TO ROLL INTO A BALL.");
     }
 }

@@ -561,6 +561,7 @@
   "mods_version": "VERSIONE {version}",
   "mods_working": "IN CORSO...",
   "morph_ball_controls": "PREMI {down} DUE VOLTE PER DIVENTARE UNA SFERA.",
+  "morph_ball_controls_down_keeps_crouch": "PREMI {morph} PER DIVENTARE UNA SFERA.",
   "morph_ball_description": "LA MORFOSFERA PERMETTE A SAMUS DI TRASFORMARSI IN UNA SFERA E DI INFILARSI NEI PASSAGGI STRETTI.",
   "morph_ball_title": "MORFOSFERA",
   "options_auto": "AUTO",

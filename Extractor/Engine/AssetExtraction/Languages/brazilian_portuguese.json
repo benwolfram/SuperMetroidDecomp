@@ -561,6 +561,7 @@
   "mods_version": "VERSÃO {version}",
   "mods_working": "AGUARDE...",
   "morph_ball_controls": "APERTE {down} DUAS VEZES PARA SE ENROLAR.",
+  "morph_ball_controls_down_keeps_crouch": "APERTE {morph} PARA SE ENROLAR.",
   "morph_ball_description": "USE A BOLA MORFA PARA SAMUS SE ENROLAR COMO UMA BOLA E PASSAR POR LUGARES ESTREITOS.",
   "morph_ball_title": "BOLA MORFA",
   "options_auto": "AUTO",
