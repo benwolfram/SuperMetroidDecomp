@@ -91,18 +91,18 @@
         {
           "label": "16:9",
           "set": {
-            "Settings/aspect_ratio": "\"16X9\""
+            "Settings/DisplaySettings:AspectRatio": "\"16X9\""
           }
         },
         {
           "label": "8:7",
           "set": {
-            "Settings/aspect_ratio": "\"8X7\""
+            "Settings/DisplaySettings:AspectRatio": "\"8X7\""
           }
         }
       ],
       "defaults": {
-        "Settings/aspect_ratio": "\"16X9\""
+        "Settings/DisplaySettings:AspectRatio": "\"16X9\""
       }
     },
     {
@@ -114,40 +114,40 @@
         {
           "label": "1280x720",
           "set": {
-            "Settings/resolution": "\"720\""
+            "Settings/DisplaySettings:Resolution": "\"720\""
           }
         },
         {
           "label": "1600x900",
           "set": {
-            "Settings/resolution": "\"900\""
+            "Settings/DisplaySettings:Resolution": "\"900\""
           }
         },
         {
           "label": "1920x1080",
           "set": {
-            "Settings/resolution": "\"1080\""
+            "Settings/DisplaySettings:Resolution": "\"1080\""
           }
         },
         {
           "label": "2560x1440",
           "set": {
-            "Settings/resolution": "\"1440\""
+            "Settings/DisplaySettings:Resolution": "\"1440\""
           }
         },
         {
           "label": "3840x2160",
           "set": {
-            "Settings/resolution": "\"2160\""
+            "Settings/DisplaySettings:Resolution": "\"2160\""
           }
         }
       ],
       "defaults": {
-        "Settings/resolution": "\"720\""
+        "Settings/DisplaySettings:Resolution": "\"720\""
       },
       "when": {
-        "Settings/aspect_ratio": "\"16X9\"",
-        "Settings/full_screen": "\"false\""
+        "Settings/DisplaySettings:AspectRatio": "\"16X9\"",
+        "Settings/DisplaySettings:FullScreen": "\"false\""
       }
     },
     {
@@ -159,52 +159,52 @@
         {
           "label": "768x672",
           "set": {
-            "Settings/resolution_8x7": "\"672\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"672\""
           }
         },
         {
           "label": "1024x896",
           "set": {
-            "Settings/resolution_8x7": "\"896\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"896\""
           }
         },
         {
           "label": "1280x1120",
           "set": {
-            "Settings/resolution_8x7": "\"1120\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"1120\""
           }
         },
         {
           "label": "1536x1344",
           "set": {
-            "Settings/resolution_8x7": "\"1344\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"1344\""
           }
         },
         {
           "label": "1792x1568",
           "set": {
-            "Settings/resolution_8x7": "\"1568\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"1568\""
           }
         },
         {
           "label": "2048x1792",
           "set": {
-            "Settings/resolution_8x7": "\"1792\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"1792\""
           }
         },
         {
           "label": "2304x2016",
           "set": {
-            "Settings/resolution_8x7": "\"2016\""
+            "Settings/DisplaySettings:CartridgeResolution": "\"2016\""
           }
         }
       ],
       "defaults": {
-        "Settings/resolution_8x7": "\"672\""
+        "Settings/DisplaySettings:CartridgeResolution": "\"672\""
       },
       "when": {
-        "Settings/aspect_ratio": "\"8X7\"",
-        "Settings/full_screen": "\"false\""
+        "Settings/DisplaySettings:AspectRatio": "\"8X7\"",
+        "Settings/DisplaySettings:FullScreen": "\"false\""
       }
     },
     {
@@ -216,18 +216,18 @@
         {
           "label": "Off",
           "set": {
-            "Settings/full_screen": "\"false\""
+            "Settings/DisplaySettings:FullScreen": "\"false\""
           }
         },
         {
           "label": "On",
           "set": {
-            "Settings/full_screen": "\"true\""
+            "Settings/DisplaySettings:FullScreen": "\"true\""
           }
         }
       ],
       "defaults": {
-        "Settings/full_screen": "\"false\""
+        "Settings/DisplaySettings:FullScreen": "\"false\""
       }
     },
     {
@@ -239,36 +239,36 @@
         {
           "label": "Auto",
           "set": {
-            "Settings/renderer": "\"AUTO\""
+            "Settings/DisplaySettings:Renderer": "\"AUTO\""
           }
         },
         {
           "label": "OpenGL",
           "set": {
-            "Settings/renderer": "\"OPENGL\""
+            "Settings/DisplaySettings:Renderer": "\"OPENGL\""
           }
         },
         {
           "label": "Direct3D 11",
           "set": {
-            "Settings/renderer": "\"D3D11\""
+            "Settings/DisplaySettings:Renderer": "\"D3D11\""
           }
         },
         {
           "label": "Vulkan",
           "set": {
-            "Settings/renderer": "\"VULKAN\""
+            "Settings/DisplaySettings:Renderer": "\"VULKAN\""
           }
         },
         {
           "label": "Direct3D 12",
           "set": {
-            "Settings/renderer": "\"D3D12\""
+            "Settings/DisplaySettings:Renderer": "\"D3D12\""
           }
         }
       ],
       "defaults": {
-        "Settings/renderer": "\"AUTO\""
+        "Settings/DisplaySettings:Renderer": "\"AUTO\""
       }
     },
     {
@@ -280,18 +280,18 @@
         {
           "label": "Off",
           "set": {
-            "Settings/lights": "\"false\""
+            "Settings/DisplaySettings:Lights": "\"false\""
           }
         },
         {
           "label": "On",
           "set": {
-            "Settings/lights": "\"true\""
+            "Settings/DisplaySettings:Lights": "\"true\""
           }
         }
       ],
       "defaults": {
-        "Settings/lights": "\"true\""
+        "Settings/DisplaySettings:Lights": "\"true\""
       }
     },
     {
@@ -303,135 +303,135 @@
         {
           "label": "0",
           "set": {
-            "Settings/darkness": "\"0\""
+            "Settings/DisplaySettings:Darkness": "\"0\""
           }
         },
         {
           "label": "5",
           "set": {
-            "Settings/darkness": "\"5\""
+            "Settings/DisplaySettings:Darkness": "\"5\""
           }
         },
         {
           "label": "10",
           "set": {
-            "Settings/darkness": "\"10\""
+            "Settings/DisplaySettings:Darkness": "\"10\""
           }
         },
         {
           "label": "15",
           "set": {
-            "Settings/darkness": "\"15\""
+            "Settings/DisplaySettings:Darkness": "\"15\""
           }
         },
         {
           "label": "20",
           "set": {
-            "Settings/darkness": "\"20\""
+            "Settings/DisplaySettings:Darkness": "\"20\""
           }
         },
         {
           "label": "25",
           "set": {
-            "Settings/darkness": "\"25\""
+            "Settings/DisplaySettings:Darkness": "\"25\""
           }
         },
         {
           "label": "30",
           "set": {
-            "Settings/darkness": "\"30\""
+            "Settings/DisplaySettings:Darkness": "\"30\""
           }
         },
         {
           "label": "35",
           "set": {
-            "Settings/darkness": "\"35\""
+            "Settings/DisplaySettings:Darkness": "\"35\""
           }
         },
         {
           "label": "40",
           "set": {
-            "Settings/darkness": "\"40\""
+            "Settings/DisplaySettings:Darkness": "\"40\""
           }
         },
         {
           "label": "45",
           "set": {
-            "Settings/darkness": "\"45\""
+            "Settings/DisplaySettings:Darkness": "\"45\""
           }
         },
         {
           "label": "50",
           "set": {
-            "Settings/darkness": "\"50\""
+            "Settings/DisplaySettings:Darkness": "\"50\""
           }
         },
         {
           "label": "55",
           "set": {
-            "Settings/darkness": "\"55\""
+            "Settings/DisplaySettings:Darkness": "\"55\""
           }
         },
         {
           "label": "60",
           "set": {
-            "Settings/darkness": "\"60\""
+            "Settings/DisplaySettings:Darkness": "\"60\""
           }
         },
         {
           "label": "65",
           "set": {
-            "Settings/darkness": "\"65\""
+            "Settings/DisplaySettings:Darkness": "\"65\""
           }
         },
         {
           "label": "70",
           "set": {
-            "Settings/darkness": "\"70\""
+            "Settings/DisplaySettings:Darkness": "\"70\""
           }
         },
         {
           "label": "75",
           "set": {
-            "Settings/darkness": "\"75\""
+            "Settings/DisplaySettings:Darkness": "\"75\""
           }
         },
         {
           "label": "80",
           "set": {
-            "Settings/darkness": "\"80\""
+            "Settings/DisplaySettings:Darkness": "\"80\""
           }
         },
         {
           "label": "85",
           "set": {
-            "Settings/darkness": "\"85\""
+            "Settings/DisplaySettings:Darkness": "\"85\""
           }
         },
         {
           "label": "90",
           "set": {
-            "Settings/darkness": "\"90\""
+            "Settings/DisplaySettings:Darkness": "\"90\""
           }
         },
         {
           "label": "95",
           "set": {
-            "Settings/darkness": "\"95\""
+            "Settings/DisplaySettings:Darkness": "\"95\""
           }
         },
         {
           "label": "100",
           "set": {
-            "Settings/darkness": "\"100\""
+            "Settings/DisplaySettings:Darkness": "\"100\""
           }
         }
       ],
       "defaults": {
-        "Settings/darkness": "\"40\""
+        "Settings/DisplaySettings:Darkness": "\"40\""
       },
       "when": {
-        "Settings/lights": "\"true\""
+        "Settings/DisplaySettings:Lights": "\"true\""
       }
     },
     {
@@ -443,21 +443,21 @@
         {
           "label": "Off",
           "set": {
-            "Settings/effects_3d": "\"false\""
+            "Settings/DisplaySettings:Effects3D": "\"false\""
           }
         },
         {
           "label": "On",
           "set": {
-            "Settings/effects_3d": "\"true\""
+            "Settings/DisplaySettings:Effects3D": "\"true\""
           }
         }
       ],
       "defaults": {
-        "Settings/effects_3d": "\"true\""
+        "Settings/DisplaySettings:Effects3D": "\"true\""
       },
       "when": {
-        "Settings/lights": "\"true\""
+        "Settings/DisplaySettings:Lights": "\"true\""
       }
     },
     {
@@ -469,72 +469,72 @@
         {
           "label": "0",
           "set": {
-            "Settings/music_volume": "\"0\""
+            "Settings/AudioSettings:MusicVolume": "\"0\""
           }
         },
         {
           "label": "10",
           "set": {
-            "Settings/music_volume": "\"10\""
+            "Settings/AudioSettings:MusicVolume": "\"10\""
           }
         },
         {
           "label": "20",
           "set": {
-            "Settings/music_volume": "\"20\""
+            "Settings/AudioSettings:MusicVolume": "\"20\""
           }
         },
         {
           "label": "30",
           "set": {
-            "Settings/music_volume": "\"30\""
+            "Settings/AudioSettings:MusicVolume": "\"30\""
           }
         },
         {
           "label": "40",
           "set": {
-            "Settings/music_volume": "\"40\""
+            "Settings/AudioSettings:MusicVolume": "\"40\""
           }
         },
         {
           "label": "50",
           "set": {
-            "Settings/music_volume": "\"50\""
+            "Settings/AudioSettings:MusicVolume": "\"50\""
           }
         },
         {
           "label": "60",
           "set": {
-            "Settings/music_volume": "\"60\""
+            "Settings/AudioSettings:MusicVolume": "\"60\""
           }
         },
         {
           "label": "70",
           "set": {
-            "Settings/music_volume": "\"70\""
+            "Settings/AudioSettings:MusicVolume": "\"70\""
           }
         },
         {
           "label": "80",
           "set": {
-            "Settings/music_volume": "\"80\""
+            "Settings/AudioSettings:MusicVolume": "\"80\""
           }
         },
         {
           "label": "90",
           "set": {
-            "Settings/music_volume": "\"90\""
+            "Settings/AudioSettings:MusicVolume": "\"90\""
           }
         },
         {
           "label": "100",
           "set": {
-            "Settings/music_volume": "\"100\""
+            "Settings/AudioSettings:MusicVolume": "\"100\""
           }
         }
       ],
       "defaults": {
-        "Settings/music_volume": "\"100\""
+        "Settings/AudioSettings:MusicVolume": "\"100\""
       }
     },
     {
@@ -546,72 +546,72 @@
         {
           "label": "0",
           "set": {
-            "Settings/sound_volume": "\"0\""
+            "Settings/AudioSettings:SoundVolume": "\"0\""
           }
         },
         {
           "label": "10",
           "set": {
-            "Settings/sound_volume": "\"10\""
+            "Settings/AudioSettings:SoundVolume": "\"10\""
           }
         },
         {
           "label": "20",
           "set": {
-            "Settings/sound_volume": "\"20\""
+            "Settings/AudioSettings:SoundVolume": "\"20\""
           }
         },
         {
           "label": "30",
           "set": {
-            "Settings/sound_volume": "\"30\""
+            "Settings/AudioSettings:SoundVolume": "\"30\""
           }
         },
         {
           "label": "40",
           "set": {
-            "Settings/sound_volume": "\"40\""
+            "Settings/AudioSettings:SoundVolume": "\"40\""
           }
         },
         {
           "label": "50",
           "set": {
-            "Settings/sound_volume": "\"50\""
+            "Settings/AudioSettings:SoundVolume": "\"50\""
           }
         },
         {
           "label": "60",
           "set": {
-            "Settings/sound_volume": "\"60\""
+            "Settings/AudioSettings:SoundVolume": "\"60\""
           }
         },
         {
           "label": "70",
           "set": {
-            "Settings/sound_volume": "\"70\""
+            "Settings/AudioSettings:SoundVolume": "\"70\""
           }
         },
         {
           "label": "80",
           "set": {
-            "Settings/sound_volume": "\"80\""
+            "Settings/AudioSettings:SoundVolume": "\"80\""
           }
         },
         {
           "label": "90",
           "set": {
-            "Settings/sound_volume": "\"90\""
+            "Settings/AudioSettings:SoundVolume": "\"90\""
           }
         },
         {
           "label": "100",
           "set": {
-            "Settings/sound_volume": "\"100\""
+            "Settings/AudioSettings:SoundVolume": "\"100\""
           }
         }
       ],
       "defaults": {
-        "Settings/sound_volume": "\"100\""
+        "Settings/AudioSettings:SoundVolume": "\"100\""
       }
     }
   ]

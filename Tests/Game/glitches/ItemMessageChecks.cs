@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Tests;
@@ -26,7 +27,7 @@ public sealed class ItemMessageChecks
                 using var play = new GlitchPlay("rooms/brinstar/morph_ball.room", PixelPosition.FromWhole(1360, 680), Facing.Right,
                     projectMods: mods, tasSync: false);
                 if (scheme is not null)
-                    PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, scheme);
+                    play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = scheme });
                 Item ball = play.Room.Objects.OfType<Item>().Single(item => item.RememberedAs == "morph_ball_exposed_morph_ball");
                 int x = ball.Position.X.Whole - 40;
                 play.Restart(PixelPosition.FromWhole(x, play.RestingY(x, ball.Position.Y.Whole / 16 - 2)), Facing.Right);

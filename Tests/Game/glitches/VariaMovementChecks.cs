@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -21,13 +22,15 @@ public sealed class VariaMovementChecks
     private static GlitchRoom Shaft() => GlitchRoom.Open("varia_shaft", 32, 48, (_, row) => row >= 46);
 
     /// <summary>A play in the shaft, high up, with TAS SYNC off and <paramref name="option"/> set as asked.</summary>
-    private static GlitchPlay HighUp(GlitchRoom room, FlagSetting option, bool on, int y = 64)
+    private static GlitchPlay HighUp(GlitchRoom room, Func<PlaySettings, bool, PlaySettings> option, bool on, int y = 64)
     {
         var play = new GlitchPlay(room, PixelPosition.FromWhole(256, y), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        option.Set(play.Session.Options.Settings, on);
+        play.Session.Configuration.Update<PlaySettings>(group => option(group with { TasSync = false }, on));
         return play;
     }
+
+    /// <summary>Speedkeep set on or off.</summary>
+    private static PlaySettings Speedkeep(PlaySettings play, bool on) => play with { Speedkeep = on };
 
     /// <summary>Plays updates with <paramref name="held"/> held until <paramref name="done"/>.</summary>
     private static void StepUntil(GlitchPlay play, Func<bool> done, GameAction[] held, string what)
@@ -48,7 +51,7 @@ public sealed class VariaMovementChecks
         GlitchRoom room = Shaft();
         foreach (bool on in new[] { true, false })
         {
-            using GlitchPlay play = HighUp(room, PlayerSettings.Speedkeep, on, y: 600);
+            using GlitchPlay play = HighUp(room, Speedkeep, on, y: 600);
             Samus samus = play.Samus;
             StepUntil(play, () => samus.State is FallingState, [GameAction.Right], "she falls");
             StepUntil(play, () => samus.IsOnGround && samus.State is not FallingState, [GameAction.Right], "she lands");
@@ -64,8 +67,8 @@ public sealed class VariaMovementChecks
         }
 
         // TAS SYNC sets it aside.
-        using GlitchPlay held = HighUp(room, PlayerSettings.Speedkeep, on: true, y: 600);
-        PlayerSettings.TasSync.Set(held.Session.Options.Settings, true);
+        using GlitchPlay held = HighUp(room, Speedkeep, on: true, y: 600);
+        held.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         StepUntil(held, () => held.Samus.State is FallingState, [GameAction.Right], "she falls");
         StepUntil(held, () => held.Samus.IsOnGround && held.Samus.State is not FallingState, [GameAction.Right], "she lands");
         Expect.True(held.Samus.Velocity.X.IsZero, "under TAS SYNC the landing takes her speed across, as on the cartridge");
@@ -77,7 +80,7 @@ public sealed class VariaMovementChecks
         GlitchRoom room = Shaft();
         foreach (bool on in new[] { true, false })
         {
-            using GlitchPlay play = HighUp(room, PlayerSettings.Respin, on);
+            using GlitchPlay play = HighUp(room, static (play, on) => play with { Respin = on }, on);
             Samus samus = play.Samus;
             StepUntil(play, () => samus.State is FallingState, [], "she falls");
             play.Step(GameAction.Jump);
@@ -94,8 +97,8 @@ public sealed class VariaMovementChecks
         GlitchRoom room = Shaft();
         foreach (bool on in new[] { true, false })
         {
-            using GlitchPlay play = HighUp(room, PlayerSettings.InfiniteSpaceJump, on);
-            PlayerSettings.Respin.Set(play.Session.Options.Settings, true);
+            using GlitchPlay play = HighUp(room, static (play, on) => play with { InfiniteSpaceJump = on }, on);
+            play.Session.Configuration.Update<PlaySettings>(group => group with { Respin = true });
             Samus samus = play.Samus;
             samus.Inventory.Grant(Equipment.SpaceJump);
 

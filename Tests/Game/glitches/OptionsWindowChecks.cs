@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
@@ -47,19 +48,19 @@ public sealed class OptionsWindowChecks
         for (int row = 0; row < ResolutionRow; row++)
             Press(play, GameAction.MenuDown);
         Press(play, GameAction.MenuRight);
-        Expect.Equal("900", PlayerSettings.Resolution.In(play.Session.Settings));
+        Expect.Equal(900, play.Session.Configuration.Get<DisplaySettings>().Resolution);
 
         Press(play, GameAction.MenuDown);
         Press(play, GameAction.MenuRight);
-        Expect.True(PlayerSettings.FullScreen.In(play.Session.Settings), "FULL SCREEN is not on");
+        Expect.True(play.Session.Configuration.Get<DisplaySettings>().FullScreen, "FULL SCREEN is not on");
 
         // Filling the screen, the resolution is held.
         Press(play, GameAction.MenuUp);
         Press(play, GameAction.MenuRight);
-        Expect.Equal("900", PlayerSettings.Resolution.In(play.Session.Settings));
+        Expect.Equal(900, play.Session.Configuration.Get<DisplaySettings>().Resolution);
 
-        Expect.Equal("900", play.Session.Options.Settings[PlayerSettings.Resolution.Name]);
-        Expect.Equal("true", play.Session.Options.Settings[PlayerSettings.FullScreen.Name]);
+        Expect.Equal("900", play.Session.Options.Settings["DisplaySettings:Resolution"]);
+        Expect.Equal("true", play.Session.Options.Settings["DisplaySettings:FullScreen"]);
         Expect.True(play.Session.Definition.DisplayWindow(play.Session).FullScreen, "the game does not ask to fill the screen");
     }
 
@@ -71,14 +72,13 @@ public sealed class OptionsWindowChecks
     [Check]
     public void FullScreenIsTheWholeScreenAt16X9AndTheStandardScreenAt8X7()
     {
-        var layer = new System.Collections.Generic.Dictionary<string, string>();
-        var settings = new SettingValues(layer);
-        Expect.Equal(new Vector2I(1280, 800), PlayerSettings.FullScreenSize(settings, new Vector2I(1280, 800)));
-        Expect.Equal(new Vector2I(2560, 1440), PlayerSettings.FullScreenSize(settings, new Vector2I(2560, 1440)));
-        PlayerSettings.AspectRatio.Set(layer, "8X7");
-        Expect.Equal(new Vector2I(1024, 896), PlayerSettings.FullScreenSize(settings, new Vector2I(1920, 1080)));
-        Expect.Equal(new Vector2I(1536, 1344), PlayerSettings.FullScreenSize(settings, new Vector2I(2560, 1440)));
-        Expect.Equal(new Vector2I(768, 672), PlayerSettings.FullScreenSize(settings, new Vector2I(1280, 800)));
+        var wide = new DisplaySettings();
+        Expect.Equal(new Vector2I(1280, 800), wide.FullScreenSize(new Vector2I(1280, 800)));
+        Expect.Equal(new Vector2I(2560, 1440), wide.FullScreenSize(new Vector2I(2560, 1440)));
+        var standard = new DisplaySettings { AspectRatio = DisplaySettings.CartridgeShape };
+        Expect.Equal(new Vector2I(1024, 896), standard.FullScreenSize(new Vector2I(1920, 1080)));
+        Expect.Equal(new Vector2I(1536, 1344), standard.FullScreenSize(new Vector2I(2560, 1440)));
+        Expect.Equal(new Vector2I(768, 672), standard.FullScreenSize(new Vector2I(1280, 800)));
         Expect.Equal(new Vector2I(256, 224), GameLoop.ScreenFor(new Vector2I(1024, 896), GameSession.StandardScreen));
     }
 
@@ -91,32 +91,26 @@ public sealed class OptionsWindowChecks
     public void EveryResolutionTakesTheAspectRatioAndTheDefaultIsTheWindowTheGameOpensIn()
     {
         var layer = new Dictionary<string, string>();
-        var settings = new SettingValues(layer);
+        var settings = new Engine.Configuration.ConfigurationRoot(layer, SettingNames.Now);
         var opens = new Vector2I(
             ProjectSettings.GetSetting("display/window/size/window_width_override").AsInt32(),
             ProjectSettings.GetSetting("display/window/size/window_height_override").AsInt32());
-        Expect.Equal(opens, PlayerSettings.WindowSize(settings));
-        Expect.False(PlayerSettings.FullScreen.In(settings), "the game fills the screen by default");
+        Expect.Equal(opens, settings.Get<DisplaySettings>().WindowSize);
+        Expect.False(settings.Get<DisplaySettings>().FullScreen, "the game fills the screen by default");
 
         Vector2I[] Sizes(string ratio)
         {
-            PlayerSettings.AspectRatio.Set(layer, ratio);
-            ChoiceSetting resolution = PlayerSettings.ResolutionOf(settings);
-            return [.. resolution.Choices.Select(choice =>
-            {
-                resolution.Set(layer, choice);
-                return PlayerSettings.WindowSize(settings);
-            })];
+            var display = new DisplaySettings { AspectRatio = ratio };
+            return [.. (display.CartridgeShaped ? DisplaySettings.CartridgeResolutions : DisplaySettings.Resolutions).Select(choice => display.WithResolution(choice).WindowSize)];
         }
 
-        Expect.True(PlayerSettings.AspectRatio.Choices.SequenceEqual(["16X9", "8X7"]), $"the ratios are {string.Join(", ", PlayerSettings.AspectRatio.Choices)}");
+        Expect.True(DisplaySettings.AspectRatios.SequenceEqual(["16X9", "8X7"]), $"the ratios are {string.Join(", ", DisplaySettings.AspectRatios)}");
         Vector2I[] wide = Sizes("16X9"), standard = Sizes("8X7");
         Expect.True(wide.SequenceEqual([new(1280, 720), new(1600, 900), new(1920, 1080), new(2560, 1440), new(3840, 2160)]),
             $"the 16:9 sizes are {string.Join(", ", wide)}");
         Expect.True(standard.SequenceEqual([new(768, 672), new(1024, 896), new(1280, 1120), new(1536, 1344), new(1792, 1568), new(2048, 1792), new(2304, 2016)]),
             $"the 8:7 sizes are {string.Join(", ", standard)}");
-        layer["aspect_ratio"] = "4X3";
-        Expect.Equal("8X7", PlayerSettings.AspectRatio.In(settings));
+        Expect.Equal("8X7", new Engine.Configuration.ConfigurationRoot(new() { ["aspect_ratio"] = "4X3" }, SettingNames.Now).Get<DisplaySettings>().AspectRatio);
     }
 
     /// <summary>Presses <paramref name="action"/> for one update, after an update with nothing held.</summary>

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Core;
@@ -52,7 +53,7 @@ public sealed class SchemeChecks
         var play = new GlitchPlay(Floor(), PixelPosition.FromWhole(256, 176), Facing.Right, projectMods: [.. mods, .. files is null ? [] : new[] { new ProjectMod("example") }], tasSync: false);
         if (files is not null)
             Install(play.Session, files);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, scheme);
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = scheme });
         foreach (string amount in new[] { Amounts.Missiles, Amounts.SuperMissiles })
         {
             play.Samus.Inventory.SetCapacity(amount, 10);
@@ -87,9 +88,9 @@ public sealed class SchemeChecks
         foreach (string item in new[] { "missile_tank", "super_missile_tank", "power_bomb_tank", "xray_scope", "grapple_beam" })
             Expect.True(session.Text.Has($"{item}_controls_gba"), $"the message of the {item} says nothing of GBA");
 
-        PlayerSettings.TasSync.Set(session.Options.Settings, true);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.Equal("CLASSIC", session.Schemes.Play.Name, "under TAS SYNC the controls are CLASSIC's");
-        PlayerSettings.TasSync.Set(session.Options.Settings, false);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         session.Mods.Switch("gba", on: false);
         session.LayMods();
         Expect.Equal("CLASSIC", session.Schemes.Play.Name, "with the mod off they are CLASSIC's");
@@ -136,14 +137,14 @@ public sealed class SchemeChecks
         Expect.True(mapping.Bind("missile", "key:Q"), "an item's button in CLASSIC");
         Expect.True(mapping.Bind("jump", "key:W"), "and the jump's");
 
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "MODERN");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "MODERN" });
         Expect.Equal("Q", mapping.ButtonOf("missile"), "MODERN begins on the buttons the player has");
         Expect.True(mapping.Bind("jump", "key:E"), "its jump is bound again");
         Expect.False(mapping.Bind("jump", "key:Enter"), "no row takes Start's button");
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "CLASSIC");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "CLASSIC" });
         Expect.Equal("W", mapping.ButtonOf("jump"), "and CLASSIC's is as it was");
 
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "aim");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
         Expect.Equal("left right up jump aim", string.Join(' ', mapping.Rows.Select(row => row.Input)), "a mod's rows are its inputs");
         Expect.Equal("AIM LOCK", mapping.Rows[^1].Words, "named as it says");
         Expect.Equal("F", mapping.ButtonOf("aim"), "on its standard button");
@@ -163,7 +164,7 @@ public sealed class SchemeChecks
         Expect.Equal("", string.Join(' ', session.Schemes.Mapping.ButtonsOf(session.Schemes.Play, "morph")), "on no button");
         Expect.True(mapping.Bind("morph", "key:V"), "which the player may give it");
         Expect.Equal("key:V", string.Join(' ', session.Schemes.Mapping.ButtonsOf(session.Schemes.Play, "morph")), "and it keeps");
-        PlayerSettings.TasSync.Set(session.Options.Settings, tasSync);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = tasSync });
         play.Samus.Inventory.Grant(Equipment.MorphBall);
         return play;
     }
@@ -260,22 +261,23 @@ public sealed class SchemeChecks
         Expect.True(play.Samus.State is CrawlingState, $"{why}: down again rolls her up, and not into {play.Samus.State.GetType().Name}");
     }
 
+    /// <summary>While MORPH has no button, down rolls her up as on the cartridge: under CLASSIC, which has no MORPH, and under MODERN (#5255).</summary>
     [Check]
-    public void DownRollsUpIsOnByDefaultAndChangesNothing()
+    public void DownRollsHerUpWhileMorphHasNoButton()
     {
-        using GlitchPlay play = MorphPlay("MODERN");
-        Expect.False(PlayerSettings.DownNeverRollsUp.In(play.Session.Settings), "DOWN ROLLS UP is on by default");
-        Expect.False(DownRollsUp.IsHeld(play.Session), "and not held, with MORPH on a button");
-        Expect.True(DownRollsUp.Now(play.Session), "so down rolls her up");
-        ExpectDownTwiceRollsHerUp(play, "on by default");
+        foreach (string scheme in new[] { "CLASSIC", "MODERN" })
+        {
+            using GlitchPlay play = Play(scheme);
+            play.Samus.Inventory.Grant(Equipment.MorphBall);
+            ExpectDownTwiceRollsHerUp(play, $"{scheme} with MORPH on no button");
+        }
     }
 
+    /// <summary>With MORPH on a button, down crouches her and rolls her up no more; MORPH does (#5255).</summary>
     [Check]
-    public void DownRollsUpOffKeepsHerCrouchedAndMorphRollsHerUp()
+    public void WithMorphOnAButtonDownKeepsHerCrouchedAndMorphRollsHerUp()
     {
         using GlitchPlay play = MorphPlay("MODERN");
-        PlayerSettings.DownNeverRollsUp.Set(play.Session.Options.Settings, true);
-        Expect.False(DownRollsUp.IsHeld(play.Session), "MORPH is on a button, so DOWN ROLLS UP may be off");
         Samus samus = play.Samus;
         PressDown(play);
         Expect.True(samus.State is CrouchingState, $"down still crouches her from standing, and not into {samus.State.GetType().Name}");
@@ -285,15 +287,14 @@ public sealed class SchemeChecks
         Expect.True(samus.State is CrawlingState, $"MORPH rolls her up, and not into {samus.State.GetType().Name}");
     }
 
-    /// <summary>With DOWN ROLLS UP off, the Morph Ball's message names MORPH's button, not down pressed twice, which no longer rolls her up.</summary>
+    /// <summary>The Morph Ball's message names down pressed twice while MORPH has no button, and MORPH's button once it has one (#5255).</summary>
     [Check]
-    public void TheMorphBallsMessageNamesMorphWhereDownRollsUpIsOff()
+    public void TheMorphBallsMessageNamesMorphOnceItHasAButton()
     {
-        using GlitchPlay play = MorphPlay("MODERN");
-        GameSession session = play.Session;
-        Expect.Equal("PRESS DOWN TWICE TO ROLL UP.", MorphBallsUse(session), "with DOWN ROLLS UP on, as the cartridge writes it");
-        PlayerSettings.DownNeverRollsUp.Set(session.Options.Settings, true);
-        Expect.True(MorphBallsUse(session).EndsWith(" TO ROLL INTO A BALL.", StringComparison.Ordinal), $"turned off, MORPH's button, and not \"{MorphBallsUse(session)}\"");
+        using (GlitchPlay unbound = Play("MODERN"))
+            Expect.Equal("PRESS DOWN TWICE TO ROLL UP.", MorphBallsUse(unbound.Session), "with MORPH on no button, as the cartridge writes it");
+        using GlitchPlay bound = MorphPlay("MODERN");
+        Expect.True(MorphBallsUse(bound.Session).EndsWith(" TO ROLL INTO A BALL.", StringComparison.Ordinal), $"with MORPH on a button, its button, and not \"{MorphBallsUse(bound.Session)}\"");
 
         static string MorphBallsUse(GameSession session)
         {
@@ -306,20 +307,22 @@ public sealed class SchemeChecks
     }
 
     /// <summary>
-    /// In a jump, down pressed twice, aiming her down and then again, rolls her up in the air, as on the cartridge; with DOWN
-    /// ROLLS UP off it only aims her down, and MORPH rolls her up there.
+    /// In a jump, down pressed twice, aiming her down and then again, rolls her up in the air while MORPH has no button, as on
+    /// the cartridge; with MORPH on a button it only aims her down, and MORPH rolls her up there (#5255).
     /// </summary>
     [Check]
-    public void DownRollsUpOffKeepsHerOutOfTheBallInTheAir()
+    public void WithMorphOnAButtonDownKeepsHerOutOfTheBallInTheAir()
     {
-        using (GlitchPlay on = MorphPlay("MODERN"))
-            Expect.True(DownTwiceInAJumpRollsHerUp(on), "on by default, down twice in a jump rolls her up");
+        using (GlitchPlay unbound = Play("MODERN"))
+        {
+            unbound.Samus.Inventory.Grant(Equipment.MorphBall);
+            Expect.True(DownTwiceInAJumpRollsHerUp(unbound), "with MORPH on no button, down twice in a jump rolls her up");
+        }
 
-        using GlitchPlay off = MorphPlay("MODERN");
-        PlayerSettings.DownNeverRollsUp.Set(off.Session.Options.Settings, true);
-        Expect.False(DownTwiceInAJumpRollsHerUp(off), $"turned off, down twice in a jump leaves her in {off.Samus.State.GetType().Name}");
-        Hold(off, 1, "jump", "morph");
-        Expect.True(RollsUp(off.Samus), $"and MORPH rolls her up there, not into {off.Samus.State.GetType().Name}");
+        using GlitchPlay bound = MorphPlay("MODERN");
+        Expect.False(DownTwiceInAJumpRollsHerUp(bound), $"with MORPH on a button, down twice in a jump leaves her in {bound.Samus.State.GetType().Name}");
+        Hold(bound, 1, "jump", "morph");
+        Expect.True(RollsUp(bound.Samus), $"and MORPH rolls her up there, not into {bound.Samus.State.GetType().Name}");
 
         static bool DownTwiceInAJumpRollsHerUp(GlitchPlay play)
         {
@@ -334,29 +337,12 @@ public sealed class SchemeChecks
         static bool RollsUp(Samus samus) => samus.State is CrawlingState || samus.State is ChangingPostureState { Then: CrawlingState };
     }
 
+    /// <summary>TAS SYNC plays CLASSIC, which has no MORPH: down rolls her up as on the cartridge, though MORPH has a button.</summary>
     [Check]
-    public void DownRollsUpIsHeldOnWhereNothingElseRollsHerUpAndUnderTasSync()
+    public void TasSyncRollsHerUpAtDownThoughMorphHasAButton()
     {
-        using (GlitchPlay classic = Play("CLASSIC"))
-        {
-            classic.Samus.Inventory.Grant(Equipment.MorphBall);
-            PlayerSettings.DownNeverRollsUp.Set(classic.Session.Options.Settings, true);
-            Expect.True(DownRollsUp.IsHeld(classic.Session), "CLASSIC has no MORPH: DOWN ROLLS UP is held on");
-            ExpectDownTwiceRollsHerUp(classic, "CLASSIC, with it set off");
-        }
-
-        using (GlitchPlay unbound = Play("MODERN"))
-        {
-            unbound.Samus.Inventory.Grant(Equipment.MorphBall);
-            PlayerSettings.DownNeverRollsUp.Set(unbound.Session.Options.Settings, true);
-            Expect.True(DownRollsUp.IsHeld(unbound.Session), "MODERN with MORPH on no button: DOWN ROLLS UP is held on");
-            ExpectDownTwiceRollsHerUp(unbound, "MODERN with MORPH on no button, with it set off");
-        }
-
-        using GlitchPlay tasSync = MorphPlay("MODERN", tasSync: true);
-        PlayerSettings.DownNeverRollsUp.Set(tasSync.Session.Options.Settings, true);
-        Expect.True(DownRollsUp.IsHeld(tasSync.Session), "TAS SYNC holds DOWN ROLLS UP on");
-        ExpectDownTwiceRollsHerUp(tasSync, "TAS SYNC, with it set off and MORPH on a button");
+        using GlitchPlay play = MorphPlay("MODERN", tasSync: true);
+        ExpectDownTwiceRollsHerUp(play, "TAS SYNC, with MORPH on a button");
     }
 
     [Check]
@@ -384,7 +370,7 @@ public sealed class SchemeChecks
         GameInput wanted = Wants(session, "menu_up", "pause");
         Expect.True(wanted.IsHeld(GameAction.MenuDown) && !wanted.IsHeld(GameAction.MenuUp), "the mod's own say goes");
         Expect.True(wanted.IsHeld(GameAction.Pause), "what it has no input for is the game's yet");
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "aim");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
         wanted = Wants(session, "menu_up");
         Expect.True(wanted.IsHeld(GameAction.MenuUp), "a scheme that says nothing of the menus leaves them the game's");
     }
@@ -398,7 +384,7 @@ public sealed class SchemeChecks
         const string Failing = "local Scheme = {}\nfunction Scheme.step(self, inputs)\n\treturn { left = inputs.lef }\nend\nreturn Scheme\n";
         using GlitchPlay play = Play("CLASSIC", [("controls/aim.json", Aiming), ("controls/aim.luau", Failing)]);
         GameSession session = play.Session;
-        PlayerSettings.ControlStyle.Set(session.Options.Settings, "aim");
+        session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
         play.StepInputs("left");
         Expect.True(session.Mode is ModFailureMode, $"play stops to say so, and is at {session.Mode.GetType().Name}");
         Expect.True(session.Mods.AllSetAside.Single() is { Mod: "made", File: "controls/aim.luau", Line: 3 } failure && failure.Problem!.Contains("lef", StringComparison.Ordinal),
@@ -424,7 +410,7 @@ public sealed class SchemeChecks
             string data = Aiming.Replace(from, to, StringComparison.Ordinal);
             Expect.True(data != Aiming, $"{from} is not in the scheme");
             using GlitchPlay play = Play("CLASSIC", [("controls/aim.json", data), ("controls/aim.luau", AimingCode), ("code/aim.luau", AimingCode)]);
-            PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, "aim");
+            play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = "aim" });
             play.StepInputs("left");
             ModFailure failure = play.Session.Mods.AllSetAside.SingleOrDefault() ?? throw new CheckFailedException($"a scheme with {to} is played");
             Expect.True(failure.Problem?.Contains(says, StringComparison.Ordinal) == true, $"with {to} it is told \"{failure.Problem}\"");
@@ -453,8 +439,8 @@ public sealed class SchemeChecks
             """;
         using GlitchPlay play = Play("CLASSIC", [("controls/one.json", Data.Replace("\"name\": \"\"", "\"name\": \"MOVE\"", StringComparison.Ordinal)), ("controls/one.luau", Code)]);
         GameSession session = play.Session;
-        session.Options.Settings[PlayerSettings.TouchControls.Name] = "true";
-        PlayerSettings.TouchScheme.Set(session.Options.Settings, "one");
+        session.Configuration.Update<ControlSettings>(controls => controls with { TouchControls = true });
+        session.Configuration.Update<ControlSettings>(group => group with { TouchScheme = "one" });
         play.Steps(2);
         Engine.Ui.GameHud hud = ((PlayingMode)session.Mode).Hud ?? throw new CheckFailedException("Play shows no HUD.");
         var stick = hud.GetNode<Godot.Control>("TouchOverlay/move");
@@ -467,7 +453,7 @@ public sealed class SchemeChecks
         Expect.True(play.Samus.Position.X.Whole > at + 20, "pulled three quarters, she walks");
 
         // The player's layout is laid over the mod's as over the game's own (#5084).
-        new TouchPlaceSetting("one", "leap").Set(session.Options.Settings, new Godot.Vector2I(100, 90), 80);
+        session.Configuration.Update<ControlSettings>(controls => controls.WithTouchPlace("one", "leap", new Godot.Vector2I(100, 90), 80));
         play.Step();
         var leap = hud.GetNode<Godot.Control>("TouchOverlay/leap");
         Expect.Equal(new Godot.Vector2(80, 80), leap.Size, "as large as the player made it");
@@ -479,10 +465,10 @@ public sealed class SchemeChecks
     {
         using var play = new GlitchPlay(GlitchRoom.ScenePath, PixelPosition.FromWhole(256, 176), Facing.Right, tasSync: false, first: static () => new TitleMode());
         GameSession session = play.Session;
-        session.Options.Settings[PlayerSettings.ControlStyle.Name] = "GBA";
+        session.Configuration.Update<ControlSettings>(controls => controls with { ControlStyle = "GBA" });
         play.Step();
         Expect.True(session.Mode is GbaMovedMode, $"they are told, and are at {session.Mode.GetType().Name}");
-        Expect.Equal("CLASSIC", PlayerSettings.ControlStyle.In(session.Settings), "and play by CLASSIC");
+        Expect.Equal("CLASSIC", session.Configuration.Get<ControlSettings>().ControlStyle, "and play by CLASSIC");
         play.Step(GameAction.Confirm);
         play.Step();
         play.Step();

@@ -17,8 +17,7 @@ public static class ScriptedScreen
     public static ScriptedScreenData Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new ScriptedScreenData();
-        content.ReadData(path, data.Deserialize);
+        ScriptedScreenData data = content.Data<ScriptedScreenData>(path);
         return data.Name.Length > 0 && data.Code.Length > 0 ? data : throw new ContentException(path, "gives no name, or no code.");
     }
 }

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -78,7 +79,7 @@ public sealed class CartridgeSave
         EquipmentBits.Select(each => (each.Name, (equipmentOwned & each.Bit) != 0, (equipmentOn & each.Bit) != 0))
             .Concat(BeamBits.Select(each => (each.Name, (beamsOwned & each.Bit) != 0, (beamsOn & each.Bit) != 0)));
 
-    private CartridgeSave(SaveData data, Dictionary<string, string> controls, Dictionary<string, string> settings, IReadOnlyList<string> notCarried) =>
+    private CartridgeSave(SaveData data, Dictionary<string, string> controls, CartridgeFileSettings settings, IReadOnlyList<string> notCarried) =>
         (Data, FileControls, FileSettings, NotCarried) = (data, controls, settings, notCarried);
 
     /// <summary>The saved game as the game keeps one.</summary>
@@ -91,14 +92,14 @@ public sealed class CartridgeSave
     public Dictionary<string, string> FileControls { get; }
 
     /// <summary>The special settings and the language the cartridge keeps with this file, set as <see cref="FileControls"/> are.</summary>
-    public Dictionary<string, string> FileSettings { get; }
+    public CartridgeFileSettings FileSettings { get; }
 
-    /// <summary>Makes this file's controls and settings the player's in <paramref name="options"/>.</summary>
-    public void ApplySettings(Options options)
+    /// <summary>Makes this file's controls the player's in <paramref name="options"/>, and its settings the player's in their <paramref name="configuration"/>.</summary>
+    public void ApplySettings(Options options, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(options);
-        foreach ((string name, string value) in FileSettings)
-            options.Settings[name] = value;
+        ArgumentNullException.ThrowIfNull(configuration);
+        FileSettings.ApplyTo(configuration);
         options.Controls = new Dictionary<string, string>(FileControls);
     }
 
@@ -183,7 +184,7 @@ public sealed class CartridgeSave
         var notCarried = new List<string>();
         var data = new SaveData();
         var controls = new Dictionary<string, string>();
-        var settings = new Dictionary<string, string>();
+        CartridgeFileSettings settings;
 
         // What she carries.
         foreach ((string name, bool owned, bool on) in EquipmentOf(
@@ -230,9 +231,7 @@ public sealed class CartridgeSave
                 : throw new InvalidDataException($"The saved game puts \"{ActionsInOrder[index]}\" on the button {button:X4}, which is no button an action can be on.");
         }
 
-        Game.Settings.PlayerSettings.Language.Set(settings, Word(run, JapaneseAt) != 0 ? "japanese" : "english");
-        Game.Settings.PlayerSettings.Moonwalk.Set(settings, Word(run, MoonwalkAt) != 0);
-        Game.Settings.PlayerSettings.IconCancel.Set(settings, Word(run, IconCancelAt) != 0);
+        settings = new CartridgeFileSettings(Word(run, JapaneseAt) != 0 ? "japanese" : "english", Word(run, MoonwalkAt) != 0, Word(run, IconCancelAt) != 0);
 
         // The time played: frames, seconds, minutes and hours, in updates.
         data.PlayUpdates = Word(run, TimeFramesAt) + 60L * (Word(run, TimeFramesAt + 2) + 60L * (Word(run, TimeFramesAt + 4) + 60L * Word(run, TimeFramesAt + 6)));

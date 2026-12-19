@@ -39,8 +39,7 @@ public partial class ModFailureMode(ModFailure failure) : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         _cursor = cursor;
         layer.AddChild(OptionsMenuLook.Heading(Session, data, Session.Text.Get("mod_failure_heading"), 0, OptionsMenuLook.ScreenWidth));

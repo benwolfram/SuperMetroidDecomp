@@ -101,8 +101,7 @@ public partial class AttractDemoMode : PlayingMode
     public static AttractDemoMode Of(ContentLibrary content, string file)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new AttractDemoData();
-        content.ReadData(file, data.Deserialize);
+        AttractDemoData data = content.Data<AttractDemoData>(file);
         return new AttractDemoMode(file, data, ContentLibrary.Made(file, () => DemoRecording.From(data)));
     }
 

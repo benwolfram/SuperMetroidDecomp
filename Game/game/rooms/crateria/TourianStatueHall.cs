@@ -218,8 +218,7 @@ public partial class TourianStatueHall : RoomSequence, IOpeningStep, IStepsWithB
     private void Begin(Room room)
     {
         _begun = true;
-        _data = new StatueHallData();
-        room.Content.ReadData(DataFile, _data.Deserialize);
+        _data = room.Content.Data<StatueHallData>(DataFile);
         _statueHome = StatueNode().Position;
         _floorCrumble = ContentLibrary.Made(DataFile, () => PatchSequence.From(Data().FloorCrumble));
         (_dustRoundsLeft, _dustWait) = (0, 0);

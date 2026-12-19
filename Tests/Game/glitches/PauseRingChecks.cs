@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
@@ -221,17 +223,17 @@ public sealed class PauseRingChecks
         play.Step();
         Expect.True(Shows(play, options, "menu_haptics"), "right on the row of tabs turns to CONTROLS");
 
-        // Down to STYLE, then on past MAPPING, AUTO RUN and DOWN ROLLS UP to HAPTICS, which right switches, the tab staying.
-        for (int row = 0; row < 5; row++)
+        // Down to STYLE, then on to HAPTICS, which right switches, the tab staying.
+        for (int row = 0; row < 4; row++)
         {
             play.Step(GameAction.MenuDown);
             play.Step();
         }
 
-        bool haptics = Game.Settings.PlayerSettings.Haptics.In(play.Session.Settings);
+        bool haptics = play.Session.Configuration.Get<ControlSettings>().Haptics;
         play.Step(GameAction.MenuRight);
         play.Step();
-        Expect.True(Game.Settings.PlayerSettings.Haptics.In(play.Session.Settings) != haptics, "right on HAPTICS switches it");
+        Expect.True(play.Session.Configuration.Get<ControlSettings>().Haptics != haptics, "right on HAPTICS switches it");
         Expect.True(Shows(play, options, "menu_haptics"), "right on a setting stays on CONTROLS");
 
         play.Step(GameAction.Cancel);
@@ -262,17 +264,17 @@ public sealed class PauseRingChecks
             play.Step();
         }
 
-        string before = Game.Settings.PlayerSettings.Language.In(play.Session.Settings);
+        string before = play.Session.Configuration.Get<TextSettings>().LanguageNow;
         play.Step(GameAction.MenuRight);
         play.Step();
-        string after = Game.Settings.PlayerSettings.Language.In(play.Session.Settings);
+        string after = play.Session.Configuration.Get<TextSettings>().LanguageNow;
         Expect.True(after != before, $"right on LANGUAGE left the language {before}");
         Expect.True(play.Session.Mode is OptionsMenuMode, $"right on LANGUAGE left the options for {play.Session.Mode.GetType().Name}");
         Expect.True(Shows(play, options, "menu_item_descriptions"), "right on LANGUAGE stays on the TEXT tab");
 
         play.Step(GameAction.MenuLeft);
         play.Step();
-        Expect.Equal(before, Game.Settings.PlayerSettings.Language.In(play.Session.Settings));
+        Expect.Equal(before, play.Session.Configuration.Get<TextSettings>().LanguageNow);
     }
 
     /// <summary>
@@ -286,8 +288,8 @@ public sealed class PauseRingChecks
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
         OptionsMenuMode options = OpenOptions(play);
 
-        // CONTROLS, down to HAPTICS, its fifth row; back to the tabs; and down again.
-        foreach (GameAction press in (GameAction[])[GameAction.MenuRight, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.Cancel, GameAction.MenuDown])
+        // CONTROLS, down to HAPTICS, its fourth row; back to the tabs; and down again.
+        foreach (GameAction press in (GameAction[])[GameAction.MenuRight, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.MenuDown, GameAction.Cancel, GameAction.MenuDown])
         {
             play.Step(press);
             play.Step();
@@ -354,7 +356,7 @@ public sealed class PauseRingChecks
     {
         GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right, tasSync: false);
-        Game.Settings.PlayerSettings.ReducedMotion.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<DisplaySettings>(group => group with { ReducedMotion = true });
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         var pause = (PauseScreen)play.Session.Mode;

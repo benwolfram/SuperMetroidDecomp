@@ -16,7 +16,7 @@ public partial class GameLoop
         var assets = new InstalledAssets(definition.AssetsMaker, ContentLibrary.InstalledFolder);
         if (!ContentLibrary.IsFolderAsked && assets.IsNeeded)
         {
-            GameText words = assets.Maker.Words(new SettingValues(OptionsBeforePlay(definition).Settings));
+            GameText words = assets.Maker.Words(definition.ConfigurationOf(OptionsBeforePlay(definition)));
             AddChild(AssetsSetup.Of(assets, words, () => ChooseFolder(definition, then)));
             return;
         }

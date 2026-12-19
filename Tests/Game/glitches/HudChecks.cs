@@ -35,8 +35,8 @@ public sealed class HudChecks
     public void TheVisorLaysTheHudInsideItsRim()
     {
         HudStylesData styles = Hud.StylesOf(Engine.Content.ContentLibrary.ForProject());
-        Expect.True(Hud.EdgeInsetOf(Game.Settings.PlayerSettings.VisorHud, styles) > 0, "VISOR's HUD is inset");
-        Expect.Equal(0, Hud.EdgeInsetOf(Game.Settings.PlayerSettings.FloatingHud, styles));
-        Expect.Equal(0, Hud.EdgeInsetOf(Game.Settings.PlayerSettings.ClassicHud, styles));
+        Expect.True(Hud.EdgeInsetOf(Game.Settings.HudStyle.Visor, styles) > 0, "VISOR's HUD is inset");
+        Expect.Equal(0, Hud.EdgeInsetOf(Game.Settings.HudStyle.Floating, styles));
+        Expect.Equal(0, Hud.EdgeInsetOf(Game.Settings.HudStyle.Classic, styles));
     }
 }

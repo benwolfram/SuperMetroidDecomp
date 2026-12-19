@@ -275,7 +275,7 @@ public sealed partial class FrameTimes : Node
             $"Display: {screenSize.X}x{screenSize.Y} at {DisplayServer.ScreenGetRefreshRate(screen):0.##} Hz; window {window.Size.X}x{window.Size.Y}, {window.Mode}; vsync {DisplayServer.WindowGetVsyncMode()}; at most {Godot.Engine.MaxFps} frames a second");
         yield return FormattableString.Invariant(
             $"Video memory in use at the end: {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / (1024 * 1024):0} MB");
-        yield return $"Settings: {string.Join(", ", _session.Options.Settings.OrderBy(setting => setting.Key, StringComparer.Ordinal).Select(setting => $"{setting.Key}={setting.Value}"))}";
+        yield return $"Settings: {string.Join(", ", Values(_session.Configuration).Select(setting => $"{setting.Path}={setting.Value}"))}";
         IReadOnlyList<InstalledMod> mods = _session.Mods.All;
         yield return mods.Count == 0 ? "Mods: none" : "Mods:";
         foreach (InstalledMod mod in mods)
@@ -291,5 +291,17 @@ public sealed partial class FrameTimes : Node
         GD.PrintErr(exception.ToString());
         SetProcess(false);
         GetTree().Quit(1);
+    }
+
+    /// <summary>Every value <paramref name="configuration"/> holds, by its path, in the order of their paths.</summary>
+    private static IEnumerable<Engine.Configuration.IConfigurationSection> Values(Engine.Configuration.IConfiguration configuration)
+    {
+        foreach (Engine.Configuration.IConfigurationSection section in configuration.GetChildren())
+        {
+            if (section.Value is not null)
+                yield return section;
+            foreach (Engine.Configuration.IConfigurationSection beneath in Values(section))
+                yield return beneath;
+        }
     }
 }

@@ -106,8 +106,7 @@ public partial class DrippingWater : Node2D
         Room found = _room ?? throw new InvalidOperationException($"The dripping water \"{Name}\" is in no room.");
         if (DripsFile.Length == 0)
             throw new InvalidOperationException($"The dripping water \"{Name}\" is given no file of where its drips hang.");
-        var drips = new DripsData();
-        found.Content.ReadData(DripsFile, drips.Deserialize);
+        DripsData drips = found.Content.Data<DripsData>(DripsFile);
         foreach (DripBlockData block in drips.Blocks)
             _blocks.Add((new Vector2(block.X, block.Y), found.Content.LoadTexture(block.Picture)));
 

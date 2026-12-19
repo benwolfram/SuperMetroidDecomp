@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Core;
@@ -19,7 +20,7 @@ namespace Game.Tests.Glitches;
 /// </summary>
 public sealed class StationMessagesChecks
 {
-    private static readonly string[] Styles = [PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud];
+    private static readonly HudStyle[] Styles = [HudStyle.Classic, HudStyle.Floating, HudStyle.Visor];
 
     /// <summary>The notices a station or the gunship shows, and whether each asks.</summary>
     private static readonly (string Message, bool Asks)[] Notices =
@@ -29,10 +30,10 @@ public sealed class StationMessagesChecks
     ];
 
     /// <summary>A play on a floor, with the HUD style <paramref name="style"/>.</summary>
-    private static GlitchPlay Standing(string style)
+    private static GlitchPlay Standing(HudStyle style)
     {
         var play = new GlitchPlay(GlitchRoom.Open("station_floor", 32, 16, (_, row) => row >= 14), PixelPosition.FromWhole(256, 176), Facing.Right, tasSync: false);
-        PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
+        play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style });
         play.Step();
         return play;
     }
@@ -44,16 +45,16 @@ public sealed class StationMessagesChecks
     [Check]
     public void AStationsNoticeIsOnTheVisorWithTheVisorHudAlone()
     {
-        using GlitchPlay play = Standing(PlayerSettings.ClassicHud);
+        using GlitchPlay play = Standing(HudStyle.Classic);
         GameSession session = play.Session;
         MessageBoxStyle look = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile);
-        foreach (string style in Styles)
+        foreach (HudStyle style in Styles)
         {
-            PlayerSettings.HudStyle.Set(session.Options.Settings, style);
+            session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style });
             foreach ((string message, bool asks) in Notices)
             {
                 ShownMessage? shown = session.Definition.ShowsMessage(session, message, asks, look);
-                Expect.Equal(style == PlayerSettings.VisorHud, shown is VisorBand, $"with the {style} HUD \"{message}\" is on the visor");
+                Expect.Equal(style == HudStyle.Visor, shown is VisorBand, $"with the {style} HUD \"{message}\" is on the visor");
                 if (shown is not null)
                     Expect.Equal(asks, shown.AnswerArea(true) is not null, $"\"{message}\" has answers where it asks");
                 shown?.Free();
@@ -83,24 +84,24 @@ public sealed class StationMessagesChecks
     [Check]
     public void EachSaveSettingEasesSavesAsItSaysAndNoneInHeldPlay()
     {
-        using GlitchPlay play = Standing(PlayerSettings.ClassicHud);
+        using GlitchPlay play = Standing(HudStyle.Classic);
         GameSession session = play.Session;
         Engine.World.Objects.SaveEase always = Engine.World.Objects.SaveEase.AsksAgain;
         Expect.Equal(Engine.World.Objects.SaveEase.NoPause | always, session.Definition.SaveEaseOf(session), "by default");
-        (FlagSetting Setting, Engine.World.Objects.SaveEase Ease)[] each =
+        (string Name, Func<PlaySettings, bool, PlaySettings> Set, Engine.World.Objects.SaveEase Ease)[] each =
         [
-            (PlayerSettings.FastSaves, Engine.World.Objects.SaveEase.Fast),
-            (PlayerSettings.NoSavePrompt, Engine.World.Objects.SaveEase.NoPrompt),
-            (PlayerSettings.NoSavePause, Engine.World.Objects.SaveEase.NoPause),
+            ("FAST SAVES", static (play, on) => play with { FastSaves = on }, Engine.World.Objects.SaveEase.Fast),
+            ("NO SAVE PROMPT", static (play, on) => play with { NoSavePrompt = on }, Engine.World.Objects.SaveEase.NoPrompt),
+            ("NO SAVE PAUSE", static (play, on) => play with { NoSavePause = on }, Engine.World.Objects.SaveEase.NoPause),
         ];
-        foreach ((FlagSetting setting, Engine.World.Objects.SaveEase ease) in each)
+        foreach ((string name, _, Engine.World.Objects.SaveEase ease) in each)
         {
-            foreach ((FlagSetting other, _) in each)
-                other.Set(session.Options.Settings, other == setting);
-            Expect.Equal(ease | always, session.Definition.SaveEaseOf(session), $"{setting.Name} alone");
-            PlayerSettings.TasSync.Set(session.Options.Settings, true);
-            Expect.Equal(Engine.World.Objects.SaveEase.None, session.Definition.SaveEaseOf(session), $"{setting.Name} under TAS SYNC");
-            PlayerSettings.TasSync.Set(session.Options.Settings, false);
+            foreach ((string other, Func<PlaySettings, bool, PlaySettings> set, _) in each)
+                session.Configuration.Update<PlaySettings>(play => set(play, other == name));
+            Expect.Equal(ease | always, session.Definition.SaveEaseOf(session), $"{name} alone");
+            session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
+            Expect.Equal(Engine.World.Objects.SaveEase.None, session.Definition.SaveEaseOf(session), $"{name} under TAS SYNC");
+            session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         }
     }
 
@@ -111,16 +112,16 @@ public sealed class StationMessagesChecks
     [Check]
     public void TheBarReplacesTheDoneMessageWithTheVisorHudAloneAndNeverInHeldPlay()
     {
-        using GlitchPlay play = Standing(PlayerSettings.ClassicHud);
+        using GlitchPlay play = Standing(HudStyle.Classic);
         GameSession session = play.Session;
         foreach (bool held in new[] { false, true })
         {
-            PlayerSettings.TasSync.Set(session.Options.Settings, held);
-            foreach (string style in Styles)
+            session.Configuration.Update<PlaySettings>(group => group with { TasSync = held });
+            foreach (HudStyle style in Styles)
             {
-                PlayerSettings.HudStyle.Set(session.Options.Settings, style);
+                session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style });
                 foreach (string done in Told)
-                    Expect.Equal(held || style != PlayerSettings.VisorHud, session.Definition.ShowsDoneMessage(session, done), $"with the {style} HUD, TAS SYNC {held}, \"{done}\" shows as its message");
+                    Expect.Equal(held || style != HudStyle.Visor, session.Definition.ShowsDoneMessage(session, done), $"with the {style} HUD, TAS SYNC {held}, \"{done}\" shows as its message");
                 Expect.True(session.Definition.ShowsDoneMessage(session, "bombs"), "another message shows as it is");
             }
         }
@@ -130,7 +131,7 @@ public sealed class StationMessagesChecks
     [Check]
     public void EveryLanguagesWordsFitTheBar()
     {
-        using GlitchPlay play = Standing(PlayerSettings.VisorHud);
+        using GlitchPlay play = Standing(HudStyle.Visor);
         ContentLibrary content = play.Session.Content;
         HudStationData data = Hud.StylesOf(content).Station;
         StationBarLook look = StationBarLook.Read(content, data);
@@ -198,10 +199,10 @@ public sealed class StationMessagesChecks
     [Check]
     public void AStationTheBarHasNoWordsForShowsItsMessageWithEveryHud()
     {
-        foreach (string style in Styles)
+        foreach (HudStyle style in Styles)
         {
             using var play = new GlitchPlay("rooms/brinstar/green_brinstar_missile_refill.room", PixelPosition.FromWhole(130, 150), Facing.Left, tasSync: false);
-            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style });
             play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
             play.Samus.Inventory.Restore(Amounts.Missiles, 2);
             Engine.World.Objects.Station station = play.Room.Objects.OfType<Engine.World.Objects.Station>().Single();
@@ -239,11 +240,11 @@ public sealed class StationMessagesChecks
         {
             foreach (bool odd in new[] { false, true })
             {
-                int classic = Took(room, x, toward, PlayerSettings.ClassicHud, movie: false, odd);
+                int classic = Took(room, x, toward, HudStyle.Classic, movie: false, odd);
                 foreach (bool movie in new[] { false, true })
                 {
-                    Expect.Equal(classic, Took(room, x, toward, PlayerSettings.FloatingHud, movie, odd), $"{room} with the FLOATING HUD, as a movie {movie}, pressed on {(odd ? "odd" : "even")} updates");
-                    Expect.Equal(classic, Took(room, x, toward, PlayerSettings.VisorHud, movie, odd), $"{room} with the VISOR HUD, as a movie {movie}, pressed on {(odd ? "odd" : "even")} updates");
+                    Expect.Equal(classic, Took(room, x, toward, HudStyle.Floating, movie, odd), $"{room} with the FLOATING HUD, as a movie {movie}, pressed on {(odd ? "odd" : "even")} updates");
+                    Expect.Equal(classic, Took(room, x, toward, HudStyle.Visor, movie, odd), $"{room} with the VISOR HUD, as a movie {movie}, pressed on {(odd ? "odd" : "even")} updates");
                 }
             }
         }
@@ -255,11 +256,11 @@ public sealed class StationMessagesChecks
     /// second where <paramref name="odd"/>. Play is held to the cartridge's by TAS SYNC unless it is a <paramref name="movie"/>,
     /// or, where <paramref name="held"/> is false, by neither. <paramref name="atEnd"/> is told of the play as it ends.
     /// </summary>
-    private static int Took(string room, int x, GameAction toward, string style, bool movie, bool odd = false, bool held = true, Action<GlitchPlay>? atEnd = null)
+    private static int Took(string room, int x, GameAction toward, HudStyle style, bool movie, bool odd = false, bool held = true, Action<GlitchPlay>? atEnd = null)
     {
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(x, 150), toward == GameAction.Left ? Facing.Left : Facing.Right, tasSync: held && !movie);
         ((GlitchGame)play.Session.Definition).Movie = movie;
-        PlayerSettings.HudStyle.Set(play.Session.Options.Settings, style);
+        play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style });
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
         play.Samus.Inventory.Restore(Amounts.Missiles, 2);
         play.Steps(30);
@@ -294,7 +295,7 @@ public sealed class StationMessagesChecks
     {
         foreach ((bool held, bool movie) in new[] { (true, false), (false, true), (false, false) })
         {
-            Took("rooms/crateria/crateria_map.room", 110, GameAction.Right, PlayerSettings.VisorHud, movie, held: held, atEnd: play =>
+            Took("rooms/crateria/crateria_map.room", 110, GameAction.Right, HudStyle.Visor, movie, held: held, atEnd: play =>
             {
                 Expect.True(play.Session.Mode is PauseScreen, "the map screen is open");
                 play.Steps(3);
@@ -329,7 +330,7 @@ public sealed class StationMessagesChecks
     public void TheBarStandsInTheCountdownsPlaceAndGivesItBack()
     {
         using var play = new GlitchPlay("rooms/brinstar/green_brinstar_missile_refill.room", PixelPosition.FromWhole(130, 150), Facing.Left, tasSync: false);
-        PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.VisorHud);
+        play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Visor });
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
         play.Samus.Inventory.Restore(Amounts.Missiles, 2);
         play.Session.Service<Escape>().Begin(18000);
@@ -359,11 +360,11 @@ public sealed class StationMessagesChecks
     [Check]
     public void AMessageOnTheBandIsDismissedOnTheSameUpdateAsInTheBox()
     {
-        int classic = Shown(PlayerSettings.ClassicHud);
-        Expect.Equal(classic, Shown(PlayerSettings.FloatingHud), "with the FLOATING HUD");
-        Expect.Equal(classic, Shown(PlayerSettings.VisorHud), "with the VISOR HUD");
+        int classic = Shown(HudStyle.Classic);
+        Expect.Equal(classic, Shown(HudStyle.Floating), "with the FLOATING HUD");
+        Expect.Equal(classic, Shown(HudStyle.Visor), "with the VISOR HUD");
 
-        static int Shown(string style)
+        static int Shown(HudStyle style)
         {
             using GlitchPlay play = Standing(style);
             play.Session.RequestMessage("charge_beam", holdUpdates: 20);

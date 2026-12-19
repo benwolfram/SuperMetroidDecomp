@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -21,6 +22,8 @@ public sealed class InstalledSchemes : ISessionService
 
     /// <summary>The mods' schemes in use, the player's buttons' and the touch screen's, each none while one of the game's own is.</summary>
     private ScriptedScheme? _play;
+    private ClassicScheme? _classic;
+    private ModernScheme? _modern;
     private ScriptedTouchScheme? _touch;
 
     /// <summary>The service of <paramref name="session"/>.</summary>
@@ -34,14 +37,21 @@ public sealed class InstalledSchemes : ISessionService
     /// The scheme the player's buttons go by now: the one chosen, or CLASSIC where the chosen one's mod is not on, and while
     /// play is held to the cartridge's (<see cref="CartridgePlay.Holds"/>).
     /// </summary>
-    public ControlScheme Play(GameSession session)
+    public SamusScheme Play(GameSession session)
     {
         string chosen = CartridgePlay.Holds(session) ? ClassicScheme.Called : Chosen(session, SchemeFor.Physical);
         if (chosen is not (ClassicScheme.Called or ModernScheme.Called))
-            return _play?.Name == chosen ? _play : _play = new ScriptedScheme(session.Content, chosen);
+            return _play?.Name == chosen ? _play : _play = new ScriptedScheme(session.Content, chosen, session.Configuration, session.Schemes.Mapping);
         _play?.LetGo();
         _play = null;
-        return chosen == ModernScheme.Called ? ModernScheme.Instance : ClassicScheme.Instance;
+        return chosen == ModernScheme.Called ? _modern ??= new ModernScheme(session.Configuration, session.Schemes.Mapping) : Classic(session);
+    }
+
+    /// <summary>CLASSIC, the game's own scheme on its own controls, made for <paramref name="session"/> with the player's configuration.</summary>
+    public ClassicScheme Classic(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return _classic ??= new ClassicScheme(session.Configuration, session.Schemes.Mapping);
     }
 
     /// <summary>The scheme the touch screen goes by now: the one chosen, or MODERN where the chosen one's mod is not on, or is held back as play is held to the cartridge's.</summary>
@@ -49,7 +59,7 @@ public sealed class InstalledSchemes : ISessionService
     {
         string chosen = Chosen(session, SchemeFor.Touch);
         if (chosen is not (ClassicScheme.Called or ModernScheme.Called) && !CartridgePlay.Holds(session))
-            return _touch?.Name == chosen ? _touch : _touch = new ScriptedTouchScheme(session.Content, chosen);
+            return _touch?.Name == chosen ? _touch : _touch = new ScriptedTouchScheme(session.Content, chosen, session.Configuration);
         _touch?.LetGo();
         _touch = null;
         return chosen == ClassicScheme.Called ? ClassicTouchScheme.Instance : _modernTouch;
@@ -68,8 +78,8 @@ public sealed class InstalledSchemes : ISessionService
     public string Chosen(GameSession session, SchemeFor what)
     {
         Read(session);
-        SchemeSetting setting = SettingOf(what);
-        string written = setting.In(session.Settings);
+        ControlSettings controls = session.Configuration.Get<ControlSettings>();
+        string written = what == SchemeFor.Physical ? controls.ControlStyle : controls.TouchScheme;
         if (written is ClassicScheme.Called or ModernScheme.Called)
             return written;
         return _ofMods.Any(scheme => scheme.For == what && scheme.Name == written) ? written
@@ -82,10 +92,9 @@ public sealed class InstalledSchemes : ISessionService
         ArgumentNullException.ThrowIfNull(session);
         string[] names = [.. For(session, what).Select(scheme => scheme.Name)];
         int at = Array.IndexOf(names, Chosen(session, what));
-        SettingOf(what).Set(session.Options.Settings, names[(((at + by) % names.Length) + names.Length) % names.Length]);
+        string chosen = names[(((at + by) % names.Length) + names.Length) % names.Length];
+        session.Configuration.Update<ControlSettings>(controls => what == SchemeFor.Physical ? controls with { ControlStyle = chosen } : controls with { TouchScheme = chosen });
     }
-
-    private static SchemeSetting SettingOf(SchemeFor what) => what == SchemeFor.Physical ? PlayerSettings.ControlStyle : PlayerSettings.TouchScheme;
 
     /// <summary>Reads which schemes the mods give, where others have been laid since it last did, and lets go of those in use, whose code is gone.</summary>
     private void Read(GameSession session)

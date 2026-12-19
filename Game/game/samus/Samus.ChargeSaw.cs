@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Shared;
 using Game.Data;
@@ -35,7 +36,7 @@ public partial class Samus
     /// </summary>
     private void StrikeWithCharge()
     {
-        if (Flare is not { GlowShown: true } || !CartridgePlay.Allows(Room.Session, PlayerSettings.ChargeSaw)
+        if (Flare is not { GlowShown: true } || !CartridgePlay.Allows(Room.Session, Room.Session.Configuration.Get<Game.Settings.PlaySettings>().ChargeSaw)
             || Power(HitKinds.ChargedSpin) is not { } spin)
             return;
         Room.Spawn(Projectile.Of(spin.Hit, FlarePoint, PixelVelocity.Zero, ChargeSawSettings, this));

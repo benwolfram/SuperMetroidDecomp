@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Tests;
@@ -24,12 +25,12 @@ public sealed class VisorBandChecks
     {
         using var play = new GlitchPlay(GlitchRoom.Open("band_floor", 32, 16, (_, row) => row >= 14), PixelPosition.FromWhole(256, 176), Facing.Right);
         GameSession session = play.Session;
-        PlayerSettings.HudStyle.Set(session.Options.Settings, PlayerSettings.VisorHud);
+        session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Visor });
         MessageBoxStyle style = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile);
         int checkedLetters = 0;
         foreach (string language in new[] { "english", "spanish", "brazilian_portuguese", "french", "italian" })
         {
-            PlayerSettings.Language.Set(session.Options.Settings, language);
+            session.Configuration.Update<TextSettings>(text => text with { Language = language });
             foreach (string message in session.Text.Names.Where(name => name.EndsWith("_description", StringComparison.Ordinal)).Select(name => name[..^"_description".Length]).Where(message => session.Text.Has(message + "_title")).ToList())
             {
                 if (session.Definition.ShowsMessage(session, message, asks: false, style) is not VisorBand band)

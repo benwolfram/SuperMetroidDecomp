@@ -39,8 +39,7 @@ public partial class WaysToPlayMode(IReadOnlyList<string> newGameFacts) : GameMo
     protected override void Enter()
     {
         _ways = [.. Session.Content.FilesWithin(ScriptedMode.Folder).Select(file => $"{ScriptedMode.Folder}/{file}").Select(way => (way, ScriptedScreen.Read(Session.Content, way)))];
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         (_layer, _cursor) = (layer, cursor);
         layer.AddChild(OptionsMenuLook.Heading(Session, data, Session.Text.Get("modes_heading"), 0, OptionsMenuLook.ScreenWidth));

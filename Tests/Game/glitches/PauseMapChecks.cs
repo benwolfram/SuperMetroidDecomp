@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -28,8 +29,7 @@ public sealed class PauseMapChecks
     {
         GlitchRoom room = GlitchRoom.Open("pause_map_scroll", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
-        var pause = new PauseData();
-        play.Session.Content.ReadData("pause/pause.json", pause.Deserialize);
+        PauseData pause = play.Session.Content.Data<PauseData>("pause/pause.json");
         PauseMapData data = pause.Map;
         Area area = Area.Read(play.Session.Content, "areas/crateria.json");
         var progress = new Progress();
@@ -59,8 +59,7 @@ public sealed class PauseMapChecks
     {
         GlitchRoom room = GlitchRoom.Open("pause_map_wide", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
-        var pause = new PauseData();
-        play.Session.Content.ReadData("pause/pause.json", pause.Deserialize);
+        PauseData pause = play.Session.Content.Data<PauseData>("pause/pause.json");
         Area area = Area.Read(play.Session.Content, "areas/crateria.json");
         ScrollingMap map = ScrollingMap.Of(pause.Map, area, new Progress(), play.Session.Content, play.Session.Text, Vector2I.Zero, Vector2I.Zero, Vector2I.Zero);
         TestRunner.Stage.AddChild(map);
@@ -102,7 +101,7 @@ public sealed class PauseMapChecks
     {
         GlitchRoom room = GlitchRoom.Open("pause_map_switch", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, tasSync);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = tasSync });
         Area brinstar = Area.Read(play.Session.Content, "areas/brinstar.json");
         AreaCell explored = brinstar.Cells.First(cell => !cell.Secret);
         play.Session.Progress.MarkExplored(brinstar.Name, explored.Place.X, explored.Place.Y);

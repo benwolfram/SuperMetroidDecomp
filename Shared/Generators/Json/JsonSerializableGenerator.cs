@@ -334,7 +334,9 @@ public sealed class JsonSerializableGenerator : IIncrementalGenerator
             outers.Insert(0, outer);
         foreach (INamedTypeSymbol outer in outers)
         {
-            code.Line($"partial {Keyword(outer)} {outer.Name}");
+            // The class itself, where it derives from no serializable class, is a document (IJsonDocument).
+            bool document = SymbolEqualityComparer.Default.Equals(outer, type) && !derived;
+            code.Line($"partial {Keyword(outer)} {outer.Name}{(document ? " : global::Rebirth.Json.IJsonDocument" : "")}");
             code.Open();
         }
 

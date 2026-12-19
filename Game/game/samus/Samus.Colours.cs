@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Core;
@@ -413,7 +415,7 @@ public partial class Samus
         hurtCount == 0 || hurtCount > Values.HurtFlashColouredCounts ? null : hurtCount % 2 != 0 ? Colours.Hurt : suit;
 
     /// <summary>Whether she is drawn on some updates and not on others, as on the cartridge (<see cref="Settings.PlayerSettings.Flashing"/>).</summary>
-    internal bool Flashes => Settings.PlayerSettings.Flashing.In(Room.Session.Settings);
+    internal bool Flashes => Room.Session.Configuration.Get<DisplaySettings>().Flashing;
 
     /// <summary>
     /// What is looked at once she has been shown: energy found lost since the last look starts a hurt if none is

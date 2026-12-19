@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Shared;
@@ -53,7 +54,7 @@ public static class HardModeRules
     public static bool IsOn(SaveData save)
     {
         ArgumentNullException.ThrowIfNull(save);
-        return save.Facts.Contains(Fact) || save.OldSettings.GetValueOrDefault(OldSetting) == SettingValues.Written(true);
+        return save.Facts.Contains(Fact) || save.OldSettings.GetValueOrDefault(OldSetting) == "true";
     }
 
     /// <summary>A game saved on Hard before v2.0.0, kept so among its old settings, records it as it is loaded, and keeps it with its next save (#4647).</summary>

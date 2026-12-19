@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Ui;
 using Engine.World;
@@ -52,9 +53,8 @@ public partial class TypedWarning : RoomSequence
 
             var layer = new ScreenLayer { Name = "Warning", Layer = 5 };
             AddChild(layer);
-            var layout = new TypedWarningData();
             string layoutFile = $"{LayoutFolder}/{Message}.json";
-            room.Session.Content.ReadData(layoutFile, layout.Deserialize);
+            TypedWarningData layout = room.Session.Content.Data<TypedWarningData>(layoutFile);
             _text = new TypedText
             {
                 Name = "Words", Font = PixelFont.Read(room.Session.Content, layout.Font), Position = new Vector2(layout.X, layout.Y),
@@ -85,7 +85,7 @@ public partial class TypedWarning : RoomSequence
         // The second wording is words, shown only in the languages that have one.
         if (layout.SecondWordings is not { } wordings || !wordings.TryGetValue(Subtitle, out SecondWordingData? second))
             throw new ContentException(layoutFile, $"gives no second wording \"{Subtitle}\".");
-        if (!second.Languages.Contains(LanguageSetting.CartridgeLanguageOf(room.Session)))
+        if (!second.Languages.Contains(Game.Settings.TextSettings.CartridgeLanguageOf(room.Session)))
             return null;
         _subtitleAfter = second.ShownAfter ?? throw new ContentException(layoutFile, $"does not say when its second wording \"{Subtitle}\" shows.");
         var shown = new Node2D { Name = "Subtitle", Visible = false };

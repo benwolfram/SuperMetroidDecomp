@@ -34,8 +34,7 @@ public sealed class SpeedCurve
     public static SpeedCurve Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new SpeedCurveData();
-        content.ReadData(path, data.Deserialize);
+        SpeedCurveData data = content.Data<SpeedCurveData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

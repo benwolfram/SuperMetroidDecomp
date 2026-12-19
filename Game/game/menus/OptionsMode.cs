@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors.Components;
 using Engine.Content;
 using Engine.Core;
@@ -102,8 +103,7 @@ public partial class OptionsMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new OptionsMenuData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<OptionsMenuData>(DataFile);
         _specialRows.AddRange(_data.SpecialRows);
         var layer = new ScreenLayer { Name = "Screen", Layer = 10 };
         AddChild(layer);
@@ -127,7 +127,7 @@ public partial class OptionsMode : GameMode
         layer.AddChild(_cursor);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);
-        _mapping = new ButtonMapping(Session, static () => Schemes.ClassicScheme.Instance, keepsMenuDirections: true);
+        _mapping = new ButtonMapping(Session, () => Schemes.InstalledSchemes.Of(Session).Classic(Session), keepsMenuDirections: true);
         Show(Page.Primary);
         // Its fades go a level of brightness an update, by the engine's own stepped fade.
         _levels = _data.FadeLevels;
@@ -249,7 +249,7 @@ public partial class OptionsMode : GameMode
             case "english_text" or "japanese_text":
                 // Either row changes the language to the next of the game's, and the cursor goes back to the top: with
                 // the cartridge's two, to the other one (#4834).
-                Settings.PlayerSettings.Language.Step(Session, Session.Options.Settings, 1);
+                Session.Configuration.Update<Settings.TextSettings>(text => text.WithLanguageStepped(Session.Languages, 1));
                 Session.Options.Save();
                 Show(Page.Primary);
                 break;
@@ -365,8 +365,7 @@ public partial class OptionsMode : GameMode
             return;
         }
 
-        Settings.FlagSetting setting = SpecialSetting(_specialRows[_row]);
-        setting.Set(Session.Options.Settings, !setting.In(Session.Settings));
+        ToggleSpecial(_specialRows[_row]);
         Session.Options.Save();
         int row = _row;
         Show(Page.Special);
@@ -374,10 +373,34 @@ public partial class OptionsMode : GameMode
         PlaceCursor();
     }
 
-    /// <summary>The special setting of a row of the special page, by its name.</summary>
-    private static Settings.FlagSetting SpecialSetting(string name) =>
-        new[] { Settings.PlayerSettings.IconCancel, Settings.PlayerSettings.Moonwalk }.SingleOrDefault(setting => setting.Name == name)
-        ?? throw new InvalidDataException($"The options' special page has a row \"{name}\", which is no special setting.");
+    /// <summary>The row of the special page for ICON CANCEL, and for MOONWALK, by the names the options' data gives them.</summary>
+    private const string IconCancelRow = "icon_cancel", MoonwalkRow = "moonwalk";
+
+    /// <summary>Whether the special setting of the row named <paramref name="name"/> is on.</summary>
+    private bool SpecialOn(string name) => name switch
+    {
+        IconCancelRow => Session.Configuration.Get<Settings.PlaySettings>().IconCancel,
+        MoonwalkRow => Session.Configuration.Get<Settings.ControlSettings>().Moonwalk,
+        _ => throw NoSpecial(name),
+    };
+
+    /// <summary>Turns the special setting of the row named <paramref name="name"/> over.</summary>
+    private void ToggleSpecial(string name)
+    {
+        switch (name)
+        {
+            case IconCancelRow:
+                Session.Configuration.Update<Settings.PlaySettings>(play => play with { IconCancel = !play.IconCancel });
+                break;
+            case MoonwalkRow:
+                Session.Configuration.Update<Settings.ControlSettings>(controls => controls with { Moonwalk = !controls.Moonwalk });
+                break;
+            default:
+                throw NoSpecial(name);
+        }
+    }
+
+    private static InvalidDataException NoSpecial(string name) => new($"The options' special page has a row \"{name}\", which is no special setting.");
 
     /// <summary>Whether a choice is confirmed: by confirm or by the pause button, the cartridge's A or Start.</summary>
     private static bool Confirms(GameInput input) => input.WasPressed(GameAction.Confirm) || input.WasPressed(GameAction.Pause);
@@ -495,7 +518,7 @@ public partial class OptionsMode : GameMode
         OptionsMenuData data = ScreenData();
         // The pages are those of the cartridge's language the language set is built on, in its words, with that one's
         // row marked (#4834).
-        string language = Settings.LanguageSetting.CartridgeLanguageOf(Session);
+        string language = Game.Settings.TextSettings.CartridgeLanguageOf(Session);
         Node2D laid = _laidOver ?? throw NotShown();
         foreach (Node old in laid.GetChildren())
         {
@@ -520,7 +543,7 @@ public partial class OptionsMode : GameMode
                 foreach (string row in _specialRows)
                 {
                     PlacedWords.Lay(
-                        laid, SpecialSetting(row).In(Session.Settings) ? data.Toggles[language][row].On : data.Toggles[language][row].Off, Session.Content, Session.Text);
+                        laid, SpecialOn(row) ? data.Toggles[language][row].On : data.Toggles[language][row].Off, Session.Content, Session.Text);
                 }
                 break;
             case Page.Buttons:

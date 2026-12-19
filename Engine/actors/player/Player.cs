@@ -868,8 +868,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// <exception cref="InvalidOperationException">They give no medium named "air".</exception>
     private void ReadDataFile(ContentLibrary content)
     {
-        PlayerValues values = NewValues();
-        content.ReadData(DataFile, values.Deserialize);
+        PlayerValues values = content.Data(DataFile, NewValues);
         _values = values;
         _valuesLaying = content.Layings;
         _medium = null;

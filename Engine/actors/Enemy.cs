@@ -235,8 +235,7 @@ public abstract partial class Enemy : Node2D, IRoomEntity, IHittable, IPlaced, I
     /// <summary>Reads its values from its data file, as <paramref name="content"/> gives it.</summary>
     private void ReadDefinition(ContentLibrary content)
     {
-        EnemyValues values = NewValues();
-        content.ReadData(DataFile, values.Deserialize);
+        EnemyValues values = content.Data(DataFile, NewValues);
         _values = values;
         ContentLibrary.Made(DataFile, () => ReadValues(content));
     }

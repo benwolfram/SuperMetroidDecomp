@@ -520,7 +520,7 @@ public sealed partial class InstalledMods
     private static Rebirth.Values.ModManifestData ReadManifest(string file) =>
         File.Exists(file) ? ManifestOf(File.ReadAllText(file)) : throw new InvalidDataException($"The mod has no {ManifestFile}.");
 
-    /// <summary>The manifest <paramref name="text"/> gives, checked.</summary>
+    /// <summary>The manifest <paramref name="text"/> gives, checked (<see cref="Checked"/>).</summary>
     /// <exception cref="InvalidDataException">It is not a manifest, or gives a wrong id or source, or no name or version.</exception>
     public static Rebirth.Values.ModManifestData ManifestOf(string text)
     {
@@ -535,6 +535,14 @@ public sealed partial class InstalledMods
             throw new InvalidDataException($"Its {ManifestFile} cannot be read: {wrong.Message}", wrong);
         }
 
+        return Checked(manifest);
+    }
+
+    /// <summary><paramref name="manifest"/>, once it is known to give a right id, source, options, tags and previews, and a name and a version.</summary>
+    /// <exception cref="InvalidDataException">It gives a wrong id or source, or no name or version.</exception>
+    public static Rebirth.Values.ModManifestData Checked(Rebirth.Values.ModManifestData manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
         if (!ModId().IsMatch(manifest.Id))
             throw new InvalidDataException($"Its id \"{manifest.Id}\" is not lower-case letters, figures, '-' and '_', beginning with a letter or figure.");
         if (manifest.Name.Length == 0 || manifest.Version.Length == 0)

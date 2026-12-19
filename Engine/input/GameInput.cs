@@ -126,11 +126,14 @@ public sealed class GameInput
 
     /// <summary>
     /// Whether exactly the same actions of play are held in this input as in <paramref name="other"/>. The menus' own
-    /// (<see cref="GameAction.IsOfMenus"/>) are left out: a button that gives one gives play's action beside it.
+    /// (<see cref="GameAction.IsOfMenus"/>) are left out: a button that gives one gives play's action beside it; and so are the
+    /// manners, which say how the player is played.
     /// </summary>
     public bool HoldsSameAs(GameInput other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return _held.Where(action => !action.IsOfMenus).ToHashSet().SetEquals(other._held.Where(action => !action.IsOfMenus));
+        // A manner says how the player is played and is not among what is held (#5254): a code held together goes by the rest.
+        return _held.Where(action => !action.IsOfMenus && !_manners.Contains(action)).ToHashSet()
+            .SetEquals(other._held.Where(action => !action.IsOfMenus && !_manners.Contains(action)));
     }
 }

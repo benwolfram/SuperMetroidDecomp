@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -45,7 +46,7 @@ public sealed class TitleMenuChecks
         string saves = Path.Combine(Path.GetTempPath(), "title-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(saves);
         Options options = Options.Load(Path.Combine(saves, "options.json"), definition.StandardBindings);
-        PlayerSettings.TasSync.Set(options.Settings, tasSync);
+        options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.PlaySettings>(play => play with { TasSync = tasSync });
         var loop = new GameLoop { Name = "TitleLoop" };
         loop.Start(definition, new NothingPressed(), ContentLibrary.ForProject(), InstalledMods.None, new SaveFile(saves, definition.SaveSlots), options);
         TestRunner.Stage.AddChild(loop);

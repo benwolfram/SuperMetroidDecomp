@@ -282,14 +282,14 @@ what the player puts buttons on:
 }
 ```
 
-Its code gives one function, `step`, called once an update with what each input is doing. It returns
-[intents](mod-api/names.md#intents):
+Its code gives one function, `step`, called once an update with what each input is doing, Samus as she stands, and the player's
+settings of the controls. It returns [intents](mod-api/names.md#intents):
 
 ```lua
 --!strict
 local Scheme = {}
 
-function Scheme.step(self, inputs)
+function Scheme.step(self, inputs, situation, configuration)
 	return {
 		left = inputs.left,
 		right = inputs.right,
@@ -303,9 +303,13 @@ return Scheme
 
 - `inputs.left.held` is whether it is down, and `inputs.left.pressed` whether it went down on this update. Pass an input on as it
   is, or give `true` or `false`. An intent you leave out is not asked for.
-- You are not told what Samus has or where she is: say what the player wants, and the game does what can be done.
+- `situation` is Samus as she stands: her `state` (`"standing"`, `"crouching"`, `"spin_jumping"` and the rest), `form`, `aim`,
+  `facing`, whether she is `on_ground`, `in_anothers_hands` or `boosting`, whether she `may_crawl`, the item `in_hand`, whether she
+  `spins_toward_wall` within reach, and whether play is `held_to_cartridge`. `configuration` is the player's settings of the controls:
+  `control_style`, `auto_run`, `moonwalk` and the rest. Say what the player intends; the game settles it into what Samus does as it
+  does its own schemes', and she does it.
 - Some intents say how she is played and ask for nothing themselves, as `auto_run`, which has her run with no button held, and
-  `no_moonwalk`. Give `true` for as long as it is to be so.
+  `no_moonwalk`. Give `true` for as long as it is to be so. One you leave out is the player's: AUTO RUN and MOONWALK.
 - An input named as one of the game's own (`left`, `jump`, `missile`) starts on the buttons the player has for that. A `name` may
   be the name of some of the game's words, which are in every language, or the words themselves.
 - For a touch screen, `"for": "touch"`, give no `buttons` but where each input is laid, under `screen`:

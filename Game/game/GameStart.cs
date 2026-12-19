@@ -35,7 +35,7 @@ public partial class GameLoop
         // Either says what it does in the setup's words, in the language of the player's settings, as kept from an
         // earlier time (#4834).
         var assets = new InstalledAssets(definition.AssetsMaker, ContentLibrary.InstalledFolder);
-        GameText SetupText() => assets.Maker.Words(new SettingValues(OptionsBeforePlay(definition).Settings));
+        GameText SetupText() => assets.Maker.Words(definition.ConfigurationOf(OptionsBeforePlay(definition)));
         string[] arguments = OS.GetCmdlineUserArgs();
         if (AssetsPreparation.IsAsked(arguments))
         {

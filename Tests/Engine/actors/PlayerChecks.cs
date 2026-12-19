@@ -105,13 +105,14 @@ public sealed class PlayerChecks
     [Check]
     public void CrawlingIsOffUntilTheGameSwitchesItOn()
     {
+        // Down crouches her; rolling up is the command to (#5254), which the stand-in's scheme gives by an input of its own.
         using var world = new StandInWorld(OpenRoom).StartAt(40, 80).Setup();
         world.Press(GameAction.Down);
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         Expect.True(world.Player.State is CrouchingState);
 
         world.Player.Values.CanCrawl = true;
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         Expect.True(world.Player.State is CrawlingState);
         world.Step(1);
         Expect.Equal(world.Player.HalfHeightOf(Player.Crawling) * 2, world.Player.BodyRect.Height);
@@ -124,11 +125,11 @@ public sealed class PlayerChecks
         world.Player.Values.CanCrawl = true;
         world.Player.Values.CrawlNeeds = "low form";
         world.Press(GameAction.Down);
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         Expect.True(world.Player.State is CrouchingState);
 
         world.Player.Inventory.Grant("low form");
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         Expect.True(world.Player.State is CrawlingState);
 
         world.Player.Inventory.Switch("low form", false);
@@ -144,7 +145,7 @@ public sealed class PlayerChecks
             .StartAt(40, 80).Setup();
         world.Player.Values.CanCrawl = true;
         world.Press(GameAction.Down);
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         world.Step(80, GameAction.Right);
         Expect.True(world.Player.Position.X > Pixels.FromWhole(100));
 
@@ -159,7 +160,7 @@ public sealed class PlayerChecks
         using var world = new StandInWorld(OpenRoom).StartAt(40, 80).Setup();
         world.Player.Values.CanCrawl = true;
         world.Press(GameAction.Down);
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         world.Press(GameAction.Jump);
 
         // With no leave to jump in the low form, the jump stands her up to a crouch, on the ground still.
@@ -168,7 +169,7 @@ public sealed class PlayerChecks
         Expect.Equal(80, world.Player.BodyRect.Bottom);
 
         world.Player.Values.CanJumpWhileCrawling = true;
-        world.Press(GameAction.Down);
+        world.Press(GameAction.Morph);
         Expect.True(world.Player.State is CrawlingState);
         world.Press(GameAction.Jump);
         world.Step(2);

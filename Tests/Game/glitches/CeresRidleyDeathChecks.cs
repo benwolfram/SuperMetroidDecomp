@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Actors.Components;
 using Engine.Collision;
@@ -63,7 +64,7 @@ public sealed class CeresRidleyDeathChecks
     private static GlitchPlay Begin(bool tasSync)
     {
         var play = new GlitchPlay("rooms/ceres/ceres_ridley.room", PixelPosition.FromWhole(60, 171), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, tasSync);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = tasSync });
         return play;
     }
 

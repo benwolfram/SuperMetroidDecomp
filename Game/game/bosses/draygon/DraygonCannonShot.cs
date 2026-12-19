@@ -62,8 +62,7 @@ public partial class DraygonCannonShot : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new DraygonCannonShotValues();
-        content.ReadData(DataFile, values.Deserialize);
+        DraygonCannonShotValues values = content.Data<DraygonCannonShotValues>(DataFile);
         _values = values;
     }
 }

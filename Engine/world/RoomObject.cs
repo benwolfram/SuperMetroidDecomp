@@ -64,8 +64,7 @@ public abstract partial class RoomObject : Node2D, IRoomEntity, IPlaced, IReadsD
     /// <summary>Reads its values from its data file, as <paramref name="content"/> gives it.</summary>
     private void ReadDefinition(ContentLibrary content)
     {
-        RoomObjectValues values = NewValues();
-        content.ReadData(DataFile, values.Deserialize);
+        RoomObjectValues values = content.Data(DataFile, NewValues);
         _values = values;
         ContentLibrary.Made(DataFile, () => ReadValues(content));
     }

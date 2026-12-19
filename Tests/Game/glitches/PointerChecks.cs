@@ -1,3 +1,5 @@
+using Game.Settings;
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Tests;
@@ -45,8 +47,10 @@ public sealed class PointerChecks
     public void AnItemsIconChoosesItAndPressedAgainPutsItAway()
     {
         using GlitchPlay play = Play();
-        // The HUD is pressed by nothing while play is held to the cartridge's, as the checks' play is.
-        Game.Settings.PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
+        // The HUD is pressed by nothing while play is held to the cartridge's, as the checks' play is. The icons are the
+        // CLASSIC strip's; the other styles show the weapon readout in their place (#5252).
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
+        play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Classic });
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 5);
         play.Samus.Inventory.Fill(Amounts.Missiles);
         play.Step();

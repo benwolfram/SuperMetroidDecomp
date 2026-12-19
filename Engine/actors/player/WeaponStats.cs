@@ -187,8 +187,7 @@ public sealed class WeaponStats
     public static WeaponStats Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new WeaponStatsData();
-        content.ReadData(path, data.Deserialize);
+        WeaponStatsData data = content.Data<WeaponStatsData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

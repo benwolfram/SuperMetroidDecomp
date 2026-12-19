@@ -35,6 +35,20 @@
    "leads_to_exit": "ToEarlySupers",
    "arrival_offset": [40, 40]
   },
+  "HiddenLeftShaft": {
+   "kind": "hidden_area",
+   "hides": [[64, 128, 16, 160]],
+   "reveals": [[64, 128, 16, 160]],
+   "cover_from": [80, 256, 32, 32],
+   "remembered_as": "early_supers_hidden_left_shaft"
+  },
+  "HiddenRightShaft": {
+   "kind": "hidden_area",
+   "hides": [[656, 144, 48, 144]],
+   "reveals": [[656, 144, 48, 144]],
+   "cover_from": [720, 256, 32, 32],
+   "remembered_as": "early_supers_hidden_right_shaft"
+  },
   "Sidehopper": {
    "definition": "enemies/sidehopper.json",
    "at": [442, 424]

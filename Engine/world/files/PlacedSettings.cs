@@ -101,13 +101,25 @@ public static class PlacedSettings
 
     /// <summary>Gives the setting <paramref name="name"/> of <paramref name="thing"/> the value <paramref name="value"/>, the setting being written at <paramref name="at"/> in its file.</summary>
     /// <exception cref="JsonReadException">The thing has no such setting, or it cannot have the value.</exception>
-    public static void Give(GodotObject thing, string name, JsonValue value, string at)
+    private static void Give(GodotObject thing, string name, JsonValue value, string at)
+    {
+        (StringName property, Variant read) = Read(thing, name, value, at);
+        thing.Set(property, read);
+    }
+
+    /// <summary>
+    /// The property the setting <paramref name="name"/> of a thing of <paramref name="thing"/>'s class is, and
+    /// <paramref name="value"/> as that property takes it, the setting being written at <paramref name="at"/> in its file:
+    /// what <see cref="Give"/> gives, read once for every room built of a file (<see cref="RoomBuilder"/>).
+    /// </summary>
+    /// <exception cref="JsonReadException">The thing has no such setting, or it cannot have the value.</exception>
+    public static (StringName Property, Variant Value) Read(GodotObject thing, string name, JsonValue value, string at)
     {
         ArgumentNullException.ThrowIfNull(thing);
         ArgumentNullException.ThrowIfNull(value);
         if (!SettingsOf(thing).TryGetValue(name, out Setting? setting))
             throw Wrong(at, value, $"is no setting of a {PlacedKind.SnakeCase(thing.GetType().Name)}");
-        thing.Set(setting.Property, Read(setting, value, at));
+        return (setting.Property, Read(setting, value, at));
     }
 
     /// <summary>The setting the property <paramref name="property"/> of <paramref name="thing"/> is, and <paramref name="value"/> as a room's file writes it there.</summary>

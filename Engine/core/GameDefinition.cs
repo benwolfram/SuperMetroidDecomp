@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Ui;
 using Engine.Actors;
 using Engine.Content;
@@ -45,8 +46,8 @@ public abstract partial class GameDefinition : Resource
     public IReadOnlyList<Engine.Input.GameAction> AllActions =>
         [.. Engine.Input.GameAction.Standard, .. Actions.Select(name => new Engine.Input.GameAction(name))];
 
-    /// <summary>The control scheme the game is played with until the player chooses another, which is the game's own and on its own controls.</summary>
-    public abstract Engine.Input.ControlScheme FirstScheme { get; }
+    /// <summary>The control scheme <paramref name="session"/> is played with until the player chooses another, which is the game's own and on its own controls.</summary>
+    public abstract Engine.Input.ControlScheme FirstScheme(GameSession session);
 
     /// <summary>The control scheme play goes by now, as the player chose it: asked each update.</summary>
     public abstract Engine.Input.ControlScheme SchemeOfPlay(GameSession session);
@@ -99,9 +100,9 @@ public abstract partial class GameDefinition : Resource
     /// <exception cref="ContentException">A rule is on what is no moment of the engine's or of this game's.</exception>
     internal IReadOnlyList<MomentRule> ReadRules(ContentLibrary content)
     {
-        List<MomentRule> rules = [];
-        if (RulesFile.Length > 0 && content.Has(RulesFile))
-            content.ReadData(RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
+        List<MomentRule> rules = RulesFile.Length > 0 && content.Has(RulesFile)
+            ? content.Read(RulesFile, static text => PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""))
+            : [];
         string[] moments = [.. RoomMoments.All.Concat(Moments).Select(moment => moment.Name)];
         if (rules.FirstOrDefault(rule => !moments.Contains(rule.On)) is { } wrong)
             throw new ContentException(RulesFile, $"has a rule on \"{wrong.On}\", which is none of the game's moments: {string.Join(", ", moments)}.");
@@ -146,11 +147,24 @@ public abstract partial class GameDefinition : Resource
     public string LanguagesFolder { get; set; } = "languages";
 
     /// <summary>
-    /// The language the game's words are in under the player's <paramref name="settings"/>, by the name of its file in
-    /// the <see cref="LanguagesFolder"/>: a session's (<see cref="GameSession.Settings"/>), or before one begins, those
-    /// the options hold.
+    /// The language the game's words are in under the player's <paramref name="configuration"/>, by the name of its file
+    /// in the <see cref="LanguagesFolder"/>: a session's (<see cref="GameSession.Configuration"/>), or before one begins,
+    /// the options' (<see cref="ConfigurationOf"/>).
     /// </summary>
-    public abstract string Language(SettingValues settings);
+    public abstract string Language(IConfiguration configuration);
+
+    /// <summary>
+    /// A setting kept as <paramref name="key"/>, <paramref name="value"/> before the configuration was (#5253), as the
+    /// configuration keeps it: where it is now, none to take it away, or as it is.
+    /// </summary>
+    public abstract (string Key, string Value)? SettingNow(string key, string value);
+
+    /// <summary>The player's configuration <paramref name="options"/> keep, as the game reads it.</summary>
+    public IConfiguration ConfigurationOf(Options options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return options.ConfigurationOf(SettingNow);
+    }
 
     /// <summary>
     /// The language whose layouts <paramref name="words"/> are laid out on the game's screens with, by the name of its
@@ -266,13 +280,13 @@ public abstract partial class GameDefinition : Resource
     public abstract void SwitchFullScreen(GameSession session);
 
     /// <summary>
-    /// The renderer the game is drawn with, as <paramref name="settings"/> choose it: one of
+    /// The renderer the game is drawn with, as <paramref name="configuration"/> chooses it: one of
     /// <see cref="Renderer.Offered"/>, or none for the machine's own (<see cref="Renderer.ForMachine"/>). Asked by the
     /// game's own start alone, where the renderer is chosen in the game (<see cref="Renderer.AreChosen"/>): as it starts,
     /// when it starts again with a renderer that has changed, and each update, the game being drawn with one chosen
     /// then from its next start.
     /// </summary>
-    public abstract Renderer? ChosenRenderer(SettingValues settings);
+    public abstract Renderer? ChosenRenderer(IConfiguration configuration);
 
     /// <summary>The filter the game's picture is shown through, or none to show it as it is: asked each update.</summary>
     public abstract PictureFilter? FiltersPicture(GameSession session);
@@ -293,10 +307,10 @@ public abstract partial class GameDefinition : Resource
     public abstract ItemAnnouncement AnnouncesItem(GameSession session, ItemType type);
 
     /// <summary>
-    /// The input the player plays an update of play by, from what they want (<paramref name="input"/>): what the game
-    /// settles of an intent before the player's states read it. Asked each update a room hands the player their input.
+    /// What the control schemes are given of the player of <paramref name="session"/> as they stand now (#5254): asked as
+    /// each update's input is read, and as the player's update begins.
     /// </summary>
-    public abstract Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input);
+    public abstract Engine.Input.SchemeSituation SituationOf(GameSession session);
 
     /// <summary>Whether a message box whose style cuts off the sounds playing as it opens does so: asked as each opens.</summary>
     public abstract bool MessagesCutSoundsOff(GameSession session);

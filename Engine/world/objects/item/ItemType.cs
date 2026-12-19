@@ -73,8 +73,7 @@ public sealed class ItemType
     public static ItemType Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new ItemTypeData();
-        content.ReadData(path, data.Deserialize);
+        ItemTypeData data = content.Data<ItemTypeData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

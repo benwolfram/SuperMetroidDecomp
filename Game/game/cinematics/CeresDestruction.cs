@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors.Components;
 using Engine.Content;
 using Engine.Core;
@@ -134,8 +135,7 @@ public partial class CeresDestruction : Cinematic
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new CeresDestructionData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<CeresDestructionData>(DataFile);
         CeresDestructionData read = _data;
         _timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
         var layer = new ScreenLayer { Name = "Picture", Layer = 1 };
@@ -633,7 +633,7 @@ public partial class CeresDestruction : Cinematic
                 (_titleFade, _titleFadesIn) = (0, true);
                 break;
             case "second_title":
-                if (!Data().SecondTitleLanguages.Contains(LanguageSetting.CartridgeLanguageOf(Session)))
+                if (!Data().SecondTitleLanguages.Contains(Game.Settings.TextSettings.CartridgeLanguageOf(Session)))
                     break;
                 // It shows its first look on this update, stepped once with the title.
                 _secondTitle = Spawn(null, "second_title", Pixels.Zero, loops: false);

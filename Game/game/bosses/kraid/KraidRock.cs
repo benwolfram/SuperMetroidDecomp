@@ -69,8 +69,7 @@ public partial class KraidRock : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new KraidRockValues();
-        content.ReadData(DataFile, values.Deserialize);
+        KraidRockValues values = content.Data<KraidRockValues>(DataFile);
         _values = values;
     }
 }

@@ -60,8 +60,7 @@ public sealed class KeptScrollCells : IScrollCells
             _cells[cell] = screens[cell];
 
         // Only an explicit table writes past the room's own screens: every cell to the fiftieth.
-        var layouts = new ScrollLayoutsData();
-        content.ReadData(LayoutsFile, layouts.Deserialize);
+        ScrollLayoutsData layouts = content.Data<ScrollLayoutsData>(LayoutsFile);
         if (layout.Length == 0 || !layouts.Layouts.TryGetValue(layout, out List<ScreenScroll>? past))
             return;
         if (screens.Count + past.Count != Count)

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Game.Data;
@@ -59,7 +60,7 @@ public sealed partial class VisorHud : VisorGlass
         ArgumentNullException.ThrowIfNull(samus);
         if (!IsInsideTree())
             return;
-        bool moves = VisorOptics.Moves(session.Settings);
+        bool moves = VisorOptics.Moves(session.Configuration);
         // The HUD may be shown more than once in an update: the visor moves on once.
         if (session.Clock.Updates != _steppedAt)
         {
@@ -77,7 +78,7 @@ public sealed partial class VisorHud : VisorGlass
         List<VisorPart> parts = [.. Page([.. areas.Select(area => area.Area)], on, moves ? Apart : 0).Select((part, at) => part with { OwnGlow = areas[at].OwnGlow })];
         // Her energy, the first part, beats red while it is low, and a hit flashes it, where the visor's effects show.
         // With the visor still, the beat is held steady, and the flash is held at full until it would have faded.
-        bool effects = PlayerSettings.ShowsVisorEffects(session.Settings);
+        bool effects = session.Configuration.Get<DisplaySettings>().OnVisor;
         bool low = effects && samus is Samus she && samus.Inventory.Amount(Amounts.Energy) <= she.Values.LowEnergy;
         float beat = low ? 0.5f + 0.5f * (moves ? VisorCues.Beat(session.UpdateNumber) : 1) : 0;
         float hurt = !effects ? 0 : moves ? _hurt : MathF.Ceiling(_hurt);

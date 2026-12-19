@@ -261,7 +261,8 @@ the engine's drop table, with their numbers in the game's data.
 | `GameMode` (base) | One top-level state of the game, and its screen. | Reach into another mode's state. |
 | `Progress` | Every remembered fact, by name, the map explored, and play time. | Decide consequences. |
 | `SaveFile` | The save slots. | Exist as live state during play. |
-| `Options`, `SettingValues` | The bindings and the game's settings, one set shared by every saved game. | Change during an update. Know any setting's meaning. |
+| `Options` | The bindings, and the player's configuration as it is kept, one shared by every saved game. | Change during an update. Know any setting's meaning. |
+| `IConfiguration`, `ConfigurationRoot`, `ConfigurationBinder` | The player's configuration: values by their paths, a group of settings read whole as the record whose properties they are and written back with what it changes, a value alone read typed. | Know any setting's meaning, or hold a value read by name for the game to go by. |
 | `SoundRequests`, `ISoundFlow` | Where gameplay asks to hear something; the game's way of deciding what is let in and when it starts. | Play anything, or depend on a sound device. |
 | `ISessionService` | What a session-long service of a game's is: begun again with the session, stepped once for each update of play, and able to ask to take play over. | Belong to a room. |
 | `IRoomPlay`, `PlayTerms` | What plays a room and has a part in its update; what may follow from one update of play. | Step the room's own things. |
@@ -612,7 +613,7 @@ in `game/pause/`, its HUD in `game/hud/`, and what each setting is in `game/sett
 | `AudioDirector` | Playing the music and the sounds the session's `ISoundFlow` has started. | Affect gameplay by its timing. |
 | `InputSampler`, `IInputSource` | Producing one `InputSample` per update, of what the player does, from their devices or a recording. | Let anything else read devices, or say what is meant. |
 | `InputMapping` | The player's buttons for each input of a control scheme. | Know what an input is for. |
-| `ControlScheme` (base), `ControlSchemes` | Turning a scheme's inputs into the intents of one `GameInput`; reading the schemes in use beside each other. | Know anything of the game: what the player has, or where they are. |
+| `ControlScheme` (base), `ControlSchemes` | Settling what the player intends from a scheme's inputs, Samus's state and the player's configuration, into the commands of one `GameInput`; reading the schemes in use beside each other. | Act on Samus or the game itself: it gives commands, and they are carried out. |
 
 **Content** (`engine/content/`)
 
@@ -643,7 +644,9 @@ one place (`RomAssets`).
   the game. Never a blank or a default.
 
 **Values from files, one class for writer and reader.** A thing's values are a class of their own in the shared core. The
-extractor writes the thing's data file from that class; the thing reads the file into a new one and holds it (`Values`).
+extractor writes the thing's data file from that class; the thing is given it by the library and holds it (`Values`). A data
+file's JSON is read once, into its class, as it is first asked for, and every reader after is given that one, which none
+changes (`ContentLibrary.Data`): JSON is the files' form, and nothing of the game holds it or reads it again.
 
 - A node that holds values has one setting: the data file its values come from (`DataFile`). The values are not
   properties of the node and are not exported, so nothing from the ROM is saved into a scene.
@@ -729,7 +732,8 @@ section 2.
 - **A rule that may go another way:** a `Decision`, asked where the rule is.
 - **A data file of a new kind:** its class in the core, and a line in `DataForms` naming the class, or `[NotForMods]` with the reason.
 - **A way to play with the controls:** a class deriving `ControlScheme` in `game/schemes/`, or a mod's `controls/<name>.json` and
-  its code. What it asks for that nothing yet does is a new intent in `game/data/Actions.cs`, settled where it acts.
+  its code. A command it gives that nothing yet carries out is a new intent in `game/data/Actions.cs`, which the scheme
+  settles and Samus carries out.
 - **A Samus state:** a class deriving `PlayerState` in `game/samus/`.
 - **A mechanic any game would want:** in the engine first, as a property, state, setting or component of the type
   it belongs to, switched on by the game.

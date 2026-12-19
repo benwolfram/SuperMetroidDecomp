@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Engine.Content;
@@ -24,7 +26,7 @@ public partial class FxShotsDefinition : SuperMetroid, Movies.IPlaysMovie
 
     public override GameMode CreateFirstMode() => (First ?? throw new InvalidOperationException("No first mode."))();
 
-    public override string Language(SettingValues settings) => Words ?? base.Language(settings);
+    public override string Language(IConfiguration settings) => Words ?? base.Language(settings);
 }
 
 /// <summary>
@@ -348,6 +350,9 @@ public partial class FxShots : Node
         ("randomizer_randomizer", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
         ("randomizer_randomizer_menutaps-drr", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 160),
         ("randomizer_randomizer_menutaps-cddddc", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 1500),
+        // Early Supers come into by its right door, from Brinstar Reserve Tank, the HUD as it is shown by default (#5251, #5252).
+        ("early_supers_right", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", -1, -1, Facing.Left, false, 90),
+        ("early_supers_left", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", -1, -1, Facing.Right, false, 90),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
@@ -607,21 +612,21 @@ public partial class FxShots : Node
 
         // A row "_gbabefore" starts with the STYLE a player had GBA as before it was a mod (#5088).
         if (room.Name.Contains("_gbabefore", StringComparison.Ordinal))
-            options.Settings[Game.Settings.PlayerSettings.ControlStyle.Name] = "GBA";
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.ControlSettings>(controls => controls with { ControlStyle = "GBA" });
 
         // A row "_tassync" plays with the player's TAS SYNC on.
         if (room.Name.Contains("_tassync", StringComparison.Ordinal))
-            Game.Settings.PlayerSettings.TasSync.Set(options.Settings, true);
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.PlaySettings>(play => play with { TasSync = true });
 
         // A row "_nolights" shows with the lights off, "_no3d" with the 3D effects off, and "_dark<N>" at a darkness of N.
         if (room.Name.Contains("_nolights", StringComparison.Ordinal))
-            Game.Settings.PlayerSettings.Lights.Set(options.Settings, false);
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { Lights = false });
         if (room.Name.Contains("_fullscreen", StringComparison.Ordinal))
-            Game.Settings.PlayerSettings.FullScreen.Set(options.Settings, true);
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { FullScreen = true });
         if (room.Name.Contains("_no3d", StringComparison.Ordinal))
-            Game.Settings.PlayerSettings.Effects3D.Set(options.Settings, false);
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { Effects3D = false });
         if (System.Text.RegularExpressions.Regex.Match(room.Name, "_dark([0-9]+)") is { Success: true } dark)
-            Game.Settings.PlayerSettings.Darkness.Set(options.Settings, int.Parse(dark.Groups[1].Value));
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { Darkness = int.Parse(dark.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) });
         _loop = new GameLoop { Name = "Loop" };
         GameAction? hold = room.Name.Contains("_right", StringComparison.Ordinal) && room.Name.StartsWith("doorcap", StringComparison.Ordinal) ? GameAction.Right : room.Name.Contains("_left", StringComparison.Ordinal) && room.Name.StartsWith("doorcap", StringComparison.Ordinal) ? GameAction.Left : room.Name.StartsWith("walk_right", StringComparison.Ordinal) ? GameAction.Right : room.Name.StartsWith("walk_left", StringComparison.Ordinal) ? GameAction.Left : room.Name.StartsWith("ride", StringComparison.Ordinal) ? GameAction.Down : room.Name.StartsWith("aim_up", StringComparison.Ordinal) ? GameAction.Up : room.Name.StartsWith("aim_angle", StringComparison.Ordinal) || room.Name.StartsWith("grapple", StringComparison.Ordinal) || room.Name.Contains("_angle", StringComparison.Ordinal) ? Game.Data.Actions.AngleUp : null;
         // A row "titleupdate" plays a game built as version 1.0.0, which GitHub's full releases are newer than (#4586);
@@ -1478,8 +1483,7 @@ public partial class FxShots : Node
             if (name.Contains("_mbbomb", StringComparison.Ordinal) && _frames == 2)
             {
                 Engine.World.Room bombRoom = Everything(_loop).OfType<Engine.World.Room>().First();
-                var motherBrain = new MotherBrainValues();
-                bombRoom.Content.ReadData("bosses/mother_brain.json", motherBrain.Deserialize);
+                MotherBrainValues motherBrain = bombRoom.Content.Data<MotherBrainValues>("bosses/mother_brain.json");
                 Engine.Actors.ShotType bombType = Engine.Actors.ShotType.From(
                     motherBrain.Shots?["bomb"] ?? throw new InvalidOperationException("Mother Brain's data gives her no bomb."), bombRoom.Content);
                 var bomb = (Game.Enemies.MotherBrainBomb)bombType.Launch(Engine.Shared.PixelPosition.FromWhole(72, 120), new Engine.Shared.PixelVelocity(Pixels.FromNumber(0.875), Pixels.FromWhole(1)), Engine.Shared.HitSide.Enemies, Everything(_loop).OfType<Game.Enemies.MotherBrain>().First(), null);
@@ -1650,7 +1654,11 @@ public partial class FxShots : Node
             if (System.Text.RegularExpressions.Regex.Match(name, "_set-([a-zA-Z0-9_=+.~-]+?)(?=_at|_pagenamed-|$)") is { Success: true } set && _frames == 1)
             {
                 foreach (string pair in set.Groups[1].Value.Split('+'))
-                    _loop.Session.Options.Settings[pair.Split('=')[0]] = pair.Split('=')[1].Replace('~', '/');
+                {
+                    // A setting is named as it was kept before the configuration (#5253), which a file name can hold.
+                    if (Game.Settings.SettingNames.Now(pair.Split('=')[0], pair.Split('=')[1].Replace('~', '/')) is { } now)
+                        _loop.Session.Configuration[now.Key] = now.Value;
+                }
                 Game.Settings.ShownSettings.Apply(_loop.Session);
             }
 
@@ -1686,7 +1694,7 @@ public partial class FxShots : Node
                 if (at < _sweep.Count)
                 {
                     GD.Print($"[sweep] begin {_sweep[at]}");
-                    _loop.Session.Options.Settings[Game.Settings.PlayerSettings.Filter.Name] = _sweep[at];
+                    _loop.Session.Configuration.Update<Game.Settings.DisplaySettings>(display => display with { Filter = _sweep[at] });
                     Game.Settings.ShownSettings.Apply(_loop.Session);
                 }
             }
@@ -1721,7 +1729,7 @@ public partial class FxShots : Node
 
                 if (at < _shoot.Count)
                 {
-                    _loop.Session.Options.Settings[Game.Settings.PlayerSettings.Filter.Name] = _shoot[at];
+                    _loop.Session.Configuration.Update<Game.Settings.DisplaySettings>(display => display with { Filter = _shoot[at] });
                     Game.Settings.ShownSettings.Apply(_loop.Session);
                 }
             }
@@ -2038,7 +2046,7 @@ public partial class FxShots : Node
         image.SavePng(path);
         GD.Print($"[shot] {path} {image.GetWidth()}x{image.GetHeight()} weather {(_loop!.Session.Weather.Raining ? "raining" : "dry")}");
         // A row that chooses a filter says whether the picture is drawn through it, or why not, as the FILTER page's STATUS does.
-        if (Game.Settings.PlayerSettings.Filter.In(_loop.Session.Settings) is { } preset)
+        if (_loop.Session.Configuration.Get<Game.Settings.DisplaySettings>().Filter is { } preset)
         {
             Game.Settings.ShownSettings shown = _loop.Session.Service<Game.Settings.ShownSettings>();
             GD.Print($"[filter] {preset}: {(shown.Filter(_loop.Session) is not null ? "ON" : $"CAN'T USE ({shown.FilterFailure})")}");

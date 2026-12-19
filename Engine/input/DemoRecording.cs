@@ -42,8 +42,7 @@ public sealed class DemoRecording
     public static DemoRecording Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new DemoRecordingData();
-        content.ReadData(path, data.Deserialize);
+        DemoRecordingData data = content.Data<DemoRecordingData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

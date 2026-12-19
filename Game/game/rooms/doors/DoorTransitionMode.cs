@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Input;
@@ -144,8 +145,7 @@ public partial class DoorTransitionMode : GameMode
         // The passage's pace is the same for every door. Samus is carried through at the door's own step, written for
         // the cartridge's scroll: a quicker scroll carries her that much farther an update, her step
         // taken in 256ths of a pixel as the cartridge holds it ($82:DE50).
-        var pace = new Rebirth.Values.DoorPassageData();
-        session.Content.ReadData(PassageFile, pace.Deserialize);
+        Rebirth.Values.DoorPassageData pace = session.Content.Data<Rebirth.Values.DoorPassageData>(PassageFile);
         if (pace.ScrollStep <= 0 || 32 % pace.ScrollStep != 0)
             throw new ContentException(PassageFile, $"gives a scroll step of {pace.ScrollStep} pixels: a step divides 32, so that steps fill a screen.");
         if (pace.FadeParts <= 0)
@@ -239,8 +239,7 @@ public partial class DoorTransitionMode : GameMode
     private LitColours LitOf(Room room)
     {
         string file = room.Content.Named("tiles/{graphics}/door_lit.json");
-        var lit = new DoorLitData();
-        room.Content.ReadData(file, lit.Deserialize);
+        DoorLitData lit = room.Content.Data<DoorLitData>(file);
         return ContentLibrary.Made(file, () => LitColours.From(_showsTilesThrough ? lit.LitBetweenCommonRooms : lit.Lit));
     }
 
@@ -642,7 +641,7 @@ public partial class DoorTransitionMode : GameMode
     /// Whether VARIA's fast doors (#3025) hold: the view squared two pixels an update and the scroll taken twice as
     /// fast. The fades, the door's own opening and closing and the room's load are as they are.
     /// </summary>
-    private bool FastDoors => Game.Settings.CartridgePlay.Allows(Session, Game.Settings.PlayerSettings.FastDoors);
+    private bool FastDoors => Game.Settings.CartridgePlay.Allows(Session, Session.Configuration.Get<Game.Settings.PlaySettings>().FastDoors);
 
     /// <summary>
     /// Whether the scroll's step is taken twice an update: by VARIA's fast doors, over the cartridge's own pace alone.

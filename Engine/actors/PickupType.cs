@@ -70,8 +70,7 @@ public sealed class PickupType
     public static PickupType Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new PickupTypeData();
-        content.ReadData(path, data.Deserialize);
+        PickupTypeData data = content.Data<PickupTypeData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

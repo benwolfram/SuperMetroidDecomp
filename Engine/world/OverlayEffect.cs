@@ -121,8 +121,7 @@ public partial class OverlayEffect : RoomEffect
     public static OverlayLookData ReadLook(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var look = new OverlayLookData();
-        content.ReadData(path, look.Deserialize);
+        OverlayLookData look = content.Data<OverlayLookData>(path);
         return look;
     }
 

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Shared;
@@ -19,27 +20,21 @@ public abstract class ExtractorAssets : AssetsMaker
     /// <summary>The name of the words that are a language's locale, as Godot names locales.</summary>
     private const string LocaleWords = "locale";
 
-    /// <summary>
-    /// The setup's words in every language the extractor makes, as it gives them: one object of JSON, each language's
-    /// words by name under its name, its locale among them.
-    /// </summary>
-    protected abstract string SetupWords();
+    /// <summary>The setup's words in every language the extractor makes: each language's words by name, by its name, its locale among them.</summary>
+    protected abstract IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SetupWords();
 
     /// <summary>
     /// The setup's words in the language the player chose, or before they have chosen one, in the language whose locale
     /// is nearest the device's, English when none is near it.
     /// </summary>
     /// <exception cref="InvalidOperationException">The language the player chose is not one the extractor makes.</exception>
-    public override GameText Words(SettingValues settings)
+    public override GameText Words(IConfiguration settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var languages = new SortedDictionary<string, GameText>(StringComparer.Ordinal);
-        var reader = new Rebirth.Json.JsonReader(SetupWords());
-        reader.BeginObject();
-        while (reader.NextProperty(out string language))
-            languages.Add(language, GameText.Read(WordsSource, reader));
-        reader.End();
-        string chosen = Settings.PlayerSettings.Language.Chosen(settings) ?? NearestTheDevice(languages);
+        foreach ((string language, IReadOnlyDictionary<string, string> given) in SetupWords())
+            languages.Add(language, GameText.Of(WordsSource, given));
+        string chosen = settings.Get<Settings.TextSettings>().Language ?? NearestTheDevice(languages);
         return languages.TryGetValue(chosen, out GameText? words)
             ? words
             : throw new InvalidOperationException($"The language set, \"{chosen}\", is not one the assets are made in: {string.Join(", ", languages.Keys)}.");
@@ -49,7 +44,7 @@ public abstract class ExtractorAssets : AssetsMaker
     private static string NearestTheDevice(IReadOnlyDictionary<string, GameText> languages)
     {
         string device = OS.GetLocale();
-        (string language, int nearness) nearest = (Settings.LanguageSetting.Default, 0);
+        (string language, int nearness) nearest = (Game.Settings.TextSettings.DefaultLanguage, 0);
         foreach ((string language, GameText words) in languages)
         {
             int nearness = TranslationServer.CompareLocales(device, words.Get(LocaleWords));

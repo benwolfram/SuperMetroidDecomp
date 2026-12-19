@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Tests;
@@ -28,16 +29,16 @@ public sealed class NoItemFanfareChecks
     {
         using var play = new GlitchPlay("rooms/norfair/main_hall.room", PixelPosition.FromWhole(8, 648), Facing.Right);
         GameSession session = play.Session;
-        PlayerSettings.TasSync.Set(session.Options.Settings, false);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         foreach ((string item, string sound) in Table)
         {
             ItemType type = ItemType.Read(session.Content, $"items/{item}.json");
-            PlayerSettings.NoItemFanfare.Set(session.Options.Settings, false);
+            session.Configuration.Update<PlaySettings>(group => group with { NoItemFanfare = false });
             ItemAnnouncement own = session.Definition.AnnouncesItem(session, type);
             Expect.Equal("item_fanfare", own.Fanfare);
             Expect.Equal(360, own.MessageHoldUpdates);
 
-            PlayerSettings.NoItemFanfare.Set(session.Options.Settings, true);
+            session.Configuration.Update<PlaySettings>(group => group with { NoItemFanfare = true });
             ItemAnnouncement quick = session.Definition.AnnouncesItem(session, type);
             Expect.Equal(sound, quick.Sound);
             Expect.Equal("", quick.Fanfare);
@@ -46,7 +47,7 @@ public sealed class NoItemFanfareChecks
         }
 
         Expect.False(session.Definition.MessagesCutSoundsOff(session), "with it, a message box keeps the sounds playing");
-        PlayerSettings.TasSync.Set(session.Options.Settings, true);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.True(session.Definition.MessagesCutSoundsOff(session), "under TAS SYNC a message box cuts them off");
         Expect.Equal("item_fanfare", session.Definition.AnnouncesItem(session, ItemType.Read(session.Content, "items/bombs.json")).Fanfare);
     }

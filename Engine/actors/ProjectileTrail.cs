@@ -24,8 +24,7 @@ public sealed record ProjectileTrail(int FirstAfter, int Every, IReadOnlyList<IR
     public static ProjectileTrail Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new ProjectileTrailData();
-        content.ReadData(path, data.Deserialize);
+        ProjectileTrailData data = content.Data<ProjectileTrailData>(path);
         return ContentLibrary.Made(path, () => data.FirstAfter > 0 && data.Every > 0
             ? new ProjectileTrail(data.FirstAfter, data.Every,
                 [.. data.Steps.Select(step => (IReadOnlyList<(string, PixelOffset)>)[.. step.Leaves.Select(left => (left.Effect, PixelOffset.FromWhole(left.At.X, left.At.Y)))])])

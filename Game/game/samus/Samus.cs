@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using System.Collections.ObjectModel;
 using Engine.Actors;
 using Engine.Collision;
@@ -628,7 +629,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
         // Unless the player has chosen to put items away themselves, a new room finds her with the beam alone
         // selected: the old option of icon cancel, whose one effect this is.
-        if (PlayerSettings.IconCancel.In(room.Session.Settings))
+        if (room.Session.Configuration.Get<PlaySettings>().IconCancel)
             SelectBeam();
     }
 
@@ -1548,6 +1549,8 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// <inheritdoc/>
     protected override void BeforeState()
     {
+        ForgetLaunch();
+
         // The tester's assists keep her ammunition from being found at none within her update.
         Assists.TesterAssists.Of(Room.Session).LendAmmo(Room.Session);
 
@@ -1647,15 +1650,21 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         // nothing else is answered, so a crouch is locked.
         if (current is CrouchingState or WallStoppedState && Xray is { HoldsTime: true })
             return input.IsHeld(Facing == Facing.Right ? GameAction.Left : GameAction.Right) ? XrayState.UnderItsOpenBeam() : current;
-        if (MorphAsked(current, input) is { } morphed)
-            return morphed;
+        // The command to roll up, or out, in a state the cartridge never rolls her up in (#5255): into the ball out of standing,
+        // a run, a turn, a moonwalk or a stop at a wall, where she may crawl; out of it, to a crouch. A scheme gives it at a press
+        // of MORPH, and at a quick morph. In a crouch, in the air and out of a wall jump it is carried out where the cartridge
+        // rolls her up at a press of down. Locked from her input, she is not asked for it.
+        if (input.WasPressed(GameAction.Morph) && !IsInputLockedFromState)
+        {
+            if (current is CrawlingState)
+                return LeaveLowForm();
+            if (MayCrawl && current is StandingState or RunningState or TurningState or MoonwalkingState or WallStoppedState)
+                return TakeLowForm();
+        }
 
         switch (current)
         {
             case StandingState or RunningState or CrouchingState:
-                if (QuickMorphAsked(current, input))
-                    return TakeLowForm();
-
                 // Redux's backflip: crouched aiming up, the run and the jump held carry her off backward in a damage
                 // boost, once nothing pressed afresh has turned, raised or curled her (pose 85, #4291).
                 if (Decides(Decisions.Backflip) && current is CrouchingState && Aim == Aim.Up && input.IsHeld(Actions.Run) && input.IsHeld(GameAction.Jump) &&
@@ -1713,9 +1722,6 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 return KeepsLandingAim(current) ? current : null;
 
             case WallStoppedState:
-                if (QuickMorphAsked(current, input))
-                    return TakeLowForm();
-
                 // Stopped against a wall she may still look through the scope or fire the grapple.
                 if (ScopeStarts(input))
                     return TakeUpScope();
@@ -1742,7 +1748,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // behind her turns the wall jump into a spin that way; the angle-up action makes it a jump aiming
                 // diagonally up, the angle-down action one aiming diagonally down, the attack one with her arm held
                 // out level; the jump held keeps it; anything else lets it go into a spin.
-                if (input.WasPressed(GameAction.Down) && MayCrawl)
+                if (input.WasPressed(GameAction.Morph) && MayCrawl)
                     return TakeLowForm();
                 if (input.IsHeld(Facing == Facing.Right ? GameAction.Left : GameAction.Right))
                     return new SpinJumpingState(SpinJumpingState.Start.Turning);
@@ -1764,18 +1770,16 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // she was on, before anything else her input asks ($91:FC99, #4291).
                 if (Decides(Decisions.Respin) && JumpPressed && (current is FallingState || (current is JumpingState && Aim == Aim.Forward)))
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
-                if (QuickMorphAsked(current, input))
-                    return TakeLowForm();
-
-                // Down pressed again while she aims straight down curls her into the ball in the air: her aim here
-                // is the one the last update left her with, for she aims once her state is chosen.
-                if (input.WasPressed(GameAction.Down) && Aim == Aim.Down && MayCrawl)
+                // The command to roll up curls her into the ball in the air, where she may crawl: given at a quick morph,
+                // at a press of MORPH, and at down pressed again while she aims straight down, her aim then the one the
+                // last update left her with, for she aims once her state is chosen.
+                if (input.WasPressed(GameAction.Morph) && MayCrawl)
                     return TakeLowForm();
 
                 // VARIA's respin (#3028): a fresh press of jump in a plain jump or a fall spins her, unless she aims
                 // down with down held, which keeps the aim.
                 if (current is not SpinJumpingState && JumpPressed && !(Aim == Aim.Down && input.IsHeld(GameAction.Down)) &&
-                    Game.Settings.CartridgePlay.Allows(Room.Session, Game.Settings.PlayerSettings.Respin))
+                    Game.Settings.CartridgePlay.Allows(Room.Session, Room.Session.Configuration.Get<Game.Settings.PlaySettings>().Respin))
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
                 // A spin jump fires no line: the press turns it into an aimed jump, and the line fires on the next
                 // update, from the jump's pose, as the cartridge's spin, out of reach of the line, does.
@@ -2249,7 +2253,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
             return;
 
         // A scheme with a button for readying ammunition has the next item choose what that readies (Samus.Controls.cs).
-        if (_canReady)
+        if (CanReady)
         {
             if (AsksSpecialAttack())
                 return;
@@ -2260,7 +2264,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         {
             SelectBeam();
         }
-        else if (Input.WasPressed(Actions.ItemSelect) && !_canReady)
+        else if (Input.WasPressed(Actions.ItemSelect) && !CanReady)
         {
             Selected = NextOnRing(Selected);
             _autoCancel = Selected.Length > 0 && Input.IsHeld(Actions.ItemCancel);
@@ -2284,7 +2288,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// </summary>
     private void ShowSelection()
     {
-        bool sounds = _canReady && Selected != _inHandShown ? Selected.Length > 0 : ShownSelected != _selectedShown;
+        bool sounds = CanReady && Selected != _inHandShown ? Selected.Length > 0 : ShownSelected != _selectedShown;
         (_selectedShown, _inHandShown) = (ShownSelected, Selected);
         if (!sounds)
             return;

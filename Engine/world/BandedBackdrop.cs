@@ -34,8 +34,7 @@ public partial class BandedBackdrop : Backdrop
         base.Setup(content, roomSize);
         if (BandsFile.Length == 0)
             throw new InvalidOperationException($"The banded backdrop \"{Name}\" names no file of bands.");
-        var data = new BackdropBandsData();
-        content.ReadData(BandsFile, data.Deserialize);
+        BackdropBandsData data = content.Data<BackdropBandsData>(BandsFile);
         List<BackdropBandData> listed = data.Bands;
         int end = data.To;
         var bands = new (int, int, Pixels, Pixels)[listed.Count];

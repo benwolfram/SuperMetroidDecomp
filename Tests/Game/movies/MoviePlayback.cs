@@ -39,12 +39,8 @@ public sealed class MoviePlayback : IDisposable
     /// <summary>The states of the cartridge's sound handler in the record of the update last played; null when that update had none.</summary>
     private int[]? _soundStates;
 
-    /// <summary>The names of the settings the cartridge keeps with a file.</summary>
-    private static readonly string[] FileSettings =
-        [Settings.PlayerSettings.IconCancel.Name, Settings.PlayerSettings.Moonwalk.Name, Settings.PlayerSettings.Language.Name];
-
     /// <summary>The special settings and the controls the cartridge has with each file, by its slot; and the slot of the file being played.</summary>
-    private readonly Dictionary<int, (Dictionary<string, string> Settings, Dictionary<string, string> Controls)> _ofFile = [];
+    private readonly Dictionary<int, (CartridgeFileSettings Settings, Dictionary<string, string> Controls)> _ofFile = [];
     private int? _playing;
 
     /// <summary>
@@ -93,7 +89,7 @@ public sealed class MoviePlayback : IDisposable
             // file the choice begins on gives them until the movie takes one (TakeFile).
             int chosen = kept.ChosenSlot - 1;
             if (CartridgeSave.Holds(_file.KeptMemory, chosen))
-                CartridgeSave.OfSlot(_file.KeptMemory, chosen, Engine.Content.ContentLibrary.ForProject()).ApplySettings(Session.Options);
+                CartridgeSave.OfSlot(_file.KeptMemory, chosen, Engine.Content.ContentLibrary.ForProject()).ApplySettings(Session.Options, Session.Configuration);
         }
         else
         {
@@ -173,7 +169,7 @@ public sealed class MoviePlayback : IDisposable
     {
         // The options as the game's own start makes them: the game's standard buttons, and its actions on its controls.
         Options options = Options.Load(Path.Combine(_saves, "options.json"), _definition.StandardBindings);
-        _look.Apply(options.Settings);
+        _look.Apply(_definition.ConfigurationOf(options));
         options.AddMissingControls(_definition.StandardControls);
         _controller = new MovieController();
         _loop = new GameLoop { Name = "MovieLoop" };
@@ -215,17 +211,12 @@ public sealed class MoviePlayback : IDisposable
         _playing = slot;
         if (!Session.Saves.Has(slot))
         {
-            var begun = new Dictionary<string, string>();
-            Settings.PlayerSettings.IconCancel.Set(begun, false);
-            Settings.PlayerSettings.Moonwalk.Set(begun, false);
-            Settings.PlayerSettings.Language.Set(begun, Settings.LanguageSetting.Default);
-            _ofFile[slot] = (begun, new Dictionary<string, string>(_definition.StandardControls));
+            _ofFile[slot] = (new CartridgeFileSettings(Settings.TextSettings.DefaultLanguage, Moonwalk: false, IconCancel: false), new Dictionary<string, string>(_definition.StandardControls));
         }
 
-        if (!_ofFile.TryGetValue(slot, out (Dictionary<string, string> Settings, Dictionary<string, string> Controls) file))
+        if (!_ofFile.TryGetValue(slot, out (CartridgeFileSettings Settings, Dictionary<string, string> Controls) file))
             throw new InvalidOperationException($"The movie took the saved game of slot {slot}, whose settings on the cartridge are not known.");
-        foreach ((string name, string value) in file.Settings)
-            options.Settings[name] = value;
+        file.Settings.ApplyTo(Session.Configuration);
         options.Controls = new Dictionary<string, string>(file.Controls);
     }
 
@@ -238,7 +229,7 @@ public sealed class MoviePlayback : IDisposable
         if (_playing is not { } slot)
             return;
         Options options = Session.Options;
-        _ofFile[slot] = (FileSettings.Where(options.Settings.ContainsKey).ToDictionary(name => name, name => options.Settings[name]), new Dictionary<string, string>(options.Controls));
+        _ofFile[slot] = (CartridgeFileSettings.Of(Session.Configuration), new Dictionary<string, string>(options.Controls));
         _playing = null;
     }
 

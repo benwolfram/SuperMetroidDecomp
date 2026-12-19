@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Game.Data;
@@ -126,5 +127,5 @@ public partial class Samus
     /// </summary>
     public override bool KeepsSpeedLanding(PlayerState from) =>
         from is JumpingState or FallingState or WallJumpingState or SpinJumpingState &&
-        Game.Settings.CartridgePlay.Allows(Room.Session, Game.Settings.PlayerSettings.Speedkeep);
+        Game.Settings.CartridgePlay.Allows(Room.Session, Room.Session.Configuration.Get<Game.Settings.PlaySettings>().Speedkeep);
 }

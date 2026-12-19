@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Core;
@@ -114,7 +115,7 @@ public partial class Hud : GameHud
     }
 
     /// <summary>How many rows at the top of the screen the strip covers: all of it in the CLASSIC style, none in the others, where the room shows there.</summary>
-    public int CoveredRows => _style == PlayerSettings.ClassicHud ? StripHeight : 0;
+    public int CoveredRows => _style == HudStyle.Classic ? StripHeight : 0;
 
     private string _tankFull = "";
     private string _tankEmpty = "";
@@ -148,8 +149,7 @@ public partial class Hud : GameHud
     public static HudStylesData StylesOf(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var styles = new HudStylesData();
-        content.ReadData(StylesFile, styles.Deserialize);
+        HudStylesData styles = content.Data<HudStylesData>(StylesFile);
         return styles;
     }
 
@@ -164,10 +164,10 @@ public partial class Hud : GameHud
     protected override GameInput WithTouchControls(GameInput input) => _overlay?.WithFingers(input) ?? input;
 
     /// <summary>How much further in from the display's edges the HUD lies in <paramref name="style"/> than FLOATING lays it, in pixels: on the visor, by <paramref name="styles"/>' inset; nothing otherwise.</summary>
-    public static int EdgeInsetOf(string style, HudStylesData styles)
+    public static int EdgeInsetOf(HudStyle style, HudStylesData styles)
     {
         ArgumentNullException.ThrowIfNull(styles);
-        return style == PlayerSettings.VisorHud ? styles.VisorInset : 0;
+        return style == HudStyle.Visor ? styles.VisorInset : 0;
     }
 
     /// <summary>
@@ -307,8 +307,9 @@ public partial class Hud : GameHud
         Offset = new Vector2(0, -session.Shown.Margin.Y);
         Player samus = room.Player;
         Inventory inventory = samus.Inventory;
-        string style = PlayerSettings.HudStyle.In(session.Settings), weapon = PlayerSettings.Weapon.In(session.Settings);
-        bool classic = style == PlayerSettings.ClassicHud, readout = !classic && weapon != PlayerSettings.NoReadout;
+        DisplaySettings shown = session.Configuration.Get<DisplaySettings>();
+        (HudStyle style, ReadoutSize weapon) = (shown.HudStyle, shown.WeaponReadout);
+        bool classic = style == HudStyle.Classic, readout = !classic && weapon != ReadoutSize.Off;
         HudStylesData styles = _styles ??= StylesOf(content);
         ReadoutLook look = _look ??= ReadoutLook.Read(content);
         var drawing = new HudDrawing { Edge = new Color(styles.Edge) };
@@ -330,7 +331,7 @@ public partial class Hud : GameHud
         ShowStyle(style);
         // On the visor her energy and what she carries bring their own glow, their pictures' and their rectangles' (#5157);
         // the map and what is at the top, drawn as they come, are given theirs by the glass.
-        bool onVisor = style == PlayerSettings.VisorHud;
+        bool onVisor = style == HudStyle.Visor;
         drawing.Glows = onVisor;
         if (classic)
         {
@@ -481,7 +482,7 @@ public partial class Hud : GameHud
         {
             // The mark is about what she carries, and brings its own glow as that does.
             drawing.Glows = true;
-            visor.Mark(drawing, readout ? null : MarkAbout(content, styles, selected), new Color(styles.Selection), VisorOptics.Moves(session.Settings));
+            visor.Mark(drawing, readout ? null : MarkAbout(content, styles, selected), new Color(styles.Selection), VisorOptics.Moves(session.Configuration));
             // It lights its parts in turn: her energy, the weapon readout or the strip's items, and the map; and what is at the top as that comes.
             visor.Light(session, samus, [(PartArea(0), true), (itemsArea, true), (PartArea(2), false)], centre, countdownShows ? centre?.On : null,
                 countdownShows && escape.Remaining <= styles.Countdown.RedFromHundredths, styles.LightMargin);
@@ -575,7 +576,7 @@ public partial class Hud : GameHud
 
     /// <summary>The strip's black, shown in the CLASSIC style alone; the style shown; and the visor, while that is VISOR.</summary>
     private ScreenCover? _band;
-    private string _style = PlayerSettings.ClassicHud;
+    private HudStyle _style = HudStyle.Classic;
     private VisorHud? _visor;
 
     /// <summary>The update the escape's countdown was first shown on, since it last was not; none while it is not.</summary>
@@ -585,17 +586,17 @@ public partial class Hud : GameHud
     /// Shows <paramref name="style"/>: the strip's black with CLASSIC alone, and the visor, made for it, with VISOR alone, the
     /// pictures, the map and the countdown laid in it or taken out as it comes and goes.
     /// </summary>
-    private void ShowStyle(string style)
+    private void ShowStyle(HudStyle style)
     {
         if (style == _style)
             return;
         _style = style;
         ScreenCover band = _band ?? throw new InvalidOperationException("The HUD has not been presented.");
-        band.Visible = style == PlayerSettings.ClassicHud;
-        DrawOwnPicture(style != PlayerSettings.ClassicHud);
+        band.Visible = style == HudStyle.Classic;
+        DrawOwnPicture(style != HudStyle.Classic);
         _stationBar?.QueueFree();
         _stationBar = null;
-        bool onVisor = style == PlayerSettings.VisorHud;
+        bool onVisor = style == HudStyle.Visor;
         if (onVisor == _visor is not null)
             return;
         Node?[] laid = [HudCanvasNode, MinimapNode, _timer];
@@ -733,7 +734,7 @@ public partial class Hud : GameHud
             _barTells = Menus.StationMessages.BarReplacesMessage(session, working.DoneMessage);
         }
 
-        _stationBar.Step(working?.WorkDone, _barTells, VisorOptics.Moves(session.Settings));
+        _stationBar.Step(working?.WorkDone, _barTells, VisorOptics.Moves(session.Configuration));
         if (_stationBar.Clock.Gone || (_stationBar.Clock.Ending && session.PauseIsAsked))
             End();
 
@@ -751,7 +752,7 @@ public partial class Hud : GameHud
     // begun for; and the update they were last stepped on.
     private WeaponReadout _readout = new();
     private EnergyReadout _energyReadout = new();
-    private (string Style, string Weapon) _readoutsFor;
+    private (HudStyle Style, ReadoutSize Weapon) _readoutsFor;
     private long _readoutFrame = long.MinValue, _readoutHurt = long.MinValue / 2;
     private readonly AreaControl _readoutControl = new() { Name = "ReadoutControl", Presses = new HashSet<GameAction> { Actions.ItemSelect }, Visible = false };
 
@@ -764,10 +765,10 @@ public partial class Hud : GameHud
     /// column's place.
     /// </summary>
     private Rect2I DrawReadouts(
-        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, int visorInset, (int Energy, int Tanks) energy, string selected, string weapon, bool steps)
+        GameSession session, Player samus, HudDrawing drawing, ReadoutLook look, Vector2I left, int visorInset, (int Energy, int Tanks) energy, string selected, ReadoutSize weapon, bool steps)
     {
         Inventory inventory = samus.Inventory;
-        int scale = PlayerSettings.ReadoutScaleOf(weapon);
+        int scale = weapon == ReadoutSize.Large ? 2 : 1;
         Vector2I size = new Vector2I(WeaponReadoutRules.Column, WeaponReadoutRules.Height) * scale;
         int inset = look.Data.Inset + visorInset;
         Rect2I place = new(new Vector2I(session.Shown.Size.X - session.Shown.Margin.X - inset, session.Shown.Size.Y - inset) - size, size);
@@ -786,7 +787,7 @@ public partial class Hud : GameHud
                 session.Sounds.PlayMade(TickChannel, session.Content.LoadSound(look.Data.TickSound));
         }
 
-        _readout.Draw(drawing, look, place.Position, scale, inventory.Can, VisorOptics.Moves(session.Settings));
+        _readout.Draw(drawing, look, place.Position, scale, inventory.Can, VisorOptics.Moves(session.Configuration));
         _energyReadout.Draw(drawing, look, left, energy.Energy, energy.Tanks, inventory.Amount(Amounts.ReserveEnergy),
             inventory.Capacity(Amounts.ReserveEnergy) / EnergyPerTank, inventory.Can(Abilities.AutoReserves));
         return place;
@@ -844,8 +845,7 @@ public partial class Hud : GameHud
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new HudValues();
-        content.ReadData(DataFile, values.Deserialize);
+        HudValues values = content.Data<HudValues>(DataFile);
         _values = values;
         ContentLibrary.Made(DataFile, ReadValues);
     }

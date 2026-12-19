@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Collision;
 using Engine.Input;
@@ -399,8 +400,19 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
         return OffWall.Launched;
     }
 
-    /// <summary>Whether a jump spinning toward a wall jumps off it, as the touch controls ask with theirs, unless play is held to the cartridge's (#4853).</summary>
-    private static bool WallJumpsByTouch(Samus samus) => samus.WallJumpsEasily && !Game.Settings.CartridgePlay.Holds(samus.Room.Session);
+    /// <summary>Whether a jump spinning toward a wall jumps off it, as the scheme commands for the touch controls' jump (#4853, #5254).</summary>
+    private static bool WallJumpsByTouch(Samus samus) => samus.WallJumpsEasily;
+
+    /// <summary>
+    /// Whether <paramref name="samus"/>, spinning, faces a wall within reach of a jump off it, as a move across toward it
+    /// would find, tried and not made: what a scheme commands the touch controls' wall jump by (#5254). Nothing of her is
+    /// changed by it, as her own feel for the wall changes her (<see cref="FeelForWall"/>), which finds the wall she jumps off.
+    /// </summary>
+    internal static bool SpinsTowardWall(Samus samus)
+    {
+        MoveResult tried = samus.Room.Mover.TryAcross(samus.Body, samus.Facing.Toward(Pixels.FromWhole(samus.Values.WallJumpReach)), samus.BodyMoves, out _);
+        return tried.Blocked && Math.Abs(tried.Moved.Whole) < samus.Values.WallJumpReach;
+    }
 
     /// <summary>Shows the spin's first picture, held as long as her pictures are held as it begins.</summary>
     private void BeginPictures(Samus samus, bool asChangeBegins) =>
@@ -497,7 +509,7 @@ public sealed class SpinJumpingState : PlayerState, ISamusLook
         Pixels falling = owner.Velocity.Y;
         // The least speed is the medium's she was in as her last update ended, as the cartridge remembers it.
         bool inWindow = falling >= ((Samus)owner).MediumLastEntered.Speed(SpaceJumpLeastFall) && falling < owner.Medium.Speed(SpaceJumpMostFall);
-        if (!inWindow && !Game.Settings.CartridgePlay.Allows(owner.Room.Session, Game.Settings.PlayerSettings.InfiniteSpaceJump))
+        if (!inWindow && !Game.Settings.CartridgePlay.Allows(owner.Room.Session, owner.Room.Session.Configuration.Get<Game.Settings.PlaySettings>().InfiniteSpaceJump))
             return;
         owner.Rise(owner.LaunchSpeed(offWall: false, owner.Form));
         if (_spin == "space_jumping")

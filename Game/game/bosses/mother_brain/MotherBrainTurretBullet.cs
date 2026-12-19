@@ -98,8 +98,7 @@ public partial class MotherBrainTurretBullet : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new MotherBrainTurretBulletValues();
-        content.ReadData(DataFile, values.Deserialize);
+        MotherBrainTurretBulletValues values = content.Data<MotherBrainTurretBulletValues>(DataFile);
         _values = values;
     }
 }

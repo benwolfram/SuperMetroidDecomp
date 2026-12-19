@@ -105,8 +105,7 @@ public partial class KiHunterAcid : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new KiHunterAcidValues();
-        content.ReadData(DataFile, values.Deserialize);
+        KiHunterAcidValues values = content.Data<KiHunterAcidValues>(DataFile);
         _values = values;
     }
 }

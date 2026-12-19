@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Core;
 using Engine.Input;
@@ -24,8 +25,8 @@ public sealed class ControlsChecks
     private static GlitchPlay Standing(GlitchRoom room, string style)
     {
         var play = new GlitchPlay(room, PixelPosition.FromWhole(256, 176), Facing.Right);
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, false);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, style);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = style });
         foreach (string amount in new[] { Amounts.Missiles, Amounts.SuperMissiles })
         {
             play.Samus.Inventory.SetCapacity(amount, 10);
@@ -42,9 +43,13 @@ public sealed class ControlsChecks
         GlitchRoom room = Floor();
         using GlitchPlay play = Standing(room, "CLASSIC");
         Expect.False(play.Samus.DashIsHeld, "with AUTO RUN off nothing holds the run");
-        PlayerSettings.AutoRun.Set(play.Session.Options.Settings, true);
+
+        // The scheme commands the run from the setting as the next update begins (#5254).
+        play.Session.Configuration.Update<ControlSettings>(group => group with { AutoRun = true });
+        play.StepInputs();
         Expect.True(play.Samus.DashIsHeld, "with AUTO RUN on the run is held for her");
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
+        play.StepInputs();
         Expect.False(play.Samus.DashIsHeld, "under TAS SYNC AUTO RUN is set aside");
     }
 
@@ -87,10 +92,10 @@ public sealed class ControlsChecks
         string[] cycling = [Actions.ItemSelect.Name, Actions.ItemCancel.Name];
         play.StepInputs(cycling);
         Expect.Equal("", play.Samus.Selected, "item select chooses nothing");
-        Expect.False(cycling.Any(ModernScheme.Instance.Has), "the Modern's Mapping page lists item select or cancel");
-        Expect.True(cycling.All(ClassicScheme.Instance.Has), "the Classic's lists both");
+        Expect.False(cycling.Any(name => ModernScheme.AllInputs.Any(input => input.Name == name)), "the Modern's Mapping page lists item select or cancel");
+        Expect.True(cycling.All(name => ClassicScheme.AllInputs.Any(input => input.Name == name)), "the Classic's lists both");
 
-        PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+        play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         play.StepInputs(PlayInputs.Missile);
         Expect.False(play.Samus.Input.IsHeld(GameAction.Attack), "under TAS SYNC an item button fires nothing");
         Expect.Equal("", play.Samus.Selected, "under TAS SYNC an item button selects nothing");
@@ -99,8 +104,7 @@ public sealed class ControlsChecks
     [Check]
     public void AFaceButtonBoundBeforeIsNamedNothingUntilItIsBoundAgain()
     {
-        GameText text = GameText.Read("the mapping's words", new Rebirth.Json.JsonReader(
-            """{ "mapping_none": "NONE", "mapping_pad": "PAD {number}", "mapping_axis": "AXIS {number}" }"""));
+        GameText text = GameText.Of("the mapping's words", new Dictionary<string, string> { ["mapping_none"] = "NONE", ["mapping_pad"] = "PAD {number}", ["mapping_axis"] = "AXIS {number}" });
         var options = new Options();
         options.Bindings[GameAction.Jump.Name] = ["key:X", "pad:1"];
         Expect.Equal("", ButtonMapping.NameOf(options, text, options.ButtonsOf(GameAction.Jump.Name), onController: true), "a face button bound before is blank");
@@ -119,7 +123,7 @@ public sealed class ControlsChecks
         GameSession session = play.Session;
         MessageLettering lettering = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile).Lettering;
 
-        Dictionary<string, List<string>> bound = session.Schemes.Mapping.Kept(ModernScheme.Instance);
+        Dictionary<string, List<string>> bound = session.Schemes.Mapping.Kept(session.Schemes.Play);
         bound[PlayInputs.Grapple] = ["pad:9"];
         Expect.Equal(1, ButtonsDrawn(), "the grapple's button is drawn by its name");
         bound[PlayInputs.Grapple] = ["pad:1"];
@@ -208,7 +212,7 @@ public sealed class ControlsChecks
             Expect.True(mapping.Bind(PlayInputs.Xray, "pad:11"), "an item button takes the D-pad's up");
             Expect.False(options.ButtonsOf(GameAction.Up.Name).Contains("pad:11"), "the player's up gives it up");
             Expect.True(options.ButtonsOf(GameAction.MenuUp.Name).Contains("pad:11"), "the menus' up keeps it");
-            Expect.False(new ButtonMapping(play.Session, () => ClassicScheme.Instance, keepsMenuDirections: true).Bind(GameAction.Jump.Name, "pad:12"), "the cartridge's page takes no button of the menus' directions");
+            Expect.False(new ButtonMapping(play.Session, () => InstalledSchemes.Of(play.Session).Classic(play.Session), keepsMenuDirections: true).Bind(GameAction.Jump.Name, "pad:12"), "the cartridge's page takes no button of the menus' directions");
 
             // A direction takes the stick alone, and the menus' direction has the stick as well as its own buttons.
             Expect.True(mapping.Bind(GameAction.Left.Name, "axis:0-"), "the player's left takes the stick");

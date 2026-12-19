@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Input;
 using Engine.Shared;
@@ -98,7 +99,7 @@ public sealed class VisorMotionChecks
     public void TheGameOverPageShowsNothingOnTheVisorUntilItsLinesBeginToPowerOn()
     {
         using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Rebirth.Shared.Facing.Right,
-            first: static () => new GameOverWithHud { Style = PlayerSettings.VisorHud });
+            first: static () => new GameOverWithHud { Style = HudStyle.Visor });
         bool shown = false;
         for (int update = 0; update < 120 && !shown; update++)
         {
@@ -129,15 +130,15 @@ public sealed class VisorMotionChecks
         foreach (bool odd in new[] { false, true })
         {
             string pressed = odd ? "pressed on odd updates" : "pressed on even updates";
-            int classic = Answered(PlayerSettings.ClassicHud, Held.TasSync, odd);
+            int classic = Answered(HudStyle.Classic, Held.TasSync, odd);
             foreach (Held held in new[] { Held.TasSync, Held.Movie })
             {
-                foreach (string style in new[] { PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud })
+                foreach (HudStyle style in new[] { HudStyle.Classic, HudStyle.Floating, HudStyle.Visor })
                     Expect.Equal(classic, Answered(style, held, odd), $"with the {style} HUD, held by {held}, {pressed}");
             }
 
-            Expect.True(Answered(PlayerSettings.VisorHud, Held.No, odd) > Answered(PlayerSettings.ClassicHud, Held.No, odd), $"the visor's page lights at its own pace in play of its own, {pressed}");
-            Expect.Equal(Answered(PlayerSettings.ClassicHud, Held.No, odd), Answered(PlayerSettings.VisorHud, Held.No, odd, PlayerSettings.ReducedMotion),
+            Expect.True(Answered(HudStyle.Visor, Held.No, odd) > Answered(HudStyle.Classic, Held.No, odd), $"the visor's page lights at its own pace in play of its own, {pressed}");
+            Expect.Equal(Answered(HudStyle.Classic, Held.No, odd), Answered(HudStyle.Visor, Held.No, odd, reducedMotion: true),
                 $"with REDUCED MOTION it fades in as the cartridge's does, {pressed}");
         }
     }
@@ -146,10 +147,11 @@ public sealed class VisorMotionChecks
     private enum Held { No, TasSync, Movie }
 
     /// <summary>On which update of the page its cursor first moves, down pressed on every other one, the first or the second.</summary>
-    private static int Answered(string style, Held held, bool odd, params FlagSetting[] on)
+    private static int Answered(HudStyle style, Held held, bool odd, bool reducedMotion = false)
     {
         using var play = new GlitchPlay("rooms/crateria/landing_site.room", PixelPosition.FromWhole(1152, 900), Rebirth.Shared.Facing.Right,
-            tasSync: held == Held.TasSync, settingsOn: on, first: () => new GameOverWithHud { Style = style });
+            tasSync: held == Held.TasSync, configured: configuration => configuration.Update<DisplaySettings>(display => display with { ReducedMotion = reducedMotion }),
+            first: () => new GameOverWithHud { Style = style });
         ((GlitchGame)play.Session.Definition).Movie = held == Held.Movie;
         play.Step();
         var over = play.Session.Mode as Menus.GameOverMode ?? throw new CheckFailedException("The game is not over.");
@@ -179,17 +181,17 @@ public sealed class VisorMotionChecks
         foreach (bool afterItShows in new[] { true, false })
         {
             using var play = new GlitchPlay("rooms/ceres/ceres_ridley.room", PixelPosition.FromWhole(60, 171), Rebirth.Shared.Facing.Right);
-            PlayerSettings.Language.Set(play.Session.Options.Settings, "japanese");
-            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.VisorHud);
+            play.Session.Configuration.Update<TextSettings>(text => text with { Language = "japanese" });
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Visor });
             play.Step();
             (play.Room.FindChild("Getaway", true, false) as Engine.World.RoomSequence ?? throw new CheckFailedException("The room has no getaway.")).Start();
             Node? subtitle = null;
             Until(() => afterItShows ? (subtitle = play.Room.FindChild("Subtitle", true, false)) is Node2D { Visible: true } : play.Room.FindChild("Heading", true, false) is not null);
-            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.ClassicHud);
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Classic });
             Until(() => (subtitle = play.Room.FindChild("Subtitle", true, false)) is Node2D { Visible: true });
             play.Steps(5);
             Expect.True(GodotObject.IsInstanceValid(subtitle) && subtitle!.IsInsideTree() && OnVisor(subtitle) is false, $"the second line is off the visor with CLASSIC, changed {(afterItShows ? "after" : "before")} it showed");
-            PlayerSettings.HudStyle.Set(play.Session.Options.Settings, PlayerSettings.VisorHud);
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Visor });
             play.Steps(5);
             Expect.True(GodotObject.IsInstanceValid(subtitle) && subtitle!.IsInsideTree() && OnVisor(subtitle) is true, "the second line is back on the visor with VISOR");
 
@@ -235,12 +237,12 @@ public sealed class VisorMotionChecks
 public partial class GameOverWithHud : GameMode
 {
     /// <summary>The HUD's style.</summary>
-    public required string Style { get; init; }
+    public required HudStyle Style { get; init; }
 
     /// <inheritdoc/>
     public override GameMode Step(GameInput input)
     {
-        PlayerSettings.HudStyle.Set(Session.Options.Settings, Style);
+        Session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = Style });
         return new Menus.GameOverMode();
     }
 }

@@ -53,30 +53,17 @@ public static partial class RebirthAssets
 
     /// <summary>
     /// The words the game's setup shows while it has the assets made, in every language the assets are made in (#4834):
-    /// one object of each language's words by name, under the language's name, each language's locale with them. The
-    /// setup shows them before there are any assets to read words from.
+    /// each language's words by name, by the language's name, in the order of their names, each language's locale with
+    /// them. The setup shows them before there are any assets to read words from.
     /// </summary>
     /// <exception cref="InvalidDataException">A translation the extractor carries lacks one of the setup's words, or has one the English has not.</exception>
-    public static string SetupWords()
+    public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SetupWords()
     {
         using var culture = new InvariantCulture();
-        var data = new Rebirth.Json.JsonWriter();
-        data.BeginObject();
+        var languages = new SortedDictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
         foreach ((string language, SortedDictionary<string, string> words) in EngineAssetWriter.SetupWordsByLanguage())
-        {
-            data.Name(language);
-            data.BeginObject();
-            foreach ((string name, string text) in words)
-            {
-                data.Name(name);
-                data.String(text);
-            }
-
-            data.EndObject();
-        }
-
-        data.EndObject();
-        return data.ToString();
+            languages.Add(language, words);
+        return languages;
     }
 
     /// <summary>The name, among the setup's words (<see cref="SetupWords"/>), of the words that say why <paramref name="refusal"/> refused the file.</summary>

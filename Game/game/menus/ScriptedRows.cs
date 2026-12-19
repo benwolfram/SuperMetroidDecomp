@@ -88,9 +88,8 @@ internal sealed class ScriptedRows(int valueX, Action<int> movedTo)
     /// <summary>Lays the menus' look on <paramref name="screen"/>, headed <paramref name="heading"/>; the rows are shown by <see cref="Show"/>.</summary>
     public void Open(GameMode screen, GameSession session, string heading)
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
+        OptionsMenuData data = _data = session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         _session = session;
-        session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(screen, session, data, depth: 10);
         (_layer, _cursor) = (layer, cursor);
         layer.AddChild(OptionsMenuLook.Heading(session, data, heading, 0, OptionsMenuLook.ScreenWidth));

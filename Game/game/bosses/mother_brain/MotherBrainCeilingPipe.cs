@@ -46,8 +46,7 @@ public partial class MotherBrainCeilingPipe : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new MotherBrainCeilingPipeValues();
-        content.ReadData(DataFile, values.Deserialize);
+        MotherBrainCeilingPipeValues values = content.Data<MotherBrainCeilingPipeValues>(DataFile);
         _values = values;
     }
 }

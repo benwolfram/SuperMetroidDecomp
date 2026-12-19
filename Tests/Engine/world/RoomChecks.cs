@@ -324,13 +324,13 @@ public sealed class RoomChecks
         using var world = new StandInWorld(OpenRoom).StartAt(40, 80);
         var enemy = world.Place(new StandInEnemy { Name = "Enemy" }, 200, 40);
         world.Setup();
-        world.Room.Step(new GameInput([GameAction.Right], []), Stopped.Enemies);
-        world.Room.Step(new GameInput([GameAction.Right], []), Stopped.Enemies);
+        world.StepRoom(new GameInput([GameAction.Right], []), Stopped.Enemies);
+        world.StepRoom(new GameInput([GameAction.Right], []), Stopped.Enemies);
         Expect.Equal(0, enemy.UpdatesBehaved);
         Expect.True(world.Player.Position.X > Pixels.FromWhole(40));
 
         Pixels held = world.Player.Position.X;
-        world.Room.Step(new GameInput([GameAction.Right], []), Stopped.Player);
+        world.StepRoom(new GameInput([GameAction.Right], []), Stopped.Player);
         Expect.Equal(held, world.Player.Position.X);
         Expect.Equal(1, enemy.UpdatesBehaved);
     }

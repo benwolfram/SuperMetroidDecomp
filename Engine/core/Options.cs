@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Input;
 using Godot;
 using Rebirth.Json;
@@ -25,8 +26,22 @@ public sealed partial class Options
     /// <summary>The file the options were loaded from; empty when they were not loaded from one.</summary>
     private string _file = "";
 
-    /// <summary>The game's own settings (<see cref="SettingValues"/>): values by name as text, shared by every game.</summary>
+    /// <summary>
+    /// The game's own settings, kept: values by their paths as text, shared by every game. Read and written through the
+    /// configuration alone (<see cref="ConfigurationOf"/>, #5253).
+    /// </summary>
     public Dictionary<string, string> Settings => KeptSettings ??= [];
+
+    /// <summary>The configuration made of <see cref="Settings"/>, once; not kept in the file.</summary>
+    [JsonIgnore]
+    private Configuration.ConfigurationRoot? Configured { get; set; }
+
+    /// <summary>
+    /// The player's configuration: <see cref="Settings"/>, read and written as the configuration, one for these options,
+    /// each value kept as it was before the configuration was read as <paramref name="formerly"/> answers (#5253).
+    /// </summary>
+    public Configuration.IConfiguration ConfigurationOf(Func<string, string, (string Key, string Value)?> formerly) =>
+        Configured ??= new Configuration.ConfigurationRoot(Settings, formerly);
 
     /// <summary>The settings as the file keeps them: missing from a file older than v1.2.0.</summary>
     [JsonName("Settings")]

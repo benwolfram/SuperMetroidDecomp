@@ -114,8 +114,7 @@ public partial class FileSelectMode : GameMode
     {
         if (Session.Saves.Slots != SavedGames)
             throw new InvalidOperationException($"The choice of saved game is drawn for {SavedGames} saved games, and the game keeps {Session.Saves.Slots}.");
-        _data = new FileSelectData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<FileSelectData>(DataFile);
         FileSelectData read = _data;
         _timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
         var layer = new ScreenLayer { Name = "Screen" };

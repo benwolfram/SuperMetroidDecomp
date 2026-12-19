@@ -205,8 +205,7 @@ public partial class KagoBug : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new KagoBugValues();
-        content.ReadData(DataFile, values.Deserialize);
+        KagoBugValues values = content.Data<KagoBugValues>(DataFile);
         _values = values;
     }
 }

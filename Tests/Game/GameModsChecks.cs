@@ -119,8 +119,7 @@ public sealed class GameModsChecks
             Expect.True(session.LoadSlot() is not null, "the game is loaded");
             if (!session.Content.Has("made.json"))
                 return "none";
-            string made = "";
-            session.Content.ReadData("made.json", text => made = text);
+            string made = session.Content.Read("made.json", static text => text);
             return $"{made.Single(char.IsAsciiDigit)} {session.Content.Has("rules.json")}";
         }
     }

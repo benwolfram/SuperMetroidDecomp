@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
 using Engine.Input;
@@ -39,7 +40,7 @@ public sealed class GameSession
         Mods = mods;
         Saves = saves;
         Options = options;
-        Settings = new SettingValues(options.Settings);
+        Configuration = definition.ConfigurationOf(options);
         Schemes = new ControlSchemes(this);
         LayMods();
         Random = new GameRandom(definition.CreateRandomSequence());
@@ -201,7 +202,7 @@ public sealed class GameSession
     {
         get
         {
-            string language = Definition.Language(Settings);
+            string language = Definition.Language(Configuration);
             if (_text is null || _textLanguage != language)
             {
                 GameText words = GameText.Read(Content, $"{Definition.LanguagesFolder}/{language}.json");
@@ -226,8 +227,8 @@ public sealed class GameSession
     /// </summary>
     public PixelFont? Font => Definition.FontFile.Length == 0 ? null : _font ??= PixelFont.Read(Content, Definition.FontFile);
 
-    /// <summary>The game's own settings: the options', one set shared by every game (<see cref="SettingValues"/>).</summary>
-    public SettingValues Settings { get; }
+    /// <summary>The player's configuration: the options', one shared by every game (#5253).</summary>
+    public IConfiguration Configuration { get; }
 
     /// <summary>The world as the game's rooms give it, read from them once when it is first asked for, and again once other mods are laid.</summary>
     public WorldIndex WorldIndex => _worldIndex ??= WorldIndex.Of(Definition, Content);
@@ -623,14 +624,20 @@ public sealed class GameSession
         }
         catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
         {
-            GD.PrintErr($"[update {UpdateNumber}] the control scheme of the mod \"{failure.Mod}\" failed: {exception}");
-            Mods.SetAside(failure);
-            _untold = failure;
-            LayMods();
+            SetSchemeAside(failure, exception);
             input = GameInput.None;
         }
 
         Step(input);
+    }
+
+    /// <summary>Sets aside the mod whose control scheme failed as <paramref name="failure"/> says, which <paramref name="exception"/> is, to tell of it.</summary>
+    private void SetSchemeAside(ModFailure failure, Exception exception)
+    {
+        GD.PrintErr($"[update {UpdateNumber}] the control scheme of the mod \"{failure.Mod}\" failed: {exception}");
+        Mods.SetAside(failure);
+        _untold = failure;
+        LayMods();
     }
 
     /// <summary>
@@ -640,6 +647,21 @@ public sealed class GameSession
     public void Step(GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
+
+        // The scheme play is in this update, which settles its commands: one read with the update's input, or else read
+        // now. A mod's scheme that fails as it is read is set aside, and the scheme play is in then read again.
+        while (true)
+        {
+            try
+            {
+                Schemes.BeginUpdate();
+                break;
+            }
+            catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
+            {
+                SetSchemeAside(failure, exception);
+            }
+        }
 
         // What of the sounds' own work the update does is the mode's to say: the music's turn as it begins, and
         // what closes it once the mode has played it.
@@ -678,6 +700,7 @@ public sealed class GameSession
         Sounds.CloseUpdate(closing);
         if (counts)
             Clock.Advance();
+        Schemes.EndUpdate();
         UpdateNumber++;
     }
 

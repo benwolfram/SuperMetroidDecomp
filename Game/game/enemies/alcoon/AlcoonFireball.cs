@@ -39,8 +39,7 @@ public partial class AlcoonFireball : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new AlcoonFireballValues();
-        content.ReadData(DataFile, values.Deserialize);
+        AlcoonFireballValues values = content.Data<AlcoonFireballValues>(DataFile);
         _values = values;
     }
 }

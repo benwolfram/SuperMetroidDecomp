@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
@@ -36,9 +37,9 @@ public sealed class OptionsDebugPageChecks
         for (int row = 0; row < EndingTimeRow; row++)
             Press(play, GameAction.MenuDown);
 
-        Expect.True(PlayerSettings.EndingTime.In(play.Session.Settings) is null, "the ending's time is set before it is changed");
+        Expect.True(play.Session.Configuration.Get<PlaySettings>().EndingTime is null, "the ending's time is set before it is changed");
         Press(play, GameAction.MenuRight);
-        Expect.Equal(0, PlayerSettings.EndingTime.In(play.Session.Settings));
+        Expect.Equal(0, play.Session.Configuration.Get<PlaySettings>().EndingTime);
     }
 
     /// <summary>

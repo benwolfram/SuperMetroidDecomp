@@ -62,8 +62,8 @@ public sealed class ShowcasePlay : UnattendedPlay
             static bool InSavedGames(GameSession session) => session.Mode is Menus.FileSelectMode;
             static bool InDifficulty(GameSession session) => session.Mode is Menus.DifficultyMode;
             const int Pause = 40, Enter = 60, Notch = 12, Look = 150, Read = 240;
-            const int Started = Settings.PlayerSettings.DefaultDarkness / Settings.PlayerSettings.DarknessStep;
-            const int Most = Settings.PlayerSettings.FullLevel / Settings.PlayerSettings.DarknessStep;
+            const int Started = Settings.DisplaySettings.DefaultDarkness / Settings.DisplaySettings.DarknessStep;
+            const int Most = Settings.DisplaySettings.FullLevel / Settings.DisplaySettings.DarknessStep;
             static IEnumerable<Press> Notches(GameAction way, int count, int first) =>
                 Enumerable.Range(0, count).Select(at => new Press(way, at == 0 ? first : Notch, Any));
             var presses = new List<Press>

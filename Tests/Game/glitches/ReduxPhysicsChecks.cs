@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Input;
 using Engine.Shared;
@@ -45,7 +46,7 @@ public sealed class ReduxPhysicsChecks
         {
             Expect.Equal("", string.Join(" ", decisions.Except(others).Where(decision => !play.Samus.Decides(decision)).Select(decision => decision.Name)), "Redux's profile answers every one of its own yes");
             Expect.Equal("", string.Join(" ", others.Where(play.Samus.Decides).Select(decision => decision.Name)), "and none of the other options'");
-            PlayerSettings.TasSync.Set(play.Session.Options.Settings, true);
+            play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
             ShownSettings.Apply(play.Session);
             play.Step();
             Expect.Equal(8, play.Samus.Values.WallJumpReach, "TAS SYNC switched on sets the profile's values aside at once");

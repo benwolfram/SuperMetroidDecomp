@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Actors.Components;
 using Engine.Shared;
@@ -17,7 +18,7 @@ public sealed class FlashingChecks
         {
             GlitchRoom room = GlitchRoom.Open("flashing", 16, 16, (_, row) => row == 12);
             using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
-            PlayerSettings.Flashing.Set(play.Session.Options.Settings, flashing);
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { Flashing = flashing });
             play.Steps(4);
             play.Samus.BeInvincibleFor(20);
             ActorVisual picture = PictureOf(play);
@@ -44,7 +45,7 @@ public sealed class FlashingChecks
         foreach (bool flashing in new[] { true, false })
         {
             using var play = new GlitchPlay("rooms/brinstar/morph_ball.room", PixelPosition.FromWhole(64, 64), Facing.Right);
-            PlayerSettings.Flashing.Set(play.Session.Options.Settings, flashing);
+            play.Session.Configuration.Update<DisplaySettings>(group => group with { Flashing = flashing });
             var journey = ElevatorJourney.Of(play.Session);
             journey.Begin(goesDown: true);
             journey.PassDoor();

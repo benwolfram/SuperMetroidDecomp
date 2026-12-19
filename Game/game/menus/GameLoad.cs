@@ -96,8 +96,7 @@ public partial class GameLoad : GameMode
     public static NewGameData NewGame(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var begins = new NewGameData();
-        content.ReadData(NewGameFile, begins.Deserialize);
+        NewGameData begins = content.Data<NewGameData>(NewGameFile);
         if (!content.Has(begins.Room))
             throw new ContentException(NewGameFile, $"begins a new game in \"{begins.Room}\", which is no room's file.");
         if (begins.EntryPoint.Length == 0)

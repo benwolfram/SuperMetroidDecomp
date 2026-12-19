@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using Engine.Actors.Components;
 using Engine.Content;
 using Engine.Core;
@@ -53,12 +55,12 @@ public partial class Ending : Cinematic
     {
         ArgumentNullException.ThrowIfNull(session);
         // The settings may give the ending a clear time of their own; the time played is not changed.
-        int? setTime = Settings.PlayerSettings.EndingTime.In(session.Settings);
+        int? setTime = session.Configuration.Get<PlaySettings>().EndingTime;
         return new Ending
         {
             ClearTime = setTime is { } minutes ? TimeSpan.FromMinutes(minutes) : Figures.Played(session),
             // ACCURATE TIME shows every update the game was under way, to the second, at sixty updates a second.
-            ShownTime = setTime is null && Settings.PlayerSettings.AccurateTime.In(session.Settings)
+            ShownTime = setTime is null && session.Configuration.Get<PlaySettings>().AccurateTime
                 ? TimeSpan.FromSeconds(session.Progress.GameUpdates / 60) : null,
             ItemsFound = CountItems(session.Player.Inventory),
             AnimalsEscaped = session.Progress.Has(StoryEvents.AnimalsEscaped),
@@ -224,8 +226,7 @@ public partial class Ending : Cinematic
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new EndingData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<EndingData>(DataFile);
         EndingData read = _data;
         _timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
         _picture = new ScreenLayer { Name = "Picture", Layer = 1 };

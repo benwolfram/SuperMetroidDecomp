@@ -88,8 +88,7 @@ public sealed class TerrainLayout
     public static TerrainLayout Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new TerrainLayoutData();
-        content.ReadData(path, data.Deserialize);
+        TerrainLayoutData data = content.Data<TerrainLayoutData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

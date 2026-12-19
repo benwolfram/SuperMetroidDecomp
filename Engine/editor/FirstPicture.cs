@@ -23,23 +23,65 @@ internal static class FirstPicture
             return null;
         if (thing.GetParent()?.GetChildren().OfType<Terrain>().FirstOrDefault() is { } terrain && content.Has(terrain.LayoutFile))
             content = content.DrawnWith(terrain.Graphics);
-        JsonObject values = Read(content, definition);
-        JsonValue? steps = ((values["timelines"] as JsonObject)?.Members.Select(timeline => (timeline.Value as JsonObject)?["steps"]).FirstOrDefault())
-            ?? (values["timeline"] is JsonText file && content.Has(file.Value) ? Read(content, file.Value)["steps"] : null);
-        string picture = (((steps as JsonArray)?.Items.FirstOrDefault() as JsonObject)?["picture"] as JsonText ?? values["picture"] as JsonText)?.Value ?? "";
+        FirstPictureData values = content.Data<FirstPictureData>(definition);
+        List<FirstPictureStep>? steps = values.Timelines?.Values.Select(timeline => timeline.Steps).FirstOrDefault()
+            ?? (values.Timeline is { } file && content.Has(file) ? content.Data<FirstPictureData>(file).Steps : null);
+        string picture = (steps?.FirstOrDefault()?.Picture ?? values.Picture) ?? "";
         picture = picture.Replace(Enemy.LookPlaceholder, thing.Get("Look").AsString(), StringComparison.Ordinal);
         if (picture.Length == 0 || !content.Has(picture))
             return null;
-        Vector2I at = values["picture_offset"] is JsonObject offset
-            ? new((int)((JsonNumber)offset["x"]!).Value, (int)((JsonNumber)offset["y"]!).Value)
-            : Vector2I.Zero;
+        Vector2I at = values.PictureOffset is { } offset ? new((int)offset.X, (int)offset.Y) : Vector2I.Zero;
         return (picture, at, content);
     }
+}
 
-    private static JsonObject Read(ContentLibrary content, string file)
-    {
-        JsonObject? read = null;
-        content.ReadData(file, text => read = (JsonObject)JsonValue.Parse(text));
-        return read!;
-    }
+/// <summary>What a definition, or a timeline's file, says of the picture it is first seen by (<see cref="FirstPicture"/>); the rest of it is passed over.</summary>
+[JsonSerializable]
+[JsonTolerant]
+internal sealed partial class FirstPictureData
+{
+    /// <summary>Its timelines, by name, in its order.</summary>
+    public Dictionary<string, FirstPictureTimeline>? Timelines { get; set; }
+
+    /// <summary>The file of its one timeline.</summary>
+    public string? Timeline { get; set; }
+
+    /// <summary>The steps of a timeline's file.</summary>
+    public List<FirstPictureStep>? Steps { get; set; }
+
+    /// <summary>Its one picture.</summary>
+    public string? Picture { get; set; }
+
+    /// <summary>Where its picture is drawn from its place.</summary>
+    public FirstPictureOffset? PictureOffset { get; set; }
+}
+
+/// <summary>A timeline of a definition, for its steps.</summary>
+[JsonSerializable]
+[JsonTolerant]
+internal sealed partial class FirstPictureTimeline
+{
+    /// <summary>Its steps.</summary>
+    public List<FirstPictureStep>? Steps { get; set; }
+}
+
+/// <summary>A step of a timeline, for its picture.</summary>
+[JsonSerializable]
+[JsonTolerant]
+internal sealed partial class FirstPictureStep
+{
+    /// <summary>Its picture.</summary>
+    public string? Picture { get; set; }
+}
+
+/// <summary>Where a picture is drawn from a thing's place.</summary>
+[JsonSerializable]
+[JsonTolerant]
+internal sealed partial class FirstPictureOffset
+{
+    /// <summary>Across.</summary>
+    public double X { get; set; }
+
+    /// <summary>Down.</summary>
+    public double Y { get; set; }
 }

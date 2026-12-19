@@ -63,10 +63,8 @@ public partial class ImportSaveMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
-        FileSelectData screen = _screen = new FileSelectData();
-        Session.Content.ReadData("menus/file_select.json", screen.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
+        FileSelectData screen = _screen = Session.Content.Data<FileSelectData>("menus/file_select.json");
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         (_cursor, _layer) = (cursor, layer);
         layer.AddChild(OptionsMenuLook.Heading(Session, data, Session.Text.Get("import_heading"), 0, OptionsMenuLook.ScreenWidth));

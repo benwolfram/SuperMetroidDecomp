@@ -12,8 +12,7 @@ public static class SaveMapFile
     public static SaveMapData Read(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new SaveMapData();
-        content.ReadData(Name, data.Deserialize);
+        SaveMapData data = content.Data<SaveMapData>(Name);
         return data;
     }
 

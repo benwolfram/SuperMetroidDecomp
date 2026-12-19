@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.World.Objects;
 using Game.Data;
@@ -49,7 +50,7 @@ public static class NoItemFanfare
     };
 
     /// <summary>Whether the option holds for <paramref name="session"/> now.</summary>
-    private static bool Holds(GameSession session) => CartridgePlay.Allows(session, PlayerSettings.NoItemFanfare);
+    private static bool Holds(GameSession session) => CartridgePlay.Allows(session, session.Configuration.Get<Game.Settings.PlaySettings>().NoItemFanfare);
 
     /// <summary>How <paramref name="type"/>'s collection is announced in <paramref name="session"/>.</summary>
     public static ItemAnnouncement Announces(GameSession session, ItemType type)

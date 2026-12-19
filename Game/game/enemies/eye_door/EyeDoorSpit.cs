@@ -97,8 +97,7 @@ public partial class EyeDoorSpit : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new EyeDoorSpitValues();
-        content.ReadData(DataFile, values.Deserialize);
+        EyeDoorSpitValues values = content.Data<EyeDoorSpitValues>(DataFile);
         _values = values;
     }
 }

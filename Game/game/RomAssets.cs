@@ -16,7 +16,7 @@ public sealed class RomAssets : ExtractorAssets
     public override string Version => Made.Version;
 
     /// <inheritdoc/>
-    protected override string SetupWords() => Made.SetupWords();
+    protected override IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SetupWords() => Made.SetupWords();
 
     /// <inheritdoc/>
     public override void Make(string source, string folder, Engine.Shared.GameText words, IProgress<MakingProgress> steps)

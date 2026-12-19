@@ -33,7 +33,7 @@ public static class PlayInputs
     internal static IReadOnlyList<SchemeInput> Angles { get; } = [OfPlay("mapping_angle_up", Actions.AngleUp), OfPlay("mapping_angle_down", Actions.AngleDown)];
 
     /// <summary>MORPH, which rolls her up or out at a press: on no button until the player gives it one.</summary>
-    internal static SchemeInput Morph { get; } = new(Actions.Morph.Name, "mapping_morph", []);
+    internal static SchemeInput Morph { get; } = new(GameAction.Morph.Name, "mapping_morph", []);
 
     /// <summary>An input for <paramref name="action"/>, one of play, on its control's standard buttons until the player chooses others.</summary>
     internal static SchemeInput OfPlay(string words, GameAction action) => new(action.Name, words, Actions.StandardBindings[Actions.StandardControls[action.Name]]);

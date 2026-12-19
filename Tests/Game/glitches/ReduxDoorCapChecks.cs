@@ -304,8 +304,8 @@ public sealed class ReduxDoorCapChecks
         {
             foreach (string side in Sides.Where(side => colour != "eye" || side is "left" or "right"))
             {
-                string file = $"objects/door_cap_{colour}_{side}.json", text = "";
-                play.Session.Content.ReadData(file, read => text = read);
+                string file = $"objects/door_cap_{colour}_{side}.json";
+                string text = play.Session.Content.Read(file, static read => read);
                 caps[file] = JsonDocument.Parse(text).RootElement.Clone();
             }
         }

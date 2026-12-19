@@ -58,7 +58,7 @@ public static class MovieStart
         // make of its memory as it stands, which the game loads as a player's.
         CartridgeSave save = CartridgeSave.OfMemory(memory);
         session.Saves.Write(session.Slot, save.Data);
-        save.ApplySettings(session.Options);
+        save.ApplySettings(session.Options, session.Configuration);
 
         // Through the title and the choice of saved game, as a player gets to play: confirming until play has control.
         var confirm = new GameInput([GameAction.Confirm], [GameAction.Confirm]);
@@ -103,8 +103,7 @@ public static class MovieStart
                     throw new NotSupportedException($"The snapshot's equipment selector is at {Word(Cartridge.EquipmentSelector):X4}, which a start does not reach yet.");
                 // R turns the page once it has been held through the pause's repeat delay: pressed, held an update,
                 // then held unchanged through the delay, as the cartridge's pause reads it.
-                var pause = new PauseData();
-                session.Content.ReadData("pause/pause.json", pause.Deserialize);
+                PauseData pause = session.Content.Data<PauseData>("pause/pause.json");
                 int delay = pause.HeldRepeatDelay;
                 step(inputOf(Cartridge.RButton, Cartridge.RButton));
                 for (int update = 0; update < delay + 2; update++)

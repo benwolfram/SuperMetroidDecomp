@@ -1,3 +1,5 @@
+using Engine.Configuration;
+using Game.Settings;
 using Engine.Core;
 using Engine.Shared;
 using Game.Compatibility;
@@ -57,13 +59,16 @@ public partial class SuperMetroid : GameDefinition
         (room.Place.Area != Data.Areas.Ceres || !Settings.CartridgePlay.Holds(session)) && !Compatibility.CartridgeSounds.Of(session).PowerBombExploding;
 
     /// <summary>The game's words are in the language set (<see cref="Settings.PlayerSettings.Language"/>).</summary>
-    public override string Language(SettingValues settings) => Settings.PlayerSettings.Language.In(settings);
+    public override string Language(IConfiguration configuration) => configuration.Get<Settings.TextSettings>().LanguageNow;
+
+    /// <inheritdoc/>
+    public override (string Key, string Value)? SettingNow(string key, string value) => Settings.SettingNames.Now(key, value);
 
     /// <summary>
     /// A language's words are laid out on the cartridge's screens as those of the cartridge's language it is built on
-    /// (<see cref="Settings.LanguageSetting.CartridgeLanguageOf(GameText)"/>), English's or Japanese's.
+    /// (<see cref="Game.Settings.TextSettings.CartridgeLanguageOf(GameText)"/>), English's or Japanese's.
     /// </summary>
-    public override string LayoutLanguage(GameText words) => Settings.LanguageSetting.CartridgeLanguageOf(words);
+    public override string LayoutLanguage(GameText words) => Game.Settings.TextSettings.CartridgeLanguageOf(words);
 
     /// <summary>Play goes by the display unless it is held to the cartridge's (TAS SYNC, a movie, a demo, the opening).</summary>
     public override bool PlaysByDisplay(GameSession session) => !Settings.CartridgePlay.Holds(session);
@@ -74,15 +79,15 @@ public partial class SuperMetroid : GameDefinition
     /// </summary>
     public override (float Music, float Sounds) Volumes(GameSession session)
     {
-        float sounds = Settings.PlayerSettings.SoundVolume.Share(session.Settings);
-        return (Data.Music.HeardAsSounds.Contains(session.Sounds.Music) ? sounds : Settings.PlayerSettings.MusicVolume.Share(session.Settings), sounds);
+        float sounds = session.Configuration.Get<AudioSettings>().SoundShare;
+        return (Data.Music.HeardAsSounds.Contains(session.Sounds.Music) ? sounds : session.Configuration.Get<AudioSettings>().MusicShare, sounds);
     }
 
     /// <summary>The rumbles asked for are felt as the player's HAPTICS has it (<see cref="Settings.PlayerSettings.Haptics"/>).</summary>
-    public override bool FeelsRumbles(GameSession session) => Settings.PlayerSettings.Haptics.In(session.Settings);
+    public override bool FeelsRumbles(GameSession session) => session.Configuration.Get<ControlSettings>().Haptics;
 
     /// <summary>Sounds are heard from where their makers stand as the player's STEREO has it (<see cref="Settings.PlayerSettings.Stereo"/>).</summary>
-    public override bool PlacesSounds(GameSession session) => Settings.PlayerSettings.Stereo.In(session.Settings);
+    public override bool PlacesSounds(GameSession session) => session.Configuration.Get<AudioSettings>().Stereo;
 
     /// <summary>
     /// A mod's file is only look or sound (#4860) where it is a picture, a sound or a piece of music (the game's Ogg, or a
@@ -119,20 +124,20 @@ public partial class SuperMetroid : GameDefinition
     /// </summary>
     public override (Vector2I Size, bool FullScreen) DisplayWindow(GameSession session)
     {
-        bool full = Settings.PlayerSettings.FullScreen.In(session.Settings);
-        return (full ? Settings.PlayerSettings.FullScreenSize(session.Settings, DisplayServer.ScreenGetSize(DisplayServer.WindowGetCurrentScreen()))
-            : Settings.PlayerSettings.WindowSize(session.Settings), full);
+        bool full = session.Configuration.Get<DisplaySettings>().FullScreen;
+        return (full ? session.Configuration.Get<DisplaySettings>().FullScreenSize(DisplayServer.ScreenGetSize(DisplayServer.WindowGetCurrentScreen()))
+            : session.Configuration.Get<DisplaySettings>().WindowSize, full);
     }
 
     /// <summary>F11 and Alt+Enter turn the player's FULL SCREEN over, as the options menu does, and keep it.</summary>
     public override void SwitchFullScreen(GameSession session)
     {
-        Settings.PlayerSettings.FullScreen.Set(session.Options.Settings, !Settings.PlayerSettings.FullScreen.In(session.Settings));
+        session.Configuration.Update<DisplaySettings>(group => group with { FullScreen = !group.FullScreen });
         session.Options.Save();
     }
 
     /// <summary>The game is drawn with the player's RENDERER, or the computer's own for AUTO.</summary>
-    public override Renderer? ChosenRenderer(SettingValues settings) => Settings.PlayerSettings.ChosenRenderer(settings);
+    public override Renderer? ChosenRenderer(IConfiguration configuration) => configuration.Get<Settings.DisplaySettings>().ChosenRenderer;
 
     /// <summary>The picture is shown through the RetroArch preset the player's settings name, if any (#4288).</summary>
     public override PictureFilter? FiltersPicture(GameSession session) => session.Service<Settings.ShownSettings>().Filter(session);
@@ -152,7 +157,7 @@ public partial class SuperMetroid : GameDefinition
         Settings.NoItemFanfare.Announces(session, type);
 
     /// <summary>The game's own controls are CLASSIC, the cartridge's.</summary>
-    public override Engine.Input.ControlScheme FirstScheme => Schemes.ClassicScheme.Instance;
+    public override Engine.Input.ControlScheme FirstScheme(GameSession session) => Schemes.InstalledSchemes.Of(session).Classic(session);
 
     /// <summary>Play goes by the player's STYLE (<see cref="Schemes.InstalledSchemes.Play"/>).</summary>
     public override Engine.Input.ControlScheme SchemeOfPlay(GameSession session) => Schemes.InstalledSchemes.Of(session).Play(session);
@@ -160,8 +165,12 @@ public partial class SuperMetroid : GameDefinition
     /// <inheritdoc/>
     public override Engine.Input.ControlScheme MenuScheme => Schemes.PlayInputs.Menus;
 
-    /// <summary>Samus settles what she can of what is wanted before her states read it (<see cref="Samus.Settles"/>).</summary>
-    public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) => ((Samus)session.Player).Settles(input);
+    /// <summary>The schemes are given Samus as she stands in the room she is in (<see cref="Samus.SituationOf"/>), and nothing of her while she is in none.</summary>
+    public override Engine.Input.SchemeSituation SituationOf(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.RoomInPlay is not null && session.Player is Samus samus ? samus.SituationOf(Settings.CartridgePlay.Holds(session)) : Engine.Input.SchemeSituation.None;
+    }
 
     /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);
@@ -174,7 +183,7 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.Ui.ShownMessage? ShowsMessage(GameSession session, string message, bool asks, Engine.Ui.MessageBoxStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);
-        if (!Settings.PlayerSettings.MessagesOnVisor(session.Settings))
+        if (!session.Configuration.Get<DisplaySettings>().OnVisor)
             return null;
         BandMessage? shown = Menus.ItemMessages.ForBand(session, message, style.Lettering, VisorBand.DataOf(session.Content)) ?? Menus.StationMessages.ForBand(session, message, asks);
         return shown is null ? null : new VisorBand(session, shown, style.Lettering.TextFont, style.CentreY, Game.Hud.HeightOf(session));
@@ -190,11 +199,11 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.World.Objects.SaveEase SaveEaseOf(GameSession session)
     {
         Engine.World.Objects.SaveEase ease = Engine.World.Objects.SaveEase.None;
-        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.FastSaves))
+        if (Settings.CartridgePlay.Allows(session, session.Configuration.Get<Game.Settings.PlaySettings>().FastSaves))
             ease |= Engine.World.Objects.SaveEase.Fast;
-        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.NoSavePrompt))
+        if (Settings.CartridgePlay.Allows(session, session.Configuration.Get<Game.Settings.PlaySettings>().NoSavePrompt))
             ease |= Engine.World.Objects.SaveEase.NoPrompt;
-        if (Settings.CartridgePlay.Allows(session, Settings.PlayerSettings.NoSavePause))
+        if (Settings.CartridgePlay.Allows(session, session.Configuration.Get<Game.Settings.PlaySettings>().NoSavePause))
             ease |= Engine.World.Objects.SaveEase.NoPause;
         if (!Settings.CartridgePlay.Holds(session))
             ease |= Engine.World.Objects.SaveEase.AsksAgain;

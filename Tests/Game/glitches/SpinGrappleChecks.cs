@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Shared;
 using Engine.Tests;
 using Game.Data;
@@ -18,7 +19,7 @@ public sealed class SpinGrappleChecks
     public void TheGrapplesOwnButtonFiresTheLineOutOfASpin()
     {
         using var play = new GlitchPlay(GlitchRoom.Open("spin_grapple_floor", 64, 16, (_, row) => row >= 14), PixelPosition.FromWhole(256, 176), Facing.Right, tasSync: false);
-        PlayerSettings.ControlStyle.Set(play.Session.Options.Settings, ModernScheme.Called);
+        play.Session.Configuration.Update<ControlSettings>(group => group with { ControlStyle = ModernScheme.Called });
         play.Samus.Inventory.Grant(Equipment.GrappleBeam);
         for (int update = 0; update < 60; update++)
             play.StepInputs();

@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors;
 using Engine.Actors.Components;
 using Engine.Content;
@@ -128,7 +129,7 @@ public partial class Elevator : RoomObject
         // It holds still through a door's passage, and while there is no ride and its door is not armed.
         if (door is { PassageBegun: true } || (journey.Status == ElevatorJourney.Stage.None && !journey.DoorArmed))
             return;
-        bool fast = Game.Settings.CartridgePlay.Allows(session, Game.Settings.PlayerSettings.FastElevators);
+        bool fast = Game.Settings.CartridgePlay.Allows(session, session.Configuration.Get<Game.Settings.PlaySettings>().FastElevators);
         switch (journey.Status)
         {
             case ElevatorJourney.Stage.None:

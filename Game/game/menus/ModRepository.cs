@@ -105,7 +105,7 @@ public static class ModRepository
             Tags = mod.Tags,
             Previews = mod.Previews,
         };
-        return InstalledMods.ManifestOf(described.Serialize());
+        return InstalledMods.Checked(described);
     }
 
     /// <summary>
@@ -178,7 +178,7 @@ public static class ModRepository
         }
 
         (described.Api, described.Requires, described.Conflicts) = (needs.Api, needs.Requires, needs.Conflicts);
-        File.WriteAllText(InstalledMods.PlaceIn(staging, InstalledMods.ManifestFile), InstalledMods.ManifestOf(described.Serialize()).Serialize());
+        File.WriteAllText(InstalledMods.PlaceIn(staging, InstalledMods.ManifestFile), InstalledMods.Checked(described).Serialize());
     }
 
     /// <summary>

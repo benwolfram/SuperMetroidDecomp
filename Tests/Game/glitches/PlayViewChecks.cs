@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Tests;
@@ -23,17 +24,17 @@ public sealed class PlayViewChecks
         PixelRect view = session.Camera.View;
 
         // The harness plays as the cartridge does, the player's TAS SYNC on.
-        Expect.True(PlayerSettings.TasSync.In(session.Settings), "the harness plays with TAS SYNC on");
+        Expect.True(session.Configuration.Get<PlaySettings>().TasSync, "the harness plays with TAS SYNC on");
         Expect.True(session.PlayView == view, "with TAS SYNC on, play goes by the camera's view");
 
-        PlayerSettings.TasSync.Set(session.Options.Settings, false);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = false });
         PixelRect wide = session.PlayView;
         Expect.True(wide.Left <= view.Left && wide.Right >= view.Right && wide.Top <= view.Top && wide.Bottom >= view.Bottom,
             "the view of play holds the camera's view");
         Expect.True(wide.Width > view.Width, "with TAS SYNC off, play goes by the wider display");
 
         // A game layer's TAS SYNC wins over the home layer's.
-        PlayerSettings.TasSync.Set(session.Options.Settings, true);
+        session.Configuration.Update<PlaySettings>(group => group with { TasSync = true });
         Expect.True(session.PlayView == view, "a game set to TAS SYNC plays by the camera's view");
     }
 }

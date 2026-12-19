@@ -51,8 +51,7 @@ public partial class TouchLayoutMode(GameMode over) : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         _back = Button("Back", "menu_back");
         _reset = Button("Reset", "menu_reset_to_default");
         AddChild(_screen);

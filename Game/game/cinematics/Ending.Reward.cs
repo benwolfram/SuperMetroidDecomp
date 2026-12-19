@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Actors.Components;
 using Engine.Content;
 using Engine.Core;
@@ -186,7 +187,7 @@ public partial class Ending
                     PixelText percentage = _percentage ?? throw NotEntered();
                     percentage.Text = $"{ItemsFound,3}%";
                     percentage.Visible = true;
-                    (_subtitle ?? throw NotEntered()).Visible = Data().LastWords.JapaneseSubtitle.Languages.Contains(LanguageSetting.CartridgeLanguageOf(Session));
+                    (_subtitle ?? throw NotEntered()).Visible = Data().LastWords.JapaneseSubtitle.Languages.Contains(Game.Settings.TextSettings.CartridgeLanguageOf(Session));
                     (_percentageShown, _wait) = (true, PercentageUpdates);
                     break;
                 }

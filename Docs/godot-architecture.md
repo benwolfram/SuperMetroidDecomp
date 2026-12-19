@@ -231,6 +231,13 @@ requires it.
   renderer the game started with and the controller pressed last are statics.
 - Dependencies are handed over when an object is built. No service locator, and no "world" object that exposes
   everything.
+- **Configuration.** All configuration is accessed from an instance of `IConfiguration` handed over by dependency
+  injection. Nothing reads configuration any other way. A distinct group of settings is a record of its own whose
+  properties are the settings, each with its default as its initial value, and it is the section named for its class:
+  `configuration.Get<DisplaySettings>()` reads it whole, and `configuration.Update<DisplaySettings>(...)` writes back what
+  a change of it changes, so that a setting never set keeps following its default. A value is never fetched by its name
+  for the game to go by. A value kept by a name it had before is read once at its group's path, the game saying where
+  (`GameDefinition.SettingNow`).
 - Shared code does not mean shared state. A movement routine can serve every actor while each keeps its own
   position.
 - **Random numbers.** Gameplay uses one shared generator and the order of draws matters. Cosmetic effects and
@@ -358,25 +365,39 @@ it is remembered.
 
 ## Input
 
-What the player does becomes what they want in five layers, each of which knows only the one before it (#5088):
+What the player does becomes what they want in five layers, each of which knows only the one before it, except that the
+scheme is also given Samus's state and the player's configuration (#5088):
 
 | Layer | What it is | Where |
 | --- | --- | --- |
 | Hardware | Which keys, buttons, axes and fingers are down, and which went down since the last update. | `DeviceInputSource`, Godot's own state of a controller (`GodotPad`) |
 | Layout | Those as named buttons, whatever the controller: the layout the player made for it, its face buttons where they lie, its sticks as one push each. For a touch screen, where each control laid over play stands, and its size, as the player has them. | `ControllerInput`, `TouchLayout` |
 | Mapping | The player's buttons for each input of the control scheme. | `InputMapping`, `TouchScheme.InputsOf` |
-| Scheme | What those inputs ask for: the intents. | `ControlScheme`, run by `ControlSchemes` |
-| Consumer | Whatever reads the intents: play, the menus, the pause screen, messages. | `GameInput` |
+| Scheme | What the player intends by those inputs, in the state Samus is in and with the player's configuration: the commands. | `ControlScheme`, run by `ControlSchemes` |
+| Consumer | Whatever carries out the commands: Samus, the menus, the pause screen, messages. | `GameInput` |
 
 - **Nothing past the schemes knows a button.** Play and the menus read intents (`GameAction`) alone. Only a page that binds
   buttons, or learns a controller, reads an earlier layer, and a screen shown while the game is not running.
-- **A control scheme** (`ControlScheme`) says which inputs it has, which is what the Mapping page lists, and once an update is
-  given what each is doing and answers intents. It keeps what state it needs and knows nothing of the game, so an intent is
-  a wish, and what comes of it is the consumer's to settle (`Samus.Settles`): whether she has the item, or is in the air.
-  One that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
+- **A control scheme** (`ControlScheme`) defines the inputs, which is what the Mapping page lists, and what the player
+  means by them. Once an update it is given what each input is doing, Samus's state, and the player's configuration
+  (`IConfiguration`, section Shared state and services), and it settles from them what the player intends: which presses,
+  in which state, trigger which action. The intent is the player's: down pressed while Samus is crouched means the player
+  wants the ball, and the scheme turns that into the command to roll up. It keeps what state of its own it needs.
+- **Samus does what the scheme tells her, and settles nothing of the controls.** She tracks her own state and carries out
+  the commands she is given; what a press does is the scheme's to decide. A command is not a suggestion she weighs. Were
+  Samus to settle input, the rules of the scheme and rules of her own would be reconciled inside the entity they control,
+  two responsibilities in one place; keeping every rule of the controls in the scheme is why the scheme is a layer of its own.
+- **A scheme works in two steps** (#5254). `ControlScheme.Step` answers what the player wants as the update's input is read;
+  `ControlScheme.Settle` settles that answer, with any touch scheme's laid over it, into the commands, asked once each played
+  update as the player's update begins, with `SchemeSituation`: what the game says of the player then (state, aim, facing,
+  form, whether a wall is within reach), which is what the rules of the controls are settled by. The game's schemes and a
+  mod's share the settling (`SamusScheme`); the scheme that settles an update is the one that read its input. Where the
+  cartridge has a press of down roll her up, the scheme commands `morph`, and the states roll up on that command.
+- A scheme that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
   while it does not.
-- **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. Samus
-  takes note of them and they are not among what is held, so that they break no code of actions held together. The game
+- **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. They
+  are the scheme's to settle into the commands it gives, as the rest of the player's configuration is, and they are not among
+  what is held, so that they break no code of actions held together. The game
   names them to the engine (`GameDefinition.Manners`), and whatever asks whether the player holds or pressed anything at
   all (`GameInput.AnyHeld`, `AnyPressed`), as a message waiting for a press does, leaves them out (#5230).
 - This game's own are CLASSIC, the cartridge's controls, and MODERN, for the player's buttons and for a touch screen
@@ -431,9 +452,9 @@ What the player does becomes what they want in five layers, each of which knows 
 - Play the player does not play, a demo, shows no controls on the screen (`PlayingMode.PlayerPlays`,
   `GameHud.ShowsControls`).
 - With the touch controls' jump, as Samus spins toward a wall within reach she jumps off it, turned from it, with no press
-  of the way away to ready the spin (#4853): too hard on a touch screen. The scheme asks for it (`easy_wall_jump`), and
-  she says whether there is a wall. For 300 ms after, the way away is held for her in place of whatever is held across
-  (#4854), in the input she plays by (`Samus.Settles`), so a thumb still toward the wall does not steer her back into it. Not
+  of the way away to ready the spin (#4853): too hard on a touch screen. The scheme settles it from her state, whether she
+  spins toward a wall within reach, and commands the jump (`easy_wall_jump`). For 300 ms after, the scheme commands the way
+  away in place of whatever is held across (#4854), so a thumb still toward the wall does not steer her back into it. Not
   while play is held to the cartridge's.
 - Turning to face a way without moving is an intent of its own (`GameAction.FaceLeft`, `FaceRight`, read as
   `Player.FaceAsked`): standing or crouched, the player turns as a tap of that way turns them, and does not walk.
@@ -650,7 +671,10 @@ placed from the `ShownView` and fills the display, not the standard screen.
   own. The tree, with the folders laid over it, is flattened whole as the library is made and again as other folders
   are laid (`Engine.Content.AssetTree`, #4883): the one file every path reads, and every data file's values laid key by
   key, are worked out then and held, and nothing is looked for on the disk to know what a path reads while the game
-  runs; a library reads the tree as it was when made. The session lays them before anything is read (`GameSession.LayMods`), and again whenever the mods or TAS SYNC
+  runs; a library reads the tree as it was when made. A data file's values are read once, into the class they are
+  written as, as they are first asked for, and that one is given every reader after (`ContentLibrary.Data`); a room's
+  file is read once into what makes the room, as Godot packs a scene, and every room built of it is made from that
+  (`RoomBuilder`). A tree laid over anew reads them again. The session lays them before anything is read (`GameSession.LayMods`), and again whenever the mods or TAS SYNC
   change; while play is held to the game's own, what changes play is not laid: a mod's
   own files, and each of its options, are judged apart, and a part with any file the game does not name as look or sound
   alone (`GameDefinition.IsLookOrSound`) is left out. A check, a recording played and a capture play

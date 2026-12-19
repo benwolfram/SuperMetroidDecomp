@@ -93,8 +93,7 @@ public sealed class MessageBoxStyle
     public static MessageBoxStyle Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new MessageBoxStyleData();
-        content.ReadData(path, data.Deserialize);
+        MessageBoxStyleData data = content.Data<MessageBoxStyleData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

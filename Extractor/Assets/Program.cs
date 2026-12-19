@@ -14,7 +14,8 @@ namespace SuperMetroid.RebirthAssets;
 /// <para>
 /// Usage: <c>SuperMetroidRebirthAssets --version</c> prints the version of the extractor, which tells the assets it
 /// makes from another build's. <c>SuperMetroidRebirthAssets --setup-words</c> prints the words the game's setup shows,
-/// in every language, as one object of JSON (<see cref="AssetExtraction.Engine.RebirthAssets.SetupWords"/>).
+/// in every language, as one object of JSON, each language's words by name under its name
+/// (<see cref="AssetExtraction.Engine.RebirthAssets.SetupWords"/>).
 /// <c>SuperMetroidRebirthAssets &lt;rom&gt; &lt;assets folder&gt;</c> makes the assets
 /// into the folder, printing each report of its progress as one line of JSON (the fields of
 /// <see cref="RebirthAssetsProgress"/>). The ROM is read and never changed.
@@ -38,6 +39,28 @@ internal static partial class Program
     /// <summary>The exit code that says the file given is not the supported ROM.</summary>
     private const int NotTheRom = 4;
 
+    /// <summary>The setup's words as it prints them for the game: one object of JSON, each language's words by name under its name.</summary>
+    private static string SetupWordsWritten()
+    {
+        var data = new Rebirth.Json.JsonWriter();
+        data.BeginObject();
+        foreach ((string language, IReadOnlyDictionary<string, string> words) in AssetExtraction.Engine.RebirthAssets.SetupWords())
+        {
+            data.Name(language);
+            data.BeginObject();
+            foreach ((string name, string text) in words)
+            {
+                data.Name(name);
+                data.String(text);
+            }
+
+            data.EndObject();
+        }
+
+        data.EndObject();
+        return data.ToString();
+    }
+
     /// <summary>Makes the assets behind the no-dialog process boundary and returns a failing exit code on error.</summary>
     private static int Main(string[] args)
     {
@@ -58,7 +81,7 @@ internal static partial class Program
 
             if (args is ["--setup-words"])
             {
-                Console.WriteLine(AssetExtraction.Engine.RebirthAssets.SetupWords());
+                Console.WriteLine(SetupWordsWritten());
                 return 0;
             }
 

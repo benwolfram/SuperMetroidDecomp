@@ -41,7 +41,30 @@ public sealed class ExtractorProgramAssets : ExtractorAssets
     }
 
     /// <inheritdoc/>
-    protected override string SetupWords() => Ask("--setup-words", "the setup's words");
+    /// <remarks>The program prints them as one object of JSON, each language's words by name under its name.</remarks>
+    /// <exception cref="JsonReadException">What it prints is not that, or gives a name twice.</exception>
+    protected override IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SetupWords()
+    {
+        var reader = new JsonReader(Ask("--setup-words", "the setup's words"));
+        var languages = new SortedDictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
+        reader.BeginObject();
+        while (reader.NextProperty(out string language))
+        {
+            var words = new Dictionary<string, string>(StringComparer.Ordinal);
+            reader.BeginObject();
+            while (reader.NextProperty(out string name))
+            {
+                if (!words.TryAdd(name, reader.ReadString()))
+                    throw reader.Twice();
+            }
+
+            if (!languages.TryAdd(language, words))
+                throw reader.Twice();
+        }
+
+        reader.End();
+        return languages;
+    }
 
     /// <inheritdoc/>
     public override void Make(string source, string folder, Engine.Shared.GameText words, IProgress<MakingProgress> steps)

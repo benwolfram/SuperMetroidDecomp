@@ -160,7 +160,7 @@ public partial class Recorder : Node
         public static Arguments Read(string[] arguments)
         {
             string? ffmpeg = null, video = null, sound = null, hashes = null, indexFile = null, movie = null, timeline = null;
-            int until = int.MaxValue, demos = int.MaxValue, darkness = Game.Settings.PlayerSettings.DefaultDarkness;
+            int until = int.MaxValue, demos = int.MaxValue, darkness = Game.Settings.DisplaySettings.DefaultDarkness;
             bool overlay = false, untilGiven = false, demosGiven = false, ending = false, showcase = false, lights = true, effects3D = true;
             for (int index = 0; index < arguments.Length; index++)
             {
@@ -203,8 +203,8 @@ public partial class Recorder : Node
                 throw new ArgumentException("--video is given with --ffmpeg, to encode it, and --sound, to write its sound to.");
             if (video is null && (ffmpeg is not null || sound is not null))
                 throw new ArgumentException("--ffmpeg and --sound are the video's; they are given with --video.");
-            if (darkness < 0 || darkness > Game.Settings.PlayerSettings.Darkness.Most)
-                throw new ArgumentException($"--darkness is from 0 to {Game.Settings.PlayerSettings.Darkness.Most}, not {darkness}.");
+            if (darkness < 0 || darkness > Game.Settings.DisplaySettings.FullLevel)
+                throw new ArgumentException($"--darkness is from 0 to {Game.Settings.DisplaySettings.FullLevel}, not {darkness}.");
             return new Arguments(
                 ffmpeg,
                 video,

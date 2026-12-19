@@ -202,8 +202,7 @@ public sealed class RandomizedPlayChecks
             room.Free();
             foreach (string layout in layouts)
             {
-                string graphics = "";
-                content.ReadData(layout, text => graphics = System.Text.Json.JsonDocument.Parse(text).RootElement.GetProperty("graphics").GetString()!);
+                string graphics = content.Data<Rebirth.Values.TerrainLayoutData>(layout).Graphics ?? "";
                 foreach (string look in new[] { $"{way}_closed", $"red_{way}_closed", $"green_{way}_closed", $"yellow_{way}_closed" })
                 {
                     using Image picture = content.DrawnWith(graphics).LoadTexture($"objects/door_cap/{ContentLibrary.GraphicsPlaceholder}/{look}.png").GetImage();

@@ -52,8 +52,7 @@ public partial class DudShot : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new DudShotValues();
-        content.ReadData(DataFile, values.Deserialize);
+        DudShotValues values = content.Data<DudShotValues>(DataFile);
         _values = values;
     }
 }
