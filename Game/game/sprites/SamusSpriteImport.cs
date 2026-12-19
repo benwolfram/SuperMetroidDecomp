@@ -145,13 +145,14 @@ public sealed class SamusSpriteImport
             if (pictures.Count == 0 || pictures.Any(picture => Frames[picture].All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0)))
                 continue;
 
+            int[][] composed = [.. pictures.Select(picture => Composed(picture, Frames[picture]))];
             for (int step = 0; step < rolled.Steps.Count; step++)
             {
                 if (rolled.Steps[step].Picture is not { } shown)
                     continue;
 
-                string picture = pictures[RollingPicture(step, rolled.Steps.Count, pictures.Count, side == "left")];
-                Write(folder, shown, Composed(picture, Frames[picture]), ColouringsOf(picture));
+                int picture = RollingPicture(step, rolled.Steps.Count, pictures.Count, side == "left");
+                Write(folder, shown, composed[picture], ColouringsOf(pictures[picture]));
             }
         }
     }
