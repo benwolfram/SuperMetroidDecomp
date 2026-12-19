@@ -1,6 +1,8 @@
 using Engine.Configuration;
 using Engine.Actors;
 using Engine.Content;
+using Engine.Shared;
+using Engine.World;
 using Game.Data;
 using Godot;
 
@@ -31,6 +33,12 @@ public partial class Samus
 
     /// <summary>The wall jump last counted, to tell a new one from the one going on; null with none under way.</summary>
     private WallJumpingState? _wallJumpSeen;
+
+    /// <summary>
+    /// Whether her wall jump made her body the screw attack this update: it stays the wall jump's though she lands
+    /// within the update, as the cartridge's pose did as she met the blocks in her way.
+    /// </summary>
+    private bool _wallJumpScrews;
 
     /// <summary>The pictures left of its launch, each held the longer in a liquid as any of hers is (#5060).</summary>
     private PictureCount _wallJumpLaunch;
@@ -74,11 +82,12 @@ public partial class Samus
     /// </summary>
     private void StrikeInWallJump()
     {
+        _wallJumpScrews = false;
         // With the rule the wall jump strikes from its first update, by what is switched on and the charge ($90:A734).
         if (State is WallJumpingState && Decides(Decisions.WallJumpStrikesAtOnce))
         {
             if (Inventory.Can(Abilities.ScrewAttack) && Power(HitKinds.ScrewAttack) is { } screwing)
-                screwing.IsActive = true;
+                (screwing.IsActive, _wallJumpScrews) = (true, true);
             else if (!Inventory.Can(Abilities.ScrewAttack) && ChargeReaches(Values.ChargedSpinUpdates) && Power(HitKinds.ChargedSpin) is { } spinning)
                 spinning.IsActive = true;
             return;
@@ -87,9 +96,27 @@ public partial class Samus
         if (State is not WallJumpingState || _wallJumpSpin == WallJumpSpin.None)
             return;
         if (_wallJumpSpin == WallJumpSpin.Screw && Power(HitKinds.ScrewAttack) is { } screw)
-            screw.IsActive = true;
+            (screw.IsActive, _wallJumpScrews) = (true, true);
         else if (_wallJumpSpin != WallJumpSpin.Screw && ChargeReaches(Values.ChargedSpinUpdates) && Power(HitKinds.ChargedSpin) is { } charged)
             charged.IsActive = true;
+    }
+
+    /// <summary>
+    /// A block a bomb breaks is broken by her body only as the cartridge's bomb block allows ($84:CE83): at the speed
+    /// booster's full count, in a shinespark, or in a spin jump's screw attack. A wall jump's screw attack is not one
+    /// of its poses, so it does not break such a block, though it strikes enemies, nor does it as she lands out of it.
+    /// Every other block her body's kinds break, it breaks.
+    /// </summary>
+    protected override bool BodyBreaks(BodyPower power, BlockType type)
+    {
+        if (!type.BrokenBy.Contains(new HitKind(HitKinds.Bomb)))
+            return true;
+        // With the rule the block goes by whether her body is an attack of the speed booster, the shinespark or the
+        // screw attack, as her movement left it (Redux's $84:CE83: contact damage 1 to 3). So a boost at full count
+        // whose movement stepped no dash, as she stands or falls, no longer breaks one, though it breaks speed blocks.
+        if (Decides(Decisions.BodyAttackBreaksBombBlocks))
+            return power.IsActive;
+        return !(power.Hit.Carries(new HitKind(HitKinds.ScrewAttack)) && _wallJumpScrews);
     }
 
     /// <summary>
