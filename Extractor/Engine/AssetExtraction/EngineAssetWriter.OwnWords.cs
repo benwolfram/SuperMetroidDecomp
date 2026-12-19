@@ -64,7 +64,7 @@ public sealed partial class EngineAssetWriter
         ["menu_about_style"] = "THE SET OF CONTROLS TO PLAY WITH.",
         ["menu_about_mapping"] = "CHOOSE WHICH BUTTON DOES WHAT.",
         ["menu_about_auto_run"] = "RUN WITHOUT HOLDING THE RUN BUTTON.",
-        ["menu_about_down_rolls_up"] = "PRESS DOWN WHILE CROUCHED TO ROLL INTO A BALL.",
+        ["menu_about_down_rolls_up"] = "DOWN ROLLS SAMUS INTO A BALL: CROUCHED, AIMING DOWN IN THE AIR OR OFF A WALL.",
         ["menu_about_haptics"] = "FEEL THE BIG EXPLOSIONS AS A RUMBLE.",
         ["menu_about_touch"] = "THE CONTROLS SHOWN ON THE TOUCH SCREEN.",
         ["menu_about_touch_controls"] = "SHOW BUTTONS ON THE TOUCH SCREEN.",

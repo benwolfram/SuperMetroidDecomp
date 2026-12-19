@@ -5,7 +5,7 @@ namespace Engine.Actors;
 
 /// <summary>
 /// Crouched on the ground: shorter, and keeping no speed across. Down again takes the low form, unless the game says it
-/// does not (<see cref="Player.DownFromCrouchCurls"/>); up stands; a press of
+/// does not (<see cref="Player.DownCurls"/>); up stands; a press of
 /// the direction behind turns the player round, still crouched; the direction ahead held stands them at once. A
 /// stand asked for where there is no room to stand is refused, and the player stays as they are: it was asked all
 /// the same, so nothing else is asked that update and their momentum is not ended.
@@ -43,7 +43,7 @@ public sealed class CrouchingState : PlayerState
         owner.AimFromInput();
         if (up)
             return owner.CanTakeForm(Player.Standing) ? owner.StandUp() : PlainCrouch(owner);
-        if (owner.MayCrawl && input.WasPressed(GameAction.Down) && owner.DownFromCrouchCurls)
+        if (owner.MayCrawl && input.WasPressed(GameAction.Down) && owner.DownCurls)
             return owner.TakeLowForm();
         if (owner.JumpPressed)
             return owner.CanTakeForm(owner.FormOr(Player.Jumping), aroundMiddle: true) ? new JumpingState() : PlainCrouch(owner);

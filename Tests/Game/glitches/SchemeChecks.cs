@@ -264,7 +264,7 @@ public sealed class SchemeChecks
     public void DownRollsUpIsOnByDefaultAndChangesNothing()
     {
         using GlitchPlay play = MorphPlay("MODERN");
-        Expect.False(PlayerSettings.DownKeepsCrouch.In(play.Session.Settings), "DOWN ROLLS UP is on by default");
+        Expect.False(PlayerSettings.DownNeverRollsUp.In(play.Session.Settings), "DOWN ROLLS UP is on by default");
         Expect.False(DownRollsUp.IsHeld(play.Session), "and not held, with MORPH on a button");
         Expect.True(DownRollsUp.Now(play.Session), "so down rolls her up");
         ExpectDownTwiceRollsHerUp(play, "on by default");
@@ -274,7 +274,7 @@ public sealed class SchemeChecks
     public void DownRollsUpOffKeepsHerCrouchedAndMorphRollsHerUp()
     {
         using GlitchPlay play = MorphPlay("MODERN");
-        PlayerSettings.DownKeepsCrouch.Set(play.Session.Options.Settings, true);
+        PlayerSettings.DownNeverRollsUp.Set(play.Session.Options.Settings, true);
         Expect.False(DownRollsUp.IsHeld(play.Session), "MORPH is on a button, so DOWN ROLLS UP may be off");
         Samus samus = play.Samus;
         PressDown(play);
@@ -292,7 +292,7 @@ public sealed class SchemeChecks
         using GlitchPlay play = MorphPlay("MODERN");
         GameSession session = play.Session;
         Expect.Equal("PRESS DOWN TWICE TO ROLL UP.", MorphBallsUse(session), "with DOWN ROLLS UP on, as the cartridge writes it");
-        PlayerSettings.DownKeepsCrouch.Set(session.Options.Settings, true);
+        PlayerSettings.DownNeverRollsUp.Set(session.Options.Settings, true);
         Expect.True(MorphBallsUse(session).EndsWith(" TO ROLL INTO A BALL.", StringComparison.Ordinal), $"turned off, MORPH's button, and not \"{MorphBallsUse(session)}\"");
 
         static string MorphBallsUse(GameSession session)
@@ -305,13 +305,42 @@ public sealed class SchemeChecks
         }
     }
 
+    /// <summary>
+    /// In a jump, down pressed twice, aiming her down and then again, rolls her up in the air, as on the cartridge; with DOWN
+    /// ROLLS UP off it only aims her down, and MORPH rolls her up there.
+    /// </summary>
+    [Check]
+    public void DownRollsUpOffKeepsHerOutOfTheBallInTheAir()
+    {
+        using (GlitchPlay on = MorphPlay("MODERN"))
+            Expect.True(DownTwiceInAJumpRollsHerUp(on), "on by default, down twice in a jump rolls her up");
+
+        using GlitchPlay off = MorphPlay("MODERN");
+        PlayerSettings.DownNeverRollsUp.Set(off.Session.Options.Settings, true);
+        Expect.False(DownTwiceInAJumpRollsHerUp(off), $"turned off, down twice in a jump leaves her in {off.Samus.State.GetType().Name}");
+        Hold(off, 1, "jump", "morph");
+        Expect.True(RollsUp(off.Samus), $"and MORPH rolls her up there, not into {off.Samus.State.GetType().Name}");
+
+        static bool DownTwiceInAJumpRollsHerUp(GlitchPlay play)
+        {
+            Hold(play, 8, "jump");
+            Hold(play, 1, "jump", "down");
+            Hold(play, 4, "jump");
+            Hold(play, 1, "jump", "down");
+            Expect.False(play.Samus.IsOnGround, "she is still in the air");
+            return RollsUp(play.Samus);
+        }
+
+        static bool RollsUp(Samus samus) => samus.State is CrawlingState || samus.State is ChangingPostureState { Then: CrawlingState };
+    }
+
     [Check]
     public void DownRollsUpIsHeldOnWhereNothingElseRollsHerUpAndUnderTasSync()
     {
         using (GlitchPlay classic = Play("CLASSIC"))
         {
             classic.Samus.Inventory.Grant(Equipment.MorphBall);
-            PlayerSettings.DownKeepsCrouch.Set(classic.Session.Options.Settings, true);
+            PlayerSettings.DownNeverRollsUp.Set(classic.Session.Options.Settings, true);
             Expect.True(DownRollsUp.IsHeld(classic.Session), "CLASSIC has no MORPH: DOWN ROLLS UP is held on");
             ExpectDownTwiceRollsHerUp(classic, "CLASSIC, with it set off");
         }
@@ -319,13 +348,13 @@ public sealed class SchemeChecks
         using (GlitchPlay unbound = Play("MODERN"))
         {
             unbound.Samus.Inventory.Grant(Equipment.MorphBall);
-            PlayerSettings.DownKeepsCrouch.Set(unbound.Session.Options.Settings, true);
+            PlayerSettings.DownNeverRollsUp.Set(unbound.Session.Options.Settings, true);
             Expect.True(DownRollsUp.IsHeld(unbound.Session), "MODERN with MORPH on no button: DOWN ROLLS UP is held on");
             ExpectDownTwiceRollsHerUp(unbound, "MODERN with MORPH on no button, with it set off");
         }
 
         using GlitchPlay tasSync = MorphPlay("MODERN", tasSync: true);
-        PlayerSettings.DownKeepsCrouch.Set(tasSync.Session.Options.Settings, true);
+        PlayerSettings.DownNeverRollsUp.Set(tasSync.Session.Options.Settings, true);
         Expect.True(DownRollsUp.IsHeld(tasSync.Session), "TAS SYNC holds DOWN ROLLS UP on");
         ExpectDownTwiceRollsHerUp(tasSync, "TAS SYNC, with it set off and MORPH on a button");
     }

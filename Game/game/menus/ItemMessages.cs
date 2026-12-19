@@ -12,7 +12,7 @@ namespace Game.Menus;
 /// where a button uses it, how, in the control scheme played with (#4295, #5088) and with the buttons the player has
 /// (#4294). The words are the game's (<c>&lt;message&gt;_title</c>, <c>_description</c>, a line apiece, and
 /// <c>_controls</c>, or <c>_controls_</c> and the scheme's name where the schemes differ, which a mod gives for its own, and
-/// <c>_controls_auto_run</c> where AUTO RUN, #4290, changes them, <c>_controls_down_keeps_crouch</c> where DOWN ROLLS UP
+/// <c>_controls_auto_run</c> where AUTO RUN, #4290, changes them, <c>_controls_down_never_rolls_up</c> where DOWN ROLLS UP
 /// turned off does); in braces in them is what is drawn in place of words:
 /// <c>{icon}</c>, the item's icon, and the name of an input of the scheme's, the button it is on: the glyph of the cartridge's
 /// control it is on, as the cartridge's
@@ -145,10 +145,10 @@ public static class ItemMessages
     {
         GameText text = session.Text;
         ControlScheme scheme = session.Schemes.Play;
-        string autoRun = message + "_controls_auto_run", downKeepsCrouch = message + "_controls_down_keeps_crouch";
+        string autoRun = message + "_controls_auto_run", downNeverRollsUp = message + "_controls_down_never_rolls_up";
         string[] names =
         [
-            .. CartridgePlay.Allows(session, PlayerSettings.AutoRun) ? [autoRun] : (string[])[], .. DownRollsUp.Now(session) ? (string[])[] : [downKeepsCrouch],
+            .. CartridgePlay.Allows(session, PlayerSettings.AutoRun) ? [autoRun] : (string[])[], .. DownRollsUp.Now(session) ? (string[])[] : [downNeverRollsUp],
             $"{message}_controls_{scheme.Name.ToLowerInvariant()}", message + "_controls",
         ];
         return names.FirstOrDefault(name => text.Has(name) && Named(text.Get(name)).All(input => input == IconName || scheme.Has(input) || session.Schemes.Menus.Has(input)));

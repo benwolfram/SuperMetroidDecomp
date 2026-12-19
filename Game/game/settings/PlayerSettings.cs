@@ -262,11 +262,11 @@ public static class PlayerSettings
     public static readonly FlagSetting AutoRun = new("auto_run", fallback: false);
 
     /// <summary>
-    /// DOWN ROLLS UP turned off: down pressed while she is crouched keeps her crouched, and MORPH alone rolls her up. Off by
-    /// default, as on the cartridge, where down while crouched curls her into the ball. It takes effect only where the
-    /// player may still roll up some other way (<see cref="DownRollsUp"/>).
+    /// DOWN ROLLS UP turned off: down never rolls her up, in a crouch, in the air, out of a wall jump or in the quick
+    /// morph, and MORPH alone does. Off by default, as on the cartridge, where down curls her into the ball. It takes
+    /// effect only where the player may still roll up some other way (<see cref="DownRollsUp"/>).
     /// </summary>
-    public static readonly FlagSetting DownKeepsCrouch = new("down_keeps_crouch", fallback: false);
+    public static readonly FlagSetting DownNeverRollsUp = new("down_never_rolls_up", fallback: false);
 
     /// <summary>
     /// HAPTICS: the big explosions are felt, a rumble of the controller played on, or of a phone or handheld itself

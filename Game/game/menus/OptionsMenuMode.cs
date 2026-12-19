@@ -848,7 +848,7 @@ public partial class OptionsMenuMode : GameMode
     /// the style and MORPH's button may change while it is shown, and are said together.
     /// </summary>
     private OptionsRow DownRollsUpRow() =>
-        Toggle("menu_down_rolls_up", () => DownRollsUp.Now(Session), on => PlayerSettings.DownKeepsCrouch.Set(Session.Options.Settings, !on)) with
+        Toggle("menu_down_rolls_up", () => DownRollsUp.Now(Session), on => PlayerSettings.DownNeverRollsUp.Set(Session.Options.Settings, !on)) with
         {
             Locked = () => DownRollsUp.IsHeld(Session),
             HeldWhy = WordsIfHad(HeldToCartridge() ? "menu_held_tas_sync" : "menu_held_no_morph"),

@@ -51,7 +51,7 @@ public partial class Samus
             FallingState => true,
             WallStoppedState => Facing == Facing.Left && Aim == Aim.DiagonalDown,
             _ => false,
-        };
+        } && DownCurls;
 
     /// <summary>
     /// The count of updates her damage boost has lifted her for, which the patch keeps at $05D5: begun at nought by
