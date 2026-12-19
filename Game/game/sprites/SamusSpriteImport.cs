@@ -125,7 +125,8 @@ public sealed class SamusSpriteImport
     /// rolling pictures, so a sheet that draws its own ball would show the game's own in their place. Each is the sheet's
     /// own picture of the ball moving on the ground that the cartridge shows at that much of a whole turn: its rolling
     /// pictures, which turn it once round, shared out over the turn (not those of the ball standing still, which a sheet
-    /// may draw unturned). A name several steps show is the first's. A side the sheet does not draw every rolling picture
+    /// may draw unturned). The extractor names each step's picture by the step, so the names written stay those of the same
+    /// steps after an update. A side the sheet does not draw every rolling picture
     /// of stays the game's own, so that one roll never shows two balls.
     /// </summary>
     private void WriteBallRolled(string folder)
@@ -144,10 +145,9 @@ public sealed class SamusSpriteImport
             if (pictures.Count == 0 || pictures.Any(picture => Frames[picture].All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0)))
                 continue;
 
-            var written = new HashSet<string>(StringComparer.Ordinal);
             for (int step = 0; step < rolled.Steps.Count; step++)
             {
-                if (rolled.Steps[step].Picture is not { } shown || !written.Add(shown))
+                if (rolled.Steps[step].Picture is not { } shown)
                     continue;
 
                 string picture = pictures[RollingPicture(step, rolled.Steps.Count, pictures.Count, side == "left")];
