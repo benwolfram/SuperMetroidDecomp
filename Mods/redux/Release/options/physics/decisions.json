@@ -6,6 +6,7 @@
   "jump_gathers_unheard": true,
   "wall_jump_steered": true,
   "wall_jump_strikes_at_once": true,
+  "speed_glow_kept_to_its_colours": true,
   "safety_outlasts_attack": true,
   "heavy_spikes_hurt_unpowered": true,
   "boost_paced_by_stage": true,

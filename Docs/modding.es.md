@@ -280,7 +280,12 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
   Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops**, su **Quicksand**, su
   **Spazer + Plasma** y su **Reserve Tanks**, cada una una carpeta de archivos de datos que dan solo los valores que
-  Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`),
+  Redux cambia. Physics, desde la versión 2.1.0 del juego, responde que sí a la decisión
+  `speed_glow_kept_to_its_colours` (`decisions.json`): al dejar en el aire el giro de un screw attack a impulso
+  completo, el brillo de su speed booster sigue desde el lugar que el brillo del screw attack dejó en los colores que
+  los dos comparten, y no pasa de su color más brillante (el $91:DA89 de Redux). El del cartucho sigue leyendo más allá
+  de sus cuatro, así que durante cuatro actualizaciones ella puede mostrar colores que no son suyos: los del speed
+  booster del traje siguiente o, con el Gravity Suit, negro o colores sueltos. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`),
   así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión
   2.1.0 del juego, como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la
   `diagonal_speed` propias de cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de

@@ -106,6 +106,13 @@ public sealed partial class EngineAssetWriter
             var written = new SamusGlowData { Steps = steps };
             if (cycle is not null)
                 written.LoopsFrom = lead.Count;
+            // The Speed Booster's glow reads its table at the place the Screw Attack's leaves, past its end too, each
+            // held as long as its own colourings are: the cartridge's one timer ($91:DA7B).
+            if (glow.Glow is SamusGlow.SpeedBoosterRising && glow.Suit is { } pastSuit)
+            {
+                written.PastEnd = [.. Enumerable.Range(0, SamusShadeDefinitions.FullBodyCycles.SpeedBoosterPastEndShades).Select(step =>
+                    new SamusGlowStepData { Shade = Shade(SamusShades.SpeedBoosterPastEnd(pastSuit, step)), Updates = steps[^1].Updates })];
+            }
             glows.Add(EngineSheets.FileName(glow.Glow.ToString()) + (glow.Suit is { } suit ? "_" + SuitName(suit) : ""), written);
         }
 

@@ -201,6 +201,411 @@ public sealed class ReduxPhysicsChecks
             Expect.True(play.Samus.Decides(Decisions.HeavySpikesHurtUnpowered), "on, they hurt");
     }
 
+    /// <summary>
+    /// Leaving a screw attack's spin in the air at full boost, the speed booster's glow goes on from the place the screw
+    /// attack's left in the colourings they share. On the cartridge, where that is past the boost's four, she shows for
+    /// four updates the colours its table reads past its end ($91:DA89); under Redux it goes no further than its last.
+    /// Spins of different lengths leave the place at each of the screw attack's six.
+    /// </summary>
+    [Check]
+    public void UnderReduxTheSpeedGlowKeepsToItsColoursOutOfAScrewAttack()
+    {
+        Expect.Equal("4 4", string.Join(" ", PastEndUpdates(redux: false)), "on the cartridge each of the two colourings past the end shows for four updates");
+        Expect.Equal("", string.Join(" ", PastEndUpdates(redux: true)), "under Redux none shows");
+    }
+
+    /// <summary>
+    /// The updates each colouring past the end of the boost's glow is shown for in a row, leaving spins of a dozen
+    /// lengths, one count for each such colouring met.
+    /// </summary>
+    private static List<int> PastEndUpdates(bool redux)
+    {
+        var shown = new List<int>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int held = 1; held <= 12; held++)
+        {
+            string? last = null;
+            int run = 0;
+            foreach (string colouring in ColouringsOutOfAScrewAttack(redux, held))
+            {
+                if (colouring == last)
+                {
+                    run++;
+                    continue;
+                }
+
+                if (last is not null && last.StartsWith("speed_booster_past_end_", StringComparison.Ordinal) && seen.Add(last))
+                    shown.Add(run);
+                (last, run) = (colouring, 1);
+            }
+        }
+
+        return shown;
+    }
+
+    /// <summary>
+    /// Leaving a screw attack's spin in the air at full boost, the speed booster's glow goes on from the place after the
+    /// one the screw attack's glow showed last, which wraps from the last of its six to its first ($91:D9B2): spins of
+    /// eight lengths, ending on each of its six, have the boost's glow begin with the colouring of that place, its
+    /// table read past its end on the cartridge at places four and five ($91:DA89).
+    /// </summary>
+    [Check]
+    public void OutOfAScrewAttackTheSpeedGlowReadsOnFromWhereTheScrewAttacksLeftOff()
+    {
+        Expect.Equal("1 2 3 past_end_0 past_end_1 0 1 2", FirstSpeedColourings(redux: false), "on the cartridge");
+        Expect.Equal("1 2 3 3 3 0 1 2", FirstSpeedColourings(redux: true), "under Redux, which keeps to the boost's four");
+    }
+
+    /// <summary>The first colouring of the boost's glow after spins of five to twelve updates, without its suit's name.</summary>
+    private static string FirstSpeedColourings(bool redux) => string.Join(" ", Enumerable.Range(5, 8).Select(held =>
+        ColouringsOutOfAScrewAttack(redux, held).First(colouring => colouring.StartsWith("speed_booster_", StringComparison.Ordinal))
+            .Replace("speed_booster_", "", StringComparison.Ordinal).Replace("power_", "", StringComparison.Ordinal)));
+
+    /// <summary>
+    /// Runs her to full boost with the screw attack switched on, spins her off the ground for <paramref name="held"/>
+    /// updates and has her shoot to leave it in the air, still boosting: the colouring she shows on each update after.
+    /// </summary>
+    private static List<string> ColouringsOutOfAScrewAttack(bool redux, int held)
+    {
+        using GlitchPlay play = RunToFullBoost(redux, $"redux_speed_glow_{redux}_{held}", Equipment.ScrewAttack);
+        Samus samus = play.Samus;
+        var dash = new GameAction(samus.Values.DashAction);
+        for (int update = 0; update < held; update++)
+            play.Step(GameAction.Right, dash, GameAction.Jump);
+        if (samus.State is not SpinJumpingState)
+            throw new CheckFailedException($"Jumping at full boost she is in {samus.State.GetType().Name}, not a spin (Redux {redux}).");
+        var colourings = new List<string>();
+        for (int update = 0; update < Most && samus.IsBoosting; update++)
+        {
+            play.Step(update == 0 ? [GameAction.Right, dash, GameAction.Jump, GameAction.Attack] : [GameAction.Right, dash, GameAction.Jump]);
+            colourings.Add(samus.Colours.Suit);
+        }
+
+        return colourings;
+    }
+
+    /// <summary>
+    /// At full charge and full boost the charge's pulse shows on the updates the boost's glow keeps her colours as
+    /// they are, the boost's colouring on the update it moves on: the cartridge loads the pulse before the boost's glow,
+    /// which loads nothing in between ($91:D9B2).
+    /// </summary>
+    [Check]
+    public void AtFullChargeTheBoostsGlowLetsThePulseShowInBetween()
+    {
+        using GlitchPlay play = RunToFullBoost(redux: false, "speed_glow_charge_pulse", Equipment.ChargeBeam, GameAction.Attack);
+        Samus samus = play.Samus;
+        var dash = new GameAction(samus.Values.DashAction);
+        var shown = new List<string>();
+        for (int update = 0; update < 16 && samus.IsBoosting; update++)
+        {
+            play.Step(GameAction.Right, dash, GameAction.Attack);
+            shown.Add(samus.Colours.Suit);
+        }
+
+        Expect.Equal(16, shown.Count, "she boosts for sixteen updates");
+        string Kind(string colouring) => colouring.StartsWith("speed_booster_", StringComparison.Ordinal) ? "boost"
+            : colouring.StartsWith("charge_", StringComparison.Ordinal) ? "pulse" : colouring;
+        Expect.Equal(string.Join(" ", Enumerable.Repeat("pulse pulse pulse boost", 4)), string.Join(" ", shown.Select(Kind)),
+            "the boost's colouring every fourth update, the pulse's in between");
+    }
+
+    /// <summary>
+    /// Play resumed with the speed booster switched off starts the place the screw attack's glow and the boost's share
+    /// over ($91:E633): her spin's glow begins again from its first colouring.
+    /// </summary>
+    [Check]
+    public void SwitchingTheSpeedBoosterOffStartsTheScrewAttacksGlowOver()
+    {
+        using GlitchPlay play = Play("screw_glow_booster_off");
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.SpeedBooster);
+        samus.Inventory.Grant(Equipment.ScrewAttack);
+        for (int update = 0; update < 4; update++)
+            play.Step(GameAction.Right);
+        var screw = new List<string>();
+        for (int update = 0; update < Most && screw.Count < 4; update++)
+        {
+            play.Step(GameAction.Right, GameAction.Jump);
+            if (samus.Colours.Suit.StartsWith("screw_attack_", StringComparison.Ordinal))
+                screw.Add(samus.Colours.Suit);
+        }
+
+        Expect.Equal(4, screw.Distinct().Count(), $"her spin glows through four colourings: {string.Join(" ", screw)}");
+        samus.Inventory.Switch(Equipment.SpeedBooster, on: false);
+        samus.ReconcileAfterPause();
+        play.Step(GameAction.Right, GameAction.Jump);
+        Expect.True(samus.State is SpinJumpingState, "she is still spinning");
+        Expect.Equal(screw[0], samus.Colours.Suit, "her spin's glow starts over");
+    }
+
+    /// <summary>
+    /// Leaving a screw attack's spin at full boost puts her suit's colours back as her pose changes ($91:F433): until
+    /// the boost's glow moves on she shows them, not the screw attack's last.
+    /// </summary>
+    [Check]
+    public void LeavingAScrewAttacksSpinPutsHerSuitBack()
+    {
+        var between = new List<string>();
+        for (int held = 5; held <= 12; held++)
+            between.AddRange(ColouringsOutOfAScrewAttack(redux: false, held).TakeWhile(colouring => !colouring.StartsWith("speed_booster_", StringComparison.Ordinal)));
+        Expect.True(between.Count > 0, "some spin leaves updates before the boost's glow moves on");
+        Expect.Equal("suit_power_0", string.Join(" ", between.Distinct()), "she shows her suit's colours until it does");
+    }
+
+    /// <summary>
+    /// Play resuming after a pause, and the item cancel dropping her charge, put her suit's colours on her at once
+    /// ($91:E633, $90:C545): on the updates the boost's glow keeps her colours, she then shows her suit's.
+    /// </summary>
+    [Check]
+    public void PlayResumingAndAnItemCancelPutHerSuitBack()
+    {
+        foreach (bool pause in new[] { true, false })
+        {
+            using GlitchPlay play = RunToFullBoost(redux: false, $"suit_back_{pause}");
+            Samus samus = play.Samus;
+            var dash = new GameAction(samus.Values.DashAction);
+            string before = samus.Colours.Suit;
+            for (int update = 0; update < 16 && (samus.Colours.Suit == before || !samus.Colours.Suit.StartsWith("speed_booster_", StringComparison.Ordinal)); update++)
+                play.Step(GameAction.Right, dash);
+            Expect.True(samus.Colours.Suit.StartsWith("speed_booster_", StringComparison.Ordinal), $"the boost's glow moves on: {samus.Colours.Suit}");
+            if (pause)
+            {
+                samus.ReconcileAfterPause();
+                play.Step(GameAction.Right, dash);
+            }
+            else
+            {
+                play.Step(GameAction.Right, dash, Actions.ItemCancel);
+            }
+
+            Expect.True(samus.IsBoosting, "she is still boosting");
+            Expect.Equal("suit_power_0", samus.Colours.Suit, pause ? "after the pause" : "after the item cancel");
+        }
+    }
+
+    /// <summary>
+    /// The update a charged shot's flash ends at full boost, she shows her suit's colours: the cartridge loads them and
+    /// skips the boost's glow that update ($91:D743).
+    /// </summary>
+    [Check]
+    public void TheUpdateAShotsFlashEndsShowsHerSuit()
+    {
+        using GlitchPlay play = RunToFullBoost(redux: false, "shot_flash_end", Equipment.ChargeBeam, GameAction.Attack);
+        Samus samus = play.Samus;
+        var dash = new GameAction(samus.Values.DashAction);
+        for (int update = 0; update < 8; update++)
+            play.Step(GameAction.Right, dash, GameAction.Attack);
+        var shown = new List<string>();
+        for (int update = 0; update < 24 && samus.IsBoosting; update++)
+        {
+            play.Step(GameAction.Right, dash);
+            shown.Add(samus.Colours.Suit);
+        }
+
+        static bool Flash(string colouring) => !colouring.StartsWith("speed_booster_", StringComparison.Ordinal)
+            && !colouring.StartsWith("charge_", StringComparison.Ordinal) && !colouring.StartsWith("suit_", StringComparison.Ordinal);
+        int last = shown.FindLastIndex(Flash);
+        Expect.True(last >= 0 && last + 1 < shown.Count, $"the shot's flash shows and ends: {string.Join(" ", shown)}");
+        Expect.Equal("suit_power_0", shown[last + 1], $"the update after its last: {string.Join(" ", shown)}");
+    }
+
+    /// <summary>
+    /// A screw attack's spin from shallow water glows while her feet are under the surface and her top above it: the
+    /// cartridge keeps her colours only with her top under it ($91:D9B5).
+    /// </summary>
+    [Check]
+    public void AScrewAttackGlowsWithHerTopAboveTheWater()
+    {
+        GlitchRoom room = GlitchRoom.Open("screw_shallow_water", 16, 16, (_, row) => row == 12) with { Liquid = ("liquids/water.json", 160) };
+        using GlitchPlay play = Play(room, PixelPosition.FromWhole(128, 171));
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.ScrewAttack);
+        for (int update = 0; update < 4; update++)
+            play.Step(GameAction.Right);
+        int glowing = 0;
+        var seen = new List<string>();
+        for (int update = 0; update < 40; update++)
+        {
+            play.Step(GameAction.Right, GameAction.Jump);
+            seen.Add($"{samus.State.GetType().Name}:{samus.Position.Y.Whole}:{samus.FeetAreInLiquid}:{samus.Colours.Suit}");
+            if (samus.FeetAreInLiquid && samus.Colours.Suit.StartsWith("screw_attack_", StringComparison.Ordinal))
+                glowing++;
+        }
+
+        Expect.True(glowing > 0, $"her screw attack glows with her feet in the water: {string.Join(" ", seen)}");
+    }
+
+    /// <summary>
+    /// Under Redux, which keeps her boost as she turns from a wall in a spin, a wall jump at full boost keeps her
+    /// colours as they are ($91:D9B2): her boost's glow, still rising as she leaves the wall, does not move on.
+    /// </summary>
+    [Check]
+    public void UnderReduxAWallJumpAtFullBoostKeepsHerColours()
+    {
+        // She reaches full boost 56 pixels short of the wall, so her glow is still rising as she meets it.
+        (GlitchPlay play, _) = SpinToAWall(redux: true, "redux_wall_jump_glow", 1653);
+        using (play)
+        {
+            Samus samus = play.Samus;
+            string ready = samus.Colours.Suit;
+            var shown = new List<string>();
+            for (int update = 0; update < 12; update++)
+            {
+                play.Step(GameAction.Left, GameAction.Jump);
+                Expect.True(samus.State is WallJumpingState && samus.IsBoosting, $"she wall jumps at full boost: {samus.State.GetType().Name}");
+                shown.Add(samus.Colours.Suit);
+            }
+
+            Expect.True(ready.StartsWith("speed_booster_", StringComparison.Ordinal), $"her boost glows as she turns: {ready}");
+            Expect.Equal(string.Join(" ", Enumerable.Repeat(ready, 12)), string.Join(" ", shown), "her colours through the wall jump");
+        }
+    }
+
+    /// <summary>
+    /// A screw attack's spin showing itself ready for a wall loads her suit's colours over a full charge's pulse
+    /// ($91:D9B2 after $91:D743): the cartridge's spin handler loads them after the pulse's.
+    /// </summary>
+    [Check]
+    public void ASpinReadyForAWallShowsHerSuitOverAFullCharge()
+    {
+        (GlitchPlay play, List<string> seen) = SpinToAWall(redux: false, "ready_spin_over_pulse", 48, Equipment.ScrewAttack, Equipment.ChargeBeam, GameAction.Attack);
+        using (play)
+        {
+            Expect.True(seen.Any(colouring => colouring.StartsWith("charge_", StringComparison.Ordinal)), $"her full charge's pulse shows: {string.Join(" ", seen)}");
+            Expect.Equal("suit_power_0", play.Samus.Colours.Suit, $"the spin ready for the wall: {string.Join(" ", seen.TakeLast(8))}");
+        }
+    }
+
+    /// <summary>
+    /// Turning in a screw attack's spin from a run ends her run's momentum, which starts the place the screw attack's
+    /// glow shares with the boost's over ($91:F624, $91:DE53): her spin's glow goes on from its first colouring.
+    /// </summary>
+    [Check]
+    public void TurningInAScrewAttacksSpinFromARunStartsItsGlowOver()
+    {
+        GlitchRoom room = GlitchRoom.Open("screw_spin_turn", 400, 16, (_, row) => row == 12);
+        using GlitchPlay play = Play(room, PixelPosition.FromWhole(48, 171));
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.SpeedBooster);
+        samus.Inventory.Grant(Equipment.ScrewAttack);
+        var dash = new GameAction(samus.Values.DashAction);
+        for (int update = 0; update < 24; update++)
+            play.Step(GameAction.Right, dash);
+        var screw = new List<string>();
+        for (int update = 0; update < Most && screw.Count < 3; update++)
+        {
+            play.Step(GameAction.Right, dash, GameAction.Jump);
+            if (samus.Colours.Suit.StartsWith("screw_attack_", StringComparison.Ordinal))
+                screw.Add(samus.Colours.Suit);
+        }
+
+        Expect.Equal(3, screw.Distinct().Count(), $"her spin glows through three colourings: {string.Join(" ", screw)}");
+        Expect.False(samus.IsBoosting, "she has not reached full boost");
+        var after = new List<string>();
+        for (int update = 0; update < 8 && !after.Any(colouring => colouring.StartsWith("screw_attack_", StringComparison.Ordinal)); update++)
+        {
+            play.Step(GameAction.Left, dash, GameAction.Jump);
+            after.Add(samus.Colours.Suit);
+        }
+
+        Expect.True(samus.State is SpinJumpingState && samus.Facing == Facing.Left, $"she turns in her spin, in {samus.State.GetType().Name}");
+        Expect.Equal(screw[0], after[^1], $"her spin's glow after the turn: {string.Join(" ", after)}");
+    }
+
+    /// <summary>
+    /// Taking up the X-ray scope at full boost, she keeps the boost's colours: the cartridge's handler for the scope
+    /// loads none of her suit's while it lasts ($91:DCB4).
+    /// </summary>
+    [Check]
+    public void TakingUpTheScopeAtFullBoostKeepsHerColours()
+    {
+        using GlitchPlay play = RunToFullBoost(redux: false, "scope_at_full_boost", Equipment.XrayScope);
+        Samus samus = play.Samus;
+        var dash = new GameAction(samus.Values.DashAction);
+        for (int update = 0; update < 16; update++)
+            play.Step(GameAction.Right, dash);
+        play.Step(GameAction.Right);
+        samus.Select(Equipment.XrayScope);
+        play.Step(GameAction.Right);
+        string boosted = samus.Colours.Suit;
+        Expect.True(boosted.StartsWith("speed_booster_", StringComparison.Ordinal), $"her boost glows: {boosted}");
+        var shown = new List<string>();
+        for (int update = 0; update < 8; update++)
+        {
+            play.Step(GameAction.Right, dash);
+            Expect.True(samus.State is XrayState, $"she takes up the scope, in {samus.State.GetType().Name}");
+            shown.Add(samus.Colours.Suit);
+        }
+
+        Expect.Equal(string.Join(" ", Enumerable.Repeat(boosted, 8)), string.Join(" ", shown), "her colours in the scope");
+    }
+
+    /// <summary>
+    /// Runs her right from <paramref name="startX"/> in a room walled at its right end, with the speed booster,
+    /// <paramref name="equipment"/> and <paramref name="held"/> held, spins at full boost from 64 pixels short of the
+    /// wall and turns her from it as she meets it, until her spin shows itself ready for it: the play, and the
+    /// colourings she showed on the way.
+    /// </summary>
+    private static (GlitchPlay Play, List<string> Seen) SpinToAWall(bool redux, string name, int startX, string? equipment = null, string? more = null, GameAction? held = null)
+    {
+        GlitchRoom room = GlitchRoom.Open(name, 120, 16, (column, row) => row == 12 || (column == 119 && row < 12));
+        GlitchPlay play = redux ? Play(room, PixelPosition.FromWhole(startX, 171), Profile) : Play(room, PixelPosition.FromWhole(startX, 171));
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.SpeedBooster);
+        foreach (string item in new[] { equipment, more }.OfType<string>())
+            samus.Inventory.Grant(item);
+        var dash = new GameAction(samus.Values.DashAction);
+        var seen = new List<string>();
+        int phase = 0;
+        for (int update = 0; update < 4 * Most; update++)
+        {
+            GameAction[] actions = phase switch
+            {
+                0 => [GameAction.Right, dash],
+                1 => [GameAction.Right, dash, GameAction.Jump],
+                _ => [GameAction.Left],
+            };
+            play.Step(held is { } action ? [.. actions, action] : actions);
+            seen.Add(samus.Colours.Suit);
+            if (phase == 0 && samus.IsBoosting && samus.Position.X.Whole >= 1840)
+                phase = 1;
+            else if (phase == 1 && samus.State is SpinJumpingState && samus.Position.X.Whole > 1884)
+                phase = 2;
+            else if (phase == 2 && samus.State is SpinJumpingState { CountedPicture: null })
+                return (play, seen);
+        }
+
+        play.Dispose();
+        throw new CheckFailedException($"Her spin did not show itself ready for the wall (Redux {redux}): {samus.State.GetType().Name} at {samus.Position.X.Whole}.");
+    }
+
+    /// <summary>
+    /// Runs her right to full boost in a long open room with the speed booster and <paramref name="equipment"/>,
+    /// holding <paramref name="held"/> as well.
+    /// </summary>
+    private static GlitchPlay RunToFullBoost(bool redux, string name, string? equipment = null, GameAction? held = null)
+    {
+        GlitchRoom room = GlitchRoom.Open(name, 400, 16, (_, row) => row == 12);
+        GlitchPlay play = redux ? Play(room, PixelPosition.FromWhole(48, 171), Profile) : Play(room, PixelPosition.FromWhole(48, 171));
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.SpeedBooster);
+        if (equipment is not null)
+            samus.Inventory.Grant(equipment);
+        var dash = new GameAction(samus.Values.DashAction);
+        for (int update = 0; !samus.IsBoosting; update++)
+        {
+            if (update > 4 * Most)
+            {
+                play.Dispose();
+                throw new CheckFailedException($"She did not boost within {4 * Most} updates (Redux {redux}).");
+            }
+
+            play.Step(held is { } action ? [GameAction.Right, dash, action] : [GameAction.Right, dash]);
+        }
+
+        return play;
+    }
+
     /// <summary>Her launch speeds with a dash of 3.75 pixels: a jump's and a wall jump's, the speed booster off and on.</summary>
     private static (Pixels Plain, Pixels Boosted, Pixels Wall, Pixels BoostedWall) Launches(bool profile)
     {

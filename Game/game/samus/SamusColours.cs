@@ -68,7 +68,7 @@ public sealed class SamusColours
         foreach ((string name, SamusGlowData glow) in data.Glows)
         {
             SamusGlow read = SamusGlow.From(glow);
-            foreach (SamusGlowStep step in read.Steps)
+            foreach (SamusGlowStep step in read.Steps.Concat(read.PastEnd))
                 Known(step.Shade);
             _glows[name] = read;
         }

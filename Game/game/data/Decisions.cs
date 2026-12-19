@@ -13,6 +13,9 @@ public static class Decisions
     /// <summary>A wall jump strikes with the screw attack or a charged spin from its first update (Redux's $90:A734).</summary>
     public static Decision WallJumpStrikesAtOnce { get; } = new("wall_jump_strikes_at_once");
 
+    /// <summary>Her speed booster's glow, taking up the place her screw attack's left in the colourings they share, goes no further than its own last (Redux's $91:DA89). The cartridge's reads on past its four, so leaving a screw attack's spin in the air at full boost she may show for four updates colours that are none of its own.</summary>
+    public static Decision SpeedGlowKeptToItsColours { get; } = new("speed_glow_kept_to_its_colours");
+
     /// <summary>A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten.</summary>
     public static Decision HeavySpikesHurtUnpowered { get; } = new("heavy_spikes_hurt_unpowered");
 
@@ -88,7 +91,8 @@ public static class Decisions
     /// <summary>Every one of them.</summary>
     public static IReadOnlyList<Decision> All { get; } =
     [
-        WallJumpStrikesAtOnce, HeavySpikesHurtUnpowered, BoostPacedByStage, BoostOutlastsSpinTurn, QuickMorph,
+        WallJumpStrikesAtOnce, SpeedGlowKeptToItsColours, HeavySpikesHurtUnpowered, BoostPacedByStage, BoostOutlastsSpinTurn,
+        QuickMorph,
         Backflip, DamageBoostLifts, Respin, JumpAddsHalfDash, SparkLaunchedAsHeld,
         SparkRunsOnFromSlopes, SparkCostsNothing, SparkCrashDrawsIn, SpinFreeInLiquid, GrappleLetsGoSpinning,
         InstantBomb, SuperMissileRecoil, DraygonLetsGoInDamageBoost, PassesFrozenEnemies, ReservesKeepTheRest,

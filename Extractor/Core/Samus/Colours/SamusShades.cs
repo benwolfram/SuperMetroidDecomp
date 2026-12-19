@@ -151,6 +151,12 @@ public static partial class SamusShades
         new($"{FullBodyCycleKeys[shade.Family]}{SuitKeys[shade.Suit]}", shade.Shade);
 
     /// <summary>
+    /// The suit under the colours the Speed Booster's glow reads <paramref name="step"/> places past the end of its
+    /// table in <paramref name="suit"/> (<see cref="SamusShadeDefinitions.FullBodyCycles.SpeedBoosterPastEndShades"/>).
+    /// </summary>
+    public static PictureShade SpeedBoosterPastEnd(SamusSuit suit, int step) => new($"SpeedBoosterPastEnd{SuitKeys[suit]}", step);
+
+    /// <summary>
     /// The suit under each of <paramref name="family"/>'s shades in <paramref name="suit"/>, from its first to its brightest
     /// (#2447).
     /// </summary>
