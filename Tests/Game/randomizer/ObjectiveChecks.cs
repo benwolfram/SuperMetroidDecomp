@@ -117,7 +117,7 @@ public sealed class ObjectiveChecks
     private static ContentLibrary Randomized()
     {
         ContentLibrary content = ContentLibrary.ForProject();
-        content.LayOver([Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "1.5.0")]);
+        content.LayOver([Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "Release", "1.5.0")]);
         return content;
     }
 }

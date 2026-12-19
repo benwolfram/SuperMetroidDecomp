@@ -9,7 +9,8 @@ namespace Game.Menus;
 /// project's does, in a folder <c>Mods</c> at its top: its version manifest, <c>Mods/mods.json</c>
 /// (<see cref="Rebirth.Values.ModRepositoryData"/>), names each mod and the versions of it there, each with the game
 /// versions it is made for, a range written as NuGet writes one; a version's files are in
-/// <c>Mods/&lt;id&gt;/&lt;version&gt;/</c>, laid out as a mod's are. A mod is offered at its newest version made for the
+/// <c>Mods/&lt;id&gt;/Release/&lt;version&gt;/</c>, laid out as a mod's are, beside whatever else of the mod is kept above
+/// <c>Release</c>, its tools and checks, which is never downloaded. A mod is offered at its newest version made for the
 /// running game. Everything is read at the repository's newest commit, of the project's own repository on the branch the
 /// running game was released from (<see cref="ProjectBranch"/>), so that what main holds for later games never reaches a
 /// released one.
@@ -18,6 +19,9 @@ public static class ModRepository
 {
     /// <summary>The folder at a repository's top that holds its mods.</summary>
     public const string Folder = "Mods";
+
+    /// <summary>The folder within a mod's of a repository that holds its versions, each by its number: all of it that is downloaded.</summary>
+    public const string Released = "Release";
 
     /// <summary>A repository's version manifest, in its <c>Mods</c> folder: every mod it holds, with each version of it.</summary>
     [Engine.Mods.ModFile(typeof(Rebirth.Values.ModRepositoryData))]
@@ -219,7 +223,7 @@ public static class ModRepository
     private static async Task<(string Within, Rebirth.Values.GitHubTreeData Folder)> VersionFolder(RepositoryMod mod, SceneTree frames)
     {
         string repository = mod.Repository;
-        string within = $"{Folder}/{mod.Id}/{mod.Manifest.Version}";
+        string within = $"{Folder}/{mod.Id}/{Released}/{mod.Manifest.Version}";
         string sha = mod.Tree;
         foreach (string step in within.Split('/'))
         {

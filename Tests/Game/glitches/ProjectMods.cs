@@ -38,7 +38,7 @@ public static class ProjectMods
             Rebirth.Values.RepositoryModData mod = manifest.Mods[id];
             (string version, string range) = mod.Versions.MaxBy(each => NuGetVersion.Parse(each.Key));
             Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, version, range, GitHub.Project);
-            string files = Path.Combine(top, id, version);
+            string files = Path.Combine(top, id, ModRepository.Released, version);
             mods.Install(staging => ModRepository.Fill(staging, described, Directory.EnumerateFiles(files, "*", SearchOption.AllDirectories)
                 .Select(file => (Path.GetRelativePath(files, file).Replace('\\', '/'), File.ReadAllBytes(file)))));
             if (on.FirstOrDefault(option => (described.Options ?? []).All(each => each.Id != option)) is { } unknown)

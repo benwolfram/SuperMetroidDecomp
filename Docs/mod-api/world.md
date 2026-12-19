@@ -271,7 +271,7 @@ An option of a mod: a part of it the player switches on and off on its own, on t
 
 ## ModRepositoryData
 
-A repository's version manifest, `Mods/mods.json`: each mod it holds, by its id, with the versions of it the repository holds and the game versions each is made for. A version's files are in `Mods/<id>/<version>/`. Games released before version 2.1.0 read it too, and refuse a name they do not know: none is ever added here. What a version needs beside it is in its own folder (mod needs data).
+A repository's version manifest, `Mods/mods.json`: each mod it holds, by its id, with the versions of it the repository holds and the game versions each is made for. A version's files are in `Mods/<id>/Release/<version>/`; what else is kept in `Mods/<id>/`, beside `Release`, is never downloaded. Games released before version 2.1.0 read it too, and refuse a name they do not know: none is ever added here. What a version needs beside it is in its own folder (mod needs data).
 
 | Value | Written as | What it is |
 | --- | --- | --- |

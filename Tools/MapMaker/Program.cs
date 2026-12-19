@@ -81,7 +81,7 @@ internal static partial class Program
         }
 
         string root = Root();
-        string modFolder = NewestMod(Path.Combine(root, "Mods", "randomizer"));
+        string modFolder = NewestMod(Path.Combine(root, "Mods", "randomizer", "Release"));
         string output = Path.Combine(modFolder, RandomizerSettings.MapsFile), making = Path.Combine(root, "tools", "map-maker", "making", "maps.json");
         var watch = Stopwatch.StartNew();
         ModelFiles files = ModelFiles.In(Path.Combine(root, "tools", "map-maker", "model"));

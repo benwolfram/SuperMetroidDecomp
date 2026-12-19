@@ -205,7 +205,8 @@ Mods/
 ```
 
 `Mods/mods.json`, the repository's version manifest, names each mod by its id, with each version of it and the game
-versions it is made for. A version's files are in `Mods/<id>/<version>/`.
+versions it is made for. A version's files are in `Mods/<id>/Release/<version>/`. Whatever else is kept in `Mods/<id>/`, beside
+`Release`, such as the mod's tools and tests, is never downloaded.
 
 ```json
 {

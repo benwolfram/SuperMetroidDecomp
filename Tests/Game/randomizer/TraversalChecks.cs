@@ -55,7 +55,7 @@ public sealed class TraversalChecks
                 { "from": "3", "to": "1", "requires": {{back}} }{{more}} ] } } }
             """);
         var content = ContentLibrary.ForProject();
-        content.LayOver([Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "1.5.0")]);
+        content.LayOver([Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "Release", "1.5.0")]);
         RandomizerSettings settings = RandomizerFiles.Settings(content);
         Reached reached = Traversal.Of(new LogicWorld(logic, static _ => (ExitRef?)null), Holdings.Starting(settings), settings);
         return reached.Places.Contains("it") ? "kept" : reached.Trapped.Contains("it") ? "trapped" : "none";

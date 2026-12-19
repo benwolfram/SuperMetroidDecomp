@@ -16,7 +16,7 @@ namespace Game.Tests.Randomizer;
 /// </summary>
 public sealed class RandomizerChecks
 {
-    private static readonly string ModFolder = Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "1.5.0");
+    private static readonly string ModFolder = Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "Release", "1.5.0");
 
     [Check]
     public void TheModGivesTheRandomizerAndTheGameAloneDoesNot()
