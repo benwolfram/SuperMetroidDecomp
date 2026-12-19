@@ -348,6 +348,9 @@ public partial class FxShots : Node
         ("randomizer_randomizer", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
         ("randomizer_randomizer_menutaps-drr", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 160),
         ("randomizer_randomizer_menutaps-cddddc", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 1500),
+        // Early Supers come into by its right door, from Brinstar Reserve Tank, the HUD as it is shown by default (#5251, #5252).
+        ("early_supers_right", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", -1, -1, Facing.Left, false, 90),
+        ("early_supers_left", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", -1, -1, Facing.Right, false, 90),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
