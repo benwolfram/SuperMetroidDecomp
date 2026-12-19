@@ -1,7 +1,7 @@
 # Shared
 
 The code the game shares with the programs beside it: the asset extractor (`../Extractor`), the map maker
-(`../Tools/MapMaker`) and the tools that check the project. Nothing here references Godot or the game, so each of those
+(`../Mods/randomizer/Tools/MapMaker`) and the tools that check the project. Nothing here references Godot or the game, so each of those
 programs builds and runs on .NET alone, and reads and writes the game's files exactly as the game does.
 
 ## What goes here

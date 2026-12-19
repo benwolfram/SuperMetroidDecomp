@@ -1,0 +1,580 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "MapMaker/1.0.0": {
+        "dependencies": {
+          "Rebirth.Core": "1.0.0",
+          "Rebirth.Randomizer": "1.0.0",
+          "TorchSharp-cuda-windows": "0.107.0"
+        },
+        "runtime": {
+          "MapMaker.dll": {}
+        }
+      },
+      "Google.Protobuf/3.21.9": {
+        "runtime": {
+          "lib/net5.0/Google.Protobuf.dll": {
+            "assemblyVersion": "3.21.9.0",
+            "fileVersion": "3.21.9.0",
+            "localPath": "Google.Protobuf.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64/2.10.0": {
+        "dependencies": {
+          "libtorch-cuda-12.8-win-x64-part1": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part10": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part2": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part3-primary": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part4": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part5-primary": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part6": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part7-primary": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part8": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part9-primary": "2.10.0"
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part1/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/c10.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/c10.dll"
+          },
+          "runtimes/win-x64/native/c10_cuda.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/c10_cuda.dll"
+          },
+          "runtimes/win-x64/native/caffe2_nvrtc.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/caffe2_nvrtc.dll"
+          },
+          "runtimes/win-x64/native/cublas64_12.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1284",
+            "localPath": "runtimes/win-x64/native/cublas64_12.dll"
+          },
+          "runtimes/win-x64/native/cudart64_12.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.12080",
+            "localPath": "runtimes/win-x64/native/cudart64_12.dll"
+          },
+          "runtimes/win-x64/native/cudnn64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "9.10.2.21",
+            "localPath": "runtimes/win-x64/native/cudnn64_9.dll"
+          },
+          "runtimes/win-x64/native/cudnn_engines_runtime_compiled64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "9.10.2.21",
+            "localPath": "runtimes/win-x64/native/cudnn_engines_runtime_compiled64_9.dll"
+          },
+          "runtimes/win-x64/native/cudnn_graph64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/cudnn_graph64_9.dll"
+          },
+          "runtimes/win-x64/native/nvrtc64_120_0.alt.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.9000",
+            "localPath": "runtimes/win-x64/native/nvrtc64_120_0.alt.dll"
+          },
+          "runtimes/win-x64/native/nvrtc64_120_0.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.9000",
+            "localPath": "runtimes/win-x64/native/nvrtc64_120_0.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part10/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cusolver64_11.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1173",
+            "localPath": "runtimes/win-x64/native/cusolver64_11.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part2/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cudnn_adv64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "9.10.2.21",
+            "localPath": "runtimes/win-x64/native/cudnn_adv64_9.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part3-primary/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "9.10.2.21",
+            "localPath": "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll"
+          },
+          "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll.sha": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll.sha"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part4/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cufft64_11.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1133",
+            "localPath": "runtimes/win-x64/native/cufft64_11.dll"
+          },
+          "runtimes/win-x64/native/cufftw64_11.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1133",
+            "localPath": "runtimes/win-x64/native/cufftw64_11.dll"
+          },
+          "runtimes/win-x64/native/cupti64_2025.1.1.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "2025.1.1.0",
+            "localPath": "runtimes/win-x64/native/cupti64_2025.1.1.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part5-primary/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cublasLt64_12.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1284",
+            "localPath": "runtimes/win-x64/native/cublasLt64_12.dll"
+          },
+          "runtimes/win-x64/native/cublasLt64_12.dll.sha": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/cublasLt64_12.dll.sha"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part6/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/curand64_10.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1039",
+            "localPath": "runtimes/win-x64/native/curand64_10.dll"
+          },
+          "runtimes/win-x64/native/cusolverMg64_11.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1173",
+            "localPath": "runtimes/win-x64/native/cusolverMg64_11.dll"
+          },
+          "runtimes/win-x64/native/libiomp5md.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "5.0.2025.910",
+            "localPath": "runtimes/win-x64/native/libiomp5md.dll"
+          },
+          "runtimes/win-x64/native/libiompstubs5md.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "5.0.2025.910",
+            "localPath": "runtimes/win-x64/native/libiompstubs5md.dll"
+          },
+          "runtimes/win-x64/native/nvToolsExt64_1.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/nvToolsExt64_1.dll"
+          },
+          "runtimes/win-x64/native/nvperf_host.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "2024.5.0.25044",
+            "localPath": "runtimes/win-x64/native/nvperf_host.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part7-primary/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cusparse64_12.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.1258",
+            "localPath": "runtimes/win-x64/native/cusparse64_12.dll"
+          },
+          "runtimes/win-x64/native/cusparse64_12.dll.sha": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/cusparse64_12.dll.sha"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part8/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cudnn_cnn64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "9.10.2.21",
+            "localPath": "runtimes/win-x64/native/cudnn_cnn64_9.dll"
+          },
+          "runtimes/win-x64/native/cudnn_heuristic64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/cudnn_heuristic64_9.dll"
+          },
+          "runtimes/win-x64/native/cudnn_ops64_9.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "9.10.2.21",
+            "localPath": "runtimes/win-x64/native/cudnn_ops64_9.dll"
+          },
+          "runtimes/win-x64/native/nvJitLink_120_0.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "6.14.11.9000",
+            "localPath": "runtimes/win-x64/native/nvJitLink_120_0.dll"
+          },
+          "runtimes/win-x64/native/nvrtc-builtins64_128.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/nvrtc-builtins64_128.dll"
+          },
+          "runtimes/win-x64/native/torch.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/torch.dll"
+          },
+          "runtimes/win-x64/native/torch_cpu.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/torch_cpu.dll"
+          },
+          "runtimes/win-x64/native/torch_global_deps.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/torch_global_deps.dll"
+          },
+          "runtimes/win-x64/native/uv.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/uv.dll"
+          },
+          "runtimes/win-x64/native/zlibwapi.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "1.2.3.0",
+            "localPath": "runtimes/win-x64/native/zlibwapi.dll"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part9-primary/2.10.0": {
+        "runtimeTargets": {
+          "runtimes/win-x64/native/torch_cuda.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/torch_cuda.dll"
+          },
+          "runtimes/win-x64/native/torch_cuda.dll.sha": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/torch_cuda.dll.sha"
+          }
+        }
+      },
+      "SharpZipLib/1.4.0": {
+        "runtime": {
+          "lib/net6.0/ICSharpCode.SharpZipLib.dll": {
+            "assemblyVersion": "1.4.0.12",
+            "fileVersion": "1.4.0.12",
+            "localPath": "ICSharpCode.SharpZipLib.dll"
+          }
+        }
+      },
+      "SkiaSharp/2.88.6": {
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "2.88.6",
+          "SkiaSharp.NativeAssets.macOS": "2.88.6"
+        },
+        "runtime": {
+          "lib/net6.0/SkiaSharp.dll": {
+            "assemblyVersion": "2.88.0.0",
+            "fileVersion": "2.88.6.0",
+            "localPath": "SkiaSharp.dll"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.macOS/2.88.6": {
+        "runtimeTargets": {
+          "runtimes/osx/native/libSkiaSharp.dylib": {
+            "rid": "osx",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/osx/native/libSkiaSharp.dylib"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.Win32/2.88.6": {
+        "runtimeTargets": {
+          "runtimes/win-arm64/native/libSkiaSharp.dll": {
+            "rid": "win-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-arm64/native/libSkiaSharp.dll"
+          },
+          "runtimes/win-x64/native/libSkiaSharp.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/libSkiaSharp.dll"
+          },
+          "runtimes/win-x86/native/libSkiaSharp.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x86/native/libSkiaSharp.dll"
+          }
+        }
+      },
+      "TorchSharp/0.107.0": {
+        "dependencies": {
+          "Google.Protobuf": "3.21.9",
+          "SharpZipLib": "1.4.0",
+          "SkiaSharp": "2.88.6"
+        },
+        "runtime": {
+          "lib/net8.0/TorchSharp.dll": {
+            "assemblyVersion": "0.107.0.0",
+            "fileVersion": "0.107.0.0",
+            "localPath": "TorchSharp.dll"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/linux-x64/native/libLibTorchSharp.so": {
+            "rid": "linux-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/linux-x64/native/libLibTorchSharp.so"
+          },
+          "runtimes/osx-arm64/native/libLibTorchSharp.dylib": {
+            "rid": "osx-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/osx-arm64/native/libLibTorchSharp.dylib"
+          },
+          "runtimes/win-arm64/native/LibTorchSharp.dll": {
+            "rid": "win-arm64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-arm64/native/LibTorchSharp.dll"
+          },
+          "runtimes/win-x64/native/LibTorchSharp.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win-x64/native/LibTorchSharp.dll"
+          }
+        }
+      },
+      "TorchSharp-cuda-windows/0.107.0": {
+        "dependencies": {
+          "TorchSharp": "0.107.0",
+          "libtorch-cuda-12.8-win-x64": "2.10.0"
+        }
+      },
+      "Rebirth.Core/1.0.0": {
+        "runtime": {
+          "Rebirth.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Rebirth.Randomizer/1.0.0": {
+        "dependencies": {
+          "Rebirth.Core": "1.0.0"
+        },
+        "runtime": {
+          "Rebirth.Randomizer.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "MapMaker/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Google.Protobuf/3.21.9": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-OTpFujTgkmqMLbg3KT7F/iuKi1rg6s5FCS2M9XcVLDn40zL8wgXm37CY/F6MeOEXKjdcnXGCN/h7oyMkVydVsg==",
+      "path": "google.protobuf/3.21.9",
+      "hashPath": "google.protobuf.3.21.9.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-w+TvceTLitFqO0ET356j7i18VsL6zXtMWaxF8QrzHuh1uOHa1v7E6TqXgnBtKNMvJBKsWC+s+PWw/1U2lgeVfA==",
+      "path": "libtorch-cuda-12.8-win-x64/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part1/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-5d3j0wlDAMShGHWebgfEHuRZjeM8UELMORfj/mCGY30hqt/vQhgRdpQCwXwYH3Zb7atEJMcUoMsTcjRV0vLINA==",
+      "path": "libtorch-cuda-12.8-win-x64-part1/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part1.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part10/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+Ch81/ZLT5FhPmn5kS+bxHacAwAERfeE8TI4r43Rz3ukVQRkJ66+8DDtAVHBqgP1yqrOX3X1ewdkaKqnm2Mpmg==",
+      "path": "libtorch-cuda-12.8-win-x64-part10/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part10.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part2/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KOga2oR8blzpbdiuAYWY0gECOVNzpHK5h+oXLf8Yk0JzjfW/aF2XRihurIQVMYTxH6KAKND4+c3zKHEoJPLagg==",
+      "path": "libtorch-cuda-12.8-win-x64-part2/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part2.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part3-primary/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-w6yA5jKKf1s/iIK1XbHA3IjTMkzg8UFZf6qGOuftwtGOVhU1UtFYhzXT6xU2pDu1S3tEADjam1wpdM9xCHG9jw==",
+      "path": "libtorch-cuda-12.8-win-x64-part3-primary/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part3-primary.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part4/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4Ai7KOmANGXP9mykVnRbIoUQDSDGcAN9UNG0TN2UUlUpXwdDg9c6H2wmeWmQ44NnlIaMNPEy865Qk1CnavU0XQ==",
+      "path": "libtorch-cuda-12.8-win-x64-part4/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part4.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part5-primary/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+IhpovoMlTTDpfoZom6xmksgJQO6LgqfSjsoGQCnxTcFBQ7RT98EOXIVJQd/MQ6PSEwELbd6atvFazs97co4Bg==",
+      "path": "libtorch-cuda-12.8-win-x64-part5-primary/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part5-primary.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part6/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jfEFRbOlJi3MkTBd/VrAChJgDBLg9q0q/8fXlRjWxwzXtQpevjnSeNrPZQsf2/YVnKgxb3/UfrF2O77MJ02+gA==",
+      "path": "libtorch-cuda-12.8-win-x64-part6/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part6.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part7-primary/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-21wWyvL6eEK9fHal2fmhhDqrXKgbgAR5XTWuUWEmS7P7NnvbsGy2+p351KxaUenjpPWi5N4SATmFigEtUtjQ1Q==",
+      "path": "libtorch-cuda-12.8-win-x64-part7-primary/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part7-primary.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part8/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+vnb5Th6VJ6Wf7z25NrV+XyvNIITmW1a8PiRcXfmj4eOnIcvt4ZiBHFuGR481pxobfjk1Y7oz6Kb1R7zkhAZow==",
+      "path": "libtorch-cuda-12.8-win-x64-part8/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part8.2.10.0.nupkg.sha512"
+    },
+    "libtorch-cuda-12.8-win-x64-part9-primary/2.10.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-YM+s6g2BYgKLIyw26Vh985/7NZSa9nKgM+r/wSvXeuJxVWZ3IzcgTBLTLkzY7msdPM7WTfYhSy8oPaBmiu0ksQ==",
+      "path": "libtorch-cuda-12.8-win-x64-part9-primary/2.10.0",
+      "hashPath": "libtorch-cuda-12.8-win-x64-part9-primary.2.10.0.nupkg.sha512"
+    },
+    "SharpZipLib/1.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-CdkbBSPIpHD8xBlu+8kDJiqc1Tf9iV89BObnqcvEbwysXSj5h1MfaeLgeeaxPZmi7CTJO8FDofBBNxBW0Vml7A==",
+      "path": "sharpziplib/1.4.0",
+      "hashPath": "sharpziplib.1.4.0.nupkg.sha512"
+    },
+    "SkiaSharp/2.88.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-wdfeBAQrEQCbJIRgAiargzP1Uy+0grZiG4CSgBnhAgcJTsPzlifIaO73JRdwIlT3TyBoeU9jEqzwFUhl4hTYnQ==",
+      "path": "skiasharp/2.88.6",
+      "hashPath": "skiasharp.2.88.6.nupkg.sha512"
+    },
+    "SkiaSharp.NativeAssets.macOS/2.88.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Sko9LFxRXSjb3OGh5/RxrVRXxYo48tr5NKuuSy6jB85GrYt8WRqVY1iLOLwtjPiVAt4cp+pyD4i30azanS64dw==",
+      "path": "skiasharp.nativeassets.macos/2.88.6",
+      "hashPath": "skiasharp.nativeassets.macos.2.88.6.nupkg.sha512"
+    },
+    "SkiaSharp.NativeAssets.Win32/2.88.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-7TzFO0u/g2MpQsTty4fyCDdMcfcWI+aLswwfnYXr3gtNS6VLKdMXPMeKpJa3pJSLnUBN6wD0JjuCe8OoLBQ6cQ==",
+      "path": "skiasharp.nativeassets.win32/2.88.6",
+      "hashPath": "skiasharp.nativeassets.win32.2.88.6.nupkg.sha512"
+    },
+    "TorchSharp/0.107.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-HGxs37FGN+JNuLiSeAqc6jGwjDuZepEkq7+FYv1ideNoYy1VsUpky9JEDKviwbR/vCXHLjOwdzHVzJv/snyLwA==",
+      "path": "torchsharp/0.107.0",
+      "hashPath": "torchsharp.0.107.0.nupkg.sha512"
+    },
+    "TorchSharp-cuda-windows/0.107.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WPL1z2cGVuCElYK1FRFRX9UZ9SXn+3+jZx3pMTSb9VyakY4KEbJwicPdLqILem4LCEtB27FQ6baL8H9jHKNF7Q==",
+      "path": "torchsharp-cuda-windows/0.107.0",
+      "hashPath": "torchsharp-cuda-windows.0.107.0.nupkg.sha512"
+    },
+    "Rebirth.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Rebirth.Randomizer/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

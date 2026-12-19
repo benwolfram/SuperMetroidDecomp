@@ -22,7 +22,7 @@
     <Compile Remove="../Engine/editor/**;addons/**" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The randomizer's logic, which the map maker (Tools/MapMaker) reckons with too, without Godot. -->
+    <!-- The randomizer's logic, which the map maker (Mods/randomizer/Tools/MapMaker) reckons with too, without Godot. -->
     <ProjectReference Include="../Shared/Randomizer/Rebirth.Randomizer.csproj" />
     <!-- What runs the code a mod carries (#4973), and Luau itself, linked in by the targets below. -->
     <ProjectReference Include="../Shared/Scripting/Rebirth.Scripting.csproj" />

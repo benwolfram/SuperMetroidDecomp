@@ -82,10 +82,10 @@ internal static partial class Program
 
         string root = Root();
         string modFolder = NewestMod(Path.Combine(root, "Mods", "randomizer", "Release"));
-        string output = Path.Combine(modFolder, RandomizerSettings.MapsFile), making = Path.Combine(root, "tools", "map-maker", "making", "maps.json");
+        string output = Path.Combine(modFolder, RandomizerSettings.MapsFile), making = Path.Combine(root, Own, "making", "maps.json");
         var watch = Stopwatch.StartNew();
-        ModelFiles files = ModelFiles.In(Path.Combine(root, "tools", "map-maker", "model"));
-        Scenes scenes = Scenes.Read(Path.Combine(root, "godot", "game", "world"), Path.Combine(root, "tools", "movie-trace", "legacy-definitions.json"));
+        ModelFiles files = ModelFiles.In(Path.Combine(root, Own, "model"));
+        Scenes scenes = Scenes.Read(Path.Combine(root, "Game", "game", "world"), Path.Combine(root, "Tests", "Tools", "MovieTrace", "legacy-definitions.json"));
         var world = new World(scenes, files.Rooms, LogicNames(Path.Combine(modFolder, "randomizer", "logic.json")));
         var graph = new StartGraph(files.StartWays, world, files.Rooms);
         string held = File.Exists(making) ? making : output;
@@ -190,15 +190,18 @@ internal static partial class Program
     }
 
     /// <summary>The repository: the folder above this program that holds the game's definition.</summary>
+    /// <summary>The map maker's own folder in the repository, beside the Randomizer mod's versions: its model and its work in hand.</summary>
+    private static readonly string Own = Path.Combine("Mods", "randomizer", "Tools", "MapMaker");
+
     private static string Root()
     {
         for (string? folder = AppContext.BaseDirectory; folder is not null; folder = Path.GetDirectoryName(folder))
         {
-            if (File.Exists(Path.Combine(folder, "godot", "game", "game_definition.tres")))
+            if (File.Exists(Path.Combine(folder, "Game", "game", "game_definition.tres")))
                 return folder;
         }
 
-        throw new InvalidOperationException($"No folder above {AppContext.BaseDirectory} holds godot/game/game_definition.tres.");
+        throw new InvalidOperationException($"No folder above {AppContext.BaseDirectory} holds Game/game/game_definition.tres.");
     }
 
     /// <summary>The newest version of the Randomizer mod in <paramref name="versions"/>, by its version number.</summary>

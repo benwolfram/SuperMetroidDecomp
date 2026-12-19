@@ -30,9 +30,9 @@ Tools/**/bin/
 Tools/**/obj/
 Tests/Tools/**/bin/
 Tests/Tools/**/obj/
-# Map Rando's trained model and room list, which the map maker fetches from its authors (Tools/MapMaker/ModelFiles.cs).
-/Tools/MapMaker/model/
-/Tools/MapMaker/making/
+# Map Rando's trained model and room list, which the map maker fetches from its authors (Mods/randomizer/Tools/MapMaker/ModelFiles.cs).
+/Mods/randomizer/Tools/MapMaker/model/
+/Mods/randomizer/Tools/MapMaker/making/
 Diagnostic/**/bin/
 Diagnostic/**/obj/
 *.csproj.user

@@ -1,0 +1,1357 @@
+{
+  "version": 4,
+  "targets": {
+    "net10.0": {
+      "Google.Protobuf/3.21.9": {
+        "type": "package",
+        "compile": {
+          "lib/net5.0/Google.Protobuf.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net5.0/Google.Protobuf.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64/2.10.0": {
+        "type": "package",
+        "dependencies": {
+          "libtorch-cuda-12.8-win-x64-part1": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part10": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part2": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part3-fragment1": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part3-primary": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part4": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part5-fragment1": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part5-fragment2": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part5-primary": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part6": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part7-fragment1": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part7-primary": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part8": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part9-fragment1": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part9-fragment2": "2.10.0",
+          "libtorch-cuda-12.8-win-x64-part9-primary": "2.10.0"
+        },
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part1/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part1.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part1.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/c10.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/c10_cuda.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/caffe2_nvrtc.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cublas64_12.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudart64_12.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudnn64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudnn_engines_runtime_compiled64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudnn_graph64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/nvrtc64_120_0.alt.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/nvrtc64_120_0.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part10/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part10.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part10.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cusolver64_11.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part2/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part2.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part2.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cudnn_adv64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part3-fragment1/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-fragment1.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-fragment1.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part3-primary/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-primary.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-primary.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll.sha": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part4/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part4.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part4.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cufft64_11.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cufftw64_11.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cupti64_2025.1.1.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part5-fragment1/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment1.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment1.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part5-fragment2/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment2.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment2.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part5-primary/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-primary.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-primary.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cublasLt64_12.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cublasLt64_12.dll.sha": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part6/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part6.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part6.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/curand64_10.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cusolverMg64_11.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/libiomp5md.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/libiompstubs5md.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/nvToolsExt64_1.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/nvperf_host.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part7-fragment1/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-fragment1.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-fragment1.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part7-primary/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-primary.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-primary.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cusparse64_12.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cusparse64_12.dll.sha": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part8/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part8.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part8.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/cudnn_cnn64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudnn_heuristic64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/cudnn_ops64_9.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/nvJitLink_120_0.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/nvrtc-builtins64_128.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/torch.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/torch_cpu.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/torch_global_deps.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/uv.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/zlibwapi.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part9-fragment1/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment1.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment1.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part9-fragment2/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment2.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment2.targets": {}
+        }
+      },
+      "libtorch-cuda-12.8-win-x64-part9-primary/2.10.0": {
+        "type": "package",
+        "build": {
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-primary.props": {},
+          "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-primary.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-x64/native/torch_cuda.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x64/native/torch_cuda.dll.sha": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "SharpZipLib/1.4.0": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/ICSharpCode.SharpZipLib.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/ICSharpCode.SharpZipLib.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
+      },
+      "SkiaSharp/2.88.6": {
+        "type": "package",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "2.88.6",
+          "SkiaSharp.NativeAssets.macOS": "2.88.6"
+        },
+        "compile": {
+          "lib/net6.0/SkiaSharp.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/SkiaSharp.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.macOS/2.88.6": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/_._": {}
+        },
+        "runtime": {
+          "lib/net6.0/_._": {}
+        },
+        "runtimeTargets": {
+          "runtimes/osx/native/libSkiaSharp.dylib": {
+            "assetType": "native",
+            "rid": "osx"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.Win32/2.88.6": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/_._": {}
+        },
+        "runtime": {
+          "lib/net6.0/_._": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win-arm64/native/libSkiaSharp.dll": {
+            "assetType": "native",
+            "rid": "win-arm64"
+          },
+          "runtimes/win-x64/native/libSkiaSharp.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x86/native/libSkiaSharp.dll": {
+            "assetType": "native",
+            "rid": "win-x86"
+          }
+        }
+      },
+      "TorchSharp/0.107.0": {
+        "type": "package",
+        "dependencies": {
+          "Google.Protobuf": "3.21.9",
+          "SharpZipLib": "1.4.0",
+          "SkiaSharp": "2.88.6"
+        },
+        "compile": {
+          "lib/net8.0/TorchSharp.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/TorchSharp.dll": {}
+        },
+        "build": {
+          "buildTransitive/net8.0/TorchSharp.props": {},
+          "buildTransitive/net8.0/TorchSharp.targets": {}
+        },
+        "runtimeTargets": {
+          "runtimes/linux-x64/native/libLibTorchSharp.so": {
+            "assetType": "native",
+            "rid": "linux-x64"
+          },
+          "runtimes/osx-arm64/native/libLibTorchSharp.dylib": {
+            "assetType": "native",
+            "rid": "osx-arm64"
+          },
+          "runtimes/win-arm64/native/LibTorchSharp.dll": {
+            "assetType": "native",
+            "rid": "win-arm64"
+          },
+          "runtimes/win-x64/native/LibTorchSharp.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          }
+        }
+      },
+      "TorchSharp-cuda-windows/0.107.0": {
+        "type": "package",
+        "dependencies": {
+          "TorchSharp": "0.107.0",
+          "libtorch-cuda-12.8-win-x64": "2.10.0"
+        },
+        "build": {
+          "buildTransitive/net8.0/TorchSharp-cuda-windows.props": {},
+          "buildTransitive/net8.0/TorchSharp-cuda-windows.targets": {}
+        }
+      },
+      "Rebirth.Core/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/Rebirth.Core.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Rebirth.Core.dll": {}
+        }
+      },
+      "Rebirth.Randomizer/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "Rebirth.Core": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Rebirth.Randomizer.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Rebirth.Randomizer.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Google.Protobuf/3.21.9": {
+      "sha512": "OTpFujTgkmqMLbg3KT7F/iuKi1rg6s5FCS2M9XcVLDn40zL8wgXm37CY/F6MeOEXKjdcnXGCN/h7oyMkVydVsg==",
+      "type": "package",
+      "path": "google.protobuf/3.21.9",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "google.protobuf.3.21.9.nupkg.sha512",
+        "google.protobuf.nuspec",
+        "lib/net45/Google.Protobuf.dll",
+        "lib/net45/Google.Protobuf.pdb",
+        "lib/net45/Google.Protobuf.xml",
+        "lib/net5.0/Google.Protobuf.dll",
+        "lib/net5.0/Google.Protobuf.pdb",
+        "lib/net5.0/Google.Protobuf.xml",
+        "lib/netstandard1.1/Google.Protobuf.dll",
+        "lib/netstandard1.1/Google.Protobuf.pdb",
+        "lib/netstandard1.1/Google.Protobuf.xml",
+        "lib/netstandard2.0/Google.Protobuf.dll",
+        "lib/netstandard2.0/Google.Protobuf.pdb",
+        "lib/netstandard2.0/Google.Protobuf.xml"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64/2.10.0": {
+      "sha512": "w+TvceTLitFqO0ET356j7i18VsL6zXtMWaxF8QrzHuh1uOHa1v7E6TqXgnBtKNMvJBKsWC+s+PWw/1U2lgeVfA==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part1/2.10.0": {
+      "sha512": "5d3j0wlDAMShGHWebgfEHuRZjeM8UELMORfj/mCGY30hqt/vQhgRdpQCwXwYH3Zb7atEJMcUoMsTcjRV0vLINA==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part1/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part1.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part1.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part1.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part1.nuspec",
+        "runtimes/win-x64/native/c10.dll",
+        "runtimes/win-x64/native/c10_cuda.dll",
+        "runtimes/win-x64/native/caffe2_nvrtc.dll",
+        "runtimes/win-x64/native/cublas64_12.dll",
+        "runtimes/win-x64/native/cudart64_12.dll",
+        "runtimes/win-x64/native/cudnn64_9.dll",
+        "runtimes/win-x64/native/cudnn_engines_runtime_compiled64_9.dll",
+        "runtimes/win-x64/native/cudnn_graph64_9.dll",
+        "runtimes/win-x64/native/nvrtc64_120_0.alt.dll",
+        "runtimes/win-x64/native/nvrtc64_120_0.dll"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part10/2.10.0": {
+      "sha512": "+Ch81/ZLT5FhPmn5kS+bxHacAwAERfeE8TI4r43Rz3ukVQRkJ66+8DDtAVHBqgP1yqrOX3X1ewdkaKqnm2Mpmg==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part10/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part10.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part10.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part10.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part10.nuspec",
+        "runtimes/win-x64/native/cusolver64_11.dll"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part2/2.10.0": {
+      "sha512": "KOga2oR8blzpbdiuAYWY0gECOVNzpHK5h+oXLf8Yk0JzjfW/aF2XRihurIQVMYTxH6KAKND4+c3zKHEoJPLagg==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part2/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part2.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part2.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part2.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part2.nuspec",
+        "runtimes/win-x64/native/cudnn_adv64_9.dll"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part3-fragment1/2.10.0": {
+      "sha512": "RuHDhW+gjBsLf5QGhJTdFnpPmlvnZcWsK51BgBFB1p/rLvFSqslmZf+Vueqj3ebY0VTXT5yEtcfAHgmGpbrJpg==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part3-fragment1/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-fragment1.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-fragment1.targets",
+        "fragments/win-x64/native/cudnn_engines_precompiled64_9.dll.fragment1",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part3-fragment1.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part3-fragment1.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part3-primary/2.10.0": {
+      "sha512": "w6yA5jKKf1s/iIK1XbHA3IjTMkzg8UFZf6qGOuftwtGOVhU1UtFYhzXT6xU2pDu1S3tEADjam1wpdM9xCHG9jw==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part3-primary/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-primary.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part3-primary.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part3-primary.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part3-primary.nuspec",
+        "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll",
+        "runtimes/win-x64/native/cudnn_engines_precompiled64_9.dll.sha"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part4/2.10.0": {
+      "sha512": "4Ai7KOmANGXP9mykVnRbIoUQDSDGcAN9UNG0TN2UUlUpXwdDg9c6H2wmeWmQ44NnlIaMNPEy865Qk1CnavU0XQ==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part4/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part4.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part4.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part4.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part4.nuspec",
+        "runtimes/win-x64/native/cufft64_11.dll",
+        "runtimes/win-x64/native/cufftw64_11.dll",
+        "runtimes/win-x64/native/cupti64_2025.1.1.dll"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part5-fragment1/2.10.0": {
+      "sha512": "6zBrYU1sUas2qdEb1BzSAyjTEmHQKdXLX+rmhm07KksoCmgDz2CHAWuxhwrofwM27k6thgx6HzRBPZikQ0vHXA==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part5-fragment1/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment1.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment1.targets",
+        "fragments/win-x64/native/cublasLt64_12.dll.fragment1",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part5-fragment1.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part5-fragment1.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part5-fragment2/2.10.0": {
+      "sha512": "sddwpDDls+YmlWc1IJeenP6dfoyv9cr3SyHM0xkoWxv+Z1DMNGjIwGZItMKQF9ehXR5l4B0C2m+pyqEIrHeHGQ==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part5-fragment2/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment2.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-fragment2.targets",
+        "fragments/win-x64/native/cublasLt64_12.dll.fragment2",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part5-fragment2.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part5-fragment2.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part5-primary/2.10.0": {
+      "sha512": "+IhpovoMlTTDpfoZom6xmksgJQO6LgqfSjsoGQCnxTcFBQ7RT98EOXIVJQd/MQ6PSEwELbd6atvFazs97co4Bg==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part5-primary/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-primary.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part5-primary.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part5-primary.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part5-primary.nuspec",
+        "runtimes/win-x64/native/cublasLt64_12.dll",
+        "runtimes/win-x64/native/cublasLt64_12.dll.sha"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part6/2.10.0": {
+      "sha512": "jfEFRbOlJi3MkTBd/VrAChJgDBLg9q0q/8fXlRjWxwzXtQpevjnSeNrPZQsf2/YVnKgxb3/UfrF2O77MJ02+gA==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part6/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part6.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part6.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part6.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part6.nuspec",
+        "runtimes/win-x64/native/curand64_10.dll",
+        "runtimes/win-x64/native/cusolverMg64_11.dll",
+        "runtimes/win-x64/native/libiomp5md.dll",
+        "runtimes/win-x64/native/libiompstubs5md.dll",
+        "runtimes/win-x64/native/nvToolsExt64_1.dll",
+        "runtimes/win-x64/native/nvperf_host.dll"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part7-fragment1/2.10.0": {
+      "sha512": "b4230e/5YxjM5rz8XlxvZXusdCtSR1NBiyhgpDFUyD5L2XEqTp+qIWReIT0l5b5y37plHPaI03MQeDBQ0Bihgg==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part7-fragment1/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-fragment1.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-fragment1.targets",
+        "fragments/win-x64/native/cusparse64_12.dll.fragment1",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part7-fragment1.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part7-fragment1.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part7-primary/2.10.0": {
+      "sha512": "21wWyvL6eEK9fHal2fmhhDqrXKgbgAR5XTWuUWEmS7P7NnvbsGy2+p351KxaUenjpPWi5N4SATmFigEtUtjQ1Q==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part7-primary/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-primary.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part7-primary.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part7-primary.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part7-primary.nuspec",
+        "runtimes/win-x64/native/cusparse64_12.dll",
+        "runtimes/win-x64/native/cusparse64_12.dll.sha"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part8/2.10.0": {
+      "sha512": "+vnb5Th6VJ6Wf7z25NrV+XyvNIITmW1a8PiRcXfmj4eOnIcvt4ZiBHFuGR481pxobfjk1Y7oz6Kb1R7zkhAZow==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part8/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part8.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part8.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part8.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part8.nuspec",
+        "runtimes/win-x64/native/cudnn_cnn64_9.dll",
+        "runtimes/win-x64/native/cudnn_heuristic64_9.dll",
+        "runtimes/win-x64/native/cudnn_ops64_9.dll",
+        "runtimes/win-x64/native/nvJitLink_120_0.dll",
+        "runtimes/win-x64/native/nvrtc-builtins64_128.dll",
+        "runtimes/win-x64/native/torch.dll",
+        "runtimes/win-x64/native/torch_cpu.dll",
+        "runtimes/win-x64/native/torch_global_deps.dll",
+        "runtimes/win-x64/native/uv.dll",
+        "runtimes/win-x64/native/zlibwapi.dll"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part9-fragment1/2.10.0": {
+      "sha512": "1y8Q69ONSz6ytEOaFK5ID1mcdCwHWVTLWR4Naz3BEQBy4SwYGCZ5D7Tw6LGeW3Kot/FBuScXJvVe+VeL7OWoJA==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part9-fragment1/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment1.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment1.targets",
+        "fragments/win-x64/native/torch_cuda.dll.fragment1",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part9-fragment1.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part9-fragment1.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part9-fragment2/2.10.0": {
+      "sha512": "xTeODAJ5bREBYVjOqfAqXb5FpTuoWuzdqBLkvdLSRcSf6mr0vzrSV3vMSwGgU3Onow6jnB4ICudq88CDOJ4deg==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part9-fragment2/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment2.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-fragment2.targets",
+        "fragments/win-x64/native/torch_cuda.dll.fragment2",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part9-fragment2.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part9-fragment2.nuspec"
+      ]
+    },
+    "libtorch-cuda-12.8-win-x64-part9-primary/2.10.0": {
+      "sha512": "YM+s6g2BYgKLIyw26Vh985/7NZSa9nKgM+r/wSvXeuJxVWZ3IzcgTBLTLkzY7msdPM7WTfYhSy8oPaBmiu0ksQ==",
+      "type": "package",
+      "path": "libtorch-cuda-12.8-win-x64-part9-primary/2.10.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-primary.props",
+        "buildTransitive/netstandard2.0/libtorch-cuda-12.8-win-x64-part9-primary.targets",
+        "lib/netstandard2.0/_._/empty.txt",
+        "libtorch-cuda-12.8-win-x64-part9-primary.2.10.0.nupkg.sha512",
+        "libtorch-cuda-12.8-win-x64-part9-primary.nuspec",
+        "runtimes/win-x64/native/torch_cuda.dll",
+        "runtimes/win-x64/native/torch_cuda.dll.sha"
+      ]
+    },
+    "SharpZipLib/1.4.0": {
+      "sha512": "CdkbBSPIpHD8xBlu+8kDJiqc1Tf9iV89BObnqcvEbwysXSj5h1MfaeLgeeaxPZmi7CTJO8FDofBBNxBW0Vml7A==",
+      "type": "package",
+      "path": "sharpziplib/1.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "images/sharpziplib-nuget-256x256.png",
+        "lib/net6.0/ICSharpCode.SharpZipLib.dll",
+        "lib/net6.0/ICSharpCode.SharpZipLib.pdb",
+        "lib/net6.0/ICSharpCode.SharpZipLib.xml",
+        "lib/netstandard2.0/ICSharpCode.SharpZipLib.dll",
+        "lib/netstandard2.0/ICSharpCode.SharpZipLib.pdb",
+        "lib/netstandard2.0/ICSharpCode.SharpZipLib.xml",
+        "lib/netstandard2.1/ICSharpCode.SharpZipLib.dll",
+        "lib/netstandard2.1/ICSharpCode.SharpZipLib.pdb",
+        "lib/netstandard2.1/ICSharpCode.SharpZipLib.xml",
+        "sharpziplib.1.4.0.nupkg.sha512",
+        "sharpziplib.nuspec"
+      ]
+    },
+    "SkiaSharp/2.88.6": {
+      "sha512": "wdfeBAQrEQCbJIRgAiargzP1Uy+0grZiG4CSgBnhAgcJTsPzlifIaO73JRdwIlT3TyBoeU9jEqzwFUhl4hTYnQ==",
+      "type": "package",
+      "path": "skiasharp/2.88.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "THIRD-PARTY-NOTICES.txt",
+        "interactive-extensions/dotnet/SkiaSharp.DotNet.Interactive.dll",
+        "lib/monoandroid1.0/SkiaSharp.dll",
+        "lib/monoandroid1.0/SkiaSharp.pdb",
+        "lib/monoandroid1.0/SkiaSharp.xml",
+        "lib/net462/SkiaSharp.dll",
+        "lib/net462/SkiaSharp.pdb",
+        "lib/net462/SkiaSharp.xml",
+        "lib/net6.0-android30.0/SkiaSharp.dll",
+        "lib/net6.0-android30.0/SkiaSharp.pdb",
+        "lib/net6.0-android30.0/SkiaSharp.xml",
+        "lib/net6.0-ios13.6/SkiaSharp.dll",
+        "lib/net6.0-ios13.6/SkiaSharp.pdb",
+        "lib/net6.0-ios13.6/SkiaSharp.xml",
+        "lib/net6.0-maccatalyst13.5/SkiaSharp.dll",
+        "lib/net6.0-maccatalyst13.5/SkiaSharp.pdb",
+        "lib/net6.0-maccatalyst13.5/SkiaSharp.xml",
+        "lib/net6.0-macos10.15/SkiaSharp.dll",
+        "lib/net6.0-macos10.15/SkiaSharp.pdb",
+        "lib/net6.0-macos10.15/SkiaSharp.xml",
+        "lib/net6.0-tizen7.0/SkiaSharp.dll",
+        "lib/net6.0-tizen7.0/SkiaSharp.pdb",
+        "lib/net6.0-tizen7.0/SkiaSharp.xml",
+        "lib/net6.0-tvos13.4/SkiaSharp.dll",
+        "lib/net6.0-tvos13.4/SkiaSharp.pdb",
+        "lib/net6.0-tvos13.4/SkiaSharp.xml",
+        "lib/net6.0/SkiaSharp.dll",
+        "lib/net6.0/SkiaSharp.pdb",
+        "lib/net6.0/SkiaSharp.xml",
+        "lib/netcoreapp3.1/SkiaSharp.dll",
+        "lib/netcoreapp3.1/SkiaSharp.pdb",
+        "lib/netcoreapp3.1/SkiaSharp.xml",
+        "lib/netstandard1.3/SkiaSharp.dll",
+        "lib/netstandard1.3/SkiaSharp.pdb",
+        "lib/netstandard1.3/SkiaSharp.xml",
+        "lib/netstandard2.0/SkiaSharp.dll",
+        "lib/netstandard2.0/SkiaSharp.pdb",
+        "lib/netstandard2.0/SkiaSharp.xml",
+        "lib/netstandard2.1/SkiaSharp.dll",
+        "lib/netstandard2.1/SkiaSharp.pdb",
+        "lib/netstandard2.1/SkiaSharp.xml",
+        "lib/tizen40/SkiaSharp.dll",
+        "lib/tizen40/SkiaSharp.pdb",
+        "lib/tizen40/SkiaSharp.xml",
+        "lib/uap10.0.10240/SkiaSharp.dll",
+        "lib/uap10.0.10240/SkiaSharp.pdb",
+        "lib/uap10.0.10240/SkiaSharp.xml",
+        "lib/uap10.0.16299/SkiaSharp.dll",
+        "lib/uap10.0.16299/SkiaSharp.pdb",
+        "lib/uap10.0.16299/SkiaSharp.xml",
+        "lib/xamarinios1.0/SkiaSharp.dll",
+        "lib/xamarinios1.0/SkiaSharp.pdb",
+        "lib/xamarinios1.0/SkiaSharp.xml",
+        "lib/xamarinmac2.0/SkiaSharp.dll",
+        "lib/xamarinmac2.0/SkiaSharp.pdb",
+        "lib/xamarinmac2.0/SkiaSharp.xml",
+        "lib/xamarintvos1.0/SkiaSharp.dll",
+        "lib/xamarintvos1.0/SkiaSharp.pdb",
+        "lib/xamarintvos1.0/SkiaSharp.xml",
+        "lib/xamarinwatchos1.0/SkiaSharp.dll",
+        "lib/xamarinwatchos1.0/SkiaSharp.pdb",
+        "lib/xamarinwatchos1.0/SkiaSharp.xml",
+        "skiasharp.2.88.6.nupkg.sha512",
+        "skiasharp.nuspec"
+      ]
+    },
+    "SkiaSharp.NativeAssets.macOS/2.88.6": {
+      "sha512": "Sko9LFxRXSjb3OGh5/RxrVRXxYo48tr5NKuuSy6jB85GrYt8WRqVY1iLOLwtjPiVAt4cp+pyD4i30azanS64dw==",
+      "type": "package",
+      "path": "skiasharp.nativeassets.macos/2.88.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "THIRD-PARTY-NOTICES.txt",
+        "build/net462/SkiaSharp.NativeAssets.macOS.targets",
+        "build/net6.0-macos10.15/SkiaSharp.NativeAssets.macOS.targets",
+        "build/xamarinmac2.0/SkiaSharp.NativeAssets.macOS.targets",
+        "buildTransitive/net462/SkiaSharp.NativeAssets.macOS.targets",
+        "buildTransitive/net6.0-macos10.15/SkiaSharp.NativeAssets.macOS.targets",
+        "buildTransitive/xamarinmac2.0/SkiaSharp.NativeAssets.macOS.targets",
+        "lib/net462/_._",
+        "lib/net6.0-macos10.15/_._",
+        "lib/net6.0/_._",
+        "lib/netcoreapp3.1/_._",
+        "lib/netstandard1.3/_._",
+        "lib/xamarinmac2.0/_._",
+        "runtimes/osx/native/libSkiaSharp.dylib",
+        "skiasharp.nativeassets.macos.2.88.6.nupkg.sha512",
+        "skiasharp.nativeassets.macos.nuspec"
+      ]
+    },
+    "SkiaSharp.NativeAssets.Win32/2.88.6": {
+      "sha512": "7TzFO0u/g2MpQsTty4fyCDdMcfcWI+aLswwfnYXr3gtNS6VLKdMXPMeKpJa3pJSLnUBN6wD0JjuCe8OoLBQ6cQ==",
+      "type": "package",
+      "path": "skiasharp.nativeassets.win32/2.88.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "THIRD-PARTY-NOTICES.txt",
+        "build/net462/SkiaSharp.NativeAssets.Win32.targets",
+        "buildTransitive/net462/SkiaSharp.NativeAssets.Win32.targets",
+        "lib/net462/_._",
+        "lib/net6.0/_._",
+        "lib/netcoreapp3.1/_._",
+        "lib/netstandard1.3/_._",
+        "runtimes/win-arm64/native/libSkiaSharp.dll",
+        "runtimes/win-x64/native/libSkiaSharp.dll",
+        "runtimes/win-x86/native/libSkiaSharp.dll",
+        "skiasharp.nativeassets.win32.2.88.6.nupkg.sha512",
+        "skiasharp.nativeassets.win32.nuspec"
+      ]
+    },
+    "TorchSharp/0.107.0": {
+      "sha512": "HGxs37FGN+JNuLiSeAqc6jGwjDuZepEkq7+FYv1ideNoYy1VsUpky9JEDKviwbR/vCXHLjOwdzHVzJv/snyLwA==",
+      "type": "package",
+      "path": "torchsharp/0.107.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "buildTransitive/net8.0/TorchSharp.props",
+        "buildTransitive/net8.0/TorchSharp.targets",
+        "lib/net8.0/TorchSharp.dll",
+        "lib/netstandard2.0/TorchSharp.dll",
+        "runtimes/linux-x64/native/libLibTorchSharp.so",
+        "runtimes/osx-arm64/native/libLibTorchSharp.dylib",
+        "runtimes/win-arm64/native/LibTorchSharp.dll",
+        "runtimes/win-x64/native/LibTorchSharp.dll",
+        "torchsharp.0.107.0.nupkg.sha512",
+        "torchsharp.nuspec"
+      ]
+    },
+    "TorchSharp-cuda-windows/0.107.0": {
+      "sha512": "WPL1z2cGVuCElYK1FRFRX9UZ9SXn+3+jZx3pMTSb9VyakY4KEbJwicPdLqILem4LCEtB27FQ6baL8H9jHKNF7Q==",
+      "type": "package",
+      "path": "torchsharp-cuda-windows/0.107.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE-LIBTORCH.txt",
+        "LICENSE.txt",
+        "buildTransitive/net8.0/TorchSharp-cuda-windows.props",
+        "buildTransitive/net8.0/TorchSharp-cuda-windows.targets",
+        "buildTransitive/netstandard2.0/TorchSharp-cuda-windows.props",
+        "buildTransitive/netstandard2.0/TorchSharp-cuda-windows.targets",
+        "lib/net8.0/_._/empty.txt",
+        "lib/netstandard2.0/_._/empty.txt",
+        "torchsharp-cuda-windows.0.107.0.nupkg.sha512",
+        "torchsharp-cuda-windows.nuspec"
+      ]
+    },
+    "Rebirth.Core/1.0.0": {
+      "type": "project",
+      "path": "../../../../Shared/Core/Rebirth.Core.csproj",
+      "msbuildProject": "../../../../Shared/Core/Rebirth.Core.csproj"
+    },
+    "Rebirth.Randomizer/1.0.0": {
+      "type": "project",
+      "path": "../../../../Shared/Randomizer/Rebirth.Randomizer.csproj",
+      "msbuildProject": "../../../../Shared/Randomizer/Rebirth.Randomizer.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net10.0": [
+      "Rebirth.Core >= 1.0.0",
+      "Rebirth.Randomizer >= 1.0.0",
+      "TorchSharp-cuda-windows >= 0.107.0"
+    ]
+  },
+  "packageFolders": {
+    "C:\\Users\\Service Account\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "C:\\Users\\Service Account\\SuperMetroidDecomp\\Mods\\randomizer\\Tools\\MapMaker\\MapMaker.csproj",
+      "projectName": "MapMaker",
+      "projectPath": "C:\\Users\\Service Account\\SuperMetroidDecomp\\Mods\\randomizer\\Tools\\MapMaker\\MapMaker.csproj",
+      "packagesPath": "C:\\Users\\Service Account\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Service Account\\SuperMetroidDecomp\\Mods\\randomizer\\Tools\\MapMaker\\obj\\",
+      "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
+      "configFilePaths": [
+        "C:\\Users\\Service Account\\SuperMetroidDecomp\\NuGet.Config",
+        "C:\\Users\\Service Account\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+      ],
+      "originalTargetFrameworks": [
+        "net10.0"
+      ],
+      "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
+        "C:\\Users\\Service Account\\SuperMetroidDecomp\\Game\\packages": {},
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net10.0": {
+          "framework": "net10.0",
+          "targetAlias": "net10.0",
+          "projectReferences": {
+            "C:\\Users\\Service Account\\SuperMetroidDecomp\\Shared\\Core\\Rebirth.Core.csproj": {
+              "projectPath": "C:\\Users\\Service Account\\SuperMetroidDecomp\\Shared\\Core\\Rebirth.Core.csproj"
+            },
+            "C:\\Users\\Service Account\\SuperMetroidDecomp\\Shared\\Randomizer\\Rebirth.Randomizer.csproj": {
+              "projectPath": "C:\\Users\\Service Account\\SuperMetroidDecomp\\Shared\\Randomizer\\Rebirth.Randomizer.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "allWarningsAsErrors": true,
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "all"
+      },
+      "SdkAnalysisLevel": "11.0.100"
+    },
+    "frameworks": {
+      "net10.0": {
+        "framework": "net10.0",
+        "targetAlias": "net10.0",
+        "dependencies": {
+          "TorchSharp-cuda-windows": {
+            "target": "Package",
+            "version": "[0.107.0, )"
+          }
+        },
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json",
+        "packagesToPrune": {
+          "Microsoft.CSharp": "(,4.7.32767]",
+          "Microsoft.VisualBasic": "(,10.4.32767]",
+          "Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "Microsoft.Win32.Registry": "(,5.0.32767]",
+          "runtime.any.System.Collections": "(,4.3.32767]",
+          "runtime.any.System.Diagnostics.Tools": "(,4.3.32767]",
+          "runtime.any.System.Diagnostics.Tracing": "(,4.3.32767]",
+          "runtime.any.System.Globalization": "(,4.3.32767]",
+          "runtime.any.System.Globalization.Calendars": "(,4.3.32767]",
+          "runtime.any.System.IO": "(,4.3.32767]",
+          "runtime.any.System.Reflection": "(,4.3.32767]",
+          "runtime.any.System.Reflection.Extensions": "(,4.3.32767]",
+          "runtime.any.System.Reflection.Primitives": "(,4.3.32767]",
+          "runtime.any.System.Resources.ResourceManager": "(,4.3.32767]",
+          "runtime.any.System.Runtime": "(,4.3.32767]",
+          "runtime.any.System.Runtime.Handles": "(,4.3.32767]",
+          "runtime.any.System.Runtime.InteropServices": "(,4.3.32767]",
+          "runtime.any.System.Text.Encoding": "(,4.3.32767]",
+          "runtime.any.System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "runtime.any.System.Threading.Tasks": "(,4.3.32767]",
+          "runtime.any.System.Threading.Timer": "(,4.3.32767]",
+          "runtime.aot.System.Collections": "(,4.3.32767]",
+          "runtime.aot.System.Diagnostics.Tools": "(,4.3.32767]",
+          "runtime.aot.System.Diagnostics.Tracing": "(,4.3.32767]",
+          "runtime.aot.System.Globalization": "(,4.3.32767]",
+          "runtime.aot.System.Globalization.Calendars": "(,4.3.32767]",
+          "runtime.aot.System.IO": "(,4.3.32767]",
+          "runtime.aot.System.Reflection": "(,4.3.32767]",
+          "runtime.aot.System.Reflection.Extensions": "(,4.3.32767]",
+          "runtime.aot.System.Reflection.Primitives": "(,4.3.32767]",
+          "runtime.aot.System.Resources.ResourceManager": "(,4.3.32767]",
+          "runtime.aot.System.Runtime": "(,4.3.32767]",
+          "runtime.aot.System.Runtime.Handles": "(,4.3.32767]",
+          "runtime.aot.System.Runtime.InteropServices": "(,4.3.32767]",
+          "runtime.aot.System.Text.Encoding": "(,4.3.32767]",
+          "runtime.aot.System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "runtime.aot.System.Threading.Tasks": "(,4.3.32767]",
+          "runtime.aot.System.Threading.Timer": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.debian.8-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.debian.9-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.fedora.23-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.fedora.24-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.27-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.fedora.28-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.opensuse.13.2-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.opensuse.42.1-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.opensuse.42.3-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.Apple": "(,4.3.32767]",
+          "runtime.osx.10.10-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.rhel.7-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.14.04-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.16.04-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography": "(,4.3.32767]",
+          "runtime.ubuntu.16.10-x64.runtime.native.System.Security.Cryptography.OpenSsl": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.Net.Http": "(,4.3.32767]",
+          "runtime.ubuntu.18.04-x64.runtime.native.System.Net.Security": "(,4.3.32767]",
+          "runtime.unix.Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "runtime.unix.System.Console": "(,4.3.32767]",
+          "runtime.unix.System.Diagnostics.Debug": "(,4.3.32767]",
+          "runtime.unix.System.IO.FileSystem": "(,4.3.32767]",
+          "runtime.unix.System.Net.Primitives": "(,4.3.32767]",
+          "runtime.unix.System.Net.Sockets": "(,4.3.32767]",
+          "runtime.unix.System.Private.Uri": "(,4.3.32767]",
+          "runtime.unix.System.Runtime.Extensions": "(,4.3.32767]",
+          "runtime.win.Microsoft.Win32.Primitives": "(,4.3.32767]",
+          "runtime.win.System.Console": "(,4.3.32767]",
+          "runtime.win.System.Diagnostics.Debug": "(,4.3.32767]",
+          "runtime.win.System.IO.FileSystem": "(,4.3.32767]",
+          "runtime.win.System.Net.Primitives": "(,4.3.32767]",
+          "runtime.win.System.Net.Sockets": "(,4.3.32767]",
+          "runtime.win.System.Runtime.Extensions": "(,4.3.32767]",
+          "runtime.win10-arm-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win10-arm64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win10-x64-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win10-x86-aot.runtime.native.System.IO.Compression": "(,4.0.32767]",
+          "runtime.win7-x64.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win7-x86.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "runtime.win7.System.Private.Uri": "(,4.3.32767]",
+          "runtime.win8-arm.runtime.native.System.IO.Compression": "(,4.3.32767]",
+          "System.AppContext": "(,4.3.32767]",
+          "System.Buffers": "(,5.0.32767]",
+          "System.Collections": "(,4.3.32767]",
+          "System.Collections.Concurrent": "(,4.3.32767]",
+          "System.Collections.Immutable": "(,10.0.32767]",
+          "System.Collections.NonGeneric": "(,4.3.32767]",
+          "System.Collections.Specialized": "(,4.3.32767]",
+          "System.ComponentModel": "(,4.3.32767]",
+          "System.ComponentModel.Annotations": "(,4.3.32767]",
+          "System.ComponentModel.EventBasedAsync": "(,4.3.32767]",
+          "System.ComponentModel.Primitives": "(,4.3.32767]",
+          "System.ComponentModel.TypeConverter": "(,4.3.32767]",
+          "System.Console": "(,4.3.32767]",
+          "System.Data.Common": "(,4.3.32767]",
+          "System.Data.DataSetExtensions": "(,4.4.32767]",
+          "System.Diagnostics.Contracts": "(,4.3.32767]",
+          "System.Diagnostics.Debug": "(,4.3.32767]",
+          "System.Diagnostics.DiagnosticSource": "(,10.0.32767]",
+          "System.Diagnostics.FileVersionInfo": "(,4.3.32767]",
+          "System.Diagnostics.Process": "(,4.3.32767]",
+          "System.Diagnostics.StackTrace": "(,4.3.32767]",
+          "System.Diagnostics.TextWriterTraceListener": "(,4.3.32767]",
+          "System.Diagnostics.Tools": "(,4.3.32767]",
+          "System.Diagnostics.TraceSource": "(,4.3.32767]",
+          "System.Diagnostics.Tracing": "(,4.3.32767]",
+          "System.Drawing.Primitives": "(,4.3.32767]",
+          "System.Dynamic.Runtime": "(,4.3.32767]",
+          "System.Formats.Asn1": "(,10.0.32767]",
+          "System.Formats.Tar": "(,10.0.32767]",
+          "System.Globalization": "(,4.3.32767]",
+          "System.Globalization.Calendars": "(,4.3.32767]",
+          "System.Globalization.Extensions": "(,4.3.32767]",
+          "System.IO": "(,4.3.32767]",
+          "System.IO.Compression": "(,4.3.32767]",
+          "System.IO.Compression.ZipFile": "(,4.3.32767]",
+          "System.IO.FileSystem": "(,4.3.32767]",
+          "System.IO.FileSystem.AccessControl": "(,4.4.32767]",
+          "System.IO.FileSystem.DriveInfo": "(,4.3.32767]",
+          "System.IO.FileSystem.Primitives": "(,4.3.32767]",
+          "System.IO.FileSystem.Watcher": "(,4.3.32767]",
+          "System.IO.IsolatedStorage": "(,4.3.32767]",
+          "System.IO.MemoryMappedFiles": "(,4.3.32767]",
+          "System.IO.Pipelines": "(,10.0.32767]",
+          "System.IO.Pipes": "(,4.3.32767]",
+          "System.IO.Pipes.AccessControl": "(,5.0.32767]",
+          "System.IO.UnmanagedMemoryStream": "(,4.3.32767]",
+          "System.Linq": "(,4.3.32767]",
+          "System.Linq.AsyncEnumerable": "(,10.0.32767]",
+          "System.Linq.Expressions": "(,4.3.32767]",
+          "System.Linq.Parallel": "(,4.3.32767]",
+          "System.Linq.Queryable": "(,4.3.32767]",
+          "System.Memory": "(,5.0.32767]",
+          "System.Net.Http": "(,4.3.32767]",
+          "System.Net.Http.Json": "(,10.0.32767]",
+          "System.Net.NameResolution": "(,4.3.32767]",
+          "System.Net.NetworkInformation": "(,4.3.32767]",
+          "System.Net.Ping": "(,4.3.32767]",
+          "System.Net.Primitives": "(,4.3.32767]",
+          "System.Net.Requests": "(,4.3.32767]",
+          "System.Net.Security": "(,4.3.32767]",
+          "System.Net.ServerSentEvents": "(,10.0.32767]",
+          "System.Net.Sockets": "(,4.3.32767]",
+          "System.Net.WebHeaderCollection": "(,4.3.32767]",
+          "System.Net.WebSockets": "(,4.3.32767]",
+          "System.Net.WebSockets.Client": "(,4.3.32767]",
+          "System.Numerics.Vectors": "(,5.0.32767]",
+          "System.ObjectModel": "(,4.3.32767]",
+          "System.Private.DataContractSerialization": "(,4.3.32767]",
+          "System.Private.Uri": "(,4.3.32767]",
+          "System.Reflection": "(,4.3.32767]",
+          "System.Reflection.DispatchProxy": "(,6.0.32767]",
+          "System.Reflection.Emit": "(,4.7.32767]",
+          "System.Reflection.Emit.ILGeneration": "(,4.7.32767]",
+          "System.Reflection.Emit.Lightweight": "(,4.7.32767]",
+          "System.Reflection.Extensions": "(,4.3.32767]",
+          "System.Reflection.Metadata": "(,10.0.32767]",
+          "System.Reflection.Primitives": "(,4.3.32767]",
+          "System.Reflection.TypeExtensions": "(,4.3.32767]",
+          "System.Resources.Reader": "(,4.3.32767]",
+          "System.Resources.ResourceManager": "(,4.3.32767]",
+          "System.Resources.Writer": "(,4.3.32767]",
+          "System.Runtime": "(,4.3.32767]",
+          "System.Runtime.CompilerServices.Unsafe": "(,7.0.32767]",
+          "System.Runtime.CompilerServices.VisualC": "(,4.3.32767]",
+          "System.Runtime.Extensions": "(,4.3.32767]",
+          "System.Runtime.Handles": "(,4.3.32767]",
+          "System.Runtime.InteropServices": "(,4.3.32767]",
+          "System.Runtime.InteropServices.RuntimeInformation": "(,4.3.32767]",
+          "System.Runtime.Loader": "(,4.3.32767]",
+          "System.Runtime.Numerics": "(,4.3.32767]",
+          "System.Runtime.Serialization.Formatters": "(,4.3.32767]",
+          "System.Runtime.Serialization.Json": "(,4.3.32767]",
+          "System.Runtime.Serialization.Primitives": "(,4.3.32767]",
+          "System.Runtime.Serialization.Xml": "(,4.3.32767]",
+          "System.Security.AccessControl": "(,6.0.32767]",
+          "System.Security.Claims": "(,4.3.32767]",
+          "System.Security.Cryptography.Algorithms": "(,4.3.32767]",
+          "System.Security.Cryptography.Cng": "(,5.0.32767]",
+          "System.Security.Cryptography.Csp": "(,4.3.32767]",
+          "System.Security.Cryptography.Encoding": "(,4.3.32767]",
+          "System.Security.Cryptography.OpenSsl": "(,5.0.32767]",
+          "System.Security.Cryptography.Primitives": "(,4.3.32767]",
+          "System.Security.Cryptography.X509Certificates": "(,4.3.32767]",
+          "System.Security.Principal": "(,4.3.32767]",
+          "System.Security.Principal.Windows": "(,5.0.32767]",
+          "System.Security.SecureString": "(,4.3.32767]",
+          "System.Text.Encoding": "(,4.3.32767]",
+          "System.Text.Encoding.CodePages": "(,10.0.32767]",
+          "System.Text.Encoding.Extensions": "(,4.3.32767]",
+          "System.Text.Encodings.Web": "(,10.0.32767]",
+          "System.Text.Json": "(,10.0.32767]",
+          "System.Text.RegularExpressions": "(,4.3.32767]",
+          "System.Threading": "(,4.3.32767]",
+          "System.Threading.AccessControl": "(,10.0.32767]",
+          "System.Threading.Channels": "(,10.0.32767]",
+          "System.Threading.Overlapped": "(,4.3.32767]",
+          "System.Threading.Tasks": "(,4.3.32767]",
+          "System.Threading.Tasks.Dataflow": "(,10.0.32767]",
+          "System.Threading.Tasks.Extensions": "(,5.0.32767]",
+          "System.Threading.Tasks.Parallel": "(,4.3.32767]",
+          "System.Threading.Thread": "(,4.3.32767]",
+          "System.Threading.ThreadPool": "(,4.3.32767]",
+          "System.Threading.Timer": "(,4.3.32767]",
+          "System.ValueTuple": "(,4.5.32767]",
+          "System.Xml.ReaderWriter": "(,4.3.32767]",
+          "System.Xml.XDocument": "(,4.3.32767]",
+          "System.Xml.XmlDocument": "(,4.3.32767]",
+          "System.Xml.XmlSerializer": "(,4.3.32767]",
+          "System.Xml.XPath": "(,4.3.32767]",
+          "System.Xml.XPath.XDocument": "(,5.0.32767]"
+        }
+      }
+    }
+  }
+}

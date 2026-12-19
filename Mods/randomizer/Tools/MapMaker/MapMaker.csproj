@@ -18,8 +18,8 @@
     <Using Include="Rebirth.Shared" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
-    <ProjectReference Include="../../Shared/Shared/Core.csproj" />
+    <ProjectReference Include="../../../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
+    <ProjectReference Include="../../../../Shared/Core/Rebirth.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Runs Map Rando's trained model, on the graphics card. -->

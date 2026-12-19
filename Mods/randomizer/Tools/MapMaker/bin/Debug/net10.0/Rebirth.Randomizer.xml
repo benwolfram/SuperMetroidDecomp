@@ -1,0 +1,1860 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Rebirth.Randomizer</name>
+    </assembly>
+    <members>
+        <member name="T:Game.Randomizer.BossFights">
+            <summary>
+            What a fight with each of the great bosses takes of the player, by how good at it the difficulty counts on them being, as Map
+            Rando reckons it (<c>boss_requirements.rs</c> of its <c>maprando-logic</c>), with this game's suits and super missiles.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.BossFights.Calamity">
+            <summary>Damage no one lives through, past which a fight is not reckoned on.</summary>
+        </member>
+        <member name="M:Game.Randomizer.BossFights.Charged(Game.Randomizer.Holdings)">
+            <summary>What a charged shot does with the beams held; 0 without the Charge Beam.</summary>
+        </member>
+        <member name="M:Game.Randomizer.BossFights.Spend(System.Single@,System.Single,System.Int32)">
+            <summary>Shoots as many of what is had at <paramref name="health"/> as it takes, each doing <paramref name="damage"/>; how many.</summary>
+        </member>
+        <member name="M:Game.Randomizer.BossFights.MotherBrain(Game.Randomizer.Supplies@,Game.Randomizer.Situation@)">
+            <summary>Mother Brain on her feet, her rainbow beam with it; a super missile does no more to her than on the cartridge.</summary>
+        </member>
+        <member name="M:Game.Randomizer.BossFights.Bears(Game.Randomizer.RandomizerSkill,System.Single,System.Single,System.Single,System.Single)">
+            <summary>Whether the difficulty counts on the player bearing with a fight of <paramref name="seconds"/>.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Budget">
+            <summary>
+            The processor time the randomizer may take, counted as VARIA counts it: the process's own, from when it began.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Budget.#ctor(System.Double)">
+            <summary>A budget of <paramref name="seconds"/> of processor time from now.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Budget.IsSpent">
+            <summary>Whether it has run out.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Asks">
+            <summary>What is asked of an amount of a thing.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Asks.Capacity">
+            <summary>Room to carry so much.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Asks.Available">
+            <summary>Having so much.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Asks.Missing">
+            <summary>Lacking no more than so much.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Asks.Use">
+            <summary>Spending so much.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Asks.Drain">
+            <summary>Being run down to so much.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Asks.Refill">
+            <summary>Being filled up to so much.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Amount">
+            <summary>Something is asked of so much of a thing the player carries.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Amount.#ctor(Game.Randomizer.Asks,System.String,System.Int32)">
+            <summary>Something is asked of so much of a thing the player carries.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Hazard">
+            <summary>What takes the player's energy for as long as they are in it.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.Heat">
+            <summary>Heat, which either suit keeps out.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.HeatPlain">
+            <summary>Heat for no longer at any difficulty, as a ride's.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.HeatWithoutGravity">
+            <summary>Heat with the Gravity Suit switched off.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.HeatWithoutSuits">
+            <summary>Heat with both suits switched off.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.Lava">
+            <summary>Lava, which the Gravity Suit keeps out.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.LavaWithoutGravity">
+            <summary>Lava with the Gravity Suit switched off.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.Acid">
+            <summary>Acid.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.AcidWithoutGravity">
+            <summary>Acid with the Gravity Suit switched off.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Hazard.Metroids">
+            <summary>A Metroid's grip.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Exposure">
+            <summary>So many updates are spent in a hazard, which takes energy by the suits worn as on the cartridge.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Exposure.#ctor(Game.Randomizer.Hazard,System.Int32)">
+            <summary>So many updates are spent in a hazard, which takes energy by the suits worn as on the cartridge.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Exposure.HeatRun">
+            <summary>The techniques without which the difficulty has no one go into heat, or into lava, unprotected.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Exposure.LavaDive">
+            <summary>The techniques without which the difficulty has no one go into heat, or into lava, unprotected.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Exposure.Takes(Game.Randomizer.Situation@)">
+            <summary>How much energy it takes; null where the difficulty has no one go into it.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Drop">
+            <summary>So many enemies' drops, and how likely each drop is to leave each thing.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Drop.#ctor(System.Int32,System.Single,System.Single,System.Single,System.Single,System.Single,System.Single)">
+            <summary>So many enemies' drops, and how likely each drop is to leave each thing.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Drop.SmallEnergy">
+            <summary>The energy a small and a large drop give, and the missiles a missile gives, as on the cartridge.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Drop.LargeEnergy">
+            <summary>The energy a small and a large drop give, and the missiles a missile gives, as on the cartridge.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Drop.Missiles">
+            <summary>The energy a small and a large drop give, and the missiles a missile gives, as on the cartridge.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Drop.Worthwhile">
+            <summary>How likely a thing must be among the drops for the player to come full of it, and so have energy left in its place.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Drop.EnergyFor(Game.Randomizer.Supplies@,System.Boolean,System.Boolean)">
+            <summary>
+            The energy these drops leave a player with <paramref name="supplies"/> (get_enemy_drop_energy_value): more where what
+            else they might leave is full, which going <paramref name="backwards"/>, where <paramref name="full"/> says, they are then to come with.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Drop.Round">
+            <summary>What these drops leave of each thing on average, where the player is full of all the rest.</summary>
+        </member>
+        <member name="T:Game.Randomizer.ExposureWithDrops">
+            <summary>So many updates are spent in heat or lava among enemies whose drops give energy back.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ExposureWithDrops.#ctor(Game.Randomizer.Hazard,System.Int32,Game.Randomizer.Drop[])">
+            <summary>So many updates are spent in heat or lava among enemies whose drops give energy back.</summary>
+        </member>
+        <member name="T:Game.Randomizer.TakesDamage">
+            <summary>So much damage is taken, less by the suits worn; as much as the player's own energy and more only by one who manages their reserves.</summary>
+        </member>
+        <member name="M:Game.Randomizer.TakesDamage.#ctor(System.Int32)">
+            <summary>So much damage is taken, less by the suits worn; as much as the player's own energy and more only by one who manages their reserves.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Shoots">
+            <summary>So many enemies are shot dead: with missiles first, then super missiles, then power bombs, which hurt them all at once (apply_enemy_kill_requirement).</summary>
+        </member>
+        <member name="M:Game.Randomizer.Shoots.#ctor(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>So many enemies are shot dead: with missiles first, then super missiles, then power bombs, which hurt them all at once (apply_enemy_kill_requirement).</summary>
+        </member>
+        <member name="T:Game.Randomizer.RunsIntoReserves">
+            <summary>The player's energy runs out and their reserves go into it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RunsIntoReserves.#ctor(System.Int32,System.Int32,System.Int32)">
+            <summary>The player's energy runs out and their reserves go into it.</summary>
+        </member>
+        <member name="T:Game.Randomizer.RunFor">
+            <summary>What a run is for.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RunFor.Shinecharge">
+            <summary>A shinespark's charge.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RunFor.FullSpeed">
+            <summary>Full speed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RunFor.Ball">
+            <summary>Rolling at full speed.</summary>
+        </member>
+        <member name="T:Game.Randomizer.RunsUp">
+            <summary>A run is long enough for the difficulty to count on it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RunsUp.#ctor(Game.Randomizer.RunFor,System.Double,System.Boolean)">
+            <summary>A run is long enough for the difficulty to count on it.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RunsUp.ChargeUpdates">
+            <summary>The updates a charge lasts.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RunsUp.Lasts(Game.Randomizer.RandomizerSkill)">
+            <summary>The updates of a charge the difficulty counts on.</summary>
+        </member>
+        <member name="T:Game.Randomizer.HoldsCharge">
+            <summary>A shinespark's charge is held so many updates.</summary>
+        </member>
+        <member name="M:Game.Randomizer.HoldsCharge.#ctor(System.Int32)">
+            <summary>A shinespark's charge is held so many updates.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Sparks">
+            <summary>A shinespark of so many updates, which take one energy each while the player has more than 29; so many of them may be cut short.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Sparks.#ctor(System.Int32,System.Int32)">
+            <summary>A shinespark of so many updates, which take one energy each while the player has more than 29; so many of them may be cut short.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Sparks.EndsAt">
+            <summary>The energy a spark ends at.</summary>
+        </member>
+        <member name="T:Game.Randomizer.TakesTime">
+            <summary>So much of a round of farming goes by.</summary>
+        </member>
+        <member name="M:Game.Randomizer.TakesTime.#ctor(System.Int32,System.Boolean)">
+            <summary>So much of a round of farming goes by.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Farms">
+            <summary>A round of farming, what it asks and what its enemies drop: done over and over for as long as the difficulty has anyone wait (apply_farm_requirement).</summary>
+        </member>
+        <member name="M:Game.Randomizer.Farms.#ctor(Game.Randomizer.Requirement,Game.Randomizer.Drop[])">
+            <summary>A round of farming, what it asks and what its enemies drop: done over and over for as long as the difficulty has anyone wait (apply_farm_requirement).</summary>
+        </member>
+        <member name="F:Game.Randomizer.Farms.Patience">
+            <summary>The updates farming goes on for at most: 90 seconds, at any difficulty.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Fights">
+            <summary>One of the bosses is fought, by name (<see cref="T:Game.Randomizer.BossFights"/>).</summary>
+        </member>
+        <member name="M:Game.Randomizer.Fights.#ctor(System.String)">
+            <summary>One of the bosses is fought, by name (<see cref="T:Game.Randomizer.BossFights"/>).</summary>
+        </member>
+        <member name="T:Game.Randomizer.FightsRidley">
+            <summary>Ridley is fought.</summary>
+            <param name="WithPowerBombs">Whether power bombs are used on him.</param>
+            <param name="GMode">Whether the heat of his room is kept out by G-mode.</param>
+            <param name="Stuck">Where he is stuck: "top", "bottom" or "no".</param>
+        </member>
+        <member name="M:Game.Randomizer.FightsRidley.#ctor(System.Boolean,System.Boolean,System.String)">
+            <summary>Ridley is fought.</summary>
+            <param name="WithPowerBombs">Whether power bombs are used on him.</param>
+            <param name="GMode">Whether the heat of his room is kept out by G-mode.</param>
+            <param name="Stuck">Where he is stuck: "top", "bottom" or "no".</param>
+        </member>
+        <member name="P:Game.Randomizer.FightsRidley.WithPowerBombs">
+            <summary>Whether power bombs are used on him.</summary>
+        </member>
+        <member name="P:Game.Randomizer.FightsRidley.GMode">
+            <summary>Whether the heat of his room is kept out by G-mode.</summary>
+        </member>
+        <member name="P:Game.Randomizer.FightsRidley.Stuck">
+            <summary>Where he is stuck: "top", "bottom" or "no".</summary>
+        </member>
+        <member name="T:Game.Randomizer.DoorColour">
+            <summary>A colour a door's cap is dealt: what opens it.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorColour.Blue">
+            <summary>Any shot opens it.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorColour.Red">
+            <summary>Five missiles, or a super missile.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorColour.Green">
+            <summary>A super missile.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorColour.Yellow">
+            <summary>A power bomb.</summary>
+        </member>
+        <member name="T:Game.Randomizer.DoorColours">
+            <summary>The colours by the names the randomizer's files give them.</summary>
+        </member>
+        <member name="M:Game.Randomizer.DoorColours.Named(System.String)">
+            <summary>The colour a file names <paramref name="name"/>, in small letters.</summary>
+            <exception cref="T:System.IO.InvalidDataException">It names no colour.</exception>
+        </member>
+        <member name="T:Game.Randomizer.DoorRules">
+            <summary>
+            What becomes of each door's cap in a world of MAP, by Map Rando's rules (<c>get_randomizable_doors</c> and
+            <c>randomize_doors</c> of its <c>randomize.rs</c>, <c>remove_non_blue_doors</c> of its <c>patch.rs</c>): the cartridge's
+            caps go, all but the grey ones its bosses' rooms and a few more are held shut by, and the colours are dealt anew among
+            the doors of the map as it is laid, both doors of a pair the same, so that no door is another colour from within than it
+            was from without (#4956). Each door is written as the pool's maps write theirs, its room's name and its own.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorRules.Kept">
+            <summary>The doors whose own cap stays, held shut as the room holds it: the bosses', and the rooms' whose enemies hold them shut.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorRules.Plain">
+            <summary>
+            The doors always blue: those of the stations, those beside an item, the Metroids' rooms' grey ones that Map Rando
+            takes away, and the doors within the Pants Room, whose halves are rooms of their own here.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorRules.Follows">
+            <summary>The doors that are another's over again, as the bridge through the West Ocean has the doors at its ends once more, each with the door whose cap it has.</summary>
+        </member>
+        <member name="M:Game.Randomizer.DoorRules.#ctor(System.Collections.Generic.IReadOnlyDictionary{Rebirth.Shared.ExitRef,System.ValueTuple{System.Int32,System.Int32}})">
+            <summary>The rules for the world whose doors that have a cap are <paramref name="capped"/>, each with the cell of its room's map it stands in.</summary>
+            <exception cref="T:System.InvalidOperationException">A door the rules name has no cap in the world.</exception>
+        </member>
+        <member name="P:Game.Randomizer.DoorRules.MadeGrey">
+            <summary>
+            The doors of those that are grey in a randomizer game alone, as Map Rando's patches make them (#5007), each with what
+            its opening is remembered by: green on the cartridge, Spore Spawn's, and blue, the Metal Pirates'.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.DoorRules.Keeps(Rebirth.Shared.ExitRef)">
+            <summary>Whether <paramref name="door"/> keeps its own cap.</summary>
+        </member>
+        <member name="M:Game.Randomizer.DoorRules.Deal(System.Func{Rebirth.Shared.ExitRef,System.Nullable{Rebirth.Shared.ExitRef}},System.Collections.Generic.IReadOnlyDictionary{Game.Randomizer.DoorColour,System.Int32},System.Random,System.Collections.Generic.IReadOnlyList{Game.Randomizer.Objective})">
+            <summary>
+            The caps of the world whose exits lead as <paramref name="leadsTo"/> says: so many pairs of doors dealt each
+            colour as <paramref name="counts"/> gives, drawn by <paramref name="random"/> from the pairs that lead to each
+            other and may both be dealt one, and every other door blue. A pair drawn one of whose doors stands in a cell of its
+            room another colour was dealt in stays blue, as Map Rando leaves it, so that the map shows one colour a cell.
+            </summary>
+            <param name="leadsTo">Where each exit leads; null for nowhere.</param>
+            <param name="counts">How many pairs are dealt each colour.</param>
+            <param name="random">What draws them.</param>
+            <param name="objectives">The game's objectives: no door of a room one is marked in on the map is dealt a colour (<see cref="M:Game.Randomizer.Objectives.UndealtRoomOf(Game.Randomizer.Objective)"/>); null for none.</param>
+        </member>
+        <member name="T:Game.Randomizer.DealtCap">
+            <summary>The cap a door was dealt.</summary>
+            <param name="Colour">Its colour.</param>
+            <param name="RememberedAs">What its opening is remembered by, the same for both doors of a pair, so that one opened is open from its other side too; empty for a blue one.</param>
+        </member>
+        <member name="M:Game.Randomizer.DealtCap.#ctor(Game.Randomizer.DoorColour,System.String)">
+            <summary>The cap a door was dealt.</summary>
+            <param name="Colour">Its colour.</param>
+            <param name="RememberedAs">What its opening is remembered by, the same for both doors of a pair, so that one opened is open from its other side too; empty for a blue one.</param>
+        </member>
+        <member name="P:Game.Randomizer.DealtCap.Colour">
+            <summary>Its colour.</summary>
+        </member>
+        <member name="P:Game.Randomizer.DealtCap.RememberedAs">
+            <summary>What its opening is remembered by, the same for both doors of a pair, so that one opened is open from its other side too; empty for a blue one.</summary>
+        </member>
+        <member name="P:Game.Randomizer.DealtCap.Blue">
+            <summary>A blue cap.</summary>
+        </member>
+        <member name="T:Game.Randomizer.DealtDoors">
+            <summary>The caps dealt to the doors of one world (<see cref="M:Game.Randomizer.DoorRules.Deal(System.Func{Rebirth.Shared.ExitRef,System.Nullable{Rebirth.Shared.ExitRef}},System.Collections.Generic.IReadOnlyDictionary{Game.Randomizer.DoorColour,System.Int32},System.Random,System.Collections.Generic.IReadOnlyList{Game.Randomizer.Objective})"/>).</summary>
+            <param name="caps">The cap of every door that leads anywhere, has one and does not keep its own.</param>
+        </member>
+        <member name="M:Game.Randomizer.DealtDoors.#ctor(System.Collections.Generic.IReadOnlyDictionary{Rebirth.Shared.ExitRef,Game.Randomizer.DealtCap})">
+            <summary>The caps dealt to the doors of one world (<see cref="M:Game.Randomizer.DoorRules.Deal(System.Func{Rebirth.Shared.ExitRef,System.Nullable{Rebirth.Shared.ExitRef}},System.Collections.Generic.IReadOnlyDictionary{Game.Randomizer.DoorColour,System.Int32},System.Random,System.Collections.Generic.IReadOnlyList{Game.Randomizer.Objective})"/>).</summary>
+            <param name="caps">The cap of every door that leads anywhere, has one and does not keep its own.</param>
+        </member>
+        <member name="P:Game.Randomizer.DealtDoors.Caps">
+            <summary>The cap of every door that leads anywhere, has one and does not keep its own.</summary>
+        </member>
+        <member name="T:Game.Randomizer.EscapeTimes">
+            <summary>
+            The escape's timings of a world of MAP, beside the settings (<see cref="F:Game.Randomizer.RandomizerSettings.EscapeFile"/>): Map Rando's,
+            written in this game's rooms and exits, each room named as the maps name theirs (<see cref="M:Game.Randomizer.PoolMap.SceneOf(System.String)"/>). A world's escape is timed as Map
+            Rando times it: the shortest way, by the rooms' timings and the world's doors, from Mother Brain's room's left door
+            to the ship, each timing scaled by the settings' multiplier but for its share that is not, rounded up to five
+            seconds (to a second where the multiplier is under 1.1), and no more than 5995 seconds.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.EscapeTimes.ShipEnd">
+            <summary>The end named for the ship, which is no exit: the Landing Site's.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeTimes.Start">
+            <summary>Where the escape begins: Mother Brain's room's left door.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeTimes.Ship">
+            <summary>Where it ends: the ship, in the Landing Site.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeTimes.Rooms">
+            <summary>Each room's timings.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.Read(System.String)">
+            <summary>The timings the text of <see cref="F:Game.Randomizer.RandomizerSettings.EscapeFile"/> <paramref name="text"/> gives.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">It cannot be read.</exception>
+            <exception cref="T:System.IO.InvalidDataException">It gives no rooms' timings.</exception>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.Hundredths(System.Func{Rebirth.Shared.ExitRef,System.Nullable{Rebirth.Shared.ExitRef}},Game.Randomizer.RandomizerSkill)">
+            <summary>
+            How long the escape of the world whose exits lead as <paramref name="leadsTo"/> says lasts, in hundredths of a
+            second, judged by what <paramref name="skill"/> counts on; null where the ship cannot be reached from Mother Brain's room.
+            </summary>
+            <exception cref="T:System.IO.InvalidDataException">A timing asks for a condition this game does not know.</exception>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.Rounded(System.Double,System.Double)">
+            <summary>The seconds Map Rando gives an escape of <paramref name="seconds"/> at <paramref name="multiplier"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.Holds(System.String,Game.Randomizer.RandomizerSkill)">
+            <summary>Whether Map Rando's condition of a timing, <paramref name="requirement"/>, holds in this game, judged by what <paramref name="skill"/> counts on.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.EscapeTimes.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeTimes.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeTimes.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.EscapeEnd">
+            <summary>An end of the escape (<see cref="T:Game.Randomizer.EscapeTimes"/>): a room, and an exit of it or the ship.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeEnd.Room">
+            <summary>The room's name, as a map names it (<see cref="M:Game.Randomizer.PoolMap.SceneOf(System.String)"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeEnd.Exit">
+            <summary>The exit's name, or <see cref="F:Game.Randomizer.EscapeTimes.ShipEnd"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.EscapeEnd.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeEnd.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeEnd.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.EscapeRoom">
+            <summary>A room's timings of the escape (<see cref="T:Game.Randomizer.EscapeTimes"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeRoom.Room">
+            <summary>The room's name, as a map names it (<see cref="M:Game.Randomizer.PoolMap.SceneOf(System.String)"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeRoom.Ways">
+            <summary>Its timings, from a door of it to another.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.EscapeRoom.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeRoom.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeRoom.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.EscapeWay">
+            <summary>One timing of a room of the escape (<see cref="T:Game.Randomizer.EscapeTimes"/>): from a door of it to another.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeWay.From">
+            <summary>The exit it starts at, or <see cref="F:Game.Randomizer.EscapeTimes.ShipEnd"/>.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeWay.To">
+            <summary>The exit it ends at, or <see cref="F:Game.Randomizer.EscapeTimes.ShipEnd"/>.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeWay.Seconds">
+            <summary>Its time, in seconds of play.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeWay.Unscaled">
+            <summary>The share of its time the escape's multiplier does not scale.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeWay.Requires">
+            <summary>Map Rando's conditions it holds only under; none for always.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.EscapeWay.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.EscapeWay.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.EscapeWay.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Holdings">
+            <summary>
+            What the player holds as the randomizer's logic judges it: the equipment owned and how much of each amount can be
+            carried, from what they begin with and the items they have taken. Of the ammunition found only a share is counted on
+            (<see cref="P:Game.Randomizer.ItemPlacement.AmmunitionCounted"/>), in whole tanks, as Map Rando does, so that a player may miss some. It
+            never changes; taking an item makes another.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.Holdings.Energy">
+            <summary>The amounts whose capacities are the player's energy and the reserves' (the game's <c>Data.Amounts</c>).</summary>
+        </member>
+        <member name="F:Game.Randomizer.Holdings.ReserveEnergy">
+            <summary>The amounts whose capacities are the player's energy and the reserves' (the game's <c>Data.Amounts</c>).</summary>
+        </member>
+        <member name="F:Game.Randomizer.Holdings._starting">
+            <summary>The capacity of each amount the player begins with, and the tanks found of each, by how much each raises it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Holdings.Starting(Game.Randomizer.RandomizerSettings)">
+            <summary>What a player begins with by <paramref name="settings"/>: no equipment, and the capacities they give.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Holdings.With(System.Collections.Generic.IEnumerable{Game.Randomizer.ItemGrant})">
+            <summary>These holdings with every item of <paramref name="types"/> taken besides.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Holdings.Owns(System.String)">
+            <summary>Whether <paramref name="equipment"/> is owned.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Holdings.Capacity(System.String)">
+            <summary>How much of <paramref name="amount"/> can be carried.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Holdings.Limits(Game.Randomizer.RandomizerSkill)">
+            <summary>
+            The most that can be carried of each thing a way spends. Of one the difficulty does not have manage their reserves
+            (<paramref name="skill"/>), no more of those count than of their own energy, which is all that runs into it at once.
+            </summary>
+        </member>
+        <member name="T:Game.Randomizer.ItemFiller">
+            <summary>
+            Places the world's items at its item places so that the game can be finished, as Map Rando's randomizer places its own
+            (<c>randomize</c> and what it calls, of its <c>randomize.rs</c>, with its default settings' Neutral placement). It goes
+            step by step. At each, every place the player has come to fills: first with the items chosen to open more of the world,
+            taken in an order drawn for the world (<see cref="T:Game.Randomizer.ItemPlacement"/>), where the player can take them and come back, and then
+            with items to fill the rest, a place reached one way only among them. The last of those chosen to open more is changed
+            for the next in the order until a place is opened that was not come to before. The items are the world's own, as its
+            scenes lay them, moved about.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.ItemFiller.Finishing">
+            <summary>With fewer items left than would fill the places at hand and so many more, every one not placed before is placed at once (KEY_ITEM_FINISH_THRESHOLD).</summary>
+        </member>
+        <member name="F:Game.Randomizer.ItemFiller.MostTrapped">
+            <summary>With so many places come to with no way back from them, a choice of items is not taken (one_way_reachable_limit).</summary>
+        </member>
+        <member name="F:Game.Randomizer.ItemFiller.PhantoonBeaten">
+            <summary>The flag of the boss whose ship a map may lock away, who must be beaten with the rest.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ItemFiller._all">
+            <summary>How many of each item the world has.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ItemFiller._order">
+            <summary>The order the items are chosen in.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.Fill(Game.Randomizer.LogicWorld,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Func{System.String,Game.Randomizer.ItemGrant},Game.Randomizer.RandomizerSettings,System.Random,Game.Randomizer.Budget)">
+            <summary>
+            Where each item lies, by the name its place is remembered by, the items of <paramref name="authored"/> placed
+            about <paramref name="world"/>; null when no choice of items opened more of the world, when the game cannot be finished
+            with every kind of item found and Phantoon beaten, or when the budget ran out first.
+            </summary>
+        </member>
+        <member name="T:Game.Randomizer.ItemFiller.Choice">
+            <summary>What a step placed, in the order of the places it fills, and how the world stands with it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.Choice.#ctor(System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.Dictionary{System.String,System.Int32},Game.Randomizer.Holdings,Game.Randomizer.Reached)">
+            <summary>What a step placed, in the order of the places it fills, and how the world stands with it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.Choose(System.Collections.Generic.Dictionary{System.String,System.Int32},Game.Randomizer.Holdings,System.Collections.Generic.HashSet{System.String},Game.Randomizer.Reached,System.Collections.Generic.IReadOnlyList{System.String},System.Int32,System.Int32)">
+            <summary>
+            Chooses the items of a step for <paramref name="open"/> places there is a way back from and <paramref name="trapped"/>
+            there is none from; null where no choice opens more (multi_attempt_select_items).
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.KeysToPlace(System.Collections.Generic.Dictionary{System.String,System.Int32},System.Int32,System.Int32)">
+            <summary>How many of the places at hand are given items chosen to open more (determine_item_split).</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.Fillers(System.Collections.Generic.Dictionary{System.String,System.Int32},System.Collections.Generic.HashSet{System.String},System.Int32,System.Int32)">
+            <summary>
+            The items that fill <paramref name="count"/> places, <paramref name="open"/> of them with a way back (select_filler_items):
+            one of each early filler not found yet, the fillers mixed, and then, with none of those left, whatever comes next in the order.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.KeyItems(System.Collections.Generic.Dictionary{System.String,System.Int32},System.Int32,System.Int32)">
+            <summary>
+            The <paramref name="count"/> items chosen to open more, at the <paramref name="attempt"/>th try: those not placed before
+            in their order, then those that were, the last of them changed at each try; null once there is no other (select_key_items).
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.Order">
+            <summary>
+            The order the world's items are chosen in, drawn anew (get_item_precedence, of Moderate strength): each early one the
+            sooner of two draws, each late one the later, and <see cref="P:Game.Randomizer.ItemPlacement.Last"/> after all.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.PutInOrder(System.Collections.Generic.List{System.String})">
+            <summary>Has the first of <see cref="P:Game.Randomizer.ItemPlacement.InOrder"/> stand where the second does, where that stands sooner.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemFiller.Trade(System.Collections.Generic.List{System.String},System.Collections.Generic.List{System.String})">
+            <summary>Has the two items of <paramref name="pair"/> change places in <paramref name="items"/>.</summary>
+        </member>
+        <member name="T:Game.Randomizer.ItemGrant">
+            <summary>
+            What an item gives as the randomizer's logic judges it (<see cref="M:Game.Randomizer.Holdings.With(System.Collections.Generic.IEnumerable{Game.Randomizer.ItemGrant})"/>): the equipment it grants and the
+            capacity it raises, by how much; the game's item type's own, read from its data file.
+            </summary>
+            <param name="GrantsEquipment">The equipment it grants, by name; empty for none.</param>
+            <param name="Expands">The amount whose capacity it raises, by name; empty for none.</param>
+            <param name="ExpandsBy">How much it raises that capacity by.</param>
+        </member>
+        <member name="M:Game.Randomizer.ItemGrant.#ctor(System.String,System.String,System.Int32)">
+            <summary>
+            What an item gives as the randomizer's logic judges it (<see cref="M:Game.Randomizer.Holdings.With(System.Collections.Generic.IEnumerable{Game.Randomizer.ItemGrant})"/>): the equipment it grants and the
+            capacity it raises, by how much; the game's item type's own, read from its data file.
+            </summary>
+            <param name="GrantsEquipment">The equipment it grants, by name; empty for none.</param>
+            <param name="Expands">The amount whose capacity it raises, by name; empty for none.</param>
+            <param name="ExpandsBy">How much it raises that capacity by.</param>
+        </member>
+        <member name="P:Game.Randomizer.ItemGrant.GrantsEquipment">
+            <summary>The equipment it grants, by name; empty for none.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemGrant.Expands">
+            <summary>The amount whose capacity it raises, by name; empty for none.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemGrant.ExpandsBy">
+            <summary>How much it raises that capacity by.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemGrant.Of(Rebirth.Values.ItemTypeData)">
+            <summary>What the item type <paramref name="data"/> writes gives.</summary>
+        </member>
+        <member name="T:Game.Randomizer.ItemPlacement">
+            <summary>
+            How a randomized world's items are placed (<see cref="T:Game.Randomizer.ItemFiller"/>): Map Rando's item progression settings, each item
+            by its type's data file.
+            </summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.Rate">
+            <summary>How many times over their even share of the places the items not placed before are placed at each step: Map Rando's progression rate, Uniform 1 and Fast 2.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.Early">
+            <summary>The items likelier to come early among those placed to open more of the world.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.Late">
+            <summary>The items likelier to come late among them.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.Last">
+            <summary>The item placed to open more only when there is no other.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.EarlyFillers">
+            <summary>The items one of which is placed as soon as there is room, whether or not it opens anything.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.Fillers">
+            <summary>The items placed for nothing but to fill a place, with <see cref="P:Game.Randomizer.ItemPlacement.Last"/> and <see cref="P:Game.Randomizer.ItemPlacement.EarlyFillers"/>; any other fills one only where none of these is left.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.InOrder">
+            <summary>Two items of which the first comes before the second.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.Traded">
+            <summary>Two items that trade places in the order half the time, at each step anew.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.AmmunitionCounted">
+            <summary>The share of the ammunition found that the logic counts on (<see cref="T:Game.Randomizer.Holdings"/>).</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.ItemPlacement.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.ItemPlacement.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ItemPlacement.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Logic">
+            <summary>
+            The randomizer's logic: every room of the world as nodes (its doors, its items, places between) and the ways from
+            one to another, each with what it requires; what leaving by each door requires with its room's own cap, and what opens
+            a cap of each colour; the flags reaching a node gives;
+            where play begins and what finishes the game. It is read from <see cref="F:Game.Randomizer.RandomizerSettings.LogicFile"/>, made from
+            sm-json-data, and names only this game's rooms, exits and items.
+            </summary>
+        </member>
+        <member name="P:Game.Randomizer.Logic.Rooms">
+            <summary>Every room of the logic.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Logic.Start">
+            <summary>Where play begins: the room and its node.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Logic.Goal">
+            <summary>What finishes the game.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Logic.Opening(Game.Randomizer.DoorColour,System.Boolean)">
+            <summary>What opening a cap of <paramref name="colour"/> takes, in a room <paramref name="heated"/> or not: nothing of a blue one.</summary>
+            <exception cref="T:System.IO.InvalidDataException">The logic says nothing of the colour.</exception>
+        </member>
+        <member name="M:Game.Randomizer.Logic.GraphFor(Game.Randomizer.RandomizerSkill)">
+            <summary>The logic laid out for <paramref name="skill"/>, once for each.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Logic.IsHeatedAt(Rebirth.Shared.ExitRef)">
+            <summary>Whether it is hot at <paramref name="door"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Logic.IsLocked(Rebirth.Shared.ExitRef)">
+            <summary>Whether <paramref name="door"/> has a lock of its own.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Logic.ComesStraightBack(Rebirth.Shared.ExitRef)">
+            <summary>Whether someone who comes in by <paramref name="door"/> is at it, or has nothing to do to come to it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Logic.TryNodeOf(Rebirth.Shared.ExitRef,System.ValueTuple{System.Int32,System.Int32}@)">
+            <summary>The room and node of the door <paramref name="exit"/> is, when the logic knows it.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Logic.ItemPlaces">
+            <summary>The place of every item the logic knows, by the name it is remembered by.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Logic.Read(System.String)">
+            <summary>The logic the text of <see cref="F:Game.Randomizer.RandomizerSettings.LogicFile"/> <paramref name="text"/> gives.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">It cannot be read.</exception>
+            <exception cref="T:System.IO.InvalidDataException">It names a room or node it does not give.</exception>
+        </member>
+        <member name="T:Game.Randomizer.LogicRoom">
+            <summary>One room of the logic: its nodes by number, its doors and items at their nodes, and its ways.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.Scene">
+            <summary>The room's scene.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.NodeCount">
+            <summary>How many nodes the room has.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.Doors">
+            <summary>Each door's exit, by its node.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.Items">
+            <summary>The place, by the name it is remembered by, of each item whoever comes to its node takes, by the node.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.ItemPlaces">
+            <summary>The place of every item of the room, those taken along a way (<see cref="P:Game.Randomizer.LogicLink.Takes"/>) with those at nodes.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.Locks">
+            <summary>What opening each locked door takes, by its node.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.Heated">
+            <summary>The doors it is hot at, by their nodes.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicRoom.BitOf(System.String)">
+            <summary>
+            The bit of what is cleared of the room (<see cref="P:Game.Randomizer.LogicLink.Clears"/>) that says <paramref name="flag"/> is raised on the
+            way through it; null for a flag nothing in the room raises. They come after the obstacles' own.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicRoom.FlagsIn(System.Int64)">
+            <summary>The flags <paramref name="cleared"/> says are raised.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicRoom.OpenBehind(System.Int32)">
+            <summary>
+            The bit of the obstacle that is the door at <paramref name="node"/> standing open behind whoever came in by it, until the
+            fight in the room begins ("door_" and the node's name); nothing for any other door.
+            </summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicRoom.Spawn">
+            <summary>The node someone arriving by each door that puts them elsewhere begins at, by the door's node.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicRoom.From(System.Int32)">
+            <summary>The ways from <paramref name="node"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicRoom.NodeOf(System.String)">
+            <summary>The number of the node the logic names <paramref name="id"/>, given it now if it has none.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicRoom.Flags(System.Collections.Generic.List{System.String})">
+            <summary>Takes up flags something in the room raises, each a bit of what is cleared of it.</summary>
+        </member>
+        <member name="T:Game.Randomizer.LogicLink">
+            <summary>A way from one node of a room to another.</summary>
+            <param name="To">The node it reaches.</param>
+            <param name="Requires">What taking it requires and takes.</param>
+            <param name="Clears">The room's obstacles it clears, a bit each, and the flags of the world it raises (<see cref="M:Game.Randomizer.LogicRoom.BitOf(System.String)"/>).</param>
+            <param name="Resets">The room's obstacles it puts back.</param>
+            <param name="Takes">The places of the items it takes on the way.</param>
+            <param name="ChargedAtStart">Whether a shinespark's charge may be held as it begins.</param>
+            <param name="ChargedAtEnd">Whether one may be held as it ends.</param>
+        </member>
+        <member name="M:Game.Randomizer.LogicLink.#ctor(System.Int32,Game.Randomizer.Requirement,System.Int64,System.Int64,System.Collections.Generic.IReadOnlyList{System.String},System.Boolean,System.Boolean)">
+            <summary>A way from one node of a room to another.</summary>
+            <param name="To">The node it reaches.</param>
+            <param name="Requires">What taking it requires and takes.</param>
+            <param name="Clears">The room's obstacles it clears, a bit each, and the flags of the world it raises (<see cref="M:Game.Randomizer.LogicRoom.BitOf(System.String)"/>).</param>
+            <param name="Resets">The room's obstacles it puts back.</param>
+            <param name="Takes">The places of the items it takes on the way.</param>
+            <param name="ChargedAtStart">Whether a shinespark's charge may be held as it begins.</param>
+            <param name="ChargedAtEnd">Whether one may be held as it ends.</param>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.To">
+            <summary>The node it reaches.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.Requires">
+            <summary>What taking it requires and takes.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.Clears">
+            <summary>The room's obstacles it clears, a bit each, and the flags of the world it raises (<see cref="M:Game.Randomizer.LogicRoom.BitOf(System.String)"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.Resets">
+            <summary>The room's obstacles it puts back.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.Takes">
+            <summary>The places of the items it takes on the way.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.ChargedAtStart">
+            <summary>Whether a shinespark's charge may be held as it begins.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicLink.ChargedAtEnd">
+            <summary>Whether one may be held as it ends.</summary>
+        </member>
+        <member name="T:Game.Randomizer.LogicGraph">
+            <summary>
+            The logic laid out for one difficulty: every place a player can be at, a node of a room with what of the room is cleared and
+            which of its flags they have just raised, and the ways from each to others, with what is settled already taken out of what
+            they ask. A door opened is a place of its own, beside the door's, from which the player goes on through it or stays.
+            </summary>
+        </member>
+        <member name="T:Game.Randomizer.LogicGraph.Path">
+            <summary>A way from one place to another, or going backwards to the one it comes from.</summary>
+            <param name="To">The place it goes to.</param>
+            <param name="Requires">What it asks and takes.</param>
+            <param name="ChargedAtStart">Whether a shinecharge may be held as it begins.</param>
+            <param name="ChargedAtEnd">Whether one may be held as it ends.</param>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.Path.#ctor(System.Int32,Game.Randomizer.Requirement,System.Boolean,System.Boolean)">
+            <summary>A way from one place to another, or going backwards to the one it comes from.</summary>
+            <param name="To">The place it goes to.</param>
+            <param name="Requires">What it asks and takes.</param>
+            <param name="ChargedAtStart">Whether a shinecharge may be held as it begins.</param>
+            <param name="ChargedAtEnd">Whether one may be held as it ends.</param>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Path.To">
+            <summary>The place it goes to.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Path.Requires">
+            <summary>What it asks and takes.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Path.ChargedAtStart">
+            <summary>Whether a shinecharge may be held as it begins.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Path.ChargedAtEnd">
+            <summary>Whether one may be held as it ends.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Count">
+            <summary>How many places there are.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Start">
+            <summary>Where play begins.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Onward">
+            <summary>The ways on from each place.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Back">
+            <summary>The ways to each place, gone backwards.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Doors">
+            <summary>Every door of the logic, and the place someone who comes in by it is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicGraph.Arrivals">
+            <inheritdoc cref="P:Game.Randomizer.LogicGraph.Doors"/>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.NumberOf(Rebirth.Shared.ExitRef)">
+            <summary>The number of a door of <see cref="P:Game.Randomizer.LogicGraph.Doors"/>; -1 for one the logic does not know.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.OpenedPlaces(System.Int32)">
+            <summary>The places where the door numbered <paramref name="door"/> has been opened.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.DoorOpenedAt(System.Int32)">
+            <summary>The door that has been opened at <paramref name="place"/>, by its number; -1 for none.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.RoomOf(System.Int32)">
+            <summary>The room <paramref name="place"/> is in, by its number in the logic.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.FlagsAt(System.Int32)">
+            <summary>The flags raised on the way through the room to <paramref name="place"/>, and the items taken there.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.ItemsAt(System.Int32)">
+            <inheritdoc cref="M:Game.Randomizer.LogicGraph.FlagsAt(System.Int32)"/>
+        </member>
+        <member name="M:Game.Randomizer.LogicGraph.Lay(Game.Randomizer.LogicGraph.Spot,System.Int32)">
+            <summary>Lays the ways from a place, and the places they come to.</summary>
+        </member>
+        <member name="T:Game.Randomizer.LogicWorld">
+            <summary>
+            A world as the logic is walked in it: where its exits lead, and what opening each of its doors takes. With its
+            rooms' own caps a door takes what the logic gives as its lock; with caps dealt (<see cref="T:Game.Randomizer.DoorRules"/>) it
+            takes what its colour does, but where it keeps its own.
+            </summary>
+            <param name="logic">The logic.</param>
+            <param name="leadsTo">Where each exit leads; null for nowhere.</param>
+            <param name="doors">The caps dealt to its doors; null where each room's are its own.</param>
+            <param name="objectives">What must be done before the way to Mother Brain opens; null or none for nothing.</param>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.#ctor(Game.Randomizer.Logic,System.Func{Rebirth.Shared.ExitRef,System.Nullable{Rebirth.Shared.ExitRef}},Game.Randomizer.DealtDoors,System.Collections.Generic.IReadOnlyList{Game.Randomizer.Objective})">
+            <summary>
+            A world as the logic is walked in it: where its exits lead, and what opening each of its doors takes. With its
+            rooms' own caps a door takes what the logic gives as its lock; with caps dealt (<see cref="T:Game.Randomizer.DoorRules"/>) it
+            takes what its colour does, but where it keeps its own.
+            </summary>
+            <param name="logic">The logic.</param>
+            <param name="leadsTo">Where each exit leads; null for nowhere.</param>
+            <param name="doors">The caps dealt to its doors; null where each room's are its own.</param>
+            <param name="objectives">What must be done before the way to Mother Brain opens; null or none for nothing.</param>
+        </member>
+        <member name="F:Game.Randomizer.LogicWorld.Toilet">
+            <summary>The room that carries Samus through it, in by one of its doors and out by the other.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.ObjectivesDone(System.Collections.Generic.IReadOnlySet{System.String})">
+            <summary>Whether a player who has raised <paramref name="flags"/> has done every objective of the world.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicWorld.Logic">
+            <summary>The logic.</summary>
+        </member>
+        <member name="P:Game.Randomizer.LogicWorld.RaisedFromTheStart">
+            <summary>
+            The flags of the world raised as play begins: that the way through the Tourian statues' room is open, as Map Rando
+            has it (<c>get_initial_flag_vec</c> of its <c>randomize.rs</c>, #5067).
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.LeadsTo(Rebirth.Shared.ExitRef)">
+            <summary>The exit <paramref name="exit"/> leads to; null when it leads nowhere.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.GraphFor(Game.Randomizer.RandomizerSkill)">
+            <summary>The world laid out for <paramref name="skill"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.RememberedAs(Rebirth.Shared.ExitRef,System.Boolean)">
+            <summary>What opening <paramref name="door"/> once for good is remembered by: both doors of a dealt pair by one thing. Null for a door nothing shuts.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.ToOpen(Rebirth.Shared.ExitRef,Game.Randomizer.Requirement,System.Collections.Generic.IReadOnlySet{System.String})">
+            <summary>What opening <paramref name="door"/> takes of a player who has opened <paramref name="opened"/> for good, its own lock being <paramref name="ownLock"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.AcrossToilet(Rebirth.Shared.ExitRef)">
+            <summary>The door on the far side of the Toilet from <paramref name="end"/>, one of its ends; null where that leads nowhere.</summary>
+        </member>
+        <member name="M:Game.Randomizer.LogicWorld.ComesStraightBack(Rebirth.Shared.ExitRef)">
+            <summary>Whether it is hot where one who comes in by <paramref name="door"/> can go straight back out by it; null where they cannot.</summary>
+        </member>
+        <member name="T:Game.Randomizer.WorldGraph">
+            <summary>The logic laid out for a difficulty (<see cref="T:Game.Randomizer.LogicGraph"/>) with the doors of one world joined in it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.WorldGraph.RoomAt(System.Int32)">
+            <summary>The room <paramref name="place"/> is in.</summary>
+        </member>
+        <member name="P:Game.Randomizer.WorldGraph.Remembered">
+            <summary>What opening each door is remembered by; null for one nothing shuts.</summary>
+        </member>
+        <member name="M:Game.Randomizer.WorldGraph.Through(System.Int32)">
+            <summary>The place someone who goes through the door numbered <paramref name="door"/> comes to; -1 where it leads nowhere.</summary>
+        </member>
+        <member name="M:Game.Randomizer.WorldGraph.Into(System.Int32)">
+            <summary>The doors that lead to <paramref name="place"/>, by their numbers.</summary>
+        </member>
+        <member name="T:Game.Randomizer.MapPool">
+            <summary>
+            The maps MAP draws from (#4886), beside the settings (<see cref="F:Game.Randomizer.RandomizerSettings.MapsFile"/>): made ahead of time
+            by the map maker (<c>tools/map-maker</c>), as Map Rando makes its own, and given by the Randomizer mod. Each puts every
+            room of the world on the map of an area, any area, and says where every exit leads; a door it joins to none leads
+            nowhere, and the room walls it up.
+            </summary>
+        </member>
+        <member name="P:Game.Randomizer.MapPool.Shapes">
+            <summary>
+            The cells of the map each room takes on these maps that takes others than its scene gives it, by the room's name
+            (<see cref="M:Game.Randomizer.PoolMap.NameOf(System.String)"/>): its rows from its top-left screen, parted by "/", each cell taken a "#" and each not
+            a ".". Map Rando's rooms take their own screens; on the cartridge's maps some are given a passage or an elevator's
+            shaft besides, or share a cell. A pool laid with the rooms' own cells gives none (#4956).
+            </summary>
+        </member>
+        <member name="P:Game.Randomizer.MapPool.Maps">
+            <summary>The maps.</summary>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.Read(System.String)">
+            <summary>The maps the text of <see cref="F:Game.Randomizer.RandomizerSettings.MapsFile"/> <paramref name="text"/> gives.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">It cannot be read.</exception>
+            <exception cref="T:System.IO.InvalidDataException">It gives no maps.</exception>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.MapPool.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.MapPool.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.MapPool.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.PoolMap">
+            <summary>
+            One map of the pool (<see cref="T:Game.Randomizer.MapPool"/>). Its rooms are named short, by their files' paths within
+            <see cref="F:Game.Randomizer.PoolMap.RoomsFolder"/> without <see cref="F:Game.Randomizer.PoolMap.SceneEnding"/> (<c>crateria/landing_site</c>), so that the pool the mod
+            carries is the smaller.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.PoolMap.RoomsFolder">
+            <summary>The folder the rooms' files are in, which a map's names of rooms are within.</summary>
+        </member>
+        <member name="F:Game.Randomizer.PoolMap.SceneEnding">
+            <summary>The ending of a room's file, which a map's names of rooms leave out.</summary>
+        </member>
+        <member name="P:Game.Randomizer.PoolMap.Places">
+            <summary>Where every room lies, each as the game's <c>RoomPlace.Written</c> writes it, by the room's name.</summary>
+        </member>
+        <member name="P:Game.Randomizer.PoolMap.Leads">
+            <summary>
+            Where every exit that leads anywhere leads, each written as its room's name and the exit's, parted by "|"; an
+            exit it does not name leads nowhere.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.SceneOf(System.String)">
+            <summary>The scene of the room a map names <paramref name="room"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.NameOf(System.String)">
+            <summary>The name a map gives the room of the scene <paramref name="scene"/>.</summary>
+            <exception cref="T:System.IO.InvalidDataException">The scene is not one of <see cref="F:Game.Randomizer.PoolMap.RoomsFolder"/>'s.</exception>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.ExitOf(System.String)">
+            <summary>The exit a map writes as <paramref name="written"/>.</summary>
+            <exception cref="T:System.IO.InvalidDataException">It is not written as an exit.</exception>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.LeadsIn(System.Collections.Generic.IEnumerable{Rebirth.Shared.ExitRef})">
+            <summary>Where every exit of the world, whose exits are <paramref name="exits"/>, leads on this map, null for nowhere.</summary>
+            <exception cref="T:System.IO.InvalidDataException">An exit is not written as one.</exception>
+            <exception cref="T:System.InvalidOperationException">The map names an exit the world has not.</exception>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.PoolMap.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.PoolMap.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.PoolMap.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Objective">
+            <summary>
+            A thing that must be done before the way to Mother Brain opens, one of Map Rando's (<c>Objective</c> of its
+            <c>settings.rs</c>, #5068), in the order its pause screen lists them.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.Kraid">
+            <summary>Kraid beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.Phantoon">
+            <summary>Phantoon beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.Draygon">
+            <summary>Draygon beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.Ridley">
+            <summary>Ridley beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.SporeSpawn">
+            <summary>Spore Spawn beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.Crocomire">
+            <summary>Crocomire beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.Botwoon">
+            <summary>Botwoon beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.GoldenTorizo">
+            <summary>Golden Torizo beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.BombTorizo">
+            <summary>Bomb Torizo beaten.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.BowlingStatue">
+            <summary>The Bowling Alley's statue used.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.AcidStatue">
+            <summary>The statue that lowers Lower Norfair's acid used.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.PitRoom">
+            <summary>The Pit Room's pirates killed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.MiniKraidRoom">
+            <summary>Mini-Kraid's room cleared.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.PlasmaRoom">
+            <summary>The Plasma Room's pirates killed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.MetalPiratesRoom">
+            <summary>The Metal Pirates killed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.MetroidRoom1">
+            <summary>The Metroids of the first hall killed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.MetroidRoom2">
+            <summary>The Metroids of the first shaft killed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.MetroidRoom3">
+            <summary>The Metroids of the second hall killed.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objective.MetroidRoom4">
+            <summary>The Metroids of the second shaft killed.</summary>
+        </member>
+        <member name="T:Game.Randomizer.ObjectiveChoice">
+            <summary>What the page of features has for OBJECTIVES: Map Rando's presets of them (<c>data/presets/objectives</c>).</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.None">
+            <summary>None: the way to Mother Brain is open from the start.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.Bosses">
+            <summary>The four bosses, Map Rando's default.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.Minibosses">
+            <summary>The four minibosses.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.Metroids">
+            <summary>The four rooms of Metroids.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.Chozos">
+            <summary>The two Torizos and the two statues.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.Pirates">
+            <summary>The four rooms pirates and their like hold shut.</summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectiveChoice.Random">
+            <summary>Four of them all.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Objectives">
+            <summary>The objectives each choice gives, and what the logic knows of each.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Objectives.InAGame">
+            <summary>How many objectives a game has whose choice gives any.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Objectives.Of(Game.Randomizer.ObjectiveChoice,System.Random)">
+            <summary>The objectives a game of <paramref name="choice"/> has, in the order they are listed; RANDOM's drawn by <paramref name="random"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Objectives.FlagOf(Game.Randomizer.Objective)">
+            <summary>The flag of the world the logic raises as <paramref name="objective"/> is done (<c>get_flag_name</c>).</summary>
+        </member>
+        <member name="M:Game.Randomizer.Objectives.UndealtRoomOf(Game.Randomizer.Objective)">
+            <summary>
+            The room whose doors are dealt no colour where <paramref name="objective"/> is one of the game's, its cells marked on
+            the map (<c>get_randomizable_doors</c>); null where Map Rando deals its doors as any other's.
+            </summary>
+        </member>
+        <member name="T:Game.Randomizer.RandomizerDifficulty">
+            <summary>How much a randomized world counts on of the player, as DIFFICULTY chooses (#5011): one of them, each counting on all the one before it does.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerDifficulty.Easy">
+            <summary>Map Rando's Basic.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerDifficulty.Medium">
+            <summary>Map Rando's Medium.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerDifficulty.Hard">
+            <summary>Map Rando's Hard.</summary>
+        </member>
+        <member name="T:Game.Randomizer.RandomizerSettings">
+            <summary>
+            The randomizer's settings, the data file <see cref="F:Game.Randomizer.RandomizerSettings.File"/> laid over the game by the Randomizer mod. The game's own
+            assets hold none, so the randomizer is there only while a mod gives it: the file is the feature's switch, and its
+            values are what a new file is randomized by.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerSettings.File">
+            <summary>The data file, within the assets tree, that switches the randomizer on and holds its settings.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerSettings.LogicFile">
+            <summary>The randomizer's logic, beside its settings.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerSettings.MapsFile">
+            <summary>The maps MAP draws from, beside the settings (<see cref="T:Game.Randomizer.MapPool"/>).</summary>
+        </member>
+        <member name="F:Game.Randomizer.RandomizerSettings.EscapeFile">
+            <summary>The escape's timings of a world of MAP, beside the settings (<see cref="T:Game.Randomizer.EscapeTimes"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Items">
+            <summary>Whether the page of features begins with items randomized.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Areas">
+            <summary>Whether the page of features begins with the doors between areas shuffled; not with <see cref="P:Game.Randomizer.RandomizerSettings.Map"/> (<see cref="M:Game.Randomizer.RandomizerSettings.RoomsAtFirst"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Map">
+            <summary>Whether the page of features begins with the rooms laid out on a map drawn from the pool; not with <see cref="P:Game.Randomizer.RandomizerSettings.Areas"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.RoomsAtFirst">
+            <summary>How the page of features begins laying out the rooms (#4930): on a map, with the doors between areas shuffled, or as authored.</summary>
+            <exception cref="T:System.IO.InvalidDataException">The settings begin with both, which are not both had (<see cref="T:Game.Randomizer.RoomRandomizing"/>).</exception>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.KeptAreas">
+            <summary>The areas whose doors the shuffle of doors between areas keeps as they are, by the names rooms give them.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Difficulty">
+            <summary>The difficulty a new file is randomized at: as the file gives it, the one the page of features begins on (#5011).</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Difficulties">
+            <summary>What each difficulty counts on of the player, every one of them given.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Skill">
+            <summary>What <see cref="P:Game.Randomizer.RandomizerSettings.Difficulty"/> counts on of the player.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Doors">
+            <summary>How many pairs of doors a world of MAP is dealt of each colour, by its name: red, green and yellow (<see cref="M:Game.Randomizer.DoorRules.Deal(System.Func{Rebirth.Shared.ExitRef,System.Nullable{Rebirth.Shared.ExitRef}},System.Collections.Generic.IReadOnlyDictionary{Game.Randomizer.DoorColour,System.Int32},System.Random,System.Collections.Generic.IReadOnlyList{Game.Randomizer.Objective})"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Placement">
+            <summary>How the items are placed.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Starting">
+            <summary>The capacity of each amount the player begins with, by the amount's name.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Attempts">
+            <summary>The most layouts tried while the doors are shuffled, before the randomizer says it could make none.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.Seconds">
+            <summary>The most processor time the randomizer takes, in seconds, before it says it could make no game.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.DoorCounts">
+            <summary><see cref="P:Game.Randomizer.RandomizerSettings.Doors"/>, by the colour.</summary>
+            <exception cref="T:System.IO.InvalidDataException">It names a colour no door is dealt.</exception>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.Read(System.String)">
+            <summary>The settings the text of <see cref="F:Game.Randomizer.RandomizerSettings.File"/> <paramref name="text"/> gives.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">It cannot be read.</exception>
+            <exception cref="T:System.IO.InvalidDataException">It gives no attempts or seconds, does not say how items are placed, or a difficulty is missing or has no share of energy or escape's multiplier.</exception>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.RandomizerSettings.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSettings.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSettings.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.RandomizerSkill">
+            <summary>What a difficulty counts on of the player (<see cref="P:Game.Randomizer.RandomizerSettings.Difficulties"/>), from one of Map Rando's skill presets.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Techniques">
+            <summary>The techniques the logic counts on the player knowing, by sm-json-data's names.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Notables">
+            <summary>The named strats of rooms the logic counts on the player doing, each "Room|Strat".</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Runway">
+            <summary>The fewest tiles of runway the logic counts on the speed booster charging on.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.HeatedRunway">
+            <summary>The same in a heated room, in neither suit.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.BallRunway">
+            <summary>The fewest tiles of runway the logic counts on rolling at full speed after.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.ChargeSpared">
+            <summary>How many of the updates a shinespark's charge lasts the logic spares the player.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.EnergyShare">
+            <summary>How many times over the energy that heat, lava, acid and the like take of a player who loses no time the logic counts on.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Phantoon">
+            <summary>How good the logic counts on the player being at the fight with each boss, from 0 to 1 (<see cref="T:Game.Randomizer.BossFights"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Draygon">
+            <inheritdoc cref="P:Game.Randomizer.RandomizerSkill.Phantoon"/>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Ridley">
+            <inheritdoc cref="P:Game.Randomizer.RandomizerSkill.Phantoon"/>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.Botwoon">
+            <inheritdoc cref="P:Game.Randomizer.RandomizerSkill.Phantoon"/>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.MotherBrain">
+            <inheritdoc cref="P:Game.Randomizer.RandomizerSkill.Phantoon"/>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.EscapeTimerMultiplier">
+            <summary>
+            How many times over Map Rando's timings a world of MAP gives the player to escape in, but for the share of each
+            timing it does not scale (<see cref="T:Game.Randomizer.EscapeTimes"/>).
+            </summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.ManagesReserves">
+            <summary>Whether the logic counts on the player running their reserves into their energy as they choose.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.Knows(System.String)">
+            <summary>Whether the logic counts on the player knowing <paramref name="technique"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.Allows(System.String)">
+            <summary>Whether the logic counts on the player doing the strat <paramref name="notable"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.Serialize">
+            <summary>This, written as JSON.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.Deserialize(System.String)">
+            <summary>Fills this from <paramref name="json"/>, as <see cref="M:Game.Randomizer.RandomizerSkill.Serialize"/> writes it.</summary>
+            <exception cref="T:Rebirth.Json.JsonReadException">The JSON is not what this is written as.</exception>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.WriteJson(Rebirth.Json.JsonWriter)">
+            <summary>Writes this as a JSON object.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.ReadJson(Rebirth.Json.JsonReader)">
+            <summary>Fills this from the JSON object the reader is at.</summary>
+        </member>
+        <member name="P:Game.Randomizer.RandomizerSkill.JsonTolerant">
+            <summary>Whether JSON naming a property this does not have is read, its value skipped, rather than refused.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.WriteJsonProperties(Rebirth.Json.JsonWriter)">
+            <summary>Writes the properties of this, each with its name, into the object being written.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.ReadJsonProperty(Rebirth.Json.JsonReader,System.String,System.Collections.Generic.HashSet{System.String})">
+            <summary>Reads the property named <paramref name="name"/> into this, and whether this has one so named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.RandomizerSkill.CheckJsonProperties(Rebirth.Json.JsonReader,System.Collections.Generic.HashSet{System.String})">
+            <summary>Checks that the object read gave every property of this that is not nullable.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Requirement">
+            <summary>
+            What a way through a room, or leaving a room by a door, requires and takes, as the randomizer's logic writes it
+            (<c>randomizer/logic.json</c>), judged as Map Rando judges its own (<c>apply_requirement</c> of its <c>traverse.rs</c>).
+            </summary>
+            <remarks>
+            <para>A word: "free", "never", an item of equipment ("item:morph_ball"), a technique ("tech:canWallJump"), a strat the
+            difficulty allows by name ("notable:Room|Strat"), a flag of the world raised ("flag:f_DefeatedKraid"), an obstacle of the
+            room cleared or not ("obstacle:A", "!obstacle:A"), a door of the room opened, by its node ("door:2"), the room left by one
+            and come into again ("reset:2"), or a fight with a boss ("fight:draygon").</para>
+            <para>Or an object. Every one of a list in its order ("and"), or any of one ("or"). Of a thing, by its name and so much:
+            room to carry it ("capacity"), having it ("available"), lacking no more ("missing"), spending it ("use"), being run down
+            to it ("drain"), being filled up to it ("refill"). Updates in heat ("heat", "heat_without_gravity", "heat_without_suits",
+            and "heat_plain", as long at any difficulty), lava ("lava", "lava_without_gravity"), acid ("acid",
+            "acid_without_gravity") and a Metroid's grip ("metroids"), and in heat or lava among enemies whose drops give energy
+            ("heat_with_drops", "lava_with_drops"). Damage before any suit's share ("damage"). So many enemies of so much health
+            shot, with what a missile, a super missile and a power bomb take of it ("shoot"). The fight with Ridley ("ridley": with
+            power bombs, in G-mode, where he is stuck). The reserves run into ("reserve_trigger": least, most, how hot). Tiles run to
+            charge a shinespark ("shine_charge"), to run at full speed ("blue_speed") and to roll at it ("speed_ball"), each with
+            whether it is in heat; the updates a charge is held ("shine_frames"); those of a spark and how many of them may be cut
+            short ("shinespark"). Updates of a round of farming ("cycle", "cycle_plain").</para>
+            </remarks>
+        </member>
+        <member name="M:Game.Randomizer.Requirement.Pay(Game.Randomizer.Supplies@,Game.Randomizer.Situation@)">
+            <summary>Whether the player <paramref name="here"/> meets it with <paramref name="supplies"/>, which are left with what it takes taken.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Requirement.Through(Game.Randomizer.Ways@,Game.Randomizer.Situation@)">
+            <summary>The ways of <paramref name="ways"/> that come through it, the best of them.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Requirement.Knowing(Game.Randomizer.Known@)">
+            <summary>It, with what is <paramref name="known"/> settled.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Requirement.Read(Rebirth.Json.JsonReader,System.Collections.Generic.IReadOnlyList{System.String},System.Func{System.String,System.Int32})">
+            <summary>
+            The requirement <paramref name="reader"/> is at, of a room whose obstacles are <paramref name="obstacles"/>, each
+            a bit of the room's cleared obstacles by its place in the list, and whose nodes <paramref name="nodeOf"/> numbers.
+            </summary>
+            <param name="reader">The reader.</param>
+            <param name="obstacles">The room's obstacles.</param>
+            <param name="nodeOf">The number of a node of the room by its name; null for a requirement of no room.</param>
+            <exception cref="T:Rebirth.Json.JsonReadException">It is none of the requirements above.</exception>
+        </member>
+        <member name="M:Game.Randomizer.Requirement.Next(Rebirth.Json.JsonReader)">
+            <summary>Goes on to the next value of a list that must have one.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Known">
+            <summary>What is known of a requirement before any way is walked: the difficulty, and the room with what of it is cleared.</summary>
+            <param name="Skill">What the difficulty counts on of the player.</param>
+            <param name="Room">The room.</param>
+            <param name="Cleared">The room's obstacles cleared, a bit each, and the flags raised on this way through it (<see cref="M:Game.Randomizer.LogicRoom.BitOf(System.String)"/>).</param>
+        </member>
+        <member name="M:Game.Randomizer.Known.#ctor(Game.Randomizer.RandomizerSkill,Game.Randomizer.LogicRoom,System.Int64)">
+            <summary>What is known of a requirement before any way is walked: the difficulty, and the room with what of it is cleared.</summary>
+            <param name="Skill">What the difficulty counts on of the player.</param>
+            <param name="Room">The room.</param>
+            <param name="Cleared">The room's obstacles cleared, a bit each, and the flags raised on this way through it (<see cref="M:Game.Randomizer.LogicRoom.BitOf(System.String)"/>).</param>
+        </member>
+        <member name="P:Game.Randomizer.Known.Skill">
+            <summary>What the difficulty counts on of the player.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Known.Room">
+            <summary>The room.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Known.Cleared">
+            <summary>The room's obstacles cleared, a bit each, and the flags raised on this way through it (<see cref="M:Game.Randomizer.LogicRoom.BitOf(System.String)"/>).</summary>
+        </member>
+        <member name="T:Game.Randomizer.Situation">
+            <summary>What a requirement is judged by: what the player holds, the flags raised, what is counted on of them, the room and the world it is in, and which way it is walked.</summary>
+            <param name="Holdings">What the player holds.</param>
+            <param name="Most">The most they can carry of each thing a way spends.</param>
+            <param name="Flags">The flags of the world raised.</param>
+            <param name="Opened">The doors opened for good.</param>
+            <param name="Skill">What the difficulty counts on of the player.</param>
+            <param name="Room">The room; null where what is asked is of no room.</param>
+            <param name="World">The world the room is in.</param>
+            <param name="Backwards">Whether the way is walked backwards from its end (<see cref="T:Game.Randomizer.Supplies"/>).</param>
+        </member>
+        <member name="M:Game.Randomizer.Situation.#ctor(Game.Randomizer.Holdings,Game.Randomizer.Limits,System.Collections.Generic.IReadOnlySet{System.String},System.Collections.Generic.IReadOnlySet{System.String},Game.Randomizer.RandomizerSkill,Game.Randomizer.LogicRoom,Game.Randomizer.LogicWorld,System.Boolean)">
+            <summary>What a requirement is judged by: what the player holds, the flags raised, what is counted on of them, the room and the world it is in, and which way it is walked.</summary>
+            <param name="Holdings">What the player holds.</param>
+            <param name="Most">The most they can carry of each thing a way spends.</param>
+            <param name="Flags">The flags of the world raised.</param>
+            <param name="Opened">The doors opened for good.</param>
+            <param name="Skill">What the difficulty counts on of the player.</param>
+            <param name="Room">The room; null where what is asked is of no room.</param>
+            <param name="World">The world the room is in.</param>
+            <param name="Backwards">Whether the way is walked backwards from its end (<see cref="T:Game.Randomizer.Supplies"/>).</param>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Holdings">
+            <summary>What the player holds.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Most">
+            <summary>The most they can carry of each thing a way spends.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Flags">
+            <summary>The flags of the world raised.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Opened">
+            <summary>The doors opened for good.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Skill">
+            <summary>What the difficulty counts on of the player.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Room">
+            <summary>The room; null where what is asked is of no room.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.World">
+            <summary>The world the room is in.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.Backwards">
+            <summary>Whether the way is walked backwards from its end (<see cref="T:Game.Randomizer.Supplies"/>).</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.InHeat">
+            <summary>Whether heat hurts them, whom neither suit protects.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Situation.SuitFactor">
+            <summary>By how much the suits worn lessen most damage, as on the cartridge: to a quarter in the Gravity Suit, to half in the Varia Suit.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Situation.Energy(System.Int32,System.Single)">
+            <summary>The energy so many updates take at so much each, the difficulty's share counted.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Free">
+            <summary>Nothing is required.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Free.Instance">
+            <summary>The one.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Never">
+            <summary>What can never be met.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Never.Instance">
+            <summary>The one.</summary>
+        </member>
+        <member name="T:Game.Randomizer.HasEquipment">
+            <summary>The player has a piece of equipment.</summary>
+        </member>
+        <member name="M:Game.Randomizer.HasEquipment.#ctor(System.String)">
+            <summary>The player has a piece of equipment.</summary>
+        </member>
+        <member name="T:Game.Randomizer.KnowsTechnique">
+            <summary>The difficulty counts on the player knowing a technique.</summary>
+        </member>
+        <member name="M:Game.Randomizer.KnowsTechnique.#ctor(System.String)">
+            <summary>The difficulty counts on the player knowing a technique.</summary>
+        </member>
+        <member name="T:Game.Randomizer.NotableAllowed">
+            <summary>The difficulty counts on the player doing a strat it names.</summary>
+        </member>
+        <member name="M:Game.Randomizer.NotableAllowed.#ctor(System.String)">
+            <summary>The difficulty counts on the player doing a strat it names.</summary>
+        </member>
+        <member name="T:Game.Randomizer.FlagReached">
+            <summary>A flag of the world has been raised, a boss beaten or a statue used: for good, or on this way through the room.</summary>
+        </member>
+        <member name="M:Game.Randomizer.FlagReached.#ctor(System.String)">
+            <summary>A flag of the world has been raised, a boss beaten or a statue used: for good, or on this way through the room.</summary>
+        </member>
+        <member name="T:Game.Randomizer.ObjectivesDone">
+            <summary>
+            Every objective of the world is done, and then <paramref name="Then"/>: what getting past the barriers in Mother Brain's
+            room, and beating her first form, ask besides (<c>is_mother_brain_barrier_clear</c>, #5068).
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.ObjectivesDone.#ctor(Game.Randomizer.Requirement)">
+            <summary>
+            Every objective of the world is done, and then <paramref name="Then"/>: what getting past the barriers in Mother Brain's
+            room, and beating her first form, ask besides (<c>is_mother_brain_barrier_clear</c>, #5068).
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.ObjectivesDone.Barred">
+            <summary>The flags raised only past the barriers or by her first form's fall: sm-json-data's ways that ask for <c>h_AllMotherBrainBarriersCleared</c>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ObjectivesDone.Over(Game.Randomizer.Requirement,System.Collections.Generic.IEnumerable{System.String})">
+            <summary><paramref name="asked"/> of a way that raises <paramref name="flags"/>, with the objectives asked too where one of them is barred by them.</summary>
+        </member>
+        <member name="T:Game.Randomizer.ObstacleCleared">
+            <summary>An obstacle of the room has been cleared, or has not.</summary>
+        </member>
+        <member name="M:Game.Randomizer.ObstacleCleared.#ctor(System.Int32,System.Boolean)">
+            <summary>An obstacle of the room has been cleared, or has not.</summary>
+        </member>
+        <member name="T:Game.Randomizer.DoorOpened">
+            <summary>
+            A door of the room stands open: the player opens it, paying what its cap takes (<see cref="M:Game.Randomizer.LogicWorld.ToOpen(Rebirth.Shared.ExitRef,Game.Randomizer.Requirement,System.Collections.Generic.IReadOnlySet{System.String})"/>); for a
+            reset, to go out by it and come in again, which has the room as it was.
+            </summary>
+            <param name="Node">The door's node.</param>
+            <param name="Reset">Whether the room is left and come into again.</param>
+            <param name="Lock">The door's own lock, with what is known of the room settled; null for none.</param>
+        </member>
+        <member name="M:Game.Randomizer.DoorOpened.#ctor(System.Int32,System.Boolean,Game.Randomizer.Requirement)">
+            <summary>
+            A door of the room stands open: the player opens it, paying what its cap takes (<see cref="M:Game.Randomizer.LogicWorld.ToOpen(Rebirth.Shared.ExitRef,Game.Randomizer.Requirement,System.Collections.Generic.IReadOnlySet{System.String})"/>); for a
+            reset, to go out by it and come in again, which has the room as it was.
+            </summary>
+            <param name="Node">The door's node.</param>
+            <param name="Reset">Whether the room is left and come into again.</param>
+            <param name="Lock">The door's own lock, with what is known of the room settled; null for none.</param>
+        </member>
+        <member name="P:Game.Randomizer.DoorOpened.Node">
+            <summary>The door's node.</summary>
+        </member>
+        <member name="P:Game.Randomizer.DoorOpened.Reset">
+            <summary>Whether the room is left and come into again.</summary>
+        </member>
+        <member name="P:Game.Randomizer.DoorOpened.Lock">
+            <summary>The door's own lock, with what is known of the room settled; null for none.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorOpened.ResetUpdates">
+            <summary>How many updates going out and in again takes, how many more through the Toilet, and how many opening the door again takes in a heated room beyond.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorOpened.ToiletUpdates">
+            <summary>How many updates going out and in again takes, how many more through the Toilet, and how many opening the door again takes in a heated room beyond.</summary>
+        </member>
+        <member name="F:Game.Randomizer.DoorOpened.HeatedUpdates">
+            <summary>How many updates going out and in again takes, how many more through the Toilet, and how many opening the door again takes in a heated room beyond.</summary>
+        </member>
+        <member name="T:Game.Randomizer.AllOf">
+            <summary>Every one of its parts holds, each paid in its turn.</summary>
+        </member>
+        <member name="M:Game.Randomizer.AllOf.#ctor(Game.Randomizer.Requirement[])">
+            <summary>Every one of its parts holds, each paid in its turn.</summary>
+        </member>
+        <member name="T:Game.Randomizer.AnyOf">
+            <summary>One of its parts holds.</summary>
+        </member>
+        <member name="M:Game.Randomizer.AnyOf.#ctor(Game.Randomizer.Requirement[])">
+            <summary>One of its parts holds.</summary>
+        </member>
+        <member name="T:Game.Randomizer.RoomRandomizing">
+            <summary>
+            How a randomized world lays out its rooms (#4930): one way or none, as ROOM RANDOMIZE chooses. MAP and AREAS are not
+            both had: AREAS shuffles the doors between areas, and on a map MAP drew those are the doors laid touching the room
+            they lead to, so the map would no longer show where they lead.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.RoomRandomizing.None">
+            <summary>The rooms and their doors as authored.</summary>
+        </member>
+        <member name="F:Game.Randomizer.RoomRandomizing.Map">
+            <summary>The rooms laid out on a map drawn from the pool (<see cref="T:Game.Randomizer.MapPool"/>).</summary>
+        </member>
+        <member name="F:Game.Randomizer.RoomRandomizing.Areas">
+            <summary>The authored rooms, the doors between their areas shuffled (the game's <c>AreaShuffle</c>).</summary>
+        </member>
+        <member name="T:Game.Randomizer.Solver">
+            <summary>
+            Proves a world can be finished: from where play begins, holding nothing, the player takes every item they can reach
+            and come back with, and again with what those give, until what finishes the game is reached or nothing more can be.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Solver.Rounds(Game.Randomizer.LogicWorld,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Func{System.String,Game.Randomizer.ItemGrant},Game.Randomizer.RandomizerSettings)">
+            <summary>
+            The items taken, round by round, in <paramref name="world"/>, its items lying as <paramref name="items"/> says; null when the game cannot be finished.
+            </summary>
+        </member>
+        <member name="T:Game.Randomizer.Level">
+            <summary>
+            How much of one thing the player has on a way through the world: how much is spent of all they can carry, or how much is
+            left. The first holds as they come to carry more; the second does not.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Level.#ctor(System.Int32)">
+            <summary>
+            How much of one thing the player has on a way through the world: how much is spent of all they can carry, or how much is
+            left. The first holds as they come to carry more; the second does not.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Level.Used(System.Int32)">
+            <summary><paramref name="amount"/> spent of all that can be carried.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Level.Left(System.Int32)">
+            <summary><paramref name="amount"/> left.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Level.Remaining(System.Int32)">
+            <summary>How much is left of <paramref name="most"/>, and how much is gone.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Level.Missing(System.Int32)">
+            <inheritdoc cref="M:Game.Randomizer.Level.Remaining(System.Int32)"/>
+        </member>
+        <member name="T:Game.Randomizer.Limits">
+            <summary>The most the player can carry of each thing a way spends.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Limits.#ctor(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>The most the player can carry of each thing a way spends.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Limits.Whole">
+            <summary>All that the world's items give: what refills so much fills whatever is carried.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Supplies">
+            <summary>
+            What the player has left at a place of the world, as Map Rando's logic reckons it (<c>LocalState</c> of its
+            <c>maprando-logic</c>). Walked forwards, it is what they have left as they come there; walked backwards from where they are
+            to end, it is what they must have left there to get to the end: what is spent going forwards is added going backwards,
+            and what cannot be had is more than they can carry.
+            </summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies._bestEnergy">
+            <summary>The best of each they have had on this way, which a place to farm fills up from anew.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies._bestReserves">
+            <summary>The best of each they have had on this way, which a place to farm fills up from anew.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies._bestMissiles">
+            <summary>The best of each they have had on this way, which a place to farm fills up from anew.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies._bestSuperMissiles">
+            <summary>The best of each they have had on this way, which a place to farm fills up from anew.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies._bestPowerBombs">
+            <summary>The best of each they have had on this way, which a place to farm fills up from anew.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies.Cycle">
+            <summary>The updates a round of farming has taken so far, from 1; 0 outside one.</summary>
+        </member>
+        <member name="F:Game.Randomizer.Supplies.Charge">
+            <summary>The updates left of a shinecharge.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Full(System.Boolean)">
+            <summary>Everything full, or going <paramref name="backwards"/> nothing needed but to be alive.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Use(Game.Randomizer.Level@,System.Int32,System.Int32,System.Boolean)">
+            <summary>Spends <paramref name="amount"/> of one thing; whether there was as much.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.UseEnergy(System.Int32,Game.Randomizer.Limits@,System.Boolean,System.Boolean)">
+            <summary>Spends energy, and what it lacks from the reserves where they may be used; whether the player lives.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.RefillEnergy(System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Gains energy, and what there is no room for into the reserves.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Has(Game.Randomizer.Level@,System.Int32,System.Int32,System.Boolean)">
+            <summary>Whether there is at least so much of one thing, or going backwards has there be.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.HasEnergy(System.Int32,System.Boolean,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Whether there is at least <paramref name="amount"/> energy, the reserves with it where <paramref name="withReserves"/> says.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Has(System.String,System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Whether there is at least so much of the thing named.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Use(System.String,System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Spends so much of the thing named; whether there was as much.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Lacks(System.String,System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Whether no more than so much of the thing named is gone, or going backwards has it be so.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Drain(System.String,System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Runs the thing named down to <paramref name="amount"/>.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.FillTo(System.String,System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Fills the thing named up to <paramref name="limit"/>, as a station or a room's enemies do.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.TriggerReserves(System.Int32,System.Int32,System.Boolean,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>
+            Has the reserves go into the energy as it runs out, between <paramref name="least"/> and <paramref name="greatest"/> of
+            them, a quarter of them lost to heat where it is <paramref name="hot"/>.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.KeepBest(Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Remembers what there is of each thing where it is better than any there was on this way.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.FarmFromBest(System.Int32,System.Int32,System.Int32,System.Int32,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Goes back to what was remembered, with so much of each gained by farming besides.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.KeepWhatWasMore(Game.Randomizer.Supplies@,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Takes from <paramref name="before"/> whatever there was more of, farming having cost it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Meet(Game.Randomizer.Supplies,Game.Randomizer.Supplies,Game.Randomizer.Limits@)">
+            <summary>
+            Whether one who comes to a place with <paramref name="there"/> left can go on from it by a way that must have
+            <paramref name="on"/> left there (is_bireachable_state): of each thing enough, farming on the one way or on the other but not both.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Supplies.Cost(Game.Randomizer.Limits@,System.Boolean)">
+            <summary>What this has cost, by energy first and by ammunition first: the less, the better (compute_cost).</summary>
+        </member>
+        <member name="T:Game.Randomizer.Ways">
+            <summary>The ways to a place worth keeping: the one that spares energy most and the one that spares ammunition most, which may be one.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Ways.Count">
+            <summary>How many there are: none, one or two.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Ways.Item(System.Int32)">
+            <summary>The one, or the first of the two.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Ways.Add(Game.Randomizer.Supplies@,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>Adds a way where it is better than those there are by either measure; whether it is.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Ways.For(Game.Randomizer.Limits@,System.Boolean)">
+            <summary>The same ways, their measures taken anew for a player who can carry <paramref name="most"/>.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Traversal">
+            <summary>
+            Where the player can get to in a world, holding what they hold, and from where of it they can come back, as Map Rando's
+            randomizer finds it (<c>Traverser</c> of its <c>traverse.rs</c>). The world is walked twice: onwards from where play begins,
+            each place with what the player has left as they come there, and backwards to it, each place with what they must have left
+            there to get back (<see cref="T:Game.Randomizer.Supplies"/>). A room's obstacles cleared are its own and are forgotten as it is left.
+            <para>
+            What a player gets is theirs only where the two meet (its "bireachable" places and flags): an item's place counts as
+            reached, a flag of the world as raised and a door as opened for good, only where what is left coming there is enough for a
+            way back. What ends the game needs no way back. Anything else the player can come to lies where they would be trapped (#4954).
+            </para>
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Of(Game.Randomizer.LogicWorld,Game.Randomizer.Holdings,Game.Randomizer.RandomizerSettings,Game.Randomizer.Reached)">
+            <summary>
+            What a player holding <paramref name="holdings"/> reaches in <paramref name="world"/>, judged by <paramref name="settings"/>,
+            raising every flag they can.
+            </summary>
+            <param name="world">The world.</param>
+            <param name="holdings">What the player holds.</param>
+            <param name="settings">The randomizer's settings.</param>
+            <param name="from">What a player of the same world holding no more than this one does reached; null to begin anew.</param>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Onward(Game.Randomizer.LogicWorld,Game.Randomizer.Holdings,Game.Randomizer.RandomizerSettings,Game.Randomizer.Reached)">
+            <summary>What the player of <paramref name="from"/> reaches in all, going on with the flags they raised until they raise no more.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Pass(Game.Randomizer.LogicWorld,Game.Randomizer.Holdings,Game.Randomizer.RandomizerSettings,Game.Randomizer.Reached)">
+            <summary>
+            What a player holding <paramref name="holdings"/> reaches in one pass through <paramref name="world"/>, the flags raised
+            and doors opened by the player of <paramref name="from"/> held as they are: every place those let them come to, with the
+            flags they find and can come back from raised only for the next pass.
+            </summary>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Meet(Game.Randomizer.Ways@,Game.Randomizer.Ways@,Game.Randomizer.Limits@)">
+            <summary>Whether any way to a place leaves enough for any way on from it.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Walk(Game.Randomizer.WorldGraph,Game.Randomizer.Situation,Game.Randomizer.Ways[])">
+            <summary>Walks everywhere there is a way to from where play begins, or going backwards from everywhere there is a way from to it; the best ways to each place.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Along(Game.Randomizer.LogicGraph.Path@,Game.Randomizer.Ways@,Game.Randomizer.Situation@)">
+            <summary>The ways of <paramref name="ways"/> gone on along <paramref name="path"/>, a shinecharge held only where it says one may be.</summary>
+        </member>
+        <member name="M:Game.Randomizer.Traversal.Discharged(Game.Randomizer.Ways@,Game.Randomizer.Limits@,System.Boolean)">
+            <summary>The ways of <paramref name="ways"/> with no shinecharge held: going onwards it is lost, going backwards there is no way where one was needed.</summary>
+        </member>
+        <member name="T:Game.Randomizer.Reached">
+            <summary>What a traversal reached.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Onward">
+            <summary>The best ways to each place of the world, and from each back to where play begins.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Back">
+            <inheritdoc cref="P:Game.Randomizer.Reached.Onward"/>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Places">
+            <summary>The places of the items the player can take and come back with, by the names they are remembered by.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Trapped">
+            <summary>The places of the items the player can take but not come back with.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Flags">
+            <summary>The flags of the world raised where the player can come back from.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Opened">
+            <summary>The doors opened for good where the player can come back from, by what their opening is remembered by.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Raises">
+            <summary>Whether any flag was raised or door opened by the last pass, so that another may go further.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Rooms">
+            <summary>The rooms reached, by their place in the logic, whether there is a way back or not.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Left">
+            <summary>The exits the player can leave by: reached, with their locks opened.</summary>
+        </member>
+        <member name="P:Game.Randomizer.Reached.Finishes">
+            <summary>Whether what finishes the game was reached, with a way back or without.</summary>
+        </member>
+    </members>
+</doc>
