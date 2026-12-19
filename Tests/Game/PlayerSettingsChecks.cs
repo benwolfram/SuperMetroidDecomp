@@ -89,11 +89,11 @@ public sealed class PlayerSettingsChecks
     }
 
     [Check]
-    public void TheHudIsClassicUntilSet()
+    public void TheHudFloatsUntilSet()
     {
         var values = new Dictionary<string, string>();
         var settings = new SettingValues(values);
-        Expect.Equal(PlayerSettings.ClassicHud, PlayerSettings.HudStyle.In(settings));
+        Expect.Equal(PlayerSettings.FloatingHud, PlayerSettings.HudStyle.In(settings));
         Expect.True(PlayerSettings.HudStyle.Choices.SequenceEqual([PlayerSettings.ClassicHud, PlayerSettings.FloatingHud, PlayerSettings.VisorHud]),
             $"the HUD's choices are {string.Join(", ", PlayerSettings.HudStyle.Choices)}");
     }

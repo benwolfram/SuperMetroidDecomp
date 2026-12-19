@@ -2,14 +2,15 @@ using Engine.Core;
 
 namespace Game.Settings;
 
-/// <summary>A setting that is one of a few named choices, the first of them its default.</summary>
+/// <summary>A setting that is one of a few named choices, the first of them its default unless it names another.</summary>
 public sealed class ChoiceSetting : Setting
 {
     /// <summary>
-    /// A setting named <paramref name="name"/> that is one of <paramref name="choices"/>, the first its default; a choice
-    /// written under a name it has had before is read as the choice <paramref name="formerly"/> gives that name.
+    /// A setting named <paramref name="name"/> that is one of <paramref name="choices"/>, <paramref name="byDefault"/> its
+    /// default, or the first where it names none; a choice written under a name it has had before is read as the choice
+    /// <paramref name="formerly"/> gives that name.
     /// </summary>
-    public ChoiceSetting(string name, IReadOnlyList<string> choices, IReadOnlyDictionary<string, string>? formerly = null) : base(name)
+    public ChoiceSetting(string name, IReadOnlyList<string> choices, IReadOnlyDictionary<string, string>? formerly = null, string? byDefault = null) : base(name)
     {
         ArgumentNullException.ThrowIfNull(choices);
         if (choices.Count == 0)
@@ -22,12 +23,18 @@ public sealed class ChoiceSetting : Setting
         }
 
         Choices = choices;
+        Default = byDefault ?? choices[0];
+        if (!choices.Contains(Default))
+            throw new ArgumentException($"The setting \"{name}\" has no choice \"{Default}\" to be its default.", nameof(byDefault));
     }
+
+    /// <summary>Its choice where the layers give none.</summary>
+    public string Default { get; }
 
     /// <summary>The names its choices had before, each with the choice it is now (ASPECT RATIO's 4X3, now 8X7, #4540).</summary>
     public IReadOnlyDictionary<string, string> Formerly { get; }
 
-    /// <summary>Its choices, in the order they are stepped through; the first is its default.</summary>
+    /// <summary>Its choices, in the order they are stepped through.</summary>
     public IReadOnlyList<string> Choices { get; }
 
     /// <summary>Its choice, as the layers have it.</summary>
@@ -36,7 +43,7 @@ public sealed class ChoiceSetting : Setting
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (settings.Find(Name) is not { } written)
-            return Choices[0];
+            return Default;
         if (Formerly.TryGetValue(written, out string? now))
             return now;
         return Choices.Contains(written)

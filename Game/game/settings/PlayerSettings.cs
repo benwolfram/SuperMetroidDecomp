@@ -155,10 +155,10 @@ public static class PlayerSettings
     /// <summary>How solid every touch control laid over play is, from none to as it is drawn, which it starts at (#5196).</summary>
     public static readonly LevelSetting TouchOpacity = new("touch_opacity", FullLevel, FullLevel, LevelStep);
 
-    /// <summary>The HUD as the cartridge has it, on its black strip; the default.</summary>
+    /// <summary>The HUD as the cartridge has it, on its black strip.</summary>
     public const string ClassicHud = "CLASSIC";
 
-    /// <summary>The HUD's pictures over the room, which fills the top of the screen, each part with a dark edge.</summary>
+    /// <summary>The HUD's pictures over the room, which fills the top of the screen, each part with a dark edge; the default (#5252).</summary>
     public const string FloatingHud = "FLOATING";
 
     /// <summary>The HUD as light on Samus's visor over the room, moving with her.</summary>
@@ -167,7 +167,7 @@ public static class PlayerSettings
     /// <summary>
     /// How the HUD is shown: on its strip (CLASSIC), over the room (FLOATING), or on the visor (VISOR).
     /// </summary>
-    public static readonly ChoiceSetting HudStyle = new("hud_style", [ClassicHud, FloatingHud, VisorHud]);
+    public static readonly ChoiceSetting HudStyle = new("hud_style", [ClassicHud, FloatingHud, VisorHud], byDefault: FloatingHud);
 
     /// <summary>The weapon readout drawn a screen pixel for each of its pixels.</summary>
     public const string SmallReadout = "SMALL";
