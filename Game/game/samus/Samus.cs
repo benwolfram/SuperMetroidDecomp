@@ -1742,7 +1742,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // behind her turns the wall jump into a spin that way; the angle-up action makes it a jump aiming
                 // diagonally up, the angle-down action one aiming diagonally down, the attack one with her arm held
                 // out level; the jump held keeps it; anything else lets it go into a spin.
-                if (input.WasPressed(GameAction.Down) && MayCrawl && DownCurls)
+                if (input.WasPressed(GameAction.Down) && MayCrawl)
                     return TakeLowForm();
                 if (input.IsHeld(Facing == Facing.Right ? GameAction.Left : GameAction.Right))
                     return new SpinJumpingState(SpinJumpingState.Start.Turning);
@@ -1769,7 +1769,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
                 // Down pressed again while she aims straight down curls her into the ball in the air: her aim here
                 // is the one the last update left her with, for she aims once her state is chosen.
-                if (input.WasPressed(GameAction.Down) && Aim == Aim.Down && MayCrawl && DownCurls)
+                if (input.WasPressed(GameAction.Down) && Aim == Aim.Down && MayCrawl)
                     return TakeLowForm();
 
                 // VARIA's respin (#3028): a fresh press of jump in a plain jump or a fall spins her, unless she aims

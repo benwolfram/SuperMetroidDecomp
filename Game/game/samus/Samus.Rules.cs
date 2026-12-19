@@ -2,6 +2,7 @@ using Engine.Actors;
 using Engine.Shared;
 using Engine.World;
 using Game.Data;
+using Game.Settings;
 using Rebirth.Values;
 
 namespace Game;
@@ -40,7 +41,7 @@ public partial class Samus
     /// Whether her input asks for the quick morph: the item cancel and down held together curl her up out of standing
     /// aiming level, a run aiming diagonally down, a jump aiming level with her arm out or aiming down, any fall, and a
     /// stop at a wall facing left aiming diagonally down, as Redux's lists have it (poses 01, 02, 11, 12, 13, 14, 17, 18,
-    /// 6B, 6C, the falls and D2).
+    /// 6B, 6C, the falls and D2). With DOWN ROLLS UP off (<see cref="DownRollsUp"/>) it is never asked for.
     /// </summary>
     private bool QuickMorphAsked(PlayerState current, Engine.Input.GameInput input) =>
         Decides(Decisions.QuickMorph) && MayCrawl && input.IsHeld(Actions.ItemCancel) && input.IsHeld(Engine.Input.GameAction.Down) && current switch
@@ -51,7 +52,7 @@ public partial class Samus
             FallingState => true,
             WallStoppedState => Facing == Facing.Left && Aim == Aim.DiagonalDown,
             _ => false,
-        } && DownCurls;
+        } && DownRollsUp.Now(Room.Session);
 
     /// <summary>
     /// The count of updates her damage boost has lifted her for, which the patch keeps at $05D5: begun at nought by

@@ -44,13 +44,6 @@ public partial class Samus
     /// </summary>
     public override bool DashIsHeld => base.DashIsHeld || (_runsUnasked ?? CartridgePlay.Allows(Room.Session, PlayerSettings.AutoRun));
 
-    /// <summary>
-    /// Whether down rolls her up where it would: in a crouch, aiming straight down in the air, out of a wall jump, and in
-    /// the quick morph. As on the cartridge, unless the player has turned DOWN ROLLS UP off where MORPH still rolls her up
-    /// (<see cref="DownRollsUp"/>).
-    /// </summary>
-    public override bool DownCurls => DownRollsUp.Now(Room.Session);
-
     /// <summary>For how many updates the touch controls' wall jump holds the way away from its wall for her: 300 ms (#4854).</summary>
     private const int HeldAwayUpdates = 18;
 
@@ -69,7 +62,8 @@ public partial class Samus
     /// an item at once, or whatever is in her hand, is the shot, or for the X-ray scope the run it is looked through by.
     /// Keeping to a diagonal, up and down do no aiming (<see cref="KeepingAngle"/>).
     /// Standing still, on the ground, makes a way held a turn to face it, and a way held with up or down an aim that way. And
-    /// the way away from a wall is held where it is held for her (<see cref="HeldAwayIn"/>). Asked once each played update.
+    /// the way away from a wall is held where it is held for her (<see cref="HeldAwayIn"/>). With DOWN ROLLS UP off, a press of
+    /// down that would roll her up is no press (<see cref="NotRollingUp"/>). Asked once each played update.
     /// </summary>
     internal GameInput Settles(GameInput input)
     {
@@ -88,7 +82,7 @@ public partial class Samus
             input = KeepingAngle(input);
         foreach ((GameAction uses, string item) in Actions.ItemUses)
             input = Meaning(input, uses, UsedBy(item));
-        input = Meaning(input, Actions.UseInHand, UsedBy(Selected)).Without(Actions.UseInHand);
+        input = NotRollingUp(Meaning(input, Actions.UseInHand, UsedBy(Selected)).Without(Actions.UseInHand));
         return HeldAwayIn(input.IsHeld(Actions.StandStill) && StandsOnHerFeet ? StandingStill(input) : input);
     }
 
@@ -176,6 +170,17 @@ public partial class Samus
 
     /// <summary>Whether she is on the ground and on her feet, where she can stand still: not in the ball, nor in the air, nor in another's hands.</summary>
     private bool StandsOnHerFeet => IsOnGround && State is not CrawlingState && !State.InAnothersHands;
+
+    /// <summary>
+    /// <paramref name="input"/> as DOWN ROLLS UP has it (<see cref="DownRollsUp"/>): turned off, a press of down where it
+    /// would roll her up, in a crouch, out of a wall jump, or aiming straight down in the air, is no press, and down is still
+    /// held for her aim. Those are all a press of down does there.
+    /// </summary>
+    private GameInput NotRollingUp(GameInput input) =>
+        input.WasPressed(GameAction.Down) && (State is CrouchingState or WallJumpingState || (Aim == Aim.Down && State is JumpingState or FallingState or SpinJumpingState))
+            && !DownRollsUp.Now(Room.Session)
+            ? input.Without(GameAction.Down).With(input.IsHeld(GameAction.Down) ? [GameAction.Down] : [], [])
+            : input;
 
     /// <summary><paramref name="input"/> with the ways held as she stands still: turning her, and aiming with up or down, and never walking her.</summary>
     private static GameInput StandingStill(GameInput input)

@@ -85,13 +85,6 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
     /// <summary>Whether the player may take the low form now.</summary>
     public bool MayCrawl => Values.CanCrawl && HasWhatItNeeds(Values.CrawlNeeds);
 
-    /// <summary>
-    /// Whether down takes the low form where it would: in a crouch (<see cref="CrouchingState"/>), aiming straight down
-    /// in a jump or a fall, and wherever else the game's player curls up on down. It does, unless the game says
-    /// otherwise; asked only once down would take the low form.
-    /// </summary>
-    public virtual bool DownCurls => true;
-
     /// <summary>Whether the player may jump while in the low form now.</summary>
     public bool MayJumpWhileCrawling => Values.CanJumpWhileCrawling && HasWhatItNeeds(Values.JumpWhileCrawlingNeeds);
 
