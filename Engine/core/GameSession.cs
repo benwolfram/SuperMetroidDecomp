@@ -624,14 +624,20 @@ public sealed class GameSession
         }
         catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
         {
-            GD.PrintErr($"[update {UpdateNumber}] the control scheme of the mod \"{failure.Mod}\" failed: {exception}");
-            Mods.SetAside(failure);
-            _untold = failure;
-            LayMods();
+            SetSchemeAside(failure, exception);
             input = GameInput.None;
         }
 
         Step(input);
+    }
+
+    /// <summary>Sets aside the mod whose control scheme failed as <paramref name="failure"/> says, which <paramref name="exception"/> is, to tell of it.</summary>
+    private void SetSchemeAside(ModFailure failure, Exception exception)
+    {
+        GD.PrintErr($"[update {UpdateNumber}] the control scheme of the mod \"{failure.Mod}\" failed: {exception}");
+        Mods.SetAside(failure);
+        _untold = failure;
+        LayMods();
     }
 
     /// <summary>
@@ -641,6 +647,21 @@ public sealed class GameSession
     public void Step(GameInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
+
+        // The scheme play is in this update, which settles its commands: one read with the update's input, or else read
+        // now. A mod's scheme that fails as it is read is set aside, and the scheme play is in then read again.
+        while (true)
+        {
+            try
+            {
+                Schemes.BeginUpdate();
+                break;
+            }
+            catch (Exception exception) when (ModFailure.Of(exception, Mods, Content) is { } failure)
+            {
+                SetSchemeAside(failure, exception);
+            }
+        }
 
         // What of the sounds' own work the update does is the mode's to say: the music's turn as it begins, and
         // what closes it once the mode has played it.
@@ -679,6 +700,7 @@ public sealed class GameSession
         Sounds.CloseUpdate(closing);
         if (counts)
             Clock.Advance();
+        Schemes.EndUpdate();
         UpdateNumber++;
     }
 

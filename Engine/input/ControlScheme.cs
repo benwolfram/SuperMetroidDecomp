@@ -78,8 +78,20 @@ public abstract class ControlScheme
     /// <summary>Whether it has an input named <paramref name="name"/>.</summary>
     public bool Has(string name) => Inputs.Any(input => input.Name == name);
 
-    /// <summary>One update: answers in <paramref name="intents"/> what the player wants, by what <paramref name="inputs"/> are doing. Called once an update while the scheme is in use.</summary>
-    public abstract void Step(SchemeInputs inputs, SchemeIntents intents);
+    /// <summary>
+    /// One update: answers in <paramref name="intents"/> what the player wants, by what <paramref name="inputs"/> are doing
+    /// and the player's <paramref name="situation"/> as the update's input is read. Called once an update while the scheme
+    /// is in use.
+    /// </summary>
+    public abstract void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents);
+
+    /// <summary>
+    /// The commands of an update of play (#5254): what the player intends by <paramref name="intents"/>, the scheme's
+    /// answer with any other laid over it, in the player's <paramref name="situation"/> as their update begins and with
+    /// the player's configuration, settled into what the player is to do. Asked once each played update, of the scheme
+    /// play is in. A scheme each of whose intents is a command gives them as they are.
+    /// </summary>
+    public virtual GameInput Settle(GameInput intents, SchemeSituation situation) => intents;
 }
 
 /// <summary>A scheme each of whose inputs is the intent of its own name, as the menus' controls are.</summary>
@@ -95,7 +107,7 @@ public sealed class DirectScheme(string name, IReadOnlyList<SchemeInput> inputs)
     public override bool IsOnGameControls => true;
 
     /// <inheritdoc/>
-    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    public override void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(intents);

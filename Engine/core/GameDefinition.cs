@@ -46,8 +46,8 @@ public abstract partial class GameDefinition : Resource
     public IReadOnlyList<Engine.Input.GameAction> AllActions =>
         [.. Engine.Input.GameAction.Standard, .. Actions.Select(name => new Engine.Input.GameAction(name))];
 
-    /// <summary>The control scheme the game is played with until the player chooses another, which is the game's own and on its own controls.</summary>
-    public abstract Engine.Input.ControlScheme FirstScheme { get; }
+    /// <summary>The control scheme <paramref name="session"/> is played with until the player chooses another, which is the game's own and on its own controls.</summary>
+    public abstract Engine.Input.ControlScheme FirstScheme(GameSession session);
 
     /// <summary>The control scheme play goes by now, as the player chose it: asked each update.</summary>
     public abstract Engine.Input.ControlScheme SchemeOfPlay(GameSession session);
@@ -307,10 +307,10 @@ public abstract partial class GameDefinition : Resource
     public abstract ItemAnnouncement AnnouncesItem(GameSession session, ItemType type);
 
     /// <summary>
-    /// The input the player plays an update of play by, from what they want (<paramref name="input"/>): what the game
-    /// settles of an intent before the player's states read it. Asked each update a room hands the player their input.
+    /// What the control schemes are given of the player of <paramref name="session"/> as they stand now (#5254): asked as
+    /// each update's input is read, and as the player's update begins.
     /// </summary>
-    public abstract Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input);
+    public abstract Engine.Input.SchemeSituation SituationOf(GameSession session);
 
     /// <summary>Whether a message box whose style cuts off the sounds playing as it opens does so: asked as each opens.</summary>
     public abstract bool MessagesCutSoundsOff(GameSession session);

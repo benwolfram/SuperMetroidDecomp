@@ -1549,6 +1549,8 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// <inheritdoc/>
     protected override void BeforeState()
     {
+        ForgetLaunch();
+
         // The tester's assists keep her ammunition from being found at none within her update.
         Assists.TesterAssists.Of(Room.Session).LendAmmo(Room.Session);
 
@@ -1741,7 +1743,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // behind her turns the wall jump into a spin that way; the angle-up action makes it a jump aiming
                 // diagonally up, the angle-down action one aiming diagonally down, the attack one with her arm held
                 // out level; the jump held keeps it; anything else lets it go into a spin.
-                if (input.WasPressed(GameAction.Down) && MayCrawl)
+                if (input.WasPressed(GameAction.Morph) && MayCrawl)
                     return TakeLowForm();
                 if (input.IsHeld(Facing == Facing.Right ? GameAction.Left : GameAction.Right))
                     return new SpinJumpingState(SpinJumpingState.Start.Turning);
@@ -1768,7 +1770,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
                 // Down pressed again while she aims straight down curls her into the ball in the air: her aim here
                 // is the one the last update left her with, for she aims once her state is chosen.
-                if (input.WasPressed(GameAction.Down) && Aim == Aim.Down && MayCrawl)
+                if (input.WasPressed(GameAction.Morph) && Aim == Aim.Down && MayCrawl)
                     return TakeLowForm();
 
                 // VARIA's respin (#3028): a fresh press of jump in a plain jump or a fall spins her, unless she aims
@@ -2248,7 +2250,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
             return;
 
         // A scheme with a button for readying ammunition has the next item choose what that readies (Samus.Controls.cs).
-        if (_canReady)
+        if (CanReady)
         {
             if (AsksSpecialAttack())
                 return;
@@ -2259,7 +2261,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         {
             SelectBeam();
         }
-        else if (Input.WasPressed(Actions.ItemSelect) && !_canReady)
+        else if (Input.WasPressed(Actions.ItemSelect) && !CanReady)
         {
             Selected = NextOnRing(Selected);
             _autoCancel = Selected.Length > 0 && Input.IsHeld(Actions.ItemCancel);
@@ -2283,7 +2285,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// </summary>
     private void ShowSelection()
     {
-        bool sounds = _canReady && Selected != _inHandShown ? Selected.Length > 0 : ShownSelected != _selectedShown;
+        bool sounds = CanReady && Selected != _inHandShown ? Selected.Length > 0 : ShownSelected != _selectedShown;
         (_selectedShown, _inHandShown) = (ShownSelected, Selected);
         if (!sounds)
             return;

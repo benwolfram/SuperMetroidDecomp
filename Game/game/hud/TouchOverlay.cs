@@ -57,7 +57,7 @@ public partial class TouchOverlay : CanvasLayer
             states[name] = state with { Pressed = state.Held && !_heldBefore.Contains(name) };
         _heldBefore = [.. states.Where(state => state.Value.Held).Select(state => state.Key)];
         var intents = new SchemeIntents();
-        scheme.Step(new SchemeInputs(states), intents);
+        scheme.Step(new SchemeInputs(states), _session.Definition.SituationOf(_session), intents);
         return input.With(intents);
     }
 

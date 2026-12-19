@@ -137,9 +137,22 @@ public sealed class StandInWorld : IDisposable
     /// </summary>
     private void Play(GameInput input)
     {
+        Session.Schemes.BeginUpdate();
         Room.Step(input);
         if (Room.UpdateIsSuspended)
             Room.FinishSuspendedUpdate();
+        Session.Schemes.EndUpdate();
+    }
+
+    /// <summary>
+    /// Plays one update of the room alone with <paramref name="stopped"/> held still, as play's update of it does: within an
+    /// update of the session's control schemes, which settle the player's commands (#5254).
+    /// </summary>
+    public void StepRoom(GameInput input, Engine.World.Stopped stopped = Engine.World.Stopped.Nothing)
+    {
+        Session.Schemes.BeginUpdate();
+        Room.Step(input, stopped);
+        Session.Schemes.EndUpdate();
     }
 
     /// <summary>Plays one update of the room in which the given actions are newly pressed, and held.</summary>

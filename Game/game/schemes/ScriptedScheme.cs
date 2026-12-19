@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Input;
 using Engine.Mods;
@@ -20,10 +21,17 @@ namespace Game.Schemes;
     -- What the player wants, by the names of the game's intents: an input passed on as it is, or true or false. One left out is not answered.
     export type SchemeIntents = { [string]: SchemeInput | boolean }
 
+    -- Samus as she stands as the update's input is read (#5254): her state ("standing", "crouching", "spin_jumping" and the rest, "" with no one in play), her form, her aim ("forward", "up", "down", "diagonal_up" or "diagonal_down"), the way she faces ("left" or "right"), whether she is on the ground, in another's hands or boosting, whether she may crawl, which she needs to roll up, the item in her hand ("" for none), whether she spins toward a wall within reach, and whether play is held to the cartridge's.
+    export type SchemeSituation = { state: string, form: string, aim: string, facing: string, on_ground: boolean, in_anothers_hands: boolean, boosting: boolean, may_crawl: boolean, in_hand: string, spins_toward_wall: boolean, held_to_cartridge: boolean }
+
+    -- The player's settings of the controls (#5253): the control style and the touch screen's scheme, how solid the touch controls are, the sticks' deadzone and diagonal, AUTO RUN, MOONWALK, HAPTICS and BACKGROUND INPUT.
+    export type SchemeConfiguration = { control_style: string, touch_scheme: string, touch_opacity: number, deadzone: number, diagonal: number, auto_run: boolean, moonwalk: boolean, haptics: boolean, background_input: boolean }
+
     -- What the code of a control scheme gives.
     export type SchemeCode = {
         -- One update: what the player wants, by what the scheme's own inputs are doing, each by its name. One the scheme does not declare is an error to ask for.
-        step: (self: Scheme, inputs: { [string]: SchemeInput }) -> SchemeIntents,
+        -- It is given Samus as she stands and the player's settings of the controls too, and what it answers is settled into what Samus does as the game's own schemes' answers are: AUTO RUN and MOONWALK by the player's settings, unless it answers auto_run or no_moonwalk.
+        step: (self: Scheme, inputs: { [string]: SchemeInput }, situation: SchemeSituation, configuration: SchemeConfiguration) -> SchemeIntents,
         [string]: any,
     }
     """)]
@@ -48,8 +56,8 @@ internal sealed class SchemeCode
             rawset(inputs[self], name, { held = held, pressed = pressed, x = x, y = y })
         end
 
-        function Caller.step(self: any, file: string): string
-            local answered = self:step(inputs[self])
+        function Caller.step(self: any, file: string, situation: any, configuration: any): string
+            local answered = self:step(inputs[self], situation, configuration)
             if type(answered) ~= "table" then
                 error(`{file}:1: step gives no table of intents`, 0)
             end
@@ -104,9 +112,12 @@ internal sealed class SchemeCode
     /// <summary>The names of the intents there are.</summary>
     private static readonly HashSet<string> Intents = [.. GameAction.Standard.Concat(Data.Actions.All).Select(action => action.Name)];
 
-    /// <summary>One update: gives the code what each of <paramref name="declared"/> is doing, and answers in <paramref name="intents"/> as it does.</summary>
+    /// <summary>
+    /// One update: gives the code what each of <paramref name="declared"/> is doing, Samus's <paramref name="situation"/> and
+    /// the player's settings of the controls in <paramref name="configuration"/>, and answers in <paramref name="intents"/> as it does.
+    /// </summary>
     /// <exception cref="ModCodeException">The code failed, or answered what is no intent.</exception>
-    public void Step(IReadOnlyList<SchemeInput> declared, SchemeInputs inputs, SchemeIntents intents)
+    public void Step(IReadOnlyList<SchemeInput> declared, SchemeInputs inputs, SchemeSituation situation, IConfiguration configuration, SchemeIntents intents)
     {
         LuauMod code = _part.Things.Code;
         foreach (SchemeInput input in declared)
@@ -119,7 +130,7 @@ internal sealed class SchemeCode
         }
 
         Span<ModValue> answer = new ModValue[1];
-        code.Call(_caller.Item2, [_part.Self, ModValue.Of(_file)], answer);
+        code.Call(_caller.Item2, [_part.Self, ModValue.Of(_file), TableOf(situation), TableOf(configuration.Get<Settings.ControlSettings>())], answer);
         var held = new List<GameAction>();
         foreach (string word in answer[0].Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -139,17 +150,53 @@ internal sealed class SchemeCode
 
     /// <summary>The scheme is left, and what its code kept with it.</summary>
     public void LetGo() => _part.LetGo();
+
+    /// <summary>Samus's situation as the code is given it (<c>SchemeSituation</c>).</summary>
+    private static ModValue TableOf(SchemeSituation situation) => Table(
+        ("state", ModValue.Of(situation.State is { } state ? Words(state.GetType().Name.EndsWith("State", StringComparison.Ordinal) ? state.GetType().Name[..^"State".Length] : state.GetType().Name) : "")),
+        ("form", ModValue.Of(situation.Form)),
+        ("aim", ModValue.Of(Words(situation.Aim.ToString()))),
+        ("facing", ModValue.Of(Words(situation.Facing.ToString()))),
+        ("on_ground", ModValue.Of(situation.OnGround)),
+        ("in_anothers_hands", ModValue.Of(situation.InAnothersHands)),
+        ("boosting", ModValue.Of(situation.Boosting)),
+        ("may_crawl", ModValue.Of(situation.MayCrawl)),
+        ("in_hand", ModValue.Of(situation.InHand)),
+        ("spins_toward_wall", ModValue.Of(situation.SpinsTowardWall)),
+        ("held_to_cartridge", ModValue.Of(situation.HeldToCartridge)));
+
+    /// <summary>The player's settings of the controls as the code is given them (<c>SchemeConfiguration</c>).</summary>
+    private static ModValue TableOf(Settings.ControlSettings controls) => Table(
+        ("control_style", ModValue.Of(controls.ControlStyle)),
+        ("touch_scheme", ModValue.Of(controls.TouchScheme)),
+        ("touch_opacity", ModValue.Of(controls.TouchOpacity)),
+        ("deadzone", ModValue.Of(controls.Deadzone)),
+        ("diagonal", ModValue.Of(controls.Diagonal)),
+        ("auto_run", ModValue.Of(controls.AutoRun)),
+        ("moonwalk", ModValue.Of(controls.Moonwalk)),
+        ("haptics", ModValue.Of(controls.Haptics)),
+        ("background_input", ModValue.Of(controls.BackgroundInput)));
+
+    private static ModValue Table(params (string Name, ModValue Value)[] fields) =>
+        ModValue.Of([.. fields.Select(field => new KeyValuePair<ModValue, ModValue>(ModValue.Of(field.Name), field.Value))]);
+
+    /// <summary>A name written as its words are in the code, its parts in lower case parted by "_": SpinJumping is "spin_jumping".</summary>
+    private static string Words(string name) =>
+        string.Concat(name.Select((letter, at) => char.IsUpper(letter) ? (at > 0 ? "_" : "") + char.ToLowerInvariant(letter) : letter.ToString()));
 }
 
 /// <summary>A control scheme of a mod's for the player's buttons: its data in <see cref="ControlScheme.Folder"/>, and its code (<see cref="SchemeCode"/>).</summary>
-public sealed class ScriptedScheme : ControlScheme
+public sealed class ScriptedScheme : SamusScheme
 {
     private const string Ending = ".json";
     private readonly SchemeCode _code;
+    private readonly IConfiguration _configuration;
 
-    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has.</summary>
-    public ScriptedScheme(ContentLibrary content, string name)
+    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has, given the player's <paramref name="configuration"/>.</summary>
+    public ScriptedScheme(ContentLibrary content, string name, IConfiguration configuration)
+        : base(configuration)
     {
+        _configuration = configuration;
         ControlSchemeData data = Read(content, name);
         Name = name;
         Inputs = InputsOf(data);
@@ -163,11 +210,11 @@ public sealed class ScriptedScheme : ControlScheme
     public override IReadOnlyList<SchemeInput> Inputs { get; }
 
     /// <inheritdoc/>
-    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    public override void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(intents);
-        _code.Step(Inputs, inputs, intents);
+        _code.Step(Inputs, inputs, situation, _configuration, intents);
     }
 
     /// <summary>The scheme is left, and what its code kept with it.</summary>
@@ -249,9 +296,12 @@ public sealed class ScriptedTouchScheme : TouchScheme
 {
     private readonly SchemeCode _code;
 
-    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has.</summary>
-    public ScriptedTouchScheme(ContentLibrary content, string name)
+    private readonly IConfiguration _configuration;
+
+    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has, given the player's <paramref name="configuration"/>.</summary>
+    public ScriptedTouchScheme(ContentLibrary content, string name, IConfiguration configuration)
     {
+        _configuration = configuration;
         ControlSchemeData data = ScriptedScheme.Read(content, name);
         Name = name;
         Inputs = ScriptedScheme.InputsOf(data);
@@ -271,11 +321,11 @@ public sealed class ScriptedTouchScheme : TouchScheme
     public override IReadOnlyList<TouchPlace> Screen { get; }
 
     /// <inheritdoc/>
-    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    public override void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(intents);
-        _code.Step(Inputs, inputs, intents);
+        _code.Step(Inputs, inputs, situation, _configuration, intents);
     }
 
     /// <summary>The scheme is left, and what its code kept with it.</summary>

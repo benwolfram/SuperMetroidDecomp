@@ -1523,10 +1523,17 @@ export type SchemeInput = { held: boolean, pressed: boolean, x: number, y: numbe
 -- What the player wants, by the names of the game's intents: an input passed on as it is, or true or false. One left out is not answered.
 export type SchemeIntents = { [string]: SchemeInput | boolean }
 
+-- Samus as she stands as the update's input is read (#5254): her state ("standing", "crouching", "spin_jumping" and the rest, "" with no one in play), her form, her aim ("forward", "up", "down", "diagonal_up" or "diagonal_down"), the way she faces ("left" or "right"), whether she is on the ground, in another's hands or boosting, whether she may crawl, which she needs to roll up, the item in her hand ("" for none), whether she spins toward a wall within reach, and whether play is held to the cartridge's.
+export type SchemeSituation = { state: string, form: string, aim: string, facing: string, on_ground: boolean, in_anothers_hands: boolean, boosting: boolean, may_crawl: boolean, in_hand: string, spins_toward_wall: boolean, held_to_cartridge: boolean }
+
+-- The player's settings of the controls (#5253): the control style and the touch screen's scheme, how solid the touch controls are, the sticks' deadzone and diagonal, AUTO RUN, MOONWALK, HAPTICS and BACKGROUND INPUT.
+export type SchemeConfiguration = { control_style: string, touch_scheme: string, touch_opacity: number, deadzone: number, diagonal: number, auto_run: boolean, moonwalk: boolean, haptics: boolean, background_input: boolean }
+
 -- What the code of a control scheme gives.
 export type SchemeCode = {
     -- One update: what the player wants, by what the scheme's own inputs are doing, each by its name. One the scheme does not declare is an error to ask for.
-    step: (self: Scheme, inputs: { [string]: SchemeInput }) -> SchemeIntents,
+    -- It is given Samus as she stands and the player's settings of the controls too, and what it answers is settled into what Samus does as the game's own schemes' answers are: AUTO RUN and MOONWALK by the player's settings, unless it answers auto_run or no_moonwalk.
+    step: (self: Scheme, inputs: { [string]: SchemeInput }, situation: SchemeSituation, configuration: SchemeConfiguration) -> SchemeIntents,
     [string]: any,
 }
 ```

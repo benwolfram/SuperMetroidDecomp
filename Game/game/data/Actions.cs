@@ -102,11 +102,17 @@ public static class Actions
     /// <summary>With the jump, jump off a wall within reach that she spins toward, with no turn away from it first.</summary>
     public static GameAction EasyWallJump { get; } = new("easy_wall_jump");
 
+    /// <summary>Walk backwards while aiming (#5254): the command a scheme gives while the player's MOONWALK has her, and the scheme does not say she never does.</summary>
+    public static GameAction Moonwalk { get; } = new("moonwalk");
+
+    /// <summary>With the jump, jump off the wall within reach she spins toward (#5254): the command a scheme gives for the touch screen's wall jump (<see cref="EasyWallJump"/>).</summary>
+    public static GameAction WallJump { get; } = new("wall_jump");
+
     /// <summary>
-    /// The intents that say how she is played and ask her for nothing themselves. She takes note of them, and they are not among what
-    /// is held: a code of actions held together and nothing else, as a crystal flash is, goes by the rest.
+    /// The intents that say how she is played and ask her for nothing themselves: a scheme settles them (<see cref="Schemes.SamusScheme"/>), and
+    /// they are not among what is held: a code of actions held together and nothing else, as a crystal flash is, goes by the rest.
     /// </summary>
-    public static IReadOnlyList<GameAction> Manners { get; } = [ReadyAmmunition, KeepAngle, AimRunning, ShootAsAimed, AutoRun, NoMoonwalk, EasyWallJump];
+    public static IReadOnlyList<GameAction> Manners { get; } = [ReadyAmmunition, KeepAngle, AimRunning, ShootAsAimed, AutoRun, NoMoonwalk, EasyWallJump, Moonwalk, WallJump];
 
     /// <summary>With the pause, pause on the equipment page and not the map.</summary>
     public static GameAction PauseOnEquipment { get; } = new("pause_on_equipment");

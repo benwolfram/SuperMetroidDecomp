@@ -42,7 +42,7 @@ public sealed class CrouchingState : PlayerState
         owner.AimFromInput();
         if (up)
             return owner.CanTakeForm(Player.Standing) ? owner.StandUp() : PlainCrouch(owner);
-        if (owner.MayCrawl && input.WasPressed(GameAction.Down))
+        if (owner.MayCrawl && input.WasPressed(GameAction.Morph))
             return owner.TakeLowForm();
         if (owner.JumpPressed)
             return owner.CanTakeForm(owner.FormOr(Player.Jumping), aroundMiddle: true) ? new JumpingState() : PlainCrouch(owner);

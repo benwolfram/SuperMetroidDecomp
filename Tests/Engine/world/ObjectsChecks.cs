@@ -650,7 +650,7 @@ public sealed class ObjectsChecks
                 Expect.True(station.WorkDone > before && station.WorkDone < 1, $"its work goes on, at {station.WorkDone}");
             }
 
-            world.Room.Step(GameInput.None);
+            world.StepRoom(GameInput.None);
             Expect.Equal(1f, station.WorkDone ?? 0);
             Expect.Equal(shown, world.Session.TakeMessage() is not null);
             int waited = 0;
@@ -658,7 +658,7 @@ public sealed class ObjectsChecks
             {
                 Expect.True(world.Player.State is UsingStationState, "it keeps hold of the player until the pause");
                 Expect.True(++waited <= 7, "it asks for its pause");
-                world.Room.Step(GameInput.None);
+                world.StepRoom(GameInput.None);
             }
 
             Expect.Equal(shown ? 0 : 7, waited);

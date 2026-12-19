@@ -157,7 +157,7 @@ public partial class SuperMetroid : GameDefinition
         Settings.NoItemFanfare.Announces(session, type);
 
     /// <summary>The game's own controls are CLASSIC, the cartridge's.</summary>
-    public override Engine.Input.ControlScheme FirstScheme => Schemes.ClassicScheme.Instance;
+    public override Engine.Input.ControlScheme FirstScheme(GameSession session) => Schemes.InstalledSchemes.Of(session).Classic(session);
 
     /// <summary>Play goes by the player's STYLE (<see cref="Schemes.InstalledSchemes.Play"/>).</summary>
     public override Engine.Input.ControlScheme SchemeOfPlay(GameSession session) => Schemes.InstalledSchemes.Of(session).Play(session);
@@ -165,8 +165,12 @@ public partial class SuperMetroid : GameDefinition
     /// <inheritdoc/>
     public override Engine.Input.ControlScheme MenuScheme => Schemes.PlayInputs.Menus;
 
-    /// <summary>Samus settles what she can of what is wanted before her states read it (<see cref="Samus.Settles"/>).</summary>
-    public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) => ((Samus)session.Player).Settles(input);
+    /// <summary>The schemes are given Samus as she stands in the room she is in (<see cref="Samus.SituationOf"/>), and nothing of her while she is in none.</summary>
+    public override Engine.Input.SchemeSituation SituationOf(GameSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        return session.RoomInPlay is not null && session.Player is Samus samus ? samus.SituationOf(Settings.CartridgePlay.Holds(session)) : Engine.Input.SchemeSituation.None;
+    }
 
     /// <summary>A message box cuts off the sounds playing as it opens, as on the cartridge, but under NO ITEM FANFARE.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => Settings.NoItemFanfare.MessagesCutSoundsOff(session);

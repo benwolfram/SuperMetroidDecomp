@@ -88,7 +88,7 @@ public partial class StandInDefinition : GameDefinition
         "stand_in", [.. Engine.Input.GameAction.Standard.Select(action => new Engine.Input.SchemeInput(action.Name, action.Name, []))]);
 
     /// <inheritdoc/>
-    public override Engine.Input.ControlScheme FirstScheme => Controls;
+    public override Engine.Input.ControlScheme FirstScheme(GameSession session) => Controls;
 
     /// <inheritdoc/>
     public override Engine.Input.ControlScheme SchemeOfPlay(GameSession session) => Controls;
@@ -96,8 +96,8 @@ public partial class StandInDefinition : GameDefinition
     /// <inheritdoc/>
     public override Engine.Input.ControlScheme MenuScheme => Controls;
 
-    /// <summary>The stand-in game plays by the input as it is.</summary>
-    public override Engine.Input.GameInput InputOfPlay(GameSession session, Engine.Input.GameInput input) => input;
+    /// <summary>The stand-in game's scheme answers each input as its own intent, and is told nothing of the player.</summary>
+    public override Engine.Input.SchemeSituation SituationOf(GameSession session) => Engine.Input.SchemeSituation.None;
 
     /// <summary>The stand-in game's message boxes do as their style says.</summary>
     public override bool MessagesCutSoundsOff(GameSession session) => true;

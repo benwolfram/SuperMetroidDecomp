@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Input;
 using Game.Data;
 
@@ -8,7 +9,8 @@ namespace Game.Schemes;
 /// each item that chooses it, or, chosen already, puts it away. With none of those bound, play is the cartridge's, which is
 /// what TAS SYNC, the title's demos and the recorded movies go by.
 /// </summary>
-public sealed class ClassicScheme : ControlScheme
+/// <param name="configuration">The player's configuration.</param>
+public sealed class ClassicScheme(IConfiguration configuration) : SamusScheme(configuration)
 {
     /// <summary>The name the settings keep it by.</summary>
     public const string Called = "CLASSIC";
@@ -16,12 +18,8 @@ public sealed class ClassicScheme : ControlScheme
     private static readonly IReadOnlyList<SchemeInput> Passed =
         [.. PlayInputs.Moves, PlayInputs.OfPlay("mapping_item_select", Actions.ItemSelect), PlayInputs.OfPlay("mapping_item_cancel", Actions.ItemCancel), .. PlayInputs.Angles];
 
-    /// <summary>The one there is: it keeps nothing from one update to the next.</summary>
-    public static ClassicScheme Instance { get; } = new();
-
-    private ClassicScheme()
-    {
-    }
+    /// <summary>Its inputs, in the order the player is shown them: the cartridge's controller's, and a button for each item.</summary>
+    public static IReadOnlyList<SchemeInput> AllInputs { get; } = [.. Passed, .. PlayInputs.Items.Select(item => new SchemeInput(item.Input, $"mapping_select_{item.Input}", []))];
 
     /// <inheritdoc/>
     public override string Name => Called;
@@ -30,10 +28,13 @@ public sealed class ClassicScheme : ControlScheme
     public override bool IsOnGameControls => true;
 
     /// <inheritdoc/>
-    public override IReadOnlyList<SchemeInput> Inputs { get; } = [.. Passed, .. PlayInputs.Items.Select(item => new SchemeInput(item.Input, $"mapping_select_{item.Input}", []))];
+    public override IReadOnlyList<SchemeInput> Inputs => AllInputs;
 
     /// <inheritdoc/>
-    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    public override void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents) => Answer(inputs, intents);
+
+    /// <summary>CLASSIC's answer to what its inputs are doing: each the intent of its own, and an item's button its choice. The touch screen's CLASSIC answers so too.</summary>
+    public static void Answer(SchemeInputs inputs, SchemeIntents intents)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(intents);

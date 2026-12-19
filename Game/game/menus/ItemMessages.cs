@@ -213,7 +213,7 @@ public static class ItemMessages
         if (action is "up" or "down" or "left" or "right")
             return lettering.GlyphOf(action);
         IReadOnlyList<string> bound = ButtonsOf(session, action);
-        string? cartridges = !session.Schemes.Play.Has(action) || bound.SequenceEqual(session.Schemes.Mapping.ButtonsOf(session.Definition.FirstScheme, action))
+        string? cartridges = !session.Schemes.Play.Has(action) || bound.SequenceEqual(session.Schemes.Mapping.ButtonsOf(session.Definition.FirstScheme(session), action))
             ? lettering.GlyphOf(session.Options.ControlOf(action)) : null;
         if (Controllers.Played is not int controller)
             return cartridges;

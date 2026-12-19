@@ -627,7 +627,7 @@ public partial class Room : Node2D
         if (!stopped.HasFlag(Stopped.Player))
         {
             Stopped heldByPlayer = Player.Stops;
-            Player.BeginUpdate(Session.Definition.InputOfPlay(Session, input));
+            Player.BeginUpdate(Session.Schemes.CommandsOf(input));
 
             // A state that holds things still from the moment it is asked for holds them through the rest of this
             // update: what was played before the player was asked has been played. And what the player let go of as

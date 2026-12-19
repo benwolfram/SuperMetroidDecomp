@@ -160,9 +160,9 @@ public sealed class JumpingState : PlayerState
             (_gathered, _endedByInput) = (true, true);
         }
 
-        // Aiming straight down, the down direction pressed afresh takes the low form in the air, where the player may
-        // take it, before anything else the input asks.
-        if (Stance.Aim == Aim.Down && owner.MayCrawl && owner.Input.WasPressed(GameAction.Down))
+        // Aiming straight down, the command to roll up (a scheme's for the down direction pressed afresh, #5254) takes
+        // the low form in the air, where the player may take it, before anything else the input asks.
+        if (Stance.Aim == Aim.Down && owner.MayCrawl && owner.Input.WasPressed(GameAction.Morph))
             return owner.TakeLowForm();
 
         // A turn is made aiming as the player aimed before it: what is held with the way behind aims nothing.

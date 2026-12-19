@@ -387,6 +387,12 @@ scheme is also given Samus's state and the player's configuration (#5088):
   the commands she is given; what a press does is the scheme's to decide. A command is not a suggestion she weighs. Were
   Samus to settle input, the rules of the scheme and rules of her own would be reconciled inside the entity they control,
   two responsibilities in one place; keeping every rule of the controls in the scheme is why the scheme is a layer of its own.
+- **A scheme works in two steps** (#5254). `ControlScheme.Step` answers what the player wants as the update's input is read;
+  `ControlScheme.Settle` settles that answer, with any touch scheme's laid over it, into the commands, asked once each played
+  update as the player's update begins, with `SchemeSituation`: what the game says of the player then (state, aim, facing,
+  form, whether a wall is within reach), which is what the rules of the controls are settled by. The game's schemes and a
+  mod's share the settling (`SamusScheme`); the scheme that settles an update is the one that read its input. Where the
+  cartridge has a press of down roll her up, the scheme commands `morph`, and the states roll up on that command.
 - A scheme that answers an intent it does not hold (`GameInput.Answers`) says something too: ammunition a scheme can ready is put away
   while it does not.
 - **Some intents say how she is played** (`Actions.Manners`), as that she runs unasked, and ask her for nothing themselves. They

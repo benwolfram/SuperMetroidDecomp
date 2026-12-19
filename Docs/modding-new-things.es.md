@@ -289,14 +289,14 @@ lo que el jugador asigna botones:
 }
 ```
 
-Su código da una función, `step`, que se llama una vez por actualización con lo que hace cada entrada. Devuelve
-[intenciones](mod-api/names.md#intents):
+Su código da una función, `step`, que se llama una vez por actualización con lo que hace cada entrada, Samus tal como está, y los
+ajustes de los controles del jugador. Devuelve [intenciones](mod-api/names.md#intents):
 
 ```lua
 --!strict
 local Scheme = {}
 
-function Scheme.step(self, inputs)
+function Scheme.step(self, inputs, situation, configuration)
 	return {
 		left = inputs.left,
 		right = inputs.right,
@@ -310,9 +310,14 @@ return Scheme
 
 - `inputs.left.held` dice si está pulsada, e `inputs.left.pressed` si se pulsó en esta actualización. Pasa una entrada tal cual, o
   da `true` o `false`. Una intención que no das no se pide.
-- No se te dice qué tiene Samus ni dónde está: di lo que el jugador quiere, y el juego hace lo que se pueda.
+- `situation` es Samus tal como está: su estado, `state` (`"standing"`, `"crouching"`, `"spin_jumping"` y los demás), `form`, `aim`,
+  `facing`, si está en el suelo (`on_ground`), en manos de otro (`in_anothers_hands`) o en carrera a toda velocidad (`boosting`), si
+  puede gatear (`may_crawl`), el objeto en la mano (`in_hand`), si gira hacia una pared a su alcance (`spins_toward_wall`), y si el
+  juego va como el cartucho (`held_to_cartridge`). `configuration` son los ajustes de los controles del jugador: `control_style`,
+  `auto_run`, `moonwalk` y los demás. Di lo que el jugador quiere; el juego lo convierte en lo que hace Samus como hace con sus
+  propios esquemas, y ella lo hace.
 - Algunas intenciones dicen cómo se juega y no piden nada por sí mismas, como `auto_run`, con la que corre sin pulsar ningún botón,
-  y `no_moonwalk`. Da `true` mientras deba ser así.
+  y `no_moonwalk`. Da `true` mientras deba ser así. Una que no das es la del jugador: AUTO RUN y MOONWALK.
 - Una entrada con el nombre de una del juego (`left`, `jump`, `missile`) empieza en los botones que el jugador tiene para ella. Un
   `name` puede ser el nombre de unas palabras del juego, que están en todos los idiomas, o las palabras mismas.
 - Para una pantalla táctil, `"for": "touch"`, no des `buttons`, sino dónde va cada entrada, en `screen`:

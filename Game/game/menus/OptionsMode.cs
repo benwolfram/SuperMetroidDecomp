@@ -127,7 +127,7 @@ public partial class OptionsMode : GameMode
         layer.AddChild(_cursor);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);
-        _mapping = new ButtonMapping(Session, static () => Schemes.ClassicScheme.Instance, keepsMenuDirections: true);
+        _mapping = new ButtonMapping(Session, () => Schemes.InstalledSchemes.Of(Session).Classic(Session), keepsMenuDirections: true);
         Show(Page.Primary);
         // Its fades go a level of brightness an update, by the engine's own stepped fade.
         _levels = _data.FadeLevels;

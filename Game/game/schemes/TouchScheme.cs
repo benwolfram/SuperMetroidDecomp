@@ -91,7 +91,7 @@ public sealed class ClassicTouchScheme : TouchScheme
     public override bool IsMapped => true;
 
     /// <inheritdoc/>
-    public override IReadOnlyList<SchemeInput> Inputs { get; } = [.. ClassicScheme.Instance.Inputs, .. Menus];
+    public override IReadOnlyList<SchemeInput> Inputs { get; } = [.. ClassicScheme.AllInputs, .. Menus];
 
     /// <inheritdoc/>
     /// <remarks>The d-pad and the four buttons stand as the cartridge's do, its shoulders below the strip, and SELECT and START between.</remarks>
@@ -124,10 +124,10 @@ public sealed class ClassicTouchScheme : TouchScheme
     }
 
     /// <inheritdoc/>
-    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    public override void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents)
     {
         ArgumentNullException.ThrowIfNull(inputs);
-        ClassicScheme.Instance.Step(inputs, intents);
+        ClassicScheme.Answer(inputs, intents);
         PlayInputs.Pass(Menus, inputs, intents);
         intents.Give(Actions.EasyWallJump, inputs[GameAction.Jump.Name]);
     }
@@ -168,7 +168,7 @@ public sealed class ModernTouchScheme : TouchScheme
     ];
 
     /// <inheritdoc/>
-    public override void Step(SchemeInputs inputs, SchemeIntents intents)
+    public override void Step(SchemeInputs inputs, SchemeSituation situation, SchemeIntents intents)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(intents);

@@ -668,7 +668,7 @@ public partial class OptionsMenuMode : GameMode
         if (!Godot.OS.HasFeature("android"))
             return [];
         IConfiguration settings = Session.Configuration;
-        SchemeInput[] choices = [.. ClassicScheme.Instance.Inputs.Where(input => !GameAction.Directions.Any(direction => direction.Name == input.Name))];
+        SchemeInput[] choices = [.. ClassicScheme.AllInputs.Where(input => !GameAction.Directions.Any(direction => direction.Name == input.Name))];
         int At(string control) => Array.FindIndex(choices, choice => choice.Name == settings.Get<ControlSettings>().TouchActionOf(Session.Options, control));
         return
         [
