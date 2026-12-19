@@ -274,7 +274,7 @@ find newer versions in your repository.
   many times over their even share those not placed before are placed at each step, `rate`; which come likelier `early` and
   `late`, and the one that comes `last`; which fill a place that opens nothing, `fillers`, and one of which is placed as soon
   as there is room, `early_fillers`; two that come in that order, `in_order`, and two that trade places at random, `traded`;
-  and the share of the ammunition found that the logic counts on, `ammunition_counted`), and how many layouts and seconds of processor time it may take (`attempts`, `seconds`). Its logic is
+  and the share of the ammunition found that the logic counts on, `ammunition_counted`), and how many layouts and seconds of making it may take (`attempts`, `seconds`). Its logic is
   `randomizer/logic.json` beside it, the maps MAP draws from `randomizer/maps.json` (every room, area and exit the maps
   name, once, `rooms`, `areas` and `exits`, a room named by its file's path within `rooms/` without `.room`, as
   `crateria/landing_site`, and an exit as `room|exit`; each map one line of `maps`, which numbers those from 0: every

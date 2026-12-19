@@ -44,6 +44,7 @@ public sealed partial class ModeJob
         string mod = things.Code.Mod;
         _running = Task.Run(() =>
         {
+            worker.Begin();
             var job = new ModThings(mod, source, static (_, _) => { });
             lock (_gate)
             {
@@ -136,7 +137,11 @@ public sealed partial class ModeJob
 [ModKind("worker")]
 public sealed partial class ModeWorker(ContentLibrary content, ModeWorld world)
 {
-    private readonly TimeSpan _began = Spent;
+    /// <summary>When the job began, by the clock that only goes forward; none before it is first asked, where no job began it.</summary>
+    private long? _began;
+
+    /// <summary>The job begins: the time it has worked is counted from here.</summary>
+    internal void Begin() => _began = Stopwatch.GetTimestamp();
 
     /// <summary>A data file of the content, as the mods switched on lay it, read as a table.</summary>
     /// <param name="path">The file, by its path, as "randomizer/logic.json".</param>
@@ -155,19 +160,14 @@ public sealed partial class ModeWorker(ContentLibrary content, ModeWorld world)
     [ForMods]
     private ModeRandom Random(int seed) => new(seed);
 
-    /// <summary>How long the job has worked, in seconds of the processor's time, as the game's process counts it, since it began.</summary>
+    /// <summary>
+    /// How long the job has worked, in seconds since it began: its own time, on its own thread, and not the processor time
+    /// of all the game's threads, which go on drawing and playing meanwhile, and which counted with it once ran the
+    /// Randomizer's seconds out on a phone before it had worked them (#5269).
+    /// </summary>
     /// <returns>The seconds.</returns>
     [ForMods]
-    private double SecondsSpent() => (Spent - _began).TotalSeconds;
-
-    private static TimeSpan Spent
-    {
-        get
-        {
-            using var process = Process.GetCurrentProcess();
-            return process.TotalProcessorTime;
-        }
-    }
+    private double SecondsSpent() => Stopwatch.GetElapsedTime(_began ??= Stopwatch.GetTimestamp()).TotalSeconds;
 }
 
 /// <summary>Chance drawn from a seed (#5242, <c>random</c>): the same seed draws the same numbers, in the same order.</summary>

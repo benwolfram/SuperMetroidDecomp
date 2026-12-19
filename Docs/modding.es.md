@@ -276,7 +276,7 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   tienden a salir pronto, `early`, y tarde, `late`, y cuál sale el último, `last`; cuáles llenan un lugar que no abre nada,
   `fillers`, y de cuáles se coloca uno en cuanto hay sitio, `early_fillers`; dos que salen en ese orden, `in_order`, y dos
   que se cambian el puesto al azar, `traded`; y la parte de la munición encontrada con la que cuenta la lógica,
-  `ammunition_counted`), y cuántas disposiciones y segundos de procesador puede tomar (`attempts`, `seconds`). Su
+  `ammunition_counted`), y cuántas disposiciones y segundos de trabajo puede tomar (`attempts`, `seconds`). Su
   lógica es el `randomizer/logic.json` a su lado, los mapas de los que saca MAP, `randomizer/maps.json` (cada sala, área y
   salida que nombran los mapas, una vez, `rooms`, `areas` y `exits`, una sala nombrada por la ruta de su archivo dentro de
   `rooms/` sin `.room`, como `crateria/landing_site`, y una salida como `sala|salida`; cada mapa una línea de `maps`, que

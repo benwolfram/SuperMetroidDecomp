@@ -226,7 +226,7 @@
       "read_data": { "summary": "A data file of the content, as the mods switched on lay it, read as a table.", "given": [{ "name": "path", "type": "text", "says": "The file, by its path, as \"randomizer/logic.json\"." }], "gives": ["any value"], "gives_says": "What it holds: an object as a table by its names, an array as one by 1 to its count." },
       "world": { "summary": "The world as its rooms' scenes give it: its rooms, its exits, the places items lie and what each item type gives.", "given": [], "gives": ["table, a World"], "gives_says": "The world." },
       "random": { "summary": "Chance drawn from `seed`: the same seed draws the same numbers.", "given": [{ "name": "seed", "type": "whole number", "says": "What the numbers are drawn from." }], "gives": ["random"], "gives_says": "What draws them." },
-      "seconds_spent": { "summary": "How long the job has worked, in seconds of the processor's time, as the game's process counts it, since it began.", "given": [], "gives": ["number"], "gives_says": "The seconds." }
+      "seconds_spent": { "summary": "How long the job has worked, in seconds since it began: its own time, on its own thread, and not the processor time of all the game's threads, which go on drawing and playing meanwhile, and which counted with it once ran the Randomizer's seconds out on a phone before it had worked them.", "given": [], "gives": ["number"], "gives_says": "The seconds." }
     }
   },
   "mode": {

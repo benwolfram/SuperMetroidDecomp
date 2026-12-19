@@ -749,7 +749,7 @@ export type Worker = {
     --   seed: What the numbers are drawn from.
     --   Gives: What draws them.
     random: (self: Worker, seed: number) -> Random,
-    -- How long the job has worked, in seconds of the processor's time, as the game's process counts it, since it began.
+    -- How long the job has worked, in seconds since it began: its own time, on its own thread, and not the processor time of all the game's threads, which go on drawing and playing meanwhile, and which counted with it once ran the Randomizer's seconds out on a phone before it had worked them.
     --   Gives: The seconds.
     seconds_spent: (self: Worker) -> number,
     [string]: any,

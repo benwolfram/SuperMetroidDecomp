@@ -1261,7 +1261,7 @@ Chance drawn from `seed`: the same seed draws the same numbers.
 
 #### `self:seconds_spent()`
 
-How long the job has worked, in seconds of the processor's time, as the game's process counts it, since it began.
+How long the job has worked, in seconds since it began: its own time, on its own thread, and not the processor time of all the game's threads, which go on drawing and playing meanwhile, and which counted with it once ran the Randomizer's seconds out on a phone before it had worked them.
 
 **Gives** number: the seconds.
 
