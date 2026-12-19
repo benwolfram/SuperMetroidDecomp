@@ -271,6 +271,7 @@ public sealed partial class EngineAssetWriter
         ["mapping_power_bomb"] = "POWER BOMB",
         ["mapping_xray"] = "X-RAY",
         ["mapping_grapple"] = "GRAPPLE",
+        ["mapping_morph"] = "MORPH",
         ["mapping_select_missile"] = "SELECT MISSILE",
         ["mapping_select_super_missile"] = "SELECT SUPER",
         ["mapping_select_power_bomb"] = "SELECT POWER BOMB",

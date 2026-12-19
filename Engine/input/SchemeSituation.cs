@@ -42,6 +42,9 @@ public sealed record SchemeSituation
     /// <summary>The item in the player's hand; empty for none.</summary>
     public string InHand { get; init; } = "";
 
+    /// <summary>Whether the game's rules have a quick morph roll the player up in the state they are in, as Redux's ITEM CANCEL with down does (#5255).</summary>
+    public bool QuickMorphs { get; init; }
+
     /// <summary>Whether the player spins toward a wall within reach of a jump off it.</summary>
     public bool SpinsTowardWall { get; init; }
 

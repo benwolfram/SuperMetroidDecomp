@@ -10,7 +10,8 @@ namespace Game.Schemes;
 /// what TAS SYNC, the title's demos and the recorded movies go by.
 /// </summary>
 /// <param name="configuration">The player's configuration.</param>
-public sealed class ClassicScheme(IConfiguration configuration) : SamusScheme(configuration)
+/// <param name="mapping">The player's buttons for the schemes' inputs.</param>
+public sealed class ClassicScheme(IConfiguration configuration, InputMapping mapping) : SamusScheme(configuration, mapping)
 {
     /// <summary>The name the settings keep it by.</summary>
     public const string Called = "CLASSIC";

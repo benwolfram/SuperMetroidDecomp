@@ -192,9 +192,9 @@ public sealed class ScriptedScheme : SamusScheme
     private readonly SchemeCode _code;
     private readonly IConfiguration _configuration;
 
-    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has, given the player's <paramref name="configuration"/>.</summary>
-    public ScriptedScheme(ContentLibrary content, string name, IConfiguration configuration)
-        : base(configuration)
+    /// <summary>The scheme named <paramref name="name"/> that <paramref name="content"/> has, given the player's <paramref name="configuration"/> and buttons (<paramref name="mapping"/>).</summary>
+    public ScriptedScheme(ContentLibrary content, string name, IConfiguration configuration, InputMapping mapping)
+        : base(configuration, mapping)
     {
         _configuration = configuration;
         ControlSchemeData data = Read(content, name);

@@ -65,6 +65,7 @@ public partial class Samus
         Boosting = IsBoosting,
         MayCrawl = MayCrawl,
         InHand = Selected,
+        QuickMorphs = QuickMorphs(State),
         SpinsTowardWall = State is SpinJumpingState && !heldToCartridge && SpinJumpingState.SpinsTowardWall(this),
         LaunchedAway = _launchedAway,
         HeldToCartridge = heldToCartridge,

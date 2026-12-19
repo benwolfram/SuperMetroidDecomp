@@ -290,4 +290,18 @@ public sealed class GbaChecks
         Expect.Equal("key:S face:2", Of("xray"), "the X-ray scope");
         Expect.Equal("key:E axis:5+", Of("grapple"), "the grapple beam");
     }
+
+    /// <summary>MORPH is on no button until the player gives it one, and a press then rolls her up, and out again.</summary>
+    [Check]
+    public void MorphIsOnNoButtonUntilThePlayerGivesItOne()
+    {
+        using GlitchPlay play = Play();
+        Expect.Equal("", string.Join(' ', play.Session.Schemes.Mapping.ButtonsOf(play.Session.Schemes.Play, "morph")), "MORPH is on no button");
+        Hold(play, 1, "morph");
+        Hold(play, 20);
+        Expect.True(play.Samus.State is CrawlingState, $"a press rolls her up, and not into {play.Samus.State.GetType().Name}");
+        Hold(play, 1, "morph");
+        Hold(play, 20);
+        Expect.True(play.Samus.State is CrouchingState, $"and another rolls her out, and not into {play.Samus.State.GetType().Name}");
+    }
 }

@@ -1,0 +1,2 @@
+// The version of what the game offers mods' code that this mod's code is written for. The game's version is in mods.json.
+{ "api": 1 }

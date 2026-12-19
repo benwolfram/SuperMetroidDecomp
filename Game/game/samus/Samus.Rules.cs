@@ -37,13 +37,13 @@ public partial class Samus
     }
 
     /// <summary>
-    /// Whether her input asks for the quick morph: the item cancel and down held together curl her up out of standing
-    /// aiming level, a run aiming diagonally down, a jump aiming level with her arm out or aiming down, any fall, and a
-    /// stop at a wall facing left aiming diagonally down, as Redux's lists have it (poses 01, 02, 11, 12, 13, 14, 17, 18,
-    /// 6B, 6C, the falls and D2).
+    /// Whether her rules have the quick morph curl her up in <paramref name="current"/>, which the scheme asks for with the item
+    /// cancel and down held together (#5255): out of standing aiming level, a run aiming diagonally down, a jump aiming level
+    /// with her arm out or aiming down, any fall, and a stop at a wall facing left aiming diagonally down, as Redux's lists
+    /// have it (poses 01, 02, 11, 12, 13, 14, 17, 18, 6B, 6C, the falls and D2).
     /// </summary>
-    private bool QuickMorphAsked(PlayerState current, Engine.Input.GameInput input) =>
-        Decides(Decisions.QuickMorph) && MayCrawl && input.IsHeld(Actions.ItemCancel) && input.IsHeld(Engine.Input.GameAction.Down) && current switch
+    private bool QuickMorphs(PlayerState current) =>
+        Decides(Decisions.QuickMorph) && MayCrawl && current switch
         {
             StandingState => Aim == Aim.Forward,
             RunningState => Aim == Aim.DiagonalDown,

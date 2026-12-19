@@ -1650,13 +1650,21 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         // nothing else is answered, so a crouch is locked.
         if (current is CrouchingState or WallStoppedState && Xray is { HoldsTime: true })
             return input.IsHeld(Facing == Facing.Right ? GameAction.Left : GameAction.Right) ? XrayState.UnderItsOpenBeam() : current;
+        // The command to roll up, or out, in a state the cartridge never rolls her up in (#5255): into the ball out of standing,
+        // a run, a turn, a moonwalk or a stop at a wall, where she may crawl; out of it, to a crouch. A scheme gives it at a press
+        // of MORPH, and at a quick morph. In a crouch, in the air and out of a wall jump it is carried out where the cartridge
+        // rolls her up at a press of down. Locked from her input, she is not asked for it.
+        if (input.WasPressed(GameAction.Morph) && !IsInputLockedFromState)
+        {
+            if (current is CrawlingState)
+                return LeaveLowForm();
+            if (MayCrawl && current is StandingState or RunningState or TurningState or MoonwalkingState or WallStoppedState)
+                return TakeLowForm();
+        }
 
         switch (current)
         {
             case StandingState or RunningState or CrouchingState:
-                if (QuickMorphAsked(current, input))
-                    return TakeLowForm();
-
                 // Redux's backflip: crouched aiming up, the run and the jump held carry her off backward in a damage
                 // boost, once nothing pressed afresh has turned, raised or curled her (pose 85, #4291).
                 if (Decides(Decisions.Backflip) && current is CrouchingState && Aim == Aim.Up && input.IsHeld(Actions.Run) && input.IsHeld(GameAction.Jump) &&
@@ -1714,9 +1722,6 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 return KeepsLandingAim(current) ? current : null;
 
             case WallStoppedState:
-                if (QuickMorphAsked(current, input))
-                    return TakeLowForm();
-
                 // Stopped against a wall she may still look through the scope or fire the grapple.
                 if (ScopeStarts(input))
                     return TakeUpScope();
@@ -1765,12 +1770,10 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
                 // she was on, before anything else her input asks ($91:FC99, #4291).
                 if (Decides(Decisions.Respin) && JumpPressed && (current is FallingState || (current is JumpingState && Aim == Aim.Forward)))
                     return new SpinJumpingState(SpinJumpingState.Start.Respin);
-                if (QuickMorphAsked(current, input))
-                    return TakeLowForm();
-
-                // Down pressed again while she aims straight down curls her into the ball in the air: her aim here
-                // is the one the last update left her with, for she aims once her state is chosen.
-                if (input.WasPressed(GameAction.Morph) && Aim == Aim.Down && MayCrawl)
+                // The command to roll up curls her into the ball in the air, where she may crawl: given at a quick morph,
+                // at a press of MORPH, and at down pressed again while she aims straight down, her aim then the one the
+                // last update left her with, for she aims once her state is chosen.
+                if (input.WasPressed(GameAction.Morph) && MayCrawl)
                     return TakeLowForm();
 
                 // VARIA's respin (#3028): a fresh press of jump in a plain jump or a fall spins her, unless she aims

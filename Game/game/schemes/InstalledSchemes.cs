@@ -41,17 +41,17 @@ public sealed class InstalledSchemes : ISessionService
     {
         string chosen = CartridgePlay.Holds(session) ? ClassicScheme.Called : Chosen(session, SchemeFor.Physical);
         if (chosen is not (ClassicScheme.Called or ModernScheme.Called))
-            return _play?.Name == chosen ? _play : _play = new ScriptedScheme(session.Content, chosen, session.Configuration);
+            return _play?.Name == chosen ? _play : _play = new ScriptedScheme(session.Content, chosen, session.Configuration, session.Schemes.Mapping);
         _play?.LetGo();
         _play = null;
-        return chosen == ModernScheme.Called ? _modern ??= new ModernScheme(session.Configuration) : Classic(session);
+        return chosen == ModernScheme.Called ? _modern ??= new ModernScheme(session.Configuration, session.Schemes.Mapping) : Classic(session);
     }
 
     /// <summary>CLASSIC, the game's own scheme on its own controls, made for <paramref name="session"/> with the player's configuration.</summary>
     public ClassicScheme Classic(GameSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        return _classic ??= new ClassicScheme(session.Configuration);
+        return _classic ??= new ClassicScheme(session.Configuration, session.Schemes.Mapping);
     }
 
     /// <summary>The scheme the touch screen goes by now: the one chosen, or MODERN where the chosen one's mod is not on, or is held back as play is held to the cartridge's.</summary>

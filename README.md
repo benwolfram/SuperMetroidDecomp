@@ -92,6 +92,10 @@ All optional, except the map tiles.
 - **Others:** from 2.1.0 a mod can give a style of its own, for buttons or for a touch screen
   ([how](docs/modding-new-things.md#controls)).
 
+Modern and GBA (1.2.0) have a MORPH input, on no button until you give it one on the Mapping page: a press rolls Samus
+up, or out. It does nothing with TAS SYNC on. Once MORPH has a button, down no longer rolls her up: not in a crouch,
+aiming down in the air, out of a wall jump or in a quick morph.
+
 A controller that reports its buttons wrongly (L read as R, A and B swapped) can be given a
 [custom controller layout](docs/custom-controller-layout.md) (Windows).
 

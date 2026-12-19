@@ -22,11 +22,13 @@ namespace Game.Schemes;
 /// (#5253);</item>
 /// <item>the items used at once, and the one in her hand;</item>
 /// <item>standing still, and the way away from a wall held after the touch screen's wall jump (#4854);</item>
-/// <item>rolling up: a press of down where the cartridge has it curl her up gives the command <see cref="GameAction.Morph"/>.</item>
+/// <item>rolling up (<see cref="GameAction.Morph"/>): a press of down where the cartridge has it curl her up, and the quick morph,
+/// while the player has not given MORPH a button; and a press of MORPH, into the ball or out of it, from what she is doing (#5255).</item>
 /// </list>
 /// </remarks>
 /// <param name="configuration">The player's configuration, which it settles AUTO RUN and MOONWALK by.</param>
-public abstract class SamusScheme(IConfiguration configuration) : ControlScheme
+/// <param name="mapping">The player's buttons for the schemes' inputs: whether MORPH has one.</param>
+public abstract class SamusScheme(IConfiguration configuration, InputMapping mapping) : ControlScheme
 {
     /// <summary>For how many played updates the touch controls' wall jump holds the way away from its wall: 300 ms (#4854).</summary>
     private const int HeldAwayUpdates = 18;
@@ -64,7 +66,9 @@ public abstract class SamusScheme(IConfiguration configuration) : ControlScheme
         foreach ((GameAction uses, string item) in Actions.ItemUses)
             input = Meaning(input, uses, UsedBy(item));
         input = Meaning(input, Actions.UseInHand, UsedBy(situation.InHand)).Without(Actions.UseInHand);
-        if (RollsUp(input, situation))
+        bool morphs = (input.WasPressed(GameAction.Morph) && MorphFits(situation)) || (!MorphIsMapped && (RollsUp(input, situation) || QuickMorphs(input, situation)));
+        input = input.Without(GameAction.Morph);
+        if (morphs)
             input = input.With([], [GameAction.Morph]);
         return HeldAwayIn(input.IsHeld(Actions.StandStill) && StandsOnHerFeet(situation) ? StandingStill(input) : input, situation);
     }
@@ -80,6 +84,22 @@ public abstract class SamusScheme(IConfiguration configuration) : ControlScheme
             JumpingState or FallingState or SpinJumpingState => situation.Aim == Aim.Down,
             _ => false,
         };
+
+    /// <summary>Whether the player has given the scheme's MORPH a button: then down rolls her up nowhere, and MORPH alone does (#5255). A scheme without MORPH has none.</summary>
+    public bool MorphIsMapped => Has(GameAction.Morph.Name) && mapping.ButtonsOf(this, GameAction.Morph.Name).Count > 0;
+
+    /// <summary>
+    /// Whether a press of MORPH asks something of what she is doing: out of the ball, to a crouch; into it out of standing, a
+    /// run, a crouch, a turn, a moonwalk, a stop at a wall, or any jump or fall, where she may crawl. Held to the cartridge's,
+    /// whose CLASSIC has no MORPH, it asks nothing.
+    /// </summary>
+    private static bool MorphFits(SchemeSituation situation) =>
+        !situation.HeldToCartridge && (situation.State is CrawlingState || (situation.MayCrawl && situation.State is StandingState or RunningState or CrouchingState
+            or TurningState or MoonwalkingState or WallStoppedState or JumpingState or FallingState or SpinJumpingState or WallJumpingState));
+
+    /// <summary>Whether the item cancel and down held together ask for the quick morph, where her rules have one (<see cref="SchemeSituation.QuickMorphs"/>).</summary>
+    private static bool QuickMorphs(GameInput input, SchemeSituation situation) =>
+        situation.QuickMorphs && input.IsHeld(Actions.ItemCancel) && input.IsHeld(GameAction.Down);
 
     /// <summary><paramref name="input"/> with <paramref name="means"/> held and pressed as <paramref name="intent"/> is.</summary>
     private static GameInput Meaning(GameInput input, GameAction intent, GameAction means)
