@@ -13,7 +13,6 @@ anything a mod reaches has no comment, so what is not here is not there. [How mo
 | [Data: controls](controls.md) | What those files are written as, value by value |
 | [Data: enemies](enemies.md) | What those files are written as, value by value |
 | [Data: objects](objects.md) | What those files are written as, value by value |
-| [Data: randomizer](randomizer.md) | What those files are written as, value by value |
 | [Data: samus](samus.md) | What those files are written as, value by value |
 | [Data: screens](screens.md) | What those files are written as, value by value |
 | [Data: shared](shared.md) | What those files are written as, value by value |

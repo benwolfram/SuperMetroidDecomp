@@ -345,7 +345,7 @@ public sealed partial class ExampleModChecks
         {
             if (milliseconds is not null)
                 code.Stop();
-        });
+        }, static file => throw new FileNotFoundException($"No file {file} is given."));
         int module = hung.Load("code/hung.luau", "local M = {}\nfunction M.go()\n  while true do end\nend\nfunction M.fine() return 1 end\nreturn M");
         ModCodeException? stopped = null;
         try

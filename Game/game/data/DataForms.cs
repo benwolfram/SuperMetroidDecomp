@@ -1,5 +1,4 @@
 using Engine.Content;
-using Game.Randomizer;
 
 namespace Game.Data;
 
@@ -114,9 +113,5 @@ public static class DataForms
         DataForm.Of<ControlSchemeData>("controls/*.json"),
         DataForm.Of<ScriptedScreenData>("modes/*.json"),
         DataForm.Of<ScriptedScreenData>("pages/*.json"),
-        DataForm.Of<RandomizerSettings>(RandomizerSettings.File),
-        DataForm.Of<Randomizer.Logic>(RandomizerSettings.LogicFile),
-        DataForm.Of<EscapeTimes>(RandomizerSettings.EscapeFile),
-        DataForm.Of<MapPool>(RandomizerSettings.MapsFile),
     ];
 }

@@ -27,7 +27,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     private const string Space = "Engine.Mods.";
     private const string KindAttribute = Space + "ModKindAttribute", ForModsAttribute = Space + "ForModsAttribute",
         AsksModsAttribute = Space + "AsksModsAttribute", StandInAttribute = Space + "ModStandInAttribute",
-        CodeTypesAttribute = Space + "ModCodeTypesAttribute";
+        CodeTypesAttribute = Space + "ModCodeTypesAttribute", RecordAttribute = Space + "ModRecordAttribute";
 
     private static readonly DiagnosticDescriptor Unsupported = new(
         "RM0001", "A member marked for mods has a type that does not cross", "{0}.{1} has {2}, which does not cross to a mod's code",
@@ -129,8 +129,13 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     }
 
     /// <summary>How a value of a type crosses: as how many values, each called and typed so, and the code that takes it across each way.</summary>
-    private sealed class Crossing(IReadOnlyList<(string Suffix, string Luau, string Neutral)> parts, Func<string, IReadOnlyList<string>>? to, Func<IReadOnlyList<string>, string>? from, bool nullable = false)
+    private sealed class Crossing(IReadOnlyList<(string Suffix, string Luau, string Neutral)> parts, Func<string, IReadOnlyList<string>>? to, Func<IReadOnlyList<string>, string>? from, bool nullable = false, bool rest = false)
     {
+        /// <summary>Every value given from here on, as a last parameter <c>params ModValue[]</c> takes them (#5242).</summary>
+        public static Crossing Rest { get; } = new([("", "...any", "any values, as many as are given")], null, null, rest: true);
+
+        public bool IsRest { get; } = rest;
+
         public IReadOnlyList<(string Suffix, string Luau, string Neutral)> Parts { get; } = parts;
 
         /// <summary>The values an expression of it is given to code as; null where it is never given.</summary>
@@ -158,7 +163,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
             if (!root.DescendantNodes().OfType<AttributeSyntax>().Any(IsMark))
                 continue;
             SemanticModel model = compilation.GetSemanticModel(tree);
-            foreach (ClassDeclarationSyntax declared in root.DescendantNodes().OfType<ClassDeclarationSyntax>())
+            foreach (TypeDeclarationSyntax declared in root.DescendantNodes().OfType<TypeDeclarationSyntax>().Where(declared => declared is ClassDeclarationSyntax or RecordDeclarationSyntax))
             {
                 if (model.GetDeclaredSymbol(declared) is { } type && seen.Add(type))
                     types.Add(type);
@@ -204,8 +209,12 @@ public sealed class ModApiGenerator : IIncrementalGenerator
             KindOf(type, kinds)?.Asked.AddRange(asked);
         }
 
+        // The records that cross as tables, each with what reads and writes it (#5242).
+        List<INamedTypeSymbol> records = [.. types.Where(type => Mark(type, RecordAttribute) is not null)];
+        sources.Add(("ModRecords.g.cs", Records(records, kinds, diagnostics)));
+
         List<(string, string)> pages = documented ? new ModReference(compilation, files, roots, diagnostics).Write() : [];
-        sources.Add(("ModApi.g.cs", Api(kinds, offering, pages)));
+        sources.Add(("ModApi.g.cs", Api(kinds, records, offering, pages)));
         return new Output(sources, diagnostics);
     }
 
@@ -213,7 +222,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     {
         string name = attribute.Name.ToString();
         name = name.Substring(name.LastIndexOf('.') + 1);
-        return name is "ModKind" or "ForMods" or "AsksMods" or "ModStandIn";
+        return name is "ModKind" or "ForMods" or "AsksMods" or "ModStandIn" or "ModRecord";
     }
 
     internal static AttributeData? Mark(ISymbol symbol, string attribute) =>
@@ -293,6 +302,12 @@ public sealed class ModApiGenerator : IIncrementalGenerator
                 bool crosses = true;
                 foreach (IParameterSymbol parameter in method.Parameters)
                 {
+                    if (parameter.IsParams && parameter.Type is IArrayTypeSymbol { ElementType: var each } && each.ToDisplayString() == "Rebirth.Scripting.ModValue")
+                    {
+                        parameters.Add((Snake(parameter.Name), Crossing.Rest, null));
+                        continue;
+                    }
+
                     if (Cross(parameter.Type, kinds) is not { From: not null } taken)
                     {
                         diagnostics.Add(Refused(member, parameter.Type));
@@ -342,6 +357,12 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         foreach ((string _, Crossing cross, string? fallback) in parameters)
         {
             int first = at;
+            if (cross.IsRest)
+            {
+                taken.Add($"global::Engine.Mods.ModValues.Rest(given, {first})");
+                continue;
+            }
+
             string expression = cross.From!([.. cross.Parts.Select((_, part) => $"global::Engine.Mods.ModValues.At(given, {first + part})")]);
             string absent = $"global::Engine.Mods.ModValues.IsAbsent(given, {first})";
             taken.Add(fallback is not null ? $"{absent} ? {fallback} : {expression}" : cross.Nullable ? $"{absent} ? null : {expression}" : expression);
@@ -476,7 +497,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     private static string Escaped(string name) => SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
 
     /// <summary>Writes <c>ModApi</c>: every kind offered, which kind a thing is, and, for the editor, what is told of it all.</summary>
-    private static string Api(List<Kind> kinds, HashSet<INamedTypeSymbol> offering, List<(string File, string Text)> pages)
+    private static string Api(List<Kind> kinds, List<INamedTypeSymbol> records, HashSet<INamedTypeSymbol> offering, List<(string File, string Text)> pages)
     {
         var code = new StringBuilder();
         code.AppendLine("// <auto-generated/> by Rebirth.Mods.Generator from what the game's classes mark for mods.");
@@ -513,7 +534,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         code.AppendLine($"    public const string Description = {SymbolDisplay.FormatLiteral(Description(kinds), quote: true)};");
         code.AppendLine();
         code.AppendLine("    /// <summary>The types of it, as Luau's own checker and editors read them.</summary>");
-        code.AppendLine($"    public const string LuauTypes = {SymbolDisplay.FormatLiteral(LuauTypes(kinds), quote: true)};");
+        code.AppendLine($"    public const string LuauTypes = {SymbolDisplay.FormatLiteral(LuauTypes(kinds, records), quote: true)};");
         code.AppendLine();
         code.AppendLine("    /// <summary>The reference of it, for people.</summary>");
         code.AppendLine($"    public const string Reference = {SymbolDisplay.FormatLiteral(Reference(kinds), quote: true)};");
@@ -591,9 +612,17 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 
     private static string Quoted(string text) => "\"" + text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n") + "\"";
 
-    private static string LuauTypes(List<Kind> kinds)
+    private static string LuauTypes(List<Kind> kinds, List<INamedTypeSymbol> records)
     {
         var types = new StringBuilder("--!strict\n-- The things of the game a mod's code knows, and the functions it may give for each. Written by tools/mod-api.ps1\n-- from what the game's classes mark for mods; not to be changed by hand.\n");
+        foreach (INamedTypeSymbol record in records)
+        {
+            types.Append($"\n-- {Summary(record)}\nexport type {RecordName(record)} = {{\n");
+            foreach ((IPropertySymbol property, Crossing cross) in Fields(record, kinds))
+                types.Append($"    -- {Summary(property)}\n    {Snake(property.Name)}: {cross.Parts[0].Luau}{(cross.Nullable ? "?" : "")},\n");
+            types.Append("}\n");
+        }
+
         foreach (Kind kind in kinds)
         {
             types.Append($"\n-- {kind.Summary}\nexport type {Pascal(kind.Name)} = ");
@@ -622,7 +651,7 @@ public sealed class ModApiGenerator : IIncrementalGenerator
         static string Signature(Kind kind, Function function)
         {
             IEnumerable<string> given = function.Parameters.SelectMany(parameter => Parts(parameter.Name, parameter.Type)
-                .Select(part => $"{part.Name}: {part.Luau}{(parameter.Optional || parameter.Type.Nullable ? "?" : "")}"));
+                .Select(part => parameter.Type.IsRest ? part.Luau : $"{part.Name}: {part.Luau}{(parameter.Optional || parameter.Type.Nullable ? "?" : "")}"));
             string[] gives = [.. (function.Result is { } result ? Parts("", result) : []).Select(part => part.Luau + (function.Result!.Nullable ? "?" : ""))];
             return $"(self: {Pascal(kind.Name)}{string.Concat(given.Select(each => ", " + each))}) -> {(gives.Length == 1 ? gives[0] : $"({string.Join(", ", gives)})")}";
         }
@@ -822,11 +851,42 @@ public sealed class ModApiGenerator : IIncrementalGenerator
             return One(string.Join(" | ", words), $"one of {string.Join(", ", words)}", value => $"global::Engine.Mods.ModValues.Word({value})", from => $"global::Engine.Mods.ModValues.Choice<{Name(type)}>({from})");
         }
 
+        // A record crosses as a table of its fields (#5242).
+        if (Mark(type, RecordAttribute) is not null && type is INamedTypeSymbol record)
+        {
+            string method = RecordMethod(record);
+            bool none = type.NullableAnnotation == NullableAnnotation.Annotated;
+            return new Crossing([("", RecordName(record), $"table, a {RecordName(record)}")],
+                value => [none ? $"{value} is null ? global::Rebirth.Scripting.ModValue.Nil : global::Engine.Mods.ModRecords.To{method}({value})" : $"global::Engine.Mods.ModRecords.To{method}({value})"],
+                from => $"global::Engine.Mods.ModRecords.From{method}({from[0]})", none);
+        }
+
+        // A list crosses as a table of its values by 1 to their count; one keyed by text as a table of them by text.
+        if (ItemsOf(type) is { } items && Cross(items, kinds, things) is { Parts.Count: 1, To: not null, From: not null } item)
+        {
+            bool none = type.NullableAnnotation == NullableAnnotation.Annotated;
+            string Listed(string value) => $"global::Engine.Mods.ModValues.Listed({value}, item => {item.To("item")[0]})";
+            return new Crossing([("", $"{{{item.Parts[0].Luau}}}", $"table, a list of {item.Parts[0].Neutral}")],
+                value => [none ? $"{value} is null ? global::Rebirth.Scripting.ModValue.Nil : {Listed(value)}" : Listed(value)],
+                from => $"global::Engine.Mods.ModValues.ListOf({from[0]}, entry => {item.From(["entry"])})", none);
+        }
+
+        if (TextKeyedOf(type) is { } keyed && Cross(keyed, kinds, things) is { Parts.Count: 1, To: not null, From: not null } value)
+        {
+            bool none = type.NullableAnnotation == NullableAnnotation.Annotated;
+            string Keyed(string each) => $"global::Engine.Mods.ModValues.Keyed({each}, item => {value.To("item")[0]})";
+            return new Crossing([("", $"{{[string]: {value.Parts[0].Luau}}}", $"table of {value.Parts[0].Neutral} by text")],
+                each => [none ? $"{each} is null ? global::Rebirth.Scripting.ModValue.Nil : {Keyed(each)}" : Keyed(each)],
+                from => $"global::Engine.Mods.ModValues.KeyedOf({from[0]}, entry => {value.From(["entry"])})", none);
+        }
+
         static string X(string value) => $"{of}({value}.X.ToNumber())";
         static string Y(string value) => $"{of}({value}.Y.ToNumber())";
         static string Pixels(string from) => $"global::Rebirth.Shared.Pixels.FromNumber({from}.Number)";
         switch (type.ToDisplayString())
         {
+            case "Rebirth.Scripting.ModValue":
+                return One("any", "any value", value => value, from => from);
             case "Rebirth.Shared.Pixels":
                 return One("number", "number", value => $"{of}({value}.ToNumber())", Pixels);
             case "Engine.Shared.PixelPosition":
@@ -862,6 +922,104 @@ public sealed class ModApiGenerator : IIncrementalGenerator
     }
 
     private static string Name(ITypeSymbol type) => type.SpecialType == SpecialType.System_Void ? "void" : type.ToDisplayString(TypeFormat);
+
+    /// <summary>What code calls a record (<c>[ModRecord]</c>), as its types write it.</summary>
+    private static string RecordName(INamedTypeSymbol record) => Pascal((string)Mark(record, RecordAttribute)!.ConstructorArguments[0].Value!);
+
+    /// <summary>The name of what reads and writes a record (<c>ModRecords.To…</c>, <c>From…</c>): its full name without dots.</summary>
+    private static string RecordMethod(INamedTypeSymbol record) => record.ToDisplayString().Replace(".", "").Replace("?", "");
+
+    /// <summary>What a list's values are, for a list, an array or a read-only list of them; null for anything else.</summary>
+    private static ITypeSymbol? ItemsOf(ITypeSymbol type)
+    {
+        if (type is IArrayTypeSymbol array)
+            return array.ElementType;
+        if (type is INamedTypeSymbol { IsGenericType: true } named && named.TypeArguments.Length == 1
+            && named.OriginalDefinition.ToDisplayString() is "System.Collections.Generic.IReadOnlyList<T>" or "System.Collections.Generic.List<T>")
+            return named.TypeArguments[0];
+        return null;
+    }
+
+    /// <summary>What a table keyed by text holds, for a dictionary or a read-only one keyed by text; null for anything else.</summary>
+    private static ITypeSymbol? TextKeyedOf(ITypeSymbol type) =>
+        type is INamedTypeSymbol { IsGenericType: true } named && named.TypeArguments.Length == 2 && named.TypeArguments[0].SpecialType == SpecialType.System_String
+        && named.OriginalDefinition.ToDisplayString() is "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>" or "System.Collections.Generic.Dictionary<TKey, TValue>"
+            ? named.TypeArguments[1] : null;
+
+    /// <summary>A record's fields: each public property of it that crosses as one value, in the order it declares them.</summary>
+    private static IEnumerable<(IPropertySymbol Property, Crossing Cross)> Fields(INamedTypeSymbol record, List<Kind> kinds) =>
+        record.GetMembers().OfType<IPropertySymbol>()
+            .Where(property => property.DeclaredAccessibility == Accessibility.Public && !property.IsStatic && !property.IsIndexer && property.Name != "EqualityContract")
+            .Select(property => (property, Cross(property.Type, kinds)))
+            .Where(field => field.Item2 is { Parts.Count: 1, To: not null, From: not null })
+            .Select(field => (field.property, field.Item2!));
+
+    /// <summary>
+    /// What reads and writes every record (<c>[ModRecord]</c>): each to a table of its fields, and from one, by its
+    /// constructor where it has one that takes every field, and otherwise by setting each.
+    /// </summary>
+    private static string Records(List<INamedTypeSymbol> records, List<Kind> kinds, List<Diagnostic> diagnostics)
+    {
+        var code = new StringBuilder();
+        code.AppendLine("// <auto-generated/> by Rebirth.Mods.Generator from what the game's classes mark for mods.");
+        code.AppendLine("#nullable enable");
+        code.AppendLine("namespace Engine.Mods;");
+        code.AppendLine();
+        code.AppendLine("/// <summary>Every record that crosses to mods' code as a table, to one and from one, field by field (#5242).</summary>");
+        code.AppendLine("internal static class ModRecords");
+        code.AppendLine("{");
+        foreach (INamedTypeSymbol record in records)
+        {
+            string method = RecordMethod(record), type = Name(record), name = RecordName(record);
+            List<(IPropertySymbol Property, Crossing Cross)> fields = [.. Fields(record, kinds)];
+            foreach (IPropertySymbol refused in record.GetMembers().OfType<IPropertySymbol>().Where(property => property.DeclaredAccessibility == Accessibility.Public && !property.IsStatic
+                && property.Name != "EqualityContract" && !fields.Any(field => SymbolEqualityComparer.Default.Equals(field.Property, property))))
+                diagnostics.Add(Refused(refused, refused.Type));
+            code.AppendLine($"    public static global::Rebirth.Scripting.ModValue To{method}({type} value)");
+            code.AppendLine("    {");
+            code.AppendLine("        var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<global::Rebirth.Scripting.ModValue, global::Rebirth.Scripting.ModValue>>();");
+            foreach ((IPropertySymbol property, Crossing cross) in fields)
+            {
+                string add = $"fields.Add(new(global::Rebirth.Scripting.ModValue.Of(\"{Snake(property.Name)}\"), {cross.To!($"value.{property.Name}")[0]}));";
+                code.AppendLine(cross.Nullable ? $"        if (value.{property.Name} is not null) {add}" : $"        {add}");
+            }
+
+            code.AppendLine("        return global::Rebirth.Scripting.ModValue.Of(fields);");
+            code.AppendLine("    }");
+            code.AppendLine();
+            code.AppendLine($"    public static {type} From{method}(global::Rebirth.Scripting.ModValue table)");
+            code.AppendLine("    {");
+            code.AppendLine($"        var fields = global::Engine.Mods.ModValues.FieldsOf(table, \"{name}\");");
+            string Read((IPropertySymbol Property, Crossing Cross) field)
+            {
+                string snake = Snake(field.Property.Name);
+                string read = field.Cross.From!([$"global::Engine.Mods.ModValues.Field(fields, \"{snake}\", \"{name}\")"]);
+                return field.Cross.Nullable ? $"global::Engine.Mods.ModValues.Lacks(fields, \"{snake}\") ? null : {read}" : read;
+            }
+
+            IMethodSymbol? whole = record.InstanceConstructors.FirstOrDefault(made => made.Parameters.Length == fields.Count && made.Parameters.All(parameter =>
+                fields.Any(field => string.Equals(field.Property.Name, parameter.Name, StringComparison.OrdinalIgnoreCase))));
+            if (whole is not null)
+            {
+                IEnumerable<string> given = whole.Parameters.Select(parameter => Read(fields.First(field => string.Equals(field.Property.Name, parameter.Name, StringComparison.OrdinalIgnoreCase))));
+                code.AppendLine($"        return new {type}({string.Join(", ", given)});");
+            }
+            else
+            {
+                code.AppendLine($"        return new {type}");
+                code.AppendLine("        {");
+                foreach ((IPropertySymbol Property, Crossing Cross) field in fields)
+                    code.AppendLine($"            {field.Property.Name} = {Read(field)},");
+                code.AppendLine("        };");
+            }
+
+            code.AppendLine("    }");
+            code.AppendLine();
+        }
+
+        code.AppendLine("}");
+        return code.ToString();
+    }
 
     /// <summary>The beginning of another part of <paramref name="type"/>, down to its opening brace.</summary>
     private static StringBuilder Begin(INamedTypeSymbol type)

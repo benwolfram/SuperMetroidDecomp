@@ -187,6 +187,15 @@ public partial class FactThen(string fact, Func<GameMode> next) : GameMode
 /// <summary>For a capture: lays the world out as authored with <paramref name="objectives"/> for its game's, then hands over to the mode it is given.</summary>
 public partial class ObjectivesThen(IReadOnlyList<Engine.World.LayoutObjective> objectives, Func<GameMode> next) : GameMode
 {
+    /// <summary>The four bosses, as the Randomizer mod lays them for OBJECTIVES' BOSSES; their words are the mod's, which a row shows with "_randomizer".</summary>
+    public static IReadOnlyList<Engine.World.LayoutObjective> Bosses { get; } =
+    [
+        new("kraid_defeated", "objective_kraid", "objectives_bosses", "rooms/brinstar/kraid.room", [new(0, 0), new(1, 0), new(0, 1), new(1, 1)]),
+        new("phantoon_defeated", "objective_phantoon", "objectives_bosses", "rooms/wrecked_ship/phantoon.room", [new(0, 0)]),
+        new("draygon_defeated", "objective_draygon", "objectives_bosses", "rooms/maridia/draygon.room", [new(0, 0), new(1, 0), new(0, 1), new(1, 1)]),
+        new("ridley_defeated", "objective_ridley", "objectives_bosses", "rooms/norfair/ridley.room", [new(0, 0), new(0, 1)]),
+    ];
+
     public ObjectivesThen() : this([], () => throw new InvalidOperationException("No next mode.")) { }
 
     public override GameMode Step(GameInput input)
@@ -198,33 +207,21 @@ public partial class ObjectivesThen(IReadOnlyList<Engine.World.LayoutObjective> 
 }
 
 /// <summary>
-/// For a probe: lays the world out as the Randomizer mod's map <paramref name="map"/> does (the authored world for a
-/// negative one), with every area's map revealed where asked, then hands over to the mode it is given.
+/// For a probe: lays the world out as authored, every item one or every cap one where asked, with every area's map
+/// revealed where asked, then hands over to the mode it is given.
 /// </summary>
-public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next, bool apart = false, string? everyItem = null, string? everyDoor = null) : GameMode
+public partial class MapWorldThen(bool revealAll, Func<GameMode> next, string? everyItem = null, string? everyDoor = null) : GameMode
 {
-    public MapWorldThen() : this(-1, false, () => throw new InvalidOperationException("No next mode.")) { }
+    public MapWorldThen() : this(false, () => throw new InvalidOperationException("No next mode.")) { }
 
     public override GameMode Step(GameInput input)
     {
         Engine.World.WorldIndex index = Session.WorldIndex;
-        if (map >= 0)
-        {
-            Game.Randomizer.MapPool pool = Game.Randomizer.RandomizerFiles.Maps(Session.Content);
-            Game.Randomizer.PoolMap drawn = pool.Maps[map];
-            IReadOnlyDictionary<string, IReadOnlyList<Vector2I>> shapes = Game.Randomizer.RandomizerFiles.ShapesOf(pool);
-            IReadOnlyDictionary<ExitRef, ExitRef?> leads = drawn.LeadsIn(index.Exits.Select(exit => exit.Ref));
-            IReadOnlyDictionary<string, Engine.World.RoomPlace> places = Game.Randomizer.RandomizerFiles.PlacesOf(drawn);
-            // Laid apart, each area keeps a map of its own, as before a world of MAP was shown as one map (#4928).
-            Session.UseLayout(index.Laid(leads, index.Authored.Items, places,
-                apart ? new Dictionary<string, Vector2I>() : Game.Randomizer.JoinedMap.Offsets(index, leads, places, shapes), shapes));
-        }
-
         if (everyItem is not null)
         {
             Session.UseLayout(index.Laid(index.Authored.Leads, index.Authored.Items.ToDictionary(item => item.Key, _ => everyItem), index.Authored.Places,
                 new Dictionary<string, Vector2I>()));
-            // Every item in every state of its room, as a randomizer game begins (GameLoad.OfNewGameAtGunship, #4931).
+            // Every item in every state of its room, as a randomizer game begins (#4931).
             Session.Progress.Record(Game.Data.StoryEvents.AllItemsSpawn);
         }
 
@@ -249,11 +246,11 @@ public partial class MapWorldThen(int map, bool revealAll, Func<GameMode> next, 
 
 /// <summary>For a probe: grants every piece of equipment on its first update, then hands over to the mode it is given.</summary>
 /// <summary>Shows the map of the saved game in the session's slot.</summary>
-/// <summary>A new game begun at the gunship, as a randomizer game's is (#4925), in the world as the scenes give it.</summary>
+/// <summary>A new game begun at the gunship, as a randomizer game's is (#4925), in the world as the scenes give it: every item there, and the way into Tourian open.</summary>
 public partial class GunshipStartThen : GameMode
 {
     public override GameMode Step(GameInput input) =>
-        Game.Menus.GameLoad.OfNewGameAtGunship([], Session.WorldIndex.Authored);
+        Game.Menus.GameLoad.OfNewGameIn(Game.Data.Gunship.Room, Game.Data.Gunship.EntryPoint, [Game.Data.StoryEvents.AllItemsSpawn, Game.Data.StoryEvents.TourianUnlocked], static _ => { });
 }
 
 public partial class SaveMapThen : GameMode
@@ -346,6 +343,11 @@ public partial class FxShots : Node
         // Speedway by the speed blocks, and a backdrop's glow in Double Chamber, as they were.
         ("heatglow_speedway", "rooms/norfair/crocomire_speedway.room", "ToCrocomire", -1, -1, Facing.Left, false, 240),
         ("heatglow_double_chamber", "rooms/norfair/double_chamber.room", "ToSingleChamberUpper", -1, -1, Facing.Right, false, 240),
+        // The Randomizer as a way to play (#5242): its page at rest; ROOM RANDOMIZE stepped on to AREAS by right; and ITEMS
+        // on and START, the world made as a job and the game begun in it at the gunship.
+        ("randomizer_randomizer", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("randomizer_randomizer_menutaps-drr", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 160),
+        ("randomizer_randomizer_menutaps-cddddc", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 1500),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
@@ -479,12 +481,12 @@ public partial class FxShots : Node
                     return new Game.Menus.FileSelectMode();
                 if (room.Name.StartsWith("difficulty", StringComparison.Ordinal))
                     return new Game.Menus.DifficultyMode();
-                // A row "randomizer" opens the Randomizer mod's page of features, the mod laid (its row names "_randomizer").
+                // A row "randomizer" opens the Randomizer mod's way to play, its page of features, the mod laid (its row names "_randomizer").
                 // A row "importsave" opens IMPORT's page (#4944).
                 if (room.Name.StartsWith("importsave", StringComparison.Ordinal))
                     return new Game.Menus.ImportSaveMode();
                 if (room.Name.StartsWith("randomizer", StringComparison.Ordinal))
-                    return new Game.Menus.RandomizerMode([]);
+                    return new Game.Menus.ScriptedMode("modes/randomizer.json", []);
                 if (room.Name.StartsWith("options", StringComparison.Ordinal))
                     return new Game.Menus.OptionsMode();
                 if (room.Name.StartsWith("gameover", StringComparison.Ordinal))
@@ -514,31 +516,26 @@ public partial class FxShots : Node
                     if (room.Name.Contains("_kraid", StringComparison.Ordinal))
                     {
                         Func<GameMode> unbeaten = begun;
-                        begun = () => new FactThen(Game.Randomizer.GameObjectives.FactOf(Game.Randomizer.Objective.Kraid), unbeaten);
+                        begun = () => new FactThen("kraid_defeated", unbeaten);
                     }
 
                     Func<GameMode> withFacts = begun;
-                    begun = () => new ObjectivesThen(Game.Randomizer.GameObjectives.Laid(Game.Randomizer.Objectives.Of(Game.Randomizer.ObjectiveChoice.Bosses, new System.Random(1))), withFacts);
+                    begun = () => new ObjectivesThen(ObjectivesThen.Bosses, withFacts);
                     play = begun;
                 }
 
                 // A row "randomized" plays as a randomizer game does, in the world as authored.
                 if (room.Name.StartsWith("randomized", StringComparison.Ordinal))
                     return new FactThen(Game.Data.StoryEvents.AllItemsSpawn, play);
-                // A row "_mapworld<N>" plays in the world of the Randomizer mod's map N (#4886), its items as authored, shown as
-                // one map (#4928), or with "_apart" each area on a map of its own; with "_revealall", every area's map revealed.
-                if (System.Text.RegularExpressions.Regex.Match(room.Name, "_mapworld([0-9]+)") is { Success: true } mapWorld)
-                    return new MapWorldThen(int.Parse(mapWorld.Groups[1].Value), room.Name.Contains("_revealall", StringComparison.Ordinal), play,
-                        apart: room.Name.Contains("_apart", StringComparison.Ordinal));
                 // A row "_everyitem-<type>" plays in the authored world with every item one of items/<type>.json, as a
                 // randomizer game may lay any item at any place (#4935).
                 if (System.Text.RegularExpressions.Regex.Match(room.Name, "_everyitem-([a-z_]+)") is { Success: true } everyItem)
-                    return new MapWorldThen(-1, false, play, everyItem: $"items/{everyItem.Groups[1].Value}.json");
+                    return new MapWorldThen(false, play, everyItem: $"items/{everyItem.Groups[1].Value}.json");
                 // A row "_everydoor-<colour>" plays in the authored world with every door's cap of the one colour.
                 if (System.Text.RegularExpressions.Regex.Match(room.Name, "_everydoor-([a-z]+)") is { Success: true } everyDoor)
-                    return new MapWorldThen(-1, false, play, everyDoor: everyDoor.Groups[1].Value);
+                    return new MapWorldThen(false, play, everyDoor: everyDoor.Groups[1].Value);
                 if (room.Name.Contains("_revealall", StringComparison.Ordinal))
-                    return new MapWorldThen(-1, true, play);
+                    return new MapWorldThen(true, play);
                 // A row "_powered" plays with the Wrecked Ship's power back: Phantoon beaten.
                 // A row "_powerbombs" enters its room carrying every piece of equipment, power bombs among them.
                 if (room.Name.Contains("_powerbombs", StringComparison.Ordinal))
@@ -642,6 +639,7 @@ public partial class FxShots : Node
 
         // A row "_confirmat<N>" presses confirm on its Nth update.
         _loop.Start(probe, devices is not null ? new MouseInput(devices, MouseInput.ScriptOf(room.Name), MouseInput.FingersOf(room.Name))
+            : System.Text.RegularExpressions.Regex.Match(room.Name, "_menutaps-([dulrcw]+)") is { Success: true } menuTaps ? new TapsInput(MenuTaps(menuTaps.Groups[1].Value))
             : System.Text.RegularExpressions.Regex.Match(room.Name, "_confirmat([0-9]+)") is { Success: true } confirmAt ? new TapsInput(new() { [int.Parse(confirmAt.Groups[1].Value)] = GameAction.Confirm })
             : room.Name.StartsWith("titlemods", StringComparison.Ordinal) ? new TapsInput(ModsTaps(room.Name), new() { [ModsAt] = Game.Data.Actions.StandardBindings[Game.Data.Controls.L][0] })
             : room.Name.StartsWith("titlequit", StringComparison.Ordinal) ? new TapsInput([], new() { [40] = Game.Data.Actions.StandardBindings[Game.Data.Controls.Select][0] })
@@ -1834,16 +1832,6 @@ public partial class FxShots : Node
                 typeof(Game.Menus.OptionsMenuMode).GetMethod("ShowPage", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(menu, [int.Parse(page.Groups[2].Value), row]);
             }
 
-            // A row "randomizer..._rooms<N>" puts the cursor on ROOM RANDOMIZE on its 30th update and steps its choice N times
-            // (#4930); "_difficulty<N>" does so on DIFFICULTY (#5011).
-            if (System.Text.RegularExpressions.Regex.Match(name, "^randomizer.*_(rooms|difficulty)([0-9]+)") is { Success: true } choice && _frames == 30)
-            {
-                Game.Menus.RandomizerMode features = Everything(_loop).OfType<Game.Menus.RandomizerMode>().First();
-                typeof(Game.Menus.RandomizerMode).GetMethod("MoveTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(features, [choice.Groups[1].Value == "rooms" ? 1 : 2]);
-                for (int step = 0; step < int.Parse(choice.Groups[2].Value); step++)
-                    typeof(Game.Menus.RandomizerMode).GetMethod("StepChoice", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(features, [1]);
-            }
-
             // A row "optionsmenu..._pagenamed-<page>" opens the options menu's page of that name on its first update (#4927).
             if (System.Text.RegularExpressions.Regex.Match(name, "^optionsmenu.*_pagenamed-(.+)$") is { Success: true } named && _frames == 1)
             {
@@ -2078,6 +2066,24 @@ public partial class FxShots : Node
     /// chosen, the row above BACK at the foot of the settings' first page, and once its page is shown, for a row "_then_&lt;taps&gt;",
     /// each letter in turn, 30 updates apart: 'd' down, 'c' confirm, and 'w' a wait of 120 more, while a repository is read.
     /// </summary>
+    /// <summary>
+    /// The presses of a row "_menutaps-&lt;taps&gt;": from its 40th update, each letter in turn, 15 updates apart: 'd' down, 'u' up,
+    /// 'l' left, 'r' right, 'c' confirm, and 'w' a wait of 120 more.
+    /// </summary>
+    private static Dictionary<int, GameAction> MenuTaps(string letters)
+    {
+        var taps = new Dictionary<int, GameAction>();
+        int at = 40;
+        foreach (char tap in letters)
+        {
+            if (tap != 'w')
+                taps[at] = tap switch { 'd' => GameAction.MenuDown, 'u' => GameAction.MenuUp, 'l' => GameAction.MenuLeft, 'r' => GameAction.MenuRight, _ => GameAction.Confirm };
+            at += tap == 'w' ? 120 : 15;
+        }
+
+        return taps;
+    }
+
     private static Dictionary<int, GameAction> ModsTaps(string row)
     {
         var taps = new Dictionary<int, GameAction>();

@@ -2,7 +2,6 @@ using Engine.Shared;
 using Engine.Tests;
 using Engine.World;
 using Engine.World.Objects;
-using Game.Randomizer;
 
 namespace Game.Tests.Randomizer;
 
@@ -77,7 +76,7 @@ public sealed class GreyDoorChecks
 
     private static Glitches.GlitchPlay Begun(string name, bool randomized)
     {
-        var play = new Glitches.GlitchPlay(PoolMap.SceneOf(name), PixelPosition.FromWhole(128, 128), Facing.Right);
+        var play = new Glitches.GlitchPlay($"rooms/{name}.room", PixelPosition.FromWhole(128, 128), Facing.Right);
         if (randomized)
         {
             play.Session.Progress.Record(Data.StoryEvents.AllItemsSpawn);

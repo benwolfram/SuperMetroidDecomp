@@ -20,7 +20,6 @@
     <Compile Include="../../Diagnostic/Shared/FrameTime.cs;../../Diagnostic/Shared/FrameSummary.cs;../../Diagnostic/Windows/DiagnosticWords.cs;../../Diagnostic/Windows/DiagnosticHost.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
     <ProjectReference Include="../../Shared/Scripting/Rebirth.Scripting.csproj" />
   </ItemGroup>
   <Import Project="../../Shared/Scripting/Rebirth.Luau.targets" />

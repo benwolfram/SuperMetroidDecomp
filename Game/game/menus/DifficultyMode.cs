@@ -107,15 +107,13 @@ public partial class DifficultyMode : GameMode
         Sound(menu => menu.SelectSound);
         // The new game begins with its difficulty recorded.
         string[] facts = _row == HardRow ? [HardModeRules.Fact] : [];
-        // While a mod gives a way to play, the choice of them comes first, and while one gives the randomizer, the page of
-        // its features comes between the difficulty and the new game's beginning.
+        // While a mod gives a way to play, the choice of them comes first.
         FadeOutTo(() => WaysToPlayMode.AreIn(Session.Content) ? new WaysToPlayMode(facts) : AsTheGameBegins(Session, facts));
         return this;
     }
 
-    /// <summary>What follows the choice of the game itself for a new game that begins with <paramref name="facts"/> recorded: the randomizer's page where a mod gives it, or the game's beginning: its opening, or the gunship where its data has it begin there (<see cref="GameLoad.OfNewGameBegun"/>).</summary>
-    internal static GameMode AsTheGameBegins(GameSession session, IReadOnlyList<string> facts) =>
-        Randomizer.RandomizerFiles.AreIn(session.Content) ? new RandomizerMode(facts) : GameLoad.OfNewGameBegun(session, facts);
+    /// <summary>What follows the choice of the game itself for a new game that begins with <paramref name="facts"/> recorded: the game's beginning, its opening, or the gunship where its data has it begin there (<see cref="GameLoad.OfNewGameBegun"/>).</summary>
+    internal static GameMode AsTheGameBegins(GameSession session, IReadOnlyList<string> facts) => GameLoad.OfNewGameBegun(session, facts);
 
     /// <summary>Goes back to the choice of saved game, the cartridge's options not stopped at on the way (#4460).</summary>
     private DifficultyMode GoBack()

@@ -260,8 +260,9 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
 - Armas: el `samus/weapons/<arma>.json` de un mod da los valores de un arma que cambia, entre ellos sus esperas entre
   disparos. Las formas de un arma con cada conjunto de equipo, sus `variants`, se nombran por sus rayos (`wave_ice`,
   `spazer_plasma`, `hyper`), así que un mod cambia una por su nombre.
-- El aleatorizador: el `randomizer/randomizer.json` de un mod enciende la página de las funciones del aleatorizador tras
-  la dificultad, y da con qué se aleatorizan las partidas nuevas: con qué funciones empieza la página (`items`, `areas`, `map`)
+- El aleatorizador: el mod Randomizer del propio proyecto es una forma de jugar escrita en Luau (`modes/randomizer.json`,
+  su código en `randomizer/`), y sus archivos son suyos, que su código lee como los ponen los mods activados, así que un mod
+  puesto encima los cambia. Su `randomizer/randomizer.json` da con qué se aleatorizan las partidas nuevas: con qué funciones empieza la página (`items`, `areas`, `map`)
   y en qué dificultad (`difficulty`: `easy`, `medium` o `hard`), las áreas cuyas puertas quedan como están
   (`kept_areas`), con qué cuenta cada una de las tres dificultades (`difficulties`, con las tres: las técnicas y las
   estrategias con nombre, `techniques` y `notables`, la pista más corta en que cargar el Speed Booster, `runway`, en una sala
@@ -282,8 +283,8 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   sin `.room`, como `crateria/landing_site`; una salida que no nombra no lleva a ninguna parte y se tapia; junto a los mapas, `shapes`, las celdas que una sala ocupa en ellos cuando no son las suyas, en filas de `#` y `.` separadas por `/`), y los
   tiempos de la huida con que se cronometra un mundo de MAP, `randomizer/escape.json` (dónde empieza, `start`, y acaba,
   `ship`, cada uno una `room`, nombrada como los mapas nombran las salas, y una `exit`, y los `ways` de cada sala de una salida a otra, `from` y `to`, en `seconds`,
-  la parte que el multiplicador no escala, `unscaled`, y las condiciones de Map Rando con que vale, `requires`). El mod
-  Randomizer del propio proyecto es uno.
+  la parte que el multiplicador no escala, `unscaled`, y las condiciones de Map Rando con que vale, `requires`). El creador de
+  mapas junto al mod (`Mods/randomizer/Tools/MapMaker`) hace los mapas, y es dueño de cómo se escriben.
 
 ## Ejemplos
 
@@ -444,5 +445,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   del final por los de cada traje. Necesita la versión 2.1.0 del juego, cuya página muestra la silueta en la coloración
   del traje con que se la ve, así que cualquier mod de sus colores puede colorearla también; Redux 1.0.0 y 1.1.0 la
   listan, y allí no cambia nada.
-- **Randomizer** aleatoriza una partida nueva, desde la versión 2.0.0 del juego: su carpeta `randomizer` da la lógica,
-  los mapas y los ajustes de la página, sus tres dificultades entre ellos.
+- **Randomizer** aleatoriza una partida nueva, como forma de jugar, desde la versión 2.1.0 del juego: su carpeta
+  `randomizer` da su código, escrito en Luau, la lógica, los mapas y los ajustes de la página, sus tres dificultades entre
+  ellos. Sus comprobaciones y su creador de mapas están junto a lo que se descarga, en `Mods/randomizer/Tests` y
+  `Mods/randomizer/Tools`.

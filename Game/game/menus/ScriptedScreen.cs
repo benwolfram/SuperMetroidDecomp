@@ -5,6 +5,7 @@ using Engine.Mods;
 using Engine.Ui;
 using Game.Cinematics;
 using Godot;
+using Rebirth.Scripting;
 
 namespace Game.Menus;
 
@@ -24,7 +25,11 @@ public static class ScriptedScreen
 
 /// <summary>
 /// A way to play that is a mod's code (#4979): chosen as a new game begins (<see cref="WaysToPlayMode"/>), it has the screen
-/// until it begins a game of its own, with what it has given her and in the room it says, or goes to the title.
+/// until it begins a game of its own, with what it has given her and in the room it says, or goes to the title. Its code may
+/// write on a black screen, or add rows (#5242) as a mod's page does (<see cref="ScriptedRows"/>), headed by its name, whose
+/// BACK goes to the ways to play again. It may read the world and the content's data, and do its work as a job off the
+/// game's own thread (<see cref="ModeJob"/>); the game it begins may be laid out anew (<see cref="ModeLayout"/>), which is
+/// all play reads of it: play never calls the code.
 /// </summary>
 /// <param name="path">Its data file, in <see cref="Folder"/>.</param>
 /// <param name="newGameFacts">The facts the game it begins records as it begins, what it records of its own after them: the difficulty chosen for it.</param>
@@ -35,23 +40,40 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     /// <summary>The folder of the assets tree the ways to play are in, which only mods give.</summary>
     public const string Folder = "modes";
 
+    /// <summary>Where what a row is set to stands: the longest, of seven letters in some languages, a letter short of the screen's edge.</summary>
+    private const int ValueX = OptionsMenuLook.ScreenWidth - 8 * OptionsMenuLook.CellWidth;
+
     private readonly List<string> _facts = [.. newGameFacts];
     private readonly List<(string Equipment, string Amount, int By)> _given = [];
     private readonly Dictionary<string, Label> _words = new(StringComparer.Ordinal);
+    private ScriptedRows? _rows;
     private ScreenLayer? _layer;
     private ModPart? _code;
+    private ModeWorld? _world;
     private GameInput _input = GameInput.None;
     private GameMode? _next;
 
     private ModPart Code => _code ??= new ModPart(Session.Content, ScriptedScreen.Read(Session.Content, path).Code, this);
 
-    /// <summary>It has the screen: what it shows is put there.</summary>
+    private ScriptedRows Rows => _rows ??= new ScriptedRows(ValueX, MovedTo);
+
+    /// <summary>It has the screen: what it shows is put there, and its rows added.</summary>
     [AsksMods("enter")]
     private partial void Entered();
 
     /// <summary>One update of it.</summary>
     [AsksMods("step")]
     private partial void Plays();
+
+    /// <summary>The row <paramref name="row"/> was chosen, by the number it was added as.</summary>
+    /// <param name="row">The row's number, the first being 1.</param>
+    [AsksMods("on_chosen")]
+    private partial void Chosen(int row);
+
+    /// <summary>The cursor has come to the row <paramref name="row"/>.</summary>
+    /// <param name="row">The row's number, the first being 1.</param>
+    [AsksMods("on_moved_to")]
+    private partial void MovedTo(int row);
 
     /// <inheritdoc/>
     protected override void Enter()
@@ -60,12 +82,28 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
         AddChild(_layer);
         _layer.AddChild(new ScreenCover { Name = "Black", Color = Colors.Black });
         Entered();
+        if (_rows is not { Any: true } rows)
+            return;
+        rows.Open(this, Session, ScriptedScreen.Read(Session.Content, path).Name.ToUpperInvariant());
+        rows.Show();
     }
 
     /// <inheritdoc/>
     public override GameMode Step(GameInput input)
     {
         _input = input;
+        if (_rows is { Any: true } rows)
+        {
+            switch (rows.Step(input))
+            {
+                case ScriptedRows.Asked.Back:
+                    return new WaysToPlayMode(newGameFacts);
+                case ScriptedRows.Asked.Chosen:
+                    Chosen(rows.Chosen);
+                    break;
+            }
+        }
+
         Plays();
         return _next ?? this;
     }
@@ -94,6 +132,29 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
         (_layer ?? throw new InvalidOperationException("The screen is not shown yet.")).AddChild(words);
     }
 
+    /// <summary>Adds a row named <paramref name="name"/>, and gives its number, from 1. Rows are added as the way to play has the screen, and BACK is put beneath them.</summary>
+    /// <param name="name">The words of the row.</param>
+    /// <returns>The row's number, the first being 1.</returns>
+    [ForMods]
+    private int AddRow(string name) => Rows.Add(name);
+
+    /// <summary>Shows <paramref name="value"/> beside the row <paramref name="row"/>.</summary>
+    /// <param name="row">The row's number, as it was given when the row was added.</param>
+    /// <param name="value">What is shown.</param>
+    [ForMods]
+    private void SetValue(int row, string value) => Rows.SetValue(row, value);
+
+    /// <summary>Says <paramref name="words"/> beneath the rows, in place of what it said before.</summary>
+    /// <param name="words">What is said; empty for nothing.</param>
+    [ForMods]
+    private void Say(string words) => Rows.Say(words);
+
+    /// <summary>The game's words named <paramref name="name"/>, in the player's language: the game's own, or a mod's (its <c>languages</c> folder).</summary>
+    /// <param name="name">The words' name, as "menu_back".</param>
+    /// <returns>The words.</returns>
+    [ForMods]
+    private string Words(string name) => Session.Text.Get(name);
+
     /// <summary>Whether <paramref name="action"/> was pressed on this update: "confirm", "cancel", "menu_up", "menu_down" and the rest.</summary>
     /// <param name="action">The action, by its name, as "confirm".</param>
     /// <returns>Whether it was pressed on this update and not before.</returns>
@@ -104,6 +165,34 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     /// <param name="name">The sound, by its name: its file is <c>sounds/</c>, the name, and <c>.ogg</c>.</param>
     [ForMods]
     private void PlaySound(string name) => Session.Sounds.Request(name, channel: "menu");
+
+    /// <summary>A data file of the content, as the mods switched on lay it, read as a table.</summary>
+    /// <param name="path">The file, by its path, as "randomizer/logic.json".</param>
+    /// <returns>What it holds: an object as a table by its names, an array as one by 1 to its count.</returns>
+    [ForMods]
+    private ModValue ReadData(string path) => ModeData.Read(Session.Content, path);
+
+    /// <summary>The world as its rooms' scenes give it: its rooms, its exits, the places items lie and what each item type gives.</summary>
+    /// <returns>The world.</returns>
+    [ForMods]
+    private ModeWorld World() => _world ??= ModeWorld.Of(Session.WorldIndex, Session.Content);
+
+    /// <summary>Chance drawn from <paramref name="seed"/>: the same seed draws the same numbers. With none, from a seed of the game's own, another each time.</summary>
+    /// <param name="seed">What the numbers are drawn from.</param>
+    /// <returns>What draws them.</returns>
+    [ForMods]
+    private ModeRandom Random(int? seed = null) => new(seed ?? System.Random.Shared.Next());
+
+    /// <summary>
+    /// Runs <paramref name="function"/> off the game's own thread, in a state of the code of its own, given the worker (what
+    /// it reaches of the game: data files, the world and chance) and then <paramref name="given"/>. It goes on while this
+    /// does; a job that goes on too long is stopped by the player, as any code is.
+    /// </summary>
+    /// <param name="function">The function, one its file returns: that state finds it there.</param>
+    /// <param name="given">What it is given after the worker: numbers, booleans, text and tables of them.</param>
+    /// <returns>The job, which says when it is done and what it gave.</returns>
+    [ForMods]
+    private ModeJob RunJob(ModValue function, params ModValue[] given) => new(Code.Things, function, given, new ModeWorker(Session.Content, World()));
 
     /// <summary>Has the game it begins record <paramref name="fact"/> as it begins.</summary>
     /// <param name="fact">The fact, by its name: the game's own or one of your own.</param>
@@ -121,13 +210,19 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     [ForMods]
     private void Expand(string what, int by) => _given.Add(("", what, by));
 
-    /// <summary>Begins its game, in <paramref name="room"/> at the entry point <paramref name="entry_point"/>, and saves it there.</summary>
+    /// <summary>
+    /// Begins its game, in <paramref name="room"/> at the entry point <paramref name="entry_point"/>, and saves it there: in
+    /// the world as authored, or as <paramref name="layout"/> lays it out, which must say where every exit of the world leads,
+    /// what lies at every place an item does and where every room lies.
+    /// </summary>
     /// <param name="room">The room's file, by its path, as "rooms/crateria/landing_site.room".</param>
     /// <param name="entry_point">The way in, by its name in that room.</param>
+    /// <param name="layout">The world laid out anew; nil for the world as authored.</param>
     [ForMods]
-    private void BeginGame(string room, string entry_point)
+    private void BeginGame(string room, string entry_point, ModeLayout? layout = null)
     {
         (string Equipment, string Amount, int By)[] given = [.. _given];
+        Engine.World.WorldLayout? laid = layout?.LaidIn(Session.WorldIndex);
         _next = GameLoad.OfNewGameIn(room, entry_point, _facts, inventory =>
         {
             foreach ((string equipment, string amount, int by) in given)
@@ -141,8 +236,12 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
                 inventory.Expand(amount, by);
                 inventory.Add(amount, by);
             }
-        });
+        }, laid);
     }
+
+    /// <summary>Begins the game itself, in the world as authored, as a new game of it begins: with its opening, unless its data has it begin elsewhere; with the facts recorded so far.</summary>
+    [ForMods]
+    private void BeginNewGame() => _next = GameLoad.OfNewGameBegun(Session, _facts);
 
     /// <summary>Goes to the title, no game begun.</summary>
     [ForMods]
@@ -151,8 +250,8 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
 
 /// <summary>
 /// A page of a mod's own that is its code (#4979), opened from the mod's page among the mods: a heading, rows the code adds,
-/// and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the
-/// mod's page again.
+/// and a few lines it says beneath them, in the look of the game's own menus (<see cref="ScriptedRows"/>). Going back, by
+/// cancel or BACK, goes to the mod's page again.
 /// </summary>
 /// <param name="path">Its data file, in <see cref="Folder"/>.</param>
 /// <param name="mod">The mod, by its id, whose page it was opened from.</param>
@@ -163,22 +262,13 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     /// <summary>The folder of the assets tree mods' pages are in, which only mods give.</summary>
     public const string Folder = "pages";
 
-    /// <summary>Where the lines it says stand, how far apart, and how many letters fit in one.</summary>
-    private const int LinesX = 8, LinesY = 160, LineStep = 9, LineLetters = (OptionsMenuLook.ScreenWidth - 2 * LinesX) / OptionsMenuLook.CellWidth;
-
-    private readonly List<string> _names = [];
-    private readonly Dictionary<int, string> _values = [];
-    private readonly List<Label> _said = [];
-    private readonly TapTake _tapTake = new();
-    private ScreenLayer? _layer;
-    private OptionsMenuData? _data;
-    private CinematicSprite? _cursor;
-    private MenuRows? _rows;
+    private ScriptedRows? _rows;
     private ModPart? _code;
-    private int _row;
     private bool _closed;
 
     private ModPart Code => _code ??= new ModPart(Session.Content, ScriptedScreen.Read(Session.Content, path).Code, this);
+
+    private ScriptedRows Rows => _rows ??= new ScriptedRows(OptionsMenuLook.ScreenWidth - 7 * OptionsMenuLook.CellWidth, MovedTo);
 
     /// <summary>The page is opened: its rows are added here.</summary>
     [AsksMods("enter")]
@@ -198,41 +288,18 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     /// <param name="name">The words of the row.</param>
     /// <returns>The row's number, the first being 1.</returns>
     [ForMods]
-    private int AddRow(string name)
-    {
-        if (_rows is not null)
-            throw new InvalidOperationException("The rows of a page are added as it is opened.");
-        _names.Add(name);
-        return _names.Count;
-    }
+    private int AddRow(string name) => Rows.Add(name);
 
     /// <summary>Shows <paramref name="value"/> beside the row <paramref name="row"/>.</summary>
     /// <param name="row">The row's number, as it was given when the row was added.</param>
     /// <param name="value">What is shown.</param>
     [ForMods]
-    private void SetValue(int row, string value)
-    {
-        if (row < 1 || row > _names.Count)
-            throw new ArgumentException($"The page has no row {row}.");
-        _values[row] = value;
-        _rows?.Show(row - 1, value);
-    }
+    private void SetValue(int row, string value) => Rows.SetValue(row, value);
 
     /// <summary>Says <paramref name="words"/> beneath the rows, in place of what it said before.</summary>
     /// <param name="words">What is said; empty for nothing.</param>
     [ForMods]
-    private void Say(string words)
-    {
-        foreach (Label line in _said)
-            line.QueueFree();
-        _said.Clear();
-        foreach (string line in words.Split('\n').SelectMany(line => OptionsMenuLook.Wrapped(line, LineLetters)))
-        {
-            Label shown = OptionsMenuLook.Words($"Said{_said.Count}", line, OptionsMenuLook.Lettering.Small, LinesX, LinesY + _said.Count * LineStep);
-            (_layer ?? throw NotShown()).AddChild(shown);
-            _said.Add(shown);
-        }
-    }
+    private void Say(string words) => Rows.Say(words);
 
     /// <summary>Has the sound <paramref name="name"/> heard.</summary>
     /// <param name="name">The sound, by its name: its file is <c>sounds/</c>, the name, and <c>.ogg</c>.</param>
@@ -246,72 +313,27 @@ public partial class ScriptedPage(string path, string mod) : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
-        (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
-        (_layer, _cursor) = (layer, cursor);
-        layer.AddChild(OptionsMenuLook.Heading(Session, data, ScriptedScreen.Read(Session.Content, path).Name.ToUpperInvariant(), 0, OptionsMenuLook.ScreenWidth));
+        Rows.Open(this, Session, ScriptedScreen.Read(Session.Content, path).Name.ToUpperInvariant());
         Entered();
-        _rows = new MenuRows([.. _names.Select(name => new MenuRows.Row(name)), new MenuRows.Row(Session.Text.Get("menu_back"))], OptionsMenuLook.NameX,
-            new MenuRows.Column(OptionsMenuLook.ScreenWidth - 7 * OptionsMenuLook.CellWidth), bottom: LinesY - 4);
-        layer.AddChild(_rows);
-        foreach ((int row, string value) in _values)
-            _rows.Show(row - 1, value);
-        PlaceCursor();
+        Rows.Show();
     }
 
     /// <inheritdoc/>
     public override GameMode Step(GameInput input)
     {
-        (_cursor ?? throw NotShown()).Step();
-        if (input.AsksBack || _closed)
+        if (_closed)
             return new ModsMode(mod);
-        (int? pointed, bool taken) = input.Pointer.Asks((_rows ?? throw NotShown()).RowAt(input.Pointer));
-        if (pointed is { } row && row != _row)
+        switch (Rows.Step(input))
         {
-            MoveTo(row);
-            if (!taken)
-                return this;
+            case ScriptedRows.Asked.Back:
+                return new ModsMode(mod);
+            case ScriptedRows.Asked.Chosen:
+                Chosen(Rows.Chosen);
+                break;
         }
 
-        taken = _tapTake.Taken(taken, input.Pointer.Tapped, () => _rows.Flash(_row));
-        int rows = _names.Count + 1, move = input.WasAsked(GameAction.MenuUp) ? rows - 1 : input.WasAsked(GameAction.MenuDown) ? 1 : 0;
-        if (move != 0 && !taken)
-        {
-            MoveTo((_row + move) % rows);
-            return this;
-        }
-
-        if (!taken && !input.WasPressed(GameAction.Confirm) && !input.WasPressed(GameAction.Pause))
-            return this;
-        Sound(menu => menu.SelectSound);
-        if (_row == _names.Count)
-            return new ModsMode(mod);
-        Chosen(_row + 1);
-        return this;
+        return _closed ? new ModsMode(mod) : this;
     }
-
-    private void MoveTo(int row)
-    {
-        _row = row;
-        Sound(menu => menu.MoveSound);
-        PlaceCursor();
-    }
-
-    private void PlaceCursor()
-    {
-        CinematicSprite cursor = _cursor ?? throw NotShown();
-        cursor.Place = (_rows ?? throw NotShown()).Choose(_row);
-        cursor.ShowPlace();
-        if (_row < _names.Count)
-            MovedTo(_row + 1);
-        else
-            Say("");
-    }
-
-    private void Sound(Func<OptionsMenuData, string> sound) => Session.Sounds.Request(sound(_data ?? throw NotShown()), channel: "menu");
-
-    private static InvalidOperationException NotShown() => new("The page has not been shown.");
 
     /// <inheritdoc/>
     public override void _ExitTree()

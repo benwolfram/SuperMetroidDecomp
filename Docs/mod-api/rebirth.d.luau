@@ -2,6 +2,204 @@
 -- The things of the game a mod's code knows, and the functions it may give for each. Written by tools/mod-api.ps1
 -- from what the game's classes mark for mods; not to be changed by hand.
 
+-- A cell of a map, as a column and a row.
+export type Cell = {
+    -- 
+    x: number,
+    -- 
+    y: number,
+}
+
+-- Where Samus arriving through an exit is held across her screen in a layout (clamps, arrival clamp).
+export type Clamp = {
+    -- 
+    room: string,
+    -- 
+    exit: string,
+    -- 
+    least: number,
+    -- 
+    most: number,
+}
+
+-- The escape from Zebes in a layout (escape, layout escape).
+export type Escape = {
+    -- 
+    records_as_it_begins: {string},
+    -- 
+    stations_save: boolean,
+    -- 
+    beam_also_carries: {string},
+    -- 
+    time: number?,
+}
+
+-- An exit of the world (mode world): a door, or another way out of a room, as a fall through sand.
+export type Exit = {
+    -- 
+    room: string,
+    -- 
+    name: string,
+    -- 
+    leads_to_room: string?,
+    -- 
+    leads_to_exit: string?,
+    -- 
+    way: "right" | "left" | "down" | "up"?,
+    -- 
+    samus_step: number,
+    -- 
+    caps: {string},
+    -- 
+    cell_at: Cell?,
+    -- 
+    left_from: Cell?,
+}
+
+-- What stands at an exit in a layout (heads, exit head).
+export type Head = {
+    -- 
+    room: string,
+    -- 
+    exit: string,
+    -- 
+    data_file: string,
+    -- 
+    remembered_as: string,
+    -- 
+    plain_once: string,
+    -- 
+    scene_holds: boolean,
+}
+
+-- A place an item lies, and the item type that lies there.
+export type ItemPlace = {
+    -- 
+    place: string,
+    -- 
+    type: string,
+}
+
+-- What an item type gives the one who takes it.
+export type ItemType = {
+    -- 
+    file: string,
+    -- 
+    grants_equipment: string,
+    -- 
+    expands: string,
+    -- 
+    expands_by: number,
+}
+
+-- Where an area lies on one map of the world (joined at): how far its own map's cells are moved there.
+export type Joined = {
+    -- 
+    area: string,
+    -- 
+    x: number,
+    -- 
+    y: number,
+}
+
+-- The world laid out anew, as a way to play's code gives it as its game begins: what play reads of it (world layout). The game reads only this, and never calls the code during play.
+export type Layout = {
+    -- 
+    leads: {Lead},
+    -- 
+    items: {ItemPlace},
+    -- 
+    places: {Place},
+    -- 
+    joined_at: {Joined}?,
+    -- 
+    shapes: {Shape}?,
+    -- 
+    heads: {Head}?,
+    -- 
+    clamps: {Clamp}?,
+    -- 
+    objectives: {Objective}?,
+    -- 
+    escape: Escape?,
+}
+
+-- Where an exit leads in a layout (mode layout).
+export type Lead = {
+    -- 
+    room: string,
+    -- 
+    exit: string,
+    -- 
+    to_room: string?,
+    -- 
+    to_exit: string?,
+}
+
+-- An objective of a layout (objectives, layout objective).
+export type Objective = {
+    -- 
+    done: string,
+    -- 
+    words: string,
+    -- 
+    kind: string,
+    -- 
+    room: string,
+    -- 
+    cells: {Cell},
+}
+
+-- Where a room lies on the maps in a layout (mode layout).
+export type Place = {
+    -- 
+    room: string,
+    -- 
+    area: string,
+    -- 
+    map_x: number,
+    -- 
+    map_y: number,
+}
+
+-- A room of the world (mode world).
+export type Room = {
+    -- 
+    scene: string,
+    -- 
+    area: string,
+    -- 
+    map_x: number,
+    -- 
+    map_y: number,
+    -- 
+    cell_width: number,
+    -- 
+    cell_height: number,
+    -- 
+    cells: {Cell},
+}
+
+-- The cells a room takes in a layout (shapes).
+export type Shape = {
+    -- 
+    room: string,
+    -- 
+    cells: {Cell},
+}
+
+-- The world as its rooms' scenes give it, as a way to play's code reads it`): its rooms, its exits, the places items lie and what each item type gives. Read-only: code that lays the world out anew gives the game a layout (mode layout).
+export type World = {
+    -- 
+    rooms: {Room},
+    -- 
+    exits: {Exit},
+    -- 
+    item_places: {ItemPlace},
+    -- 
+    item_types: {ItemType},
+}
+
 -- What an enemy is. The base owns what every enemy has: health, reacting to a hit, being hurt and stunned, statuses such as frozen, dying and what it leaves, hurting the player on contact, its timelines and its shots, and being stepped by its room. A particular enemy adds only its own behaviour. A boss is an enemy too: one scene, its parts child nodes with their own hurtboxes.
 export type Enemy = {
     -- The energy it has left.
@@ -518,7 +716,46 @@ export type SequenceCode = {
     [string]: any,
 }
 
--- A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title.
+-- Work a way to play's code has done off the game's own thread: one of its functions, run in a state of the code of its own that reaches only what it is given, the worker (mode worker), and the values it was given. A job that goes on long enough is stopped by the player as any code is (hung script), and fails as the code does.
+export type Job = {
+    -- Whether it is done: its function has given its result, or failed.
+    --   Gives: Whether it is done.
+    is_done: (self: Job) -> boolean,
+    -- What its function gave, once it is done; where it failed, it fails here as it did.
+    --   Gives: The first value its function gave; nil for none.
+    result: (self: Job) -> any,
+    [string]: any,
+}
+
+-- Chance drawn from a seed: the same seed draws the same numbers, in the same order.
+export type Random = {
+    -- A whole number from 0 up to, and not, `count`.
+    --   count: How many numbers there are to draw from, 1 or more.
+    --   Gives: The number drawn.
+    below: (self: Random, count: number) -> number,
+    [string]: any,
+}
+
+-- What a job's function is given first: all that its state of the code reaches of the game. It reads the content's data files, the world as authored, and draws seeded chance, and it reads how long it has worked.
+export type Worker = {
+    -- A data file of the content, as the mods switched on lay it, read as a table.
+    --   path: The file, by its path, as "randomizer/logic.json".
+    --   Gives: What it holds: an object as a table by its names, an array as one by 1 to its count.
+    read_data: (self: Worker, path: string) -> any,
+    -- The world as its rooms' scenes give it: its rooms, its exits, the places items lie and what each item type gives.
+    --   Gives: The world.
+    world: (self: Worker) -> World,
+    -- Chance drawn from `seed`: the same seed draws the same numbers.
+    --   seed: What the numbers are drawn from.
+    --   Gives: What draws them.
+    random: (self: Worker, seed: number) -> Random,
+    -- How long the job has worked, in seconds of the processor's time, as the game's process counts it, since it began.
+    --   Gives: The seconds.
+    seconds_spent: (self: Worker) -> number,
+    [string]: any,
+}
+
+-- A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title. Its code may write on a black screen, or add rows as a mod's page does (scripted rows), headed by its name, whose BACK goes to the ways to play again. It may read the world and the content's data, and do its work as a job off the game's own thread (mode job); the game it begins may be laid out anew (mode layout), which is all play reads of it: play never calls the code.
 export type Mode = {
     -- Writes `text` in the menus' small lettering, each letter 8 pixels wide, on the screen of 256 by 224 pixels, in place of what was last written as `name`; no text takes it away.
     --   name: What this writing is known by, to write over it or take it away later.
@@ -526,6 +763,21 @@ export type Mode = {
     --   x: Where its left edge is, in pixels from the screen's left.
     --   y: Where its top edge is, in pixels from the screen's top.
     write: (self: Mode, name: string, text: string, x: number, y: number) -> (),
+    -- Adds a row named `name`, and gives its number, from 1. Rows are added as the way to play has the screen, and BACK is put beneath them.
+    --   name: The words of the row.
+    --   Gives: The row's number, the first being 1.
+    add_row: (self: Mode, name: string) -> number,
+    -- Shows `value` beside the row `row`.
+    --   row: The row's number, as it was given when the row was added.
+    --   value: What is shown.
+    set_value: (self: Mode, row: number, value: string) -> (),
+    -- Says `words` beneath the rows, in place of what it said before.
+    --   words: What is said; empty for nothing.
+    say: (self: Mode, words: string) -> (),
+    -- The game's words named `name`, in the player's language: the game's own, or a mod's (its `languages` folder).
+    --   name: The words' name, as "menu_back".
+    --   Gives: The words.
+    words: (self: Mode, name: string) -> string,
     -- Whether `action` was pressed on this update: "confirm", "cancel", "menu_up", "menu_down" and the rest.
     --   action: The action, by its name, as "confirm".
     --   Gives: Whether it was pressed on this update and not before.
@@ -533,6 +785,22 @@ export type Mode = {
     -- Has the sound `name` heard.
     --   name: The sound, by its name: its file is `sounds/`, the name, and `.ogg`.
     play_sound: (self: Mode, name: string) -> (),
+    -- A data file of the content, as the mods switched on lay it, read as a table.
+    --   path: The file, by its path, as "randomizer/logic.json".
+    --   Gives: What it holds: an object as a table by its names, an array as one by 1 to its count.
+    read_data: (self: Mode, path: string) -> any,
+    -- The world as its rooms' scenes give it: its rooms, its exits, the places items lie and what each item type gives.
+    --   Gives: The world.
+    world: (self: Mode) -> World,
+    -- Chance drawn from `seed`: the same seed draws the same numbers. With none, from a seed of the game's own, another each time.
+    --   seed: What the numbers are drawn from.
+    --   Gives: What draws them.
+    random: (self: Mode, seed: number?) -> Random,
+    -- Runs `function` off the game's own thread, in a state of the code of its own, given the worker (what it reaches of the game: data files, the world and chance) and then `given`. It goes on while this does; a job that goes on too long is stopped by the player, as any code is.
+    --   function: The function, one its file returns: that state finds it there.
+    --   given: What it is given after the worker: numbers, booleans, text and tables of them.
+    --   Gives: The job, which says when it is done and what it gave.
+    run_job: (self: Mode, function: any, ...any) -> Job,
     -- Has the game it begins record `fact` as it begins.
     --   fact: The fact, by its name: the game's own or one of your own.
     record_fact: (self: Mode, fact: string) -> (),
@@ -543,10 +811,13 @@ export type Mode = {
     --   what: The amount, by its name, as "missiles".
     --   by: How many more can be held, and are given.
     expand: (self: Mode, what: string, by: number) -> (),
-    -- Begins its game, in `room` at the entry point `entry_point`, and saves it there.
+    -- Begins its game, in `room` at the entry point `entry_point`, and saves it there: in the world as authored, or as `layout` lays it out, which must say where every exit of the world leads, what lies at every place an item does and where every room lies.
     --   room: The room's file, by its path, as "rooms/crateria/landing_site.room".
     --   entry_point: The way in, by its name in that room.
-    begin_game: (self: Mode, room: string, entry_point: string) -> (),
+    --   layout: The world laid out anew; nil for the world as authored.
+    begin_game: (self: Mode, room: string, entry_point: string, layout: Layout?) -> (),
+    -- Begins the game itself, in the world as authored, as a new game of it begins: with its opening, unless its data has it begin elsewhere; with the facts recorded so far.
+    begin_new_game: (self: Mode) -> (),
     -- Goes to the title, no game begun.
     go_to_title: (self: Mode) -> (),
     [string]: any,
@@ -554,14 +825,20 @@ export type Mode = {
 
 -- What code may give for a thing of the kind "mode"; each left out does as the game does.
 export type ModeCode = {
-    -- It has the screen: what it shows is put there.
+    -- It has the screen: what it shows is put there, and its rows added.
     enter: ((self: Mode) -> ())?,
     -- One update of it.
     step: ((self: Mode) -> ())?,
+    -- The row `row` was chosen, by the number it was added as.
+    --   row: The row's number, the first being 1.
+    on_chosen: ((self: Mode, row: number) -> ())?,
+    -- The cursor has come to the row `row`.
+    --   row: The row's number, the first being 1.
+    on_moved_to: ((self: Mode, row: number) -> ())?,
     [string]: any,
 }
 
--- A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the mod's page again.
+-- A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus (scripted rows). Going back, by cancel or BACK, goes to the mod's page again.
 export type Page = {
     -- Adds a row named `name`, and gives its number, from 1. Rows are added as the page is opened.
     --   name: The words of the row.

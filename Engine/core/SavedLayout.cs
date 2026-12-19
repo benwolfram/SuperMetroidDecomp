@@ -37,6 +37,9 @@ public sealed partial class SavedLayout
     /// <summary>What stands at each exit where it is not what its room's scene puts there, each as <see cref="ExitHead.Written"/> writes it, by the exit (<see cref="WorldLayout.Heads"/>, #4956); none where there is none.</summary>
     public Dictionary<string, string>? Heads { get; set; }
 
+    /// <summary>What stands at each exit whose scene holds it (<see cref="ExitHead.SceneHolds"/>, #5242), written as <see cref="Heads"/> are; none where there is none.</summary>
+    public Dictionary<string, string>? SceneHeads { get; set; }
+
     /// <summary>Where a player arriving through each exit that holds them is held across their screen, each as <see cref="ArrivalClamp.Written"/> writes it, by the exit (<see cref="WorldLayout.ArrivalClamps"/>, #5242); none where there is none.</summary>
     public Dictionary<string, string>? Clamps { get; set; }
 
@@ -57,7 +60,8 @@ public sealed partial class SavedLayout
             Places = layout.Places.ToDictionary(place => place.Key, place => place.Value.Written),
             Joined = layout.JoinedAt.Count == 0 ? null : layout.JoinedAt.ToDictionary(joined => joined.Key, joined => $"{joined.Value.X}|{joined.Value.Y}"),
             Shapes = layout.Shapes.Count == 0 ? null : layout.Shapes.ToDictionary(shape => shape.Key, shape => RoomCells.Written(shape.Value)),
-            Heads = layout.Heads.Count == 0 ? null : layout.Heads.ToDictionary(head => head.Key.Written, head => head.Value.Written),
+            Heads = Written(layout.Heads.Where(head => !head.Value.SceneHolds)),
+            SceneHeads = Written(layout.Heads.Where(head => head.Value.SceneHolds)),
             Clamps = layout.ArrivalClamps.Count == 0 ? null : layout.ArrivalClamps.ToDictionary(clamp => clamp.Key.Written, clamp => clamp.Value.Written),
             Objectives = layout.Objectives.Count == 0 ? null : [.. layout.Objectives.Select(objective => new SavedObjective
             {
@@ -82,10 +86,19 @@ public sealed partial class SavedLayout
             Places.ToDictionary(place => place.Key, place => RoomPlace.Read(place.Value)),
             (Joined ?? []).ToDictionary(joined => joined.Key, joined => ReadJoined(joined.Key, joined.Value)),
             (Shapes ?? []).ToDictionary(shape => shape.Key, shape => RoomCells.Read(shape.Value)),
-            (Heads ?? []).ToDictionary(head => ExitRef.Read(head.Key), head => ExitHead.Read(head.Value)),
+            (Heads ?? []).Select(head => (head.Key, Head: ExitHead.Read(head.Value)))
+                .Concat((SceneHeads ?? []).Select(head => (head.Key, Head: ExitHead.Read(head.Value, sceneHolds: true))))
+                .ToDictionary(head => ExitRef.Read(head.Key), head => head.Head),
             (Clamps ?? []).ToDictionary(clamp => ExitRef.Read(clamp.Key), clamp => ArrivalClamp.Read(clamp.Value)),
             [.. (Objectives ?? []).Select(objective => new LayoutObjective(objective.Done, objective.Words, objective.Kind, objective.Room, RoomCells.Read(objective.Cells)))],
             Escape is not { } escape ? null : new LayoutEscape(escape.Records, escape.StationsSave, escape.BeamAlsoCarries, escape.Time));
+    }
+
+    /// <summary><paramref name="heads"/> as a save writes them; null for none.</summary>
+    private static Dictionary<string, string>? Written(IEnumerable<KeyValuePair<ExitRef, ExitHead>> heads)
+    {
+        Dictionary<string, string> written = heads.ToDictionary(head => head.Key.Written, head => head.Value.Written);
+        return written.Count == 0 ? null : written;
     }
 
     /// <summary>Where the area <paramref name="area"/> lies on one map of the world, as <paramref name="written"/> writes it.</summary>

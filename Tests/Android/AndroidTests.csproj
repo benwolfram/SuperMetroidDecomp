@@ -26,7 +26,6 @@
     <Compile Remove="../../Engine/editor/**" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
     <ProjectReference Include="../../Shared/Scripting/Rebirth.Scripting.csproj" />
   </ItemGroup>
   <Import Project="../../Shared/Scripting/Rebirth.Luau.targets" />

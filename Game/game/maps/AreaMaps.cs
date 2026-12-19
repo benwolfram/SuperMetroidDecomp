@@ -15,7 +15,7 @@ namespace Game.Maps;
 /// comes off (<see cref="AreaMarker.Edge"/>), and a label that names the area a way leads to names the area it leads
 /// to now, or is not drawn where it now leads nowhere, within the map, or to an area no label of the look names. A door is
 /// drawn in the colour of what the layout says stands there (<see cref="WorldLayout.Heads"/>, #4956). An X marks the cells of
-/// the rooms of the game's objectives until each is done (<see cref="Randomizer.GameObjectives"/>, #5068).
+/// the rooms of the game's objectives until each is done (<see cref="WorldLayout.Objectives"/>, #5068).
 /// </summary>
 /// <remarks>
 /// Each look of the maps (the pause screen's, the HUD's, the save stations') is a folder of area files laid out alike;
@@ -166,17 +166,16 @@ public static class AreaMaps
 
     /// <summary>
     /// <paramref name="markers"/> with the halves of <paramref name="room"/>'s doors in the colours of what
-    /// <paramref name="layout"/> says stands at them: a door with a cap is drawn blue, and over it, until it is opened, in the
-    /// colour it was dealt. One that keeps its own cap, and every door of a layout that says nothing of them, is drawn as it
-    /// was, but for those grey in a randomizer game alone (<see cref="Randomizer.DoorRules.MadeGrey"/>).
+    /// <paramref name="layout"/> says stands at them (<see cref="WorldLayout.Heads"/>): a door with a cap that a head stands at is
+    /// drawn blue, and over it, until its head is opened, in the colour its head's file names, the grey of one its scene holds
+    /// among them (#5242). A door no head stands at is drawn as it was.
     /// </summary>
     private static IReadOnlyList<AreaMarker> Recoloured(WorldIndex index, WorldLayout layout, string room, RoomPlace authored, IReadOnlyList<AreaMarker> markers)
     {
         if (layout.Heads.Count == 0)
             return markers;
         var drawn = new List<AreaMarker>(markers);
-        foreach (AuthoredDoor door in index.Exits.OfType<AuthoredDoor>().Where(door => door.Ref.Room == room && door.Caps.Count > 0
-            && (!Randomizer.DoorRules.Keeps(door.Ref) || Randomizer.DoorRules.MadeGrey.ContainsKey(door.Ref))))
+        foreach (AuthoredDoor door in index.Exits.OfType<AuthoredDoor>().Where(door => door.Ref.Room == room && door.Caps.Count > 0 && layout.Heads.ContainsKey(door.Ref)))
         {
             Vector2I cell = authored.MapCell + door.LeftFrom(index.CellSizeOf(room));
             AreaCellEdge edge = EdgeOf(door);
@@ -187,13 +186,24 @@ public static class AreaMaps
             string lying = edge is AreaCellEdge.Left or AreaCellEdge.Right ? "side" : "floor";
             AreaMarker blue = halves[0] with { Picture = $"{DoorPictures}blue_{lying}.png", Unless = "" };
             drawn.Add(blue);
-            if (layout.Heads.TryGetValue(door.Ref, out ExitHead? head) && head.RememberedAs.Length > 0)
-                drawn.Add(blue with { Picture = $"{DoorPictures}{Randomizer.DoorHeads.ColourOf(head.DataFile)}_{lying}.png", Unless = head.RememberedAs });
-            else if (Randomizer.DoorRules.MadeGrey.TryGetValue(door.Ref, out string? opened))
-                drawn.Add(blue with { Picture = $"{DoorPictures}grey_{lying}.png", Unless = opened });
+            ExitHead head = layout.Heads[door.Ref];
+            if (head.RememberedAs.Length > 0)
+                drawn.Add(blue with { Picture = $"{DoorPictures}{ColourOf(head.DataFile)}_{lying}.png", Unless = head.RememberedAs });
         }
 
         return drawn;
+    }
+
+    /// <summary>The colour a door cap's data file <paramref name="file"/> names: its name's after <c>door_cap_</c> and before its way, as <c>objects/door_cap_grey_up.json</c> names grey.</summary>
+    /// <exception cref="InvalidDataException">It is no door cap's file.</exception>
+    private static string ColourOf(string file)
+    {
+        const string Cap = "door_cap_";
+        string name = System.IO.Path.GetFileNameWithoutExtension(file);
+        int way = name.LastIndexOf('_');
+        return name.StartsWith(Cap, StringComparison.Ordinal) && way > Cap.Length
+            ? name[Cap.Length..way]
+            : throw new InvalidDataException($"{file} is no door cap's file, whose name says its colour: \"door_cap_\", the colour and its way.");
     }
 
     /// <summary>The edge of its cell a door leaves by, where the map draws its half and its gap.</summary>

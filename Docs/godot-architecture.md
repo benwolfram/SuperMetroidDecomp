@@ -57,8 +57,8 @@ a person describing the game to someone would never mention it. Add it here when
 
 - The project is `godot/`. It has no references to the old code.
 - What the game shares with the asset extractor and the map maker, and needs no Godot, is beside it in `core/`: exact
-  numbers, the classes of the data files and how they are read (`Rebirth.Core`), and the randomizer's logic
-  (`Rebirth.Randomizer`). The game links them in.
+  numbers, the classes of the data files and how they are read (`Rebirth.Core`). The game links them in. The randomizer is
+  no part of it: it is the project's Randomizer mod, written in Luau, which lays a new file's world out (`WorldLayout`).
 - It has three layers: `engine/` (a game engine with nothing of Super Metroid in it), `game/` (Super Metroid in
   code, built on the engine, including its compatibility layer) and `assets/` (Super Metroid's art, audio and room
   layouts as plain, neutral, editable files). `engine/` never references `game/`. What is the project's own and yet data,

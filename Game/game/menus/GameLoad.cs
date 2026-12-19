@@ -148,31 +148,11 @@ public partial class GameLoad : GameMode
     }
 
     /// <summary>
-    /// A new game, as <see cref="OfNewGame"/>, begun in Samus's gunship (<see cref="Data.Gunship"/>) with no opening and
-    /// no Ceres: a randomizer game's (#4925). It is a game saved in the gunship: she comes up out of it, the game is saved
-    /// there and remembers being saved there (so the save stations' map names Crateria), and the live map is loaded from
-    /// the Landing Site's area's, as at the landing on Zebes. Every item lies in every state of its room
-    /// (<see cref="Data.StoryEvents.AllItemsSpawn"/>, #4931), as the randomizer's logic counts on, and the way through the
-    /// Tourian statues' room is open from the start, as Map Rando has it (#5067).
+    /// A new game as a mod's way to play begins one (#4979): in <paramref name="room"/> at <paramref name="entryPoint"/> of the
+    /// world laid out as <paramref name="layout"/> says (#5242), or as authored where it is null, <paramref name="facts"/>
+    /// recorded and what <paramref name="gives"/> gives in her hands, saved there as it is made.
     /// </summary>
-    public static GameLoad OfNewGameAtGunship(IReadOnlyList<string> facts, Engine.World.WorldLayout layout)
-    {
-        ArgumentNullException.ThrowIfNull(facts);
-        ArgumentNullException.ThrowIfNull(layout);
-        string[] recorded = [.. facts, Data.StoryEvents.AllItemsSpawn, Data.StoryEvents.TourianUnlocked];
-        return new(session =>
-        {
-            BeginNewGame(session, recorded, layout);
-            KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(Data.Gunship.Room).Area);
-            return ArrivalAt(session, Data.Gunship.Room, Data.Gunship.EntryPoint);
-        });
-    }
-
-    /// <summary>
-    /// A new game as a mod's way to play begins one (#4979): in <paramref name="room"/> at <paramref name="entryPoint"/>,
-    /// <paramref name="facts"/> recorded and what <paramref name="gives"/> gives in her hands, saved there as it is made.
-    /// </summary>
-    public static GameLoad OfNewGameIn(string room, string entryPoint, IReadOnlyList<string> facts, Action<Engine.Actors.Inventory> gives)
+    public static GameLoad OfNewGameIn(string room, string entryPoint, IReadOnlyList<string> facts, Action<Engine.Actors.Inventory> gives, Engine.World.WorldLayout? layout = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(room);
         ArgumentException.ThrowIfNullOrEmpty(entryPoint);
@@ -180,7 +160,7 @@ public partial class GameLoad : GameMode
         string[] recorded = [.. facts];
         return new(session =>
         {
-            BeginNewGame(session, recorded, session.WorldIndex.Authored);
+            BeginNewGame(session, recorded, layout ?? session.WorldIndex.Authored);
             KeptExploredMaps.Of(session).LoadLive(session.Layout.PlaceOf(room).Area);
             gives(session.Player.Inventory);
             return ArrivalAt(session, room, entryPoint);

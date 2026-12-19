@@ -259,8 +259,9 @@ find newer versions in your repository.
 - Weapons: a mod's `samus/weapons/<weapon>.json` gives the values of a weapon it changes, its waits between shots among
   them. A weapon's forms with each set of equipment, its `variants`, are named by their beams (`wave_ice`,
   `spazer_plasma`, `hyper`), so a mod changes one by its name.
-- The randomizer: a mod's `randomizer/randomizer.json` switches on the page of the randomizer's features after the
-  difficulty, and gives what new files are randomized by: which features the page begins with (`items`, `areas`,
+- The randomizer: the project's own Randomizer mod is a way to play written in Luau (`modes/randomizer.json`, its code in
+  `randomizer/`), and its files are its own, which its code reads as the mods switched on lay them, so a mod laid over it
+  changes them. Its `randomizer/randomizer.json` gives what new files are randomized by: which features the page begins with (`items`, `areas`,
   `map`) and on which difficulty (`difficulty`: `easy`, `medium` or `hard`), the areas whose doors stay as they are
   (`kept_areas`), what each of the three difficulties counts on (`difficulties`, all three given: the techniques and named
   strats, `techniques` and `notables`, the shortest runway to charge the speed booster on, `runway`, in a heated room,
@@ -281,7 +282,8 @@ find newer versions in your repository.
   are not its own, as rows of `#` and `.` parted by `/`), and the escape's timings a world of MAP is timed
   by, `randomizer/escape.json` (where it begins, `start`, and ends, `ship`, each a `room`, named as the maps name rooms, and an `exit`, and each room's
   `ways` from one exit to another, `from` and `to`, in `seconds`, the share the multiplier does not scale, `unscaled`,
-  and Map Rando's conditions it holds under, `requires`). The project's own Randomizer mod is one.
+  and Map Rando's conditions it holds under, `requires`). The map maker beside the mod (`Mods/randomizer/Tools/MapMaker`)
+  makes the maps, and owns how they are written.
 
 ## Examples
 
@@ -424,5 +426,6 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   (`suit_power_0`, `suit_varia_0`, `suit_gravity_0` in `samus/colours.json`) change the ending's colours to each suit's
   own on them. It needs game version 2.1.0, whose page shows the wireframe in the colouring of the suit she is
   seen in, so any mod of her colours can colour it too; Redux 1.0.0 and 1.1.0 list it, and it changes nothing there.
-- **Randomizer** randomizes a new file, from game version 2.0.0: its `randomizer` folder gives the logic, the maps and
-  the page's settings, its three difficulties among them.
+- **Randomizer** randomizes a new file, as a way to play, from game version 2.1.0: its `randomizer` folder gives its code,
+  written in Luau, the logic, the maps and the page's settings, its three difficulties among them. Its checks and its map
+  maker are beside what is downloaded, in `Mods/randomizer/Tests` and `Mods/randomizer/Tools`.

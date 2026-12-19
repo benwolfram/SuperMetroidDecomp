@@ -340,7 +340,22 @@ public sealed class ContentLibrary
         if (!forControls && path.StartsWith(Input.ControlScheme.Folder + "/", StringComparison.Ordinal))
             throw new ContentException(path, "is a control scheme's code, and nothing else goes by it.");
         string file = Replacement(path) ?? throw new ContentException(path, "is a file of code that no mod laid over the assets holds.");
-        return _textures.Code.Load(path, LaidFolderOf(path)!, Path.GetFullPath(file));
+        string folder = LaidFolderOf(path)!;
+        return _textures.Code.Load(path, folder, Path.GetFullPath(file), required => CodeOf(required, folder));
+    }
+
+    /// <summary>
+    /// The text of the file of code <paramref name="path"/>, as <c>require</c> asks for it (#5242): one of the code of the
+    /// mod laid from <paramref name="folder"/>, and of no other.
+    /// </summary>
+    /// <exception cref="ContentException">It is no file of code of that mod's.</exception>
+    private string CodeOf(string path, string folder)
+    {
+        if (!path.EndsWith(".luau", StringComparison.Ordinal))
+            throw new ContentException(path, "is no file of code: a file of code ends in .luau.");
+        if (Replacement(path) is not { } file || !string.Equals(LaidFolderOf(path), folder, StringComparison.OrdinalIgnoreCase))
+            throw new ContentException(path, $"is a file of code that the mod laid from {folder} does not hold.");
+        return File.ReadAllText(file);
     }
 
     /// <summary>The failure of the value at <paramref name="at"/> of the data file <paramref name="path"/>, which says where a mod gives it (<see cref="AssetTree.Wrong"/>).</summary>

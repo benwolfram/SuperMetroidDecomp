@@ -17,6 +17,10 @@ public sealed unsafe partial class LuauMod : IDisposable
 
     private readonly List<ModFunction> _offered = [];
     private readonly Action<LuauMod, long?> _goesOn;
+    private readonly Func<string, string> _source;
+
+    /// <summary>The text of the file <c>require</c> was last given, which Luau has compiled by the time it next asks.</summary>
+    private byte* _required;
 
     /// <summary>The file each table of functions is of, by its number.</summary>
     private readonly Dictionary<int, string> _files = [];
@@ -27,8 +31,8 @@ public sealed unsafe partial class LuauMod : IDisposable
     /// <summary>Whether the game was told the call now under way goes on.</summary>
     private bool _told;
 
-    /// <summary>The text last given the code as results, which Luau has copied by the time it next calls the game.</summary>
-    private readonly List<nint> _given = [];
+    /// <summary>The values last given the code as results, which Luau has copied by the time it next calls the game.</summary>
+    private readonly List<Crossed> _given = [];
     private readonly int* _stop;
     private GCHandle _self;
     private nint _native;
@@ -42,14 +46,16 @@ public sealed unsafe partial class LuauMod : IDisposable
     /// Told, now and then, that a call of the code goes on, and for how many milliseconds it has; and once such a call is
     /// over, with null. It may ask the code to <see cref="Stop"/>.
     /// </param>
-    public LuauMod(string mod, Action<LuauMod, long?> goesOn)
+    /// <param name="source">The text of the mod's file of code a path names, as <c>require</c> asks for it (#5242); it throws for one there is not.</param>
+    public LuauMod(string mod, Action<LuauMod, long?> goesOn, Func<string, string> source)
     {
         Mod = mod;
         _goesOn = goesOn;
+        _source = source;
         _stop = (int*)NativeMemory.AllocZeroed(sizeof(int));
         _self = GCHandle.Alloc(this, GCHandleType.Weak);
         byte* error = stackalloc byte[ErrorSize];
-        _native = ModOpen(&Called, &Goes, GCHandle.ToIntPtr(_self), _stop, error, ErrorSize);
+        _native = ModOpen(&Called, &Goes, &Sourced, GCHandle.ToIntPtr(_self), _stop, error, ErrorSize);
         if (_native == 0)
         {
             ModCodeException failed = Failed(error);
@@ -87,15 +93,38 @@ public sealed unsafe partial class LuauMod : IDisposable
         byte[] text = Encoding.UTF8.GetBytes(source);
         fixed (byte* start = text)
         {
-            // Luau names a chunk whose name begins with "=" by the rest of it.
+            // It is the module of its name, which require gives again.
             bool outermost = Begin();
-            int module = ModLoad(_native, "=" + file, start, text.Length, error, ErrorSize);
+            int module = ModLoad(_native, file, start, text.Length, error, ErrorSize);
             End(outermost);
             if (module == 0)
                 throw Failed(error);
             _files[module] = file;
             return module;
         }
+    }
+
+    /// <summary>Runs the mod's file of code <paramref name="file"/> as <c>require</c> does, once, and gives the number of the table of functions it returns.</summary>
+    /// <exception cref="ModCodeException">It cannot be run.</exception>
+    public int Require(string file)
+    {
+        ObjectDisposedException.ThrowIf(_native == 0, this);
+        byte* error = stackalloc byte[ErrorSize];
+        bool outermost = Begin();
+        int module;
+        try
+        {
+            module = ModRequire(_native, file, error, ErrorSize);
+        }
+        finally
+        {
+            End(outermost);
+        }
+
+        if (module == 0)
+            throw Failed(error);
+        _files[module] = file;
+        return module;
     }
 
     /// <summary>The number of a function of a file's table, or null where it has none of that name.</summary>
@@ -152,8 +181,16 @@ public sealed unsafe partial class LuauMod : IDisposable
             throw Failed(error);
         if (count > results.Length)
             throw new ModCodeException(Mod, $"a function gave {count} values where at most {results.Length} are wanted");
-        for (int at = 0; at < count; at++)
-            results[at] = taken[at].Value;
+        try
+        {
+            for (int at = 0; at < count; at++)
+                results[at] = taken[at].Value;
+        }
+        finally
+        {
+            ModRelease(taken, count);
+        }
+
         return count;
     }
 
@@ -198,6 +235,32 @@ public sealed unsafe partial class LuauMod : IDisposable
         }
     }
 
+    /// <summary>The text of a file of the mod's code is asked for by <c>require</c>.</summary>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static int Sourced(nint context, byte* name, byte** text, int* length, byte* error, int errorSize)
+    {
+        var mod = (LuauMod)GCHandle.FromIntPtr(context).Target!;
+        try
+        {
+            NativeMemory.Free(mod._required);
+            mod._required = null;
+            byte[] source = Encoding.UTF8.GetBytes(mod._source(Marshal.PtrToStringUTF8((nint)name)!));
+            mod._required = (byte*)NativeMemory.Alloc((nuint)Math.Max(1, source.Length));
+            source.CopyTo(new Span<byte>(mod._required, source.Length));
+            *text = mod._required;
+            *length = source.Length;
+            return 1;
+        }
+        catch (Exception exception)
+        {
+            // The boundary: told to Luau as the error of the require that asked, and thrown again by what called the mod.
+            mod._failure = exception;
+            int written = Encoding.UTF8.GetBytes(exception.Message.AsSpan()[..Math.Min(exception.Message.Length, errorSize / 4)], new Span<byte>(error, errorSize - 1));
+            error[written] = 0;
+            return 0;
+        }
+    }
+
     /// <summary>Lets go of the code once nothing made from it is left.</summary>
     ~LuauMod() => Close();
 
@@ -217,13 +280,15 @@ public sealed unsafe partial class LuauMod : IDisposable
             return;
         _self.Free();
         NativeMemory.Free(_stop);
+        NativeMemory.Free(_required);
+        _required = null;
         FreeGiven();
     }
 
     private void FreeGiven()
     {
-        foreach (nint text in _given)
-            NativeMemory.Free((void*)text);
+        foreach (Crossed value in _given)
+            value.Free();
         _given.Clear();
     }
 
@@ -251,8 +316,7 @@ public sealed unsafe partial class LuauMod : IDisposable
             for (int at = 0; at < wrote; at++)
             {
                 results[at] = Crossed.From(written[at]);
-                if (results[at].OwnedText is not 0 and nint text)
-                    mod._given.Add(text);
+                mod._given.Add(results[at]);
             }
 
             return wrote;
@@ -282,9 +346,25 @@ public sealed unsafe partial class LuauMod : IDisposable
         private double _number;
         private byte* _text;
 
+        /// <summary><paramref name="value"/> laid out for the bridge: its text, or a table's entries, made here, which <see cref="Free"/> lets go of.</summary>
         public static Crossed From(ModValue value)
         {
             var crossed = new Crossed { _kind = (int)value.Kind, _number = value.Crossing };
+            if (value.Kind == ModValueKind.Table)
+            {
+                IReadOnlyList<KeyValuePair<ModValue, ModValue>> entries = value.Entries;
+                var laid = (Crossed*)NativeMemory.AllocZeroed((nuint)Math.Max(1, entries.Count * 2), (nuint)sizeof(Crossed));
+                crossed._text = (byte*)laid;
+                for (int at = 0; at < entries.Count; at++)
+                {
+                    laid[at * 2] = From(entries[at].Key);
+                    laid[at * 2 + 1] = From(entries[at].Value);
+                    crossed._length = at + 1;
+                }
+
+                return crossed;
+            }
+
             if (value.Kind != ModValueKind.Text)
                 return crossed;
             int length = Encoding.UTF8.GetByteCount(value.Text);
@@ -300,20 +380,41 @@ public sealed unsafe partial class LuauMod : IDisposable
             ModValueKind.Number => ModValue.Of(_number),
             ModValueKind.Text => ModValue.Of(Encoding.UTF8.GetString(_text, _length)),
             ModValueKind.Thing => ModValue.Of(new ModHandle((int)_number)),
+            ModValueKind.Table => ModValue.Of(Entries()),
+            ModValueKind.Function => ModValue.OfFunction(Encoding.UTF8.GetString(_text, _length)),
             _ => throw new InvalidOperationException($"The bridge gave a value of kind {_kind}."),
         };
 
-        public readonly void Free() => NativeMemory.Free(_text);
+        /// <summary>A table's entries as the bridge laid them, each a key and a value.</summary>
+        private readonly List<KeyValuePair<ModValue, ModValue>> Entries()
+        {
+            var laid = (Crossed*)_text;
+            var entries = new List<KeyValuePair<ModValue, ModValue>>(_length);
+            for (int at = 0; at < _length; at++)
+                entries.Add(new(laid[at * 2].Value, laid[at * 2 + 1].Value));
+            return entries;
+        }
 
-        /// <summary>Where the text made for it lies; 0 where it is none.</summary>
-        public readonly nint OwnedText => (nint)_text;
+        /// <summary>Lets go of what <see cref="From"/> made for it: its text, or a table's entries and what they hold.</summary>
+        public readonly void Free()
+        {
+            if (_kind == (int)ModValueKind.Table && _text is not null)
+            {
+                var laid = (Crossed*)_text;
+                for (int at = 0; at < _length * 2; at++)
+                    laid[at].Free();
+            }
+
+            NativeMemory.Free(_text);
+        }
     }
 
     private const string Library = "rebirth_luau";
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial nint ModOpen(delegate* unmanaged[Cdecl]<nint, int, Crossed*, int, Crossed*, byte*, int, int> call, delegate* unmanaged[Cdecl]<nint, void> goes, nint context, int* stop, byte* error, int errorSize);
+    private static partial nint ModOpen(delegate* unmanaged[Cdecl]<nint, int, Crossed*, int, Crossed*, byte*, int, int> call, delegate* unmanaged[Cdecl]<nint, void> goes,
+        delegate* unmanaged[Cdecl]<nint, byte*, byte**, int*, byte*, int, int> source, nint context, int* stop, byte* error, int errorSize);
 
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -326,6 +427,10 @@ public sealed unsafe partial class LuauMod : IDisposable
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int ModLoad(nint mod, string name, byte* source, int length, byte* error, int errorSize);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial int ModRequire(nint mod, string name, byte* error, int errorSize);
 
     [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -342,4 +447,8 @@ public sealed unsafe partial class LuauMod : IDisposable
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int ModCall(nint mod, int function, Crossed* arguments, int count, Crossed* results, byte* error, int errorSize);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial void ModRelease(Crossed* values, int count);
 }

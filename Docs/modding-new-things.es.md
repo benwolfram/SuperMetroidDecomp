@@ -242,12 +242,32 @@ compruebe Luau, sus tipos están en [`mod-api/rebirth.d.luau`](mod-api/rebirth.d
 | un estado de Samus | un archivo de código, en el que otro código la pone: `player:enter_state("code/lifted.luau")` |
 | una respuesta a una decisión | `{ "code": "..." }` en `decisions.json`: la función con el nombre de la decisión recibe la sala y la respuesta que habría tenido, y devuelve true o false |
 | una respuesta a un momento | `"runs"` en una regla: la función `on_` y el nombre del momento recibe la sala y de quién fue |
-| una forma de jugar | `modes/<nombre>.json`, `{ "name", "description", "code" }`: se ofrece al empezar una partida, tras la dificultad |
+| una forma de jugar | `modes/<nombre>.json`, `{ "name", "description", "code" }`: se ofrece al empezar una partida, tras la dificultad. [Una forma de jugar](#una-forma-de-jugar) |
 | una página propia | `pages/<nombre>.json`, `{ "name", "code" }`: se abre desde la página de tu mod |
 | una forma de usar los controles | `controls/<nombre>.json` y su código al lado: [Controles](#controles) |
 
 Los `"numbers"` de una definición son para su código: `self:number("speed")` da uno, y así otra definición puede usar el mismo
 código con otros números.
+
+### Una forma de jugar
+
+Una forma de jugar tiene la pantalla desde que se elige hasta que empieza una partida. Su código puede escribir en una pantalla
+negra (`self:write`), o añadir filas con el aspecto de los menús del juego como lo hace una página tuya (`self:add_row`,
+`self:set_value`, `self:say`, y se le devuelven `on_chosen` y `on_moved_to`), con BACK debajo; `self:words("menu_back")` da las
+palabras del juego, o las de tu mod de su carpeta `languages`, en el idioma del jugador.
+
+Puede leer los archivos de datos del contenido como tablas (`self:read_data("mi_forma/ajustes.json")`), el mundo como lo dan sus
+salas (`self:world()`: sus salas, salidas, lugares de objetos y tipos de objeto) y el azar de una semilla
+(`self:random(semilla):below(6)`). Un trabajo largo es una tarea, que corre fuera del hilo del juego:
+`self:run_job(Module.make, ajustes)` ejecuta `Module.make(worker, ajustes)` en un estado del código propio, donde `worker` lee
+datos, el mundo y el azar como la forma de jugar, y dice cuánto ha trabajado la tarea (`worker:seconds_spent()`); la forma de
+jugar pregunta `job:is_done()` en sus actualizaciones y toma `job:result()`. La función de una tarea es una que su archivo
+devuelve. Números, booleanos, texto y tablas de ellos pasan a ella y de vuelta.
+
+Empieza su partida con `self:begin_game(room, entry_point, layout)`. La disposición, que puede faltar, dispone el mundo de nuevo:
+adónde lleva cada salida, qué hay en cada lugar donde hay un objeto, dónde está cada sala en los mapas, y qué hay en las
+salidas, los objetivos y la huida. Es todo lo que el juego lee de ella: el juego nunca llama al código. `self:begin_new_game()`
+empieza en cambio el juego mismo, con su introducción. El mod Randomizer del propio proyecto es una.
 
 ### Controles
 
@@ -319,8 +339,9 @@ un solo sonido a la vez, como en el cartucho: uno nuevo corta el anterior.
 
 ### Lo que el código no puede hacer
 
-- No llega a archivos, ni a la red, ni al reloj, ni a otro mod. Tampoco hay `require`: cada archivo va solo, y las cosas
-  trabajan juntas con las palabras que se dicen (`room:tell("Gate", "open")`) y con los hechos.
+- No llega a archivos, ni a la red, ni al reloj, ni a otro mod. Un archivo puede hacer `require` de otro archivo del código
+  de tu mod por su ruta, `require("code/shared.luau")`, que se ejecuta una vez y da a cada archivo que lo pide la misma
+  tabla; las cosas del juego trabajan juntas con las palabras que se dicen (`room:tell("Gate", "open")`) y con los hechos.
 - El azar es el del juego: `room:random_below(6)`. No está el `math.random` de Luau, para que una grabación repetida sea igual.
 - Nada detiene un código que no acaba. Al cabo de un segundo el juego dice qué mod es, y el jugador lo detiene con Escape, el
   Start de un mando o un toque en la pantalla.

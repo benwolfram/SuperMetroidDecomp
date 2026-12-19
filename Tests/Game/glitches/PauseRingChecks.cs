@@ -5,7 +5,6 @@ using Engine.Tests;
 using Engine.Ui;
 using Game.Data;
 using Game.Menus;
-using Game.Randomizer;
 
 namespace Game.Tests.Glitches;
 
@@ -73,9 +72,13 @@ public sealed class PauseRingChecks
     {
         GlitchRoom room = GlitchRoom.Open("pause_objectives", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
-        Objective[] objectives = [Objective.Kraid, Objective.Ridley];
-        play.LayOutAsAuthored(GameObjectives.Laid(objectives));
-        play.Session.Progress.Record(GameObjectives.FactOf(Objective.Ridley));
+        // Their words are a mod's in a game of one; any the game has serve here.
+        play.LayOutAsAuthored(
+        [
+            new("kraid_defeated", "pause_objectives", "pause_objectives", "rooms/brinstar/kraid.room", [new(0, 0)]),
+            new("ridley_defeated", "pause_objectives", "pause_objectives", "rooms/norfair/ridley.room", [new(0, 0)]),
+        ]);
+        play.Session.Progress.Record("ridley_defeated");
         play.Step(GameAction.Pause);
         StepUntil(play, () => play.Session.Mode is PauseScreen { Doing: PauseScreen.Phase.InUse }, [], "the pause screen comes into use");
         var pause = (PauseScreen)play.Session.Mode;

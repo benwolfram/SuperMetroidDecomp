@@ -23,7 +23,6 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The randomizer's logic, which the map maker (Mods/randomizer/Tools/MapMaker) reckons with too, without Godot. -->
-    <ProjectReference Include="../Shared/Randomizer/Rebirth.Randomizer.csproj" />
     <!-- What runs the code a mod carries (#4973), and Luau itself, linked in by the targets below. -->
     <ProjectReference Include="../Shared/Scripting/Rebirth.Scripting.csproj" />
   </ItemGroup>
@@ -32,7 +31,6 @@
        never other than the game. -->
   <ItemGroup Condition=" !$(Configuration.StartsWith('Export')) ">
     <AdditionalFiles Include="../Shared/Core/bin/$(Configuration)/net10.0/Rebirth.Core.xml" />
-    <AdditionalFiles Include="../Shared/Randomizer/bin/$(Configuration)/net10.0/Rebirth.Randomizer.xml" />
     <AdditionalFiles Include="../Engine/**/*.tscn;game/**/*.tscn;game/game_definition.tres" />
   </ItemGroup>
   <Target Name="WriteModReference" AfterTargets="Build" Condition=" !$(Configuration.StartsWith('Export')) ">

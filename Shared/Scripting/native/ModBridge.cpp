@@ -1,5 +1,5 @@
-// The bridge between the game and Luau (#4973). Only numbers, booleans, text and handles cross it, so that another
-// language can stand behind the same boundary, and no error does: Luau raises its errors as C++ exceptions, which must
+// The bridge between the game and Luau (#4973). Only numbers, booleans, text, handles and tables of them cross it, so
+// that another language can stand behind the same boundary, and no error does: Luau raises its errors as C++ exceptions, which must
 // never unwind through the game's frames, nor the game's through Luau's.
 #include "lua.h"
 #include "lualib.h"
@@ -16,14 +16,24 @@
 #define BRIDGE extern "C" __attribute__((visibility("default")))
 #endif
 
-enum Kind : int { KindNil = 0, KindBoolean = 1, KindNumber = 2, KindText = 3, KindHandle = 4 };
+// A table crosses as its entries, each a key and a value (#5242): the game's typed values are laid out as tables of
+// these, field by field, and read back the same way, with nothing written as text between.
+// A function crosses from the code to the game as the file it is in and its name there, a line between them (#5242): what
+// another state of the same code finds it by again (ModRequire, ModFind). It never crosses back.
+enum Kind : int { KindNil = 0, KindBoolean = 1, KindNumber = 2, KindText = 3, KindHandle = 4, KindTable = 5, KindFunction = 6 };
 
 struct Value
 {
     int kind;
-    int length;
+    int length; // the text's length; a table's count of entries
     double number; // a number; a boolean as 0 or 1; a handle's number, which a double holds exactly
-    const char* text;
+    const char* text; // the text; a table's entries, an array of Entry
+};
+
+struct Entry
+{
+    Value key;
+    Value value;
 };
 
 constexpr int MostValues = 16;
@@ -34,6 +44,10 @@ typedef int (*CallGame)(void* context, int function, const Value* arguments, int
 // Tells the game the code goes on, every so many of its loops and calls: it never ends it, but the game may ask it to stop.
 typedef void (*Goes)(void* context);
 
+// Gives the text of the mod's file of code named, for require (#5242): 1, with the text, which stays the game's and lives
+// until it is next asked; or 0 with the error written.
+typedef int (*Source)(void* context, const char* name, const char** text, int* length, char* error, int errorSize);
+
 constexpr unsigned TellsEvery = 1u << 16;
 
 struct Mod
@@ -41,6 +55,7 @@ struct Mod
     lua_State* L;
     CallGame call;
     Goes goes;
+    Source source;
     void* context;
     const volatile int* stop;
     unsigned turns;
@@ -52,6 +67,19 @@ static void put(lua_State* L, const Value& value)
 {
     switch (value.kind)
     {
+    case KindTable:
+    {
+        const Entry* entries = reinterpret_cast<const Entry*>(value.text);
+        luaL_checkstack(L, 3, "a table from the game");
+        lua_createtable(L, 0, value.length);
+        for (int at = 0; at < value.length; at++)
+        {
+            put(L, entries[at].key);
+            put(L, entries[at].value);
+            lua_rawset(L, -3);
+        }
+        break;
+    }
     case KindBoolean: lua_pushboolean(L, value.number != 0); break;
     case KindNumber: lua_pushnumber(L, value.number); break;
     case KindText: lua_pushlstring(L, value.text, size_t(value.length)); break;
@@ -60,11 +88,73 @@ static void put(lua_State* L, const Value& value)
     }
 }
 
+// Lets go of what reading a table out of Luau made (take): the game has copied it by now.
+static void release(Value& value)
+{
+    if (value.kind != KindTable)
+        return;
+    Entry* entries = reinterpret_cast<Entry*>(const_cast<char*>(value.text));
+    for (int at = 0; at < value.length; at++)
+    {
+        release(entries[at].key);
+        release(entries[at].value);
+    }
+    free(entries);
+    value = {};
+}
+
+static bool take(lua_State* L, int index, Value& value, int depth);
+
+// Reads a table of the script's own, not a thing, as its entries; false where an entry does not cross.
+static bool takeTable(lua_State* L, int index, Value& value, int depth)
+{
+    if (depth > 100)
+        return false;
+    luaL_checkstack(L, 3, "a table for the game");
+    int count = 0;
+    lua_pushnil(L);
+    while (lua_next(L, index) != 0)
+    {
+        count++;
+        lua_pop(L, 1);
+    }
+    Entry* entries = static_cast<Entry*>(calloc(size_t(count > 0 ? count : 1), sizeof(Entry)));
+    value.kind = KindTable;
+    value.length = 0;
+    value.text = reinterpret_cast<const char*>(entries);
+    lua_pushnil(L);
+    while (lua_next(L, index) != 0)
+    {
+        int key = lua_type(L, -2);
+        bool crosses = (key == LUA_TSTRING || key == LUA_TNUMBER) && value.length < count
+            && take(L, lua_absindex(L, -2), entries[value.length].key, depth + 1)
+            && take(L, lua_absindex(L, -1), entries[value.length].value, depth + 1);
+        lua_pop(L, 1);
+        if (!crosses)
+        {
+            lua_pop(L, 1);
+            release(entries[value.length].key);
+            release(entries[value.length].value);
+            release(value);
+            return false;
+        }
+        value.length++;
+    }
+    return true;
+}
+
 // Reads the value at an index; false where it is of a type that does not cross. A thing is the table the bridge made
-// for it, known by its place in the table of things rather than by a field, which a script could write.
+// for it, known by its place in the table of things rather than by a field, which a script could write; any other table
+// crosses as its entries, which release lets go of.
 static bool take(lua_State* L, int index, Value& value)
 {
+    return take(L, index, value, 0);
+}
+
+static bool take(lua_State* L, int index, Value& value, int depth)
+{
     value = {};
+    index = lua_absindex(L, index);
     switch (lua_type(L, index))
     {
     case LUA_TNIL: case LUA_TNONE: return true;
@@ -85,10 +175,35 @@ static bool take(lua_State* L, int index, Value& value)
         lua_pushvalue(L, index);
         lua_rawget(L, -2);
         bool known = lua_isnumber(L, -1) != 0;
-        value.kind = KindHandle;
-        value.number = lua_tonumber(L, -1);
+        double handle = lua_tonumber(L, -1);
         lua_pop(L, 2);
-        return known;
+        if (!known)
+            return takeTable(L, index, value, depth);
+        value.kind = KindHandle;
+        value.number = handle;
+        return true;
+    }
+    case LUA_TFUNCTION:
+    {
+        // Its file and its name, kept on the stack in its place for as long as the call is under way: only a function given
+        // itself crosses, none within a table.
+        if (depth > 0)
+            return false;
+        lua_Debug ar;
+        lua_pushvalue(L, index);
+        if (!lua_getinfo(L, -1, "sn", &ar) || !ar.source || !ar.name || ar.source[0] != '=')
+        {
+            lua_pop(L, 1);
+            return false;
+        }
+        lua_pop(L, 1);
+        lua_pushfstring(L, "%s\n%s", ar.source + 1, ar.name);
+        size_t length = 0;
+        value.kind = KindFunction;
+        value.text = lua_tolstring(L, -1, &length);
+        value.length = int(length);
+        lua_replace(L, index);
+        return true;
     }
     default: return false;
     }
@@ -101,13 +216,19 @@ static int callGame(lua_State* L)
     int count = lua_gettop(L);
     if (count > MostValues)
         luaL_error(L, "%d values given where at most %d can be", count, MostValues);
-    Value arguments[MostValues];
+    Value arguments[MostValues] = {};
     for (int at = 0; at < count; at++)
         if (!take(L, at + 1, arguments[at]))
+        {
+            for (int done = 0; done < at; done++)
+                release(arguments[done]);
             luaL_error(L, "argument %d is a %s, which cannot be given to the game", at + 1, luaL_typename(L, at + 1));
+        }
     Value results[MostValues] = {};
     char error[1024] = {};
     int given = mod->call(mod->context, function, arguments, count, results, error, int(sizeof(error)));
+    for (int at = 0; at < count; at++)
+        release(arguments[at]);
     if (given < 0)
         luaL_error(L, "%s", error);
     luaL_checkstack(L, given, "results");
@@ -143,6 +264,61 @@ static void drop(lua_State* L, const char* table, const char* name)
     lua_pop(L, 1);
 }
 
+static void tell(lua_State* L, char* error, int errorSize);
+
+// Compiles and runs the code of a file in a thread of its own, its globals its own over the libraries, which are closed to
+// it, and leaves the table of functions it returns on the stack, kept as the module of its name.
+static void run(lua_State* L, const char* name, const char* source, size_t length)
+{
+    lua_CompileOptions options = {};
+    options.optimizationLevel = 1;
+    options.debugLevel = 1;
+    size_t size = 0;
+    char* code = luau_compile(source, length, &options, &size);
+    lua_State* thread = lua_newthread(L);
+    luaL_sandboxthread(thread);
+    lua_pushfstring(L, "=%s", name);
+    int status = luau_load(thread, lua_tostring(L, -1), code, size, 0);
+    free(code);
+    lua_pop(L, 1);
+    lua_xmove(thread, L, 1);
+    lua_remove(L, -2);
+    if (status != 0)
+        lua_error(L);
+    lua_call(L, 0, 1);
+    if (!lua_istable(L, -1))
+        luaL_error(L, "%s returns no table of functions", name);
+    lua_getfield(L, LUA_REGISTRYINDEX, "modules");
+    lua_pushvalue(L, -2);
+    lua_setfield(L, -2, name);
+    lua_pop(L, 1);
+}
+
+// require(file): the table of functions another file of the mod's code returns, run once, by its path among the mod's
+// files (#5242). A file that requires itself, by way of others or not, fails as it does.
+static int require(lua_State* L)
+{
+    const char* name = luaL_checkstring(L, 1);
+    lua_getfield(L, LUA_REGISTRYINDEX, "modules");
+    lua_getfield(L, -1, name);
+    if (lua_istable(L, -1))
+        return 1;
+    if (lua_toboolean(L, -1))
+        luaL_error(L, "%s requires itself, by way of the files it requires", name);
+    lua_pop(L, 1);
+    lua_pushboolean(L, 1);
+    lua_setfield(L, -2, name);
+    lua_pop(L, 1);
+    Mod* mod = modOf(L);
+    const char* source = nullptr;
+    int length = 0;
+    char error[1024] = {};
+    if (!mod->source(mod->context, name, &source, &length, error, int(sizeof(error))))
+        luaL_error(L, "%s", error);
+    run(L, name, source, size_t(length));
+    return 1;
+}
+
 static int open(lua_State* L)
 {
     // Neither os nor debug: a script has no clock, no file and no way out of its own code.
@@ -165,6 +341,10 @@ static int open(lua_State* L)
     lua_setfield(L, LUA_REGISTRYINDEX, "things");
     lua_newtable(L);
     lua_setfield(L, LUA_REGISTRYINDEX, "kinds");
+    lua_newtable(L);
+    lua_setfield(L, LUA_REGISTRYINDEX, "modules");
+    lua_pushcfunction(L, require, "require");
+    lua_setglobal(L, "require");
     return 0;
 }
 
@@ -185,7 +365,7 @@ static void* allocate(void*, void* block, size_t, size_t size)
     return realloc(block, size);
 }
 
-BRIDGE Mod* ModOpen(CallGame call, Goes goes, void* context, const int* stop, char* error, int errorSize)
+BRIDGE Mod* ModOpen(CallGame call, Goes goes, Source source, void* context, const int* stop, char* error, int errorSize)
 {
     lua_State* L = lua_newstate(allocate, nullptr);
     if (!L)
@@ -193,7 +373,7 @@ BRIDGE Mod* ModOpen(CallGame call, Goes goes, void* context, const int* stop, ch
         snprintf(error, size_t(errorSize), "no memory for a mod's code");
         return nullptr;
     }
-    Mod* mod = new Mod{L, call, goes, context, stop, 0};
+    Mod* mod = new Mod{L, call, goes, source, context, stop, 0};
     lua_callbacks(L)->userdata = mod;
     if (lua_cpcall(L, open, nullptr) != 0)
     {
@@ -250,35 +430,36 @@ struct Load { const char* name; const char* code; size_t size; int module; };
 static int load(lua_State* L)
 {
     Load* loaded = static_cast<Load*>(lua_tolightuserdata(L, 1));
-    // Each file has globals of its own, over the libraries, which are closed to it.
-    lua_State* thread = lua_newthread(L);
-    luaL_sandboxthread(thread);
-    if (luau_load(thread, loaded->name, loaded->code, loaded->size, 0) != 0)
+    if (loaded->code)
+        run(L, loaded->name, loaded->code, loaded->size);
+    else
     {
-        lua_xmove(thread, L, 1);
-        lua_error(L);
+        lua_pushcfunction(L, require, "require");
+        lua_pushstring(L, loaded->name);
+        lua_call(L, 1, 1);
     }
-    lua_xmove(thread, L, 1);
-    lua_call(L, 0, 1);
-    if (!lua_istable(L, -1))
-        luaL_error(L, "%s returns no table of functions", loaded->name + 1);
     loaded->module = lua_ref(L, -1);
     return 0;
 }
 
-// Compiles and runs a file of code, and gives the number of the table of functions it returns; 0 for an error.
+// Compiles and runs a file of code, and gives the number of the table of functions it returns; 0 for an error. It is the
+// module of its name, which require then gives.
 BRIDGE int ModLoad(Mod* mod, const char* name, const char* source, int length, char* error, int errorSize)
 {
     luaL_sandbox(mod->L);
-    lua_CompileOptions options = {};
-    options.optimizationLevel = 1;
-    options.debugLevel = 1;
-    size_t size = 0;
-    char* code = luau_compile(source, size_t(length), &options, &size);
-    Load loaded{name, code, size, 0};
-    int status = lua_cpcall(mod->L, load, &loaded);
-    free(code);
-    if (status == 0)
+    Load loaded{name, source, size_t(length), 0};
+    if (lua_cpcall(mod->L, load, &loaded) == 0)
+        return loaded.module;
+    tell(mod->L, error, errorSize);
+    return 0;
+}
+
+// The number of the table of functions of the mod's file named, run as require runs it, once (#5242); 0 for an error.
+BRIDGE int ModRequire(Mod* mod, const char* name, char* error, int errorSize)
+{
+    luaL_sandbox(mod->L);
+    Load loaded{name, nullptr, 0, 0};
+    if (lua_cpcall(mod->L, load, &loaded) == 0)
         return loaded.module;
     tell(mod->L, error, errorSize);
     return 0;
@@ -416,6 +597,8 @@ BRIDGE int ModCall(Mod* mod, int function, const Value* arguments, int count, Va
     {
         if (!take(L, top + 1 + at, results[at]))
         {
+            for (int done = 0; done < at; done++)
+                release(results[done]);
             snprintf(error, size_t(errorSize), "result %d is a %s, which cannot be given to the game", at + 1, luaL_typename(L, top + 1 + at));
             lua_settop(L, top);
             return -1;
@@ -423,4 +606,11 @@ BRIDGE int ModCall(Mod* mod, int function, const Value* arguments, int count, Va
     }
     lua_settop(L, top);
     return given;
+}
+
+// Lets go of the tables among a call's results, once the game has read them.
+BRIDGE void ModRelease(Value* values, int count)
+{
+    for (int at = 0; at < count; at++)
+        release(values[at]);
 }

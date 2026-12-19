@@ -5,7 +5,6 @@ using Engine.Tests;
 using Engine.World;
 using Game.Data;
 using Game.Enemies;
-using Game.Randomizer;
 
 namespace Game.Tests.Randomizer;
 
@@ -83,7 +82,7 @@ public sealed class OneSidedDoorChecks
             ("maridia/main_street", "ToMtEverestLower", true), ("maridia/mt_everest", "ToMainStreetLower", false), ("brinstar/kraid", "ToVariaSuit", true),
         })
         {
-            using Glitches.GlitchPlay play = Begun(PoolMap.SceneOf(room), randomized: true);
+            using Glitches.GlitchPlay play = Begun($"rooms/{room}.room", randomized: true);
             play.RestartThrough(entry, right ? Facing.Left : Facing.Right);
             play.Steps(5);
             Expect.False(play.Room.Terrain.IsSolidIn(play.Samus.BodyRect, Engine.Collision.SlopeTreatment.Ignore), $"{room}: she stands in the open, at {play.Samus.Position}");
@@ -113,8 +112,6 @@ public sealed class OneSidedDoorChecks
             Expect.Equal(open, !play.Room.Terrain.IsSolidIn(floor, Engine.Collision.SlopeTreatment.Ignore), $"open {open}: the floor beneath the statue is gone");
             Expect.True(play.Session.Camera.View.Overlaps(play.Samus.BodyRect), "she is in view");
         }
-
-        Expect.True(LogicWorld.RaisedFromTheStart.Contains("f_TourianOpen"), "the logic has it open");
     }
 
     /// <summary>Come into Shaktool's room at his path's far end, Samus is in view and the path is not dug yet (#5064).</summary>
@@ -169,7 +166,7 @@ public sealed class OneSidedDoorChecks
         if (randomized)
         {
             play.Session.Progress.Record(StoryEvents.AllItemsSpawn);
-            play.LayOutAsAuthored(escape: RandomizerEscape.Laid(null));
+            play.LayOutAsAuthored(escape: RandomizerMod.Escape());
         }
 
         return play;

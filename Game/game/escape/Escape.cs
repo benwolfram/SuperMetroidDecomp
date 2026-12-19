@@ -20,7 +20,7 @@ public sealed class Escape : ISessionService
     /// <summary>
     /// What a game whose world was laid out anew on a map (the randomizer's MAP) records as it begins, kept with its save:
     /// how long Samus has to leave the planet there, in hundredths of a second, the time of the shortest way from Mother
-    /// Brain to the ship on its map, as Map Rando times it (<see cref="Randomizer.EscapeTimes"/>).
+    /// Brain to the ship on its map, as Map Rando times it (the Randomizer mod's escape timings, <see cref="Engine.World.LayoutEscape.Time"/>).
     /// </summary>
     public static string ZebesTimeFact(int hundredths) => $"{ZebesTimeFactBegins}{hundredths.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 

@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using Game.Randomizer;
 using TorchSharp;
 using static TorchSharp.torch;
 
@@ -82,7 +81,7 @@ internal static partial class Program
 
         string root = Root();
         string modFolder = NewestMod(Path.Combine(root, "Mods", "randomizer", "Release"));
-        string output = Path.Combine(modFolder, RandomizerSettings.MapsFile), making = Path.Combine(root, Own, "making", "maps.json");
+        string output = Path.Combine(modFolder, MapPool.File), making = Path.Combine(root, Own, "making", "maps.json");
         var watch = Stopwatch.StartNew();
         ModelFiles files = ModelFiles.In(Path.Combine(root, Own, "model"));
         Scenes scenes = Scenes.Read(Path.Combine(root, "Game", "game", "world"), Path.Combine(root, "Tests", "Tools", "MovieTrace", "legacy-definitions.json"));

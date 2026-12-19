@@ -296,7 +296,7 @@ The names of this game's kinds of damage, beside the engine's own two. A hit car
 | `grapple` | The grapple beam. |
 | `xray` | Being seen by the X-ray scope; it reveals and never damages. |
 | `saw` | A digging machine's saw, which cuts what only it can cut. |
-| `escape_beam` | The hyper beam through a randomizer game's escape, which opens what else takes a super missile, a power bomb or a bomb (randomizer escape). |
+| `escape_beam` | The hyper beam through a randomizer game's escape, which opens what else takes a super missile, a power bomb or a bomb (beam also carries). |
 
 ## Moments
 

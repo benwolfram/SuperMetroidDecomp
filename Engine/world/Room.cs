@@ -1789,13 +1789,14 @@ public partial class Room : Node2D
     /// Puts up at each exit what the world's layout says stands there (<see cref="WorldLayout.Heads"/>, #4956): its barriers
     /// (<see cref="RoomExit.HeadsOf"/>) are made of that kind, held shut and open by nothing, each there when it was:
     /// a room of two halves has each half's barriers only while the player is in that half. One that was there only as the
-    /// player came in by its own exit is there always, beside the doorway, where it is one to be opened and remembered.
+    /// player came in by its own exit is there always, beside the doorway, where it is one to be opened and remembered. One
+    /// its scene holds (<see cref="ExitHead.SceneHolds"/>) stands as the scene has it.
     /// </summary>
     private void PutUpHeads()
     {
         foreach (RoomExit exit in GetChildren().OfType<RoomExit>())
         {
-            if (!Session.Layout.Heads.TryGetValue(new ExitRef(Scene, exit.Name), out ExitHead? head))
+            if (!Session.Layout.Heads.TryGetValue(new ExitRef(Scene, exit.Name), out ExitHead? head) || head.SceneHolds)
                 continue;
             List<Objects.Barrier> barriers = exit.HeadsOf(GetChildren().OfType<Objects.Barrier>(), _terrain!.TileSize);
             foreach (Objects.Barrier barrier in barriers)

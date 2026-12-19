@@ -236,12 +236,31 @@ its types are in [`mod-api/rebirth.d.luau`](mod-api/rebirth.d.luau).
 | a state of Samus's | a file of code, which other code puts her in: `player:enter_state("code/lifted.luau")` |
 | an answer to a decision | `{ "code": "..." }` in `decisions.json`: the function of the decision's name is given the room and the answer it would have had, and returns true or false |
 | an answer to a moment | `"runs"` in a rule: the function `on_` and the moment's name is given the room and who it was by |
-| a way to play | `modes/<name>.json`, `{ "name", "description", "code" }`: it is offered as a new game begins, after the difficulty |
+| a way to play | `modes/<name>.json`, `{ "name", "description", "code" }`: it is offered as a new game begins, after the difficulty. [A way to play](#a-way-to-play) |
 | a page of your own | `pages/<name>.json`, `{ "name", "code" }`: it is opened from your mod's page among the mods |
 | a way to play with the controls | `controls/<name>.json` and its code beside it: [Controls](#controls) |
 
 A definition's `"numbers"` are for its code: `self:number("speed")` gives one, so that another definition can use the same code
 with other numbers.
+
+### A way to play
+
+A way to play has the screen from the moment it is chosen until it begins a game. Its code may write on a black screen
+(`self:write`), or add rows in the look of the game's menus as a page of your own does (`self:add_row`, `self:set_value`,
+`self:say`, and `on_chosen` and `on_moved_to` given back), with BACK beneath them; `self:words("menu_back")` gives the game's
+words, or your mod's from its `languages` folder, in the player's language.
+
+It may read the content's data files as tables (`self:read_data("my_mode/settings.json")`), the world as its rooms give it
+(`self:world()`: its rooms, exits, item places and item types), and chance from a seed (`self:random(seed):below(6)`). Work
+that takes long is a job, run off the game's own thread: `self:run_job(Module.make, settings)` runs `Module.make(worker,
+settings)` in a state of the code of its own, where `worker` reads data, the world and chance as the mode does, and says how
+long the job has worked (`worker:seconds_spent()`); the mode asks `job:is_done()` on its updates and takes `job:result()`.
+A job's function is one its file returns. Numbers, booleans, text and tables of them pass to it and back.
+
+It begins its game with `self:begin_game(room, entry_point, layout)`. The layout, which may be left out, lays the world out
+anew: where every exit leads, what lies at every place an item does, where every room lies on the maps, and what stands at
+exits, the objectives and the escape. It is all play reads of it: play never calls the code. `self:begin_new_game()`
+begins the game itself instead, with its opening. The project's Randomizer mod is one.
 
 ### Controls
 
@@ -312,8 +331,9 @@ a time, as on the cartridge: a new one cuts off the last.
 
 ### What code cannot do
 
-- It reaches no files, no network and no clock, and no other mod. Nor `require`: each file stands alone, and things work
-  together by words they tell each other (`room:tell("Gate", "open")`) and by facts.
+- It reaches no files, no network and no clock, and no other mod. A file may `require` another file of your mod's code by
+  its path, `require("code/shared.luau")`, which is run once and gives every file that requires it the same table; things
+  of the game work together by words they tell each other (`room:tell("Gate", "open")`) and by facts.
 - Chance is the game's: `room:random_below(6)`. Luau's own `math.random` is not there, so that a recording played again is the
   same.
 - Nothing stops code that never ends. After a second the game says which mod it is, and the player stops it with Escape, a

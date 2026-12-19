@@ -17,8 +17,11 @@ A place, a speed and a distance are numbers of the game's pixels, held to a 6553
 | [room](#room) | One room of the game: a scene. It owns its terrain, everything placed in it, its collision, and the lists of what is alive in it. It sets itself up when entered, steps everything in it in a fixed order, and forgets everything when it is left; only facts recorded in progress survive. It holds no enemy's or object's behaviour. |
 | [object](#object) | A placed, interactive fixture of a room that is not an enemy. It owns its place, its colliders, its own state and its settings, and manages its own reaction to the player, to hits and to progress. It changes nothing else except through that thing's own methods. |
 | [sequence](#sequence) | A scripted sequence belonging to one room. It owns its own timeline, and at the right moments tells the room's objects, terrain, effects and camera what to do through their own methods. It holds no behaviour that belongs to something in the room. It starts when it is told to "start", or by itself as the room is set up if its condition holds or the room was entered at the entry point it names. |
-| [mode](#mode) | A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title. |
-| [page](#page) | A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the mod's page again. |
+| [job](#job) | Work a way to play's code has done off the game's own thread: one of its functions, run in a state of the code of its own that reaches only what it is given, the worker (mode worker), and the values it was given. A job that goes on long enough is stopped by the player as any code is (hung script), and fails as the code does. |
+| [random](#random) | Chance drawn from a seed: the same seed draws the same numbers, in the same order. |
+| [worker](#worker) | What a job's function is given first: all that its state of the code reaches of the game. It reads the content's data files, the world as authored, and draws seeded chance, and it reads how long it has worked. |
+| [mode](#mode) | A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title. Its code may write on a black screen, or add rows as a mod's page does (scripted rows), headed by its name, whose BACK goes to the ways to play again. It may read the world and the content's data, and do its work as a job off the game's own thread (mode job); the game it begins may be laid out anew (mode layout), which is all play reads of it: play never calls the code. |
+| [page](#page) | A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus (scripted rows). Going back, by cancel or BACK, goes to the mod's page again. |
 | [scheme](#scheme) | A way to play with the controls that is a mod's code. Its data says which inputs it has; once an update its code is given what each is doing, and gives what the player wants. What you keep in `self` is there on the next update. |
 
 ## enemy
@@ -1190,9 +1193,81 @@ Called when the sequence is told anything but "start". A sequence that knows oth
 | --- | --- | --- |
 | `what` | text | The word it is told. |
 
+## job
+
+Work a way to play's code has done off the game's own thread: one of its functions, run in a state of the code of its own that reaches only what it is given, the worker (mode worker), and the values it was given. A job that goes on long enough is stopped by the player as any code is (hung script), and fails as the code does.
+
+### job: what you can call
+
+#### `self:is_done()`
+
+Whether it is done: its function has given its result, or failed.
+
+**Gives** boolean: whether it is done.
+
+#### `self:result()`
+
+What its function gave, once it is done; where it failed, it fails here as it did.
+
+**Gives** any value: the first value its function gave; nil for none.
+
+## random
+
+Chance drawn from a seed: the same seed draws the same numbers, in the same order.
+
+### random: what you can call
+
+#### `self:below(count)`
+
+A whole number from 0 up to, and not, `count`.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `count` | whole number | How many numbers there are to draw from, 1 or more. |
+
+**Gives** whole number: the number drawn.
+
+## worker
+
+What a job's function is given first: all that its state of the code reaches of the game. It reads the content's data files, the world as authored, and draws seeded chance, and it reads how long it has worked.
+
+### worker: what you can call
+
+#### `self:read_data(path)`
+
+A data file of the content, as the mods switched on lay it, read as a table.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `path` | text | The file, by its path, as "randomizer/logic.json". |
+
+**Gives** any value: what it holds: an object as a table by its names, an array as one by 1 to its count.
+
+#### `self:world()`
+
+The world as its rooms' scenes give it: its rooms, its exits, the places items lie and what each item type gives.
+
+**Gives** table, a World: the world.
+
+#### `self:random(seed)`
+
+Chance drawn from `seed`: the same seed draws the same numbers.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `seed` | whole number | What the numbers are drawn from. |
+
+**Gives** random: what draws them.
+
+#### `self:seconds_spent()`
+
+How long the job has worked, in seconds of the processor's time, as the game's process counts it, since it began.
+
+**Gives** number: the seconds.
+
 ## mode
 
-A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title.
+A way to play that is a mod's code: chosen as a new game begins (ways to play mode), it has the screen until it begins a game of its own, with what it has given her and in the room it says, or goes to the title. Its code may write on a black screen, or add rows as a mod's page does (scripted rows), headed by its name, whose BACK goes to the ways to play again. It may read the world and the content's data, and do its work as a job off the game's own thread (mode job); the game it begins may be laid out anew (mode layout), which is all play reads of it: play never calls the code.
 
 ### mode: what you can call
 
@@ -1206,6 +1281,43 @@ Writes `text` in the menus' small lettering, each letter 8 pixels wide, on the s
 | `text` | text | What is written; empty to take it away. |
 | `x` | whole number | Where its left edge is, in pixels from the screen's left. |
 | `y` | whole number | Where its top edge is, in pixels from the screen's top. |
+
+#### `self:add_row(name)`
+
+Adds a row named `name`, and gives its number, from 1. Rows are added as the way to play has the screen, and BACK is put beneath them.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `name` | text | The words of the row. |
+
+**Gives** whole number: the row's number, the first being 1.
+
+#### `self:set_value(row, value)`
+
+Shows `value` beside the row `row`.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `row` | whole number | The row's number, as it was given when the row was added. |
+| `value` | text | What is shown. |
+
+#### `self:say(words)`
+
+Says `words` beneath the rows, in place of what it said before.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `words` | text | What is said; empty for nothing. |
+
+#### `self:words(name)`
+
+The game's words named `name`, in the player's language: the game's own, or a mod's (its `languages` folder).
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `name` | text | The words' name, as "menu_back". |
+
+**Gives** text: the words.
 
 #### `self:pressed(action)`
 
@@ -1224,6 +1336,43 @@ Has the sound `name` heard.
 | Given | Written as | What it is |
 | --- | --- | --- |
 | `name` | text | The sound, by its name: its file is `sounds/`, the name, and `.ogg`. |
+
+#### `self:read_data(path)`
+
+A data file of the content, as the mods switched on lay it, read as a table.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `path` | text | The file, by its path, as "randomizer/logic.json". |
+
+**Gives** any value: what it holds: an object as a table by its names, an array as one by 1 to its count.
+
+#### `self:world()`
+
+The world as its rooms' scenes give it: its rooms, its exits, the places items lie and what each item type gives.
+
+**Gives** table, a World: the world.
+
+#### `self:random(seed?)`
+
+Chance drawn from `seed`: the same seed draws the same numbers. With none, from a seed of the game's own, another each time.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `seed` | whole number; may be left out | What the numbers are drawn from. |
+
+**Gives** random: what draws them.
+
+#### `self:run_job(function, given)`
+
+Runs `function` off the game's own thread, in a state of the code of its own, given the worker (what it reaches of the game: data files, the world and chance) and then `given`. It goes on while this does; a job that goes on too long is stopped by the player, as any code is.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `function` | any value | The function, one its file returns: that state finds it there. |
+| `given` | any values, as many as are given | What it is given after the worker: numbers, booleans, text and tables of them. |
+
+**Gives** job: the job, which says when it is done and what it gave.
 
 #### `self:record_fact(fact)`
 
@@ -1250,14 +1399,19 @@ Has the game it begins begin with `by` more of `what`, and room for as much.
 | `what` | text | The amount, by its name, as "missiles". |
 | `by` | whole number | How many more can be held, and are given. |
 
-#### `self:begin_game(room, entry_point)`
+#### `self:begin_game(room, entry_point, layout?)`
 
-Begins its game, in `room` at the entry point `entry_point`, and saves it there.
+Begins its game, in `room` at the entry point `entry_point`, and saves it there: in the world as authored, or as `layout` lays it out, which must say where every exit of the world leads, what lies at every place an item does and where every room lies.
 
 | Given | Written as | What it is |
 | --- | --- | --- |
 | `room` | text | The room's file, by its path, as "rooms/crateria/landing_site.room". |
 | `entry_point` | text | The way in, by its name in that room. |
+| `layout` | table, a Layout; may be left out | The world laid out anew; nil for the world as authored. |
+
+#### `self:begin_new_game()`
+
+Begins the game itself, in the world as authored, as a new game of it begins: with its opening, unless its data has it begin elsewhere; with the facts recorded so far.
 
 #### `self:go_to_title()`
 
@@ -1267,15 +1421,31 @@ Goes to the title, no game begun.
 
 #### `enter(self)`
 
-It has the screen: what it shows is put there.
+It has the screen: what it shows is put there, and its rows added.
 
 #### `step(self)`
 
 One update of it.
 
+#### `on_chosen(self, row)`
+
+The row `row` was chosen, by the number it was added as.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `row` | whole number | The row's number, the first being 1. |
+
+#### `on_moved_to(self, row)`
+
+The cursor has come to the row `row`.
+
+| Given | Written as | What it is |
+| --- | --- | --- |
+| `row` | whole number | The row's number, the first being 1. |
+
 ## page
 
-A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus. Going back, by cancel or BACK, goes to the mod's page again.
+A page of a mod's own that is its code, opened from the mod's page among the mods: a heading, rows the code adds, and a few lines it says beneath them, in the look of the game's own menus (scripted rows). Going back, by cancel or BACK, goes to the mod's page again.
 
 ### page: what you can call
 

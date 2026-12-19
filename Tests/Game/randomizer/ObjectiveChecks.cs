@@ -5,11 +5,13 @@ using Engine.Tests;
 using Engine.World;
 using Game.Data;
 using Game.Enemies;
-using Game.Randomizer;
 
 namespace Game.Tests.Randomizer;
 
-/// <summary>Checks of a randomizer game's objectives (#5068): what must be done before the way to Mother Brain opens, as Map Rando has it.</summary>
+/// <summary>
+/// Checks of a randomizer game's objectives (#5068): what must be done before the way to Mother Brain opens, as Map Rando has
+/// it, as the game plays them from its layout, the Randomizer mod's own (<see cref="RandomizerMod.Objectives"/>).
+/// </summary>
 public sealed class ObjectiveChecks
 {
     private const string MotherBrainsRoom = "rooms/tourian/mother_brain.room";
@@ -21,12 +23,12 @@ public sealed class ObjectiveChecks
     [Check]
     public void AColumnOfWallStandsForEachObjectiveNotDone()
     {
-        IReadOnlyList<Objective> bosses = Objectives.Of(ObjectiveChoice.Bosses, new Random(1));
+        IReadOnlyList<LayoutObjective> bosses = RandomizerMod.Objectives("bosses");
         for (int done = 0; done <= bosses.Count; done++)
         {
             using Glitches.GlitchPlay play = Begun(bosses);
-            foreach (Objective objective in bosses.Take(done))
-                play.Session.Progress.Record(GameObjectives.FactOf(objective));
+            foreach (LayoutObjective objective in bosses.Take(done))
+                play.Session.Progress.Record(objective.Done);
             play.RestartThrough("ToRinkaShaft", Facing.Left);
             int[] standing = [.. Enumerable.Range(0, 4).Where(column => play.Room.Terrain.IsSolidIn(new PixelRect((57 - column) * 16, 64, 16, 96), Engine.Collision.SlopeTreatment.Ignore))];
             Expect.Equal(string.Join(",", Enumerable.Range(done, 4 - done)), string.Join(",", standing), $"{done} done: the columns standing");
@@ -44,7 +46,8 @@ public sealed class ObjectiveChecks
     [Check]
     public void MotherBrainDoesNotFallBeforeTheObjectivesAreDone()
     {
-        using Glitches.GlitchPlay play = Begun([Objective.Kraid]);
+        LayoutObjective kraid = RandomizerMod.Objectives().Single(objective => objective.Done == "kraid_defeated");
+        using Glitches.GlitchPlay play = Begun([kraid]);
         play.Session.Progress.Record(StoryEvents.MotherBrainGlassDestroyed);
         play.RestartThrough("ToTourianEscape1", Facing.Right);
         play.Steps(5);
@@ -52,35 +55,9 @@ public sealed class ObjectiveChecks
         brain.HeadHealth = 0;
         play.Steps(10);
         Expect.True(play.Room.Terrain.IsPatchApplied("escape_door"), "with Kraid alive she stands");
-        play.Session.Progress.Record(GameObjectives.FactOf(Objective.Kraid));
+        play.Session.Progress.Record(kraid.Done);
         play.Steps(10);
         Expect.False(play.Room.Terrain.IsPatchApplied("escape_door"), "with him beaten she falls");
-    }
-
-    /// <summary>
-    /// The logic counts on no way past the barriers before the objectives are done: with Kraid's room led to by nothing the
-    /// world is finished with no objectives and cannot be with the bosses', which are all done where it can be.
-    /// </summary>
-    [Check]
-    public void TheLogicFinishesAWorldOnlyByItsObjectives()
-    {
-        ContentLibrary content = Randomized();
-        RandomizerSettings settings = RandomizerFiles.Settings(content);
-        Logic logic = RandomizerFiles.Logic(content);
-        WorldIndex index = WorldIndex.Of(ProjectDefinition.Loaded, content);
-        Dictionary<string, ItemGrant> types = RandomizerFiles.Grants(content, index);
-        Holdings everything = Holdings.Starting(settings).With(index.ItemTypes.Values.Select(file => types[file]));
-        foreach (ObjectiveChoice choice in Enum.GetValues<ObjectiveChoice>())
-        {
-            IReadOnlyList<Objective> objectives = Objectives.Of(choice, new Random(7));
-            Reached reached = Traversal.Of(new LogicWorld(logic, index.Authored.LeadsTo, objectives: objectives), everything, settings);
-            Expect.True(reached.Finishes, $"{choice}: the world can be finished");
-            Expect.Equal("", string.Join(",", objectives.Select(Objectives.FlagOf).Where(flag => !reached.Flags.Contains(flag))), $"{choice}: its objectives are done");
-        }
-
-        ExitRef? WithoutKraid(ExitRef exit) => index.Authored.LeadsTo(exit) is { } to && to.Room != PoolMap.SceneOf("brinstar/kraid") ? to : null;
-        Expect.True(Traversal.Of(new LogicWorld(logic, WithoutKraid), everything, settings).Finishes, "with no objectives Kraid need not be reached");
-        Expect.False(Traversal.Of(new LogicWorld(logic, WithoutKraid, objectives: [Objective.Kraid]), everything, settings).Finishes, "with him an objective he must");
     }
 
     /// <summary>Each objective is done by something play records, and an X marks each of its cells on the map until then.</summary>
@@ -88,33 +65,26 @@ public sealed class ObjectiveChecks
     public void AnXMarksEachObjectiveOnTheMapUntilItIsDone()
     {
         string scenes = string.Concat(Engine.Content.OwnFiles.All.Where(file => file.Key.EndsWith(RoomBuilder.Ending, StringComparison.Ordinal)).Select(file => file.Value));
-        foreach (Objective objective in Enum.GetValues<Objective>())
+        foreach (LayoutObjective objective in RandomizerMod.Objectives())
         {
-            string fact = GameObjectives.FactOf(objective);
+            string fact = objective.Done;
             Expect.True(scenes.Contains($"\"{fact}\"", StringComparison.Ordinal), $"some room records or asks after {fact}");
             using Glitches.GlitchPlay play = Begun([objective]);
-            (string room, IReadOnlyList<Godot.Vector2I> cells) = GameObjectives.MarkedFor(objective);
+            (string room, IReadOnlyList<Godot.Vector2I> cells) = (objective.Room, objective.Cells);
             RoomPlace place = play.Session.Layout.PlaceOf(room);
             foreach (string look in new[] { "areas", "hud/areas" })
             {
                 AreaMarker[] crosses = [.. Maps.AreaMaps.Shown(play.Session, look, place.Area).Markers.Where(marker => marker.Unless == fact && marker.Picture == "areas/objective.png")];
-                Expect.Equal(string.Join(" ", cells.Select(cell => place.MapCell + cell)), string.Join(" ", crosses.Select(cross => cross.Place)), $"{objective}: the cells crossed on {look}");
+                Expect.Equal(string.Join(" ", cells.Select(cell => place.MapCell + cell)), string.Join(" ", crosses.Select(cross => cross.Place)), $"{fact}: the cells crossed on {look}");
             }
         }
     }
 
-    private static Glitches.GlitchPlay Begun(IReadOnlyList<Objective> objectives)
+    private static Glitches.GlitchPlay Begun(IReadOnlyList<LayoutObjective> objectives)
     {
         var play = new Glitches.GlitchPlay(MotherBrainsRoom, PixelPosition.FromWhole(48, 180), Facing.Right);
         play.Session.Progress.Record(StoryEvents.AllItemsSpawn);
-        play.LayOutAsAuthored(GameObjectives.Laid(objectives));
+        play.LayOutAsAuthored(objectives);
         return play;
-    }
-
-    private static ContentLibrary Randomized()
-    {
-        ContentLibrary content = ContentLibrary.ForProject();
-        content.LayOver([Engine.Tests.RepositoryFolder.Of("Mods", "randomizer", "Release", "1.5.0")]);
-        return content;
     }
 }

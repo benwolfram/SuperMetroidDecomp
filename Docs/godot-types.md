@@ -56,7 +56,7 @@ want this, unchanged?"
 
 | Layer | What it is | Rule |
 | --- | --- | --- |
-| `Shared/` | What the game shares with the asset extractor and the map maker and needs no Godot: exact numbers (`Core/Shared/`), the classes of the data files (`Core/Values/`, laid out as `engine/` and `game/` are), how they are read (`Core/Json/`), and the randomizer's logic (`Randomizer/`). | References neither Godot nor the game. |
+| `Shared/` | What the game shares with the asset extractor and the map maker and needs no Godot: exact numbers (`Core/Shared/`), the classes of the data files (`Core/Values/`, laid out as `engine/` and `game/` are), and how they are read (`Core/Json/`). | References neither Godot nor the game. |
 | `godot/engine/` | A metroidvania engine: the loop, collision, rooms and world logic, every game system and piece of shared logic, and the bases that say what an enemy, a player, a projectile, a pickup, an item and a room object are and do. | Contains nothing a different metroidvania would not also want. It never names Samus, an enemy, an item or a room of this game, and never references `game/`. |
 | `godot/game/` | Super Metroid, in code: the particular things, each a thin class on an engine base plus its own behaviour. | Holds only what is specific to this game, including `game/compatibility/`. |
 | `godot/assets/` | Super Metroid's art, audio, room layouts and every value, made from the player's ROM. | Never committed, never shipped. Plain files in neutral formats. |
@@ -88,7 +88,7 @@ godot/
     world/         the project's own data, laid out as the assets are: rooms, definitions, equipment
     hud/  pause/  menus/  cinematics/  escape/  maps/  settings/  assists/
     data/          the names this game's code refers to
-    randomizer/  saves/  sprites/  musicpacks/  filters/    a randomized world; what players import
+    saves/  sprites/  musicpacks/  filters/    what players import
     compatibility/ this game's oddities that plug into the engine
     tests/  tools/ checks and recordings, never in an exported game
 ```
@@ -273,7 +273,8 @@ This game's session services are listed in `SuperMetroid.CreateServices`, `Escap
 item lies at each place, and where each room lies on the maps. It is a fixed fact of a game, kept with its save, and never
 changes while it is played. The rooms are its template: `WorldIndex` reads them once and gives the authored world,
 or makes any other, refusing one that leaves out or adds an exit, a place or a room. Play asks the layout, never the
-scene. The randomizer makes a new file's layout, once, as the file is begun. All play needs of a world laid out anew is
+scene. A way to play of a mod's may lay a new file's world out, once, as the file is begun (`ModeLayout`): the project's
+Randomizer mod does. All play needs of a world laid out anew is
 in its layout: what stands at its exits (`ExitHead`), where a player arriving through one is held across their screen
 (`ArrivalClamp`), its game's objectives (`LayoutObjective`) and its escape (`LayoutEscape`); play never asks what made it.
 

@@ -22,7 +22,6 @@
     <Compile Remove="$(MSBuildThisFileDirectory)../../Engine/editor/**;$(MSBuildThisFileDirectory)addons/**" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Shared/Randomizer/Rebirth.Randomizer.csproj" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../Shared/Scripting/Rebirth.Scripting.csproj" />
   </ItemGroup>
 </Project>
