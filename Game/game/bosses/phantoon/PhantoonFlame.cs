@@ -231,8 +231,7 @@ public partial class PhantoonFlame : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new PhantoonFlameValues();
-        content.ReadData(DataFile, values.Deserialize);
+        PhantoonFlameValues values = content.Data<PhantoonFlameValues>(DataFile);
         _values = values;
     }
 }

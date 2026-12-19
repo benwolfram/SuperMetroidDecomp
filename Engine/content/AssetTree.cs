@@ -41,6 +41,9 @@ internal sealed class AssetTree
     /// <summary>The tree alone, which folders are laid over; null for the tree alone itself.</summary>
     private readonly AssetTree? _tree;
 
+    /// <summary>What each data file has been read as, once, by its path and the type it was read as (<see cref="Read"/>).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Path, Type Type), object> _read = new();
+
     private AssetTree(Dictionary<string, Entry> files, Dictionary<string, string> given, PictureNames pictures, Dictionary<string, List<string>> holders, AssetTree? tree)
     {
         (_files, _given, Pictures, _holders, _tree) = (files, given, pictures, holders, tree);
@@ -260,6 +263,17 @@ internal sealed class AssetTree
 
     /// <summary>The values of the data file at <paramref name="path"/>, as the text of one JSON document, if there is one.</summary>
     public bool TryGetData(string path, [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string text) => _data.TryGetValue(path, out text);
+
+    /// <summary>
+    /// The data file at <paramref name="path"/> as <paramref name="read"/> makes it of its values, a <paramref name="type"/>:
+    /// read once, as it is first asked for, and the same every time after, from any thread. A tree laid over anew
+    /// (<see cref="LaidOver"/>) reads again.
+    /// </summary>
+    /// <exception cref="ContentException">There is no such data file.</exception>
+    /// <exception cref="JsonReadException">Its values are not what <paramref name="read"/> reads.</exception>
+    public T Read<T>(string path, Type type, Func<string, T> read)
+        where T : notnull =>
+        (T)_read.GetOrAdd((path, type), _ => _data.TryGetValue(path, out string? text) ? read(text) : throw new ContentException(path, "does not exist in the assets folder."));
 
     /// <summary>
     /// What the data file at <paramref name="path"/> holds in the tree and in each folder laid over it, the tree's first and

@@ -114,7 +114,7 @@ public sealed class CartridgeSounds : ISoundFlow
         ArgumentNullException.ThrowIfNull(loads);
         _program = program;
         _loads = loads;
-        _setAtPowerOn = Read(content, SetsFile, new MusicSetsData(), data => data.Deserialize).LoadedAtStart;
+        _setAtPowerOn = content.Data<MusicSetsData>(SetsFile).LoadedAtStart;
         _setNamed = _setAtPowerOn;
         _music = new MusicQueue(_setAtPowerOn);
         TakeUp(content);
@@ -128,27 +128,20 @@ public sealed class CartridgeSounds : ISoundFlow
     [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_heard))]
     public void TakeUp(ContentLibrary content)
     {
-        _themes = Read(content, SetsFile, new MusicSetsData(), data => data.Deserialize).Themes;
+        _themes = content.Data<MusicSetsData>(SetsFile).Themes;
         _versions.Clear();
         _musicVersions.Clear();
         _songsWithSoundEffects.Clear();
         _musicLoops.Clear();
-        foreach ((string sound, List<string> setsWithOne) in Read(content, VersionsFile, new SoundVersionsData(), data => data.Deserialize).Sounds)
+        foreach ((string sound, List<string> setsWithOne) in content.Data<SoundVersionsData>(VersionsFile).Sounds)
             _versions[sound] = [.. setsWithOne];
-        foreach ((string track, List<string> setsWithOne) in Read(content, MusicVersionsFile, new MusicVersionsData(), data => data.Deserialize).Tracks)
+        foreach ((string track, List<string> setsWithOne) in content.Data<MusicVersionsData>(MusicVersionsFile).Tracks)
             _musicVersions[track] = [.. setsWithOne];
-        foreach (string song in Read(content, MusicSoundEffectsFile, new MusicSoundEffectsData(), data => data.Deserialize).Songs)
+        foreach (string song in content.Data<MusicSoundEffectsData>(MusicSoundEffectsFile).Songs)
             _songsWithSoundEffects.Add(song);
-        foreach ((string piece, bool loops) in Read(content, MusicLoopsFile, new MusicLoopsData(), data => data.Deserialize).Pieces)
+        foreach ((string piece, bool loops) in content.Data<MusicLoopsData>(MusicLoopsFile).Pieces)
             _musicLoops[piece] = loops;
-        _heard = new HeardLibraries(Read(content, HeardLibraries.DataFile, new SoundHearingData(), data => data.Deserialize), Libraries);
-    }
-
-    /// <summary><paramref name="data"/>, filled from the data file at <paramref name="path"/> by <paramref name="deserialize"/>.</summary>
-    private static T Read<T>(ContentLibrary content, string path, T data, Func<T, Action<string>> deserialize)
-    {
-        content.ReadData(path, deserialize(data));
-        return data;
+        _heard = new HeardLibraries(content.Data<SoundHearingData>(HeardLibraries.DataFile), Libraries);
     }
 
     /// <summary>

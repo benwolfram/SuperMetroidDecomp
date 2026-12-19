@@ -116,8 +116,7 @@ public partial class DeathMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new DeathData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<DeathData>(DataFile);
         _cover = new ScreenFade { Name = "Cover", Layer = CoverLayer };
         AddChild(_cover);
         var above = new ScreenLayer { Name = "Samus", Layer = CoverLayer + 1 };

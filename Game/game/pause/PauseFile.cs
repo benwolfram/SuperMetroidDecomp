@@ -18,8 +18,7 @@ public static class PauseFile
     public static PauseData Read(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new PauseData();
-        content.ReadData(Name, data.Deserialize);
+        PauseData data = content.Data<PauseData>(Name);
         return data;
     }
 

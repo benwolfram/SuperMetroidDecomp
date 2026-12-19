@@ -361,8 +361,7 @@ public partial class PowerBomb : Projectile, IOpeningStep, IClosingStep
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new PowerBombValues();
-        content.ReadData(DataFile, values.Deserialize);
+        PowerBombValues values = content.Data<PowerBombValues>(DataFile);
         _values = values;
     }
 }

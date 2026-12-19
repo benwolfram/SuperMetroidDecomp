@@ -47,8 +47,7 @@ public partial class GbaMovedMode : GameMode
         // They are put on CLASSIC as they are told of it.
         PlayerSettings.ControlStyle.Set(Session.Options.Settings, ClassicScheme.Called);
         Session.Options.Save();
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         _cursor = cursor;
         layer.AddChild(OptionsMenuLook.Heading(Session, data, Session.Text.Get("menu_controls"), 0, OptionsMenuLook.ScreenWidth));

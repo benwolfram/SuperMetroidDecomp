@@ -50,84 +50,172 @@ public sealed class RoomBuilder(ContentLibrary content, IReadOnlyList<PlacedKind
     /// <exception cref="ContentException">There is no such file, or what it says cannot be built.</exception>
     public Room Build(string path)
     {
-        Room? root = null;
-        content.ReadData(path, text =>
+        RoomPlan plan = content.Read(path, Plan);
+        var root = new Room { Name = PlacedKind.PascalCase(Path.GetFileNameWithoutExtension(path)), SceneFilePath = path };
+        Lay(root, plan.Steps);
+        return root;
+    }
+
+    /// <summary>
+    /// What a room's file says, read once (#5242): each thing, what it is made from, and its steps, each setting as the
+    /// value its class takes, in the file's order; every room built of the file is made by it, as Godot makes a scene of a
+    /// packed one, and the file's JSON is not read again.
+    /// </summary>
+    private sealed record RoomPlan(IReadOnlyList<Step> Steps);
+
+    /// <summary>One thing of a room: what it is made from (a definition's file, or a kind) and its steps.</summary>
+    private sealed record Thing(string Name, string? Definition, PlacedKind? Kind, IReadOnlyList<Step> Steps);
+
+    /// <summary>What is done to a thing as it is made, in the order its file says it.</summary>
+    private abstract record Step;
+
+    /// <summary>A setting given its value: a value its class's property takes, a Godot array or dictionary copied as it is given.</summary>
+    private sealed record Setting(StringName Property, Variant Value) : Step;
+
+    /// <summary>Its place.</summary>
+    private sealed record Place(Vector2 At) : Step;
+
+    /// <summary>The things that stand on it, in order.</summary>
+    private sealed record StandingOn(IReadOnlyList<Thing> Things) : Step;
+
+    /// <summary>Reads the room's file <paramref name="text"/> into its plan: each thing made once, to know what its settings take, and let go.</summary>
+    private RoomPlan Plan(string text)
+    {
+        JsonValue document = JsonValue.Parse(text);
+        JsonObject room = document as JsonObject ?? throw Wrong("", document, "is not an object");
+        var steps = new List<Step>();
+        var root = new Room();
+        try
         {
-            JsonValue document = JsonValue.Parse(text);
-            JsonObject room = document as JsonObject ?? throw Wrong("", document, "is not an object");
-            root = new Room { Name = PlacedKind.PascalCase(Path.GetFileNameWithoutExtension(path)), SceneFilePath = path };
             foreach ((string name, JsonValue value) in room.Members)
             {
                 if (name != Things)
-                    PlacedSettings.Give(root, name, value, name);
+                    steps.Add(SettingOf(root, name, value, name));
             }
+        }
+        finally
+        {
+            root.Free();
+        }
 
-            Place(root, room[Things], Things);
-        });
-        return root!;
+        if (room[Things] is { } things)
+            steps.Add(new StandingOn(ThingsOf(things, Things)));
+        return new RoomPlan(steps);
     }
 
-    /// <summary>Stands every thing of <paramref name="things"/> on <paramref name="parent"/>, in order.</summary>
-    private void Place(Node parent, JsonValue? things, string at)
+    /// <summary>Every thing of <paramref name="things"/>, in order: one a mod gives as null is taken away.</summary>
+    private List<Thing> ThingsOf(JsonValue things, string at)
     {
-        if (things is null)
-            return;
+        var planned = new List<Thing>();
         foreach ((string name, JsonValue thing) in (things as JsonObject ?? throw Wrong(at, things, "is not an object")).Members)
         {
-            // A thing a mod gives as null is taken away.
             if (thing is JsonNull)
                 continue;
             string here = $"{at}.{name}";
-            Node made = Make(thing as JsonObject ?? throw Wrong(here, thing, "is not an object"), here);
-            made.Name = name;
-            parent.AddChild(made);
+            planned.Add(ThingOf(name, thing as JsonObject ?? throw Wrong(here, thing, "is not an object"), here));
         }
+
+        return planned;
     }
 
-    private Node Make(JsonObject thing, string at)
+    private Thing ThingOf(string name, JsonObject thing, string at)
     {
+        string? file = null;
+        PlacedKind? kind = null;
         Node made;
+        var steps = new List<Step>();
         if (thing[Definition] is { } definition)
         {
-            string file = TextOf(definition, $"{at}.{Definition}");
+            file = TextOf(definition, $"{at}.{Definition}");
             if (thing[Kind] is { } also)
                 throw Wrong($"{at}.{Kind}", also, "is given beside a definition, which says what the thing is");
-            made = content.MakeFrom(file, forEditing);
+            made = content.MakeFrom(file);
             foreach (string setting in DefinedBy)
             {
                 if (!PlacedSettings.Has(made, setting))
                     continue;
-                PlacedSettings.Give(made, setting, definition, $"{at}.{Definition}");
+                steps.Add(SettingOf(made, setting, definition, $"{at}.{Definition}"));
                 break;
             }
         }
         else
         {
-            JsonValue kind = thing[Kind] ?? throw Wrong(at, thing, $"names neither a {Kind} nor a {Definition}");
-            made = KindOf(TextOf(kind, $"{at}.{Kind}"), kind, $"{at}.{Kind}").Make();
+            JsonValue named = thing[Kind] ?? throw Wrong(at, thing, $"names neither a {Kind} nor a {Definition}");
+            kind = KindOf(TextOf(named, $"{at}.{Kind}"), named, $"{at}.{Kind}");
+            made = kind.Make();
         }
 
-        foreach ((string name, JsonValue value) in thing.Members)
+        try
         {
-            switch (name)
+            foreach ((string setting, JsonValue value) in thing.Members)
             {
-                case Kind or Definition:
+                switch (setting)
+                {
+                    case Kind or Definition:
+                        break;
+                    case At:
+                        double[] place = PlacedSettings.Numbers(value, 2, $"{at}.{At}");
+                        if (made is not Node2D)
+                            throw Wrong($"{at}.{At}", value, "is the place of a thing that has none");
+                        steps.Add(new Place(new Vector2((float)place[0], (float)place[1])));
+                        break;
+                    case Parts:
+                        steps.Add(new StandingOn(ThingsOf(value, $"{at}.{Parts}")));
+                        break;
+                    default:
+                        steps.Add(SettingOf(made, setting, value, $"{at}.{setting}"));
+                        break;
+                }
+            }
+        }
+        finally
+        {
+            made.Free();
+        }
+
+        return new Thing(name, file, kind, steps);
+    }
+
+    private static Setting SettingOf(GodotObject thing, string name, JsonValue value, string at)
+    {
+        (StringName property, Variant read) = PlacedSettings.Read(thing, name, value, at);
+        return new Setting(property, read);
+    }
+
+    /// <summary>Makes <paramref name="parent"/> as <paramref name="steps"/> say, in order.</summary>
+    private void Lay(Node parent, IReadOnlyList<Step> steps)
+    {
+        foreach (Step step in steps)
+        {
+            switch (step)
+            {
+                case Setting setting:
+                    parent.Set(setting.Property, Given(setting.Value));
                     break;
-                case At:
-                    double[] place = PlacedSettings.Numbers(value, 2, $"{at}.{At}");
-                    ((made as Node2D) ?? throw Wrong($"{at}.{At}", value, "is the place of a thing that has none")).Position = new Vector2((float)place[0], (float)place[1]);
+                case Place place:
+                    ((Node2D)parent).Position = place.At;
                     break;
-                case Parts:
-                    Place(made, value, $"{at}.{Parts}");
-                    break;
-                default:
-                    PlacedSettings.Give(made, name, value, $"{at}.{name}");
+                case StandingOn parts:
+                    foreach (Thing thing in parts.Things)
+                    {
+                        Node made = thing.Definition is { } file ? content.MakeFrom(file, forEditing) : thing.Kind!.Make();
+                        Lay(made, thing.Steps);
+                        made.Name = thing.Name;
+                        parent.AddChild(made);
+                    }
+
                     break;
             }
         }
-
-        return made;
     }
+
+    /// <summary>A setting's value as a thing is given it: a Godot array or dictionary its own copy, as each room built of a file had before, any other the plan's.</summary>
+    private static Variant Given(Variant value) => value.VariantType switch
+    {
+        Variant.Type.Array => value.AsGodotArray().Duplicate(),
+        Variant.Type.Dictionary => value.AsGodotDictionary().Duplicate(),
+        _ => value,
+    };
 
     private PlacedKind KindOf(string name, JsonValue value, string at) =>
         _kinds.TryGetValue(name, out PlacedKind? kind) ? kind : throw Wrong(at, value, $"is \"{name}\", which is no kind of thing a room is made of");

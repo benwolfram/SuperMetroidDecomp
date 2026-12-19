@@ -52,9 +52,8 @@ public partial class TypedWarning : RoomSequence
 
             var layer = new ScreenLayer { Name = "Warning", Layer = 5 };
             AddChild(layer);
-            var layout = new TypedWarningData();
             string layoutFile = $"{LayoutFolder}/{Message}.json";
-            room.Session.Content.ReadData(layoutFile, layout.Deserialize);
+            TypedWarningData layout = room.Session.Content.Data<TypedWarningData>(layoutFile);
             _text = new TypedText
             {
                 Name = "Words", Font = PixelFont.Read(room.Session.Content, layout.Font), Position = new Vector2(layout.X, layout.Y),

@@ -339,8 +339,7 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
     {
         if (HeadingWords.Length == 0)
             return;
-        var words = new PlacedWordsData();
-        room.Content.ReadData(HeadingWords, words.Deserialize);
+        PlacedWordsData words = room.Content.Data<PlacedWordsData>(HeadingWords);
         PixelText heading = PlacedWords.Of(words, Vector2.Zero, room.Content, room.Session.Text);
         heading.Name = "Heading";
         Written().AddChild(heading);
@@ -348,16 +347,14 @@ public partial class CeresGetaway : RoomSequence, IOpeningStep
 
     private WingLeftoversData ReadWingLeftovers(ContentLibrary content)
     {
-        var leftovers = new WingLeftoversData();
-        content.ReadData(WingLeftoversFile, leftovers.Deserialize);
+        WingLeftoversData leftovers = content.Data<WingLeftoversData>(WingLeftoversFile);
         return leftovers;
     }
 
     private void BeginTyping(Room room)
     {
-        var layout = new TypedWarningData();
         string layoutFile = $"{LayoutFolder}/{Message}.json";
-        room.Session.Content.ReadData(layoutFile, layout.Deserialize);
+        TypedWarningData layout = room.Session.Content.Data<TypedWarningData>(layoutFile);
         _words = new TypedText
         {
             Name = "Words", Font = PixelFont.Read(room.Session.Content, layout.Font), UpdatesPerCharacter = layout.UpdatesPerLetter,

@@ -94,8 +94,7 @@ public partial class MotherBrainRing : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new MotherBrainRingValues();
-        content.ReadData(DataFile, values.Deserialize);
+        MotherBrainRingValues values = content.Data<MotherBrainRingValues>(DataFile);
         _values = values;
     }
 }

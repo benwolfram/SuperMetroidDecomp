@@ -55,8 +55,7 @@ public partial class EyeDoorSweat : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new EyeDoorSweatValues();
-        content.ReadData(DataFile, values.Deserialize);
+        EyeDoorSweatValues values = content.Data<EyeDoorSweatValues>(DataFile);
         _values = values;
     }
 }

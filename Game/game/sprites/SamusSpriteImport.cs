@@ -70,8 +70,7 @@ public sealed class SamusSpriteImport
             }
         }
 
-        _colours = new SamusColoursData();
-        assets.ReadData(ColoursFile, _colours.Deserialize);
+        _colours = assets.Data<SamusColoursData>(ColoursFile);
         _cartridge = _colours.Cartridge;
 
         // Her pictures are all of one size, her middle at the middle.

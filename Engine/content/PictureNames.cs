@@ -89,9 +89,10 @@ public sealed class PictureNames
 
     /// <summary>
     /// These names with the lists <paramref name="layers"/> laid over them, the first over the rest, each the text of a
-    /// mod's <see cref="File"/>: each name's values key by key from the first that gives each, and the tree's where none
-    /// does (<see cref="Rebirth.Json.JsonLayers"/>). Only the names the layers give are laid, so a mod's list costs what it
-    /// holds, however many names the tree's has. These names themselves where no layer gives a list.
+    /// mod's <see cref="File"/>: each name's values, its id, turn, size and parts, each from the first list that gives it,
+    /// and the tree's where none does, as data files are laid (<see cref="Rebirth.Json.JsonLayers"/>). Only the names the
+    /// layers give are laid, so a mod's list costs what it holds, however many names the tree's has. These names
+    /// themselves where no layer gives a list.
     /// </summary>
     /// <exception cref="ContentException">A list is not one, or a name it gives has not, with the tree's, an id, a turn and a size the game can read.</exception>
     public PictureNames LaidOver(IReadOnlyList<string> layers)
@@ -103,6 +104,7 @@ public sealed class PictureNames
         // Whether each name's picture is stored in a file or drawn from parts is the first list's to say that gives an
         // id or parts for it: a higher list's id is not drawn from a lower one's parts, nor its parts from a lower id.
         var stored = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var lists = new List<PictureNamesLayer>();
         foreach (string layer in layers)
         {
             try
@@ -113,6 +115,10 @@ public sealed class PictureNames
                     if (byId is { } id)
                         stored.TryAdd(name, id);
                 }
+
+                var list = new PictureNamesLayer();
+                list.Deserialize(layer);
+                lists.Add(list);
             }
             catch (Rebirth.Json.JsonReadException exception)
             {
@@ -120,41 +126,19 @@ public sealed class PictureNames
             }
         }
 
-        // The tree's own values of the names given, as the last layer, for the values the mods leave out.
-        var tree = new PictureNamesData();
+        // Each name given, its values from the first list that gives each, and the tree's own for those the mods leave out.
+        var laid = new PictureNamesData();
         foreach (string name in given)
         {
-            if (_ids.TryGetValue(name, out var shown))
+            PictureNameLayer[] each = [.. lists.Select(list => list.Pictures?.GetValueOrDefault(name)).OfType<PictureNameLayer>()];
+            PictureNameData? own = Own(name);
+            laid.Pictures[name] = new PictureNameData
             {
-                tree.Pictures[name] = new PictureNameData
-                {
-                    Id = shown.Id.ToString("x16", System.Globalization.CultureInfo.InvariantCulture),
-                    Turn = (int)shown.Turn,
-                    Size = [_sizes[name].X, _sizes[name].Y],
-                };
-            }
-            else if (_parts.TryGetValue(name, out PicturePart[]? parts))
-            {
-                tree.Pictures[name] = new PictureNameData
-                {
-                    Size = [_sizes[name].X, _sizes[name].Y],
-                    Parts = [.. parts.Select(part => new PicturePartData
-                    {
-                        Picture = part.Picture, X = part.At.X, Y = part.At.Y, Turn = (int)part.Turn,
-                        From = part.From is { } from ? [from.Position.X, from.Position.Y, from.Size.X, from.Size.Y] : null,
-                    })],
-                };
-            }
-        }
-
-        string laid;
-        try
-        {
-            laid = Rebirth.Json.JsonLayers.Merge([.. layers, tree.Serialize()]);
-        }
-        catch (Rebirth.Json.JsonReadException exception)
-        {
-            throw new ContentException(File, $"of a mod cannot be read: {exception.Message}", exception);
+                Id = each.Select(picture => picture.Id).FirstOrDefault(id => id is not null) ?? own?.Id,
+                Turn = each.Select(picture => picture.Turn).FirstOrDefault(turn => turn is not null) ?? own?.Turn,
+                Size = each.Select(picture => picture.Size).FirstOrDefault(size => size is not null) ?? own?.Size ?? [],
+                Parts = each.Select(picture => picture.Parts).FirstOrDefault(parts => parts is not null) ?? own?.Parts,
+            };
         }
 
         string source = $"{File} laid over by the mods";
@@ -219,13 +203,35 @@ public sealed class PictureNames
         return names;
     }
 
-    /// <summary>
-    /// Reads each name's id and turn, or the parts it is drawn from, and its size from <paramref name="text"/>, the
-    /// list named <paramref name="source"/>.
-    /// </summary>
+    /// <summary>The tree's own values of the name <paramref name="name"/>, as its list gives them; null for a name it has not.</summary>
+    private PictureNameData? Own(string name)
+    {
+        if (_ids.TryGetValue(name, out var shown))
+        {
+            return new PictureNameData
+            {
+                Id = shown.Id.ToString("x16", System.Globalization.CultureInfo.InvariantCulture),
+                Turn = (int)shown.Turn,
+                Size = [_sizes[name].X, _sizes[name].Y],
+            };
+        }
+
+        if (!_parts.TryGetValue(name, out PicturePart[]? parts))
+            return null;
+        return new PictureNameData
+        {
+            Size = [_sizes[name].X, _sizes[name].Y],
+            Parts = [.. parts.Select(part => new PicturePartData
+            {
+                Picture = part.Picture, X = part.At.X, Y = part.At.Y, Turn = (int)part.Turn,
+                From = part.From is { } from ? [from.Position.X, from.Position.Y, from.Size.X, from.Size.Y] : null,
+            })],
+        };
+    }
+
+    /// <summary>Reads each name's id and turn, or the parts it is drawn from, and its size from the list file <paramref name="text"/>, named <paramref name="source"/>.</summary>
     private static (Dictionary<string, (ulong Id, PictureTurn Turn)> Ids, Dictionary<string, Godot.Vector2I> Sizes,
-        Dictionary<string, PicturePart[]> Parts) ReadIds(string text, string source,
-        IReadOnlyDictionary<string, bool>? stored = null)
+        Dictionary<string, PicturePart[]> Parts) ReadIds(string text, string source)
     {
         var data = new PictureNamesData();
         try
@@ -237,6 +243,16 @@ public sealed class PictureNames
             throw new ContentException(source, exception.Message, exception);
         }
 
+        return ReadIds(data, source);
+    }
+
+    /// <summary>
+    /// Reads each name's id and turn, or the parts it is drawn from, and its size from <paramref name="data"/>, the list
+    /// named <paramref name="source"/>, each name in <paramref name="stored"/> stored in a file or drawn from parts as it says.
+    /// </summary>
+    private static (Dictionary<string, (ulong Id, PictureTurn Turn)> Ids, Dictionary<string, Godot.Vector2I> Sizes,
+        Dictionary<string, PicturePart[]> Parts) ReadIds(PictureNamesData data, string source, IReadOnlyDictionary<string, bool>? stored = null)
+    {
         var ids = new Dictionary<string, (ulong Id, PictureTurn Turn)>(StringComparer.Ordinal);
         var sizes = new Dictionary<string, Godot.Vector2I>(StringComparer.Ordinal);
         var drawn = new Dictionary<string, PicturePart[]>(StringComparer.Ordinal);
@@ -345,3 +361,28 @@ public sealed class PictureNames
 /// when null.
 /// </summary>
 public sealed record PicturePart(string Picture, Godot.Vector2I At, PictureTurn Turn, Godot.Rect2I? From);
+
+/// <summary>A mod's list of the pictures' names, laid over the tree's (<see cref="PictureNames.LaidOver"/>): each name with what of it the mod gives.</summary>
+[Rebirth.Json.JsonSerializable]
+internal sealed partial class PictureNamesLayer
+{
+    /// <summary>The names it gives, each with what of it it gives.</summary>
+    public Dictionary<string, PictureNameLayer>? Pictures { get; set; }
+}
+
+/// <summary>What a mod's list gives of a name (<see cref="PictureNameData"/>): any of it, the rest the lists' beneath.</summary>
+[Rebirth.Json.JsonSerializable]
+internal sealed partial class PictureNameLayer
+{
+    /// <summary>The id of its file, where it is stored in one.</summary>
+    public string? Id { get; set; }
+
+    /// <summary>The turns of its file it is shown by.</summary>
+    public int? Turn { get; set; }
+
+    /// <summary>Its width and height.</summary>
+    public List<int>? Size { get; set; }
+
+    /// <summary>The parts it is drawn from, where it is drawn from parts.</summary>
+    public List<PicturePartData>? Parts { get; set; }
+}

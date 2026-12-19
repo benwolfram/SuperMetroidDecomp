@@ -99,9 +99,9 @@ public abstract partial class GameDefinition : Resource
     /// <exception cref="ContentException">A rule is on what is no moment of the engine's or of this game's.</exception>
     internal IReadOnlyList<MomentRule> ReadRules(ContentLibrary content)
     {
-        List<MomentRule> rules = [];
-        if (RulesFile.Length > 0 && content.Has(RulesFile))
-            content.ReadData(RulesFile, text => rules = PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""));
+        List<MomentRule> rules = RulesFile.Length > 0 && content.Has(RulesFile)
+            ? content.Read(RulesFile, static text => PlacedSettings.Named<MomentRule>(Rebirth.Json.JsonValue.Parse(text), ""))
+            : [];
         string[] moments = [.. RoomMoments.All.Concat(Moments).Select(moment => moment.Name)];
         if (rules.FirstOrDefault(rule => !moments.Contains(rule.On)) is { } wrong)
             throw new ContentException(RulesFile, $"has a rule on \"{wrong.On}\", which is none of the game's moments: {string.Join(", ", moments)}.");

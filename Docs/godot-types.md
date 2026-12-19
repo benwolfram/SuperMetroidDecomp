@@ -643,7 +643,9 @@ one place (`RomAssets`).
   the game. Never a blank or a default.
 
 **Values from files, one class for writer and reader.** A thing's values are a class of their own in the shared core. The
-extractor writes the thing's data file from that class; the thing reads the file into a new one and holds it (`Values`).
+extractor writes the thing's data file from that class; the thing is given it by the library and holds it (`Values`). A data
+file's JSON is read once, into its class, as it is first asked for, and every reader after is given that one, which none
+changes (`ContentLibrary.Data`): JSON is the files' form, and nothing of the game holds it or reads it again.
 
 - A node that holds values has one setting: the data file its values come from (`DataFile`). The values are not
   properties of the node and are not exported, so nothing from the ROM is saved into a scene.

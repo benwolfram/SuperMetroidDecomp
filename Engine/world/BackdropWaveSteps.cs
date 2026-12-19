@@ -28,8 +28,7 @@ public sealed record BackdropWaveSteps(IReadOnlyList<int> Offsets, int Updates, 
     public static BackdropWaveSteps Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new BackdropWaveStepsData();
-        content.ReadData(path, data.Deserialize);
+        BackdropWaveStepsData data = content.Data<BackdropWaveStepsData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

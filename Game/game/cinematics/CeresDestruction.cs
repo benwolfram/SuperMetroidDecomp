@@ -134,8 +134,7 @@ public partial class CeresDestruction : Cinematic
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new CeresDestructionData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<CeresDestructionData>(DataFile);
         CeresDestructionData read = _data;
         _timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
         var layer = new ScreenLayer { Name = "Picture", Layer = 1 };

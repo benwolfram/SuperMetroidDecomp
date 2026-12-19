@@ -46,8 +46,7 @@ public partial class DifficultyMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         (ScreenLayer layer, CinematicSprite cursor, _) = OptionsMenuLook.Lay(this, Session, data, depth: 10);
         _cursor = cursor;
         _layer = layer;

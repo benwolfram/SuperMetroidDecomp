@@ -127,8 +127,7 @@ public partial class MotherBrainBomb : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new MotherBrainBombValues();
-        content.ReadData(DataFile, values.Deserialize);
+        MotherBrainBombValues values = content.Data<MotherBrainBombValues>(DataFile);
         _values = values;
     }
 }

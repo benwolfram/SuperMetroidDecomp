@@ -57,8 +57,7 @@ public partial class FallingSpark : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new FallingSparkValues();
-        content.ReadData(DataFile, values.Deserialize);
+        FallingSparkValues values = content.Data<FallingSparkValues>(DataFile);
         _values = values;
     }
 }

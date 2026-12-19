@@ -195,8 +195,7 @@ public partial class Backdrop : Node2D, IPlaced, Ui.IRecoloured
         _maps = Picture.Length > 0 ? [content.LoadMapOf(Picture, ContentLibrary.EmissionMap)] : [];
         if (MovingFile.Length > 0)
         {
-            var moving = new MovingBackdropData();
-            content.ReadData(MovingFile, moving.Deserialize);
+            MovingBackdropData moving = content.Data<MovingBackdropData>(MovingFile);
             _moving = [.. moving.Pictures.Select(content.LoadTexture)];
             _maps = [.. moving.Pictures.Select(picture => content.LoadMapOf(picture, ContentLibrary.EmissionMap))];
             _movingUpdates = moving.Updates;

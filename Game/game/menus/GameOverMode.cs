@@ -59,8 +59,7 @@ public partial class GameOverMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new GameOverData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<GameOverData>(DataFile);
         GameOverData read = _data;
         TimelineSet timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
         var layer = new ScreenLayer { Name = "Screen" };

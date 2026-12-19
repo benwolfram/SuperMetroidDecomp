@@ -123,8 +123,7 @@ public sealed class ModChecks
         using var first = new ModFolder().With("data/values.json", "{\"a\": 1}");
         using var second = new ModFolder().With("data/values.json", "{\"a\": 2, \"b\": null}");
         assets.Library.LayOver([first.Folder, second.Folder]);
-        string read = "";
-        assets.Library.ReadData("data/values.json", json => read = json);
+        string read = assets.Library.Read("data/values.json", static json => json);
         Expect.Equal("{\"a\":1,\"b\":null,\"c\":0}", read);
     }
 
@@ -169,8 +168,7 @@ public sealed class ModChecks
         InstalledMod second = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
         Expect.Equal(first.Folder, second.Folder);
         assets.Library.LayOverChanged(store.Mods.Layers(playHeld: false));
-        string read = "";
-        assets.Library.ReadData("data/thing.json", text => read = text);
+        string read = assets.Library.Read("data/thing.json", static text => text);
         Expect.True(read.Contains('2', StringComparison.Ordinal), $"the new version's data is read, not {read}");
     }
 

@@ -339,8 +339,7 @@ public partial class TitleMode : GameMode
         // game begun from it has it (the randomizer's page, Redux's physics).
         Game.Settings.ShownSettings.Apply(Session);
 
-        _data = new TitleData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<TitleData>(DataFile);
         var layer = new ScreenLayer { Name = "Screen" };
         AddChild(layer);
         var backdrop = new ScreenCover { Name = "Backdrop", Color = new Color(_data.Backdrop) };
@@ -429,8 +428,7 @@ public partial class TitleMode : GameMode
         AddChild(_fade);
         if (!CartridgePlay.PlaysMovie(Session))
         {
-            _menuData = new OptionsMenuData();
-            Session.Content.ReadData(OptionsMenuLook.DataFile, _menuData.Deserialize);
+            _menuData = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
             _look = new TitleRestLook(Session, _menuData);
             layer.AddChild(_look);
         }
@@ -1232,8 +1230,7 @@ public partial class TitleMode : GameMode
     {
         if (_typingSound is null)
         {
-            var intro = new IntroData();
-            Session.Content.ReadData("cinematics/intro.json", intro.Deserialize);
+            IntroData intro = Session.Content.Data<IntroData>("cinematics/intro.json");
             _typingSound = intro.TypingSound;
         }
 

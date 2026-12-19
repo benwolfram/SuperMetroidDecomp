@@ -128,8 +128,7 @@ public partial class SporeSpawnSpore : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new SporeSpawnSporeValues();
-        content.ReadData(DataFile, values.Deserialize);
+        SporeSpawnSporeValues values = content.Data<SporeSpawnSporeValues>(DataFile);
         _values = values;
         ContentLibrary.Made(DataFile, ReadValues);
     }

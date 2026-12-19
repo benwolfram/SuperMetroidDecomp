@@ -36,18 +36,17 @@ public sealed class GameText
         return new GameText(_file, _texts, layout);
     }
 
-    /// <summary>Reads the words in a language's data file.</summary>
+    /// <summary>The words in a language's data file, read once.</summary>
     public static GameText Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        GameText? words = null;
-        content.ReadData(path, json =>
+        return content.Read(path, json =>
         {
             var reader = new Rebirth.Json.JsonReader(json);
-            words = Read(path, reader);
+            GameText words = Read(path, reader);
             reader.End();
+            return words;
         });
-        return words ?? throw new ContentException(path, "was read as nothing.");
     }
 
     /// <summary>

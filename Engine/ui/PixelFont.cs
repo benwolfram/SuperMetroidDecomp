@@ -81,8 +81,7 @@ public sealed class PixelFont
     public static PixelFont Read(ContentLibrary content, string file)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new PixelFontData();
-        content.ReadData(file, data.Deserialize);
+        PixelFontData data = content.Data<PixelFontData>(file);
         var cell = new Vector2I(data.Cell.Width, data.Cell.Height);
         if (cell.X <= 0 || cell.Y <= 0)
             throw new ContentException(file, "gives a cell that is not a positive number of pixels each way.");

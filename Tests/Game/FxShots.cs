@@ -1478,8 +1478,7 @@ public partial class FxShots : Node
             if (name.Contains("_mbbomb", StringComparison.Ordinal) && _frames == 2)
             {
                 Engine.World.Room bombRoom = Everything(_loop).OfType<Engine.World.Room>().First();
-                var motherBrain = new MotherBrainValues();
-                bombRoom.Content.ReadData("bosses/mother_brain.json", motherBrain.Deserialize);
+                MotherBrainValues motherBrain = bombRoom.Content.Data<MotherBrainValues>("bosses/mother_brain.json");
                 Engine.Actors.ShotType bombType = Engine.Actors.ShotType.From(
                     motherBrain.Shots?["bomb"] ?? throw new InvalidOperationException("Mother Brain's data gives her no bomb."), bombRoom.Content);
                 var bomb = (Game.Enemies.MotherBrainBomb)bombType.Launch(Engine.Shared.PixelPosition.FromWhole(72, 120), new Engine.Shared.PixelVelocity(Pixels.FromNumber(0.875), Pixels.FromWhole(1)), Engine.Shared.HitSide.Enemies, Everything(_loop).OfType<Game.Enemies.MotherBrain>().First(), null);

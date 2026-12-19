@@ -69,13 +69,9 @@ public partial class CuedProjectile : Projectile
     /// <inheritdoc/>
     protected override void OnLaunched(Room room)
     {
-        CuedProjectileValues values = NewValues();
-        _values = values;
+        _values = DataFile.Length > 0 ? room.Content.Data(DataFile, NewValues) : NewValues();
         if (DataFile.Length > 0)
-        {
-            room.Content.ReadData(DataFile, values.Deserialize);
             ReadValues();
-        }
 
         // The engine does not travel it: it keeps its speed to itself.
         Speed = Velocity;

@@ -193,8 +193,7 @@ public sealed class ScriptedScheme : ControlScheme
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(path);
-        var data = new ControlSchemeData();
-        content.ReadData(path, data.Deserialize);
+        ControlSchemeData data = content.Data<ControlSchemeData>(path);
         if (WrongWith(data, Path.GetFileNameWithoutExtension(path)) is { } wrong)
             throw new ContentException(path, wrong);
         return data;

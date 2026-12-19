@@ -244,8 +244,7 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new PauseData();
-        Session.Content.ReadData(PauseFile.Name, _data.Deserialize);
+        _data = Session.Content.Data<PauseData>(PauseFile.Name);
         CheckApart(_data.Equipment);
         _fade = new ScreenFade { Name = "Fade", Layer = 20 };
         AddChild(_fade);

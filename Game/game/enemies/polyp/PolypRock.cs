@@ -75,8 +75,7 @@ public partial class PolypRock : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new PolypRockValues();
-        content.ReadData(DataFile, values.Deserialize);
+        PolypRockValues values = content.Data<PolypRockValues>(DataFile);
         _values = values;
     }
 }

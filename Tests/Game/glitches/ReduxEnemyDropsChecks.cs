@@ -178,8 +178,7 @@ public sealed class ReduxEnemyDropsChecks
     /// <summary>The drop table at <paramref name="path"/> in <paramref name="file"/>, as laid.</summary>
     private static JsonElement TableIn(GlitchPlay play, string file, string[] path)
     {
-        string text = "";
-        play.Session.Content.ReadData(file, read => text = read);
+        string text = play.Session.Content.Read(file, static read => read);
         JsonElement at = JsonDocument.Parse(text).RootElement;
         foreach (string key in path)
             at = at.GetProperty(key);

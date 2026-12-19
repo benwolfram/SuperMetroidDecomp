@@ -66,8 +66,7 @@ public sealed class FrameTimeline
     public static FrameTimeline Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new TimelineData();
-        content.ReadData(path, data.Deserialize);
+        TimelineData data = content.Data<TimelineData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 }

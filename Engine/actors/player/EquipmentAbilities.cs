@@ -26,8 +26,7 @@ public sealed class EquipmentAbilities
     public static EquipmentAbilities Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new EquipmentListData();
-        content.ReadData(path, data.Deserialize);
+        EquipmentListData data = content.Data<EquipmentListData>(path);
         var abilities = new EquipmentAbilities();
         foreach ((string equipment, EquipmentData given) in data.Equipment)
             abilities._granted[equipment] = [.. given.Grants.Where(ability => ability.Value).Select(ability => ability.Key)];

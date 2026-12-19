@@ -238,8 +238,7 @@ public sealed class ContentLibrary
     {
         if (_textures.DefinedScenes.TryGetValue(definition, out string? known))
             return known;
-        var data = new DefinitionData();
-        ReadData(definition, data.Deserialize);
+        DefinitionData data = Data<DefinitionData>(definition);
         return _textures.DefinedScenes[definition] = data.Scene ?? throw _textures.Assets.Wrong(definition, "", "names no scene, so nothing can be made from it");
     }
 
@@ -277,7 +276,7 @@ public sealed class ContentLibrary
     /// any laid over it before, for this library and every one made from it or it from (#4860): a file is read from the
     /// first of them that holds it, and from the tree where none does; a picture in one, unturned, in place of the tree's
     /// picture of that name; a data file's values key by key, the first that gives a key giving its value
-    /// (<see cref="ReadData"/>); and so the list of the pictures' names, whose stored files are read from the first that
+    /// (<see cref="Data{T}(string)"/>); and so the list of the pictures' names, whose stored files are read from the first that
     /// holds each, as any file is. The mods switched on are laid over the tree so. What was loaded from the folders laid over
     /// it before, or from these, is let go of, as their files may be others now; what is shown already is not loaded
     /// again: whoever shows it loads it again. Returns whether it changed what is laid over the tree.
@@ -412,24 +411,57 @@ public sealed class ContentLibrary
     public string FileOf(string path) => RequireFile(path);
 
     /// <summary>
-    /// Reads the data file at <paramref name="path"/> through <paramref name="deserialize"/>, the <c>Deserialize</c> of
-    /// the class it is written as. Where folders laid over the tree hold the file too, its values are theirs key by key,
-    /// the first that gives a key giving its value, and a key none gives the tree's (<see cref="Rebirth.Json.JsonLayers"/>),
-    /// as they were laid when the assets were flattened (<see cref="AssetTree"/>).
+    /// The data file at <paramref name="path"/> as the class <typeparamref name="T"/> it is written as: its JSON read once, as
+    /// it is first asked for, and the one <typeparamref name="T"/> given every reader after, which none changes. Where
+    /// folders laid over the tree hold the file too, its values are theirs key by key, the first that gives a key giving its
+    /// value, and a key none gives the tree's (<see cref="Rebirth.Json.JsonLayers"/>), as they were laid when the assets were
+    /// flattened (<see cref="AssetTree"/>).
     /// </summary>
     /// <exception cref="ContentException">Neither the tree nor a folder laid over it holds the file, or the values are not that class written as JSON.</exception>
-    public void ReadData(string path, Action<string> deserialize)
+    public T Data<T>(string path)
+        where T : class, Rebirth.Json.IJsonDocument, new() => Data(path, static () => new T());
+
+    /// <summary>
+    /// The data file at <paramref name="path"/> as the class <paramref name="make"/> makes, a <typeparamref name="T"/> or one
+    /// derived from it, as <see cref="Data{T}(string)"/> reads it: the one filled where none of that class is read yet.
+    /// </summary>
+    /// <exception cref="ContentException">Neither the tree nor a folder laid over it holds the file, or the values are not that class written as JSON.</exception>
+    public T Data<T>(string path, Func<T> make)
+        where T : class, Rebirth.Json.IJsonDocument
     {
-        ArgumentNullException.ThrowIfNull(deserialize);
-        if (!_textures.Assets.TryGetData(ForSet(path), out string? values))
-            throw new ContentException(path, "does not exist in the assets folder.");
+        ArgumentNullException.ThrowIfNull(make);
+        T made = make();
+        return Read(path, made.GetType(), values =>
+        {
+            made.Deserialize(values);
+            return made;
+        });
+    }
+
+    /// <summary>
+    /// The data file at <paramref name="path"/> as <paramref name="read"/> makes it of its JSON, read once, as
+    /// <see cref="Data{T}(string)"/> is: for a file read as no class of its own, one <paramref name="read"/> for each <typeparamref name="T"/>.
+    /// </summary>
+    /// <exception cref="ContentException">Neither the tree nor a folder laid over it holds the file, or <paramref name="read"/> cannot read it.</exception>
+    public T Read<T>(string path, Func<string, T> read)
+        where T : notnull
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        return Read(path, typeof(T), read);
+    }
+
+    private T Read<T>(string path, Type type, Func<string, T> read)
+        where T : notnull
+    {
+        string set = ForSet(path);
+        AssetTree assets = _textures.Assets;
         try
         {
-            deserialize(values);
+            return assets.Read(set, type, read);
         }
         catch (Rebirth.Json.JsonReadException exception)
         {
-            throw _textures.Assets.Wrong(ForSet(path), exception.Path, exception.Message, exception);
+            throw assets.Wrong(set, exception.Path, exception.Message, exception);
         }
     }
 
@@ -1008,8 +1040,7 @@ public sealed class ContentLibrary
         {
             if (Has(path))
                 throw new ContentException(path, $"is both a sound and the list of layers {list}; a sound is one or the other.");
-            var layers = new SoundLayersData();
-            ReadData(list, layers.Deserialize);
+            SoundLayersData layers = Data<SoundLayersData>(list);
             if (layers.Layers.Count == 0)
                 throw new ContentException(list, "lists no layers.");
             return layers.Layers;

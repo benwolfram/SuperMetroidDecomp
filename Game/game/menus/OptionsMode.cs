@@ -102,8 +102,7 @@ public partial class OptionsMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new OptionsMenuData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<OptionsMenuData>(DataFile);
         _specialRows.AddRange(_data.SpecialRows);
         var layer = new ScreenLayer { Name = "Screen", Layer = 10 };
         AddChild(layer);

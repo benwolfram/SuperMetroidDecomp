@@ -84,8 +84,7 @@ public sealed class ShotType
     public static ShotType Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new ShotData();
-        content.ReadData(path, data.Deserialize);
+        ShotData data = content.Data<ShotData>(path);
         return ContentLibrary.Made(path, () => From(data, content));
     }
 

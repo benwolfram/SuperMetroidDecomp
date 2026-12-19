@@ -164,8 +164,7 @@ public sealed partial class VisorBand : ShownMessage
     public static VisorMessagesData DataOf(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new VisorMessagesData();
-        content.ReadData(DataFile, data.Deserialize);
+        VisorMessagesData data = content.Data<VisorMessagesData>(DataFile);
         return data;
     }
 

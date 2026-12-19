@@ -43,8 +43,7 @@ public sealed record RoomOutline(
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(definition);
         IReadOnlyList<PlacedKind> kinds = definition.AllPlacedKinds;
-        RoomOutline? read = null;
-        content.ReadData(path, text =>
+        return content.Read(path, text =>
         {
             JsonObject file = Members(JsonValue.Parse(text), "");
             var room = new PlacedValues(file, "");
@@ -65,7 +64,7 @@ public sealed record RoomOutline(
                 AddItems(name, thing, at);
             }
 
-            read = new RoomOutline(
+            return new RoomOutline(
                 path, new RoomPlace(room.Text("area"), room.Cell("map_cell", Vector2I.Zero)), room.Cells("map_cells"),
                 room.Cell("map_cell_size", Room.StandardMapCell), [.. exits.Select(exit => exit.Kind.Exit!(exit.Exit, exit.Values, barriers))], items, entryPoints);
 
@@ -87,7 +86,6 @@ public sealed record RoomOutline(
                 return defined.Length == 0 || content.Has(defined) ? defined : throw values.Wrong($"is defined by \"{defined}\", a file that does not exist");
             }
         });
-        return read!;
     }
 
     /// <summary>The things of <paramref name="things"/>, in order, but for those a mod takes away by giving them as null.</summary>

@@ -100,8 +100,10 @@ end
 -- it finishable.
 function Generate.run(worker, chosen)
 	local settings = Generate.settings(worker, chosen.difficulty)
+	-- Its seconds are counted from here, as it begins, whatever else the worker has done.
+	local began = worker:seconds_spent()
 	local function spent(): boolean
-		return worker:seconds_spent() > settings.seconds
+		return worker:seconds_spent() - began > settings.seconds
 	end
 	local world = worker:world()
 	local logic = Logic.read(worker:read_data(Settings.LogicFile))

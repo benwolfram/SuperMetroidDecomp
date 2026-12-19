@@ -104,8 +104,7 @@ public partial class DraygonGoop : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new DraygonGoopValues();
-        content.ReadData(DataFile, values.Deserialize);
+        DraygonGoopValues values = content.Data<DraygonGoopValues>(DataFile);
         _values = values;
     }
 }

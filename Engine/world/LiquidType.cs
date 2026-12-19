@@ -67,8 +67,7 @@ public sealed class LiquidType
     public static LiquidType Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new LiquidTypeData();
-        content.ReadData(path, data.Deserialize);
+        LiquidTypeData data = content.Data<LiquidTypeData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

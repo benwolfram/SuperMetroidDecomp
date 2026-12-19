@@ -84,8 +84,7 @@ public partial class PirateClaw : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new PirateClawValues();
-        content.ReadData(DataFile, values.Deserialize);
+        PirateClawValues values = content.Data<PirateClawValues>(DataFile);
         _values = values;
     }
 }

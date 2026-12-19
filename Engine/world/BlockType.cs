@@ -258,8 +258,7 @@ public sealed class BlockType
     public static BlockType Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new BlockTypeData();
-        content.ReadData(path, data.Deserialize);
+        BlockTypeData data = content.Data<BlockTypeData>(path);
         return ContentLibrary.Made(path, () => From(data, path));
     }
 

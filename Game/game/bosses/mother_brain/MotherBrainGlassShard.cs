@@ -65,8 +65,7 @@ public partial class MotherBrainGlassShard : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new MotherBrainGlassShardValues();
-        content.ReadData(DataFile, values.Deserialize);
+        MotherBrainGlassShardValues values = content.Data<MotherBrainGlassShardValues>(DataFile);
         _values = values;
     }
 }

@@ -13,8 +13,7 @@ public partial class DemoReel : GameMode
     /// <summary>Hands over to the first demo of the first set.</summary>
     public override GameMode Step(GameInput input)
     {
-        var data = new TitleData();
-        Session.Content.ReadData(DemoSchedule.TitleDataFile, data.Deserialize);
+        TitleData data = Session.Content.Data<TitleData>(DemoSchedule.TitleDataFile);
         List<IReadOnlyList<string>> sets = [.. data.DemoSets, .. data.CompletedDemoSets];
         string demo = Session.Service<DemoSchedule>().FromTitle(sets);
         Session.BeginAgain();

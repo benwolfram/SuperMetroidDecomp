@@ -93,8 +93,7 @@ public partial class MotherBrainDrool : Projectile
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new MotherBrainDroolValues();
-        content.ReadData(DataFile, values.Deserialize);
+        MotherBrainDroolValues values = content.Data<MotherBrainDroolValues>(DataFile);
         _values = values;
     }
 }

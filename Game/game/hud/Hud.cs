@@ -148,8 +148,7 @@ public partial class Hud : GameHud
     public static HudStylesData StylesOf(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var styles = new HudStylesData();
-        content.ReadData(StylesFile, styles.Deserialize);
+        HudStylesData styles = content.Data<HudStylesData>(StylesFile);
         return styles;
     }
 
@@ -844,8 +843,7 @@ public partial class Hud : GameHud
     /// <summary>Reads its values from its data file.</summary>
     private void LoadValues(ContentLibrary content)
     {
-        var values = new HudValues();
-        content.ReadData(DataFile, values.Deserialize);
+        HudValues values = content.Data<HudValues>(DataFile);
         _values = values;
         ContentLibrary.Made(DataFile, ReadValues);
     }

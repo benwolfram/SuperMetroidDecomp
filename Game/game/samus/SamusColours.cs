@@ -94,8 +94,7 @@ public sealed class SamusColours
     public static SamusColours Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new SamusColoursData();
-        content.ReadData(path, data.Deserialize);
+        SamusColoursData data = content.Data<SamusColoursData>(path);
         return ContentLibrary.Made(path, () => new SamusColours(data, path));
     }
 

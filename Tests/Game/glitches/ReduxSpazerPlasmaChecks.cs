@@ -159,8 +159,7 @@ public sealed class ReduxSpazerPlasmaChecks
     /// <summary>The colour her body's fifth beam colour shows with the Power Beam, as the laid colours give.</summary>
     private static string PowerBeamColourFour(GlitchPlay play)
     {
-        string laid = "";
-        play.Session.Content.ReadData("samus/colours.json", text => laid = text);
+        string laid = play.Session.Content.Read("samus/colours.json", static text => text);
         using var colours = System.Text.Json.JsonDocument.Parse(laid);
         return colours.RootElement.GetProperty("shades").GetProperty("beam_power_0").GetProperty("samus/body")
             .GetProperty("848484/4").GetString() ?? "";

@@ -650,7 +650,10 @@ placed from the `ShownView` and fills the display, not the standard screen.
   own. The tree, with the folders laid over it, is flattened whole as the library is made and again as other folders
   are laid (`Engine.Content.AssetTree`, #4883): the one file every path reads, and every data file's values laid key by
   key, are worked out then and held, and nothing is looked for on the disk to know what a path reads while the game
-  runs; a library reads the tree as it was when made. The session lays them before anything is read (`GameSession.LayMods`), and again whenever the mods or TAS SYNC
+  runs; a library reads the tree as it was when made. A data file's values are read once, into the class they are
+  written as, as they are first asked for, and that one is given every reader after (`ContentLibrary.Data`); a room's
+  file is read once into what makes the room, as Godot packs a scene, and every room built of it is made from that
+  (`RoomBuilder`). A tree laid over anew reads them again. The session lays them before anything is read (`GameSession.LayMods`), and again whenever the mods or TAS SYNC
   change; while play is held to the game's own, what changes play is not laid: a mod's
   own files, and each of its options, are judged apart, and a part with any file the game does not name as look or sound
   alone (`GameDefinition.IsLookOrSound`) is left out. A check, a recording played and a capture play

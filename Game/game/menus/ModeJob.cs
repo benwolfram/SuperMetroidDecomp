@@ -155,14 +155,12 @@ public sealed partial class ModeRandom(int seed)
 /// <summary>A data file of the content read as a table, for code (#5242, <c>read_data</c>): its JSON read where it is read, and nowhere else.</summary>
 public static class ModeData
 {
-    /// <summary>The data file <paramref name="path"/> of <paramref name="content"/>, as the mods switched on lay it, as a table.</summary>
+    /// <summary>The data file <paramref name="path"/> of <paramref name="content"/>, as the mods switched on lay it, as a table: read once, and the same table given every time after.</summary>
     /// <exception cref="ContentException">There is no such file, or it cannot be read.</exception>
     public static ModValue Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        ModValue read = ModValue.Nil;
-        content.ReadData(path, text => read = Of(JsonValue.Parse(text)));
-        return read;
+        return content.Read(path, static text => Of(JsonValue.Parse(text)));
     }
 
     private static ModValue Of(JsonValue value) => value switch

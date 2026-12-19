@@ -164,8 +164,7 @@ public partial class Intro : Cinematic, Filters.IShownOnCrt
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new IntroData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<IntroData>(DataFile);
         IntroData read = _data;
         _timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
 

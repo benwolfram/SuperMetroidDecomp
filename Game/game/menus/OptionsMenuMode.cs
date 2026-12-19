@@ -266,8 +266,7 @@ public partial class OptionsMenuMode : GameMode
     /// <inheritdoc/>
     protected override void Enter()
     {
-        OptionsMenuData data = _data = new OptionsMenuData();
-        Session.Content.ReadData(OptionsMenuLook.DataFile, data.Deserialize);
+        OptionsMenuData data = _data = Session.Content.Data<OptionsMenuData>(OptionsMenuLook.DataFile);
         _mapping = new ButtonMapping(Session, () => Session.Schemes.Play, keepsMenuDirections: false);
         _grantedAtEntry = TesterAssists.Of(Session).Settings.GrantsAllEquipment;
 

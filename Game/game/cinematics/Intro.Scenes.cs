@@ -186,8 +186,7 @@ public partial class Intro
     /// <exception cref="ContentException">The file is not a usable flashback.</exception>
     private (DemoRecording Recording, FlashbackDemoData Data) ReadFlashback(string file)
     {
-        var data = new FlashbackDemoData();
-        Session.Content.ReadData(file, data.Deserialize);
+        FlashbackDemoData data = Session.Content.Data<FlashbackDemoData>(file);
         return (ContentLibrary.Made(file, () => DemoRecording.From(data)), data);
     }
 

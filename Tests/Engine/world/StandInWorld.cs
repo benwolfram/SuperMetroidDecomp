@@ -82,8 +82,7 @@ public sealed class StandInWorld : IDisposable
 
         // The player reads their values as they enter the room, after this: their standing height is read here from
         // the file they will read.
-        var values = new PlayerValues();
-        Assets.Library.ReadData(StandInPlayer.ValuesFile, values.Deserialize);
+        PlayerValues values = Assets.Library.Data<PlayerValues>(StandInPlayer.ValuesFile);
         Room.AddChild(new Marker2D { Name = "Start", Position = new Vector2(x, feetY - values.Forms[Player.Standing]) });
         return this;
     }

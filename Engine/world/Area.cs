@@ -79,8 +79,7 @@ public sealed class Area
     public static Area Read(ContentLibrary content, string path)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new AreaData();
-        content.ReadData(path, data.Deserialize);
+        AreaData data = content.Data<AreaData>(path);
         return ContentLibrary.Made(path, () => From(data));
     }
 

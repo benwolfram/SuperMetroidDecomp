@@ -131,8 +131,7 @@ public sealed class ReadoutLook
     public static ReadoutLook Read(ContentLibrary content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var data = new WeaponReadoutData();
-        content.ReadData(DataFile, data.Deserialize);
+        WeaponReadoutData data = content.Data<WeaponReadoutData>(DataFile);
         if (data.Figures.Count != 10)
             throw new ContentException(DataFile, $"lists {data.Figures.Count} figures, where there are ten.");
         return new ReadoutLook(data, content);

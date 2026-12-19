@@ -224,8 +224,7 @@ public partial class Ending : Cinematic
     /// <inheritdoc/>
     protected override void Enter()
     {
-        _data = new EndingData();
-        Session.Content.ReadData(DataFile, _data.Deserialize);
+        _data = Session.Content.Data<EndingData>(DataFile);
         EndingData read = _data;
         _timelines = ContentLibrary.Made(DataFile, () => TimelineSet.From(DataFile, read.Timelines));
         _picture = new ScreenLayer { Name = "Picture", Layer = 1 };

@@ -21,8 +21,7 @@ public partial class KraidRoomColours : RoomSequence
     /// <inheritdoc/>
     protected override void OnStarted()
     {
-        var kraid = new KraidValues();
-        Room.Content.ReadData(DataFile, kraid.Deserialize);
+        KraidValues kraid = Room.Content.Data<KraidValues>(DataFile);
         List<ColourChangeData> sunk = kraid.BackdropFades.Sunk;
         if (sunk.Count == 0)
             throw new ContentException(DataFile, "must give at least one step of its backdrop's fade \"sunk\".");

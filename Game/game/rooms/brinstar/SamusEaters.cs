@@ -84,8 +84,7 @@ public partial class SamusEaters : RoomSequence
     /// <summary>Finds the room's plants: every block of the terrain that is of a plant's type.</summary>
     private void Find(Room room)
     {
-        _data = new SamusEatersData();
-        room.Content.ReadData(DataFile, _data.Deserialize);
+        _data = room.Content.Data<SamusEatersData>(DataFile);
         _plants.Clear();
         int size = room.Terrain.TileSize;
         foreach ((PlantKindData kind, bool inCeiling) in new[] { (_data.Floor, false), (_data.Ceiling, true) })
