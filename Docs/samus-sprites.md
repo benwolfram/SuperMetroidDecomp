@@ -21,8 +21,8 @@ it as a PNG first.
   sheet patched in would show them.
 - The import makes her body. A picture the sheet does not draw stays the game's own, as do her arm cannon, the grapple
   beam, her shots and her death.
-- Rolling as the Morph Ball, she shows the sheet's own rolling pictures in turn, as the original game plays them, in
-  place of the game's own ball turned as it rolls.
+- Rolling as the Morph Ball, she shows the sheet's own rolling pictures, turned as far as she has rolled, in place of
+  the game's own ball. A sheet that leaves some of them undrawn keeps the game's ball.
 - On the mod's page under **INSTALLED**, **ENABLED** switches it on and off. While it is off, Samus is the game's own.
 - Importing a sheet of the same file name again takes the place of the mod installed, keeping its place in the order
   and whether it is on.
