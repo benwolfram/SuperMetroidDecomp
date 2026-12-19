@@ -101,7 +101,7 @@ public static class PlacedSettings
 
     /// <summary>Gives the setting <paramref name="name"/> of <paramref name="thing"/> the value <paramref name="value"/>, the setting being written at <paramref name="at"/> in its file.</summary>
     /// <exception cref="JsonReadException">The thing has no such setting, or it cannot have the value.</exception>
-    public static void Give(GodotObject thing, string name, JsonValue value, string at)
+    private static void Give(GodotObject thing, string name, JsonValue value, string at)
     {
         (StringName property, Variant read) = Read(thing, name, value, at);
         thing.Set(property, read);
