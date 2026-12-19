@@ -2,13 +2,16 @@ using Engine.Input;
 
 namespace Game.Schemes;
 
-/// <summary>MODERN (#4295): each item on a button of its own that uses it at once, and so nothing to cycle through: it has no item select and no item cancel (#4455, #4456).</summary>
+/// <summary>
+/// MODERN (#4295): each item on a button of its own that uses it at once, and so nothing to cycle through: it has no item select and
+/// no item cancel (#4455, #4456). MORPH rolls her up, or out, at a press, on no button until the player gives it one.
+/// </summary>
 public sealed class ModernScheme : ControlScheme
 {
     /// <summary>The name the settings keep it by.</summary>
     public const string Called = "MODERN";
 
-    private static readonly IReadOnlyList<SchemeInput> Passed = [.. PlayInputs.Moves, .. PlayInputs.Angles];
+    private static readonly IReadOnlyList<SchemeInput> Passed = [.. PlayInputs.Moves, .. PlayInputs.Angles, PlayInputs.Morph];
 
     /// <summary>The one there is: it keeps nothing from one update to the next.</summary>
     public static ModernScheme Instance { get; } = new();

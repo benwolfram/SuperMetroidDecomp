@@ -152,6 +152,97 @@ public sealed class SchemeChecks
         Expect.False(given.Contains("angle_down"), "and none it does not declare");
     }
 
+    /// <summary>Play by <paramref name="scheme"/> with the ball, MORPH given V, and TAS SYNC as <paramref name="tasSync"/> says.</summary>
+    private static GlitchPlay MorphPlay(string scheme, bool tasSync = false)
+    {
+        GlitchPlay play = Play(scheme);
+        GameSession session = play.Session;
+        var mapping = new ButtonMapping(session, () => session.Schemes.Play, keepsMenuDirections: false);
+        Expect.Equal("MORPH", mapping.Rows.Single(row => row.Input == "morph").Words, $"{scheme} has a MORPH row");
+        Expect.Equal("", string.Join(' ', session.Schemes.Mapping.ButtonsOf(session.Schemes.Play, "morph")), "on no button");
+        Expect.True(mapping.Bind("morph", "key:V"), "which the player may give it");
+        Expect.Equal("key:V", string.Join(' ', session.Schemes.Mapping.ButtonsOf(session.Schemes.Play, "morph")), "and it keeps");
+        PlayerSettings.TasSync.Set(session.Options.Settings, tasSync);
+        play.Samus.Inventory.Grant(Equipment.MorphBall);
+        return play;
+    }
+
+    /// <summary>Plays <paramref name="updates"/> updates with <paramref name="held"/> held, each pressed on the first.</summary>
+    private static void Hold(GlitchPlay play, int updates, params string[] held)
+    {
+        for (int update = 0; update < updates; update++)
+            play.StepInputs(held);
+    }
+
+    /// <summary>Presses MORPH once and lets go for 20 updates.</summary>
+    private static void PressMorph(GlitchPlay play)
+    {
+        Hold(play, 1, "morph");
+        Hold(play, 20);
+    }
+
+    [Check]
+    public void MorphRollsHerUpAndOutAtAPress()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        Samus samus = play.Samus;
+        PressMorph(play);
+        Expect.True(samus.State is CrawlingState, $"a press rolls her up, and not into {samus.State.GetType().Name}");
+        PressMorph(play);
+        Expect.True(samus.State is CrouchingState, $"another out into a crouch, and not into {samus.State.GetType().Name}");
+    }
+
+    [Check]
+    public void ClassicHasNoMorph()
+    {
+        using GlitchPlay play = Play("CLASSIC");
+        GameSession session = play.Session;
+        var mapping = new ButtonMapping(session, () => session.Schemes.Play, keepsMenuDirections: false);
+        Expect.False(mapping.Rows.Any(row => row.Input == "morph"), "CLASSIC is the cartridge's controls: it has no MORPH row");
+        Expect.False(session.Schemes.Play.Inputs.Any(input => input.Name == "morph"), "and no MORPH input");
+    }
+
+    [Check]
+    public void MorphRollsHerUpInTheAir()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        Samus samus = play.Samus;
+        Hold(play, 6, "jump");
+        Expect.False(samus.IsOnGround, "she is in the air");
+        Hold(play, 1, "morph");
+        Hold(play, 6);
+        Expect.False(samus.IsOnGround, "still in the air");
+        Expect.True(samus.State is CrawlingState, $"a press rolls her up there too, and not into {samus.State.GetType().Name}");
+        Hold(play, 60);
+        Expect.True(samus.State is CrawlingState && samus.IsOnGround, "and she lands rolled up");
+    }
+
+    [Check]
+    public void MorphDoesNothingWithoutTheBall()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        play.Samus.Inventory.Switch(Equipment.MorphBall, on: false);
+        PressMorph(play);
+        Expect.True(play.Samus.State is StandingState, $"she stands, and is not in {play.Samus.State.GetType().Name}");
+    }
+
+    [Check]
+    public void MorphDoesNothingWithTasSync()
+    {
+        using GlitchPlay play = MorphPlay("MODERN", tasSync: true);
+        PressMorph(play);
+        Expect.True(play.Samus.State is StandingState, $"TAS SYNC plays CLASSIC, which has no MORPH: she stands, and is not in {play.Samus.State.GetType().Name}");
+    }
+
+    [Check]
+    public void ResetToDefaultTakesMorphOffItsButton()
+    {
+        using GlitchPlay play = MorphPlay("MODERN");
+        GameSession session = play.Session;
+        new ButtonMapping(session, () => session.Schemes.Play, keepsMenuDirections: false).Reset();
+        Expect.Equal("", string.Join(' ', session.Schemes.Mapping.ButtonsOf(session.Schemes.Play, "morph")), "MORPH is on no button again");
+    }
+
     [Check]
     public void ASchemeMayMoveAboutTheMenusAndOneThatDoesNotLeavesThemTheGames()
     {

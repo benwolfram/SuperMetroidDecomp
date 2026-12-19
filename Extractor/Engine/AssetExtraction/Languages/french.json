@@ -288,6 +288,7 @@
   "mapping_dash": "COURIR",
   "mapping_down": "BAS",
   "mapping_grapple": "GRAPPIN",
+  "mapping_morph": "MORPHO",
   "mapping_item_cancel": "ANNULER OBJET",
   "mapping_item_select": "CHOISIR OBJET",
   "mapping_jump": "SAUTER",

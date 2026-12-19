@@ -1647,6 +1647,8 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         // nothing else is answered, so a crouch is locked.
         if (current is CrouchingState or WallStoppedState && Xray is { HoldsTime: true })
             return input.IsHeld(Facing == Facing.Right ? GameAction.Left : GameAction.Right) ? XrayState.UnderItsOpenBeam() : current;
+        if (MorphAsked(current, input) is { } morphed)
+            return morphed;
 
         switch (current)
         {

@@ -146,6 +146,22 @@ public partial class Samus
         return pressed ? input.With([], [way]) : input;
     }
 
+    /// <summary>
+    /// What a press of <see cref="Actions.Morph"/> asks for: the ball, out of standing, a run, a crouch, a turn, a moonwalk, a
+    /// stop at a wall, or any jump or fall, where she may curl up; and out of the ball, a crouch, which she takes where there is
+    /// room for it. Null where it is not pressed, or asks nothing of what she is doing. CLASSIC, which play held to the cartridge's
+    /// goes by, has no MORPH.
+    /// </summary>
+    private PlayerState? MorphAsked(PlayerState current, GameInput input)
+    {
+        if (!input.WasPressed(Actions.Morph))
+            return null;
+        if (current is CrawlingState)
+            return LeaveLowForm();
+        return MayCrawl && current is StandingState or RunningState or CrouchingState or TurningState or MoonwalkingState or WallStoppedState
+            or JumpingState or FallingState or SpinJumpingState or WallJumpingState ? TakeLowForm() : null;
+    }
+
     /// <summary>What uses <paramref name="item"/> once it is in hand: the run for the X-ray scope, the shot for every other.</summary>
     private static GameAction UsedBy(string item) => item == Equipment.XrayScope ? Actions.Run : GameAction.Attack;
 

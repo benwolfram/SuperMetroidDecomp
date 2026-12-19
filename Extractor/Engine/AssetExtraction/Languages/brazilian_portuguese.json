@@ -290,6 +290,7 @@
   "mapping_dash": "CORRER",
   "mapping_down": "BAIXO",
   "mapping_grapple": "GANCHO",
+  "mapping_morph": "MORFOSE",
   "mapping_item_cancel": "CANCELAR ITEM",
   "mapping_item_select": "SELECIONAR ITEM",
   "mapping_jump": "PULAR",

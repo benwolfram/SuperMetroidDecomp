@@ -264,6 +264,7 @@ The intents this game adds to the engine's own: what play and the menus read, ne
 | `no_moonwalk` | Turn round when the way behind her is asked for, whatever is held: she never moonwalks, though the player's MOONWALK is on. |
 | `stand_still` | On the ground, stand and not walk: the directions turn her and aim. In the air she steers as ever. |
 | `easy_wall_jump` | With the jump, jump off a wall within reach that she spins toward, with no turn away from it first. |
+| `morph` | Pressed, curl into the ball, or out of it, at once: from standing, a run, a crouch, a turn, a stop at a wall, or any jump or fall, with nothing to press twice. Out of the ball she crouches, as up has her, where there is room. |
 | `pause_on_equipment` | With the pause, pause on the equipment page and not the map. |
 | `menu_page_left` | Turn the pause screen's page back. |
 | `menu_page_right` | Turn the pause screen's page on. |

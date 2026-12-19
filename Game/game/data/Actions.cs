@@ -103,6 +103,12 @@ public static class Actions
     public static GameAction EasyWallJump { get; } = new("easy_wall_jump");
 
     /// <summary>
+    /// Pressed, curl into the ball, or out of it, at once: from standing, a run, a crouch, a turn, a stop at a wall, or any jump or
+    /// fall, with nothing to press twice. Out of the ball she crouches, as up has her, where there is room.
+    /// </summary>
+    public static GameAction Morph { get; } = new("morph");
+
+    /// <summary>
     /// The intents that say how she is played and ask her for nothing themselves. She takes note of them, and they are not among what
     /// is held: a code of actions held together and nothing else, as a crystal flash is, goes by the rest.
     /// </summary>
@@ -127,7 +133,7 @@ public static class Actions
     public static IReadOnlyList<GameAction> All { get; } =
     [
         Run, ItemSelect, ItemCancel, AngleUp, AngleDown, .. ItemChoices.Select(choice => choice.Action), .. ItemUses.Select(use => use.Action),
-        UseInHand, StandStill, .. Manners, PauseOnEquipment, MenuPageLeft, MenuPageRight, MenuOther,
+        UseInHand, StandStill, Morph, .. Manners, PauseOnEquipment, MenuPageLeft, MenuPageRight, MenuOther,
     ];
 
     /// <summary>
