@@ -64,13 +64,21 @@ public sealed partial class RetroArchFilter : PictureFilter
     /// </summary>
     private sealed record Pass(PresetPass Settings, Shader Shader, IReadOnlyList<Binding> Bindings, bool Float, int Pictures);
 
-    /// <summary>The shader that takes the game's picture at its own pixels, and the one that copies a picture as it is.</summary>
+    /// <summary>
+    /// The shader that takes the game's picture at its own pixels, each from one of the window's pixels within it, the
+    /// middle one or the one after the middle (<c>scale</c> of them across each), and the one that copies a picture as
+    /// it is. The middle of a pixel an even scale across lies between two of the window's, and which of them a GPU reads
+    /// there is chance, which loses a line of words that is not on the grid (#5221).
+    /// </summary>
     private const string TakeCode = """
         shader_type canvas_item;
         render_mode unshaded, blend_disabled;
         uniform sampler2D picture : filter_nearest, repeat_disable;
+        uniform float scale = 1.0;
         void fragment() {
-            COLOR = vec4(texture(picture, UV).rgb, 1.0);
+            vec2 window = vec2(textureSize(picture, 0));
+            vec2 pixel = floor(UV * window / scale);
+            COLOR = vec4(texture(picture, (pixel * scale + floor(scale / 2.0) + 0.5) / window).rgb, 1.0);
         }
         """;
 
@@ -87,6 +95,7 @@ public sealed partial class RetroArchFilter : PictureFilter
     private const float FramesPerSecond = 60.0988f;
 
     private static readonly StringName PictureUniform = "picture";
+    private static readonly StringName ScaleUniform = "scale";
     private static readonly StringName OutputPixelsUniform = GodotShaderWriter.OutputPixelsUniform;
     private static readonly StringName BottomUpUniform = GodotShaderWriter.BottomUpUniform;
     private static readonly StringName WordUniform = GodotShaderWriter.WordUniform;
@@ -399,7 +408,11 @@ public sealed partial class RetroArchFilter : PictureFilter
         }
 
         history[0] = original;
-        DrawInto(original, size, _take, material => material.SetShaderParameter(PictureUniform, picture));
+        DrawInto(original, size, _take, material =>
+        {
+            material.SetShaderParameter(PictureUniform, picture);
+            material.SetShaderParameter(ScaleUniform, (float)scale);
+        });
         for (int back = 1; back <= histories; back++)
         {
             Texture2D before = history[back - 1].GetTexture();
