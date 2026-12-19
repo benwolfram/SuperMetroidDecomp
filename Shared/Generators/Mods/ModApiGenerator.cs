@@ -807,7 +807,9 @@ public sealed class ModApiGenerator : IIncrementalGenerator
 
     private static string Default(IParameterSymbol parameter) => parameter.ExplicitDefaultValue switch
     {
-        null => "default",
+        // Of its own type: a bare default takes the type of the value it stands beside, so an int? left out was 0, not
+        // null, and every way to play's chance drawn with no seed (mode:random()) was drawn from the seed 0 (#5269).
+        null => $"default({Name(parameter.Type)})",
         _ when parameter.Type.TypeKind == TypeKind.Enum => $"({Name(parameter.Type)}){parameter.ExplicitDefaultValue}",
         bool flag => flag ? "true" : "false",
         string text => SymbolDisplay.FormatLiteral(text, quote: true),

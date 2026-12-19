@@ -84,6 +84,11 @@ function Layouts.lockedItems(worker)
 	return locked
 end
 
+-- Two numbers drawn by a way to play's chance given no seed, each of its own (mode:random()).
+function Layouts.unseeded(_worker, mode)
+	return mode:random():below(2147483647), mode:random():below(2147483647)
+end
+
 -- The function that makes a world, as the page runs it as a job (generate.luau).
 function Layouts.generator(_worker)
 	return Generate.run

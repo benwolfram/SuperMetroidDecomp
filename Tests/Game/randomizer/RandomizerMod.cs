@@ -65,6 +65,28 @@ internal static class RandomizerMod
         }
     }
 
+    /// <summary>Two numbers a way to play draws, each from chance given no seed (<c>mode:random()</c>).</summary>
+    public static (double First, double Second) UnseededDraws()
+    {
+        ContentLibrary content = Content();
+        var worker = new ModeWorker(content, ModeWorld.Of(WorldIndex.Of(ProjectDefinition.Loaded, content), content));
+        var mode = new ScriptedMode("modes/randomizer.json", []);
+        var things = new ModThings("randomizer", Source, static (_, _) => { });
+        try
+        {
+            int module = things.Code.Require("tests/layouts.luau");
+            int unseeded = things.Code.Find(module, "unseeded") ?? throw new InvalidOperationException("tests/layouts.luau gives no function \"unseeded\".");
+            Span<ModValue> told = new ModValue[2];
+            things.Code.Call(unseeded, [ModValue.Of(things.Add(0, "worker", worker)), ModValue.Of(things.Add(0, "mode", mode))], told);
+            return (told[0].Number, told[1].Number);
+        }
+        finally
+        {
+            things.Code.Dispose();
+            mode.Free();
+        }
+    }
+
     /// <summary>The objectives the mod lays, as the layout holds them: every one, or those of OBJECTIVES' <paramref name="choice"/>, drawn from <paramref name="seed"/>.</summary>
     public static IReadOnlyList<LayoutObjective> Objectives(string? choice = null, int seed = 1)
     {

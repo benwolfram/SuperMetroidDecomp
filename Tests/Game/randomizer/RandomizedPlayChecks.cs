@@ -27,6 +27,19 @@ public sealed class RandomizedPlayChecks
     }
 
     /// <summary>
+    /// A way to play's chance given no seed is drawn from a seed of the game's own, another each time: the Randomizer's
+    /// page draws each world's seed so. An argument left out of an int? of the game's was 0, not null, so every world was
+    /// drawn from the seed 0, and every randomizer game was the same (#5269).
+    /// </summary>
+    [Check]
+    public void AWayToPlaysChanceGivenNoSeedIsDrawnAnewEachTime()
+    {
+        (double first, double second) = RandomizerMod.UnseededDraws();
+        Expect.True(first != second, $"two draws of chance given no seed differ: {first} and {second}");
+        Expect.True(first != new System.Random(0).Next(2147483647), $"the first is not drawn from the seed 0: {first}");
+    }
+
+    /// <summary>
     /// A job is stopped where it is as the way to play that ran it is left: the world of MAP the Randomizer is making,
     /// stopped as the player goes back from its page, fails there, stopped, and does not go on to the end. A job is not
     /// watched as code that hangs the game, whose notice stood over the page saying it was making the game, and was
