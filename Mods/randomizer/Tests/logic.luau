@@ -104,7 +104,8 @@ function Checks.every_map_of_the_pool_fits_the_world(worker)
 			capped[door] = true
 		end
 	end
-	for at, map in pool.maps do
+	for at = 1, #pool.maps do
+		local map = Maps.map(pool, at)
 		local leads = Maps.leadsIn(map, exits)
 		local places = Maps.placesOf(map)
 		for _, room in world.rooms do

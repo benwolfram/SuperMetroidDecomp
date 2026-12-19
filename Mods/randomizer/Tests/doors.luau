@@ -19,7 +19,7 @@ function Checks.the_doors_dealt_are_pairs_of_one_colour(worker)
 	for _, exit in world.exits do
 		table.insert(exits, Common.exit(exit.room, exit.name))
 	end
-	local leads = Maps.leadsIn(pool.maps[1], exits)
+	local leads = Maps.leadsIn(Maps.map(pool, 1), exits)
 	local function leadsTo(exit)
 		return leads[exit] or nil
 	end
@@ -56,7 +56,7 @@ function Checks.what_stands_at_the_doors_dealt_and_the_grey_ones_their_scenes_ho
 	for _, exit in world.exits do
 		table.insert(exits, Common.exit(exit.room, exit.name))
 	end
-	local leads = Maps.leadsIn(pool.maps[1], exits)
+	local leads = Maps.leadsIn(Maps.map(pool, 1), exits)
 	local caps = Doors.deal(Doors.rules(world), function(exit)
 		return leads[exit] or nil
 	end, settings.doors, worker:random(5), {})

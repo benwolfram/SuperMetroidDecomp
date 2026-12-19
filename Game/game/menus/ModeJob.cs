@@ -11,15 +11,23 @@ namespace Game.Menus;
 /// <summary>
 /// Work a way to play's code has done off the game's own thread (#5242, <c>mode:run_job</c>): one of its functions, run in
 /// a state of the code of its own that reaches only what it is given, the worker (<see cref="ModeWorker"/>), and the values
-/// it was given. A job that goes on long enough is stopped by the player as any code is (<see cref="HungScript"/>), and
-/// fails as the code does.
+/// it was given. The game goes on while it works, so it is not code that hangs the game, whose notice
+/// (<see cref="HungScript"/>) would stand over a game that answers: the player stops it by leaving the way to play that
+/// ran it (<see cref="Stop"/>), and it fails there as stopped code does.
 /// </summary>
 [ModKind("job")]
 public sealed partial class ModeJob
 {
     private readonly Task<ModValue> _running;
+
+    /// <summary>Guards the code of its state, which the job's thread makes and lets go of, against <see cref="Stop"/> from the game's.</summary>
+    private readonly Lock _gate = new();
+
+    /// <summary>The code of its state while it is open; none before it is made and once it is let go of.</summary>
     private LuauMod? _code;
-    private long _ranFor = -1;
+
+    /// <summary>Whether it was asked to stop.</summary>
+    private bool _stopped;
 
     /// <summary>Runs <paramref name="function"/> of the code of <paramref name="things"/> with <paramref name="worker"/> and then <paramref name="given"/>.</summary>
     /// <exception cref="ArgumentException">A value given holds one of the game's things, which the job's state knows nothing of.</exception>
@@ -36,39 +44,63 @@ public sealed partial class ModeJob
         string mod = things.Code.Mod;
         _running = Task.Run(() =>
         {
-            var job = new ModThings(mod, source, (code, milliseconds) =>
+            var job = new ModThings(mod, source, static (_, _) => { });
+            lock (_gate)
             {
-                _code = code;
-                Volatile.Write(ref _ranFor, milliseconds ?? -1);
-            });
+                _code = job.Code;
+                if (_stopped)
+                    job.Code.Stop();
+            }
+
             try
             {
                 int module = job.Code.Require(file);
                 int run = job.Code.Find(module, name) ?? throw new ModCodeException(mod, $"{file}:1: gives no function \"{name}\", which a job runs: a job's function is one its file returns");
                 ModValue[] arguments = [ModValue.Of(job.Add(0, "worker", worker)), .. values];
                 Span<ModValue> results = new ModValue[1];
+                // Stopped as its file was read, which ends that stop with the reading, it is not begun.
+                lock (_gate)
+                {
+                    if (_stopped)
+                        throw new ModCodeException(mod, $"{file}:1: stopped by the player before the job began");
+                }
+
                 ModValue result = job.Code.Call(run, arguments, results) > 0 ? results[0] : ModValue.Nil;
                 Unthinged(result, "gives");
                 return result;
             }
             finally
             {
-                Volatile.Write(ref _ranFor, -1);
+                lock (_gate)
+                    _code = null;
                 job.Code.Dispose();
             }
         });
     }
 
+    /// <summary>
+    /// Stops it where it is, as the player leaves the way to play that ran it: it fails there, as stopped code does. Nothing
+    /// is done to one that is over; one not yet begun is stopped as it begins.
+    /// </summary>
+    public void Stop()
+    {
+        lock (_gate)
+        {
+            _stopped = true;
+            _code?.Stop();
+        }
+    }
+
+    /// <summary>Whether it is over: its function has given its result, or failed.</summary>
+    internal bool IsOver => _running.IsCompleted;
+
+    /// <summary>Why it failed, once it is over; none for one that gave its result.</summary>
+    internal Exception? FailedWith => _running.IsFaulted ? _running.Exception!.InnerException : null;
+
     /// <summary>Whether it is done: its function has given its result, or failed.</summary>
     /// <returns>Whether it is done.</returns>
     [ForMods]
-    private bool IsDone()
-    {
-        long ranFor = Volatile.Read(ref _ranFor);
-        if (_code is { } code)
-            HungScript.WatchApart(code, ranFor < 0 ? null : ranFor);
-        return _running.IsCompleted;
-    }
+    private bool IsDone() => IsOver;
 
     /// <summary>What its function gave, once it is done; where it failed, it fails here as it did.</summary>
     /// <returns>The first value its function gave; nil for none.</returns>

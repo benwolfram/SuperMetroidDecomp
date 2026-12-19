@@ -28,16 +28,7 @@ internal static class HungScript
     public static Func<string, string> NameOf { get; set; } = static folder => folder;
 
     /// <summary>The code of the mod <paramref name="code"/> goes on, <paramref name="milliseconds"/> after it was called; or is over, where that is null.</summary>
-    public static void Watch(LuauMod code, long? milliseconds) => Watch(code, milliseconds, waited: true);
-
-    /// <summary>
-    /// The code of the mod <paramref name="code"/>, run off the game's own thread as a job is (#5242), has gone on
-    /// <paramref name="milliseconds"/>, or is over where that is null; asked on the game's own thread, whose turns go on.
-    /// </summary>
-    public static void WatchApart(LuauMod code, long? milliseconds) => Watch(code, milliseconds, waited: false);
-
-    /// <summary>The notice and the player's presses, for code Godot's own turns wait on (<paramref name="waited"/>), whose picture is drawn here, or not.</summary>
-    private static void Watch(LuauMod code, long? milliseconds, bool waited)
+    public static void Watch(LuauMod code, long? milliseconds)
     {
         if (milliseconds is null)
         {
@@ -55,11 +46,8 @@ internal static class HungScript
             return;
         if (_notice is null)
             Show(tree, code);
-        if (waited)
-        {
-            DisplayServer.ProcessEvents();
-            RenderingServer.ForceDraw();
-        }
+        DisplayServer.ProcessEvents();
+        RenderingServer.ForceDraw();
 
         if (Godot.Input.IsKeyPressed(Key.Escape) || Godot.Input.IsMouseButtonPressed(MouseButton.Left)
             || Godot.Input.GetConnectedJoypads().Any(pad => Godot.Input.IsJoyButtonPressed(pad, JoyButton.Start)))

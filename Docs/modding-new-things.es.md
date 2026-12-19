@@ -261,8 +261,8 @@ salas (`self:world()`: sus salas, salidas, lugares de objetos y tipos de objeto)
 (`self:random(semilla):below(6)`). Un trabajo largo es una tarea, que corre fuera del hilo del juego:
 `self:run_job(Module.make, ajustes)` ejecuta `Module.make(worker, ajustes)` en un estado del código propio, donde `worker` lee
 datos, el mundo y el azar como la forma de jugar, y dice cuánto ha trabajado la tarea (`worker:seconds_spent()`); la forma de
-jugar pregunta `job:is_done()` en sus actualizaciones y toma `job:result()`. La función de una tarea es una que su archivo
-devuelve. Números, booleanos, texto y tablas de ellos pasan a ella y de vuelta.
+jugar pregunta `job:is_done()` en sus actualizaciones y toma `job:result()`. El juego sigue mientras una tarea trabaja, y salir
+de la forma de jugar detiene sus tareas. La función de una tarea es una que su archivo devuelve. Números, booleanos, texto y tablas de ellos pasan a ella y de vuelta.
 
 Empieza su partida con `self:begin_game(room, entry_point, layout)`. La disposición, que puede faltar, dispone el mundo de nuevo:
 adónde lleva cada salida, qué hay en cada lugar donde hay un objeto, dónde está cada sala en los mapas, y qué hay en las

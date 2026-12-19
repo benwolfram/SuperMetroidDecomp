@@ -39,7 +39,7 @@ function Layouts.map(worker, at: number, joined: boolean)
 	for _, exit in world.exits do
 		table.insert(exits, Common.exit(exit.room, exit.name))
 	end
-	local map = pool.maps[at]
+	local map = Maps.map(pool, at)
 	local leads, places = Maps.leadsIn(map, exits), Maps.placesOf(map)
 	local _, _, items = Generate.authored(world)
 	local laid = { leads = {}, items = {}, places = {}, shapes = {}, joined_at = {} }
@@ -82,6 +82,11 @@ function Layouts.lockedItems(worker)
 	end
 	table.sort(locked)
 	return locked
+end
+
+-- The function that makes a world, as the page runs it as a job (generate.luau).
+function Layouts.generator(_worker)
+	return Generate.run
 end
 
 return Layouts

@@ -88,7 +88,7 @@ internal static partial class Program
         var world = new World(scenes, files.Rooms, LogicNames(Path.Combine(modFolder, "randomizer", "logic.json")));
         var graph = new StartGraph(files.StartWays, world, files.Rooms);
         string held = File.Exists(making) ? making : output;
-        List<PoolMap> pool = File.Exists(held) ? MapPool.Read(File.ReadAllText(held)).Maps : [];
+        List<PoolMap> pool = File.Exists(held) ? MapPool.Read(File.ReadAllText(held)) : [];
         var seen = new HashSet<string>(pool.Select(Key), StringComparer.Ordinal);
         int first = seed ?? pool.Count;
         set_grad_enabled(false);
@@ -143,7 +143,7 @@ internal static partial class Program
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream))
-            WriteMap(writer, map, sorted: true);
+            WriteMap(writer, map);
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
@@ -151,36 +151,18 @@ internal static partial class Program
     {
         Directory.CreateDirectory(Path.GetDirectoryName(output)!);
         string temporary = output + ".writing";
-        using (var stream = File.Create(temporary))
-        {
-            using (var writer = new Utf8JsonWriter(stream))
-            {
-                writer.WriteStartObject();
-                writer.WriteStartObject("shapes");
-                foreach ((string room, string written) in RoomShapes.Written())
-                    writer.WriteString(room, written);
-                writer.WriteEndObject();
-                writer.WriteStartArray("maps");
-                foreach (PoolMap map in maps)
-                    WriteMap(writer, map, sorted: false);
-                writer.WriteEndArray();
-                writer.WriteEndObject();
-            }
-
-            stream.WriteByte((byte)'\n');
-        }
-
+        Dictionary<string, string> shapes = RoomShapes.Written().ToDictionary(shape => shape.Room, shape => shape.Written, StringComparer.Ordinal);
+        File.WriteAllText(temporary, MapPool.Of(shapes, maps).Serialize() + "\n", new UTF8Encoding(false));
         File.Move(temporary, output, overwrite: true);
     }
 
-    private static void WriteMap(Utf8JsonWriter writer, PoolMap map, bool sorted)
+    private static void WriteMap(Utf8JsonWriter writer, PoolMap map)
     {
         writer.WriteStartObject();
         foreach ((string name, Dictionary<string, string> values) in new[] { ("places", map.Places), ("leads", map.Leads) })
         {
             writer.WriteStartObject(name);
-            IEnumerable<KeyValuePair<string, string>> pairs = sorted ? values.OrderBy(pair => pair.Key, StringComparer.Ordinal) : values;
-            foreach ((string key, string value) in pairs)
+            foreach ((string key, string value) in values.OrderBy(pair => pair.Key, StringComparer.Ordinal))
                 writer.WriteString(key, value);
             writer.WriteEndObject();
         }

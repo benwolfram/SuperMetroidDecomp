@@ -49,6 +49,9 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     private ScreenLayer? _layer;
     private ModPart? _code;
     private ModeWorld? _world;
+
+    /// <summary>The jobs its code has run, stopped as it is left (<see cref="ModeJob.Stop"/>).</summary>
+    private readonly List<ModeJob> _jobs = [];
     private GameInput _input = GameInput.None;
     private GameMode? _next;
 
@@ -111,6 +114,9 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     public override void _ExitTree()
     {
         base._ExitTree();
+        foreach (ModeJob job in _jobs)
+            job.Stop();
+        _jobs.Clear();
         _code?.LetGo();
         _code = null;
     }
@@ -185,13 +191,18 @@ public partial class ScriptedMode(string path, IReadOnlyList<string> newGameFact
     /// <summary>
     /// Runs <paramref name="function"/> off the game's own thread, in a state of the code of its own, given the worker (what
     /// it reaches of the game: data files, the world and chance) and then <paramref name="given"/>. It goes on while this
-    /// does; a job that goes on too long is stopped by the player, as any code is.
+    /// does, and the game answers meanwhile; leaving this way to play stops it.
     /// </summary>
     /// <param name="function">The function, one its file returns: that state finds it there.</param>
     /// <param name="given">What it is given after the worker: numbers, booleans, text and tables of them.</param>
     /// <returns>The job, which says when it is done and what it gave.</returns>
     [ForMods]
-    private ModeJob RunJob(ModValue function, params ModValue[] given) => new(Code.Things, function, given, new ModeWorker(Session.Content, World()));
+    private ModeJob RunJob(ModValue function, params ModValue[] given)
+    {
+        var job = new ModeJob(Code.Things, function, given, new ModeWorker(Session.Content, World()));
+        _jobs.Add(job);
+        return job;
+    }
 
     /// <summary>Has the game it begins record <paramref name="fact"/> as it begins.</summary>
     /// <param name="fact">The fact, by its name: the game's own or one of your own.</param>

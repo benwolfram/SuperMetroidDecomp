@@ -255,7 +255,7 @@ It may read the content's data files as tables (`self:read_data("my_mode/setting
 that takes long is a job, run off the game's own thread: `self:run_job(Module.make, settings)` runs `Module.make(worker,
 settings)` in a state of the code of its own, where `worker` reads data, the world and chance as the mode does, and says how
 long the job has worked (`worker:seconds_spent()`); the mode asks `job:is_done()` on its updates and takes `job:result()`.
-A job's function is one its file returns. Numbers, booleans, text and tables of them pass to it and back.
+The game goes on while a job works, and leaving the way to play stops its jobs. A job's function is one its file returns. Numbers, booleans, text and tables of them pass to it and back.
 
 It begins its game with `self:begin_game(room, entry_point, layout)`. The layout, which may be left out, lays the world out
 anew: where every exit leads, what lies at every place an item does, where every room lies on the maps, and what stands at

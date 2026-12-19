@@ -277,10 +277,13 @@ Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#pr
   `fillers`, y de cuáles se coloca uno en cuanto hay sitio, `early_fillers`; dos que salen en ese orden, `in_order`, y dos
   que se cambian el puesto al azar, `traded`; y la parte de la munición encontrada con la que cuenta la lógica,
   `ammunition_counted`), y cuántas disposiciones y segundos de procesador puede tomar (`attempts`, `seconds`). Su
-  lógica es el `randomizer/logic.json` a su lado, los mapas de los que saca MAP, `randomizer/maps.json` (cada mapa: el
-  lugar de cada sala, `places`, como su sala y `área|columna|fila`, y adónde lleva cada salida que lleva a alguna
-  parte, `leads`, cada una como `sala|salida`, una sala nombrada por la ruta de su archivo dentro de `rooms/`
-  sin `.room`, como `crateria/landing_site`; una salida que no nombra no lleva a ninguna parte y se tapia; junto a los mapas, `shapes`, las celdas que una sala ocupa en ellos cuando no son las suyas, en filas de `#` y `.` separadas por `/`), y los
+  lógica es el `randomizer/logic.json` a su lado, los mapas de los que saca MAP, `randomizer/maps.json` (cada sala, área y
+  salida que nombran los mapas, una vez, `rooms`, `areas` y `exits`, una sala nombrada por la ruta de su archivo dentro de
+  `rooms/` sin `.room`, como `crateria/landing_site`, y una salida como `sala|salida`; cada mapa una línea de `maps`, que
+  las numera desde 0: el lugar de cada sala en el orden de `rooms`, como `área,columna,fila` separados por `/`, luego `;`,
+  luego adónde lleva cada salida en el orden de `exits`, como el número de la salida a la que lleva separados por `/`,
+  vacío donde no lleva a ninguna parte y se tapia; junto a los mapas, `shapes`, las celdas que una sala ocupa en ellos
+  cuando no son las suyas, en filas de `#` y `.` separadas por `/`), y los
   tiempos de la huida con que se cronometra un mundo de MAP, `randomizer/escape.json` (dónde empieza, `start`, y acaba,
   `ship`, cada uno una `room`, nombrada como los mapas nombran las salas, y una `exit`, y los `ways` de cada sala de una salida a otra, `from` y `to`, en `seconds`,
   la parte que el multiplicador no escala, `unscaled`, y las condiciones de Map Rando con que vale, `requires`). El creador de

@@ -127,7 +127,8 @@ function Checks.a_world_of_map_lays_the_rooms_as_a_map_of_the_pool_and_is_finish
 		laid[place.room] = place
 	end
 	local asAMap = false
-	for _, map in pool.maps do
+	for at = 1, #pool.maps do
+		local map = Maps.map(pool, at)
 		local all = true
 		for room, place in Maps.placesOf(map) do
 			local there = laid[room]
@@ -201,7 +202,8 @@ function Checks.every_map_of_the_pool_joins_into_one_map_of_the_world(worker)
 		end
 	end
 	local areas = table.concat(Common.sorted(zebes), ",")
-	for at, map in pool.maps do
+	for at = 1, #pool.maps do
+		local map = Maps.map(pool, at)
 		local ok, joined = pcall(Maps.offsets, world, Maps.leadsIn(map, exits), Maps.placesOf(map), pool.shapes)
 		Expect.isTrue(ok, "map " .. at .. " joins into one map: " .. tostring(joined))
 		Expect.equal(areas, table.concat(Common.keys(joined), ","), "on map " .. at .. " the areas joined")
@@ -225,7 +227,8 @@ function Checks.worlds_of_map_are_filled_whole_and_finishable(worker)
 	end
 	local wanted, made = 3, 0
 	local began = worker:seconds_spent()
-	for at, map in pool.maps do
+	for at = 1, #pool.maps do
+		local map = Maps.map(pool, at)
 		if made >= wanted then
 			break
 		end

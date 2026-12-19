@@ -271,7 +271,7 @@ static void tell(lua_State* L, char* error, int errorSize);
 static void run(lua_State* L, const char* name, const char* source, size_t length)
 {
     lua_CompileOptions options = {};
-    options.optimizationLevel = 1;
+    options.optimizationLevel = 2;
     options.debugLevel = 1;
     size_t size = 0;
     char* code = luau_compile(source, length, &options, &size);

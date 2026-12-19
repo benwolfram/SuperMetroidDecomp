@@ -716,7 +716,7 @@ export type SequenceCode = {
     [string]: any,
 }
 
--- Work a way to play's code has done off the game's own thread: one of its functions, run in a state of the code of its own that reaches only what it is given, the worker (mode worker), and the values it was given. A job that goes on long enough is stopped by the player as any code is (hung script), and fails as the code does.
+-- Work a way to play's code has done off the game's own thread: one of its functions, run in a state of the code of its own that reaches only what it is given, the worker (mode worker), and the values it was given. The game goes on while it works, so it is not code that hangs the game, whose notice (hung script) would stand over a game that answers: the player stops it by leaving the way to play that ran it (stop), and it fails there as stopped code does.
 export type Job = {
     -- Whether it is done: its function has given its result, or failed.
     --   Gives: Whether it is done.
@@ -796,7 +796,7 @@ export type Mode = {
     --   seed: What the numbers are drawn from.
     --   Gives: What draws them.
     random: (self: Mode, seed: number?) -> Random,
-    -- Runs `function` off the game's own thread, in a state of the code of its own, given the worker (what it reaches of the game: data files, the world and chance) and then `given`. It goes on while this does; a job that goes on too long is stopped by the player, as any code is.
+    -- Runs `function` off the game's own thread, in a state of the code of its own, given the worker (what it reaches of the game: data files, the world and chance) and then `given`. It goes on while this does, and the game answers meanwhile; leaving this way to play stops it.
     --   function: The function, one its file returns: that state finds it there.
     --   given: What it is given after the worker: numbers, booleans, text and tables of them.
     --   Gives: The job, which says when it is done and what it gave.

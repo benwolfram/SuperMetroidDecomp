@@ -15,7 +15,7 @@ namespace Game.Tests.Randomizer;
 /// </summary>
 internal static class RandomizerMod
 {
-    private static readonly string Release = RepositoryFolder.Of("Mods", "randomizer", "Release", "2.0.0");
+    private static readonly string Release = RepositoryFolder.Of("Mods", "randomizer", "Release", "2.0.1");
     private static readonly string Checks = RepositoryFolder.Of("Mods", "randomizer", "Tests");
 
     /// <summary>The game's content with the mod laid over it.</summary>
@@ -38,6 +38,26 @@ internal static class RandomizerMod
             int called = things.Code.Find(module, function) ?? throw new InvalidOperationException($"{file} gives no function \"{function}\".");
             Span<ModValue> told = new ModValue[1];
             return things.Code.Call(called, [ModValue.Of(things.Add(0, "worker", worker)), .. given], told) > 0 ? told[0] : ModValue.Nil;
+        }
+        finally
+        {
+            things.Code.Dispose();
+        }
+    }
+
+    /// <summary>The mod's job that makes a world (<c>generate.luau</c>), running, given <paramref name="given"/>, as its page runs it.</summary>
+    public static ModeJob Generating(params ModValue[] given)
+    {
+        ContentLibrary content = Content();
+        var worker = new ModeWorker(content, ModeWorld.Of(WorldIndex.Of(ProjectDefinition.Loaded, content), content));
+        var things = new ModThings("randomizer", Source, static (_, _) => { });
+        try
+        {
+            int module = things.Code.Require("tests/layouts.luau");
+            int generator = things.Code.Find(module, "generator") ?? throw new InvalidOperationException("tests/layouts.luau gives no function \"generator\".");
+            Span<ModValue> told = new ModValue[1];
+            things.Code.Call(generator, [ModValue.Nil], told);
+            return new ModeJob(things, told[0], given, worker);
         }
         finally
         {

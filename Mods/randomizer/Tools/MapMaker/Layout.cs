@@ -906,6 +906,11 @@ internal sealed class Layout
                 leads[$"{PoolMap.NameOf(exits[exit].Room)}|{exits[exit].Name}"] = $"{PoolMap.NameOf(exits[all[exit]].Room)}|{exits[all[exit]].Name}";
         }
 
-        return new PoolMap { Places = new Dictionary<string, string>(places, StringComparer.Ordinal), Leads = new Dictionary<string, string>(leads, StringComparer.Ordinal) };
+        var map = new PoolMap();
+        foreach ((string room, string place) in places)
+            map.Places[room] = place;
+        foreach ((string exit, string to) in leads)
+            map.Leads[exit] = to;
+        return map;
     }
 }

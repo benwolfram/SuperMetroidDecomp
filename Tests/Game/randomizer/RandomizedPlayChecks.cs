@@ -27,6 +27,30 @@ public sealed class RandomizedPlayChecks
     }
 
     /// <summary>
+    /// A job is stopped where it is as the way to play that ran it is left: the world of MAP the Randomizer is making,
+    /// stopped as the player goes back from its page, fails there, stopped, and does not go on to the end. A job is not
+    /// watched as code that hangs the game, whose notice stood over the page saying it was making the game, and was
+    /// stopped by a touch of the screen on a phone (the report of 2026-12-19 that the randomizer was "tweaking").
+    /// </summary>
+    [Check]
+    public void AJobIsStoppedWhereItIsWhenItsWayToPlayIsLeft()
+    {
+        Rebirth.Scripting.ModValue chosen = Rebirth.Scripting.ModValue.Of([
+            new(Rebirth.Scripting.ModValue.Of("items"), Rebirth.Scripting.ModValue.Of(true)),
+            new(Rebirth.Scripting.ModValue.Of("rooms"), Rebirth.Scripting.ModValue.Of("map")),
+            new(Rebirth.Scripting.ModValue.Of("objectives"), Rebirth.Scripting.ModValue.Of("none")),
+            new(Rebirth.Scripting.ModValue.Of("difficulty"), Rebirth.Scripting.ModValue.Of("easy")),
+            new(Rebirth.Scripting.ModValue.Of("seed"), Rebirth.Scripting.ModValue.Of(5.0)),
+        ]);
+        Menus.ModeJob job = RandomizerMod.Generating(chosen);
+        job.Stop();
+        while (!job.IsOver)
+            System.Threading.Thread.Sleep(1);
+        Expect.True(job.FailedWith?.Message.Contains("stopped by the player", StringComparison.Ordinal) == true,
+            $"it was stopped, not {(job.FailedWith is { } failed ? failed.Message : "made to the end")}");
+    }
+
+    /// <summary>
     /// A world of MAP clamps Samus's place within her screen arriving through a sand entry, as Map Rando does (#4948):
     /// Botwoon's right quicksand, joined to East Sand Hole's sand fall as a randomizer map joins them, lets her through 80
     /// pixels into its screen, where East Sand Hole has rock between its shafts; she arrives at 101, the least of Map

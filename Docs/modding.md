@@ -275,11 +275,13 @@ find newer versions in your repository.
   `late`, and the one that comes `last`; which fill a place that opens nothing, `fillers`, and one of which is placed as soon
   as there is room, `early_fillers`; two that come in that order, `in_order`, and two that trade places at random, `traded`;
   and the share of the ammunition found that the logic counts on, `ammunition_counted`), and how many layouts and seconds of processor time it may take (`attempts`, `seconds`). Its logic is
-  `randomizer/logic.json` beside it, the maps MAP draws from `randomizer/maps.json` (each map: every room's place,
-  `places`, as its room and `area|column|row`, and where every exit that leads anywhere leads, `leads`, each as
-  `room|exit`, a room named by its file's path within `rooms/` without `.room`, as `crateria/landing_site`;
-  an exit it names not leads nowhere and is walled up; beside the maps, `shapes`, the cells a room takes on them where they
-  are not its own, as rows of `#` and `.` parted by `/`), and the escape's timings a world of MAP is timed
+  `randomizer/logic.json` beside it, the maps MAP draws from `randomizer/maps.json` (every room, area and exit the maps
+  name, once, `rooms`, `areas` and `exits`, a room named by its file's path within `rooms/` without `.room`, as
+  `crateria/landing_site`, and an exit as `room|exit`; each map one line of `maps`, which numbers those from 0: every
+  room's place in the order of `rooms`, as `area,column,row` parted by `/`, then `;`, then where every exit leads in the
+  order of `exits`, as the number of the exit it leads to parted by `/`, empty where it leads nowhere and is walled up;
+  beside the maps, `shapes`, the cells a room takes on them where they are not its own, as rows of `#` and `.` parted by
+  `/`), and the escape's timings a world of MAP is timed
   by, `randomizer/escape.json` (where it begins, `start`, and ends, `ship`, each a `room`, named as the maps name rooms, and an `exit`, and each room's
   `ways` from one exit to another, `from` and `to`, in `seconds`, the share the multiplier does not scale, `unscaled`,
   and Map Rando's conditions it holds under, `requires`). The map maker beside the mod (`Mods/randomizer/Tools/MapMaker`)
