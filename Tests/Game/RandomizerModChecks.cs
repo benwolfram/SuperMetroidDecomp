@@ -31,5 +31,9 @@ public sealed class RandomizerModChecks
     [Check]
     public void Doors() => Run("doors.luau");
 
+    /// <summary>The page of features: the rooms are laid out anew only with the items placed anew (#5270).</summary>
+    [Check]
+    public void Page() => Run("page.luau");
+
     private static void Run(string file) => Expect.Equal("", string.Join("\n", RandomizerMod.RunChecks(file)), $"{file}: its checks");
 }

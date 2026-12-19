@@ -15,7 +15,7 @@ namespace Game.Tests.Randomizer;
 /// </summary>
 internal static class RandomizerMod
 {
-    private static readonly string Release = RepositoryFolder.Of("Mods", "randomizer", "Release", "2.0.1");
+    private static readonly string Release = RepositoryFolder.Of("Mods", "randomizer", "Release", "2.0.2");
     private static readonly string Checks = RepositoryFolder.Of("Mods", "randomizer", "Tests");
 
     /// <summary>The game's content with the mod laid over it.</summary>

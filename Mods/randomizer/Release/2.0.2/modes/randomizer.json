@@ -1,0 +1,5 @@
+{
+  "name": "Randomizer",
+  "description": "Randomizes a new file: where its items lie, how the doors between its areas join, and where its rooms lie on a map made as Map Rando makes its own. Every world is proven finishable.",
+  "code": "randomizer/page.luau"
+}
