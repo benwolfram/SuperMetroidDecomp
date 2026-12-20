@@ -35,16 +35,22 @@
    "leads_to_exit": "ToEarlySupers",
    "arrival_offset": [40, 40]
   },
+  "HiddenTop": {
+   "kind": "hidden_area",
+   "hides": [[0, 0, 768, 256]],
+   "reveals": [[64, 128, 16, 160], [656, 144, 48, 144]],
+   "remembered_as": "early_supers_hidden_top"
+  },
   "HiddenLeftShaft": {
    "kind": "hidden_area",
-   "hides": [[64, 128, 16, 160]],
+   "hides": [[64, 256, 16, 32]],
    "reveals": [[64, 128, 16, 160]],
    "cover_from": [80, 256, 32, 32],
    "remembered_as": "early_supers_hidden_left_shaft"
   },
   "HiddenRightShaft": {
    "kind": "hidden_area",
-   "hides": [[656, 144, 48, 144]],
+   "hides": [[656, 256, 48, 32]],
    "reveals": [[656, 144, 48, 144]],
    "cover_from": [720, 256, 32, 32],
    "remembered_as": "early_supers_hidden_right_shaft"

@@ -341,11 +341,13 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // Big Pink by the Charge Beam's way in (#5310), Samus in the passage left of the block that is broken to get in, and
-        // further back along it: the shaft beyond the block.
-        ("bigpink_chargeblock", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 664, 1676, Facing.Right, false, 90),
-        ("bigpink_chargeback", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 608, 1676, Facing.Right, false, 90),
-        ("bigpink_chargein", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 728, 1676, Facing.Right, false, 90),
+        // Early Supers come into by each door, the HUD as it is shown by default (#5309): its top row, hidden until Samus is
+        // past the first block on the upper right; and on the floor under the left shaft and under the right one.
+        ("early_supers_left", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", -1, -1, Facing.Right, false, 90),
+        ("early_supers_right", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", -1, -1, Facing.Left, false, 90),
+        ("early_supers_underleft", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", 100, 340, Facing.Right, false, 60),
+        ("early_supers_underright", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", 680, 340, Facing.Left, false, 60),
+        ("early_supers_inright", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", 690, 250, Facing.Left, false, 60),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
