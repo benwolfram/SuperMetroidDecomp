@@ -440,6 +440,10 @@
     ]
    }
   },
+  "ShownToDisplay1x1": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 256]
+  },
   "Backdrop": {
    "kind": "backdrop",
    "picture": "backdrops/{graphics}/crateria_mechanical.png",
