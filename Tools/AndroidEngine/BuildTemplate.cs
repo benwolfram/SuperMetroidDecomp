@@ -1,5 +1,7 @@
 // Makes the Android build template a Godot project of the repository exports from (its .rebirth-engine/android_source.zip,
 // which its Android presets name): Godot's own, with the game's Android engine in it in place of Godot's (#4796, #4818),
+// and the classes of the Java library built with it in place of Godot's (#5245), so the engine and the Java it calls are
+// of one branch,
 // and the game's activity started once (singleTask). An Android export is never built on Godot's own engine: the game,
 // its diagnostic and its checks run on the engine players get. See Docs/releases.md.
 //
@@ -20,14 +22,24 @@ return BuildTemplate.Start(args);
 internal static class BuildTemplate
 {
     /// <summary>The fork's release of the engine, and the fork.</summary>
-    private const string Release = "rebirth-4.7.2-android-engine-10", Fork = "MrJackSpade/godot";
+    private const string Release = "rebirth-4.7.2-android-engine-13", Fork = "MrJackSpade/godot";
 
     /// <summary>The profile the engine was built with, beside its libraries in the release.</summary>
     private const string Profile = "rebirth.gdbuild";
 
-    /// <summary>The engine's libraries, and the library package of the template they go into, for arm64.</summary>
-    private static readonly string[] Libraries = ["libgodot_android.so", "libc++_shared.so"];
-    private const string Package = "libs/release/godot-lib.template_release.aar", InPackage = "jni/arm64-v8a/";
+    /// <summary>The library package of the template the release's files go into.</summary>
+    private const string Package = "libs/release/godot-lib.template_release.aar";
+
+    /// <summary>
+    /// The release's files the package takes, by the entries they replace: the engine's libraries for arm64, and the classes
+    /// of the Java library built from the engine's branch, which the engine calls (#5245).
+    /// </summary>
+    private static readonly Dictionary<string, string> InPackage = new(StringComparer.Ordinal)
+    {
+        ["jni/arm64-v8a/libgodot_android.so"] = "libgodot_android.so",
+        ["jni/arm64-v8a/libc++_shared.so"] = "libc++_shared.so",
+        ["classes.jar"] = "classes.jar",
+    };
 
     /// <summary>
     /// The template's manifest, and how it starts the game's activity: Godot's singleInstancePerTask gives a launcher that
@@ -72,7 +84,7 @@ internal static class BuildTemplate
                 byte[] template = Rewrite(File.ReadAllBytes(source), swap.Replace);
                 swap.Check();
                 File.WriteAllBytes(output, template);
-                Console.WriteLine($"Android build template written to {output}: {string.Join(", ", Libraries)} from {Release}, the game's activity singleTask.");
+                Console.WriteLine($"Android build template written to {output}: {string.Join(", ", InPackage.Values)} from {Release}, the game's activity singleTask.");
             }
             catch
             {
@@ -87,10 +99,10 @@ internal static class BuildTemplate
         }
     }
 
-    /// <summary>Downloads the engine's release into <paramref name="folder"/> and gives its libraries, every file checked.</summary>
+    /// <summary>Downloads the engine's release into <paramref name="folder"/> and gives the files the package takes, every file checked.</summary>
     private static Dictionary<string, byte[]> Fetch(string folder)
     {
-        string[] names = [.. Libraries, Profile];
+        string[] names = [.. InPackage.Values, Profile];
         var download = new ProcessStartInfo("gh") { UseShellExecute = false, RedirectStandardError = true };
         foreach (string argument in (string[])["release", "download", Release, "--repo", Fork, "--dir", folder, "--clobber"])
             download.ArgumentList.Add(argument);
@@ -118,10 +130,10 @@ internal static class BuildTemplate
 
         if (!File.ReadAllBytes(Path.Combine(folder, Profile)).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(Folder(), Profile))))
             throw new InvalidDataException($"{Release} was built with another profile than Tools/AndroidEngine/{Profile}.");
-        return Libraries.ToDictionary(name => name, name => File.ReadAllBytes(Path.Combine(folder, name)), StringComparer.Ordinal);
+        return InPackage.Values.ToDictionary(name => name, name => File.ReadAllBytes(Path.Combine(folder, name)), StringComparer.Ordinal);
     }
 
-    /// <summary>What the template's entries become: the engine's libraries in its library package, and its manifest's activity started once.</summary>
+    /// <summary>What the template's entries become: the release's files in its library package, and its manifest's activity started once.</summary>
     private sealed class Swap(Dictionary<string, byte[]> ours)
     {
         private readonly List<string> _swapped = [];
@@ -133,10 +145,10 @@ internal static class BuildTemplate
             {
                 return Rewrite(data, (inner, bytes) =>
                 {
-                    if (!inner.StartsWith(InPackage, StringComparison.Ordinal) || !ours.TryGetValue(inner[InPackage.Length..], out byte[]? library))
+                    if (!InPackage.TryGetValue(inner, out string? file))
                         return bytes;
-                    _swapped.Add(inner[InPackage.Length..]);
-                    return library;
+                    _swapped.Add(inner);
+                    return ours[file];
                 });
             }
 
@@ -150,11 +162,11 @@ internal static class BuildTemplate
             return Encoding.UTF8.GetBytes(text.Replace(GodotLaunch, GameLaunch, StringComparison.Ordinal));
         }
 
-        /// <summary>Every library went in once, and the manifest was there.</summary>
+        /// <summary>Every file of the release went in once, and the manifest was there.</summary>
         public void Check()
         {
-            if (!_swapped.Order(StringComparer.Ordinal).SequenceEqual(Libraries.Order(StringComparer.Ordinal)))
-                throw new InvalidDataException($"The template's {Package} should hold each of {string.Join(", ", Libraries)} once for arm64; it held {string.Join(", ", _swapped)}.");
+            if (!_swapped.Order(StringComparer.Ordinal).SequenceEqual(InPackage.Keys.Order(StringComparer.Ordinal)))
+                throw new InvalidDataException($"The template's {Package} should hold each of {string.Join(", ", InPackage.Keys)} once; it held {string.Join(", ", _swapped)}.");
             if (!_manifest)
                 throw new InvalidDataException($"The template has no {Manifest}.");
         }

@@ -1,4 +1,4 @@
-<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.6">
+<Project Sdk="Godot.NET.Sdk/4.7.2-rebirth.7">
   <!-- The checks on an Android device (#4815): a recorded movie played through the game on the device's own GPU and runtime,
        as the game's Android package runs (Tests/android-movie.ps1). The shared engine, the game and the checks' movies are
        folders of its res:// (project.godot, filesystem/resource_folders); it compiles only what the movie needs of them.
