@@ -113,12 +113,20 @@ nor Direct3D 12), so the workflow fetches each as Godot's own CI does, and a fet
 **Where it is built.** A pushed `rebirth-<Godot version>-windows-template-<n>` tag runs the fork's `rebirth_desktop_templates.yml`, which builds
 it on a Windows runner and publishes it with its SHA-256 as the tag's release.
 
-**How the game uses it.** `Tools/Release` names the release (`DESKTOP_TEMPLATES`), and
+**How the game uses it.** `Tools/WindowsTemplate/release.txt` names the release, and
 `fetch-template windows` fetches it into `godot/.rebirth-engine` and checks it against
 `tools/windows-template/template.sha256`. The Windows preset names that file as its release template
 (`custom_template/release` in `export_presets.cfg`), so a Windows export without it fails: it is never built on
 Godot's own template. Its debug template names a file the fork does not publish, so a debug export fails too. A new template: tag the fork, then name the
-release in `Tools/Release` and put its sum in `template.sha256`.
+release in `release.txt` and put its sum in `template.sha256`.
+
+**Each branch names its own releases.** The release workflow and its tools are the public repository's main's, run for
+every branch, but the fork's releases a branch builds on are named in the branch, each in `release.txt` beside the sums it
+is checked against (the desktop templates', the Android engine's and the Gradle dependencies'), and the editor is the
+release the branch's packages were built with (`Godot.NET.Sdk/<Godot version>-rebirth.<n>` is
+`rebirth-<Godot version>-editor-<n>`). So moving main to new builds leaves every release branch on the builds it was
+made with. The tools once named the releases themselves, and moving main to new ones failed every release branch whose
+sums were of the old (#5341).
 
 ### The Linux AppImage (#4966)
 
@@ -153,7 +161,7 @@ game compiled ahead of time asks for the runner's newer glibc in any case, #4708
 **Where it is built.** A pushed `rebirth-<Godot version>-linux-template-<n>` tag runs the fork's `rebirth_linux_template.yml`,
 which builds it in that image and publishes it with its SHA-256, and the glibc it needs, as the tag's release.
 
-**How the game uses it.** As the Windows one: `DESKTOP_TEMPLATES` names each machine's release, `fetch-template linux`
+**How the game uses it.** As the Windows one: `release.txt` in each machine's folder names its release, `fetch-template linux`
 (x86_64) and `fetch-template linux-arm64` fetch it into `godot/.rebirth-engine` and check it against
 `tools/linux-template/template.sha256` and `tools/linux-arm64-template/template.sha256`, and each Linux preset names its
 file as its release template; its debug template names a file the fork does not publish.
@@ -169,11 +177,11 @@ small files from a runner's shared address, they met Maven Central's rate limit 
 release uses, and publishes what Gradle fetched (`caches/modules-2`, `wrapper/dists`) as `android-gradle.tar.gz`, with
 its SHA-256. Gradle's daemon log is followed into that job as it runs, so a download waited out shows as it happens.
 
-**How the game uses it.** `Tools/Release` names the release (`ANDROID_GRADLE_RELEASE`), and
+**How the game uses it.** `Tools/AndroidGradle/release.txt` names the release, and
 `install-android-gradle` fetches it, checks it against `tools/android-gradle/gradle.sha256`, unpacks it into the Gradle
 home and puts an init script there that runs every build offline. A dependency the archive lacks fails the build at once,
 naming it. A new Godot release, a change of the Android preset that needs other dependencies, or a missing one: run the
-workflow again, then name the new release in `Tools/Release` and put its sum in `gradle.sha256`.
+workflow again, then name the new release in `release.txt` and put its sum in `gradle.sha256`.
 
 ### The Android game's engine (#4818)
 
@@ -215,7 +223,8 @@ use, and seven changes to Godot's code, below.
   from the branch (`classes.jar`, #5245), the profile and their SHA-256 sums.
 
 **How the game uses it.**
-- `Tools/Release` names the release (`ANDROID_ENGINE_RELEASE`) and `prepare-android-template` fetches it.
+- `Tools/AndroidEngine/release.txt` names the release, which `prepare-android-template` and
+  `Tools/AndroidEngine/BuildTemplate.cs` fetch.
 - It checks each file against `tools/android-engine/engine.sha256`, and requires the release's profile to be
   byte for byte the repository's `tools/android-engine/rebirth.gdbuild`.
 - It then swaps the two libraries and the Java library's classes into a copy of the export templates'
@@ -259,7 +268,7 @@ dotnet run tools/android-engine/BuildProfile.cs -- godot godot/.godot/mono/temp/
 only there. To take it in:
 1. Write the profile again.
 2. Commit it to the fork's branch and push a new `rebirth-4.7.2-android-engine-N` tag.
-3. Name that release in `Tools/Release`, and put its sums in `engine.sha256`.
+3. Name that release in `Tools/AndroidEngine/release.txt`, and put its sums in `engine.sha256`.
 
 **Moving to a new Godot release** means a new branch from that release, the editor's tables in `BuildProfile.cs`
 compared with its `editor_build_profile.cpp`, and the template folder `GODOT_TEMPLATES`.
@@ -310,7 +319,8 @@ once. Godot's own version stays `4.7.2.stable`, by which the editor finds its ex
 source, and every Godot project names the SDK at that version (`Godot.NET.Sdk/4.7.2-rebirth.7`) and its own
 `TargetFramework`: the editor rewrites a project file whose SDK is not its own or that names no target framework
 itself. The editor goes where `GODOT4_BIN` names it, at user scope. A new editor: tag the fork, put the release's
-packages in `Game/packages` in place of the last ones, name their version in the projects, and install the editor.
+packages in `Game/packages` in place of the last ones, name their version in the projects, and install the editor. The
+release workflow takes the editor the projects' SDK names (`release.py layout`).
 
 **Moving to a new Godot release** means a new branch from that release with these changes, and a tag of that version.
 

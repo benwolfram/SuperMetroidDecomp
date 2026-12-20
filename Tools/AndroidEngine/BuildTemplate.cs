@@ -1,13 +1,12 @@
 // Makes the Android build template a Godot project of the repository exports from (its .rebirth-engine/android_source.zip,
 // which its Android presets name): Godot's own, with the game's Android engine in it in place of Godot's (#4796, #4818),
-// and the classes of the Java library built with it in place of Godot's (#5245), so the engine and the Java it calls are
-// of one branch,
-// and the game's activity started once (singleTask). An Android export is never built on Godot's own engine: the game,
-// its diagnostic and its checks run on the engine players get. See Docs/releases.md.
+// the classes of the Java library built with it in place of Godot's (#5245), so the engine and the Java it calls are of
+// one branch, and the game's activity started once (singleTask). An Android export is never built on Godot's own engine:
+// the game, its diagnostic and its checks run on the engine players get. See Docs/releases.md.
 //
-// The engine is the release of our fork named below, its files checked against engine.sha256 beside this file, and the
-// profile it was built with checked to be the repository's own (rebirth.gdbuild), so the engine leaves out only what the
-// game does not use. A template half made is not left for an export to build from.
+// The engine is the release of our fork that release.txt beside this file names, its files checked against engine.sha256
+// there, and the profile it was built with checked to be the repository's own (rebirth.gdbuild), so the engine leaves out
+// only what the game does not use. A template half made is not left for an export to build from.
 //
 //   dotnet run --file Tools/AndroidEngine/BuildTemplate.cs -- <Godot's android_source.zip> <the template to write>
 using System.Diagnostics;
@@ -21,8 +20,14 @@ return BuildTemplate.Start(args);
 
 internal static class BuildTemplate
 {
-    /// <summary>The fork's release of the engine, and the fork.</summary>
-    private const string Release = "rebirth-4.7.2-android-engine-13", Fork = "MrJackSpade/godot";
+    /// <summary>The fork.</summary>
+    private const string Fork = "MrJackSpade/godot";
+
+    /// <summary>
+    /// The fork's release of the engine the branch builds on, as release.txt beside this file names it: the one name the
+    /// release's tools read too, beside the sums it is checked against (#5341).
+    /// </summary>
+    private static readonly string Release = File.ReadAllText(Path.Combine(Folder(), "release.txt")).Trim();
 
     /// <summary>The profile the engine was built with, beside its libraries in the release.</summary>
     private const string Profile = "rebirth.gdbuild";
