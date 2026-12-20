@@ -156,6 +156,7 @@ public partial class CeresShaft : RoomSequence
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
             (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
             (_thrownTo, _swings, _pull) = (0, -1, FastPull);
+            _lift = -1;
             LeaveLevelStep(room.Session);
         }
 
@@ -179,7 +180,12 @@ public partial class CeresShaft : RoomSequence
             // The countdown stands still while the elevator has her, and still shows.
             escape.ShowsWhileHeld = true;
             escape.Depart(LandingRoom, LandingEntry);
+            if (Game.Effects.CeresExplore.Lift)
+                _lift = 0;
         }
+
+        if (_lift >= 0)
+            Lift(room);
 
         if (_hold > 0)
             _hold--;
@@ -350,6 +356,40 @@ public partial class CeresShaft : RoomSequence
 
     /// <summary>EXPLORATION ONLY: the pieces blasts tear out of the shaft's walls.</summary>
     private Game.Effects.WallRubble? _rubble;
+
+    /// <summary>EXPLORATION: how long the elevator has been lifting her away, or less than nothing before it has her.</summary>
+    private int _lift = -1;
+
+    private Engine.Actors.Components.TimelinePlayer? _liftPad;
+
+    /// <summary>
+    /// EXPLORATION: the elevator lifts her away as her arrival lowered her, backwards: she turns to face the screen, the
+    /// arrival's pad lights up under her and, after a moment, carries her up out of the shaft, faster as it goes.
+    /// </summary>
+    private void Lift(Room room)
+    {
+        Player samus = room.Player;
+        var pad = room.GetNode<Engine.Actors.Components.ActorVisual>("ArrivalPad");
+        if (_lift++ == 0)
+        {
+            samus.ChangeState(new FacingForwardState());
+            pad.Bind(room.Content);
+            RoomDepth.Stand(pad, Standing.Foremost);
+            _liftPad = new Engine.Actors.Components.TimelinePlayer(Engine.Shared.FrameTimeline.Read(room.Content, "objects/ceres_arrival_pad.json"));
+            pad.SetShown(true);
+        }
+
+        _liftPad!.Step();
+        pad.Show(_liftPad.Shown);
+        const int waits = 24;
+        if (_lift > waits)
+        {
+            int up = 1 + (_lift - waits) / 16;
+            samus.Position = new PixelPosition(samus.Position.X, samus.Position.Y - Pixels.FromWhole(up));
+        }
+
+        pad.Position = new Vector2(samus.Position.X.Whole, samus.Position.Y.Whole + 25);
+    }
 
     /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
     private static double Strain(Room room)

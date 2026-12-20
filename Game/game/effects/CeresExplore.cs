@@ -31,6 +31,9 @@ public static class CeresExplore
     /// <summary>Each blast tears chunks out of the shaft's walls, with the door's explosion, in place of sparks.</summary>
     public static bool Rubble => Asked.Contains("rubble", StringComparison.Ordinal);
 
+    /// <summary>The elevator lifts Samus away as she leaves: she turns to face the screen, and the arrival's pad carries her up.</summary>
+    public static bool Lift => Asked.Contains("lift", StringComparison.Ordinal);
+
     /// <summary>Ceres's great blast breaks the station into tumbling pieces, with a shockwave, a shake and blasts among the wreck.</summary>
     public static bool Wreck => Asked.Contains("wreck", StringComparison.Ordinal);
 

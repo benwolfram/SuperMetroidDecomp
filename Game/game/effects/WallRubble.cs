@@ -116,6 +116,7 @@ public partial class WallRubble : Node2D
         for (int tries = 0; tries < 6 && _room.Terrain.IsSolidIn(new PixelRect((int)x + (left ? 0 : -40), (int)y - 8, 40, 48), SlopeTreatment.Ignore); tries++)
             y -= 24;
         Tear(x, y, way, _blasts);
+        Scatter(x, y, way, strength);
         Play(_explosion!, new Vector2(x - way * 2, y));
         int count = strength >= 1 ? 5 : 3;
         for (int each = 0; each < count; each++)
@@ -142,6 +143,7 @@ public partial class WallRubble : Node2D
     /// <summary>Moves everything on by one update.</summary>
     public void Step()
     {
+        StepSpecks();
         if (_room is null)
             return;
         for (int each = _flying.Count - 1; each >= 0; each--)
@@ -312,6 +314,124 @@ public partial class WallRubble : Node2D
             {
                 if (fineX >= 0 && fineY >= 0 && fineX < image.GetWidth() && fineY < image.GetHeight())
                     image.SetPixel(fineX, fineY, colour(new Vector2I(fineX, fineY)) with { A = 1 });
+            }
+        }
+    }
+
+    private enum Kind
+    {
+        Grit,
+        Spark,
+        Smoke,
+    }
+
+    private sealed class Speck
+    {
+        public Kind Kind;
+        public Vector2 At, Velocity;
+        public Color Colour;
+        public int Age, Lasts;
+        public float Size;
+    }
+
+    private readonly List<Speck> _specks = [];
+
+    /// <summary>
+    /// What a blast throws off besides its chunks, all from a fixed spread turned a little each blast: grit, pixels of
+    /// the very tiles it tore out, spraying from the wall and falling; sparks, flying fast and burning out; and smoke
+    /// that rolls out of the hole, spreading and rising as it thins.
+    /// </summary>
+    private void Scatter(float x, float y, int way, float strength)
+    {
+        for (int each = 0; each < 36; each++)
+        {
+            int seed = _blasts * 31 + each * 7;
+            float angle = -1.25f + seed % 13 * 0.2f;
+            float speed = (0.8f + seed % 7 * 0.35f) * (0.7f + 0.3f * strength);
+            // The grit is the wall's own colour where it was torn from, sampled about the hole.
+            Color colour = _original is null ? _shadow : Inside((Vector2I)((new Vector2(x - way * (2 + seed % 10), y - 6 + seed % 13) - _pictureAt) * _fine));
+            _specks.Add(new Speck
+            {
+                Kind = Kind.Grit, At = new Vector2(x, y - 4 + seed % 9) - _origin, Colour = colour,
+                Velocity = new Vector2(way * Mathf.Cos(angle), Mathf.Sin(angle)) * speed, Lasts = 40 + seed % 30, Size = 1 + seed % 3,
+            });
+        }
+
+        for (int each = 0; each < 18; each++)
+        {
+            int seed = _blasts * 17 + each * 11;
+            float angle = -1.4f + seed % 15 * 0.19f;
+            float speed = 2.2f + seed % 5 * 0.6f;
+            _specks.Add(new Speck
+            {
+                Kind = Kind.Spark, At = new Vector2(x, y) - _origin, Colour = new Color(1, 0.85f, 0.45f),
+                Velocity = new Vector2(way * Mathf.Cos(angle), Mathf.Sin(angle)) * speed, Lasts = 12 + seed % 14, Size = 1,
+            });
+        }
+
+        for (int each = 0; each < 5; each++)
+        {
+            int seed = _blasts * 13 + each * 5;
+            _specks.Add(new Speck
+            {
+                Kind = Kind.Smoke, At = new Vector2(x + way * (3 + each * 3), y - 2 + seed % 7 - 3) - _origin,
+                Colour = _shadow.Lerp(new Color(0.7f, 0.66f, 0.64f), 0.7f),
+                Velocity = new Vector2(way * (0.35f + seed % 3 * 0.12f), -0.15f - seed % 4 * 0.06f), Lasts = 60 + seed % 30, Size = 3 + seed % 3,
+            });
+        }
+    }
+
+    private void StepSpecks()
+    {
+        for (int each = _specks.Count - 1; each >= 0; each--)
+        {
+            Speck speck = _specks[each];
+            if (++speck.Age >= speck.Lasts)
+            {
+                _specks.RemoveAt(each);
+                continue;
+            }
+
+            switch (speck.Kind)
+            {
+                case Kind.Grit:
+                    speck.Velocity += new Vector2(0, Gravity);
+                    break;
+                case Kind.Spark:
+                    speck.Velocity = speck.Velocity * 0.93f + new Vector2(0, Gravity * 0.5f);
+                    break;
+                default:
+                    speck.Velocity *= 0.97f;
+                    speck.Size += 0.12f;
+                    break;
+            }
+
+            speck.At += speck.Velocity;
+        }
+
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        foreach (Speck speck in _specks)
+        {
+            float left = 1 - speck.Age / (float)speck.Lasts;
+            // Drawn on the game's pixels: whole pixels, smoke in flat rounds.
+            Vector2 at = speck.At.Floor();
+            switch (speck.Kind)
+            {
+                case Kind.Smoke:
+                    DrawCircle(at, Mathf.Round(speck.Size), speck.Colour with { A = 0.8f * left });
+                    break;
+                case Kind.Spark:
+                    // A spark draws its streak: where it was a moment ago to where it is, cooling to red as it dies.
+                    Color hot = speck.Colour.Lerp(new Color(0.9f, 0.25f, 0.1f), 1 - left);
+                    DrawLine(at, (speck.At - speck.Velocity * 1.5f).Floor(), hot, 1);
+                    break;
+                default:
+                    DrawRect(new Rect2(at, Vector2.One * speck.Size), speck.Colour with { A = Mathf.Min(1, left * 3) });
+                    break;
             }
         }
     }
