@@ -44,6 +44,12 @@ public sealed class ShownView
     /// <summary>Whether the room shows nothing lower than the camera's own view can reach.</summary>
     private bool _hidesBelowViewRest;
 
+    /// <summary>
+    /// Whether the stretch across is read from the row of screens the middle of the view is in alone
+    /// (<see cref="ReadAcrossFromMiddleRow"/>), not from every row the view is in.
+    /// </summary>
+    private bool _acrossFromMiddleRow;
+
     /// <summary>The room's screens whose closing wins over another's (<see cref="EnterRoom"/>), by column and row.</summary>
     private HashSet<Vector2I> _priority = [];
 
@@ -155,6 +161,7 @@ public sealed class ShownView
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
         (_cells, _columns, _rows, _viewOnly, _hidesBelowViewRest, _againstRight, _againstBottom) = (cells, columns, rows, viewOnly, hidesBelowViewRest, againstRight, againstBottom);
         _priority = [.. priority];
+        _acrossFromMiddleRow = false;
         _closedToDisplay.Clear();
         _shownToDisplay.Clear();
         _shownFromTop.Clear();
@@ -189,6 +196,14 @@ public sealed class ShownView
     /// it, the display glides. A room entered has none.
     /// </summary>
     public void ShowFromTop(Vector2I screen) => _shownFromTop.Add(screen);
+
+    /// <summary>
+    /// Reads the stretch across from the row of screens the middle of the camera's view is in alone, for as long as the
+    /// room is played (<see cref="Room.ShownAcrossFromMiddleRow"/>): in a room whose rows open differently above and below
+    /// a floor the view straddles, a jump that lifts the view's top into the row above no longer widens what the display
+    /// may show across, and the display no longer slides as Samus jumps (West Ocean's way under the ground, #5349).
+    /// </summary>
+    public void ReadAcrossFromMiddleRow() => _acrossFromMiddleRow = true;
 
     /// <summary>
     /// Holds the room shown so far from where the camera alone puts it, whatever the room and the camera say, until let
@@ -322,7 +337,9 @@ public sealed class ShownView
         // A closed screen with priority beside a stretch counts in the lines the display shows, not the camera's view.
         int shownTop = Camera.ScreenOf(shown.Top), shownBottom = Camera.ScreenOf(shown.Bottom - 1);
         int shownLeft = Camera.ScreenOf(shown.Left), shownRight = Camera.ScreenOf(shown.Right - 1);
-        Stretch across = Run(view.Left, view.Left + view.Width, left, right, _columns, column => AnyOpen(column, top, bottom, across: true),
+        int middleRow = Camera.ScreenOf(view.Top + view.Height / 2);
+        (int acrossTop, int acrossBottom) = _acrossFromMiddleRow ? (middleRow, middleRow) : (top, bottom);
+        Stretch across = Run(view.Left, view.Left + view.Width, left, right, _columns, column => AnyOpen(column, acrossTop, acrossBottom, across: true),
             last => (last + 1) * Camera.Screen, column => AnyPriority(column, shownTop, shownBottom, across: true));
         // In a room that hides what lies below the camera's rest, a screen counts down only in the column the camera
         // itself checks as it goes down: the view goes no lower than that column lets it, whatever the columns beside

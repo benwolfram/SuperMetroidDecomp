@@ -431,6 +431,8 @@ public partial class Room : Node2D
         Session.Camera.EnterRoom(Session.ScrollCells, columns, rows);
         // A room that holds the view at one place is a framed shot: its view is shown in the display's middle.
         Session.Shown.EnterRoom(Session.ScrollCells, columns, rows, viewOnly: ViewHeld, hidesBelowViewRest: HidesBelowViewRest, againstRight: ShownAgainstRight, againstBottom: ShownAgainstBottom, priority: PriorityScreens);
+        if (ShownAcrossFromMiddleRow)
+            Session.Shown.ReadAcrossFromMiddleRow();
         _reach = new ViewReach(_terrain, Name);
         _playerInView = PlayerInView;
         // What stands in the room is drawn with the graphics the room's layout is drawn with.
@@ -1902,6 +1904,16 @@ public partial class Room : Node2D
     [Export]
     public bool ShownAgainstBottom { get; set; }
 
+    /// <summary>
+    /// Whether what a wide display shows across is read from the row of screens the middle of the camera's view is in
+    /// alone, not from every row the view is in (<see cref="ShownView"/>): for a way under a floor whose row of screens
+    /// opens differently from the row above it, which the view straddles, so that a jump lifting the view's top into the
+    /// row above does not slide the display sideways (West Ocean's way under the ground, #5349). Not the cartridge's,
+    /// whose screen is no wider than its view.
+    /// </summary>
+    [Export]
+    public bool ShownAcrossFromMiddleRow { get; set; }
+
     /// <summary>How many pixels above the player the view's top makes for while they move up.</summary>
     [Export]
     public int ViewAboveWhileRising { get; set; } = 112;
@@ -2059,7 +2071,8 @@ public partial class Room : Node2D
         BackdropWaveEffect? waver = _roomEffects.OfType<BackdropWaveEffect>().FirstOrDefault(effect => effect.IsActive);
         foreach (Backdrop backdrop in _backdrops)
         {
-            backdrop.Follow(corner, quake is { ThrowsBackdrops: true } ? thrown : Vector2I.Zero, area);
+            backdrop.Follow(corner, quake is { ThrowsBackdrops: true } ? thrown : Vector2I.Zero,
+                backdrop.ShownPastEdges ? new Rect2(display.Left, display.Top, display.Width, display.Height) : area);
 
             // What lies behind the room wavers as the room's effect for that says, row by row of the screen.
             backdrop.ShowWave(waver?.WaveOver(this, corner.Y, Mathf.FloorToInt(backdrop.Position.Y)));

@@ -199,6 +199,34 @@ public sealed class ShownViewChecks
         Expect.Equal(77, Top(fromTop: true, 100));
     }
 
+    /// <summary>
+    /// Read across from the row the view's middle is in, a view whose top reaches into a row open further across stands
+    /// the display as for its middle row alone; read from every row, as for the wider row (#5349).
+    /// </summary>
+    [Check]
+    public void AcrossFromTheMiddleRowTheRowAboveWidensNothing()
+    {
+        using var assets = new TempAssets();
+        var cells = new RoomScrollCells();
+        cells.Load(3, 2, [ScreenScroll.Open, ScreenScroll.Open, ScreenScroll.Open, ScreenScroll.Open, ScreenScroll.Closed, ScreenScroll.Closed], "", assets.Library);
+        var camera = new Camera(Standard.X, Standard.Y);
+        camera.EnterRoom(cells, 3, 2);
+        camera.Place(0, 200);
+        int Left(bool fromMiddle)
+        {
+            var shown = new ShownView(Standard);
+            shown.Resize(Wide);
+            shown.EnterRoom(cells, 3, 2, viewOnly: false, hidesBelowViewRest: false, againstRight: false, againstBottom: false, priority: []);
+            if (fromMiddle)
+                shown.ReadAcrossFromMiddleRow();
+            shown.Follow(camera, null);
+            return shown.RectOf(camera).Left;
+        }
+
+        Expect.Equal(0, Left(fromMiddle: false));
+        Expect.Equal(-72, Left(fromMiddle: true));
+    }
+
     [Check]
     public void ARoomEnteredIsShownAtOnceWhereItShouldBe()
     {

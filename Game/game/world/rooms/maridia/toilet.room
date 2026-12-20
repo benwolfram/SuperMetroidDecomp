@@ -122,7 +122,8 @@
   },
   "Backdrop": {
    "kind": "backdrop",
-   "picture": "backdrops/{graphics}/level_toilet.png"
+   "picture": "backdrops/{graphics}/level_toilet.png",
+   "shown_past_edges": true
   },
   "RideUp": {
    "kind": "tube_ride",
