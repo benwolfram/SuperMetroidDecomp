@@ -237,7 +237,18 @@ public partial class CeresShaft : RoomSequence
         }
 
         if (lurches && _jolted is 0 or SecondBlast)
+        {
             room.Session.Sounds.RequestRumble(new Rumble(RumbleStrength.Heavy, SecondBlast / 2));
+            if (Game.Effects.CeresExplore.BlastFlash && !still)
+                Blast(room, _jolted == 0 ? 1 : 0.6f);
+        }
+
+        if (_flash is { } flashing)
+        {
+            flashing.Color = flashing.Color with { A = Math.Max(0, flashing.Color.A - 0.06f) };
+            Engine.World.Camera seen = room.Session.Camera;
+            flashing.Position = new Godot.Vector2(seen.Left - 64, seen.Top - 64);
+        }
 
         // Felt but not seen where the player asked for less motion.
         Vector2I moved = lurches && !still && _jolted < Jolt.Length
@@ -268,6 +279,56 @@ public partial class CeresShaft : RoomSequence
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
         room.ShownTurn = new RoomTurn(radians, about, steam, AsOne: lurches, Moved: moved);
     }
+
+    /// <summary>EXPLORATION ONLY: the flash over the view and the sparks from the shaft's walls at a blast.</summary>
+    private Godot.ColorRect? _flash;
+
+    private Godot.CpuParticles2D[]? _sparks;
+
+    /// <summary>EXPLORATION ONLY: flashes the view and throws sparks from the walls about the middle of the view, as hard as <paramref name="strength"/>.</summary>
+    private void Blast(Room room, float strength)
+    {
+        Engine.World.Camera view = room.Session.Camera;
+        if (_flash is null)
+        {
+            _flash = new Godot.ColorRect { Name = "BlastFlash", Size = new Godot.Vector2(view.Width + 128, view.Height + 128), ZIndex = RoomDepth.InFrontOfRoom - 1, ZAsRelative = false, MouseFilter = Godot.Control.MouseFilterEnum.Ignore, Material = new Godot.CanvasItemMaterial { BlendMode = Godot.CanvasItemMaterial.BlendModeEnum.Add, LightMode = Godot.CanvasItemMaterial.LightModeEnum.Unshaded } };
+            room.AddChild(_flash);
+            var ramp = new Godot.Gradient();
+            ramp.SetColor(0, new Godot.Color(1, 0.95f, 0.7f, 1));
+            ramp.SetColor(1, new Godot.Color(0.9f, 0.25f, 0.05f, 0));
+            ramp.AddPoint(0.35f, new Godot.Color(1, 0.6f, 0.15f, 1));
+            _sparks = new Godot.CpuParticles2D[6];
+            for (int each = 0; each < _sparks.Length; each++)
+            {
+                _sparks[each] = new Godot.CpuParticles2D
+                {
+                    Name = $"Sparks{each}", Amount = 14, Lifetime = 0.45, OneShot = true, Emitting = false, Explosiveness = 0.95f,
+                    LocalCoords = false, Spread = 35, InitialVelocityMin = 140, InitialVelocityMax = 260, Gravity = new Godot.Vector2(0, 600),
+                    ScaleAmountMin = 1, ScaleAmountMax = 2, ColorRamp = ramp, ZIndex = RoomDepth.Frontmost, ZAsRelative = false, LightMask = 0,
+                    Material = new Godot.CanvasItemMaterial { LightMode = Godot.CanvasItemMaterial.LightModeEnum.Unshaded },
+                };
+                room.AddChild(_sparks[each]);
+            }
+        }
+
+        _flash.Color = new Godot.Color(1, 0.7f, 0.4f, 0.45f * strength);
+        // Sparks burst from seams in the walls either side, a few rows apart, each a step further along the course.
+        int[] rows = [-60, -10, 40, 80, -35, 20];
+        for (int each = 0; each < _sparks!.Length; each++)
+        {
+            bool left = (each + _blasts) % 2 == 0;
+            if ((each + _blasts) % 3 == 2 && strength < 1)
+                continue;
+            Godot.CpuParticles2D sparks = _sparks[each];
+            sparks.Position = new Godot.Vector2(view.Left + view.Width / 2 + (left ? -84 : 84), view.Top + view.Height / 2 + rows[(each + _blasts * 2) % rows.Length]);
+            sparks.Direction = new Godot.Vector2(left ? 1 : -1, -0.25f);
+            sparks.Restart();
+        }
+
+        _blasts++;
+    }
+
+    private int _blasts;
 
     /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
     private static double Strain(Room room)

@@ -73,6 +73,8 @@ public partial class SteamJet : Node2D
     /// <summary>How thick the steam shows now, eased to the puff's own so a new puff does not flash the steam still in the air.</summary>
     private float _thickness = 1, _thick = 1;
 
+    private CanvasGroup? _group;
+
     private readonly CpuParticles2D _jet = new()
     {
         // Its puffs lie in the room, as the vent does: they go with it as the room is shown scrolled or turned.
@@ -102,7 +104,25 @@ public partial class SteamJet : Node2D
         thinning.AddPoint(0.3f, new Color(0.92f, 0.95f, 1f, 0.25f));
         _jet.ColorRamp = thinning;
         _jet.Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded };
-        AddChild(_jet);
+        if (CeresExplore.TintedSteam)
+        {
+            var dim = new Gradient();
+            dim.SetColor(0, new Color(0.82f, 0.74f, 0.74f, 0.5f));
+            dim.SetColor(1, new Color(0.62f, 0.5f, 0.52f, 0f));
+            dim.AddPoint(0.3f, new Color(0.72f, 0.62f, 0.64f, 0.24f));
+            _jet.ColorRamp = dim;
+        }
+
+        if (CeresExplore.PixelSteam)
+        {
+            _group = new CanvasGroup { Name = "Pixels", Material = new ShaderMaterial { Shader = new Shader { Code = CeresExplore.PixelShader } } };
+            _group.AddChild(_jet);
+            AddChild(_group);
+        }
+        else
+        {
+            AddChild(_jet);
+        }
     }
 
     /// <inheritdoc/>
@@ -123,6 +143,8 @@ public partial class SteamJet : Node2D
         }
 
         visual.Modulate = new Color(1, 1, 1, 0);
+        if (_group?.Material is ShaderMaterial pixels)
+            pixels.SetShaderParameter("pixel", (GetViewport().GetFinalTransform() * GetCanvasTransform()).Scale.X);
         string picture = visual.IsVisibleInTree() && visual.ShownPicture is not null ? Path.GetFileNameWithoutExtension(visual.Picture) : "";
         bool blowing = picture.Contains("_jet", StringComparison.Ordinal);
         if (blowing && !_blowing)

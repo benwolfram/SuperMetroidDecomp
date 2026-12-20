@@ -1,0 +1,39 @@
+using Godot;
+
+namespace Game.Effects;
+
+/// <summary>EXPLORATION ONLY, not to be committed to the real branch: which looks the CERES_EXPLORE variable asks for.</summary>
+public static class CeresExplore
+{
+    private static readonly string Asked = System.Environment.GetEnvironmentVariable("CERES_EXPLORE") ?? "";
+
+    /// <summary>Steam drawn at the game's own pixels: flat shades, dithered edges.</summary>
+    public static bool PixelSteam => Asked.Contains("pixel", StringComparison.Ordinal);
+
+    /// <summary>Steam dimmed and tinted toward the room's light.</summary>
+    public static bool TintedSteam => Asked.Contains("tint", StringComparison.Ordinal);
+
+    /// <summary>A flash and sparks at each blast.</summary>
+    public static bool BlastFlash => Asked.Contains("flash", StringComparison.Ordinal);
+
+    /// <summary>Snaps what a canvas group draws to the game's pixels, in few shades, dithered.</summary>
+    public const string PixelShader = """
+        shader_type canvas_item;
+        render_mode unshaded;
+        uniform sampler2D screen : hint_screen_texture, filter_nearest;
+        uniform float pixel = 2.0;
+        uniform float shades = 4.0;
+        const float bayer[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+        void fragment() {
+            vec2 cell = floor(FRAGCOORD.xy / pixel);
+            vec2 uv = (cell + 0.5) * pixel * SCREEN_PIXEL_SIZE;
+            vec4 c = textureLod(screen, uv, 0.0);
+            int i = int(mod(cell.x, 4.0)) + int(mod(cell.y, 4.0)) * 4;
+            float threshold = (bayer[i] + 0.5) / 16.0;
+            float a = clamp(pow(c.a, 0.75) * 1.5, 0.0, 1.0);
+            float q = floor(a * shades + threshold) / shades * 0.75;
+            vec3 rgb = c.a > 0.0001 ? c.rgb / c.a : vec3(0.0);
+            COLOR = vec4(rgb, q);
+        }
+        """;
+}
