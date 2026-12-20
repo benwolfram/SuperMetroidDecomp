@@ -122,6 +122,24 @@ public partial class Samus
     }
 
     /// <summary>
+    /// Play resuming in a wall jump puts her in a spin from its first picture, as the cartridge's handler for a wall
+    /// jump as play resumes sets her picture whatever it was ($91:E633, $91:E894): the screw attack's spin with the
+    /// screw attack on (picture 23), else the plain spin (picture 3), whatever else is switched on or wherever she is.
+    /// So a launch is cut short, a space jump's spin turns plain, and one switched on or off on the pause's pages
+    /// follows it. The handler sets only her picture, so that picture is held for what the one showing had left. From
+    /// her next update the spin strikes, glows and sounds as one gone into from the launch does ($90:A734).
+    /// </summary>
+    private void RestartWallJumpSpin()
+    {
+        // The wall jump is the one counted: its count ran at the end of each update, the last before the pause's too.
+        if (State is not WallJumpingState)
+            return;
+        _wallJumpLaunch = PictureCount.Over;
+        _wallJumpSpin = Inventory.Can(Abilities.ScrewAttack) ? WallJumpSpin.Screw : WallJumpSpin.Plain;
+        Visual?.ShowFirstPictureForTimeLeft();
+    }
+
+    /// <summary>
     /// VARIA's speedkeep (#3029): out of a plain jump, a fall or a spin, a landing with speed across runs on at it, as
     /// the patch lands her in the running pose when she has momentum.
     /// </summary>

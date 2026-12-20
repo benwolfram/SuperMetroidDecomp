@@ -1497,6 +1497,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     {
         ShowBeamColours();
         ShowSuitColours();
+        RestartWallJumpSpin();
 
         // The spring ball switched on or off puts the ball in its pose of the ground where it is, in the air too,
         // with its speed left as it was: so a ball in the air may then jump as from the ground.
