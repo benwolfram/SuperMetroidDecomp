@@ -76,7 +76,8 @@ public partial class SurfaceEmission : Node2D
     /// shows it as now, its changes of colours applied (read by the picture's map of regions where it has one): a
     /// gunship's band of lights, pictured black and pulsing red as its glow turns, shines in the red it shows. Each shade
     /// is shown as it is pictured, the world's dark undone for it, so a surface of several shades (the gunship's visor)
-    /// keeps the lines drawn across it and one pictured dimmer in one look (a power bomb's pulse) stays dimmer. Its light
+    /// keeps the lines drawn across it and one pictured dimmer in one look (a power bomb's pulse) stays dimmer; a shade
+    /// shown see-through shines as much as it is seen (Ridley's eyes, unseen in the dark until they fade in). Its light
     /// takes the brightest of them, and is as strong as that is bright.
     /// </summary>
     [Export]
@@ -316,7 +317,10 @@ public partial class SurfaceEmission : Node2D
         Color brightest = Colors.Black;
         for (int i = 0; i < colours.Length; i++)
         {
-            Color now = visual.ShownAs(colours[i].Colour, colours[i].Region);
+            // A colour shown see-through shines only as much as it is seen: Ridley's eyes, wholly see-through while he
+            // waits unseen in the dark, give off nothing until they fade in (#5335).
+            Color shownAs = visual.ShownAs(colours[i].Colour, colours[i].Region);
+            var now = new Color(shownAs.R * shownAs.A, shownAs.G * shownAs.A, shownAs.B * shownAs.A);
             _pictured[i] = new Vector3(colours[i].Colour.R, colours[i].Colour.G, colours[i].Colour.B);
             _picturedRegions[i] = colours[i].Region;
             _shown[i] = new Vector3(now.R, now.G, now.B);
