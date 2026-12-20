@@ -341,13 +341,12 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // Early Supers come into by each door, the HUD as it is shown by default (#5309): its top row, hidden until Samus is
-        // past the first block on the upper right; and on the floor under the left shaft and under the right one.
-        ("early_supers_left", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", -1, -1, Facing.Right, false, 90),
-        ("early_supers_right", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", -1, -1, Facing.Left, false, 90),
-        ("early_supers_underleft", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", 100, 340, Facing.Right, false, 60),
-        ("early_supers_underright", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", 680, 340, Facing.Left, false, 60),
-        ("early_supers_inright", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", 690, 250, Facing.Left, false, 60),
+        // The Blue Brinstar energy tank room, Samus on the floor of its left half (#5307): the top of its play area.
+        ("bluetank_left", "rooms/brinstar/blue_brinstar_energy_tank.room", "ToConstructionZone", 200, 700, Facing.Right, false, 90),
+        ("bluetank_mid", "rooms/brinstar/blue_brinstar_energy_tank.room", "ToConstructionZone", 330, 700, Facing.Right, false, 90),
+        ("bluetank_under", "rooms/brinstar/blue_brinstar_energy_tank.room", "ToConstructionZone", 420, 700, Facing.Right, false, 90),
+        ("bluetank_right", "rooms/brinstar/blue_brinstar_energy_tank.room", "ToConstructionZone", 520, 700, Facing.Right, false, 90),
+        ("bluetank_inshaft", "rooms/brinstar/blue_brinstar_energy_tank.room", "ToConstructionZone", 640, 620, Facing.Left, false, 90),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>

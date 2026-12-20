@@ -26,6 +26,12 @@
    "kind": "terrain",
    "layout_file": "rooms/brinstar/blue_brinstar_energy_tank_in_green_blue_brinstar.json"
   },
+  "HiddenShaftTop": {
+   "kind": "hidden_area",
+   "hides": [[608, 512, 48, 32]],
+   "reveals": [[624, 160, 16, 384], [624, 544, 32, 112]],
+   "remembered_as": "blue_brinstar_energy_tank_hidden_shaft_top"
+  },
   "ToBlueBrinstarBoulders": {
    "kind": "door",
    "at": [512, 96],
