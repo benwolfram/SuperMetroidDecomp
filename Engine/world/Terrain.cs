@@ -207,10 +207,12 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
         _layout = TerrainLayout.Read(content, LayoutFile);
         // A picture of rock is one the room shows mostly on its solid tiles: a false wall is a few open tiles showing
         // the walls' pictures. A picture the room shows mostly in the open is the open's (the plain black every tile of
-        // Ceres Ridley's room shows, the room itself drawn by its floor and backdrop), not rock, wherever it lies.
+        // Ceres Ridley's room shows, the room itself drawn by its floor and backdrop), not rock, wherever it lies. An open
+        // tile whose picture the room says is not rock on the open (NotRockWhenOpen) is drawn over, and does not count.
         _rockPictures = [.. OutsideBlocks(_layout.Tiles)
             .Concat(_layout.Patches.Values.SelectMany(patch => OutsideBlocks(patch.Tiles)))
             .Where(tile => tile.Picture.Length > 0 && tile.Kind is TileKind.Solid or TileKind.Empty)
+            .Where(tile => !(tile.Kind == TileKind.Empty && NotRockWhenOpen.Contains(tile.Picture)))
             .GroupBy(tile => tile.Picture)
             .Where(shown => shown.Count(tile => tile.Kind == TileKind.Solid) > shown.Count(tile => tile.Kind == TileKind.Empty))
             .Select(shown => shown.Key)];
@@ -1556,6 +1558,18 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     public string[] LightPasses { get; set; } = [];
 
     /// <summary>
+    /// The tile pictures that, shown on an open tile, are not the room's rock (<see cref="DrawnAsRock"/>): light meets such
+    /// a tile as an open tile drawn over, not as a false wall, and it does not count as the open where the room's pictures
+    /// of rock are told. The Warehouse Entrance's statue, whose tunnel Samus walks through behind it, is drawn with bricks of
+    /// the room's rock among its own blocks and grille: taken for a false wall, the bricks caught her light on their faces
+    /// against the grille. Its sculpture over the tunnel shows the same pictures on its solid tiles as on two open ones of
+    /// the tunnel, and as many open as solid, those pictures were the open's, so the solid sculpture took light as the cave
+    /// wall behind does: the bricks gone from the rock, her light lit it whole (#5326). Each is as the room's layouts name it.
+    /// </summary>
+    [Export]
+    public string[] NotRockWhenOpen { get; set; } = [];
+
+    /// <summary>
     /// The room's pixels that stop light going on past them as the terrain is now, row by row (the experiment of
     /// #3999): whatever stops Samus, whole (a solid tile, a block solid now, a slope on its own side of its line; the
     /// owner's, 2026-12-05: "nothing that blocks samus should allow light _out the other side_"), save Maridia's glass
@@ -2122,10 +2136,12 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// tiles), a hidden wall drawn as the cave wall behind (Crocomire's room's wall that holds Samus back until his
     /// skeleton lies dead), takes light as the cave wall beside it does and casts no shadow (#4398). A room with no
     /// picture of rock at all, every tile showing one plain picture and the room drawn by its floor and backdrop (Ceres
-    /// Ridley's), tells its rock by its solid tiles alone.
+    /// Ridley's), tells its rock by its solid tiles alone. An open tile whose picture the room says is not rock there
+    /// (<see cref="NotRockWhenOpen"/>) is not drawn as rock.
     /// </summary>
     private bool DrawnAsRock(TileDefinition tile) =>
         tile.Kind is TileKind.Solid or TileKind.Empty
+        && !(tile.Kind == TileKind.Empty && NotRockWhenOpen.Contains(tile.Picture))
         && (tile.Picture.Length > 0
             ? _rockPictures.Contains(tile.Picture) || (tile.Kind == TileKind.Solid && _rockPictures.Count == 0)
             : tile.Kind == TileKind.Solid);

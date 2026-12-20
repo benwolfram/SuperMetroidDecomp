@@ -16,7 +16,8 @@
  "things": {
   "Terrain": {
    "kind": "terrain",
-   "layout_file": "rooms/brinstar/warehouse_entrance_in_red_brinstar_kraid.json"
+   "layout_file": "rooms/brinstar/warehouse_entrance_in_red_brinstar_kraid.json",
+   "not_rock_when_open": ["tiles/red_brinstar_kraid/362.png", "tiles/red_brinstar_kraid/425.png", "tiles/red_brinstar_kraid/436.png", "tiles/red_brinstar_kraid/484.png"]
   },
   "HiddenPathRight": {
    "kind": "hidden_area",

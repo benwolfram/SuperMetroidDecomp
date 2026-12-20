@@ -46,6 +46,33 @@ public sealed class TerrainShadowChecks
     }
 
     /// <summary>
+    /// An open tile showing a picture the room shows mostly on its rock is a false wall, rock as light meets it, unless the
+    /// room says that picture is not rock on an open tile: the Warehouse Entrance's statue bricks (#5326).
+    /// </summary>
+    [Check]
+    public void AnOpenTileWhosePictureIsNotRockWhenOpenIsNoFalseWall()
+    {
+        const string Brick = "tiles/lower_crateria/128.png";
+        var room = new GlitchRoom("not_rock_when_open", [.. Enumerable.Range(0, 16).Select(row => row == 8 ? new string('.', 5) + "f" + new string('.', 26) : new string(row >= 12 ? 'r' : '.', 32))])
+        {
+            Tiles = new Dictionary<char, Dictionary<string, object>>
+            {
+                ['r'] = new() { ["kind"] = "solid", ["picture"] = Brick },
+                ['f'] = new() { ["kind"] = "empty", ["picture"] = Brick },
+            },
+        };
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(400, 150), Facing.Right);
+        play.Step();
+        Terrain terrain = play.Room.Terrain;
+        Expect.True(terrain.CastsShadow(8, 5), "the open tile drawn as rock is no false wall");
+
+        terrain.NotRockWhenOpen = [Brick];
+
+        Expect.True(!terrain.CastsShadow(8, 5), "the open tile whose picture is not rock when open is still a false wall");
+        Expect.True(terrain.CastsShadow(12, 5), "the solid tile showing the same picture is no longer rock");
+    }
+
+    /// <summary>
     /// Shadows followed as a block breaks, only its tiles and those beside them worked out again on each step that changes
     /// them, are the shadows built whole from the rock as it is then: the same rock stops light, and the same outlines
     /// cast (#4439).
