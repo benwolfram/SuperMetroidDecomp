@@ -7,9 +7,9 @@ namespace Game.Effects;
 /// <summary>
 /// A vent's steam as a jet of particles (the experiment of #3999), in place of the vent's own pictures, which are made
 /// clear and go on being read by everything of play as before. While the vent's timeline shows its jet (a picture whose
-/// name says "jet": bursting, lengthening, full) steam streams out of the vent the way its pictures point, fast at
-/// first and each wisp stopping somewhere along the vent's own jet, so it shows as a stream and not a clump; once
-/// stopped it rises, swells and thins away. The way is read from the picture's name ("up", "down", "left" or "right").
+/// name says "jet": bursting, lengthening, full) steam is forced out of a narrow nozzle the way its pictures point and
+/// fans out in a cone, each wisp leaving fast as a speck, swelling as it goes and stopping somewhere along the vent's
+/// own jet, so it shows as a stream and not a clump; once stopped it rises, swells and thins away. The way is read from the picture's name ("up", "down", "left" or "right").
 /// As the room is shown turned (<see cref="Room.ShownTurn"/>) the steam leaves along the turned pipe but rises to the
 /// screen's top, as steam does whatever its pipe does, and when the room is jolted aside the steam in the air is left
 /// behind a moment and caught up with. It gives off no light and takes none: steam is seen
@@ -76,7 +76,7 @@ public partial class SteamJet : Node2D
     private readonly CpuParticles2D _jet = new()
     {
         // Its puffs lie in the room, as the vent does: they go with it as the room is shown scrolled or turned.
-        Name = "Jet", Amount = 140, Lifetime = Lasts, Emitting = false, LocalCoords = true, Spread = 14,
+        Name = "Jet", Amount = 140, Lifetime = Lasts, Emitting = false, LocalCoords = true, Spread = 16,
         InitialVelocityMin = SlowestOut, InitialVelocityMax = FastestOut, DampingMin = LeastSlowing, DampingMax = MostSlowing,
         Gravity = new Vector2(0, -Rise), ScaleAmountMin = 0.8f, ScaleAmountMax = 1.2f, Texture = Puff,
         EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle, LightMask = 0,
@@ -90,11 +90,11 @@ public partial class SteamJet : Node2D
         slowing.AddPoint(new Vector2(0.3f, 1));
         slowing.AddPoint(new Vector2(0.42f, 0));
         _jet.DampingCurve = slowing;
-        // It swells as it goes, most as it rises and spreads, and thins to nothing.
+        // It leaves the nozzle a speck and swells as it goes, most as it rises and spreads, and thins to nothing.
         var swell = new Curve { MaxValue = 3 };
-        swell.AddPoint(new Vector2(0, 0.5f));
-        swell.AddPoint(new Vector2(0.2f, 1.6f));
-        swell.AddPoint(new Vector2(1, 2.6f));
+        swell.AddPoint(new Vector2(0, 0.15f));
+        swell.AddPoint(new Vector2(0.2f, 1.5f));
+        swell.AddPoint(new Vector2(1, 2f));
         _jet.ScaleAmountCurve = swell;
         var thinning = new Gradient();
         thinning.SetColor(0, new Color(0.95f, 0.97f, 1f, 0.55f));
@@ -153,8 +153,8 @@ public partial class SteamJet : Node2D
             : picture.Contains("_down", StringComparison.Ordinal) ? Vector2.Down
             : picture.Contains("_right", StringComparison.Ordinal) ? Vector2.Right
             : throw new InvalidOperationException($"The steam's picture \"{visual.Picture}\" names no way its jet points.");
-        // The puffs leave from across the vent's mouth, 12 pixels wide.
-        _jet.EmissionRectExtents = _jet.Direction.X == 0 ? new Vector2(6, 1) : new Vector2(1, 6);
+        // The steam is forced out of a nozzle 4 pixels across in the middle of the vent's mouth, and fans out from it.
+        _jet.EmissionRectExtents = _jet.Direction.X == 0 ? new Vector2(2, 1) : new Vector2(1, 2);
     }
 
     /// <summary>
