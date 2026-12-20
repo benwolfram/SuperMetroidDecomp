@@ -113,6 +113,12 @@ public partial class SteamJet : Node2D
             _jet.ColorRamp = dim;
         }
 
+        if (CeresExplore.Chunky)
+            _jet.TextureFilter = TextureFilterEnum.Nearest;
+        if (CeresExplore.Stepped)
+            _jet.Texture = MakeSteppedPuff();
+        _jet.UseFixedSeed = true;
+        _jet.Seed = 7;
         if (CeresExplore.PixelSteam)
         {
             _group = new CanvasGroup { Name = "Pixels", Material = new ShaderMaterial { Shader = new Shader { Code = CeresExplore.PixelShader } } };
@@ -145,6 +151,11 @@ public partial class SteamJet : Node2D
         visual.Modulate = new Color(1, 1, 1, 0);
         if (_group?.Material is ShaderMaterial pixels)
             pixels.SetShaderParameter("pixel", (GetViewport().GetFinalTransform() * GetCanvasTransform()).Scale.X);
+        if (_group?.Material is ShaderMaterial shaded)
+        {
+            shaded.SetShaderParameter("shades", CeresExplore.Shades);
+            shaded.SetShaderParameter("dithers", CeresExplore.Dithers);
+        }
         string picture = visual.IsVisibleInTree() && visual.ShownPicture is not null ? Path.GetFileNameWithoutExtension(visual.Picture) : "";
         bool blowing = picture.Contains("_jet", StringComparison.Ordinal);
         if (blowing && !_blowing)
@@ -205,6 +216,25 @@ public partial class SteamJet : Node2D
         }
 
         return null;
+    }
+
+    /// <summary>EXPLORATION: a puff 10 pixels across in four hard steps of thickness, a pixel-art puff.</summary>
+    private static ImageTexture MakeSteppedPuff()
+    {
+        const int Size = 10;
+        var image = Image.CreateEmpty(Size, Size, false, Image.Format.Rgba8);
+        for (int y = 0; y < Size; y++)
+        {
+            for (int x = 0; x < Size; x++)
+            {
+                float apart = new Vector2(x + 0.5f - Size / 2f, y + 0.5f - Size / 2f).Length() / (Size / 2f);
+                float strength = apart >= 1 ? 0 : (1 - apart) * (1 - apart);
+                float stepped = MathF.Ceiling(strength * 4 - 0.2f) / 4;
+                image.SetPixel(x, y, new Color(1, 1, 1, Math.Clamp(stepped, 0, 1)));
+            }
+        }
+
+        return ImageTexture.CreateFromImage(image);
     }
 
     private static ImageTexture MakePuff()
