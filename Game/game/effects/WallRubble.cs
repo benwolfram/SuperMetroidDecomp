@@ -43,7 +43,7 @@ public partial class WallRubble : Node2D
     /// </summary>
     private CanvasTexture? _drawn;
     private Texture2D? _whole;
-    private Image? _carved;
+    private Image? _carved, _original;
     private ImageTexture? _carvedTexture;
 
     /// <summary>Where the picture's top-left pixel lies in the room, and how many of its pixels make one of the room's.</summary>
@@ -78,7 +78,7 @@ public partial class WallRubble : Node2D
             if (image.IsCompressed())
                 image.Decompress();
             image.Convert(Image.Format.Rgba8);
-            (_drawn, _whole, _carved) = (drawn, whole, image);
+            (_drawn, _whole, _carved, _original) = (drawn, whole, image, (Image)image.Duplicate());
             _fine = new Vector2(image.GetWidth(), image.GetHeight()) / whole.GetSize();
             _pictureAt = floor.LiesAt + floor.PictureCorner;
             _shadow = Colors.White;
@@ -262,15 +262,24 @@ public partial class WallRubble : Node2D
             }
         }
 
-        for (int y = (int)all.Position.Y - 2; y < all.End.Y + 2; y++)
+        // Where the face plate came away the wall's inside shows: the same tiles, seen further back, so darker and set
+        // down and in a little, in shadow under the plate's edge above it. The edge the plate broke along is shaded
+        // where it hangs over the hole and catches the light where it stands below it, as the game's own pictures shade.
+        var under = new Vector2I(0, 3);
+        for (int y = (int)all.Position.Y - 1; y < all.End.Y + 1; y++)
         {
-            for (int x = (int)all.Position.X - 2; x < all.End.X + 2; x++)
+            for (int x = (int)all.Position.X - 1; x < all.End.X + 1; x++)
             {
-                Color? to = holes.Contains((x, y)) ? Colors.Transparent
-                    : Touches(holes, x, y, 1) ? _shadow
-                    : (x + y) % 2 == 0 && Touches(holes, x, y, 2) ? _shadow : null;
-                if (to is { } colour && Rock(x, y))
-                    Paint(image, x, y, colour);
+                if (holes.Contains((x, y)))
+                {
+                    bool shadowed = !holes.Contains((x, y - 1)) || !holes.Contains((x, y - 2)) || !holes.Contains((x + 1, y)) || !holes.Contains((x - 1, y));
+                    float dark = shadowed ? 0.78f : 0.55f;
+                    Paint(image, x, y, fine => Inside(fine + under * (int)_fine.X).Lerp(_shadow, dark));
+                }
+                else if (Rock(x, y) && (holes.Contains((x, y + 1)) || holes.Contains((x - 1, y)) || holes.Contains((x + 1, y))))
+                    Paint(image, x, y, _ => _shadow);
+                else if (Rock(x, y) && holes.Contains((x, y - 1)))
+                    Paint(image, x, y, fine => Inside(fine).Lightened(0.35f));
             }
         }
 
@@ -289,19 +298,20 @@ public partial class WallRubble : Node2D
     /// <summary>Whether the room's pixel is in the wall: solid in the room's terrain. The picture is drawn whole, open shaft too.</summary>
     private bool Rock(int x, int y) => _room!.Terrain.IsSolidIn(new PixelRect(x, y, 1, 1), SlopeTreatment.Ignore);
 
-    private static bool Touches(HashSet<(int, int)> holes, int x, int y, int reach) =>
-        holes.Contains((x - reach, y)) || holes.Contains((x + reach, y)) || holes.Contains((x, y - reach)) || holes.Contains((x, y + reach));
+    /// <summary>The picture's pixel as it was before any blast, held within the picture.</summary>
+    private Color Inside(Vector2I fine) =>
+        _original!.GetPixel(Math.Clamp(fine.X, 0, _original.GetWidth() - 1), Math.Clamp(fine.Y, 0, _original.GetHeight() - 1));
 
-    /// <summary>Paints the room's pixel at <paramref name="x"/>, <paramref name="y"/> on the picture, where it shows rock.</summary>
-    private void Paint(Image image, int x, int y, Color colour)
+    /// <summary>Paints each of the picture's pixels under the room's pixel at <paramref name="x"/>, <paramref name="y"/> as <paramref name="colour"/> has it.</summary>
+    private void Paint(Image image, int x, int y, Func<Vector2I, Color> colour)
     {
         Vector2 from = (new Vector2(x, y) - _pictureAt) * _fine;
         for (int fineY = (int)from.Y; fineY < (int)(from.Y + _fine.Y); fineY++)
         {
             for (int fineX = (int)from.X; fineX < (int)(from.X + _fine.X); fineX++)
             {
-                if (fineX >= 0 && fineY >= 0 && fineX < image.GetWidth() && fineY < image.GetHeight() && image.GetPixel(fineX, fineY).A > 0.5f)
-                    image.SetPixel(fineX, fineY, colour);
+                if (fineX >= 0 && fineY >= 0 && fineX < image.GetWidth() && fineY < image.GetHeight())
+                    image.SetPixel(fineX, fineY, colour(new Vector2I(fineX, fineY)) with { A = 1 });
             }
         }
     }
