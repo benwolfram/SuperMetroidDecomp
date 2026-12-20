@@ -95,18 +95,19 @@ public partial class CeresShaft : RoomSequence
     /// <summary>
     /// Where each lurch throws the shaft once it has first swung all the way over, in turn: as a share of the
     /// cartridge's full tilt, how fast its weight swings it there (<see cref="FastPull"/>), and whether a blast throws
-    /// it. No longer following the cartridge's steady swing, it is thrown about, now one way, now the other, now further
-    /// than the cartridge ever tilts; the slow ones list without a sound. A fixed course, drawn from nothing that plays.
+    /// it. No longer following the cartridge's steady swing, it is thrown about, now one way, now the other, at most a
+    /// little further than the cartridge ever tilts, past which Samus, drawn upright, would be seen standing on a
+    /// slope; the slow ones list without a sound. A fixed course, drawn from nothing that plays.
     /// </summary>
     private static readonly (double Share, double Pull, bool Blasts)[] Swings =
     [
-        (-0.7, FastPull, true), (1.2, SlowPull, false), (0.5, MiddlePull, true), (-1.3, SlowPull, false),
-        (-0.6, FastPull, true), (1.0, MiddlePull, false), (-1.1, SlowPull, false), (0.8, FastPull, true),
-        (1.4, SlowPull, false), (-0.9, MiddlePull, true), (0.4, FastPull, true), (-1.4, SlowPull, false),
+        (-0.6, FastPull, true), (0.8, SlowPull, false), (0.4, MiddlePull, true), (-0.85, SlowPull, false),
+        (-0.5, FastPull, true), (0.7, MiddlePull, false), (-0.8, SlowPull, false), (0.6, FastPull, true),
+        (0.85, SlowPull, false), (-0.7, MiddlePull, true), (0.35, FastPull, true), (-0.85, SlowPull, false),
     ];
 
     /// <summary>How much further than <see cref="Swings"/> say the shaft is thrown as the countdown runs out.</summary>
-    private const double MostSwing = 0.4;
+    private const double MostSwing = 0.3;
 
     /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
     private const double StillShare = 1 / 3.0;
