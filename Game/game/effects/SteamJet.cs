@@ -13,8 +13,8 @@ namespace Game.Effects;
 /// read from the picture's name ("up", "down", "left" or "right"). It gives off no light and takes none: steam is seen
 /// by the light it scatters, drawn pale and see-through over what lies behind it. Each puff blows as hard as the next of a
 /// fixed, uneven course says, so a vent hisses weakly one time and gushes the next, as when a pipe is giving way; the
-/// vent's own timing, which play reads, is kept. When the room is knocked (<see cref="RoomTurn.Moved"/>), a vent between
-/// puffs sputters a short gasp of steam. Presentation alone: nothing of play reads it.
+/// vent's own timing, which play reads, is kept. When the room is knocked (<see cref="RoomTurn.Moved"/>) mid-puff, the puff
+/// gushes as hard as any; a vent between puffs is left be. Presentation alone: nothing of play reads it.
 /// </summary>
 public partial class SteamJet : Node2D
 {
@@ -34,6 +34,9 @@ public partial class SteamJet : Node2D
     /// </summary>
     private static readonly float[] Strengths = [1f, 0.6f, 1.15f, 0.8f, 0.7f, 1.1f, 0.9f, 0.55f, 1.05f, 0.75f];
 
+    /// <summary>How hard a puff gushes when a knock lands on it: as hard as the hardest of <see cref="Strengths"/>, and a little more.</summary>
+    private const float Gush = 1.3f;
+
     /// <summary>A soft puff, made once: a small round glow.</summary>
     private static readonly ImageTexture Puff = MakePuff();
 
@@ -46,15 +49,6 @@ public partial class SteamJet : Node2D
 
     /// <summary>Whether the room was shown knocked aside when last drawn.</summary>
     private bool _knocked;
-
-    /// <summary>The sputter a knock shakes out of a vent between puffs: a short gasp all at once, reaching a third as far as a puff.</summary>
-    private readonly CpuParticles2D _sputter = new()
-    {
-        Name = "Sputter", Amount = 16, Lifetime = 0.5, Emitting = false, OneShot = true, Explosiveness = 0.9f,
-        LocalCoords = true, Spread = 30, InitialVelocityMin = SlowestOut / 2, InitialVelocityMax = FastestOut / 2,
-        DampingMin = LeastSlowing * 0.75f, DampingMax = MostSlowing * 0.75f, Gravity = new Vector2(0, -20), Texture = Puff,
-        EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle, LightMask = 0,
-    };
 
     private readonly CpuParticles2D _jet = new()
     {
@@ -78,10 +72,6 @@ public partial class SteamJet : Node2D
         _jet.ColorRamp = thinning;
         _jet.Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded };
         AddChild(_jet);
-        _sputter.ScaleAmountCurve = swell;
-        _sputter.ColorRamp = thinning;
-        _sputter.Material = _jet.Material;
-        AddChild(_sputter);
     }
 
     /// <inheritdoc/>
@@ -108,11 +98,10 @@ public partial class SteamJet : Node2D
             Blow(Strengths[(_puffs++ + Lane()) % Strengths.Length]);
         _jet.Emitting = _blowing = blowing;
 
-        // A knock shakes a gasp out of a vent that is not already blowing.
+        // A knock landing on a puff makes it gush, as though the blast forced more steam through the pipe.
         bool knocked = room?.ShownTurn is { Moved: var moved } && moved != Vector2I.Zero;
-        // The vent shows no picture between puffs: it sputters the way its last puff pointed, once it has blown one.
-        if (knocked && !_knocked && !blowing && _puffs > 0 && visual.IsVisibleInTree())
-            _sputter.Restart();
+        if (knocked && !_knocked && blowing)
+            Blow(Gush);
         _knocked = knocked;
         if (picture.Length == 0)
             return;
@@ -123,8 +112,6 @@ public partial class SteamJet : Node2D
             : throw new InvalidOperationException($"The steam's picture \"{visual.Picture}\" names no way its jet points.");
         // The puffs leave from across the vent's mouth, 12 pixels wide.
         _jet.EmissionRectExtents = _jet.Direction.X == 0 ? new Vector2(6, 1) : new Vector2(1, 6);
-        _sputter.Direction = _jet.Direction;
-        _sputter.EmissionRectExtents = _jet.EmissionRectExtents;
     }
 
     /// <summary>
