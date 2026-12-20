@@ -17,6 +17,10 @@
    "kind": "terrain",
    "layout_file": "rooms/brinstar/kraid_eye_door_in_red_brinstar_kraid.json"
   },
+  "ShownToDisplay1x0": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 0]
+  },
   "ToKraid": {
    "kind": "door",
    "at": [496, 352],
