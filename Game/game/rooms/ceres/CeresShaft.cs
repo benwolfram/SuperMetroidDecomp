@@ -156,7 +156,7 @@ public partial class CeresShaft : RoomSequence
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
             (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
             (_thrownTo, _swings, _pull) = (0, -1, FastPull);
-            _lift = -1;
+            (_lift, _liftRisen) = (-1, 0);
             LeaveLevelStep(room.Session);
         }
 
@@ -372,6 +372,16 @@ public partial class CeresShaft : RoomSequence
         var pad = room.GetNode<Engine.Actors.Components.ActorVisual>("ArrivalPad");
         if (_lift++ == 0)
         {
+            // The elevator's top, and its middle: the solid ground under her, as far as it runs level each way.
+            int x = samus.Position.X.Whole, y = samus.Position.Y.Whole;
+            while (!Solid(room, x, y))
+                y++;
+            int left = x, right = x;
+            while (Solid(room, left - 1, y) && !Solid(room, left - 1, y - 1))
+                left--;
+            while (Solid(room, right + 1, y) && !Solid(room, right + 1, y - 1))
+                right++;
+            (_liftTop, _liftMiddle) = (y, (left + right + 1) / 2);
             samus.ChangeState(new FacingForwardState());
             pad.Bind(room.Content);
             RoomDepth.Stand(pad, Standing.Foremost);
@@ -381,15 +391,24 @@ public partial class CeresShaft : RoomSequence
 
         _liftPad!.Step();
         pad.Show(_liftPad.Shown);
-        const int waits = 24;
-        if (_lift > waits)
-        {
-            int up = 1 + (_lift - waits) / 16;
-            samus.Position = new PixelPosition(samus.Position.X, samus.Position.Y - Pixels.FromWhole(up));
-        }
 
-        pad.Position = new Vector2(samus.Position.X.Whole, samus.Position.Y.Whole + 25);
+        // She steps to the elevator's middle while it starts, then it carries her up, faster as it goes.
+        const int waits = 24;
+        int across = Math.Sign(_liftMiddle - samus.Position.X.Whole);
+        int up = _lift > waits ? 1 + (_lift - waits) / 16 : 0;
+        samus.Position = new PixelPosition(samus.Position.X + Pixels.FromWhole(across), samus.Position.Y - Pixels.FromWhole(up));
+        _liftRisen += up;
+
+        // The pad lies on the elevator's top under her, turned and thrown with the shaft, as she is shown (Room shows her so).
+        var under = PixelPosition.FromWhole(samus.Position.X.Whole, _liftTop - _liftRisen);
+        PixelPosition shown = room.ShownTurn is { } turn ? turn.Turned(under) : under;
+        pad.Position = new Vector2(shown.X.Whole, shown.Y.Whole);
+        pad.Rotation = room.ShownTurn is { } turned ? (float)turned.Radians : 0;
     }
+
+    private int _liftTop, _liftMiddle, _liftRisen;
+
+    private static bool Solid(Room room, int x, int y) => room.Terrain.IsSolidIn(new Engine.Shared.PixelRect(x, y, 1, 1), Engine.Collision.SlopeTreatment.Ignore);
 
     /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
     private static double Strain(Room room)
