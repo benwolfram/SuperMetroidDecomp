@@ -185,6 +185,12 @@
    "what": "open_fully",
    "at_entry": "ToBigPinkLower"
   },
+  "HiddenBelowFloor": {
+   "kind": "hidden_area",
+   "hides": [[0, 208, 256, 256]],
+   "reveals": [[0, 208, 256, 256]],
+   "remembered_as": "pink_brinstar_power_bombs_hidden_below_floor"
+  },
   "Backdrop": {
    "kind": "backdrop",
    "picture": "backdrops/{graphics}/brinstar_thin_horizontal_pattern.png",
