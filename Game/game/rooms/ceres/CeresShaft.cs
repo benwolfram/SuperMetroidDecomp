@@ -360,7 +360,6 @@ public partial class CeresShaft : RoomSequence
     /// <summary>EXPLORATION: how long the elevator has been lifting her away, or less than nothing before it has her.</summary>
     private int _lift = -1;
 
-    private Engine.Actors.Components.TimelinePlayer? _liftPad;
 
     /// <summary>
     /// EXPLORATION: the elevator lifts her away as her arrival lowered her, backwards: she turns to face the screen, the
@@ -369,10 +368,10 @@ public partial class CeresShaft : RoomSequence
     private void Lift(Room room)
     {
         Player samus = room.Player;
-        var pad = room.GetNode<Engine.Actors.Components.ActorVisual>("ArrivalPad");
+        var platform = GetNode(Floor).GetNode<Node2D>("Platform");
         if (_lift++ == 0)
         {
-            // The elevator's top, and its middle: the solid ground under her, as far as it runs level each way.
+            // The elevator's middle: the solid ground under her, as far as it runs level each way.
             int x = samus.Position.X.Whole, y = samus.Position.Y.Whole;
             while (!Solid(room, x, y))
                 y++;
@@ -381,32 +380,23 @@ public partial class CeresShaft : RoomSequence
                 left--;
             while (Solid(room, right + 1, y) && !Solid(room, right + 1, y - 1))
                 right++;
-            (_liftTop, _liftMiddle) = (y, (left + right + 1) / 2);
+            (_liftFrom, _liftMiddle, _platformAt) = (samus.Position.X.Whole, (left + right + 1) / 2, platform.Position);
             samus.ChangeState(new FacingForwardState());
-            pad.Bind(room.Content);
-            RoomDepth.Stand(pad, Standing.Foremost);
-            _liftPad = new Engine.Actors.Components.TimelinePlayer(Engine.Shared.FrameTimeline.Read(room.Content, "objects/ceres_arrival_pad.json"));
-            pad.SetShown(true);
         }
 
-        _liftPad!.Step();
-        pad.Show(_liftPad.Shown);
-
-        // She steps to the elevator's middle while it starts, then it carries her up, faster as it goes.
+        // While the elevator starts she settles to its middle, easing in and out; then it carries her up, the dock's
+        // platform itself under her, faster as it goes. The platform is the shaft's, so it turns with it as she is shown.
         const int waits = 24;
-        int across = Math.Sign(_liftMiddle - samus.Position.X.Whole);
+        float settled = Mathf.SmoothStep(0, 1, Math.Min(_lift, waits) / (float)waits);
+        double across = _liftFrom + (_liftMiddle - _liftFrom) * settled;
         int up = _lift > waits ? 1 + (_lift - waits) / 16 : 0;
-        samus.Position = new PixelPosition(samus.Position.X + Pixels.FromWhole(across), samus.Position.Y - Pixels.FromWhole(up));
         _liftRisen += up;
-
-        // The pad lies on the elevator's top under her, turned and thrown with the shaft, as she is shown (Room shows her so).
-        var under = PixelPosition.FromWhole(samus.Position.X.Whole, _liftTop - _liftRisen);
-        PixelPosition shown = room.ShownTurn is { } turn ? turn.Turned(under) : under;
-        pad.Position = new Vector2(shown.X.Whole, shown.Y.Whole);
-        pad.Rotation = room.ShownTurn is { } turned ? (float)turned.Radians : 0;
+        samus.Position = new PixelPosition(Pixels.FromNumber(across), samus.Position.Y - Pixels.FromWhole(up));
+        platform.Position = _platformAt - new Vector2(0, _liftRisen);
     }
 
-    private int _liftTop, _liftMiddle, _liftRisen;
+    private int _liftFrom, _liftMiddle, _liftRisen;
+    private Vector2 _platformAt;
 
     private static bool Solid(Room room, int x, int y) => room.Terrain.IsSolidIn(new Engine.Shared.PixelRect(x, y, 1, 1), Engine.Collision.SlopeTreatment.Ignore);
 
