@@ -204,7 +204,6 @@ public partial class CeresDestruction : Cinematic
 
         if (_phase <= Phase.FadingOutCeres)
             StepStation();
-        StepWreck();
 
         // The lights and the flicker take their turn after what is seen has taken its own, from the update each begins on.
         _navigationLights?.Step();
@@ -473,53 +472,10 @@ public partial class CeresDestruction : Cinematic
         (_blasting, _blastUpdate) = (true, 0);
         Glow().Position = new Vector2(CeresCentre.X - (float)Math.Floor(_scrollX), CeresCentre.Y - (float)Math.Floor(_scrollY));
         Session.Sounds.Request(Data().BlastSound, channel: "explosions", priority: SoundPriority.Essential);
-        if (Effects.CeresExplore.Wreck)
-            BreakStation();
         if (SamusAboard)
             Floor().Visible = false;
         else
             ShowFloorPicture(Data().ExplosionFloor);
-    }
-
-    /// <summary>EXPLORATION: the station's wreck, while it is seen.</summary>
-    private Effects.StationWreck? _wreck;
-
-    /// <summary>EXPLORATION: breaks the station, as it was last seen, into its wreck.</summary>
-    private void BreakStation()
-    {
-        TurningFloor floor = Floor();
-        Texture2D station = Session.Content.LoadTexture(Data().StationFloor);
-        _wreck = new Effects.StationWreck { Name = "Wreck" };
-        Node layer = Glow().GetParent();
-        layer.AddChild(_wreck);
-        layer.MoveChild(_wreck, Glow().GetIndex());
-        _wreck.Break(
-            station, CeresCentre * 2, floor.Transform.TranslatedLocal(floor.PictureCorner), CeresCentre - floor.PictureCorner,
-            (float)Data().BlastHeightParts / Data().BlastWidthParts);
-    }
-
-    /// <summary>EXPLORATION: moves the wreck on, bursts among it and the screen thrown by the blast.</summary>
-    private void StepWreck()
-    {
-        if (_wreck is null)
-            return;
-        if (!IsInstanceValid(_wreck) || _wreck.IsQueuedForDeletion())
-        {
-            (_wreck, Sprites().Position) = (null, Vector2.Zero);
-            return;
-        }
-
-        Vector2 shake = _wreck.Shake();
-        if (_wreck.Step(new Vector2(0.25f, -0.0625f)) is { } burst)
-        {
-            CinematicSprite blast = CinematicSprite.Of(Session.Content, _timelines.Get("small_explosion"), PixelPosition.FromWhole((int)burst.X, (int)burst.Y));
-            blast.Velocity = BlastDrift;
-            Sprites().AddChild(blast);
-            _blasts.Add(blast);
-        }
-
-        Sprites().Position = shake;
-        _wreck.Position = shake;
     }
 
     /// <summary>Shows the great blast as it stands on this update, before anything else of the update; done when its glow has faded.</summary>
@@ -544,8 +500,6 @@ public partial class CeresDestruction : Cinematic
 
     private void SetUpZebes()
     {
-        _wreck?.QueueFree();
-        _wreck = null;
         foreach (CinematicSprite sprite in _spaceThings.Concat(_blasts))
             sprite.QueueFree();
         _spaceBeyond?.QueueFree();

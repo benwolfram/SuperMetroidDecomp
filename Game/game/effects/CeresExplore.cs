@@ -34,9 +34,6 @@ public static class CeresExplore
     /// <summary>The elevator lifts Samus away as she leaves: she turns to face the screen, and the arrival's pad carries her up.</summary>
     public static bool Lift => Asked.Contains("lift", StringComparison.Ordinal);
 
-    /// <summary>Ceres's great blast breaks the station into tumbling pieces, with a shockwave, a shake and blasts among the wreck.</summary>
-    public static bool Wreck => Asked.Contains("wreck", StringComparison.Ordinal);
-
     /// <summary>Snaps what a canvas group draws to the game's pixels, in few shades, dithered.</summary>
     public const string PixelShader = """
         shader_type canvas_item;
