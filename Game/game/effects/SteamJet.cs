@@ -7,10 +7,12 @@ namespace Game.Effects;
 /// <summary>
 /// A vent's steam as a jet of particles (the experiment of #3999), in place of the vent's own pictures, which are made
 /// clear and go on being read by everything of play as before. While the vent's timeline shows its jet (a picture whose
-/// name says "jet": bursting, lengthening, full) puffs stream out of the vent the way its pictures point, fast at first
-/// and slowing, about as far as the vent's own jet reaches, swelling and thinning as they go and rising a little, and
-/// drift on and fade once it stops. They lie in the room, as the vent does. The way is
-/// read from the picture's name ("up", "down", "left" or "right"). It gives off no light and takes none: steam is seen
+/// name says "jet": bursting, lengthening, full) steam streams out of the vent the way its pictures point, fast at
+/// first and each wisp stopping somewhere along the vent's own jet, so it shows as a stream and not a clump; once
+/// stopped it rises, swells and thins away. The way is read from the picture's name ("up", "down", "left" or "right").
+/// As the room is shown turned (<see cref="Room.ShownTurn"/>) the steam leaves along the turned pipe but rises to the
+/// screen's top, as steam does whatever its pipe does, and when the room is jolted aside the steam in the air is left
+/// behind a moment and caught up with. It gives off no light and takes none: steam is seen
 /// by the light it scatters, drawn pale and see-through over what lies behind it. Each puff blows as hard as the next of a
 /// fixed, uneven course says, so a vent hisses weakly one time and gushes the next, as when a pipe is giving way; the
 /// vent's own timing, which play reads, is kept. When the room is knocked (<see cref="RoomTurn.Moved"/>) mid-puff, the puff
@@ -23,10 +25,20 @@ public partial class SteamJet : Node2D
     public NodePath Visual { get; set; } = "../Visual";
 
     /// <summary>
-    /// How fast a puff leaves the vent, in pixels a second, at its slowest and fastest, and how hard it is slowed: it
-    /// stops some 20 to 40 pixels out, about where the vent's own jet reaches (40 pixels in a fifth of a second).
+    /// How fast steam leaves the vent, in pixels a second, at its slowest and fastest, and how hard it is slowed: each
+    /// wisp stops somewhere from 6 to 40 pixels out, the fastest about where the vent's own jet reaches (40 pixels in a
+    /// fifth of a second).
     /// </summary>
-    private const float SlowestOut = 220, FastestOut = 280, LeastSlowing = 1000, MostSlowing = 1200;
+    private const float SlowestOut = 120, FastestOut = 290, LeastSlowing = 1000, MostSlowing = 1200;
+
+    /// <summary>How long a wisp lasts, in seconds, and how fast it rises once stopped, in pixels a second each second.</summary>
+    private const float Lasts = 1.1f, Rise = 45;
+
+    /// <summary>
+    /// How long, in seconds, steam left behind by a lurch takes to be most of the way caught up with: about as long as
+    /// a jolt lasts, so it is seen to trail and not to hang.
+    /// </summary>
+    private const float CatchUp = 0.12f;
 
     /// <summary>
     /// How hard each puff blows, in turn, as a share of the vent's own jet: how far it reaches and how thick it shows.
@@ -52,25 +64,42 @@ public partial class SteamJet : Node2D
     /// <summary>Whether the room was shown knocked aside when last drawn.</summary>
     private bool _knocked;
 
+    /// <summary>
+    /// How far the vent is shown jolted aside (<see cref="RoomTurn.Moved"/>), in pixels, as far as the steam has caught
+    /// up with it.
+    /// </summary>
+    private Vector2 _caughtUp;
+
+    /// <summary>How thick the steam shows now, eased to the puff's own so a new puff does not flash the steam still in the air.</summary>
+    private float _thickness = 1, _thick = 1;
+
     private readonly CpuParticles2D _jet = new()
     {
         // Its puffs lie in the room, as the vent does: they go with it as the room is shown scrolled or turned.
-        Name = "Jet", Amount = 80, Lifetime = 0.45, Emitting = false, LocalCoords = true, Spread = 10,
+        Name = "Jet", Amount = 200, Lifetime = Lasts, Emitting = false, LocalCoords = true, Spread = 14,
         InitialVelocityMin = SlowestOut, InitialVelocityMax = FastestOut, DampingMin = LeastSlowing, DampingMax = MostSlowing,
-        Gravity = new Vector2(0, -20), ScaleAmountMin = 0.8f, ScaleAmountMax = 1.2f, Texture = Puff,
+        Gravity = new Vector2(0, -Rise), ScaleAmountMin = 0.8f, ScaleAmountMax = 1.2f, Texture = Puff,
         EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle, LightMask = 0,
     };
 
     public SteamJet()
     {
-        // Each puff swells as it goes, and thins to nothing.
-        var swell = new Curve { MaxValue = 2 };
+        // Each wisp is slowed only while it streams out (a third of its life), so once stopped it is free to rise.
+        var slowing = new Curve();
+        slowing.AddPoint(new Vector2(0, 1));
+        slowing.AddPoint(new Vector2(0.3f, 1));
+        slowing.AddPoint(new Vector2(0.42f, 0));
+        _jet.DampingCurve = slowing;
+        // It swells as it goes, most as it rises and spreads, and thins to nothing.
+        var swell = new Curve { MaxValue = 3 };
         swell.AddPoint(new Vector2(0, 0.4f));
-        swell.AddPoint(new Vector2(1, 1.8f));
+        swell.AddPoint(new Vector2(0.3f, 1.4f));
+        swell.AddPoint(new Vector2(1, 2.8f));
         _jet.ScaleAmountCurve = swell;
         var thinning = new Gradient();
-        thinning.SetColor(0, new Color(0.92f, 0.95f, 1f, 0.5f));
+        thinning.SetColor(0, new Color(0.92f, 0.95f, 1f, 0.45f));
         thinning.SetColor(1, new Color(0.92f, 0.95f, 1f, 0f));
+        thinning.AddPoint(0.3f, new Color(0.92f, 0.95f, 1f, 0.3f));
         _jet.ColorRamp = thinning;
         _jet.Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded };
         AddChild(_jet);
@@ -105,6 +134,18 @@ public partial class SteamJet : Node2D
         if (knocked && !_knocked && blowing)
             Blow(Gush);
         _knocked = knocked;
+
+        // The jet leaves along its pipe as the room is turned, and its steam rises to the screen's top all the same.
+        double radians = room?.ShownTurn is { } turn && turn.Turns(Vent) ? turn.Radians : 0;
+        _jet.Rotation = (float)radians;
+        _jet.Gravity = new Vector2(0, -Rise).Rotated(-(float)radians);
+        // Jolted aside, the steam in the air is left behind and caught up with: the jet is held back from where the vent
+        // is shown by what it has not caught up with yet. A smooth swing carries it along, as air in a room.
+        Vector2 shownMoved = room?.ShownTurn is { } thrown && thrown.Turns(Vent) ? thrown.Moved : Vector2.Zero;
+        _caughtUp += (shownMoved - _caughtUp) * (1 - Mathf.Exp(-(float)delta / CatchUp));
+        _jet.Position = _caughtUp - shownMoved;
+        _thickness += (_thick - _thickness) * (1 - Mathf.Exp(-(float)delta / CatchUp));
+        _jet.Modulate = new Color(1, 1, 1, _thickness);
         if (picture.Length == 0)
             return;
         _jet.Direction = picture.Contains("_left", StringComparison.Ordinal) ? Vector2.Left
@@ -123,15 +164,14 @@ public partial class SteamJet : Node2D
     private void Blow(float strength)
     {
         (_jet.DampingMin, _jet.DampingMax) = (LeastSlowing / strength, MostSlowing / strength);
-        _jet.Modulate = new Color(1, 1, 1, Math.Clamp(0.4f + 0.6f * strength, 0, 1));
+        _thick = Math.Clamp(0.4f + 0.6f * strength, 0, 1);
     }
 
-    /// <summary>Where in <see cref="Strengths"/> this vent starts, by where it lies in its room.</summary>
-    private int Lane()
-    {
-        Vector2 at = GetParent<Node2D>().Position;
-        return (int)((uint)((int)at.X * 39 + (int)at.Y * 12) / 4 % Strengths.Length);
-    }
+    /// <summary>The vent whose steam it is.</summary>
+    private RoomObject Vent => GetParent<RoomObject>();
+
+    /// <summary>Where in <see cref="Strengths"/> this vent starts, by where it lies in its room (not where it is shown).</summary>
+    private int Lane() => (int)((uint)(Vent.Position.X.Whole * 39 + Vent.Position.Y.Whole * 12) / 4 % Strengths.Length);
 
     /// <summary>The room it is in: the nearest above it.</summary>
     private Room? FindRoom()
