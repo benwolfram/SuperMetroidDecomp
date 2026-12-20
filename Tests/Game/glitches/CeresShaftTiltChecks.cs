@@ -17,6 +17,12 @@ public sealed class CeresShaftTiltChecks
     /// <summary>How long the shaft is watched: its first swing all the way over and back, and a good while after.</summary>
     private const int Watched = 1500;
 
+    /// <summary>
+    /// The countdown left as the shaft begins to turn, in hundredths of a second: little enough that the station is
+    /// near its end, as hard as it strains, and enough that it does not run out while the shaft is watched.
+    /// </summary>
+    private const int CountdownLeft = 2600;
+
     /// <summary>The cartridge's furthest tilt, in radians.</summary>
     private const double FullTilt = 34 / 256.0;
 
@@ -42,7 +48,8 @@ public sealed class CeresShaftTiltChecks
     /// <summary>
     /// With 3D EFFECTS on, once the shaft has swung all the way over it is thrown about and no longer follows the
     /// cartridge's swing: at times it leans one way while the cartridge's leans well the other. Blasts knock it aside.
-    /// However far it is thrown it leans little further than the cartridge's furthest tilt, with the swing past it.
+    /// However far it is thrown, even as the countdown runs out, it leans little further than the cartridge's furthest
+    /// tilt, with the swing past it.
     /// </summary>
     [Check]
     public void WithThreeDEffectsOnTheShaftIsThrownBackAndForth()
@@ -73,7 +80,7 @@ public sealed class CeresShaftTiltChecks
 
     /// <summary>
     /// The shaft's turn as shown each update for <see cref="Watched"/> updates from when it first turns, the way to the
-    /// elevator blown open and Samus standing on its floor, with the settings given.
+    /// elevator blown open, the countdown near its end and Samus standing on its floor, with the settings given.
     /// </summary>
     private static RoomTurn[] Watch(bool effects3D, bool reducedMotion)
     {
@@ -83,6 +90,7 @@ public sealed class CeresShaftTiltChecks
         play.Session.Progress.Record(StoryEvents.CeresSelfDestructStarted);
         play.Session.Progress.Record(StoryEvents.CeresElevatorDoorDestroyed);
         play.Restart(PixelPosition.FromWhole(128, 660), Facing.Right);
+        play.Session.Service<Escape>().Begin(CountdownLeft);
         for (int update = 0; play.Room.ShownTurn is null; update++)
         {
             Expect.True(update < 600, "the shaft begins to turn");

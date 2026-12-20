@@ -106,9 +106,6 @@ public partial class CeresShaft : RoomSequence
         (0.85, SlowPull, false), (-0.7, MiddlePull, true), (0.35, FastPull, true), (-0.85, SlowPull, false),
     ];
 
-    /// <summary>How much further than <see cref="Swings"/> say the shaft is thrown as the countdown runs out.</summary>
-    private const double MostSwing = 0.3;
-
     /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
     private const double StillShare = 1 / 3.0;
 
@@ -228,16 +225,15 @@ public partial class CeresShaft : RoomSequence
     {
         DisplaySettings display = room.Session.Configuration.Get<DisplaySettings>();
         int steps = (int)Math.Round(stepped * 256);
-        bool lurches = display.InDepth, still = display.ReducedMotion;
+        bool lurches = room.Session.Light.Shows(Look.InDepth), still = display.ReducedMotion;
         if (steps != _lurchedTo && (Math.Abs(steps - _lurchedTo) >= LurchSteps || Math.Abs(steps) == FullTilt))
         {
-            double strain = Strain(room);
             (double share, double pull, bool blasts) = _swings >= 0 ? Swings[_swings++ % Swings.Length] : (steps / (double)FullTilt, FastPull, true);
-            double thrownTo = _swings >= 0 ? share * FullTilt / 256.0 * (1 + strain * MostSwing) : steps / 256.0;
+            double thrownTo = _swings >= 0 ? share * FullTilt / 256.0 : steps / 256.0;
             if (_swings < 0 && Math.Abs(steps) == FullTilt)
                 _swings = 0;
             (_joltWay, _jolted, _lurchedTo, _thrownTo, _pull) = (Math.Sign(thrownTo - _thrownTo), blasts ? 0 : Jolt.Length, steps, thrownTo, pull);
-            _joltStrength = 1 + strain * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
+            _joltStrength = 1 + Strain(room) * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
         }
 
         if (lurches && _jolted is 0 or SecondBlast)
@@ -267,8 +263,8 @@ public partial class CeresShaft : RoomSequence
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{Floor}\", but that is no turning floor."))
             .Turn(radians, 1, centre, -moved);
 
-        // Samus and the steam are shown at the floor's own turn.
-        RoomObject[] steam = [.. Steam.Select(path => GetNode(path) as RoomObject
+        // Samus and the steam are shown at the floor's own turn; lurching, every object of the room is.
+        RoomObject[]? steam = lurches ? null : [.. Steam.Select(path => GetNode(path) as RoomObject
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
         room.ShownTurn = new RoomTurn(radians, about, steam, AsOne: lurches, Moved: moved);
     }

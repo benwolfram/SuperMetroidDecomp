@@ -2100,10 +2100,10 @@ public partial class Room : Node2D
         foreach (RoomObject roomObject in _objects)
         {
             roomObject.ShowPosition();
-            if (quake is { ThrowsTiles: true } && roomObject is ISetInRock)
-                ((Node2D)roomObject).Position += thrown;
             if (ShownTurn is { } turned && turned.Turns(roomObject))
                 EntityNode.Show(roomObject, turned.Turned(roomObject.Position));
+            if (quake is { ThrowsTiles: true } && roomObject is ISetInRock)
+                ((Node2D)roomObject).Position += thrown;
         }
     }
 
