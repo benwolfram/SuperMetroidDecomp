@@ -12,6 +12,7 @@ DataFile = "bosses/kraid.json"
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("3")
+LitAsOneBody = true
 
 [node name="Head" type="Node2D" parent="."]
 script = ExtResource("3")
