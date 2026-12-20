@@ -43,7 +43,6 @@ uniform vec2 motion;
 uniform vec2 screen_px = vec2(426.0, 240.0);
 uniform float breath = 1.0;
 uniform float sweep = 2.0;
-uniform vec3 sweep_tint = vec3(0.88, 0.94, 1.0);
 varying flat int mine;
 """ + VisorOptics.Shared + """
 const float STRENGTH = 0.7, GLOW = 0.18, DEPTH = 0.135;
@@ -89,7 +88,7 @@ void fragment() {
 			float e = (1.0 - smoothstep(0.0, 0.003, abs(abs(q.y - c.y) - hb.y * state.y))) * step(abs(q.x - c.x), hb.x * state.x);
 			light += vec3(1.0, 0.97, 0.85) * e * (1.0 - state.y) * 1.4;
 		}
-		COLOR = vec4(light + sweep_tint * swept * 0.9, clamp(mix(m.a, (1.0 - 0.8 * STRENGTH) * state.z, solid) * vis + swept * 0.9, 0.0, 1.0));
+		COLOR = vec4(light + vec3(0.88, 0.94, 1.0) * swept * 0.9, clamp(mix(m.a, (1.0 - 0.8 * STRENGTH) * state.z, solid) * vis + swept * 0.9, 0.0, 1.0));
 	}
 }
 """;
@@ -160,13 +159,9 @@ void fragment() {
 
     /// <summary>
     /// Shows what is lit only above a line <paramref name="down"/> the display from its top, as shares of it, the line itself
-    /// drawn in <paramref name="tint"/>; with none, all of it, with no line.
+    /// drawn pale blue; with none, all of it, with no line.
     /// </summary>
-    public void Sweep(float? down, Color tint = default)
-    {
-        _look.SetShaderParameter("sweep", down ?? 2f);
-        _look.SetShaderParameter("sweep_tint", new Vector3(tint.R, tint.G, tint.B));
-    }
+    public void Sweep(float? down) => _look.SetShaderParameter("sweep", down ?? 2f);
 
     /// <summary>What of the display a part from <paramref name="from"/> to <paramref name="to"/>, as shares of it, may show on once the glass has curved it nearer the middle and shifted it.</summary>
     private static Rect2 OnDisplay(Vector2 from, Vector2 to, Vector2 motion, Vector2 screen)

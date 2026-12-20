@@ -224,10 +224,8 @@ public partial class PauseScreen : GameMode, Menus.IPageRing
     /// <summary>How wide the gap of glass between the page pushed out and the next is, in the game's pixels.</summary>
     private const float PushGap = 40;
 
-    // The room behind the projection, out of focus, and the updates the green line has traced the equipment page for
-    // since it was come to from another page, or -1 while it is not tracing.
+    // The room behind the projection, out of focus.
     private ColorRect? _defocus;
-    private int _traceUpdates = -1;
 
     /// <summary>The room drawn out of focus, by <c>blur</c> from nought (sharp) to one.</summary>
     private const string DefocusShader = """
@@ -245,18 +243,15 @@ void fragment() {
 """;
 
     // The projection lit as it now stands, the whole display one part of it, and its coming in: a line sweeps down the
-    // glass and brings the picture in behind it, as the room behind goes out of focus; coming to the equipment page, a
-    // green line traces the page in again. With REDUCED MOTION it is simply there.
+    // glass and brings the picture in behind it, as the room behind goes out of focus. With REDUCED MOTION it is simply there.
     private void ProjectionStep()
     {
         if (_projection is not { } projection || !projection.IsInsideTree())
             return;
-        float sweep = _traceUpdates >= 0 ? Mathf.SmoothStep(0, 1, _traceUpdates / 40f) : Mathf.SmoothStep(0, 1, (_projectionUpdates - 2) / 18f);
+        float sweep = Mathf.SmoothStep(0, 1, (_projectionUpdates - 2) / 18f);
         bool moves = VisorOptics.Moves(Session.Settings);
-        projection.Sweep(sweep < 1 && moves ? sweep * 1.02f : null, _traceUpdates >= 0 ? new Color(0.66f, 1f, 0.66f) : new Color(0.88f, 0.94f, 1f));
+        projection.Sweep(sweep < 1 && moves ? sweep * 1.02f : null);
         projection.Light([new VisorPart((Rect2I)ScreenLayer.WholeDisplayAround(projection).Grow(1), VisorGlass.LongOn)], 0);
-        if (_traceUpdates >= 0)
-            _traceUpdates = _traceUpdates < 40 ? _traceUpdates + 1 : -1;
         if (_defocus?.Material is ShaderMaterial defocus)
             defocus.SetShaderParameter("blur", Mathf.SmoothStep(0, 1, _projectionUpdates / 22f));
         _projectionUpdates++;
@@ -2022,9 +2017,6 @@ void fragment() {
 
         // The selector begins again on its first look each time the page is come to.
         (_selectorLook, _selectorLeft) = (0, data.Equipment.Selector.FirstUpdates);
-        // Come to from another page, not as the screen opens on it: then the sweep brings it in.
-        if (_projection is not null && _projectionUpdates > 0 && _pushed < 0)
-            _traceUpdates = 0;
         ShowEquipment();
     }
 
