@@ -83,6 +83,9 @@ public partial class CeresShaft : RoomSequence
         new(-2, 1), new(1, 0), new(-1, 0), new(0, 0),
     ];
 
+    /// <summary>How much harder than <see cref="Jolt"/> gives each blast knocks the picture.</summary>
+    private const double Knock = 1.1;
+
     /// <summary>The update of the jolt the second blast comes on.</summary>
     private const int SecondBlast = 10;
 
@@ -101,9 +104,9 @@ public partial class CeresShaft : RoomSequence
     /// </summary>
     private static readonly (double Share, double Pull, bool Blasts)[] Swings =
     [
-        (-0.6, FastPull, true), (0.8, SlowPull, false), (0.4, MiddlePull, true), (-0.85, SlowPull, false),
-        (-0.5, FastPull, true), (0.7, MiddlePull, false), (-0.8, SlowPull, false), (0.6, FastPull, true),
-        (0.85, SlowPull, false), (-0.7, MiddlePull, true), (0.35, FastPull, true), (-0.85, SlowPull, false),
+        (-0.66, FastPull, true), (0.88, SlowPull, false), (0.44, MiddlePull, true), (-0.935, SlowPull, false),
+        (-0.55, FastPull, true), (0.77, MiddlePull, false), (-0.88, SlowPull, false), (0.66, FastPull, true),
+        (0.935, SlowPull, false), (-0.77, MiddlePull, true), (0.385, FastPull, true), (-0.935, SlowPull, false),
     ];
 
     /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
@@ -233,7 +236,7 @@ public partial class CeresShaft : RoomSequence
             if (_swings < 0 && Math.Abs(steps) == FullTilt)
                 _swings = 0;
             (_joltWay, _jolted, _lurchedTo, _thrownTo, _pull) = (Math.Sign(thrownTo - _thrownTo), blasts ? 0 : Jolt.Length, steps, thrownTo, pull);
-            _joltStrength = 1 + Strain(room) * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
+            _joltStrength = (1 + Strain(room) * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0)) * Knock;
         }
 
         if (lurches && _jolted is 0 or SecondBlast)
