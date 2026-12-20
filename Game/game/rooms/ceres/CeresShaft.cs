@@ -93,6 +93,16 @@ public partial class CeresShaft : RoomSequence
     /// </summary>
     private const double MostStrain = 1, EndStrain = 0.5;
 
+    /// <summary>
+    /// Where each lurch throws the shaft once it has first swung all the way over, as shares of the cartridge's full
+    /// tilt, in turn: no longer following the cartridge's steady swing but thrown about, now one way, now the other,
+    /// now further than the cartridge ever tilts. A fixed course, drawn from nothing that plays.
+    /// </summary>
+    private static readonly double[] Swings = [-0.7, 1.2, 0.5, -1.3, -0.6, 1.0, -1.1, 0.8, 1.4, -0.9, 0.4, -1.4];
+
+    /// <summary>How much further than <see cref="Swings"/> say the shaft is thrown as the countdown runs out.</summary>
+    private const double MostSwing = 0.4;
+
     /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
     private const double StillShare = 1 / 3.0;
 
@@ -115,6 +125,12 @@ public partial class CeresShaft : RoomSequence
     /// <summary>The lurching tilt shown, in radians, and how fast it swings, per update.</summary>
     private double _shown, _swing;
 
+    /// <summary>Where the shown tilt last lurched to, in radians.</summary>
+    private double _thrownTo;
+
+    /// <summary>How many lurches have thrown the shaft about (<see cref="Swings"/>); none until it has first swung all the way over.</summary>
+    private int _swings = -1;
+
     /// <summary>
     /// Leaves the step of the shaft set up level for the hall's falling pieces to count from. The cartridge sets the
     /// shaft's turn up, level, whenever its room is entered, Samus's arrival on the station among the times: the
@@ -133,6 +149,7 @@ public partial class CeresShaft : RoomSequence
         {
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
             (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
+            (_thrownTo, _swings) = (0, -1);
             LeaveLevelStep(room.Session);
         }
 
@@ -208,8 +225,14 @@ public partial class CeresShaft : RoomSequence
         bool lurches = display.InDepth, still = display.ReducedMotion;
         if (steps != _lurchedTo && (Math.Abs(steps - _lurchedTo) >= LurchSteps || Math.Abs(steps) == FullTilt))
         {
-            (_joltWay, _jolted, _lurchedTo) = (Math.Sign(steps - _lurchedTo), 0, steps);
-            _joltStrength = 1 + Strain(room) * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
+            double strain = Strain(room);
+            double thrownTo = _swings >= 0
+                ? Swings[_swings++ % Swings.Length] * FullTilt / 256.0 * (1 + strain * MostSwing)
+                : steps / 256.0;
+            if (_swings < 0 && Math.Abs(steps) == FullTilt)
+                _swings = 0;
+            (_joltWay, _jolted, _lurchedTo, _thrownTo) = (Math.Sign(thrownTo - _thrownTo), 0, steps, thrownTo);
+            _joltStrength = 1 + strain * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
         }
 
         if (lurches && _jolted is 0 or SecondBlast)
@@ -220,21 +243,28 @@ public partial class CeresShaft : RoomSequence
             ? new Vector2I((int)Math.Round(Jolt[_jolted].X * _joltWay * _joltStrength), (int)Math.Round(Jolt[_jolted].Y * _joltStrength))
             : Vector2I.Zero;
         _jolted = Math.Min(_jolted + 1, Jolt.Length);
-        double target = _lurchedTo / 256.0 * (still ? StillShare : 1);
+        // Where the player asked for less motion it follows the cartridge's swing, gently, and is never thrown about.
+        double target = still ? _lurchedTo / 256.0 * StillShare : _thrownTo;
         _swing += (target - _shown) * (still ? StillPull : Pull) - _swing * (still ? StillSlowing : Slowing);
         _shown += _swing;
 
         double radians = lurches ? _shown : stepped;
-        if (room.ShownTurn is { } shown && shown.Radians == radians && shown.AsOne == lurches && shown.Moved == moved)
+
+        // Lurching, the room rolls about the middle of the view, as if the station rolled about whoever looks on:
+        // thrown far over, what is in view stays in it. The cartridge turns it about the shaft's own centre.
+        Engine.World.Camera view = room.Session.Camera;
+        Vector2I centre = lurches ? new Vector2I(view.Left + view.Width / 2, view.Top + view.Height / 2) : Centre;
+        var about = PixelPosition.FromWhole(centre.X, centre.Y);
+        if (room.ShownTurn is { } shown && shown.Radians == radians && shown.AsOne == lurches && shown.Moved == moved && shown.Centre == about)
             return;
         (GetNode(Floor) as TurningFloor
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{Floor}\", but that is no turning floor."))
-            .Turn(radians, 1, Centre, -moved);
+            .Turn(radians, 1, centre, -moved);
 
         // Samus and the steam are shown at the floor's own turn.
         RoomObject[] steam = [.. Steam.Select(path => GetNode(path) as RoomObject
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
-        room.ShownTurn = new RoomTurn(radians, PixelPosition.FromWhole(Centre.X, Centre.Y), steam, AsOne: lurches, Moved: moved);
+        room.ShownTurn = new RoomTurn(radians, about, steam, AsOne: lurches, Moved: moved);
     }
 
     /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
