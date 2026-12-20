@@ -39,27 +39,36 @@ public sealed class StationMessagesChecks
     }
 
     /// <summary>
-    /// With the CLASSIC and FLOATING HUDs every station's notice is the cartridge's box; with VISOR's each is on the visor's
-    /// band, a question with both its answers, the one chosen lit in place.
+    /// With MODERN BANNERS, on by default, every station's notice is on the band whatever the HUD, curved with the visor's
+    /// glass with the VISOR HUD alone, a question with both its answers, the one chosen lit in place; without it each is
+    /// the cartridge's box (#5306).
     /// </summary>
     [Check]
-    public void AStationsNoticeIsOnTheVisorWithTheVisorHudAlone()
+    public void AStationsNoticeIsOnTheBandWithModernBannersWhateverTheHud()
     {
         using GlitchPlay play = Standing(HudStyle.Classic);
         GameSession session = play.Session;
         MessageBoxStyle look = MessageBoxStyle.Read(session.Content, session.Definition.MessageBoxFile);
-        foreach (HudStyle style in Styles)
+        Expect.True(session.Configuration.Get<DisplaySettings>().ModernBanners, "MODERN BANNERS is on by default");
+        foreach (bool banners in new[] { true, false })
         {
-            session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style });
-            foreach ((string message, bool asks) in Notices)
+            foreach (HudStyle style in Styles)
             {
-                ShownMessage? shown = session.Definition.ShowsMessage(session, message, asks, look);
-                Expect.Equal(style == HudStyle.Visor, shown is VisorBand, $"with the {style} HUD \"{message}\" is on the visor");
-                if (shown is not null)
-                    Expect.Equal(asks, shown.AnswerArea(true) is not null, $"\"{message}\" has answers where it asks");
-                shown?.Free();
+                session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = style, ModernBanners = banners });
+                foreach ((string message, bool asks) in Notices)
+                {
+                    ShownMessage? shown = session.Definition.ShowsMessage(session, message, asks, look);
+                    Expect.Equal(banners, shown is VisorBand, $"with MODERN BANNERS {(banners ? "on" : "off")} and the {style} HUD \"{message}\" is on the band");
+                    if (shown is VisorBand band)
+                        Expect.Equal(style == HudStyle.Visor, band.Curve > 0, $"with the {style} HUD \"{message}\"'s band is curved with the visor's glass");
+                    if (shown is not null)
+                        Expect.Equal(asks, shown.AnswerArea(true) is not null, $"\"{message}\" has answers where it asks");
+                    shown?.Free();
+                }
             }
         }
+
+        session.Configuration.Update<DisplaySettings>(group => group with { HudStyle = HudStyle.Classic, ModernBanners = true });
 
         ShownMessage question = session.Definition.ShowsMessage(session, "save_confirmation", asks: true, look)!;
         try

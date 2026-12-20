@@ -138,6 +138,13 @@ public sealed record DisplaySettings
     /// <summary>How the HUD is shown: on its strip, over the room, or on the visor; floating by default (#5252).</summary>
     public HudStyle HudStyle { get; init; } = HudStyle.Floating;
 
+    /// <summary>
+    /// MODERN BANNERS (#5306): the item messages and the stations' and the ship's notices, the save's question among them,
+    /// are shown on a band across the display (<see cref="VisorBand"/>) in place of the cartridge's boxes, whatever the HUD's
+    /// style. With the VISOR HUD the band curves with the visor's glass; with the others it lies flat. On by default.
+    /// </summary>
+    public bool ModernBanners { get; init; } = true;
+
     /// <summary>The weapon readout (#4813) on the HUD styles that are not the cartridge's: small by default.</summary>
     public ReadoutSize WeaponReadout { get; init; } = ReadoutSize.Small;
 
@@ -166,7 +173,10 @@ public sealed record DisplaySettings
     /// <summary>VISOR LIGHT as a share of its most.</summary>
     public float VisorLightShare => VisorLight / (float)FullLevel;
 
-    /// <summary>Whether the HUD is on the visor, and with it the messages and the visor's own effects; on the other styles none, each as the cartridge has it.</summary>
+    /// <summary>
+    /// Whether the HUD is on the visor, and with it the visor's own effects, its curve over the messages' band among them; on
+    /// the other styles none. Whether the messages are on the band is MODERN BANNERS' (<see cref="ModernBanners"/>).
+    /// </summary>
     public bool OnVisor => HudStyle == HudStyle.Visor;
 
     /// <summary>The scale the weapon readout is drawn at.</summary>

@@ -402,6 +402,8 @@ public partial class OptionsMenuMode : GameMode
                 new(Words("menu_weapon_readout"), () => ChoiceWords("weapon_readout", settings.Get<DisplaySettings>().WeaponReadout.ToString()),
                     by => settings.Update<DisplaySettings>(group => group with { WeaponReadout = SettingChoices.Stepped(group.WeaponReadout, Enum.GetValues<ReadoutSize>(), by) }),
                     () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic, Sub: true, HeldWhy: WordsIfHad("menu_held_hud_classic"), About: About("menu_weapon_readout")),
+                // The item messages and the stations' notices on a band in place of the cartridge's boxes, whatever the HUD (#5306).
+                Flag<DisplaySettings>("menu_modern_banners", group => group.ModernBanners, (group, on) => group with { ModernBanners = on }),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
                 Flag<DisplaySettings>("menu_reduced_motion", group => group.ReducedMotion, (group, on) => group with { ReducedMotion = on }),
                 Flag<DisplaySettings>("menu_flashing", group => group.Flashing, (group, on) => group with { Flashing = on }),

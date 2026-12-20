@@ -110,11 +110,14 @@ public sealed class SettingGroupChecks
         }
     }
 
+    /// <summary>The visor's effects are on with the VISOR HUD alone, which is not the default; MODERN BANNERS is on by default, apart from it (#5306).</summary>
     [Check]
-    public void MessagesAreOnTheVisorOnlyWithTheVisorHud()
+    public void TheVisorsEffectsAreOnWithTheVisorHudAloneAndModernBannersByDefault()
     {
         foreach ((HudStyle style, bool onVisor) in new[] { (HudStyle.Classic, false), (HudStyle.Floating, false), (HudStyle.Visor, true) })
             Expect.Equal(onVisor, new DisplaySettings { HudStyle = style }.OnVisor, $"with the {style} HUD");
+        Expect.False(new DisplaySettings().OnVisor, "the visor's effects are off by default");
+        Expect.True(new DisplaySettings().ModernBanners, "MODERN BANNERS is on by default");
     }
 
     /// <summary>A player's settings kept by the names they had before the configuration are read as the groups' settings, once.</summary>

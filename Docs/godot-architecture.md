@@ -511,9 +511,10 @@ scheme is also given Samus's state and the player's configuration (#5088):
 - **The HUD's styles.** CLASSIC is the cartridge's strip, as the cartridge draws it. FLOATING and VISOR have no strip and
   draw the HUD over the room, from copies of the strip's pictures made for that, so that what changes CLASSIC's pictures
   changes CLASSIC alone. With VISOR the HUD is light on Samus's visor: the visor (`VisorHud`) is a part the HUD makes as
-  the style is chosen and lets go as it is left, and what is drawn on it, with the item messages' band, the game over page
-  and the warning at Ceres, shares one set of rules for the glass (`VisorOptics`). With REDUCED MOTION on nothing of it
-  moves or flickers. While play is held to the cartridge's (`CartridgePlay.Holds`) every style takes the same updates. Extending it: a new thing shown on the visor is lit by a
+  the style is chosen and lets go as it is left, and what is drawn on it, with the game over page and the warning at
+  Ceres, shares one set of rules for the glass (`VisorOptics`). The messages' band (`VisorBand`) is MODERN BANNERS',
+  apart from the style: on by default whatever the HUD, curved with the visor's glass where the HUD is on the visor and
+  flat otherwise (#5306). With REDUCED MOTION on nothing of it moves or flickers. While play is held to the cartridge's (`CartridgePlay.Holds`) every style takes the same updates. Extending it: a new thing shown on the visor is lit by a
   `VisorGlass` as a list of parts; what a style draws, and where, is in `hud/styles.json`, not in code.
 - **Shaders before play.** Godot compiles a shader, in each of the ways it is drawn, the first time it is drawn,
   and a frame that compiled one was held up. So the game draws every shader it uses once, out of sight, before play

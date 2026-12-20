@@ -7,8 +7,8 @@ using Godot;
 namespace Game;
 
 /// <summary>
-/// A message shown on the glass of Samus's visor, in place of the cartridge's box: a band across the whole display, the room
-/// behind it darkened. In it the item, in the pause screen's options box, beside its title; under it how the item is used, and
+/// A message shown as light on glass, in place of the cartridge's box, with MODERN BANNERS: a band across the whole display,
+/// the room behind it darkened, curved as the glass of Samus's visor is where the HUD is on the visor, and flat otherwise. In it the item, in the pause screen's options box, beside its title; under it how the item is used, and
 /// its description smaller under a faint rule, all in the visor's cyan. A station's or the ship's notice is laid otherwise, its
 /// words from the left on orange glass, and the answers of its question under them, the one chosen lit (<see cref="BandMessage"/>).
 /// </summary>
@@ -21,6 +21,9 @@ public sealed partial class VisorBand : ShownMessage
 {
     /// <summary>The data file of what the messages on the visor are drawn with.</summary>
     public const string DataFile = "hud/visor_messages.json";
+
+    /// <summary>How much the band is curved, as the visor's glass curves it: none where it lies flat.</summary>
+    public float Curve { get; }
 
     private readonly GameSession _session;
     private readonly VisorBandLayoutData _layout;
@@ -44,12 +47,16 @@ public sealed partial class VisorBand : ShownMessage
     // Its clock, in updates from its first showing (none before), and the update it began to close.
     private int _updates = -1, _closedAt = -1, _lastRadius;
 
+    /// <summary>How much the glass curves the band, as its shader's <c>curve</c>: on the visor's glass as on the cartridge's own visor.</summary>
+    private const float GlassCurve = 0.10f;
+
     /// <summary>
     /// The band showing <paramref name="message"/> about the line <paramref name="centreY"/> pixels down the screen, kept below
-    /// <paramref name="below"/>; words in <paramref name="font"/>.
+    /// <paramref name="below"/>; words in <paramref name="font"/>; <paramref name="curved"/> with the visor's glass, or flat.
     /// </summary>
-    public VisorBand(GameSession session, BandMessage message, string font, int centreY, int below)
+    public VisorBand(GameSession session, BandMessage message, string font, int centreY, int below, bool curved)
     {
+        Curve = curved ? GlassCurve : 0;
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(message);
         (_session, _warm) = (session, message.IsNotice);
@@ -140,6 +147,7 @@ public sealed partial class VisorBand : ShownMessage
 
         _lit.AddChild(new ColorRect { Name = "Lighting", Material = _lighting, AnchorRight = 1, AnchorBottom = 1 });
         _look.SetShaderParameter("words", _lit.GetTexture());
+        _look.SetShaderParameter("curve", Curve);
         _band.Material = _look;
         AddChild(_lit);
         AddChild(_band);
@@ -349,6 +357,7 @@ public sealed partial class VisorBand : ShownMessage
         uniform float ghost;
         uniform float dot_glow;
         uniform float shown;
+        uniform float curve;
         uniform vec2 jolt;
         uniform float breath;
         uniform float rim;
@@ -390,7 +399,7 @@ public sealed partial class VisorBand : ShownMessage
 
         void fragment() {
             vec2 s = SCREEN_UV;
-            vec2 q = bend(s - jolt, 0.10);
+            vec2 q = bend(s - jolt, curve);
             vec2 middle = vec2(0.5, centre_y);
             q = middle + (q - middle) / pull;
             float d = abs(q.y - centre_y);

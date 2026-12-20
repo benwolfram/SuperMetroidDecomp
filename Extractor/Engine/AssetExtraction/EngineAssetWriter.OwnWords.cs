@@ -168,6 +168,7 @@ public sealed partial class EngineAssetWriter
         ["menu_haptics"] = "HAPTICS",
         ["menu_reduced_motion"] = "REDUCED MOTION",
         ["menu_flashing"] = "FLASHING",
+        ["menu_modern_banners"] = "MODERN BANNERS",
         ["menu_deadzone"] = "DEADZONE",
         ["menu_diagonal"] = "DIAGONAL",
         ["menu_background_input"] = "BACKGROUND INPUT",

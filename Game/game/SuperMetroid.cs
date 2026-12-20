@@ -179,14 +179,18 @@ public partial class SuperMetroid : GameDefinition
     public override Engine.Ui.WrittenMessage? WritesMessage(GameSession session, string message, Engine.Ui.MessageLettering lettering) =>
         Menus.ItemMessages.Write(session, message, lettering);
 
-    /// <summary>With the VISOR HUD the item messages and the stations' notices are on the visor's band (<see cref="VisorBand"/>), under the HUD.</summary>
+    /// <summary>
+    /// With MODERN BANNERS the item messages and the stations' notices are on the band (<see cref="VisorBand"/>), under the
+    /// HUD, curved with the visor's glass where the HUD is on the visor.
+    /// </summary>
     public override Engine.Ui.ShownMessage? ShowsMessage(GameSession session, string message, bool asks, Engine.Ui.MessageBoxStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);
-        if (!session.Configuration.Get<DisplaySettings>().OnVisor)
+        DisplaySettings display = session.Configuration.Get<DisplaySettings>();
+        if (!display.ModernBanners)
             return null;
         BandMessage? shown = Menus.ItemMessages.ForBand(session, message, style.Lettering, VisorBand.DataOf(session.Content)) ?? Menus.StationMessages.ForBand(session, message, asks);
-        return shown is null ? null : new VisorBand(session, shown, style.Lettering.TextFont, style.CentreY, Game.Hud.HeightOf(session));
+        return shown is null ? null : new VisorBand(session, shown, style.Lettering.TextFont, style.CentreY, Game.Hud.HeightOf(session), curved: display.OnVisor);
     }
 
     /// <summary>A station says that its work is done but where the visor's bar does (<see cref="Menus.StationMessages.BarReplacesMessage"/>).</summary>
