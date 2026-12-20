@@ -28,10 +28,22 @@
  "player_in_view": [96, 160],
  "hides_below_view_rest": true,
  "view_above_while_rising": 160,
+ "rules": {
+  "kraid_grown": {
+   "on": "kraid_grows",
+   "records": ["kraid_grown"]
+  }
+ },
  "things": {
   "Terrain": {
    "kind": "terrain",
    "layout_file": "rooms/brinstar/kraid_in_kraid.json"
+  },
+  "HiddenAboveRoof": {
+   "kind": "hidden_area",
+   "hides": [[0, 0, 512, 288]],
+   "revealed_when": {"any": [{"fact_recorded": "kraid_grown"}, {"fact_recorded": "kraid_defeated"}]},
+   "remembered_as": "kraid_hidden_above_roof"
   },
   "ShownToDisplay1x1": {
    "kind": "screen_shown_to_display",

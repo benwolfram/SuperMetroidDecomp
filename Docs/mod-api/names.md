@@ -305,7 +305,7 @@ The names of this game's kinds of damage, beside the engine's own two. A hit car
 
 The moments of any room (moment).
 
-The moments that are this game's own (moment), beside those of any room (room moments): points its enemies and bosses come to in its story. Nothing of the game's own follows them; a mod's rules may.
+The moments that are this game's own (moment), beside those of any room (room moments): points its enemies and bosses come to in its story. A mod's rules may follow them, and a room's own: Kraid's room shows what lies above its false roof as Kraid grows.
 
 | Name | What it is |
 | --- | --- |
@@ -315,6 +315,7 @@ The moments that are this game's own (moment), beside those of any room (room mo
 | `player_hurt` | The player has been hurt; by the name of what hurt them. |
 | `cue_reached` | An enemy's timeline has reached a cue; by the cue, or the enemy's name in the room. |
 | `baby_metroid_let_go` | The baby Metroid has drained Samus almost to nothing and lets her go, as her energy falls below 2 ($A9:F29A); by its name in the room, or its definition. |
+| `kraid_grows` | Kraid, an eighth of its health gone, begins to rise to its full height through the room's false roof; by its name in the room, or its definition. |
 
 ## Music
 

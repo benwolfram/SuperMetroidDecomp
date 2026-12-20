@@ -1167,6 +1167,7 @@ public partial class Kraid : Enemy
         _armHarmless = true;
         ShowShields();
         HasBegunGrowing = true;
+        Room.Happens(Data.StoryMoments.KraidGrows, Name, DataFile);
         return true;
     }
 

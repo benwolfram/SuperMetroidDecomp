@@ -345,6 +345,18 @@ public partial class FxShots : Node
         // just past it: the shaft beyond the block.
         ("bigpink_chargeblock", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 664, 1676, Facing.Right, false, 90),
         ("bigpink_chargein", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 728, 1676, Facing.Right, false, 90),
+        // The masks of #5315, #5317, #5318 and #5321, the HUD as it is shown by default: Spore Spawn Super's shaft from its top
+        // room and its bottom one; the Warehouse Zeela Room's right side from its left; the Warehouse Kihunter Room's secret
+        // under its floor; and Kraid's room above its false roof, the fight begun.
+        ("mask_sss_top", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 330, 160, Facing.Right, false, 60),
+        ("mask_sss_bottom", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawnFarming", 300, 2190, Facing.Right, false, 60),
+        ("mask_zeela", "rooms/brinstar/warehouse_zeela.room", "ToWarehouseEnergyTank", 60, 390, Facing.Right, false, 60),
+        ("mask_kihunter", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseSave", 330, 176, Facing.Left, false, 60),
+        ("mask_kraid", "rooms/brinstar/kraid.room", "ToKraidEyeDoor", 60, 400, Facing.Right, false, 200),
+        ("mask_kraid_high", "rooms/brinstar/kraid.room", "ToKraidEyeDoor", 256, 250, Facing.Right, false, 4),
+        ("reveal_sss_inshaft", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawnFarming", 384, 2000, Facing.Right, false, 60),
+        ("reveal_zeela_right", "rooms/brinstar/warehouse_zeela.room", "ToWarehouseEnergyTank", 384, 390, Facing.Right, false, 60),
+        ("reveal_kihunter_inshaft", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseSave", 368, 300, Facing.Left, false, 60),
         // The options over play, laid out as from the title (#5324): the graphics page and the HUD's page; and the pause
         // screen's graphics tab.
         ("optionsmenu_pagenamed-menu_graphics", Landing, "AtGunship", -1, -1, Facing.Right, false, 40),
