@@ -438,11 +438,12 @@ public sealed class PauseRingChecks
         Shown(play, options, words).GetParent().GetChildren().Any(part => part.Name == "Band" && !part.IsQueuedForDeletion());
 
     /// <summary>
-    /// On the pause screen's Mapping page, a new button for the row that turns the pages turns none while it is held yet
-    /// from being given, which it did as it came to give R (#5048); let go and pressed again, it turns the page.
+    /// On the pause screen's Mapping page, the controller's R given to a row turns no page while it is held yet from being
+    /// given, which it did as it came to give the row (#5048); let go and pressed again, it turns the page. The pages turn by
+    /// the controller's own R whatever the rows' buttons are (#5227), so R, the button that turns them, is the one given.
     /// </summary>
     [Check]
-    public void GivingTheTurningRowAButtonTurnsNoPage()
+    public void GivingRToARowTurnsNoPage()
     {
         GlitchRoom room = GlitchRoom.Open("pause_ring", 16, 16, (_, row) => row == 12);
         using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 171), Facing.Right);
@@ -461,9 +462,12 @@ public sealed class PauseRingChecks
         play.PointAt(Shown(play, options, "mapping_angle_up"), press: true);
         play.Step();
 
-        // The button goes down and is bound, and from the next update on it gives the row's action, held yet.
-        play.Session.Step(new GameInput([], [], ["pad:5"]));
-        Expect.Equal("pad:5", play.Session.Options.ButtonsOf(Actions.AngleUp.Name).Single(), "the row has the button");
+        // R goes down and is bound, and from the next update on it gives the row's action and the menus' turn forward, held yet.
+        string r = Actions.StandardBindings[Controls.R].Single(button => button.StartsWith("pad:", StringComparison.Ordinal));
+        play.Session.Step(new GameInput([], [], [r]));
+        IReadOnlySet<string> given = play.Session.Schemes.InputsGivenBy(new HashSet<string> { r });
+        Expect.True(given.Contains(Actions.AngleUp.Name) && given.Contains(Actions.MenuPageRight.Name),
+            $"R gives the row's action and the turn forward; it gives {string.Join(", ", given)}, the row's buttons {string.Join(", ", play.Session.Options.ButtonsOf(Actions.AngleUp.Name))}");
         for (int update = 0; update < fade.OutUpdates + fade.InUpdates + 2; update++)
             play.Step(Actions.MenuPageRight);
         Expect.True(play.Session.Mode is OptionsMenuMode, $"the button given turned the page to {play.Session.Mode.GetType().Name}");
