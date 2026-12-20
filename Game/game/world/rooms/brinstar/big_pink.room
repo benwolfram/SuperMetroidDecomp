@@ -323,6 +323,14 @@
    "kind": "camera_zone",
    "at": [1024, 1536]
   },
+  "ShownToDisplay1x8": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 2048]
+  },
+  "ShownToDisplay2x8": {
+   "kind": "screen_shown_to_display",
+   "at": [512, 2048]
+  },
   "ShownToDisplay3x7": {
    "kind": "screen_shown_to_display",
    "at": [768, 1792]
