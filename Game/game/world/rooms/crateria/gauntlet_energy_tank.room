@@ -98,6 +98,13 @@
    "wave_file": "effects/backdrop_wave_heat.json",
    "effect_name": "heat_shimmer"
   },
+  "HiddenLeftOfPillars": {
+   "kind": "hidden_area",
+   "hides": [[1024, 0, 224, 208]],
+   "reveals": [[1216, 176, 160, 32], [1024, 0, 224, 208]],
+   "revealed_when": {"entered_at": "ToGreenPiratesShaft"},
+   "remembered_as": "gauntlet_energy_tank_hidden_left_of_pillars"
+  },
   "Backdrop": {
    "kind": "backdrop",
    "picture": "backdrops/{graphics}/crateria_horizontal_pattern_rocks.png",
