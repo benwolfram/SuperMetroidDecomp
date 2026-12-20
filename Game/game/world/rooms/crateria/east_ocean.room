@@ -244,6 +244,11 @@
   "WaterLook": {
    "kind": "real_water"
   },
+  "CeilingPadding": {
+   "kind": "hidden_area",
+   "hides": [[0, 896, 1792, 160]],
+   "cover_from": [1600, 1056, 32, 32]
+  },
   "Backdrop": {
    "kind": "banded_backdrop",
    "bands_file": "backdrops/scrolling_sky_bands.json",

@@ -2194,6 +2194,20 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
         }
     }
 
+    /// <summary>
+    /// Draws on <paramref name="on"/>, at <paramref name="at"/>, the part <paramref name="part"/> (in the picture's own
+    /// pixels) of a tile's picture as the terrain draws its tiles, from its atlas, in the room's set of graphics: for what
+    /// lays the room's tiles again somewhere else, a hidden area's cover of them (<see cref="Objects.HiddenArea.CoverFrom"/>),
+    /// which drawn from the picture by its name showed The Toilet's walls in another set's colours (#5345).
+    /// </summary>
+    internal void DrawTilePicture(CanvasItem on, string picture, Rect2 at, Rect2 part, Color modulate)
+    {
+        if (_atlas is null)
+            throw new InvalidOperationException($"The terrain of \"{GetParent()?.Name}\" has no tiles loaded to draw {picture} from.");
+        (Texture2D page, Rect2 region) = _atlas.Get(picture);
+        on.DrawTextureRectRegion(page, at, new Rect2(region.Position + part.Position, part.Size), modulate);
+    }
+
     /// <summary>Which of the tiles whose picture has a part in front of the room's things a drawing of that part takes.</summary>
     internal enum FrontTiles
     {

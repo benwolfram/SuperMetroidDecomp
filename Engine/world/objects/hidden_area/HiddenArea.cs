@@ -11,7 +11,10 @@ namespace Engine.World.Objects;
 /// shows: what it hides is to lie where the cartridge's camera never goes before a place that reveals it is reached. Revealed while
 /// the room is played it fades away; found revealed as the room is entered, by progress, by where the player arrives or
 /// by what reveals it then (<see cref="RevealedWhen"/>), it is not there at all. Its revealing is remembered in progress by its name, so it stays shown however the
-/// room is left and come back to. Presentation alone: nothing of play reads it.
+/// room is left and come back to. With nothing that reveals it, it is never revealed: what lies past the room's edges,
+/// which the cartridge's camera never goes near, covered for good, with black over a thing that stands past an edge
+/// (Spikey Platforms Tunnel's shutter, #5338) or with the room's own tiles where the room goes on past them (East Ocean's
+/// ceiling, #5348). Presentation alone: nothing of play reads it.
 /// </summary>
 /// <remarks>
 /// What it hides (<see cref="Hides"/>) and the places that reveal it (<see cref="Reveals"/>) are given in the room's own
@@ -168,7 +171,7 @@ public partial class HiddenArea : RoomObject
                         continue;
                     Rect2I shown = new Rect2I(column * size, row * size, size, size).Intersection(hidden);
                     var part = new Rect2I(shown.Position - new Vector2I(column * size, row * size), shown.Size);
-                    DrawTextureRectRegion(Room.Content.LoadTexture(picture), shown, part, shade);
+                    terrain.DrawTilePicture(this, picture, shown, part, shade);
                 }
             }
         }
