@@ -685,7 +685,10 @@ internal sealed partial class EngineLayouts
     {
         // The passages to the Landing Site's two doors on its left are rock a screen tall, with nothing above or below
         // them: the row over each passage, and the row under the upper one (the lower one lies on the room's bottom).
-        [RoomDefinitions.LandingSite] = [(0, 16, 31, 32), (0, 16, 48, 47), (0, 16, 63, 64)],
+        // Over the upper one, toward the Gauntlet, the five rows above that too, which a taller view showed empty in its
+        // ceiling (#5357).
+        [RoomDefinitions.LandingSite] = [(0, 16, 26, 32), (0, 16, 27, 32), (0, 16, 28, 32), (0, 16, 29, 32), (0, 16, 30, 32),
+            (0, 16, 31, 32), (0, 16, 48, 47), (0, 16, 63, 64)],
     };
 
     /// <summary>Fills the rows of <paramref name="room"/> that <see cref="FilledRows"/> names, over <paramref name="tiles"/>.</summary>
