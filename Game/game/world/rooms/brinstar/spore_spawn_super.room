@@ -19,6 +19,12 @@
    "layout_file": "rooms/brinstar/spore_spawn_super_in_green_blue_brinstar.json",
    "lit_through": ["tiles/green_blue_brinstar/100.png", "tiles/green_blue_brinstar/101.png", "tiles/green_blue_brinstar/102.png", "tiles/green_blue_brinstar/69.png", "tiles/green_blue_brinstar/70.png", "tiles/green_blue_brinstar/71.png", "tiles/green_blue_brinstar/72.png", "tiles/green_blue_brinstar/73.png"]
   },
+  "HiddenShaft": {
+   "kind": "hidden_area",
+   "hides": [[352, 192, 64, 1904]],
+   "reveals": [[352, 160, 64, 1952]],
+   "remembered_as": "spore_spawn_super_hidden_shaft"
+  },
   "ToSporeSpawn": {
    "kind": "door",
    "at": [0, 96],
