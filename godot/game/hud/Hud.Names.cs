@@ -30,6 +30,10 @@ public partial class Hud
     private VisorName? _name;
     private int _nameUpdates = NameUpdates;
     private string? _namedArea;
+
+    // The sound of the name shown and how loud, until the name first moves on: a name made as she enters a room is made on
+    // the HUD's one refresh as the door transition starts, and the HUD is not refreshed again until the room has faded in.
+    private (string Sound, float Gain)? _nameSound;
     private Player? _namedFor;
 
     // The room the visor last saw her in, whether it has named the boss whose fight started there, how many updates in
@@ -72,6 +76,11 @@ public partial class Hud
 
         if (_name is not null)
             _name.Visible = part is not null;
+        if (part is not null && _nameUpdates > 0 && _nameSound is { } sound)
+        {
+            session.Sounds.PlayMade(NameChannel, session.Content.LoadSound(sound.Sound), gain: sound.Gain);
+            _nameSound = null;
+        }
         return part;
     }
 
@@ -79,7 +88,7 @@ public partial class Hud
     private void ForgetNames(Player? samus)
     {
         _name?.QueueFree();
-        (_name, _nameUpdates, _namedArea, _nameRoom, _namedFor) = (null, NameUpdates, null, null, samus);
+        (_name, _nameUpdates, _namedArea, _nameRoom, _namedFor, _nameSound) = (null, NameUpdates, null, null, samus, null);
     }
 
     // Shows a name for a while, where one is due (VisorCues.BannerFor): the area's as Samus enters an area, the first she is
@@ -122,8 +131,7 @@ public partial class Hud
             (_visor ?? throw new InvalidOperationException("A name is shown on the visor alone.")).Drawn.AddChild(_name);
             _nameUpdates = 0;
             // A boss's name sounds louder and graver than an area's or a station's.
-            bool isBoss = boss.Length > 0;
-            session.Sounds.PlayMade(NameChannel, session.Content.LoadSound(isBoss ? styles.BossNameSound : styles.NameSound), gain: isBoss ? BossNameGain : 1);
+            _nameSound = boss.Length > 0 ? (styles.BossNameSound, BossNameGain) : (styles.NameSound, 1);
         }
         else if (_nameUpdates < NameUpdates)
         {

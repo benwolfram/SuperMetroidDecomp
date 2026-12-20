@@ -5,9 +5,9 @@ namespace Game;
 
 /// <summary>
 /// A name on the visor (<see cref="VisorCues.BannerFor"/>): an area's, a station's or a boss's, on one line or two, a line
-/// under it in smaller, dimmer letters where it has one, and a rule each side of it, over a dark band fading out at its ends so
-/// it reads over a bright room, as an elevator's shaft. As it comes its rules draw outward, then each letter settles from
-/// scrambled ones, left to right.
+/// under it in smaller, dimmer letters where it has one, and a rule each side of it. Its letters have a dark edge a pixel
+/// about them and a shadow down and right, so they read over a bright room, as an elevator's shaft. As it comes its rules
+/// draw outward, then each letter settles from scrambled ones, left to right.
 /// </summary>
 public sealed partial class VisorName : Node2D
 {
@@ -16,7 +16,16 @@ public sealed partial class VisorName : Node2D
 
     private readonly PixelText _upper, _lower, _under;
     private readonly ColorRect _ruleLeft = Rule(), _ruleRight = Rule();
-    private readonly TextureRect _band;
+
+    // Where each copy of a line drawn dark behind it lies from it: a pixel about it all round, and a shadow two more down and right.
+    private static readonly Vector2[] Backing =
+    [
+        new(-1, -1), new(0, -1), new(1, -1), new(-1, 0), new(1, 0), new(-1, 1), new(0, 1), new(1, 1),
+        new(2, 1), new(1, 2), new(2, 2), new(3, 2), new(2, 3), new(3, 3),
+    ];
+
+    // Each line's dark copies, drawn behind it.
+    private readonly (PixelText Line, PixelText[] Copies)[] _backings;
     private readonly string _whole, _split, _underWords, _glyphs;
     private readonly int _wholeWidth, _splitWidth, _underWidth;
 
@@ -26,7 +35,8 @@ public sealed partial class VisorName : Node2D
 
     /// <summary>
     /// The name <paramref name="title"/> in <paramref name="letters"/>, <paramref name="under"/> under it in <paramref name="small"/>,
-    /// empty for none, over a band of <paramref name="shade"/>: the HUD's dark edge, which the visor's glass draws as darkening the room.
+    /// empty for none, its letters edged and shadowed in <paramref name="shade"/>: the HUD's dark edge, which the visor's glass
+    /// draws as darkening the room.
     /// </summary>
     public VisorName(string title, string under, PixelFont letters, PixelFont small, Color shade)
     {
@@ -41,26 +51,13 @@ public sealed partial class VisorName : Node2D
         _upper = new PixelText { Font = letters, HorizontalAlignment = HorizontalAlignment.Center };
         _lower = new PixelText { Font = letters, HorizontalAlignment = HorizontalAlignment.Center };
         _under = new PixelText { Font = small, HorizontalAlignment = HorizontalAlignment.Center, Modulate = UnderGrey };
-        _band = Band(shade);
-        foreach (Node part in new Node[] { _band, _upper, _lower, _under, _ruleLeft, _ruleRight })
+        _backings = [.. new[] { _upper, _lower, _under }.Select(line => (line, Backing.Select(_ => new PixelText
+        {
+            Font = line.Font, HorizontalAlignment = HorizontalAlignment.Center, Modulate = shade,
+        }).ToArray()))];
+        foreach (Node part in _backings.SelectMany(backing => backing.Copies).Concat(new Node[] { _upper, _lower, _under, _ruleLeft, _ruleRight }))
             AddChild(part);
     }
-
-    // The band, full across its middle and fading out over its ends.
-    private static TextureRect Band(Color shade) => new()
-    {
-        Texture = new GradientTexture1D
-        {
-            Gradient = new Gradient
-            {
-                Offsets = [0, 0.2f, 0.8f, 1],
-                Colors = [shade with { A = 0 }, shade, shade, shade with { A = 0 }],
-            },
-        },
-        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        StretchMode = TextureRect.StretchModeEnum.Scale,
-        MouseFilter = Control.MouseFilterEnum.Ignore,
-    };
 
     private static ColorRect Rule() => new() { Color = RuleGrey, Size = new Vector2(0, 1), MouseFilter = Control.MouseFilterEnum.Ignore };
 
@@ -86,8 +83,8 @@ public sealed partial class VisorName : Node2D
         (_under.Position, _under.Size) = (new Vector2(-(_underWidth / 2), tall + VisorCues.BannerLineGap), new Vector2(_underWidth, 8));
         Position = new Vector2(place.Centre, inLine ? top - (tall - 8) / 2 : top);
         int reach = (Math.Max(_width, _underWidth) + 1) / 2 + VisorCues.BannerClear + (_rule > 0 ? VisorCues.RuleGap + _rule : 0);
-        (_band.Position, _band.Size) = (new Vector2(-reach, -2), new Vector2(reach * 2, 4 + tall + below));
-        return new Rect2I((Vector2I)Position + new Vector2I(-reach, -2), new Vector2I(reach * 2, 4 + tall + below));
+        // Its letters' shadow reaches three pixels below them.
+        return new Rect2I((Vector2I)Position + new Vector2I(-reach, -2), new Vector2I(reach * 2, 5 + tall + below));
     }
 
     /// <summary>
@@ -108,5 +105,10 @@ public sealed partial class VisorName : Node2D
         int left = _width / 2, right = _width - left;
         (_ruleLeft.Position, _ruleLeft.Size) = (new Vector2(-left - VisorCues.RuleGap - drawn, 3), new Vector2(drawn, 1));
         (_ruleRight.Position, _ruleRight.Size) = (new Vector2(right + VisorCues.RuleGap, 3), new Vector2(drawn, 1));
+        foreach ((PixelText line, PixelText[] copies) in _backings)
+        {
+            for (int at = 0; at < copies.Length; at++)
+                (copies[at].Text, copies[at].Position, copies[at].Size) = (line.Text, line.Position + Backing[at], line.Size);
+        }
     }
 }
