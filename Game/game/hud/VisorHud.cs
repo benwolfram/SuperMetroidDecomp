@@ -26,7 +26,7 @@ public sealed partial class VisorHud : VisorGlass
     private Vector2I _moved;
 
     // How lit a hit's flash and each warning on the glass still is, and the Samus they follow: a new one starts with none lit.
-    private float _hurt, _heat, _shield;
+    private float _hurt, _heat;
     private Player? _warnedFor;
     private readonly ColorRect _fog = new()
     {
@@ -80,16 +80,14 @@ public sealed partial class VisorHud : VisorGlass
             Vector2I moved = _motion.Step(samus.Position.ToDisplay(), samus.IsOnGround, hit);
             _moved = moves ? moved : Vector2I.Zero;
             if (samus != _warnedFor)
-                (_warnedFor, _hurt, _heat, _shield) = (samus, 0, 0, 0);
+                (_warnedFor, _hurt, _heat) = (samus, 0, 0);
             _hurt = hit ? 1 : Math.Max(0, _hurt - 1f / 14);
-            // Heat that burns her, and heat her suit keeps out, each in the last update: a liquid's burning is no heat. While
-            // the room is held still, as through a door, it neither burns her nor is kept out, and each warning holds as it is.
+            // Heat that burns her in the last update: a liquid's burning is no heat. While the room is held still, as through
+            // a door, it does not burn her, and the warning holds as it is.
             if (!samus.Stops.HasFlag(Engine.World.Stopped.Surroundings))
             {
                 bool heated = samus is Samus hot && session.UpdateNumber - hot.HeatedAt <= 1;
-                bool shielded = samus is Samus cool && session.UpdateNumber - cool.ShieldedAt <= 1;
                 _heat = VisorCues.Eased(_heat, heated, VisorCues.HeatOnUpdates, VisorCues.HeatOffUpdates);
-                _shield = VisorCues.Eased(_shield, shielded, VisorCues.ShieldUpdates, VisorCues.ShieldUpdates);
             }
         }
 
@@ -115,7 +113,7 @@ public sealed partial class VisorHud : VisorGlass
 
         // The glass's warnings: heat's amber and its fog pulse slowly, and are steady with REDUCED MOTION.
         float Pulse(int period) => moves ? 0.5f - 0.5f * MathF.Cos(MathF.Tau * (session.UpdateNumber % period) / period) : 0.5f;
-        _corners.Warn(beat, _hurt, _heat * (0.75f + 0.25f * Pulse(48)), _shield);
+        _corners.Warn(beat, _hurt, _heat * (0.75f + 0.25f * Pulse(48)));
         float fog = _heat * (0.35f + 0.35f * Pulse(96));
         // Reading the screen costs a copy of it each frame the fog is drawn: it is drawn only while there is some.
         _fog.Visible = fog > 0.001f;

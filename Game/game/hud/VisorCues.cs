@@ -25,9 +25,6 @@ public static class VisorCues
     /// <summary>How many updates the glass's heat takes to come on in full, and to go.</summary>
     public const int HeatOnUpdates = 20, HeatOffUpdates = 30;
 
-    /// <summary>How many updates the line her suit holds against heat takes to come on in full, and to go.</summary>
-    public const int ShieldUpdates = 40;
-
     /// <summary>
     /// A warning's level, from nought to one, an update after <paramref name="level"/>: rising toward one over
     /// <paramref name="up"/> updates while <paramref name="on"/>, else falling to nought over <paramref name="down"/>.

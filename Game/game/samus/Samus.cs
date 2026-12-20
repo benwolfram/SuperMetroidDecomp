@@ -2380,16 +2380,6 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// </summary>
     public long HeatedAt { get; private set; } = long.MinValue / 2;
 
-    /// <summary>The game's update (GameSession.UpdateNumber) her suit last kept a room's heat off her; long before any update if it never has.</summary>
-    public long ShieldedAt { get; private set; } = long.MinValue / 2;
-
-    /// <inheritdoc/>
-    protected override void OnRoomDamageCancelled(string source)
-    {
-        if (source == HeatName)
-            ShieldedAt = Room.Session.UpdateNumber;
-    }
-
     /// <summary>What her suit divides damage by: a hit's, her ongoing damage's and a Metroid's drain.</summary>
     public int SuitDivisor =>
         Inventory.Can(Abilities.GravityArmour) ? Values.GravityDamageOver : Inventory.Can(Abilities.VariaArmour) ? Values.VariaDamageOver : 1;
