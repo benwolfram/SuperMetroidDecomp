@@ -109,7 +109,7 @@ they are made with is the **look**: a folder of a mod, `looks/<name>/`, holding 
 attached by its data to rooms, to things by their definition, to the HUD or to a screen. The game's own effects in
 depth and the VISOR HUD are to be looks too, so that the game uses what mods use.
 
-The look is planned and not yet built: [#5311](https://github.com/MrJackSpade/SuperMetroidDecomp/issues/5311) holds
+The look is planned and not yet built: ticket #5311 holds
 the plan, and this section is brought up to date as it is built.
 
 What stays in the game: what every look needs (the look's clock, the settings of the display such as SOFT FLASHES and
