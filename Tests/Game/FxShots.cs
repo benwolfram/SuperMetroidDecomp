@@ -367,6 +367,10 @@ public partial class FxShots : Node
         ("light_went_580r", "rooms/brinstar/warehouse_entrance.room", "ToWarehouseZeela", 580, 155, Facing.Right, true, 150),
         ("light_went_640r", "rooms/brinstar/warehouse_entrance.room", "ToWarehouseZeela", 640, 155, Facing.Right, true, 150),
         ("reveal_sss_topshaft", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 384, 300, Facing.Right, false, 30),
+        // #5315 as reported: Samus on the top room's lower floor, the view low enough to show the shaft's top at its bottom right.
+        ("mask_sss_lowfloor_a", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 150, 170, Facing.Right, false, 90),
+        ("mask_sss_lowfloor_b", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 190, 170, Facing.Right, false, 90),
+        ("mask_sss_lowfloor_c", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 230, 170, Facing.Right, false, 90),
         ("mask_sss_midshaft", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawnFarming", 384, 1250, Facing.Right, false, 10),
         // The camera tickets #5314, #5316, #5319, #5320 and #5323, the view and the display printed each update ("log").
         ("walk_right_cam_bigpink_log", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", -1, -1, Facing.Right, false, 160),

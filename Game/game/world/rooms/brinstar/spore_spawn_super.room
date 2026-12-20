@@ -21,8 +21,8 @@
   },
   "HiddenShaft": {
    "kind": "hidden_area",
-   "hides": [[368, 240, 32, 912]],
-   "reveals": [[368, 160, 32, 992]],
+   "hides": [[320, 224, 128, 928]],
+   "reveals": [[368, 176, 32, 976]],
    "remembered_as": "spore_spawn_super_hidden_shaft"
   },
   "ToSporeSpawn": {
