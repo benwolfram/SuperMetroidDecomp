@@ -18,6 +18,12 @@
    "kind": "terrain",
    "layout_file": "rooms/brinstar/warehouse_zeela_in_red_brinstar_kraid.json"
   },
+  "HiddenRightSide": {
+   "kind": "hidden_area",
+   "hides": [[336, 240, 128, 192]],
+   "reveals": [[112, 400, 240, 16], [352, 256, 96, 160]],
+   "remembered_as": "warehouse_zeela_hidden_right_side"
+  },
   "ToWarehouseEnergyTank": {
    "kind": "door",
    "at": [0, 352],
