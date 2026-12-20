@@ -211,6 +211,27 @@
    "wave_file": "effects/backdrop_wave_water.json",
    "effect_name": "backdrop_wave"
   },
+  "WallAroundToilet": {
+   "kind": "hidden_area",
+   "hides": [[0, 1024, 256, 512]],
+   "cover_from": [192, 832, 16, 16]
+  },
+  "ShownToDisplay0x4": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 1024]
+  },
+  "ShownToDisplay0x5": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 1280]
+  },
+  "ShownToDisplay0x1": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 256]
+  },
+  "ShownToDisplay0x3": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 768]
+  },
   "Backdrop": {
    "kind": "backdrop",
    "picture": "backdrops/{graphics}/level_plasma_spark.png",
