@@ -30,9 +30,11 @@ public partial class SteamJet : Node2D
 
     /// <summary>
     /// How hard each puff blows, in turn, as a share of the vent's own jet: how far it reaches and how thick it shows.
-    /// Each vent starts at its own place in the course, by where it lies, so no two keep step.
+    /// Most are wisps and a few gush, so the steam does not read as one steady beat; none is less than a wisp, for
+    /// every puff hurts as the vent's jet does. Each vent starts at its own place in the course, by where it lies, so
+    /// no two keep step.
     /// </summary>
-    private static readonly float[] Strengths = [1f, 0.6f, 1.15f, 0.8f, 0.7f, 1.1f, 0.9f, 0.55f, 1.05f, 0.75f];
+    private static readonly float[] Strengths = [1.1f, 0.45f, 0.5f, 0.85f, 0.45f, 0.55f, 0.5f, 1.15f, 0.45f, 0.6f];
 
     /// <summary>How hard a puff gushes when a knock lands on it: as hard as the hardest of <see cref="Strengths"/>, and a little more.</summary>
     private const float Gush = 1.3f;
