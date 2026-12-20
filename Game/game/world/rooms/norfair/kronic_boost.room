@@ -228,6 +228,12 @@
     "all": []
    }
   },
+  "HiddenPassage": {
+   "kind": "hidden_area",
+   "hides": [[0, 256, 256, 256]],
+   "reveals": [[0, 256, 272, 256]],
+   "remembered_as": "kronic_boost_hidden_passage"
+  },
   "Backdrop": {
    "kind": "backdrop",
    "picture": "backdrops/{graphics}/level_kronic_boost.png"
