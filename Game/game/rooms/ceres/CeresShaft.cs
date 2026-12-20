@@ -74,10 +74,24 @@ public partial class CeresShaft : RoomSequence
     private const double StillPull = 0.08, StillSlowing = 0.6;
 
     /// <summary>
-    /// The jolt each lurch gives the picture, update by update, in whole pixels the way it lurches: a hard knock that
-    /// rings out. It is felt in the player's hands, heavy, for as long.
+    /// The jolt each lurch gives the picture, update by update, in whole pixels, across the way it lurches and down: a
+    /// blast that knocks the room aside and drops it, rings out, and is answered a moment later by a second, smaller
+    /// one somewhere deeper in the station. It is felt in the player's hands, heavy, for each blast.
     /// </summary>
-    private static readonly int[] Jolt = [3, -2, 2, -1, 1, 0];
+    private static readonly Vector2I[] Jolt =
+    [
+        new(3, 2), new(-2, 1), new(2, -1), new(-1, 0), new(1, 0), new(0, 0), new(0, 0), new(0, 0), new(0, 0), new(0, 0),
+        new(-2, 1), new(1, 0), new(-1, 0), new(0, 0),
+    ];
+
+    /// <summary>The update of the jolt the second blast comes on.</summary>
+    private const int SecondBlast = 10;
+
+    /// <summary>
+    /// How much harder than the first the station's last lurches knock, as its countdown runs out: the station coming
+    /// apart faster. The lurch to the very end of the swing knocks as hard again as that.
+    /// </summary>
+    private const double MostStrain = 1, EndStrain = 0.5;
 
     /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
     private const double StillShare = 1 / 3.0;
@@ -93,8 +107,10 @@ public partial class CeresShaft : RoomSequence
     /// <summary>The tilt the shaft last lurched to, in the cartridge's steps.</summary>
     private int _lurchedTo;
 
-    /// <summary>How far through the jolt of the last lurch the picture is, and which way it lurched.</summary>
+    /// <summary>How far through the jolt of the last lurch the picture is, which way it lurched, and how hard.</summary>
     private int _jolted = Jolt.Length, _joltWay;
+
+    private double _joltStrength;
 
     /// <summary>The lurching tilt shown, in radians, and how fast it swings, per update.</summary>
     private double _shown, _swing;
@@ -181,7 +197,8 @@ public partial class CeresShaft : RoomSequence
     /// <summary>
     /// Shows the shaft at the cartridge's stepped tilt, or, with 3D EFFECTS on, lurching after it: it holds while the
     /// cartridge creeps <see cref="LurchSteps"/> steps on, then gives all at once, knocks the picture aside and swings past
-    /// before it settles, the whole room with it, its doors and its steam, a heavy rumble in the player's hands. Only how it is shown differs; the steps it takes, and what counts
+    /// before it settles, the whole room with it, its doors and its steam, a heavy rumble in the player's hands. A
+    /// second blast follows each, and both knock harder as the countdown runs out. Only how it is shown differs; the steps it takes, and what counts
     /// from them, are the cartridge's either way.
     /// </summary>
     private void Show(Room room, double stepped)
@@ -192,12 +209,16 @@ public partial class CeresShaft : RoomSequence
         if (steps != _lurchedTo && (Math.Abs(steps - _lurchedTo) >= LurchSteps || Math.Abs(steps) == FullTilt))
         {
             (_joltWay, _jolted, _lurchedTo) = (Math.Sign(steps - _lurchedTo), 0, steps);
-            if (lurches)
-                room.Session.Sounds.RequestRumble(new Rumble(RumbleStrength.Heavy, Jolt.Length));
+            _joltStrength = 1 + Strain(room) * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
         }
 
+        if (lurches && _jolted is 0 or SecondBlast)
+            room.Session.Sounds.RequestRumble(new Rumble(RumbleStrength.Heavy, SecondBlast / 2));
+
         // Felt but not seen where the player asked for less motion.
-        var moved = new Vector2I(lurches && !still && _jolted < Jolt.Length ? Jolt[_jolted] * _joltWay : 0, 0);
+        Vector2I moved = lurches && !still && _jolted < Jolt.Length
+            ? new Vector2I((int)Math.Round(Jolt[_jolted].X * _joltWay * _joltStrength), (int)Math.Round(Jolt[_jolted].Y * _joltStrength))
+            : Vector2I.Zero;
         _jolted = Math.Min(_jolted + 1, Jolt.Length);
         double target = _lurchedTo / 256.0 * (still ? StillShare : 1);
         _swing += (target - _shown) * (still ? StillPull : Pull) - _swing * (still ? StillSlowing : Slowing);
@@ -214,6 +235,13 @@ public partial class CeresShaft : RoomSequence
         RoomObject[] steam = [.. Steam.Select(path => GetNode(path) as RoomObject
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
         room.ShownTurn = new RoomTurn(radians, PixelPosition.FromWhole(Centre.X, Centre.Y), steam, AsOne: lurches, Moved: moved);
+    }
+
+    /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
+    private static double Strain(Room room)
+    {
+        Escape escape = room.Session.Service<Escape>();
+        return escape.IsRunning ? Math.Clamp(1 - (double)escape.Remaining / Escape.CeresTime, 0, 1) : 0;
     }
 
     /// <summary>Whether Samus is standing still on the elevator.</summary>
