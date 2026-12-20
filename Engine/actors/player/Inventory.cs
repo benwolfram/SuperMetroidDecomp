@@ -29,6 +29,9 @@ public sealed class Inventory
     private readonly Dictionary<string, int> _carriedCapacities = new(StringComparer.Ordinal);
 
     private readonly HashSet<string> _abilities = new(StringComparer.Ordinal);
+
+    /// <summary>Equipment held on or off over the player's own switches (<see cref="HoldSwitches"/>), by its name.</summary>
+    private readonly Dictionary<string, bool> _held = new(StringComparer.Ordinal);
     private EquipmentAbilities _grants = EquipmentAbilities.ByName;
 
     /// <summary>Whether anything switched on lets the player do what <paramref name="ability"/> names.</summary>
@@ -51,8 +54,24 @@ public sealed class Inventory
     private void WorkOutAbilities()
     {
         _abilities.Clear();
-        foreach (string equipment in _switchedOn)
+        foreach (string equipment in _switchedOn.Where(equipment => _held.GetValueOrDefault(equipment, true)).Concat(_held.Where(held => held.Value).Select(held => held.Key)))
             _abilities.UnionWith(_grants.Of(equipment));
+    }
+
+    /// <summary>
+    /// Holds each piece of equipment <paramref name="switches"/> names on or off, owned or not, in place of the player's
+    /// own switch of it, until the next call; an empty one lets every switch go back to the player's. Held, a piece is on
+    /// or off for what the player can do and for <see cref="IsOn"/>, and nothing else changes: not what they own, not
+    /// their own switches (<see cref="SwitchedOn"/>), and so nothing of it is in a save. For a tester's tool, the glitch
+    /// beams (#5327).
+    /// </summary>
+    public void HoldSwitches(IReadOnlyDictionary<string, bool> switches)
+    {
+        ArgumentNullException.ThrowIfNull(switches);
+        _held.Clear();
+        foreach ((string equipment, bool on) in switches)
+            _held[equipment] = on;
+        WorkOutAbilities();
     }
 
     /// <summary>Whether the player is in the named need: short of something, and not yet recovered.</summary>
@@ -116,7 +135,7 @@ public sealed class Inventory
     public int CollectedCapacity(string amount) => Capacity(amount) - CarriedCapacity(amount);
 
     /// <summary>Whether a piece of equipment is switched on: owned and switched on, or lent (<see cref="Lend"/>).</summary>
-    public bool IsOn(string equipment) => _switchedOn.Contains(equipment);
+    public bool IsOn(string equipment) => _held.TryGetValue(equipment, out bool held) ? held : _switchedOn.Contains(equipment);
 
     /// <summary>
     /// Switches a piece of equipment on whether or not the player owns it: one they do not own is lent, theirs to use

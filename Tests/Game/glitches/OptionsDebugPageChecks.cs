@@ -44,8 +44,9 @@ public sealed class OptionsDebugPageChecks
 
     /// <summary>
     /// The glitch beams follow ENDING TIME on the Debug page, and no more than one is on at a time: the Chainsaw switched
-    /// on, then the Spacetime Beam, leaves the Spacetime Beam's beams alone switched on; switched off, the plasma beam
-    /// goes (#4585).
+    /// on, then the Spacetime Beam, leaves the Spacetime Beam's beams alone switched on (#4585). They change only what her
+    /// weapon fires: nothing she owns or has switched herself changes, so nothing of them is in a save, and switched off
+    /// her beams are as they were (#5327).
     /// </summary>
     [Check]
     public void OneGlitchBeamIsOnAtATime()
@@ -64,6 +65,8 @@ public sealed class OptionsDebugPageChecks
         Engine.Actors.Inventory inventory = play.Session.Player.Inventory;
         string[] beams = [Equipment.WaveBeam, Equipment.IceBeam, Equipment.Spazer, Equipment.PlasmaBeam];
         string On() => string.Join(",", beams.Where(inventory.IsOn));
+        string Hers() => $"{string.Join(",", inventory.Owned.Order())} | {string.Join(",", inventory.SwitchedOn.Order())}";
+        (string onBefore, string hersBefore) = (On(), Hers());
 
         // CHAINSAW, two rows past ENDING TIME.
         for (int row = 0; row < EndingTimeRow + 2; row++)
@@ -76,9 +79,11 @@ public sealed class OptionsDebugPageChecks
         Press(play, GameAction.MenuRight);
         Expect.Equal($"{Equipment.IceBeam},{Equipment.Spazer},{Equipment.PlasmaBeam}", On());
         Expect.False(Assists.GlitchBeams.IsOn(inventory, Assists.GlitchBeams.All[1].Beams), "the Chainsaw is off once the Spacetime Beam is on");
+        Expect.Equal(hersBefore, Hers());
 
         Press(play, GameAction.MenuRight);
-        Expect.Equal($"{Equipment.IceBeam},{Equipment.Spazer}", On());
+        Expect.Equal(onBefore, On());
+        Expect.Equal(hersBefore, Hers());
     }
 
     /// <summary>Presses <paramref name="action"/> for one update, after an update with nothing held.</summary>

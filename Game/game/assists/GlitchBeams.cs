@@ -7,8 +7,10 @@ namespace Game.Assists;
 /// The glitch beams, a tester's tool on the debug page (#4585): the spazer and the plasma beam switched on together,
 /// which the pause screen keeps apart, alone (the VAR Beam), with the wave beam (the Chainsaw), with the ice beam (the
 /// Spacetime Beam) or with both (the Murder Beam). A glitch beam is on while its beams are the ones switched on of those
-/// four, so no more than one is on at a time: switching one on switches whichever was on off. None of it is the
-/// cartridge's.
+/// four, so no more than one is on at a time: switching one on switches whichever was on off. It changes only what her
+/// weapon fires: its beams are held on and the others of the four off over her own switches, and nothing of what she
+/// owns or has switched changes, so nothing of it is in a save, and switching it off leaves her beams as they were
+/// (#5327). None of it is the cartridge's.
 /// </summary>
 public static class GlitchBeams
 {
@@ -32,29 +34,13 @@ public static class GlitchBeams
     }
 
     /// <summary>
-    /// Switches the glitch beam of <paramref name="beams"/> on, giving her its beams and switching the others of the
-    /// four she owns off; or off, switching the plasma beam off, which leaves the same beams with the spazer.
+    /// Switches the glitch beam of <paramref name="beams"/> on, holding its beams on and the others of the four off over
+    /// her own switches, which takes the place of whichever glitch beam was on; or off, letting her own switches of them
+    /// be what is on again.
     /// </summary>
     public static void Switch(Inventory inventory, string[] beams, bool on)
     {
         ArgumentNullException.ThrowIfNull(inventory);
-        if (!on)
-        {
-            inventory.Switch(Equipment.PlasmaBeam, false);
-            return;
-        }
-
-        foreach (string beam in Beams)
-        {
-            if (beams.Contains(beam))
-            {
-                inventory.Grant(beam);
-                inventory.Switch(beam, true);
-            }
-            else if (inventory.Owns(beam))
-            {
-                inventory.Switch(beam, false);
-            }
-        }
+        inventory.HoldSwitches(on ? Beams.ToDictionary(beam => beam, beams.Contains, StringComparer.Ordinal) : new Dictionary<string, bool>());
     }
 }
