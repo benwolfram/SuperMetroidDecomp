@@ -73,6 +73,53 @@ public sealed class TerrainShadowChecks
     }
 
     /// <summary>
+    /// An unseen wall a patch raises over the open, drawn as the open, stops no light going on past it, as Crocomire's
+    /// room's wall that holds Samus while his skeleton rises (#5340): showing the open's picture, or what the open tile
+    /// showed there. A solid tile of the layout showing the open's picture is lit as the open but stops light going on past
+    /// it, as anything that stops Samus does; and the wall taken back, its tiles are open again.
+    /// </summary>
+    [Check]
+    public void AnUnseenWallAPatchRaisesStopsNoLightGoingOnPastIt()
+    {
+        const string Open = "tiles/lower_crateria/128.png";
+        const string OtherOpen = "tiles/lower_crateria/129.png";
+        var room = new GlitchRoom("unseen_wall", [.. Enumerable.Range(0, 16).Select(row => row switch
+        {
+            >= 12 => new string('r', 32),
+            8 => "eeeeh" + new string('e', 27),
+            10 => new string('o', 32),
+            _ => new string('e', 32),
+        })])
+        {
+            Tiles = new Dictionary<char, Dictionary<string, object>>
+            {
+                ['r'] = new() { ["kind"] = "solid", ["picture"] = Rock },
+                ['e'] = new() { ["kind"] = "empty", ["picture"] = Open },
+                ['o'] = new() { ["kind"] = "empty", ["picture"] = OtherOpen },
+                ['h'] = new() { ["kind"] = "solid", ["picture"] = Open },
+                ['w'] = new() { ["kind"] = "solid", ["picture"] = Open },
+                ['s'] = new() { ["kind"] = "solid", ["picture"] = OtherOpen },
+            },
+            Patches = new Dictionary<string, (int Column, int Row, IReadOnlyList<string> Rows)>
+            {
+                ["wall"] = (20, 9, ["ws"]),
+            },
+        };
+        using var play = new GlitchPlay(room, PixelPosition.FromWhole(100, 150), Facing.Right);
+        play.Step();
+        Terrain terrain = play.Room.Terrain;
+        Expect.True(terrain.BlocksLight(8, 4) && !terrain.CastsShadow(8, 4), "the layout's solid tile showing the open's picture is lit as the open and stops light going on past it");
+
+        terrain.ApplyPatch("wall");
+        Expect.True(!terrain.BlocksLight(9, 20) && !terrain.CastsShadow(9, 20), "the raised wall showing what the open tile showed there stops no light");
+        Expect.True(!terrain.BlocksLight(9, 21) && !terrain.CastsShadow(9, 21), "the raised wall showing another of the open's pictures stops no light");
+        Expect.True(terrain.BlocksLight(12, 20) && terrain.CastsShadow(12, 20), "the rock stops light");
+
+        terrain.RevertPatch("wall");
+        Expect.True(!terrain.BlocksLight(9, 20) && !terrain.BlocksLight(9, 21), "the wall taken back, its tiles are open");
+    }
+
+    /// <summary>
     /// Shadows followed as a block breaks, only its tiles and those beside them worked out again on each step that changes
     /// them, are the shadows built whole from the rock as it is then: the same rock stops light, and the same outlines
     /// cast (#4439).

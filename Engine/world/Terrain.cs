@@ -100,8 +100,9 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     private readonly Dictionary<string, TileDefinition[][]> _replacedBy = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The cells, by row and column, where an applied patch has made the open solid: a solid tile showing what the open
-    /// tile it replaced showed, which is drawn as the open still (<see cref="LitAsTheOpenWhole"/>).
+    /// The cells, by row and column, where an applied patch has raised an unseen wall (<see cref="IsUnseenWall"/>): a
+    /// solid tile laid over an open one, drawn as the open still, showing what the open tile showed or a picture of the
+    /// open's (<see cref="DrawnAsRock"/>).
     /// </summary>
     private readonly HashSet<(int Row, int Column)> _openMadeSolid = [];
 
@@ -318,7 +319,7 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
                 TileDefinition under = _tiles[patch.Row + row][patch.Column + column], laid = patch.Tiles[row][column];
                 replaced[row][column] = under;
                 _tiles[patch.Row + row][patch.Column + column] = laid;
-                if (laid.Kind == TileKind.Solid && under.Kind == TileKind.Empty && laid.Picture == under.Picture)
+                if (laid.Kind == TileKind.Solid && under.Kind == TileKind.Empty && (laid.Picture == under.Picture || !DrawnAsRock(laid)))
                     _openMadeSolid.Add((patch.Row + row, patch.Column + column));
             }
         }
@@ -1577,15 +1578,18 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// its picture draws rock (<see cref="RockPixels"/>, <see cref="DrawnAsRock"/>) and a slope's rock drawn past its
     /// line, save where its picture covers its open side whole and draws the open there itself (Ceres's walls). The clear
     /// pixels a tile's picture leaves within rock, the seams between its stones, stop light as the rock about them: taken
-    /// for the open, light went into the rock along them, as deep as they ran (#4558, #4555).
+    /// for the open, light went into the rock along them, as deep as they ran (#4558, #4555). An unseen wall that holds
+    /// Samus (<see cref="IsUnseenWall"/>) stops none: nothing is drawn there, so light goes on past it as through the open
+    /// it is drawn as (#4398, #4616, #5340).
     /// </summary>
-    internal bool[] BlockingPixels() => RoomPixels(BlockingShapeAt);
+    internal bool[] BlockingPixels() => RoomPixels(StoppingShapeAt);
 
     /// <summary>
     /// The room's pixels lit as rock as the terrain is now, row by row: those that stop light (<see cref="BlockingPixels"/>)
-    /// less the tiles drawn as something light falls on through and through, though they stop it going on past them:
-    /// the statues built of tiles (<see cref="LitThrough"/>), and a solid tile showing the open's picture, a hidden wall
-    /// drawn as the cave wall behind, which takes light as the cave wall beside it does (#4398). How deep into rock each
+    /// less the tiles lit through and through: the statues built of tiles (<see cref="LitThrough"/>) and the solid tiles
+    /// drawn as the open, a hidden wall drawn as the cave wall behind, which takes light as the cave wall beside it does
+    /// (#4398). They stop light going on past them, save the unseen walls a patch raises (<see cref="IsUnseenWall"/>),
+    /// which stop none. How deep into rock each
     /// pixel lies, and so how its light fades, is measured from these.
     /// </summary>
     internal bool[] SolidPixels() => RoomPixels(SolidShapeAt);
@@ -1611,10 +1615,18 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     internal void WriteSolidPixels(int row, int column, bool[] solid) => WritePixels(SolidShapeAt(row, column), row, column, solid);
 
     /// <summary>Writes the pixels that stop light of the tile at a row and column as it is now (<see cref="BlockingPixels"/>) into <paramref name="blocking"/>, as <see cref="WriteSolidPixels"/>.</summary>
-    internal void WriteBlockingPixels(int row, int column, bool[] blocking) => WritePixels(BlockingShapeAt(row, column), row, column, blocking);
+    internal void WriteBlockingPixels(int row, int column, bool[] blocking) => WritePixels(StoppingShapeAt(row, column), row, column, blocking);
 
     /// <summary>Whether any of the tile at a row and column's pixels stop light going on past them as it is now (<see cref="BlockingPixels"/>).</summary>
-    internal bool BlocksLight(int row, int column) => BlockingShapeAt(row, column) is not null;
+    internal bool BlocksLight(int row, int column) => StoppingShapeAt(row, column) is not null;
+
+    /// <summary>
+    /// Which of the tile at a row and column's pixels stop light going on past them (<see cref="BlockingPixels"/>): those
+    /// that stop it as the rock beside them reads it (<see cref="BlockingShapeAt"/>), save an unseen wall's, which stop
+    /// none. The rock beside such a wall still reads it as stopping light, so the faces it holds against the wall are lit
+    /// as they were.
+    /// </summary>
+    private bool[]? StoppingShapeAt(int row, int column) => IsUnseenWall(row, column) ? null : BlockingShapeAt(row, column);
 
     /// <summary>Writes <paramref name="shape"/>, a tile's pixels, into the room's, <paramref name="pixels"/>, at a row and column; none for null.</summary>
     private void WritePixels(bool[]? shape, int row, int column, bool[] pixels)
@@ -2109,11 +2121,9 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
 
     /// <summary>
     /// Whether a solid tile is lit as the open room, all of it, and casts no shadow: one that light passes through, one
-    /// not drawn as the room's rock (<see cref="DrawnAsRock"/>), or one a patch has laid over the open showing what the
-    /// open showed there, the open made solid: the unseen walls that hold Samus in the giant Metroid's room while it
-    /// drains her, which show nothing as the open about them does, the room drawn by its backdrop (#4616). Whether any other tile casts is whether it stops
-    /// light at all: which of its pixels are lit as rock (<see cref="SolidShapeAt"/>) reads the tiles beside it, but
-    /// never whether it has any.
+    /// not drawn as the room's rock (<see cref="DrawnAsRock"/>), or an unseen wall a patch has raised over the open
+    /// (<see cref="IsUnseenWall"/>). Whether any other tile casts is whether it stops light at all: which of its pixels
+    /// are lit as rock (<see cref="SolidShapeAt"/>) reads the tiles beside it, but never whether it has any.
     /// </summary>
     private bool LitAsTheOpenWhole(int row, int column)
     {
@@ -2121,6 +2131,19 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
         return _blockAt[row][column] is null && tile.Kind == TileKind.Solid
             && (LitThrough.Contains(tile.Picture) || !DrawnAsRock(tile) || _openMadeSolid.Contains((row, column)));
     }
+
+    /// <summary>
+    /// Whether the tile at a row and column is an unseen wall: a solid tile a patch has raised over an open one, drawn as
+    /// the open still, that holds Samus in for a while where nothing is drawn. The walls that hold her in the giant
+    /// Metroid's room while it drains her, showing what the open showed there (#4616); Crocomire's room's, that hold her
+    /// back while his skeleton rises, showing the cave wall behind (#4398); the Wrecked Ship's Chozo way shut and
+    /// Phantoon's door held. It is lit as the open, casts no shadow, and stops no light going on past it
+    /// (<see cref="BlockingPixels"/>, #5340). A solid tile of the layout itself drawn as the open (a wall built of the
+    /// cave wall's pictures, West Ocean's, Tourian's) is lit as the open but stops light going on past it, as anything
+    /// that stops Samus does.
+    /// </summary>
+    private bool IsUnseenWall(int row, int column) =>
+        _blockAt[row][column] is null && _tiles[row][column].Kind == TileKind.Solid && _openMadeSolid.Contains((row, column));
 
     /// <summary>The pictures the layout's solid tiles show, its patches' with them: the room's rock as it is drawn.</summary>
     private HashSet<string> _rockPictures = [];
