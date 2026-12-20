@@ -2050,7 +2050,7 @@ public partial class Room : Node2D
         Terrain.Thrown = quake is { ThrowsTiles: true } ? thrown : Vector2I.Zero;
         // The room's rock shown turned, where light stops turns with it.
         Terrain.TurnLight(ShownTurn is { } turning
-            ? new Transform2D((float)turning.Radians, new Vector2(turning.Centre.X.Whole, turning.Centre.Y.Whole)) * new Transform2D(0, new Vector2(-turning.Centre.X.Whole, -turning.Centre.Y.Whole))
+            ? new Transform2D((float)turning.Radians, new Vector2(turning.Centre.X.Whole, turning.Centre.Y.Whole) + turning.Moved) * new Transform2D(0, new Vector2(-turning.Centre.X.Whole, -turning.Centre.Y.Whole))
             : Transform2D.Identity);
         // What scrolls more slowly than the room scrolls as the display does, not as the camera does: where the
         // display stands still against the room, so does all of it. Where the camera's view is in the display's

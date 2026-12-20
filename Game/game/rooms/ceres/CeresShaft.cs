@@ -1,5 +1,6 @@
 using Engine.Actors;
 using Engine.Configuration;
+using Engine.Input;
 using Engine.Shared;
 using Engine.World;
 using Game.Data;
@@ -72,6 +73,12 @@ public partial class CeresShaft : RoomSequence
     /// <summary>The spring where the player asked for less motion: slower, and settling without passing where it gives to.</summary>
     private const double StillPull = 0.08, StillSlowing = 0.6;
 
+    /// <summary>
+    /// The jolt each lurch gives the picture, update by update, in whole pixels the way it lurches: a hard knock that
+    /// rings out. It is felt in the player's hands, heavy, for as long.
+    /// </summary>
+    private static readonly int[] Jolt = [3, -2, 2, -1, 1, 0];
+
     /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
     private const double StillShare = 1 / 3.0;
 
@@ -85,6 +92,9 @@ public partial class CeresShaft : RoomSequence
 
     /// <summary>The tilt the shaft last lurched to, in the cartridge's steps.</summary>
     private int _lurchedTo;
+
+    /// <summary>How far through the jolt of the last lurch the picture is, and which way it lurched.</summary>
+    private int _jolted = Jolt.Length, _joltWay;
 
     /// <summary>The lurching tilt shown, in radians, and how fast it swings, per update.</summary>
     private double _shown, _swing;
@@ -106,7 +116,7 @@ public partial class CeresShaft : RoomSequence
         if (elapsed == 0)
         {
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
-            (_stepped, _lurchedTo, _shown, _swing) = (null, 0, 0, 0);
+            (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
             LeaveLevelStep(room.Session);
         }
 
@@ -170,33 +180,40 @@ public partial class CeresShaft : RoomSequence
 
     /// <summary>
     /// Shows the shaft at the cartridge's stepped tilt, or, with 3D EFFECTS on, lurching after it: it holds while the
-    /// cartridge creeps <see cref="LurchSteps"/> steps on, then gives all at once and jolts past before it settles, the
-    /// whole room with it, its doors and its steam. Only how it is shown differs; the steps it takes, and what counts
+    /// cartridge creeps <see cref="LurchSteps"/> steps on, then gives all at once, knocks the picture aside and swings past
+    /// before it settles, the whole room with it, its doors and its steam, a heavy rumble in the player's hands. Only how it is shown differs; the steps it takes, and what counts
     /// from them, are the cartridge's either way.
     /// </summary>
     private void Show(Room room, double stepped)
     {
         DisplaySettings display = room.Session.Configuration.Get<DisplaySettings>();
         int steps = (int)Math.Round(stepped * 256);
-        if (Math.Abs(steps - _lurchedTo) >= LurchSteps || Math.Abs(steps) == FullTilt)
-            _lurchedTo = steps;
-        bool still = display.ReducedMotion;
+        bool lurches = display.InDepth, still = display.ReducedMotion;
+        if (steps != _lurchedTo && (Math.Abs(steps - _lurchedTo) >= LurchSteps || Math.Abs(steps) == FullTilt))
+        {
+            (_joltWay, _jolted, _lurchedTo) = (Math.Sign(steps - _lurchedTo), 0, steps);
+            if (lurches)
+                room.Session.Sounds.RequestRumble(new Rumble(RumbleStrength.Heavy, Jolt.Length));
+        }
+
+        // Felt but not seen where the player asked for less motion.
+        var moved = new Vector2I(lurches && !still && _jolted < Jolt.Length ? Jolt[_jolted] * _joltWay : 0, 0);
+        _jolted = Math.Min(_jolted + 1, Jolt.Length);
         double target = _lurchedTo / 256.0 * (still ? StillShare : 1);
         _swing += (target - _shown) * (still ? StillPull : Pull) - _swing * (still ? StillSlowing : Slowing);
         _shown += _swing;
 
-        bool lurches = display.InDepth;
         double radians = lurches ? _shown : stepped;
-        if (room.ShownTurn is { } shown && shown.Radians == radians && shown.AsOne == lurches)
+        if (room.ShownTurn is { } shown && shown.Radians == radians && shown.AsOne == lurches && shown.Moved == moved)
             return;
         (GetNode(Floor) as TurningFloor
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{Floor}\", but that is no turning floor."))
-            .Turn(radians, 1, Centre, Vector2.Zero);
+            .Turn(radians, 1, Centre, -moved);
 
         // Samus and the steam are shown at the floor's own turn.
         RoomObject[] steam = [.. Steam.Select(path => GetNode(path) as RoomObject
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
-        room.ShownTurn = new RoomTurn(radians, PixelPosition.FromWhole(Centre.X, Centre.Y), steam, AsOne: lurches);
+        room.ShownTurn = new RoomTurn(radians, PixelPosition.FromWhole(Centre.X, Centre.Y), steam, AsOne: lurches, Moved: moved);
     }
 
     /// <summary>Whether Samus is standing still on the elevator.</summary>
