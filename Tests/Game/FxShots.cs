@@ -354,6 +354,22 @@ public partial class FxShots : Node
         ("mask_kihunter", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseSave", 330, 176, Facing.Left, false, 60),
         ("mask_kraid", "rooms/brinstar/kraid.room", "ToKraidEyeDoor", 60, 400, Facing.Right, false, 200),
         ("mask_kraid_high", "rooms/brinstar/kraid.room", "ToKraidEyeDoor", 256, 250, Facing.Right, false, 4),
+        // The camera tickets #5314, #5316, #5319, #5320 and #5323, the view and the display printed each update ("log").
+        ("walk_right_cam_bigpink_log", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", -1, -1, Facing.Right, false, 160),
+        ("walk_right_cam_sss_top_log", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", -1, -1, Facing.Right, false, 200),
+        ("walk_right_cam_sss_bottom_log", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawnFarming", -1, -1, Facing.Right, false, 200),
+        ("walk_right_cam_kihunter_log", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseZeela", -1, -1, Facing.Right, false, 260),
+        ("boost_cam_kihunter_wall_log", "rooms/brinstar/warehouse_kihunter.room", "ToMiniKraid", 372, 392, Facing.Left, false, 160),
+        ("walk_left_cam_eyedoor_log", "rooms/brinstar/kraid_eye_door.room", "ToKraidRefill", -1, -1, Facing.Left, false, 260),
+        ("doorcap_door_bigpink_right_log", "rooms/brinstar/big_pink_save_room.room", "ToBigPink", 212, 137, Facing.Right, false, 300),
+        ("doorcap_door_ssstop_right_log", "rooms/brinstar/spore_spawn.room", "ToSporeSpawnSuper", 190, 137, Facing.Right, false, 300),
+        ("doorcap_door_sssbottom_right_log", "rooms/brinstar/spore_spawn_farming.room", "ToSporeSpawnSuper", 700, 137, Facing.Right, false, 300),
+        ("walk_right_cam_kihunter_floor_log", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseZeela", 112, 171, Facing.Right, false, 200),
+        ("doorcap_door_camshot_bigpink_right", "rooms/brinstar/big_pink_save_room.room", "ToBigPink", 212, 137, Facing.Right, false, 168),
+        ("walk_left_camshot_eyedoor", "rooms/brinstar/kraid_eye_door.room", "ToKraidRefill", -1, -1, Facing.Left, false, 34),
+        ("boost_camshot_kihunterwall", "rooms/brinstar/warehouse_kihunter.room", "ToMiniKraid", 372, 392, Facing.Left, false, 23),
+        ("walk_right_camshot_kihunterfloor_a", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseZeela", 112, 171, Facing.Right, false, 30),
+        ("walk_right_camshot_kihunterfloor_b", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseZeela", 112, 171, Facing.Right, false, 90),
         ("reveal_sss_inshaft", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawnFarming", 384, 2000, Facing.Right, false, 60),
         ("reveal_zeela_right", "rooms/brinstar/warehouse_zeela.room", "ToWarehouseEnergyTank", 384, 390, Facing.Right, false, 60),
         ("reveal_kihunter_inshaft", "rooms/brinstar/warehouse_kihunter.room", "ToWarehouseSave", 368, 300, Facing.Left, false, 60),
@@ -753,6 +769,9 @@ public partial class FxShots : Node
                             GD.Print($"[drawn] f{_frames} {owner.Name} ({owner.GetType().Name}) {owner.GlobalPosition} {pic.ResourcePath}");
                 }
             }
+            // A row "_launchup" throws Samus straight up at six pixels an update on its second update, to take her through a door above her.
+            if (round.Contains("_launchup", StringComparison.Ordinal) && _frames == 2 && Everything(_loop).OfType<Game.Samus>().FirstOrDefault() is { } launched)
+                launched.Velocity = new Engine.Shared.PixelVelocity(Pixels.FromWhole(0), Pixels.FromWhole(-6));
             if (System.Text.RegularExpressions.Regex.Match(round, "_hold([0-9]+)_") is { Success: true } holdAt && Everything(_loop).OfType<Game.Samus>().FirstOrDefault() is { } hovering)
             {
                 hovering.Position = Engine.Shared.PixelPosition.FromWhole(230, int.Parse(holdAt.Groups[1].Value));
@@ -850,6 +869,7 @@ public partial class FxShots : Node
                 Engine.Core.GameSession session = _loop.Session;
                 string cells = string.Join(" ", Enumerable.Range(0, 5).Select(row => string.Concat(Enumerable.Range(0, 5).Select(column => (int)session.ScrollCells.Read(column, row)))));
                 GD.Print($"[cells] {Rooms[_index].Name} {_frames} {cells}");
+                GD.Print($"[shown] {Rooms[_index].Name} {_frames} size {session.Shown.Size} shift {session.Shown.Shift} held {session.Shown.IsHeld} stretches {typeof(Engine.World.ShownView).GetField("_lastStretches", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session.Shown)}");
                 GD.Print($"[fall] {Rooms[_index].Name} {_frames} upd {session.Clock.Updates} samus {session.Player.Position.X.Whole},{session.Player.Position.Y.Whole} view {session.Camera.Left},{session.Camera.Top} display {session.Shown.RectOf(session.Camera).Left},{session.Shown.RectOf(session.Camera).Top}");
             }
 
@@ -1436,7 +1456,7 @@ public partial class FxShots : Node
                     GD.Print($"[face] {name} f{_frames} {lamp.GetParent().Name} on {lamp.Enabled} e{lamp.Energy:0.00} colour {lamp.Color} tex {lamp.Texture?.GetSize()} at {lamp.GlobalPosition} visible {lamp.IsVisibleInTree()} mask {lamp.RangeItemCullMask}");
             }
 
-            if (name.StartsWith("doorcap", StringComparison.Ordinal))
+            if (name.StartsWith("doorcap", StringComparison.Ordinal) && !name.Contains("_door_", StringComparison.Ordinal))
             {
                 foreach (Engine.Actors.Components.SurfaceEmission glow in Everything(_loop).OfType<Engine.Actors.Components.SurfaceEmission>().Where(g => g.GetParent().Name.ToString().Contains("Cap", StringComparison.Ordinal)))
                 {

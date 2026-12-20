@@ -18,6 +18,22 @@
    "kind": "terrain",
    "layout_file": "rooms/brinstar/warehouse_kihunter_in_red_brinstar_kraid.json"
   },
+  "ShownFromTop0x0": {
+   "kind": "screen_shown_from_top",
+   "at": [0, 0]
+  },
+  "ShownFromTop1x0": {
+   "kind": "screen_shown_from_top",
+   "at": [256, 0]
+  },
+  "ShownToDisplay0x1": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 256]
+  },
+  "ShownToDisplay2x1": {
+   "kind": "screen_shown_to_display",
+   "at": [512, 256]
+  },
   "HiddenUnderFloor": {
    "kind": "hidden_area",
    "hides": [[272, 256, 256, 176]],

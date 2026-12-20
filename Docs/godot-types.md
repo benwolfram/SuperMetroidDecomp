@@ -151,7 +151,8 @@ Ask these in order and stop at the first yes.
 8. Is it a region with no body? Leads to another room: **`RoomExit`.** Does one thing on entry: **`Trigger`.** A body of
    liquid: **`Liquid`.** A room-wide condition: **`RoomEffect`.** A screen whose scrolling something changes:
    **`CameraZone`.** A screen the display alone is kept from or shown: **`ScreenClosedToDisplay`**,
-   **`ScreenShownToDisplay`.** A height the view is kept above: **`ViewFloor`.**
+   **`ScreenShownToDisplay`.** A screen whose top the display keeps at its own while the view rests in it:
+   **`ScreenShownFromTop`.** A height the view is kept above: **`ViewFloor`.**
 9. Is it a scripted sequence that belongs to one room? **`RoomSequence`.**
 10. Is it a scripted sequence with no gameplay? **`Cinematic`.**
 11. Otherwise it is a placed fixture: **`RoomObject`**, of a kind section 5 gives, or a new kind named for what it
@@ -438,7 +439,7 @@ belongs to an object in the room, or exist outside its room.
 | `Backdrop`, `BandedBackdrop`, `TurningFloor` | What is drawn behind the room. | Affect play. |
 | `Camera`, `IScrollCells` | The view play scrolls by; how each screen lets it in. | Know why a screen changes. |
 | `ShownView` | The part of the room on the display, which may be larger than the camera's view. Which enemies take turns and how far shots go are decided by it only where play is not held to the cartridge's (`GameSession.PlayView`). | Move the camera. |
-| `ViewReach`, `HiddenArea`, `ScreenClosedToDisplay`, `ScreenShownToDisplay` | What a wide display may show of a room that the cartridge would not. | Affect play. |
+| `ViewReach`, `HiddenArea`, `ScreenClosedToDisplay`, `ScreenShownToDisplay`, `ScreenShownFromTop` | What a wide display may show of a room that the cartridge would not. | Affect play. |
 | `CameraZone`, `ViewFloor` | One screen, told how to let the view in; a height the view is kept above. | Hold the screen's state, which is the room's. |
 | `Trigger` | A region that tells something a word when the player enters or touches it. | Hold logic. |
 | `Standing` | Where something stands among the room's things, against the player. | Say where a picture lies against the tiles. |

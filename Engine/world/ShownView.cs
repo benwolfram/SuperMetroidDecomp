@@ -53,6 +53,9 @@ public sealed class ShownView
     /// <summary>The room's screens shown to the display alone (<see cref="ShowToDisplay"/>), by column and row.</summary>
     private readonly HashSet<Vector2I> _shownToDisplay = [];
 
+    /// <summary>The room's screens whose top the display keeps at its own while the view rests in them (<see cref="ShowFromTop"/>), by column and row.</summary>
+    private readonly HashSet<Vector2I> _shownFromTop = [];
+
     /// <summary>Whether it has been placed since it was last told of a room or of a new size, and may glide.</summary>
     private bool _placed;
 
@@ -70,10 +73,11 @@ public sealed class ShownView
 
     /// <summary>
     /// The part of the room it may show one way, from one pixel to just short of another; whether it reaches the room's
-    /// own edge at its start and at its end: past an edge there is nothing of the room to show or to hide; and whether
-    /// a closed screen with priority lies just before its start or just after its end, in the lines the display shows.
+    /// own edge at its start and at its end: past an edge there is nothing of the room to show or to hide; whether
+    /// a closed screen with priority lies just before its start or just after its end, in the lines the display shows;
+    /// and whether the display stands with its start at the stretch's, as down in a screen shown from its top.
     /// </summary>
-    private readonly record struct Stretch(int Start, int End, bool AtRoomStart, bool AtRoomEnd, bool PriorityBefore = false, bool PriorityAfter = false)
+    private readonly record struct Stretch(int Start, int End, bool AtRoomStart, bool AtRoomEnd, bool PriorityBefore = false, bool PriorityAfter = false, bool AgainstStart = false)
     {
         public int Length => End - Start;
     }
@@ -153,6 +157,7 @@ public sealed class ShownView
         _priority = [.. priority];
         _closedToDisplay.Clear();
         _shownToDisplay.Clear();
+        _shownFromTop.Clear();
         _placed = false;
     }
 
@@ -174,6 +179,16 @@ public sealed class ShownView
     /// (#4412). It is shown whatever the reach the display is followed with says too (#4597). A room entered has none.
     /// </summary>
     public void ShowToDisplay(Vector2I screen) => _shownToDisplay.Add(screen);
+
+    /// <summary>
+    /// Keeps the top of the room's screen at <paramref name="screen"/> (column and row) at the display's top while the
+    /// camera's view rests in it: while the screen is the one the camera checks as it goes down and the view's top is no
+    /// lower in it than the camera's view may rest, the display stands from the screen's top, as far as the view stays
+    /// on it. Where the camera lets its view rest lower in the screen than in the one beside it, the display then holds
+    /// still as the view comes and goes, where it would otherwise follow it (#5319). Coming to rest there and leaving
+    /// it, the display glides. A room entered has none.
+    /// </summary>
+    public void ShowFromTop(Vector2I screen) => _shownFromTop.Add(screen);
 
     /// <summary>
     /// Holds the room shown so far from where the camera alone puts it, whatever the room and the camera say, until let
@@ -276,7 +291,7 @@ public sealed class ShownView
         int start = Math.Min(Math.Max(stretch.Start, reached.Start), viewStart), end = Math.Max(Math.Min(stretch.End, reached.End), viewEnd);
         return new Stretch(
             start, end, stretch.AtRoomStart && start == stretch.Start, stretch.AtRoomEnd && end == stretch.End,
-            stretch.PriorityBefore && start == stretch.Start, stretch.PriorityAfter && end == stretch.End);
+            stretch.PriorityBefore && start == stretch.Start, stretch.PriorityAfter && end == stretch.End, stretch.AgainstStart && start == stretch.Start);
     }
 
     /// <summary>
@@ -317,6 +332,11 @@ public sealed class ShownView
             last => !_hidesBelowViewRest ? (last + 1) * Camera.Screen
                 : last * Camera.Screen + (Cells.Read(checkedColumn, last) == ScreenScroll.OpenAlignedToTop ? 0 : lowerRest) + view.Height,
             row => AnyPriority(row, shownLeft, shownRight, across: false));
+
+        // In a screen shown from its top, while the view rests in it, the display stands from the screen's top.
+        int screenTop = top * Camera.Screen;
+        if (_shownFromTop.Contains(new Vector2I(checkedColumn, top)) && view.Top <= screenTop + lowerRest)
+            down = new Stretch(screenTop, Math.Max(screenTop + Camera.Screen, view.Top + view.Height), top == 0, false, AgainstStart: true);
         return (across, down);
     }
 
@@ -389,7 +409,8 @@ public sealed class ShownView
     }
 
     /// <summary>
-    /// The shift one way. The display stands with the view in its middle, moved to keep within the stretch it may show.
+    /// The shift one way. The display stands with the view in its middle, moved to keep within the stretch it may show;
+    /// with its start at the stretch's, where the stretch stands it against its start.
     /// In a stretch narrower than the display it stands about the stretch's middle, but against a closed screen with
     /// priority on one side and not the other, so that what it shows of closed screens is the other side's. Where
     /// <paramref name="hidesPastEnd"/>, as down in a room that hides what lies below the camera's rest, what such a stretch
@@ -400,7 +421,9 @@ public sealed class ShownView
     private static int Along(int viewStart, int viewLength, int shownLength, int margin, Stretch stretch, bool hidesPastEnd, bool againstEnd = false)
     {
         int start = viewStart - margin;
-        if (stretch.Length >= shownLength)
+        if (stretch.AgainstStart)
+            start = stretch.Start;
+        else if (stretch.Length >= shownLength)
             start = Math.Clamp(start, stretch.Start, stretch.End - shownLength);
         else if (hidesPastEnd && stretch.AtRoomEnd && !stretch.AtRoomStart)
             start = stretch.Start;

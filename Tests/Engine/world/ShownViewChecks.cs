@@ -169,6 +169,36 @@ public sealed class ShownViewChecks
         Expect.Equal(Camera.Screen, Bottom(againstBottom: true));
     }
 
+    /// <summary>
+    /// A screen shown from its top keeps its top at the display's while the camera's view rests in it, low or high, where
+    /// otherwise the display follows the view; the view gone lower, the display follows it again (#5319).
+    /// </summary>
+    [Check]
+    public void AScreenShownFromItsTopKeepsItsTopAtTheDisplaysWhileTheViewRestsInIt()
+    {
+        using var assets = new TempAssets();
+        var cells = new RoomScrollCells();
+        cells.Load(1, 2, [ScreenScroll.Open, ScreenScroll.Open], "", assets.Library);
+        var camera = new Camera(Standard.X, Standard.Y);
+        camera.EnterRoom(cells, 1, 2);
+        int Top(bool fromTop, int viewTop)
+        {
+            camera.Place(0, viewTop);
+            var shown = new ShownView(Standard);
+            shown.Resize(new Vector2I(256, 270));
+            shown.EnterRoom(cells, 1, 2, viewOnly: false, hidesBelowViewRest: false, againstRight: false, againstBottom: false, priority: []);
+            if (fromTop)
+                shown.ShowFromTop(new Vector2I(0, 0));
+            shown.Follow(camera, null);
+            return shown.RectOf(camera).Top;
+        }
+
+        Expect.Equal(9, Top(fromTop: false, camera.LowerRest));
+        Expect.Equal(0, Top(fromTop: true, camera.LowerRest));
+        Expect.Equal(0, Top(fromTop: true, 0));
+        Expect.Equal(77, Top(fromTop: true, 100));
+    }
+
     [Check]
     public void ARoomEnteredIsShownAtOnceWhereItShouldBe()
     {

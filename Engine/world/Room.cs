@@ -544,6 +544,9 @@ public partial class Room : Node2D
                 case ScreenShownToDisplay shownToDisplay:
                     shownToDisplay.Setup(this);
                     break;
+                case ScreenShownFromTop shownFromTop:
+                    shownFromTop.Setup(this);
+                    break;
                 case ViewFloor floor:
                     floor.Setup();
                     _viewFloors.Add(floor);
