@@ -25,11 +25,14 @@ public sealed partial class EngineAssetWriter
 
     /// <summary>
     /// The maps' doors (#3032, #4522): every door with a cap, a half of it in each of the two cells its wall divides
-    /// (<c>VariaMap.DoorHalf</c>), shown once its cell has been explored. A door is blue: where the level holds a
-    /// blue cap, and where a door into the room shuts a blue cap behind Samus. A door locked for good until opened, a
-    /// red, green or yellow one, a grey one that stays open once opened, or one behind an eye (grey), is drawn in its
-    /// lock's colour over its blue until it is opened; a grey door shut again on each visit is drawn as the blue door
-    /// it is between visits. A half is drawn only on a cell the map draws.
+    /// (<c>VariaMap.DoorHalf</c>), shown once its cell has been explored. A door is blue, both its halves: where the level
+    /// holds a blue cap, and where a door into the room shuts a blue cap behind Samus. A lock is drawn on its own side's
+    /// half alone, the half in the cell of the room its cap stands in, so that a door whose two sides differ shows each
+    /// side's lock on its side (#5350, #5354). A door locked for good until opened, a red, green or yellow one, a grey one
+    /// that stays open once opened, or one behind an eye (grey), is drawn in its lock's colour over its blue until it is
+    /// opened; a grey door shut again on each visit is drawn as the blue door it is between visits; a grey door that never
+    /// opens, as its room stands most of the time (its default state), is grey for good (Green Brinstar's main shaft's door
+    /// to its own right side, which is a way out of it alone). A half is drawn only on a cell the map draws.
     /// </summary>
     private Func<AreaId, List<AreaMarkerData>> DoorMarkers()
     {
@@ -38,8 +41,16 @@ public sealed partial class EngineAssetWriter
 
         void Blue(RoomDefinition room, Position16<RoomBlocks> block, ColoredDoorOrientation way)
         {
-            foreach (DoorHalfPlace half in Halves(room, block, way))
-                blue.Add(half);
+            DoorHalfPlace own = OwnHalf(room, block, way);
+            blue.Add(own);
+            blue.Add(OtherHalf(own));
+        }
+
+        void Grey(RoomDefinition room, Position16<RoomBlocks> block, ColoredDoorOrientation way, string unless)
+        {
+            DoorHalfPlace half = OwnHalf(room, block, way);
+            string picture = DoorHalfPicture("grey", GreyDoor, half.Edge);
+            locks.TryAdd((half, picture, unless), DoorHalfMarker(half, picture, unless));
         }
 
         void Locked(RoomDefinition room, Position16<RoomBlocks> block, ColoredDoorOrientation way, RgbaPixel colour, string colourName, DoorLock locked)
@@ -48,11 +59,9 @@ public sealed partial class EngineAssetWriter
                 throw new InvalidDataException($"The door {locked.Door.Name} is shut again on each visit; the map draws such a door's lock only where it is a grey door's.");
             Blue(room, block, way);
             string unless = EngineSheets.FileName(locked.Door.Name);
-            foreach (DoorHalfPlace half in Halves(room, block, way))
-            {
-                string picture = DoorHalfPicture(colourName, colour, half.Edge);
-                locks.TryAdd((half, picture, unless), DoorHalfMarker(half, picture, unless));
-            }
+            DoorHalfPlace half = OwnHalf(room, block, way);
+            string picture = DoorHalfPicture(colourName, colour, half.Edge);
+            locks.TryAdd((half, picture, unless), DoorHalfMarker(half, picture, unless));
         }
 
         foreach ((RoomDefinition room, RoomStateSettings state) in EngineLayouts.States())
@@ -86,6 +95,10 @@ public sealed partial class EngineAssetWriter
                         break;
                     case GreyDoorSetup grey when grey.Opening.Door.Persistence == DoorOpeningPersistence.Persistent:
                         Locked(room, placement.Block, grey.Door.Orientation, GreyDoor, "grey", grey.Opening.Door);
+                        break;
+                    case GreyDoorSetup grey when grey.Opening.Condition == GreyDoorCondition.Never
+                                                 && ReferenceEquals(state, RoomStateSelectionDefinitions.Choices[room].Default):
+                        Grey(room, placement.Block, grey.Door.Orientation, "");
                         break;
                     case GreyDoorSetup grey:
                         Blue(room, placement.Block, grey.Door.Orientation);
@@ -140,22 +153,33 @@ public sealed partial class EngineAssetWriter
     }
 
     /// <summary>
-    /// The two halves of the door whose cap is at <paramref name="block"/> of <paramref name="room"/>, facing
-    /// <paramref name="way"/>: a cap facing left is in its cell's right wall, one facing up in its cell's floor.
+    /// The half, on its own side, of the door whose cap is at <paramref name="block"/> of <paramref name="room"/>, facing
+    /// <paramref name="way"/>: in the cell of the room the cap stands in. A cap facing left is in its cell's right wall,
+    /// one facing up in its cell's floor.
     /// </summary>
-    private static DoorHalfPlace[] Halves(RoomDefinition room, Position16<RoomBlocks> block, ColoredDoorOrientation way)
+    private static DoorHalfPlace OwnHalf(RoomDefinition room, Position16<RoomBlocks> block, ColoredDoorOrientation way)
     {
         int column = room.MapPosition.X + block.X / BlocksPerScreen, row = room.MapPosition.Y + block.Y / BlocksPerScreen;
-        DoorHalfPlace Half(int across, int down, AreaCellEdge edge) => new(room.Area, column + across, row + down, edge);
-        return way switch
+        AreaCellEdge edge = way switch
         {
-            ColoredDoorOrientation.Left => [Half(0, 0, AreaCellEdge.Right), Half(1, 0, AreaCellEdge.Left)],
-            ColoredDoorOrientation.Right => [Half(-1, 0, AreaCellEdge.Right), Half(0, 0, AreaCellEdge.Left)],
-            ColoredDoorOrientation.Up => [Half(0, 0, AreaCellEdge.Bottom), Half(0, 1, AreaCellEdge.Top)],
-            ColoredDoorOrientation.Down => [Half(0, -1, AreaCellEdge.Bottom), Half(0, 0, AreaCellEdge.Top)],
+            ColoredDoorOrientation.Left => AreaCellEdge.Right,
+            ColoredDoorOrientation.Right => AreaCellEdge.Left,
+            ColoredDoorOrientation.Up => AreaCellEdge.Bottom,
+            ColoredDoorOrientation.Down => AreaCellEdge.Top,
             _ => throw new ArgumentOutOfRangeException(nameof(way), way, "Undefined door facing."),
         };
+        return new DoorHalfPlace(room.Area, column, row, edge);
     }
+
+    /// <summary>The half of a door across its wall from <paramref name="half"/>: in the cell beside it, on that cell's facing edge.</summary>
+    private static DoorHalfPlace OtherHalf(DoorHalfPlace half) => half.Edge switch
+    {
+        AreaCellEdge.Right => half with { Column = half.Column + 1, Edge = AreaCellEdge.Left },
+        AreaCellEdge.Left => half with { Column = half.Column - 1, Edge = AreaCellEdge.Right },
+        AreaCellEdge.Bottom => half with { Row = half.Row + 1, Edge = AreaCellEdge.Top },
+        AreaCellEdge.Top => half with { Row = half.Row - 1, Edge = AreaCellEdge.Bottom },
+        _ => throw new ArgumentOutOfRangeException(nameof(half), half.Edge, "Undefined edge of a cell."),
+    };
 
     /// <summary>Writes, once, the picture of a half of a door of a colour, upright in a side wall or lying in a floor or a ceiling.</summary>
     private string DoorHalfPicture(string colourName, RgbaPixel colour, AreaCellEdge edge)
