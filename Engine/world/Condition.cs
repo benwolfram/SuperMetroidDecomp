@@ -44,8 +44,18 @@ public partial class Condition : Resource
         ConditionKind.EnemiesKilled => room.EnemiesKilled >= (int.TryParse(RequireAbout(), out int kills)
             ? kills
             : throw new InvalidOperationException($"A condition on enemies killed is about \"{About}\", which is not a number.")),
+        ConditionKind.BlockBroken => !room.Terrain.IsSolidIn(Place(), Collision.SlopeTreatment.Wall),
         _ => throw new InvalidOperationException($"Undefined condition kind {Kind}."),
     };
+
+    /// <summary>The pixel of the room at the place the question is about, "x,y" in pixels from the room's top left.</summary>
+    private Shared.PixelRect Place()
+    {
+        string[] parts = RequireAbout().Split(',');
+        return parts.Length == 2 && int.TryParse(parts[0], out int x) && int.TryParse(parts[1], out int y)
+            ? new Shared.PixelRect(x, y, 1, 1)
+            : throw new InvalidOperationException($"A {Kind} condition is about \"{About}\", which is no place \"x,y\" in the room.");
+    }
 
     /// <summary>What the question is about, which must be named.</summary>
     private string RequireAbout() =>

@@ -124,6 +124,7 @@ The questions a condition can ask.
 | `player_is_above` | Is the player's middle above a height in this room? The height, in pixels from the room's top, is what the condition is about. |
 | `enemy_hurt` | Has the named enemy been hurt in this room since it was set up, whether or not the hurt cost it health? |
 | `item_taken` | Has the player taken an item in this room since it was set up? It is about nothing named. |
+| `block_broken` | Is the block at a place in this room broken, nothing solid there now? The place, "x,y" in pixels from the room's top left, is what the condition is about: a part of a room hidden until the block that opens the way to it is broken (the Early Supers Room's top, #5355). |
 
 ## Decisions
 

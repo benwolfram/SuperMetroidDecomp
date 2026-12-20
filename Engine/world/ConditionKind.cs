@@ -48,4 +48,11 @@ public enum ConditionKind
 
     /// <summary>Has the player taken an item in this room since it was set up? It is about nothing named.</summary>
     ItemTaken,
+
+    /// <summary>
+    /// Is the block at a place in this room broken, nothing solid there now? The place, "x,y" in pixels from the room's
+    /// top left, is what the condition is about: a part of a room hidden until the block that opens the way to it is
+    /// broken (the Early Supers Room's top, #5355).
+    /// </summary>
+    BlockBroken,
 }
