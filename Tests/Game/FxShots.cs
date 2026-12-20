@@ -368,6 +368,9 @@ public partial class FxShots : Node
         ("light_went_640r", "rooms/brinstar/warehouse_entrance.room", "ToWarehouseZeela", 640, 155, Facing.Right, true, 150),
         ("reveal_sss_topshaft", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 384, 300, Facing.Right, false, 30),
         // #5315 as reported: Samus on the top room's lower floor, the view low enough to show the shaft's top at its bottom right.
+        // #5316: Samus walking right along the top room, past where the view's left edge reaches 128.
+        ("walk_right_cam_sss_low_log", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 210, 150, Facing.Right, false, 200),
+        ("walk_right_camshot_sss", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 210, 150, Facing.Right, false, 60),
         ("mask_sss_lowfloor_a", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 150, 170, Facing.Right, false, 90),
         ("mask_sss_lowfloor_b", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 190, 170, Facing.Right, false, 90),
         ("mask_sss_lowfloor_c", "rooms/brinstar/spore_spawn_super.room", "ToSporeSpawn", 230, 170, Facing.Right, false, 90),

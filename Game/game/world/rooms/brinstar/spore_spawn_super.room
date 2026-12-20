@@ -74,6 +74,10 @@
    "at": [16, 2144],
    "closes_behind_entry": "ToSporeSpawnFarming"
   },
+  "ShownToDisplay1x1": {
+   "kind": "screen_shown_to_display",
+   "at": [256, 256]
+  },
   "ShownToDisplay0x1": {
    "kind": "screen_shown_to_display",
    "at": [0, 256]
