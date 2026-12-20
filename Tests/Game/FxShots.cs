@@ -437,6 +437,11 @@ public partial class FxShots : Node
         ("mask_pbombs_corridor_a", "rooms/brinstar/pink_brinstar_power_bombs.room", "ToBigPinkUpper", 300, 170, Facing.Left, false, 40),
         ("mask_pbombs_corridor_b", "rooms/brinstar/pink_brinstar_power_bombs.room", "ToBigPinkUpper", 150, 170, Facing.Left, false, 40),
         ("mask_earlysupers_mid", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 40),
+        ("mask_earlysupers_mid_shoot-672-272-", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
+        ("mask_earlysupers_mid_hide-HiddenArea-", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
+        ("mask_earlysupers_mid_shoot-672-272-_before", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
+        ("landing_ceiling", "rooms/crateria/landing_site.room", "ToGauntletEntrance", 420, 640, Facing.Left, false, 40),
+        ("landing_ceiling_before", "rooms/crateria/landing_site.room", "ToGauntletEntrance", 420, 640, Facing.Left, false, 40),
         ("mask_gauntletetank_a", "rooms/crateria/gauntlet_energy_tank.room", "ToGauntletEntrance", -1, -1, Facing.Left, false, 40),
         ("mask_gauntletetank_b", "rooms/crateria/gauntlet_energy_tank.room", "ToGauntletEntrance", 1220, 150, Facing.Left, false, 40),
         ("mask_gauntletetank_c", "rooms/crateria/gauntlet_energy_tank.room", "ToGauntletEntrance", 1050, 150, Facing.Left, false, 40),
@@ -1294,6 +1299,13 @@ public partial class FxShots : Node
             // A row "_wallsup" raises the giant Metroid room's walls that hold Samus in while it drains her (#4616).
             if (name.Contains("_wallsup", StringComparison.Ordinal) && _frames == 1)
                 Everything(_loop).OfType<Engine.World.Room>().First().Terrain.ApplyPatch("walls_up");
+
+            // A row "_shoot-X-Y-" shoots the block at a place on frame 2, a beam's hit, breaking a shot block there (#5355).
+            if (_frames == 2 && System.Text.RegularExpressions.Regex.Match(name, "_shoot-([0-9]+)-([0-9]+)-") is { Success: true } shootRow)
+                Everything(_loop).OfType<Engine.World.Room>().First().Terrain.TakeHit(
+                    new Engine.Shared.Hit(1, Engine.Shared.HitSide.Player, new Engine.Shared.HitKind("beam")),
+                    new Engine.Shared.PixelRect(int.Parse(shootRow.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture),
+                        int.Parse(shootRow.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), 16, 16));
 
             // A row "_patch-<name>-" lays the room's terrain patch of that name on frame 1: Crocomire's walls that hold Samus in (#5340).
             if (_frames == 1 && System.Text.RegularExpressions.Regex.Match(name, "_patch-([a-z_]+)-") is { Success: true } patchRow)
