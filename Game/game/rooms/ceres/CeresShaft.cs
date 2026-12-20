@@ -62,16 +62,15 @@ public partial class CeresShaft : RoomSequence
     private const int LurchSteps = 8;
 
     /// <summary>
-    /// The lurch: a stiff spring, pulled each update by this share of how far it is from where it gives to, and slowed
-    /// by <see cref="Slowing"/> of its swing. It gets there in a few updates and jolts past before it settles.
+    /// How the shaft's weight swings it, each update pulled by a share of how far it is from where it gives to: fast, a
+    /// blast throwing it most of the way over in about a third of a second; middling, in two thirds; and slow, in
+    /// a second and a half, the station listing as it gives way.
+    /// Each is slowed by as much of its swing as lets it go a little past and settle back.
     /// </summary>
-    private const double Pull = 0.25;
-
-    /// <summary>How much of its swing a lurch loses each update: enough to jolt about half past and settle.</summary>
-    private const double Slowing = 0.2;
+    private const double FastPull = 0.01, MiddlePull = 0.0025, SlowPull = 0.0005;
 
     /// <summary>The spring where the player asked for less motion: slower, and settling without passing where it gives to.</summary>
-    private const double StillPull = 0.08, StillSlowing = 0.6;
+    private const double StillPull = 0.004, StillSlowing = 0.13;
 
     /// <summary>
     /// The jolt each lurch gives the picture, update by update, in whole pixels, across the way it lurches and down: a
@@ -94,11 +93,17 @@ public partial class CeresShaft : RoomSequence
     private const double MostStrain = 1, EndStrain = 0.5;
 
     /// <summary>
-    /// Where each lurch throws the shaft once it has first swung all the way over, as shares of the cartridge's full
-    /// tilt, in turn: no longer following the cartridge's steady swing but thrown about, now one way, now the other,
-    /// now further than the cartridge ever tilts. A fixed course, drawn from nothing that plays.
+    /// Where each lurch throws the shaft once it has first swung all the way over, in turn: as a share of the
+    /// cartridge's full tilt, how fast its weight swings it there (<see cref="FastPull"/>), and whether a blast throws
+    /// it. No longer following the cartridge's steady swing, it is thrown about, now one way, now the other, now further
+    /// than the cartridge ever tilts; the slow ones list without a sound. A fixed course, drawn from nothing that plays.
     /// </summary>
-    private static readonly double[] Swings = [-0.7, 1.2, 0.5, -1.3, -0.6, 1.0, -1.1, 0.8, 1.4, -0.9, 0.4, -1.4];
+    private static readonly (double Share, double Pull, bool Blasts)[] Swings =
+    [
+        (-0.7, FastPull, true), (1.2, SlowPull, false), (0.5, MiddlePull, true), (-1.3, SlowPull, false),
+        (-0.6, FastPull, true), (1.0, MiddlePull, false), (-1.1, SlowPull, false), (0.8, FastPull, true),
+        (1.4, SlowPull, false), (-0.9, MiddlePull, true), (0.4, FastPull, true), (-1.4, SlowPull, false),
+    ];
 
     /// <summary>How much further than <see cref="Swings"/> say the shaft is thrown as the countdown runs out.</summary>
     private const double MostSwing = 0.4;
@@ -125,8 +130,8 @@ public partial class CeresShaft : RoomSequence
     /// <summary>The lurching tilt shown, in radians, and how fast it swings, per update.</summary>
     private double _shown, _swing;
 
-    /// <summary>Where the shown tilt last lurched to, in radians.</summary>
-    private double _thrownTo;
+    /// <summary>Where the shown tilt last lurched to, in radians, and how fast its weight swings it there.</summary>
+    private double _thrownTo, _pull = FastPull;
 
     /// <summary>How many lurches have thrown the shaft about (<see cref="Swings"/>); none until it has first swung all the way over.</summary>
     private int _swings = -1;
@@ -149,7 +154,7 @@ public partial class CeresShaft : RoomSequence
         {
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
             (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
-            (_thrownTo, _swings) = (0, -1);
+            (_thrownTo, _swings, _pull) = (0, -1, FastPull);
             LeaveLevelStep(room.Session);
         }
 
@@ -226,12 +231,11 @@ public partial class CeresShaft : RoomSequence
         if (steps != _lurchedTo && (Math.Abs(steps - _lurchedTo) >= LurchSteps || Math.Abs(steps) == FullTilt))
         {
             double strain = Strain(room);
-            double thrownTo = _swings >= 0
-                ? Swings[_swings++ % Swings.Length] * FullTilt / 256.0 * (1 + strain * MostSwing)
-                : steps / 256.0;
+            (double share, double pull, bool blasts) = _swings >= 0 ? Swings[_swings++ % Swings.Length] : (steps / (double)FullTilt, FastPull, true);
+            double thrownTo = _swings >= 0 ? share * FullTilt / 256.0 * (1 + strain * MostSwing) : steps / 256.0;
             if (_swings < 0 && Math.Abs(steps) == FullTilt)
                 _swings = 0;
-            (_joltWay, _jolted, _lurchedTo, _thrownTo) = (Math.Sign(thrownTo - _thrownTo), 0, steps, thrownTo);
+            (_joltWay, _jolted, _lurchedTo, _thrownTo, _pull) = (Math.Sign(thrownTo - _thrownTo), blasts ? 0 : Jolt.Length, steps, thrownTo, pull);
             _joltStrength = 1 + strain * MostStrain + (Math.Abs(steps) == FullTilt ? EndStrain : 0);
         }
 
@@ -245,7 +249,8 @@ public partial class CeresShaft : RoomSequence
         _jolted = Math.Min(_jolted + 1, Jolt.Length);
         // Where the player asked for less motion it follows the cartridge's swing, gently, and is never thrown about.
         double target = still ? _lurchedTo / 256.0 * StillShare : _thrownTo;
-        _swing += (target - _shown) * (still ? StillPull : Pull) - _swing * (still ? StillSlowing : Slowing);
+        // Slowed by as much of its swing as lets it go about a sixth past and settle back.
+        _swing += (target - _shown) * (still ? StillPull : _pull) - _swing * (still ? StillSlowing : Math.Sqrt(_pull));
         _shown += _swing;
 
         double radians = lurches ? _shown : stepped;
