@@ -20,8 +20,8 @@
   },
   "HiddenRightSide": {
    "kind": "hidden_area",
-   "hides": [[256, 256, 256, 160]],
-   "reveals": [[112, 400, 400, 16], [256, 256, 256, 160]],
+   "hides": [[256, 256, 256, 256]],
+   "reveals": [[112, 400, 400, 16], [256, 256, 256, 256]],
    "remembered_as": "warehouse_zeela_hidden_right_side"
   },
   "ToWarehouseEnergyTank": {
