@@ -37,6 +37,12 @@ public partial class WallRubble : Node2D
     private readonly List<Played> _playing = [];
     private int _blasts;
 
+    /// <summary>The holes torn in the walls and the dents knocked in ledges, kept for as long as the shaft is shown.</summary>
+    private readonly List<(Rect2 Area, Color Colour)> _marks = [];
+
+    private static readonly Color Hollow = new(0.03f, 0.02f, 0.04f), Rim = new(0.42f, 0.46f, 0.44f),
+        Shade = new(0.10f, 0.11f, 0.12f), Ember = new(0.85f, 0.32f, 0.10f);
+
     private sealed class Chunk
     {
         public required Sprite2D Sprite;
@@ -79,6 +85,7 @@ public partial class WallRubble : Node2D
         // Torn from open wall, never just above a ledge, so what it throws out has room to fall.
         for (int tries = 0; tries < 6 && _room.Terrain.IsSolidIn(new PixelRect((int)x + (left ? 0 : -40), (int)y - 8, 40, 48), SlopeTreatment.Ignore); tries++)
             y -= 24;
+        Tear(x, y, way, _blasts);
         Play(_explosion!, new Vector2(x - way * 2, y));
         int count = strength >= 1 ? 5 : 3;
         for (int each = 0; each < count; each++)
@@ -132,7 +139,10 @@ public partial class WallRubble : Node2D
             {
                 // The first time it lands it bounces, the second it rests.
                 if (chunk.Bounces++ == 0)
+                {
+                    Dent(inRoom.X, MathF.Floor((inRoom.Y + 5) / 16) * 16, each);
                     chunk.Velocity = new Vector2(chunk.Velocity.X * 0.5f, -chunk.Velocity.Y * 0.35f);
+                }
                 else
                     chunk.Lying = 40 + each * 7 % 25;
                 continue;
@@ -159,6 +169,70 @@ public partial class WallRubble : Node2D
 
             Show(played);
         }
+    }
+
+    /// <summary>
+    /// Knocks a hole out of the wall whose face is at <paramref name="x"/>, around <paramref name="y"/>: a few of the
+    /// wall's eight-pixel blocks gone, black inside with a hot edge at the back, broken light edges where the blocks
+    /// came away and chips knocked off around it. The shape is fixed by <paramref name="seed"/>.
+    /// </summary>
+    private void Tear(float x, float y, int way, int seed)
+    {
+        // Which blocks go: always the two at the face, more above and below and further in as the seed has it.
+        var cells = new List<(int Deep, int Row)> { (0, 0), (0, -1) };
+        for (int row = -2; row <= 1; row++)
+        {
+            if ((seed * 5 + row * 3 & 3) != 0)
+                cells.Add((0, row));
+            if ((seed * 3 + row * 7 & 3) == 0)
+                cells.Add((1, row));
+        }
+
+        float top = MathF.Floor(y / 8) * 8;
+        foreach ((int deep, int row) in cells.Distinct())
+        {
+            float left = way > 0 ? x - 8 * (deep + 1) : x + 8 * deep;
+            var block = new Rect2(left, top + row * 8, 8, 8);
+            Mark(block, Hollow);
+            // The far side of the hole glows where it burned through; the broken edges catch the light.
+            Mark(new Rect2(way > 0 ? left : left + 7, block.Position.Y + 1, 1, 6), deep == 1 || !cells.Contains((1, row)) ? Ember : Hollow);
+            if (!cells.Contains((deep, row - 1)))
+                Mark(new Rect2(left, block.Position.Y, 8, 1), Rim);
+            if (!cells.Contains((deep, row + 1)))
+                Mark(new Rect2(left, block.Position.Y + 7, 8, 1), Shade);
+        }
+
+        // Chips knocked off the face around the hole.
+        for (int each = 0; each < 5; each++)
+        {
+            int pick = seed * 11 + each * 17;
+            float chipY = top + (pick % 6 - 3) * 8 + pick % 5;
+            float chipX = x - way * (1 + pick % 3 * 3) - (way > 0 ? 2 : 0);
+            Mark(new Rect2(chipX, chipY, 2, 2), Shade);
+        }
+    }
+
+    /// <summary>A brick landing hard on the ledge whose top is <paramref name="top"/> knocks a notch out of it.</summary>
+    private void Dent(float x, float top, int seed)
+    {
+        float left = MathF.Floor(x) - 3;
+        int wide = 5 + seed % 3;
+        Mark(new Rect2(left, top, wide, 2), Hollow);
+        Mark(new Rect2(left + 1, top + 2, wide - 2, 1), Shade);
+        Mark(new Rect2(left - 1, top, 1, 1), Rim);
+        Mark(new Rect2(left + wide, top, 1, 1), Rim);
+    }
+
+    private void Mark(Rect2 inRoom, Color colour)
+    {
+        _marks.Add((new Rect2(inRoom.Position - _origin, inRoom.Size), colour));
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        foreach ((Rect2 area, Color colour) in _marks)
+            DrawRect(area, colour);
     }
 
     private void Crumble(int index)
