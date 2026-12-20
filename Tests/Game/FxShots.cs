@@ -341,18 +341,10 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The heat glow in pieces, kept through its effect's ends (#5247, #5237): the tiles' glow and its light in Crocomire
-        // Speedway by the speed blocks, and a backdrop's glow in Double Chamber, as they were.
-        ("heatglow_speedway", "rooms/norfair/crocomire_speedway.room", "ToCrocomire", -1, -1, Facing.Left, false, 240),
-        ("heatglow_double_chamber", "rooms/norfair/double_chamber.room", "ToSingleChamberUpper", -1, -1, Facing.Right, false, 240),
-        // The Randomizer as a way to play (#5242): its page at rest; ROOM RANDOMIZE stepped on to AREAS by right; and ITEMS
-        // on and START, the world made as a job and the game begun in it at the gunship.
-        ("randomizer_randomizer", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 60),
-        ("randomizer_randomizer_menutaps-drr", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 160),
-        ("randomizer_randomizer_menutaps-cddddc", "rooms/crateria/landing_site.room", "AtGunship", -1, -1, Facing.Right, false, 1500),
-        // Early Supers come into by its right door, from Brinstar Reserve Tank, the HUD as it is shown by default (#5251, #5252).
-        ("early_supers_right", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", -1, -1, Facing.Left, false, 90),
-        ("early_supers_left", "rooms/brinstar/early_supers.room", "ToGreenBrinstarMainShaft", -1, -1, Facing.Right, false, 90),
+        // The Landing Site's two doors on its left, come into from them, the HUD as it is shown by default (#5184): the rows
+        // above and below each passage, and the rain past them.
+        ("landing_gauntlet", Landing, "ToGauntletEntrance", -1, -1, Facing.Right, false, 120),
+        ("landing_parlor", Landing, "ToParlor", -1, -1, Facing.Right, false, 120),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>

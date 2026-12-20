@@ -430,7 +430,7 @@ public partial class Room : Node2D
         Session.ScrollCells.Load(columns, rows, screens, Version?.ScrollLayout ?? "", Session.Content);
         Session.Camera.EnterRoom(Session.ScrollCells, columns, rows);
         // A room that holds the view at one place is a framed shot: its view is shown in the display's middle.
-        Session.Shown.EnterRoom(Session.ScrollCells, columns, rows, viewOnly: ViewHeld, hidesBelowViewRest: HidesBelowViewRest, againstRight: ShownAgainstRight, priority: PriorityScreens);
+        Session.Shown.EnterRoom(Session.ScrollCells, columns, rows, viewOnly: ViewHeld, hidesBelowViewRest: HidesBelowViewRest, againstRight: ShownAgainstRight, againstBottom: ShownAgainstBottom, priority: PriorityScreens);
         _reach = new ViewReach(_terrain, Name);
         _playerInView = PlayerInView;
         // What stands in the room is drawn with the graphics the room's layout is drawn with.
@@ -1889,6 +1889,15 @@ public partial class Room : Node2D
     /// </summary>
     [Export]
     public bool ShownAgainstRight { get; set; }
+
+    /// <summary>
+    /// Whether a stretch of the room shorter than a tall display, that reaches the room's bottom, is shown against the
+    /// display's bottom, not about its middle (<see cref="ShownView"/>): for a way along the room's bottom too short to fill
+    /// the display, which would otherwise show past the room's bottom, where there is nothing (the Landing Site's passage
+    /// to its lower left door, #5184). Not the cartridge's, whose screen is no taller than its view.
+    /// </summary>
+    [Export]
+    public bool ShownAgainstBottom { get; set; }
 
     /// <summary>How many pixels above the player the view's top makes for while they move up.</summary>
     [Export]

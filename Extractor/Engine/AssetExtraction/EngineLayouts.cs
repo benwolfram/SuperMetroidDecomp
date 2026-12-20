@@ -675,8 +675,10 @@ internal sealed partial class EngineLayouts
     /// <summary>
     /// Rows of a room's level the cartridge leaves showing nothing beside its rock, where its camera, with the HUD's strip
     /// over the top of its view, never looks; a taller view does, and showed them as empty rows (#5184). Each cell of such
-    /// a row, across its columns, shows the picture of the block beside it in the row it names, and stays open as it was:
-    /// only its look is filled. By room: the first column, how many columns, the row, and the row whose pictures it takes.
+    /// a row, across its columns, shows the picture of the block beside it in the row it names, and is solid, as the rock
+    /// it shows is, so that the rain stops on it as on the rock beside it and falls through none of it. Nothing of play
+    /// reaches these rows: they lie beyond the rock of the passages they border. By room: the first column, how many
+    /// columns, the row, and the row whose pictures it takes.
     /// </summary>
     private static readonly Dictionary<RoomDefinition, (int Column, int Columns, int Row, int From)[]> FilledRows = new()
     {
@@ -702,7 +704,7 @@ internal sealed partial class EngineLayouts
                 RoomBlockAppearance beside = level.Foreground[from * level.Size.X + x].Appearance;
                 string picture = (beside.Shows == RoomBlockShown.Block ? Picture(tileset, beside.Block, beside.Mirroring) : null)
                     ?? throw new InvalidDataException($"The layout {path} fills its row {row} at column {x} from its row {from}, which shows nothing there.");
-                tiles[cell] = EmptyShowing(picture);
+                tiles[cell] = new TileData { Kind = TileKind.Solid, Picture = picture };
             }
         }
     }

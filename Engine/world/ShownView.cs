@@ -35,6 +35,12 @@ public sealed class ShownView
     /// </summary>
     private bool _againstRight;
 
+    /// <summary>
+    /// Whether a stretch of the room shorter than the display that reaches the room's bottom is shown against the display's
+    /// bottom, not about its middle (<see cref="Room.ShownAgainstBottom"/>).
+    /// </summary>
+    private bool _againstBottom;
+
     /// <summary>Whether the room shows nothing lower than the camera's own view can reach.</summary>
     private bool _hidesBelowViewRest;
 
@@ -133,15 +139,17 @@ public sealed class ShownView
     /// Takes up a room as the camera does: its screens, and what says how each lets the view in. A room that is
     /// <paramref name="viewOnly"/> is a framed shot: the camera's view is always shown in the display's middle, wherever
     /// the room's edges are; whoever frames it covers what lies beside it. A room that
-    /// <paramref name="hidesBelowViewRest"/> shows nothing lower than the camera's own view can reach.
+    /// <paramref name="hidesBelowViewRest"/> shows nothing lower than the camera's own view can reach. One shown
+    /// <paramref name="againstRight"/> or <paramref name="againstBottom"/> shows a stretch narrower or shorter than the
+    /// display, that reaches that edge of the room, against the display's same edge.
     /// </summary>
-    public void EnterRoom(IScrollCells cells, int columns, int rows, bool viewOnly, bool hidesBelowViewRest, bool againstRight, IEnumerable<Vector2I> priority)
+    public void EnterRoom(IScrollCells cells, int columns, int rows, bool viewOnly, bool hidesBelowViewRest, bool againstRight, bool againstBottom, IEnumerable<Vector2I> priority)
     {
         ArgumentNullException.ThrowIfNull(cells);
         ArgumentNullException.ThrowIfNull(priority);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
-        (_cells, _columns, _rows, _viewOnly, _hidesBelowViewRest, _againstRight) = (cells, columns, rows, viewOnly, hidesBelowViewRest, againstRight);
+        (_cells, _columns, _rows, _viewOnly, _hidesBelowViewRest, _againstRight, _againstBottom) = (cells, columns, rows, viewOnly, hidesBelowViewRest, againstRight, againstBottom);
         _priority = [.. priority];
         _closedToDisplay.Clear();
         _shownToDisplay.Clear();
@@ -280,7 +288,7 @@ public sealed class ShownView
             return Vector2I.Zero;
         return new Vector2I(
             Along(view.Left, view.Width, Size.X, Margin.X, across, hidesPastEnd: false, againstEnd: _againstRight),
-            Along(view.Top, view.Height, Size.Y, Margin.Y, down, hidesPastEnd: _hidesBelowViewRest));
+            Along(view.Top, view.Height, Size.Y, Margin.Y, down, hidesPastEnd: _hidesBelowViewRest, againstEnd: _againstBottom));
     }
 
     /// <summary>
