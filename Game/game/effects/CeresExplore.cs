@@ -28,6 +28,9 @@ public static class CeresExplore
     /// <summary>A flash and sparks at each blast.</summary>
     public static bool BlastFlash => Asked.Contains("flash", StringComparison.Ordinal);
 
+    /// <summary>Each blast tears chunks out of the shaft's walls, with the door's explosion, in place of sparks.</summary>
+    public static bool Rubble => Asked.Contains("rubble", StringComparison.Ordinal);
+
     /// <summary>Snaps what a canvas group draws to the game's pixels, in few shades, dithered.</summary>
     public const string PixelShader = """
         shader_type canvas_item;

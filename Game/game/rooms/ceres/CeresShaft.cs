@@ -188,6 +188,7 @@ public partial class CeresShaft : RoomSequence
 
         if (_stepped is { } stepped)
             Show(room, stepped);
+        _rubble?.Step();
         return false;
     }
 
@@ -315,6 +316,20 @@ public partial class CeresShaft : RoomSequence
         }
 
         _flash.Color = new Godot.Color(1, 0.7f, 0.4f, 0.45f * strength);
+        if (Game.Effects.CeresExplore.Rubble)
+        {
+            if (_rubble is null)
+            {
+                TurningFloor floor = (TurningFloor)GetNode(Floor);
+                _rubble = new Game.Effects.WallRubble { Name = "WallRubble" };
+                floor.AddChild(_rubble);
+                _rubble.Setup(room, floor.LiesAt);
+            }
+
+            _rubble.Blast(new PixelRect(view.Left, view.Top, view.Width, view.Height), strength);
+            return;
+        }
+
         // Sparks burst from seams in the walls either side, a few rows apart, each a step further along the course.
         int[] rows = [-60, -10, 40, 80, -35, 20];
         for (int each = 0; each < _sparks!.Length; each++)
@@ -332,6 +347,9 @@ public partial class CeresShaft : RoomSequence
     }
 
     private int _blasts;
+
+    /// <summary>EXPLORATION ONLY: the pieces blasts tear out of the shaft's walls.</summary>
+    private Game.Effects.WallRubble? _rubble;
 
     /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
     private static double Strain(Room room)
