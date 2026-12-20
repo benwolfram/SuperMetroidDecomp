@@ -341,6 +341,10 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
+        // Big Pink by the Charge Beam's way in (#5310), Samus in the passage left of the block that is broken to get in, and
+        // just past it: the shaft beyond the block.
+        ("bigpink_chargeblock", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 664, 1676, Facing.Right, false, 90),
+        ("bigpink_chargein", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 728, 1676, Facing.Right, false, 90),
         // The FLOATING HUD with MODERN WEAPON SELECTOR on, by default, its readout at the bottom right, and off, the strip's
         // items in the top row (#5308), Samus with power bombs; and the graphics page.
         ("selector_on_powerbombs", Landing, "AtGunship", -1, -1, Facing.Right, false, 90),

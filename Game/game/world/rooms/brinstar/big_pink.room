@@ -22,7 +22,7 @@
   },
   "HiddenChargeBeam": {
    "kind": "hidden_area",
-   "hides": [[672, 1744, 96, 48], [512, 1792, 256, 256]],
+   "hides": [[656, 1744, 128, 48], [512, 1792, 256, 256]],
    "reveals": [[704, 1648, 48, 48], [672, 1752, 96, 56], [512, 1792, 256, 256]],
    "remembered_as": "big_pink_hidden_charge_beam"
   },
