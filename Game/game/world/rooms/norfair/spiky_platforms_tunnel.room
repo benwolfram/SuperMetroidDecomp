@@ -122,6 +122,10 @@
     "all": []
    }
   },
+  "HiddenAboveShutter": {
+   "kind": "hidden_area",
+   "hides": [[496, -64, 32, 64]]
+  },
   "Backdrop": {
    "kind": "backdrop",
    "picture": "backdrops/{graphics}/norfair_cavern_stalactites.png",
