@@ -189,4 +189,12 @@ public static class VisorCues
 
         return shown.ToString();
     }
+
+    /// <summary>How many updates in <paramref name="words"/> have all decoded (<see cref="Decoding"/>): its last letter shows itself.</summary>
+    public static int Decoded(string words, int first, int apart)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        int last = words.TrimEnd().Length - 1;
+        return last < 0 ? 0 : first + last * apart + 4;
+    }
 }

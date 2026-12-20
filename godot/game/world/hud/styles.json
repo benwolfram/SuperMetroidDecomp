@@ -114,6 +114,8 @@
   "top": 16,
   "under_map": 54
  },
- "name_sound": "sounds/samus_xray_start.ogg",
- "boss_name_sound": "sounds/enemy_beacon.ogg"
+ "name_sound": "sounds/samus_map_expand.ogg",
+ "boss_name_sound": "sounds/enemy_heavy_rumble.ogg",
+ "name_sound_gain": 2.4,
+ "boss_name_sound_gain": 5.5
 }

@@ -374,6 +374,8 @@ What the HUD styles other than CLASSIC show the HUD by: FLOATING over the room, 
 | `station` | a [HudStationData](#hudstationdata) | How the visor shows a station's work. |
 | `name_sound` | text | The sound the visor makes as it names an area or a station. |
 | `boss_name_sound` | text | The sound it makes as it names a boss. |
+| `name_sound_gain` | a number | How many times as loud as it is the name's sound is heard. |
+| `boss_name_sound_gain` | a number | How many times as loud as it is the boss's name's sound is heard. |
 
 ## HudTimerData
 

@@ -18,6 +18,9 @@ public sealed partial class VisorName : Node2D
     private readonly ColorRect _ruleLeft = Rule(), _ruleRight = Rule();
 
     // Where each copy of a line drawn dark behind it lies from it: a pixel about it all round, and a shadow two more down and right.
+    // Its letters start to decode this many updates in, each this many after the one before.
+    private const int DecodeFirst = 6, DecodeApart = 3;
+
     private static readonly Vector2[] Backing =
     [
         new(-1, -1), new(0, -1), new(1, -1), new(-1, 0), new(1, 0), new(-1, 1), new(0, 1), new(1, 1),
@@ -91,16 +94,19 @@ public sealed partial class VisorName : Node2D
     /// Shows it <paramref name="updates"/> in, where it <paramref name="decodes"/>: its rules drawing outward, then each letter
     /// resolving from scrambled ones, left to right, and the line under it as the name finishes; else whole.
     /// </summary>
+    /// <summary>Whether, <paramref name="updates"/> in, the name reads whole: every letter of it has decoded, where it <paramref name="decodes"/>.</summary>
+    public bool Reads(int updates, bool decodes) => !decodes || updates >= VisorCues.Decoded(_name, DecodeFirst, DecodeApart);
+
     public void Show(int updates, bool decodes)
     {
-        string shown = decodes ? VisorCues.Decoding(_name, updates, 6, 3, _glyphs) : _name;
+        string shown = decodes ? VisorCues.Decoding(_name, updates, DecodeFirst, DecodeApart, _glyphs) : _name;
         if (shown != _shown)
         {
             string[] rows = shown.Split('\n');
             (_shown, _upper.Text, _lower.Text) = (shown, rows[0], rows.Length > 1 ? rows[1] : "");
         }
 
-        _under.Text = decodes ? VisorCues.Decoding(_underWords, updates - 3 * _name.Length, 6, 3, _glyphs) : _underWords;
+        _under.Text = decodes ? VisorCues.Decoding(_underWords, updates - DecodeApart * _name.Length, DecodeFirst, DecodeApart, _glyphs) : _underWords;
         float drawn = (decodes ? Mathf.SmoothStep(0, 1, updates / 5f) : 1) * _rule;
         int left = _width / 2, right = _width - left;
         (_ruleLeft.Position, _ruleLeft.Size) = (new Vector2(-left - VisorCues.RuleGap - drawn, 3), new Vector2(drawn, 1));

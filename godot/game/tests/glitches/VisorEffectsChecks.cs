@@ -78,6 +78,16 @@ public sealed class VisorEffectsChecks
     }
 
     [Check]
+    public void AWordHasDecodedOnceItsLastLetterShowsItself()
+    {
+        Expect.Equal(31, VisorCues.Decoded("BRINSTAR", 6, 3));
+        Expect.Equal("BRINSTAR", VisorCues.Decoding("BRINSTAR", 31, 6, 3, "XZ"));
+        Expect.True(VisorCues.Decoding("BRINSTAR", 30, 6, 3, "XZ") != "BRINSTAR");
+        Expect.Equal(10, VisorCues.Decoded("A ", 6, 3));
+        Expect.Equal(0, VisorCues.Decoded("", 6, 3));
+    }
+
+    [Check]
     public void ABossShowsOnceHalfItsPictureIsInViewAndItCanBeShotThereOrHasNothingToShoot()
     {
         var view = new Engine.Shared.PixelRect(0, 0, 256, 224);

@@ -36,4 +36,10 @@ public sealed partial class HudStylesData
 
     /// <summary>The sound it makes as it names a boss.</summary>
     public string BossNameSound { get; set; } = "";
+
+    /// <summary>How many times as loud as it is the name's sound is heard.</summary>
+    public float NameSoundGain { get; set; } = 1;
+
+    /// <summary>How many times as loud as it is the boss's name's sound is heard.</summary>
+    public float BossNameSoundGain { get; set; } = 1;
 }
