@@ -195,16 +195,18 @@ public partial class DeviceInputSource : Node
 
     /// <summary>Has the player feel <paramref name="rumble"/>, in place of whatever rumble is felt.</summary>
     /// <remarks>
-    /// On a phone or a handheld the device itself is shaken, played by touch or by its own buttons: Godot shakes no
-    /// controller there. On a computer the controller played on rumbles, a heavy rumble on its strong motor and a light
-    /// one on its weak motor; played on the keys, nothing is felt.
+    /// The controller played on rumbles, a heavy rumble on its strong motor and a light one on its weak motor; played on
+    /// the keys, nothing is felt. On a phone or a handheld, played by touch or by the device's own buttons, the device
+    /// itself is shaken (#5245): the engine's info for a controller there says whether it is one of its own
+    /// ("external") or the device's built-in controls, which shake the device. A controller of its own with no motor
+    /// shakes nothing.
     /// </remarks>
     public void Feel(Rumble rumble)
     {
         ArgumentNullException.ThrowIfNull(rumble);
         double seconds = rumble.Updates / (double)Godot.Engine.PhysicsTicksPerSecond;
         bool heavy = rumble.Strength == RumbleStrength.Heavy;
-        if (OS.HasFeature("mobile"))
+        if (OS.HasFeature("mobile") && !(_controllerPlayed is int played && Godot.Input.GetJoyInfo(played)["external"].AsBool()))
         {
             Godot.Input.VibrateHandheld((int)Math.Round(seconds * 1000), heavy ? HeavyOnHandheld : LightOnHandheld);
             return;
