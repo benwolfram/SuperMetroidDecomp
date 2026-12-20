@@ -16,7 +16,7 @@ public sealed partial class VisorBandColoursData
     /// <summary>The visor's brightest light: a title, the cursor, its edge's running light, and its line and dot as it opens and closes.</summary>
     public List<double> Brightest { get; set; } = [];
 
-    /// <summary>The visor's light: the words, their glow and the band's edge.</summary>
+    /// <summary>The visor's light: the words, their glow, the band's edge, and the room seen frosted through the band.</summary>
     public List<double> Light { get; set; } = [];
 
     /// <summary>The visor's dim light, the rule, at the grey's level.</summary>
@@ -25,14 +25,11 @@ public sealed partial class VisorBandColoursData
     /// <summary>The tint of the afterglow the words leave as it closes.</summary>
     public List<double> Ghost { get; set; } = [];
 
-    /// <summary>The glass behind the words.</summary>
+    /// <summary>The glass behind the words: dark, so that the words stand out on a small screen.</summary>
     public List<double> Glass { get; set; } = [];
 
     /// <summary>The faint bar rolling down behind the words.</summary>
     public List<double> Roll { get; set; } = [];
-
-    /// <summary>The glass's faint grain.</summary>
-    public List<double> Grain { get; set; } = [];
 
     /// <summary>A notice's orange glass: its light's green, its green again and its red, each taken so much of.</summary>
     public List<double> Orange { get; set; } = [];

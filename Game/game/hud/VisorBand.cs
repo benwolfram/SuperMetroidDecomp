@@ -8,14 +8,16 @@ namespace Game;
 
 /// <summary>
 /// A message shown as light on glass, in place of the cartridge's box, with MODERN BANNERS: a band across the whole display,
-/// the room behind it darkened, curved as the glass of Samus's visor is where the HUD is on the visor, and flat otherwise. In it the item, in the pause screen's options box, beside its title; under it how the item is used, and
+/// the room behind it frosted, curved as the glass of Samus's visor is where the HUD is on the visor, and flat otherwise. In it the item, in the pause screen's options box, beside its title; under it how the item is used, and
 /// its description smaller under a faint rule, all in the visor's cyan. A station's or the ship's notice is laid otherwise, its
 /// words from the left on orange glass, and the answers of its question under them, the one chosen lit (<see cref="BandMessage"/>).
 /// </summary>
 /// <remarks>
 /// It powers on as the message's window first opens, pulls into focus and types its lines out; it shuts as the window closes
 /// (<see cref="Open"/>), within the cartridge's updates for closing (<see cref="VisorBandGlass"/>). Its words are drawn off screen
-/// once, at the display's own size, with their glow, and the band's shader lays them over the room, on the band alone.
+/// once, at the display's own size, with their glow, and the band's shader lays them over the room, on the band alone. The
+/// room is seen through the band as frosted glass, blurred and in the visor's light, and darker still under the words, so
+/// that they stand out on a small screen and the band keeps something of the room.
 /// </remarks>
 public sealed partial class VisorBand : ShownMessage
 {
@@ -32,6 +34,9 @@ public sealed partial class VisorBand : ShownMessage
     private readonly Control _content = new() { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
     private readonly int _top, _height;
     private readonly Rect2I? _frame;
+
+    /// <summary>What of the standard screen the words and the item's picture take, which the glass darkens under.</summary>
+    private readonly Rect2 _wordsBox;
     private readonly List<Rect2> _rows = [];
 
     /// <summary>For each of its lines, the row under the lowest its ink can reach.</summary>
@@ -128,6 +133,9 @@ public sealed partial class VisorBand : ShownMessage
         }
 
         _rows.AddRange(lines.Select(line => new Rect2(line.Position + columnAt, line.Size)));
+        _wordsBox = _rows.Aggregate((a, b) => a.Merge(b));
+        if (_frame is { } frame)
+            _wordsBox = _wordsBox.Merge(new Rect2(frame.Position, frame.Size));
         for (int line = 0; line < _feet.Count; line++)
             _feet[line] += columnAt.Y;
         _drawn.AddChild(_content);
@@ -138,7 +146,7 @@ public sealed partial class VisorBand : ShownMessage
                  {
                      ("brightest", colours.Brightest, _lighting), ("visor_light", colours.Light, _lighting), ("dim", colours.Dim, _lighting),
                      ("brightest", colours.Brightest, _look), ("visor_light", colours.Light, _look), ("ghost_tint", colours.Ghost, _look),
-                     ("glass", colours.Glass, _look), ("roll_light", colours.Roll, _look), ("grain_light", colours.Grain, _look), ("orange", colours.Orange, _look),
+                     ("glass", colours.Glass, _look), ("roll_light", colours.Roll, _look), ("orange", colours.Orange, _look),
                  })
         {
             on.SetShaderParameter(name, shade.Count == 3 ? new Vector3((float)shade[0], (float)shade[1], (float)shade[2])
@@ -297,7 +305,7 @@ public sealed partial class VisorBand : ShownMessage
                      ("words_at", Span(new Rect2(words.Position, (Vector2)size / scale))), ("there", state.There), ("warm", _warm ? 1f : 0f),
                      ("open_y", state.Open), ("across", state.Across), ("gain", state.Gain), ("blur", state.Blur),
                      ("pull", state.Scale), ("picture", state.Picture), ("ghost", state.Ghost), ("dot_glow", state.Dot), ("shown", state.Shown ? 1f : 0f),
-                     ("jolt", state.Jolt), ("breath", state.Breath), ("rim", state.Rim), ("roll", state.Roll), ("grain", state.Grain),
+                     ("jolt", state.Jolt), ("breath", state.Breath), ("rim", state.Rim), ("roll", state.Roll), ("words_box", Span(_wordsBox)),
                      ("spark", state.Letters.Turn), ("spark_glow", state.Letters.Glow), ("spark_share", VisorBandGlass.SparkShare),
                      ("flare", state.Letters.Flare), ("flare_glow", state.Letters.FlareGlow), ("flare_fading", state.Letters.Fading), ("flare_share", VisorBandGlass.FlareShare),
                      ("pixel", pixel), ("centre_y", At(new Vector2(0, middle)).Y), ("half_height", half * pixel.Y),
@@ -362,7 +370,6 @@ public sealed partial class VisorBand : ShownMessage
         uniform float breath;
         uniform float rim;
         uniform float roll;
-        uniform float grain;
         uniform float spark;
         uniform float spark_glow;
         uniform float spark_share;
@@ -374,6 +381,7 @@ public sealed partial class VisorBand : ShownMessage
         uniform float centre_y;
         uniform float half_height;
         uniform vec4 picture_rect;
+        uniform vec4 words_box;
         uniform vec4 rows[16];
         uniform float typed[16];
         uniform int row_count;
@@ -382,8 +390,8 @@ public sealed partial class VisorBand : ShownMessage
         uniform vec3 ghost_tint;
         uniform vec3 glass;
         uniform vec3 roll_light;
-        uniform vec3 grain_light;
         uniform vec3 orange;
+        uniform sampler2D screen : hint_screen_texture, filter_linear;
         """ + VisorOptics.Shared + """
         // A number from nought to one for a place on the glass at a turn (a spark's or a flare's), alike each time asked.
         // Turns are wrapped so the sine stays small enough to scatter well however long the band is open.
@@ -396,6 +404,9 @@ public sealed partial class VisorBand : ShownMessage
 
         // The visor's effect on the words, weak enough to leave the shapes of their letters clear, the description's small ones too.
         const float FRINGE = 0.0009, GLOW = 0.45, GHOST = 0.1, ROWS = 0.15;
+        // The glass: how much its lines brighten it; how far the room seen through it is blurred, in pixels, and how much
+        // of it shows; and how much darker the glass and the room are under the words.
+        const float STRIPES = 0.35, FROST_REACH = 1.6, FROST = 0.18, UNDER_WORDS = 0.5;
 
         void fragment() {
             vec2 s = SCREEN_UV;
@@ -443,13 +454,15 @@ public sealed partial class VisorBand : ShownMessage
             // The background's lines drift down, twenty-eight rows each roll of the bar (four a second; even, so each roll ends
             // where the next begins), drawn soft so they slide rather than strobe.
             float row = 0.5 + 0.5 * sin((q.y / pixel.y - roll * 28.0) * 3.14159);
-            vec3 band = glass * (1.0 + 0.7 * row) * (1.0 + 0.6 * breath) * inside;
-            // Behind the words only: a faint bar rolling down the band and a fine grain, as a projector's light hums.
+            vec3 band = glass * (1.0 + STRIPES * row) * (1.0 + 0.6 * breath) * inside;
+            // How near the words this is, in pixels from their box, as a share of the glass darkened under them.
+            vec2 from_words = max(max(words_box.xy - cq, cq - words_box.zw), 0.0) / pixel;
+            float under = UNDER_WORDS * exp(-dot(from_words, from_words) / 160.0);
+            band *= 1.0 - under;
+            // Behind the words only: a faint bar rolling down the band, as a projector's light hums.
             float down = (q.y - centre_y + half_height) / (2.0 * half_height);
             float off = fract(down - roll + 0.5) - 0.5;
             band += roll_light * exp(-off * off / 0.03) * inside;
-            vec2 speck = floor(q / pixel);
-            band += grain_light * fract(sin(dot(speck, vec2(12.9898, 78.233)) + mod(grain, 512.0) * 7.13) * 43758.5453) * inside;
             float edge = abs(d - half_height * open_y);
             float running = rim < -0.5 ? 0.0 : smoothstep(0.16, 0.0, abs(q.x - rim));
             band += visor_light * smoothstep(0.0045 + blur, 0.0015, edge) * (1.0 - 30.0 * blur)
@@ -489,9 +502,18 @@ public sealed partial class VisorBand : ShownMessage
             float r = length((q - middle) * vec2(1.0, 0.5625));
             light += brightest * dot_glow * (smoothstep(0.006, 0.0, r) * 1.5 + smoothstep(0.05, 0.0, r) * 0.35);
             // A notice's glass is orange: the visor's light, not the room behind it, turned from cyan to amber.
+            // The room through the band as frosted glass: blurred, in the visor's light, darker under the words.
+            if (inside > 0.5) {
+                vec3 behind = texture(screen, SCREEN_UV).rgb;
+                for (int i = 0; i < 18; i++) {
+                    float a = float(i) * 0.349 + (i < 9 ? 0.0 : 0.17);
+                    behind += texture(screen, SCREEN_UV + vec2(cos(a), sin(a)) * pixel * FROST_REACH * (i < 9 ? 3.0 : 7.0)).rgb;
+                }
+                light += visor_light * dot(behind / 19.0, vec3(0.3, 0.5, 0.2)) * 1.6 * FROST * (1.0 - under);
+            }
             light = mix(light, vec3(light.g, light.g, light.r) * orange, warm);
-            float seen = 1.0 - 0.7 * inside;
-            COLOR = vec4(light, 1.0 - seen * seen) * there;
+            // The room is hidden behind the band, seen only through its glass; about it, only the band's light is added.
+            COLOR = vec4(light, inside) * there;
         }
         """;
 }
