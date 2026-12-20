@@ -11,8 +11,10 @@ namespace Game.Effects;
 /// and slowing, about as far as the vent's own jet reaches, swelling and thinning as they go and rising a little, and
 /// drift on and fade once it stops. They lie in the room, as the vent does. The way is
 /// read from the picture's name ("up", "down", "left" or "right"). It gives off no light and takes none: steam is seen
-/// by the light it scatters, drawn pale and see-through over what lies behind it. Presentation alone: nothing of play
-/// reads it.
+/// by the light it scatters, drawn pale and see-through over what lies behind it. Each puff blows as hard as the next of a
+/// fixed, uneven course says, so a vent hisses weakly one time and gushes the next, as when a pipe is giving way; the
+/// vent's own timing, which play reads, is kept. When the room is knocked (<see cref="RoomTurn.Moved"/>), a vent between
+/// puffs sputters a short gasp of steam. Presentation alone: nothing of play reads it.
 /// </summary>
 public partial class SteamJet : Node2D
 {
@@ -26,10 +28,33 @@ public partial class SteamJet : Node2D
     /// </summary>
     private const float SlowestOut = 220, FastestOut = 280, LeastSlowing = 1000, MostSlowing = 1200;
 
+    /// <summary>
+    /// How hard each puff blows, in turn, as a share of the vent's own jet: how far it reaches and how thick it shows.
+    /// Each vent starts at its own place in the course, by where it lies, so no two keep step.
+    /// </summary>
+    private static readonly float[] Strengths = [1f, 0.6f, 1.15f, 0.8f, 0.7f, 1.1f, 0.9f, 0.55f, 1.05f, 0.75f];
+
     /// <summary>A soft puff, made once: a small round glow.</summary>
     private static readonly ImageTexture Puff = MakePuff();
 
     private ActorVisual? _of;
+
+    /// <summary>How many puffs it has blown, and whether it is blowing one now.</summary>
+    private int _puffs;
+
+    private bool _blowing;
+
+    /// <summary>Whether the room was shown knocked aside when last drawn.</summary>
+    private bool _knocked;
+
+    /// <summary>The sputter a knock shakes out of a vent between puffs: a short gasp all at once, reaching a third as far as a puff.</summary>
+    private readonly CpuParticles2D _sputter = new()
+    {
+        Name = "Sputter", Amount = 16, Lifetime = 0.5, Emitting = false, OneShot = true, Explosiveness = 0.9f,
+        LocalCoords = true, Spread = 30, InitialVelocityMin = SlowestOut / 2, InitialVelocityMax = FastestOut / 2,
+        DampingMin = LeastSlowing * 0.75f, DampingMax = MostSlowing * 0.75f, Gravity = new Vector2(0, -20), Texture = Puff,
+        EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle, LightMask = 0,
+    };
 
     private readonly CpuParticles2D _jet = new()
     {
@@ -53,6 +78,10 @@ public partial class SteamJet : Node2D
         _jet.ColorRamp = thinning;
         _jet.Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded };
         AddChild(_jet);
+        _sputter.ScaleAmountCurve = swell;
+        _sputter.ColorRamp = thinning;
+        _sputter.Material = _jet.Material;
+        AddChild(_sputter);
     }
 
     /// <inheritdoc/>
@@ -64,7 +93,8 @@ public partial class SteamJet : Node2D
         if (_of is not { } visual)
             return;
         // With steam switched off, the vent's own pictures show, and no puffs.
-        if (FindRoom()?.Session.Light.Shows(Look.InDepth) == false)
+        Room? room = FindRoom();
+        if (room?.Session.Light.Shows(Look.InDepth) == false)
         {
             visual.Modulate = Colors.White;
             _jet.Emitting = false;
@@ -73,7 +103,17 @@ public partial class SteamJet : Node2D
 
         visual.Modulate = new Color(1, 1, 1, 0);
         string picture = visual.IsVisibleInTree() && visual.ShownPicture is not null ? Path.GetFileNameWithoutExtension(visual.Picture) : "";
-        _jet.Emitting = picture.Contains("_jet", StringComparison.Ordinal);
+        bool blowing = picture.Contains("_jet", StringComparison.Ordinal);
+        if (blowing && !_blowing)
+            Blow(Strengths[(_puffs++ + Lane()) % Strengths.Length]);
+        _jet.Emitting = _blowing = blowing;
+
+        // A knock shakes a gasp out of a vent that is not already blowing.
+        bool knocked = room?.ShownTurn is { Moved: var moved } && moved != Vector2I.Zero;
+        // The vent shows no picture between puffs: it sputters the way its last puff pointed, once it has blown one.
+        if (knocked && !_knocked && !blowing && _puffs > 0 && visual.IsVisibleInTree())
+            _sputter.Restart();
+        _knocked = knocked;
         if (picture.Length == 0)
             return;
         _jet.Direction = picture.Contains("_left", StringComparison.Ordinal) ? Vector2.Left
@@ -83,6 +123,25 @@ public partial class SteamJet : Node2D
             : throw new InvalidOperationException($"The steam's picture \"{visual.Picture}\" names no way its jet points.");
         // The puffs leave from across the vent's mouth, 12 pixels wide.
         _jet.EmissionRectExtents = _jet.Direction.X == 0 ? new Vector2(6, 1) : new Vector2(1, 6);
+        _sputter.Direction = _jet.Direction;
+        _sputter.EmissionRectExtents = _jet.EmissionRectExtents;
+    }
+
+    /// <summary>
+    /// Sets the puff about to blow as hard as <paramref name="strength"/>: it leaves as fast as ever, slowed the harder
+    /// the weaker it is, so it reaches as much less far in the same time, and shows as much thinner.
+    /// </summary>
+    private void Blow(float strength)
+    {
+        (_jet.DampingMin, _jet.DampingMax) = (LeastSlowing / strength, MostSlowing / strength);
+        _jet.Modulate = new Color(1, 1, 1, Math.Clamp(0.4f + 0.6f * strength, 0, 1));
+    }
+
+    /// <summary>Where in <see cref="Strengths"/> this vent starts, by where it lies in its room.</summary>
+    private int Lane()
+    {
+        Vector2 at = GetParent<Node2D>().Position;
+        return (int)((uint)((int)at.X * 39 + (int)at.Y * 12) / 4 % Strengths.Length);
     }
 
     /// <summary>The room it is in: the nearest above it.</summary>
