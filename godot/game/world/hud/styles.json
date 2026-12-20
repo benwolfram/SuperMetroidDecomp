@@ -113,5 +113,7 @@
   "bright": "ffe2a0",
   "top": 16,
   "under_map": 54
- }
+ },
+ "name_sound": "sounds/samus_xray_start.ogg",
+ "boss_name_sound": "sounds/enemy_beacon.ogg"
 }

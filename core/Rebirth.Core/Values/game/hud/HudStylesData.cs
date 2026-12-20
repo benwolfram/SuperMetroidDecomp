@@ -30,4 +30,10 @@ public sealed partial class HudStylesData
 
     /// <summary>How the visor shows a station's work.</summary>
     public HudStationData Station { get; set; } = new();
+
+    /// <summary>The sound the visor makes as it names an area or a station.</summary>
+    public string NameSound { get; set; } = "";
+
+    /// <summary>The sound it makes as it names a boss.</summary>
+    public string BossNameSound { get; set; } = "";
 }

@@ -17,6 +17,10 @@ public partial class Hud
     /// <summary>How many updates a name shows for, powering on and off included, and how many of them it powers off in.</summary>
     private const int NameUpdates = 180, NameOffUpdates = 6;
 
+    // The channel a name's sound plays on, so a new name's cuts the last one's, and how much louder a boss's plays.
+    private const string NameChannel = "visor_name";
+    private const float BossNameGain = 1.5f;
+
     // Where a name stands when it cannot at the top: under the countdown's place, and a little further down, clear of the
     // boxes of the strip's items, while they show there (WEAPON OFF).
     private const int NameUnderCountdown = 38, NameUnderItems = NameUnderCountdown + 6;
@@ -112,14 +116,18 @@ public partial class Hud
             // A boss's name stands for the area's too, so the area's does not follow it.
             _namedArea = area;
             _name?.QueueFree();
-            StationBarLook look = _barLook ??= StationBarLook.Read(session.Content, (_styles ??= StylesOf(session.Content)).Station);
-            _name = new VisorName(session.Text.Get(words.Title), words.Under.Length > 0 ? session.Text.Get(words.Under) : "", look.Large, look.Figures);
+            HudStylesData styles = _styles ??= StylesOf(session.Content);
+            StationBarLook look = _barLook ??= StationBarLook.Read(session.Content, styles.Station);
+            _name = new VisorName(session.Text.Get(words.Title), words.Under.Length > 0 ? session.Text.Get(words.Under) : "", look.Large, look.Figures, new Color(styles.Edge));
             (_visor ?? throw new InvalidOperationException("A name is shown on the visor alone.")).Drawn.AddChild(_name);
             _nameUpdates = 0;
+            // A boss's name sounds louder and graver than an area's or a station's.
+            bool isBoss = boss.Length > 0;
+            session.Sounds.PlayMade(NameChannel, session.Content.LoadSound(isBoss ? styles.BossNameSound : styles.NameSound), gain: isBoss ? BossNameGain : 1);
         }
         else if (_nameUpdates < NameUpdates)
         {
-            _nameUpdates++;
+            _nameUpdates = VisorCues.NameStep(_nameUpdates, entered, NameUpdates);
         }
     }
 

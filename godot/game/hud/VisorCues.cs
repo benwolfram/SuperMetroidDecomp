@@ -68,6 +68,13 @@ public static class VisorCues
     }
 
     /// <summary>
+    /// How many updates a name has shown after this one, of <paramref name="most"/>: one more, but all of them as she leaves
+    /// the room it was named in (<paramref name="left"/>), so a name never stays over a room it does not name. It goes at
+    /// once, not powering off: the HUD is not drawn while a door takes her through, which would hold it half off.
+    /// </summary>
+    public static int NameStep(int updates, bool left, int most) => left ? most : Math.Min(most, updates + 1);
+
+    /// <summary>
     /// Whether a boss whose fight has started shows itself, to be named once it has for BossSeenUpdates: half of its
     /// pictures, at least half solid, lie in the camera's view (or a quarter of the view, for a boss too big to show half),
     /// and either it can be shot with a part it can be shot in in view, or it has no part to shoot or touch at all. A

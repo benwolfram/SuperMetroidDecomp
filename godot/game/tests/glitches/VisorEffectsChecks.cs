@@ -69,6 +69,15 @@ public sealed class VisorEffectsChecks
     }
 
     [Check]
+    public void ANameMovesOnEachUpdateAndGoesAtOnceAsSheLeavesItsRoom()
+    {
+        Expect.Equal(11, VisorCues.NameStep(10, false, 180));
+        Expect.Equal(180, VisorCues.NameStep(179, false, 180));
+        Expect.Equal(180, VisorCues.NameStep(180, false, 180));
+        Expect.Equal(180, VisorCues.NameStep(10, true, 180));
+    }
+
+    [Check]
     public void ABossShowsOnceHalfItsPictureIsInViewAndItCanBeShotThereOrHasNothingToShoot()
     {
         var view = new Engine.Shared.PixelRect(0, 0, 256, 224);
