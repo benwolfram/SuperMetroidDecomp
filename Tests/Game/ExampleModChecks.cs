@@ -285,7 +285,7 @@ public sealed partial class ExampleModChecks
     {
         using var play = new ModPlaying(static () => new HandsOver(static () => new GraphicsPreview()), mods => mods.Install(folder =>
         {
-            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"older\", \"name\": \"Older\", \"version\": \"1\", \"game_versions\": \"0\" }");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"older\", \"name\": \"Older\" }");
             File.WriteAllText(InstalledMods.PlaceIn(folder, "samus/samus.json"), "{ \"rules\": [] }");
         }));
         play.Run(1);
@@ -302,7 +302,7 @@ public sealed partial class ExampleModChecks
         string picture = "";
         using var play = new ModPlaying(static () => new ModsMode("m"), mods => picture = Path.Combine(mods.Install(folder =>
         {
-            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"m\", \"name\": \"M\", \"version\": \"1\", \"game_versions\": \"0\", \"previews\": [\"a.png\"] }");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"m\", \"name\": \"M\", \"previews\": [\"a.png\"] }");
             File.WriteAllBytes(InstalledMods.PlaceIn(folder, "a.png"), Godot.Image.CreateEmpty(300, 240, false, Godot.Image.Format.Rgba8).SavePngToBuffer());
         }).Folder, "a.png"));
         play.Run(60);
@@ -330,7 +330,7 @@ public sealed partial class ExampleModChecks
         {
             using var play = new ModPlaying(static () => new ScriptedMode("modes/wrong.json", []), mods => mods.Install(folder =>
             {
-                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\", \"version\": \"1\", \"game_versions\": \"0\" }");
+                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\" }");
                 File.WriteAllText(InstalledMods.PlaceIn(folder, "modes/wrong.json"), "{ \"name\": \"Wrong\", \"code\": \"code/wrong.luau\" }");
                 File.WriteAllText(InstalledMods.PlaceIn(folder, "code/wrong.luau"), code);
             }));
@@ -394,7 +394,7 @@ public sealed partial class ExampleModChecks
         {
             using var play = new ModPlaying(static () => new TitleMode(TitleMode.Beginning.AtRest), mods => mods.Install(folder =>
             {
-                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\", \"version\": \"1\", \"game_versions\": \"0\" }");
+                File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), "{ \"id\": \"wrong\", \"name\": \"Wrong\" }");
                 File.WriteAllText(InstalledMods.PlaceIn(folder, file), room);
             }));
             GameSession session = play.Session;

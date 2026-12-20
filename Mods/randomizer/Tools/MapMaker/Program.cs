@@ -14,7 +14,7 @@ namespace MapMaker;
 /// room of Zebes is laid on one map, a door joined only to a door of its kind it meets there, and the map is then parted
 /// into the six areas, each drawn on its own area's map. The maps are written in this game's rooms and exits, read from
 /// the room scenes (godot/game/rooms), each room named by its scene's path within that folder (crateria/landing_site),
-/// to the newest version of the Randomizer mod's randomizer/maps.json. None of Map Rando's maps is used.
+/// to the Randomizer mod's randomizer/maps.json. None of Map Rando's maps is used.
 /// </summary>
 /// <remarks>
 /// <para>Map Rando's own trained model chooses each room (<see cref="Generator"/>), on the graphics card. The rules are its
@@ -24,12 +24,11 @@ namespace MapMaker;
 /// room, the six areas each joined together, of 80 to 400 cells, with its landmark and one map station. Ceres, which is no
 /// part of Map Rando's maps, stays as it is. Whether a world on a map can be finished is judged as the world is made, its
 /// doors dealt and its items placed, as Map Rando's randomizer judges it, and not here.</para>
-/// <para>The pool only grows within a version of the mod, since the maps already shipped stay in it: a run adds --count
-/// new maps after those the file holds, never one it holds already. A run makes the pool in a file of its own, making/maps.json
-/// beside this, which Git ignores, and puts it in the mod whole as it ends; one stopped part way leaves it there, and the next
-/// goes on from it. Its seed is by default the number of maps held, so each run makes new ones. A new version of the mod may
-/// begin its pool anew, with its file taken away and a --seed no version's pool was begun with: 1.2.0 did, 1.4.0 (0) and
-/// 1.5.0 (5004).</para>
+/// <para>A run adds --count new maps after those the file holds, never one it holds already. It makes the pool in a file of
+/// its own, making/maps.json beside this, which Git ignores, and puts it in the mod whole as it ends; one stopped part way
+/// leaves it there, and the next goes on from it. Its seed is by default the number of maps held, so each run makes new
+/// ones. The pool is begun anew by taking its file away and giving a --seed no pool was begun with before: 0 and 5004
+/// were.</para>
 /// <code>dotnet run --project tools/map-maker -c Release -- [--count 50] [--seed N] [--device cuda|cpu]</code>
 /// </remarks>
 internal static partial class Program
@@ -80,7 +79,7 @@ internal static partial class Program
         }
 
         string root = Root();
-        string modFolder = NewestMod(Path.Combine(root, "Mods", "randomizer", "Release"));
+        string modFolder = Path.Combine(root, "Mods", "randomizer", "Release");
         string output = Path.Combine(modFolder, MapPool.File), making = Path.Combine(root, Own, "making", "maps.json");
         var watch = Stopwatch.StartNew();
         ModelFiles files = ModelFiles.In(Path.Combine(root, Own, "model"));
@@ -170,10 +169,10 @@ internal static partial class Program
         writer.WriteEndObject();
     }
 
-    /// <summary>The repository: the folder above this program that holds the game's definition.</summary>
-    /// <summary>The map maker's own folder in the repository, beside the Randomizer mod's versions: its model and its work in hand.</summary>
+    /// <summary>The map maker's own folder in the repository, beside the Randomizer mod's files: its model and its work in hand.</summary>
     private static readonly string Own = Path.Combine("Mods", "randomizer", "Tools", "MapMaker");
 
+    /// <summary>The repository: the folder above this program that holds the game's definition.</summary>
     private static string Root()
     {
         for (string? folder = AppContext.BaseDirectory; folder is not null; folder = Path.GetDirectoryName(folder))
@@ -184,8 +183,4 @@ internal static partial class Program
 
         throw new InvalidOperationException($"No folder above {AppContext.BaseDirectory} holds Game/game/game_definition.tres.");
     }
-
-    /// <summary>The newest version of the Randomizer mod in <paramref name="versions"/>, by its version number.</summary>
-    private static string NewestMod(string versions) =>
-        Directory.GetDirectories(versions).OrderByDescending(folder => Version.Parse(Path.GetFileName(folder))).First();
 }

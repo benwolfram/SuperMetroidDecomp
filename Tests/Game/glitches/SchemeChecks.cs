@@ -69,7 +69,7 @@ public sealed class SchemeChecks
     {
         session.Mods.Install(folder =>
         {
-            File.WriteAllText(Path.Combine(folder, "mod.json"), """{ "id": "made", "name": "Made", "version": "1.0.0", "game_versions": "1.0.0", "api": 1 }""");
+            File.WriteAllText(Path.Combine(folder, "mod.json"), """{ "id": "made", "name": "Made", "api": 1 }""");
             foreach ((string path, string text) in files)
                 File.WriteAllText(InstalledMods.PlaceIn(folder, path), text);
         });

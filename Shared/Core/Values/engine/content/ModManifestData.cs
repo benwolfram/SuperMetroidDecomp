@@ -1,11 +1,13 @@
 namespace Rebirth.Values;
 
 /// <summary>
-/// A mod's manifest, <c>mod.json</c> at the top of its archive or folder (#4860): what the mod is, who made it, the game
-/// versions it is made for, where newer versions of it are found, the options the player switches in it (#4859), and
-/// the tags and preview pictures it is shown with.
+/// A mod's manifest, <c>mod.json</c> at the top of its archive or folder (#4860): what the mod is, who made it, where it is
+/// updated from, the options the player switches in it (#4859), and the tags and preview pictures it is shown with. A mod
+/// has no version. A name it does not know is passed over, as the manifests of mods installed by games before 2.1.0 give
+/// their version and the game versions they were made for.
 /// </summary>
 [Rebirth.Json.JsonSerializable]
+[Rebirth.Json.JsonTolerant]
 public sealed partial class ModManifestData
 {
     /// <summary>
@@ -17,9 +19,6 @@ public sealed partial class ModManifestData
     /// <summary>Its name, as the MODS page shows it.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Its version.</summary>
-    public string Version { get; set; } = "";
-
     /// <summary>Who made it; none for a mod that does not say.</summary>
     public string? Author { get; set; }
 
@@ -27,18 +26,12 @@ public sealed partial class ModManifestData
     public string? Description { get; set; }
 
     /// <summary>
-    /// The game versions it is made for, a range written as NuGet writes one: <c>1.5.0</c> that version and every later
-    /// one, <c>[1.5.0, 2.0.0)</c> from the one up to but not the other, <c>[1.5.0]</c> that one alone.
-    /// </summary>
-    public string GameVersions { get; set; } = "";
-
-    /// <summary>
     /// The version of what the game offers mods' code that the mod's code is written for (#4974); null for a mod with no code.
     /// </summary>
     public int? Api { get; set; }
 
-    /// <summary>The mods it needs switched on beside it, each by its id with the versions of it that serve, a range written as <see cref="GameVersions"/> is; none for a mod that needs none.</summary>
-    public Dictionary<string, string>? Requires { get; set; }
+    /// <summary>The mods, by their ids, it needs switched on beside it; none for a mod that needs none.</summary>
+    public List<string>? Requires { get; set; }
 
     /// <summary>The mods, by their ids, it cannot be switched on beside; none for a mod that has none.</summary>
     public List<string>? Conflicts { get; set; }
@@ -48,6 +41,13 @@ public sealed partial class ModManifestData
     /// a mod with no source to update from. The game writes it for a mod it installs from a repository.
     /// </summary>
     public string? Source { get; set; }
+
+    /// <summary>
+    /// The git hash of its files in <see cref="Source"/>, its <c>Release</c> folder there, as they were when it was installed:
+    /// the repository holds an update of it where the hash there is another. None for a mod not installed from a repository.
+    /// The game writes it with <see cref="Source"/>.
+    /// </summary>
+    public string? Files { get; set; }
 
     /// <summary>
     /// The parts of it the player switches on and off on their own (<see cref="ModOptionData"/>), in the order the mod's

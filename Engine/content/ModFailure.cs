@@ -10,13 +10,12 @@ namespace Engine.Content;
 /// </summary>
 /// <param name="Mod">The mod's id.</param>
 /// <param name="Name">The mod's name.</param>
-/// <param name="Version">The mod's version.</param>
 /// <param name="File">The file of it that is wrong, by its path in the mod; null where no one file is.</param>
 /// <param name="Line">The line of the file, counting from 1; 0 for the file as a whole.</param>
 /// <param name="Problem">What is wrong, as the failure says it; null where <paramref name="Words"/> says it.</param>
 /// <param name="Words">The name, among the game's words, of what is wrong, with what its places hold; null where the failure's own words say it.</param>
 public sealed partial record ModFailure(
-    string Mod, string Name, string Version, string? File, int Line, string? Problem, (string Name, (string, string)[] Given)? Words = null)
+    string Mod, string Name, string? File, int Line, string? Problem, (string Name, (string, string)[] Given)? Words = null)
 {
     /// <summary>
     /// The failure <paramref name="exception"/> is of one of <paramref name="mods"/>: of a value in its files, of its code,
@@ -55,7 +54,7 @@ public sealed partial record ModFailure(
 
     private static ModFailure? At(InstalledMods mods, string folder, string? file, int line, string problem) =>
         mods.HolderOf(folder) is var (mod, within)
-            ? new(mod.Id, mod.Manifest.Name, mod.Manifest.Version, file is null ? null : within + file, line, problem)
+            ? new(mod.Id, mod.Manifest.Name, file is null ? null : within + file, line, problem)
             : null;
 
     /// <summary>A file and line as an error in code begins with.</summary>
@@ -64,7 +63,7 @@ public sealed partial record ModFailure(
 }
 
 /// <summary>A mod that cannot be played with as it is, whatever its files hold: it lacks what it needs.</summary>
-public sealed class ModException(ModFailure failure) : Exception($"{failure.Name} {failure.Version}: {failure.Words?.Name} {string.Join(", ", (failure.Words?.Given ?? []).Select(given => given.Item2))}")
+public sealed class ModException(ModFailure failure) : Exception($"{failure.Name}: {failure.Words?.Name} {string.Join(", ", (failure.Words?.Given ?? []).Select(given => given.Item2))}")
 {
     /// <summary>What is wrong with it.</summary>
     public ModFailure Failure { get; } = failure;

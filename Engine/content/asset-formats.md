@@ -122,23 +122,23 @@ Files only mods give: `decisions.json` (`DecisionAnswers`), `rules.json` (`Momen
 ## Mods
 
 A mod (#4860) is a folder of files that lie at the paths the assets tree's do, with its manifest, `mod.json`, at its
-top: `{ "id", "name", "version", "author", "description", "game_versions", "source", "options", "tags", "previews", "requires", "conflicts", "api" }`
-(`ModManifestData`), the last six optional: `requires` the mods it needs, `{ id: range }`; `conflicts` those it cannot be beside;
+top: `{ "id", "name", "author", "description", "source", "files", "options", "tags", "previews", "requires", "conflicts", "api" }`
+(`ModManifestData`), all but the id and the name optional, and a name it does not know passed over: `requires` the mods it needs, by their ids; `conflicts` those it cannot be beside;
 `api` the version of what the game offers mods' code that its own is written for; `options` are the parts of it switched on their own,
 `{ "id", "name", "description", "on" }` each (`ModOptionData`), whose files lie in the mod's `options/<id>/`; `tags` the
 words it is found by; `previews` the paths in it of its preview pictures. The id is
-lower-case letters, figures, `-` and `_`, beginning with a letter or figure; a name and a version are given; the
-description is optional; `game_versions` is the range of game versions it is made for, as NuGet writes one; `source`,
-where given, is the GitHub repository, `owner/repository`, whose `Mods` folder holds it. A mod imported is a zip of that
+lower-case letters, figures, `-` and `_`, beginning with a letter or figure; a name is given; `source`, where given, is
+the GitHub repository, `owner/repository`, whose `Mods` folder holds it, and `files` git's hash of its `Release` folder
+there as it was installed. A mod has no version. A mod imported is a zip of that
 folder, its manifest at the top of the zip or of its one folder. A GitHub repository holds its mods in a folder `Mods`
-at its top: its version manifest, `Mods/mods.json`, is `{ "mods": { id: { "name", "author", "description", "versions":
-{ version: range }, "options", "tags", "previews" } } }` (`ModRepositoryData`), and a version's files are in `Mods/<id>/Release/<version>/`, with no manifest of
-their own but what the version needs, if it needs anything, in `needs.json` (`ModNeedsData`; released games refuse a name they do
-not know in the version manifest, so none is added there): installing one writes its manifest from the version manifest, its source the repository. A mod installed lies
+at its top: its list of them, `Mods/mods.json`, is `{ "mods": { id: { "name", "author", "description", "options", "tags",
+"previews" } } }` (`ModRepositoryData`), and a mod's files are in `Mods/<id>/Release/`, with no manifest of their own but
+what the mod needs, if it needs anything, in `needs.json` (`ModNeedsData`): installing one writes its manifest from the
+list, its source the repository and its `files` the hash of its `Release` folder. A mod installed lies
 in a folder named for its id in the player's `mods` folder, and `installed.json` beside them lists the mods in the player's
 order, with the repositories the player added: `{ "mods": [ { "id", "on",
 "options": { id: on } } ], "sources": [ "owner/repository" ] }`
-(`InstalledModsData`). A recording names the mods it was made with by id, version and options
+(`InstalledModsData`). A recording names the mods it was made with by id and options
 (`RecordedMod`). The folders of the mods switched on are laid over the tree
 (`ContentLibrary.LayOver`): a file is read from the first that holds it, and a data file key by key through every object,
 the first to give a key giving its value, a key given as `null` null, and a key none gives the tree's (`JsonLayers`).

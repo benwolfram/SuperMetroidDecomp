@@ -2193,9 +2193,7 @@ public partial class FxShots : Node
                 {
                     Id = "checkers",
                     Name = "Checkers",
-                    Version = "1.0",
                     Author = "Someone",
-                    GameVersions = "1.5",
                     Description = description,
                     Tags = ["look", "checkers"],
                     Previews = ["previews/half.png", "previews/whole.png"],
@@ -2223,18 +2221,18 @@ public partial class FxShots : Node
 
         if (row.Contains("_oldexample", StringComparison.Ordinal))
         {
-            mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"example\", \"name\": \"Example\", \"version\": \"0.9.0\", \"author\": \"MrJackSpade\", \"game_versions\": \"1.5.0-test\", \"source\": \"MrJackSpade/SuperMetroidDecomp\"}", "languages/english.json", "{}"), folder));
+            mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"example\", \"name\": \"Example\", \"author\": \"MrJackSpade\", \"source\": \"MrJackSpade/SuperMetroidDecomp\"}", "languages/english.json", "{}"), folder));
             return mods;
         }
 
         if (row.Contains("_modwords", StringComparison.Ordinal))
         {
-            mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"example\", \"name\": \"Example\", \"version\": \"1\", \"author\": \"MrJackSpade\", \"game_versions\": \"1.5\"}", "languages/english.json", "{\"title_menu_start\": \"PRESS START TO BEGIN\"}"), folder));
+            mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"example\", \"name\": \"Example\", \"author\": \"MrJackSpade\"}", "languages/english.json", "{\"title_menu_start\": \"PRESS START TO BEGIN\"}"), folder));
             return mods;
         }
 
-        mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"shiny-samus\", \"name\": \"Shiny Samus\", \"version\": \"1.2\", \"author\": \"Someone\", \"description\": \"Samus's suit shines as polished metal, in every room and every light.\", \"game_versions\": \"[1.4.0, 2.0.0)\"}", "languages/unused.txt", ""), folder));
-        mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"moon-physics\", \"name\": \"Moon Physics\", \"version\": \"0.3\", \"author\": \"Another\", \"description\": \"Samus jumps higher and falls slower, as on the moon.\", \"game_versions\": \"1.4\", \"source\": \"someone/moon-physics\"}", "samus/unused.json", "{}"), folder));
+        mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"shiny-samus\", \"name\": \"Shiny Samus\", \"author\": \"Someone\", \"description\": \"Samus's suit shines as polished metal, in every room and every light.\"}", "languages/unused.txt", ""), folder));
+        mods.Install(folder => InstalledMods.Unpack(Zip("{\"id\": \"moon-physics\", \"name\": \"Moon Physics\", \"author\": \"Another\", \"description\": \"Samus jumps higher and falls slower, as on the moon.\", \"source\": \"someone/moon-physics\"}", "samus/unused.json", "{}"), folder));
         mods.Switch("moon-physics", on: false);
         return mods;
     }

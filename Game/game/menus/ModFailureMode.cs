@@ -56,7 +56,7 @@ public partial class ModFailureMode(ModFailure failure) : GameMode
     {
         string said = failure.Words is { } words ? Session.Text.Get(words.Name, [.. words.Given.Select(given => (given.Item1, given.Item2.ToUpperInvariant()))])
             : failure.Problem?.ToUpperInvariant() ?? "";
-        string mod = $"{failure.Name.ToUpperInvariant()} {failure.Version.ToUpperInvariant()}";
+        string mod = failure.Name.ToUpperInvariant();
         string? place = failure.File is not { } file ? null
             : failure.Line > 0 ? Session.Text.Get("mod_failure_line", ("file", file.ToUpperInvariant()), ("line", $"{failure.Line}"))
             : file.ToUpperInvariant();

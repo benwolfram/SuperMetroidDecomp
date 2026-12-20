@@ -54,7 +54,7 @@ mi-musica.zip
         └── samus_theme.pcm
 ```
 
-`mod.json` da el id, el nombre, la versión y las versiones del juego del pack (consulta
+`mod.json` da el id y el nombre del pack (consulta
 [Crear mods](modding.es.md#el-manifiesto)). Instálalo en la página **MODS** de la pantalla de título con **IMPORT**, o
 publícalo en la carpeta `Mods` de un repositorio para **BROWSE** ([Crear mods](modding.es.md#publicarlo-en-un-repositorio)). Se guarda en los datos propios del
 juego, así que las actualizaciones lo dejan como está; desinstálalo y vuelve a sonar la música del propio juego.

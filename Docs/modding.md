@@ -81,10 +81,8 @@ my-mod/
 {
   "id": "my-mod",
   "name": "My Mod",
-  "version": "1.0.0",
   "author": "Me",
   "description": "Samus jumps higher in water, and floats as on the moon if you want.",
-  "game_versions": "[1.5.0, 1.6.0)",
   "source": "me/my-mods",
   "tags": ["physics", "water"],
   "previews": ["previews/1.png", "previews/2.png"],
@@ -98,22 +96,19 @@ my-mod/
 | --- | --- | --- |
 | `id` | required | What the mod is known by: lower-case letters, figures, `-` and `_`, beginning with a letter or figure. A mod installed under an id already installed takes its place. |
 | `name` | required | Its name, as the MODS page shows it. |
-| `version` | required | Its version, written as NuGet writes one: `1.0.0`, `1.2.0-test.1`. |
 | `author` | | Who made it. |
 | `description` | | What it does. |
-| `game_versions` | required | The [game versions](#game-versions) it is made for. |
-| `source` | | The GitHub repository, `owner/repository`, whose `Mods` folder holds it, so that **UPDATE** finds newer versions there. The game writes it for a mod installed from a repository. |
+| `source` | | The GitHub repository, `owner/repository`, whose `Mods` folder holds it, so that **UPDATE** finds it there. The game writes it for a mod installed from a repository. |
 | `tags` | | Words it is found by. |
 | `previews` | | Its preview pictures. |
 | `options` | | Its [options](#options). |
-| `requires` | | The mods it needs switched on, each by its id with the versions that serve: `{ "base-mod": "1.2.0" }`, a range as `game_versions` is. From game version 2.1.0. |
+| `requires` | | The mods it needs switched on, by their ids: `["base-mod"]`. From game version 2.1.0. |
 | `conflicts` | | The mods it cannot be beside, by their ids: `["other-mod"]`. From 2.1.0. |
 | `api` | | For a mod with [code](modding-new-things.md#code): the version of what the game offers it that the code is written for, `1`. |
 
 ## Descriptions, tags and previews
 
-- **Description.** A mod's **DETAILS** show the whole of its description, after its version, maker and tags, a page at
-  a time.
+- **Description.** A mod's **DETAILS** show the whole of its description, after its maker and tags, a page at a time.
 - **Tags.** A mod's **DETAILS** list its tags, **SEARCH** finds a mod by them, and SEARCH's **TAG** finds the mods with
   one of them. Give each tag once; case does not count.
 - **Previews.** PNG pictures in the mod, by their paths in it, which **PREVIEWS** shows one at a time over the whole
@@ -162,22 +157,6 @@ SYNC, when every file in it is one of these (code, `.luau`, never is, but a cont
 A mod with any other part shows CHANGES PLAY among its details. To let players keep a mod's looks
 under TAS SYNC, put what changes play in an option.
 
-## Game versions
-
-`game_versions` is a range of versions as NuGet writes one:
-
-| Range | Game versions |
-| --- | --- |
-| `1.5.0` | 1.5.0 and every later one |
-| `[1.5.0, 2.0.0)` | from 1.5.0, up to but not 2.0.0 |
-| `[1.5.0, 2.0.0]` | from 1.5.0 to 2.0.0 |
-| `(, 2.0.0]` | up to 2.0.0 |
-| `[1.5.0]` | 1.5.0 alone |
-
-A square bracket takes its end in, and a round one leaves it out. A test version comes before its release, so
-`1.5.0-test.3` is before `1.5.0`: write `1.5.0-test` to take in 1.5.0's test versions too. A game you built yourself
-has no version, and takes every mod.
-
 ## Trying it out
 
 Zip the mod's folder, `mod.json` at the top of the zip or at the top of its one folder, and **IMPORT** it on the MODS
@@ -195,18 +174,16 @@ Any GitHub repository holds its mods as the game's own does, in a folder `Mods` 
 Mods/
 ├── mods.json
 └── my-mod/
-    ├── 1.0.0/
-    │   ├── samus/
-    │   │   └── samus.json
-    │   └── previews/
-    │       └── 1.png
-    └── 1.1.0/
-        └── ...
+    └── Release/
+        ├── samus/
+        │   └── samus.json
+        └── previews/
+            └── 1.png
 ```
 
-`Mods/mods.json`, the repository's version manifest, names each mod by its id, with each version of it and the game
-versions it is made for. A version's files are in `Mods/<id>/Release/<version>/`. Whatever else is kept in `Mods/<id>/`, beside
-`Release`, such as the mod's tools and tests, is never downloaded.
+`Mods/mods.json`, the repository's list of its mods, names each mod by its id. A mod has no versions: its files are in
+`Mods/<id>/Release/`, and players get them as they are there. Whatever else is kept in `Mods/<id>/`, beside `Release`, such
+as the mod's tools and tests, is never downloaded.
 
 ```json
 {
@@ -215,10 +192,6 @@ versions it is made for. A version's files are in `Mods/<id>/Release/<version>/`
       "name": "My Mod",
       "author": "Me",
       "description": "Samus jumps higher in water.",
-      "versions": {
-        "1.0.0": "[1.5.0, 1.6.0)",
-        "1.1.0": "1.6.0"
-      },
       "tags": ["physics", "water"],
       "previews": ["previews/1.png"],
       "options": []
@@ -227,20 +200,20 @@ versions it is made for. A version's files are in `Mods/<id>/Release/<version>/`
 }
 ```
 
-The keys are the manifest's, but for `versions`, which takes the place of `version` and `game_versions`. `requires`, `conflicts`
-and `api` are not given here, where a game older than 2.1.0 would refuse them, but in a file `needs.json` at the top of each
-version's folder that has any: `{ "api": 1, "requires": { "base-mod": "1.2.0" } }`. `previews`
-are paths in each version's folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
+The keys are the manifest's. `requires`, `conflicts` and `api` are not given here, but in a file `needs.json` at the top
+of the `Release` folder, if the mod has any: `{ "api": 1, "requires": ["base-mod"] }`. `previews` are paths in the
+`Release` folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
 repository.
 
 The game reads the repository at its newest commit. The project's own repository is read on the branch the player's game
-was released from: a release on its release branch (`release/vX.Y.0` for every X.Y.Z), an unstable build on main. A version's folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod at its
-newest version made for the player's game, and **UPDATE** installs a newer one.
+was released from: a release on its release branch (`release/vX.Y.0` for every X.Y.Z), an unstable build on main. A `Release` folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod, and
+**UPDATE** installs it again where its files in the repository are not those installed, which the game tells by git's
+hash of its `Release` folder.
 
 ## Sharing it as a file
 
 To share a mod as a file, zip its folder as for [trying it out](#trying-it-out). Give it a `source` to let **UPDATE**
-find newer versions in your repository.
+find it in your repository.
 
 ## Kinds of mods
 
@@ -293,7 +266,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
 
 - **Example** does each thing a mod can do, to be read and copied from: in **New Things**, a room past the Landing Site with a new
   enemy and a new item in it, all data; in **Rules**, decisions and a rule, all data; in **Code**, a boss in an arena, with its
-  shots, a lift that carries Samus, an ending, a way to play and a page of hints. Its version 1.0.0 changes one word.
+  shots, a lift that carries Samus, an ending, a way to play and a page of hints.
 - **Super Metroid Redux** is made of options, its **Physics**, its **Heavy Physics** (laid over the physics where both
   are on), its **Classic Booster** (laid over the physics too: Redux's optional patch that gives the Speed Booster back
   the cartridge's, its `boost_stage_step` 1 and the rules `boost_outlasts_spin_turn` and `spark_costs_nothing` off), its
@@ -311,7 +284,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   her `xray_swing_step`, how far the cone swings each update, as 2 (`samus/samus.json`). Gunship Landing gives, from
   game version 2.1.0, the gunship's `descent_slows_above` (`objects/gunship.json`), how many pixels above
   where it rests the ship coming down to land slows from 4.5 pixels an update to 2.5, as 373 in place of the cartridge's
-  351; older versions of the mod carry the option empty. Door Speed, from game version 2.1.0, gives the pace of every
+  351. Door Speed, from game version 2.1.0, gives the pace of every
   door's passage (`rooms/door_passage.json`): its `scroll_step` 8 pixels an update for the cartridge's 4, so the scroll
   takes half the updates and carries Samus twice as far each, and its `fade_parts` 6 for the cartridge's 12, so each
   fade takes nine updates for fifteen. VARIA's fast doors double only the cartridge's own scroll, so with both the
@@ -322,11 +295,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   place of two, but the yellow cap facing right its cleared doorway for one, so it closes unheard, its sound asked for
   while the room still fades in; a blue cap, one back as blue once opened, and a red cap facing left, right or down show
   their cleared doorway for eight and close at the cartridge's pace, a red one facing left or right to the gunship
-  hatch's sound (`sound:` on its step); the red cap facing up closes as the cartridge's. Older versions of the mod carry
-  the option's door caps, their red caps closing with the door's own sound, and no passage. Message Boxes, from game
+  hatch's sound (`sound:` on its step); the red cap facing up closes as the cartridge's. Message Boxes, from game
   version 2.1.0, gives every item's `message_hold_updates` (`items/<item>.json`), how many updates its
   message holds before a press closes it, as 32 for the cartridge's 360 ($85:8491); a station's messages keep their own.
-  Older versions of the mod carry the option empty. Equipment Page, from game version 2.1.0, lays two
+  Equipment Page, from game version 2.1.0, lays two
   `panels` on the equipment page (`pause/pause.json`): the share of the world's item places whose items she has found, as
   `045.0%`, in a box headed ITEMS above the supply box, and the time she has played, as `01:23:45`, in a box headed TIME
   above the suit box. Their words write the game's figures (`languages/`, `{items_found_percent}%`), and their boxes are
@@ -335,23 +307,23 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   it. It also answers the decision `suit_search_reaches_last` yes (`decisions.json`), so a search down the suits
   for something she has, moving right from the beams or her reserves or down the column, goes on past a Spring Ball she
   has not got to the Screw Attack, where the cartridge's gives up one place short and goes to the boots or stays put
-  ($82:B4C4, `CPX #$000A` for Redux's `#$000C`). Older versions of the mod carry the option empty. Clear Time, from game
+  ($82:B4C4, `CPX #$000A` for Redux's `#$000C`). Clear Time, from game
   version 2.1.0, has the ending's clear time show the seconds of play after the minutes
   (`cinematics/ending.json`): its `clear_time_figures` say the `words` `ending_time_to_the_second`, hours, minutes and
   seconds, and `put_up` each number's two figures together in the cartridge's five steps (2, 1, 2, 1, 2), and the words and the figures set farther left to make
   room, `result_texts`' `ending_clear_time` at `x` 48 for the cartridge's 64 and `clear_time_figures` at `x` 144 for
-  152. Older versions of the mod carry the option empty. Item Sounds, from game version 2.1.0, gives each
+  152. Item Sounds, from game version 2.1.0, gives each
   expansion tank (`items/<item>.json`: the Energy Tank, the Reserve Tank and the Missile, Super Missile and Power Bomb
   tanks) the `sound` `samus_charged_plasma` and an empty `fanfare`, so the room's music plays on, but gives the Missile,
   Super Missile and Power Bomb tanks' `in_shell`, how one in a Chozo ball is heard, the cartridge's empty `sound` and
   its `fanfare` `item_fanfare` back, as Redux leaves those three alone; and message boxes (`messages/box.json`) a
   `silences_sounds` of false, so a box leaves the sounds playing, and a `fanfare_silences_sounds` of true, so the sounds
-  still stop for a fanfare. Older versions of the mod carry the option empty. Fireflea X-ray gives, from game version
+  still stop for a fanfare. Fireflea X-ray gives, from game version
   2.1.0, two decisions a yes (`decisions.json`). By `scope_shows_rock_behind`, in any room whose
   blocks it sees, the X-ray scope shows inside its cone, under the room's tiles, the backdrops that scroll with the
   room, the rock the room draws behind itself. By `scope_sees_through_darkened_rooms` it sees the hidden blocks of a room
   its Firefleas darken too, lifts their dark while it looks and washes the room outside its cone, as in any other room. The cartridge's shows no
-  backdrop in its cone and sees no blocks in a Fireflea room. Older versions of the mod carry the option empty. Power
+  backdrop in its cone and sees no blocks in a Fireflea room. Power
   Bomb Reveal gives `hidden_until` as `bomb` and `power_bomb` to the Super Missile blocks
   (`blocks/shot_block_respawning_super_missile_block.json` and `blocks/shot_block_permanent_super_missile_block.json`),
   the crumble blocks (`blocks/special_respawning_crumble1x1.json` and the other seven `blocks/special_*_crumble*.json`)
@@ -359,22 +331,19 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   `blocks/special_permanent_speed_block.json` and `blocks/special_brinstar_respawning_speed_block.json`), so a Power
   Bomb's blast shows a hidden one for what it is, as a bomb's does, and leaves it whole. The cartridge's blast leaves
   them hidden: their setups ($84:CF67 and $84:CFA0) keep a bomb's reaction alone. Redux's change to the crumble and
-  Speed Booster blocks' setup ($84:CFA9) returns from it early, so it keeps the reaction to any blast. Older versions of
-  the mod carry the option empty. Missile Station gives, from game version 2.1.0, the missile station's
+  Speed Booster blocks' setup ($84:CFA9) returns from it early, so it keeps the reaction to any blast. Missile Station gives, from game version 2.1.0, the missile station's
   `refills` (`objects/missile_station.json`) as `missiles`, `super_missiles` and `power_bombs`, so it fills all three at
   once as it finishes, where the cartridge's fills the Missiles alone, and its `works_when_full` as true, so it takes
-  her, works and says it is done though she is full, where the cartridge's turns her away once her Missiles are. Older
-  versions of the mod carry the option empty. Save Refill gives, from game version 2.1.0, the save station's
+  her, works and says it is done though she is full, where the cartridge's turns her away once her Missiles are. Save Refill gives, from game version 2.1.0, the save station's
   `fills_before_asking` (`objects/save_station.json`): before it asks to save it holds her and fills her `energy` and
   `reserve_energy` by 5 an update and her `missiles`, `super_missiles` and `power_bombs` by 2, no further than full, and
-  asks once all are full, so the game saved keeps them full. The cartridge's station fills nothing. Older versions of
-  the mod carry the option empty. Skip Ceres, off unless chosen, gives, from game version 2.1.0, where a new
+  asks once all are full, so the game saved keeps them full. The cartridge's station fills nothing. Skip Ceres, off unless chosen, gives, from game version 2.1.0, where a new
   game begins (`menus/new_game.json`): its `opening` false, its `room` and `entry_point` Samus's gunship at the Landing
   Site, and `saved_first` true. Once its difficulty is chosen, a new game has no opening
   and no Ceres, but is saved at once in the gunship, shows that place on its map, and is taken
   up from there as a game saved in the gunship is, as Redux's START GAME sends a new game to Crateria's first load
   station by the cartridge's debug path ($82:EEB7). On the cartridge the opening plays and she starts on Ceres.
-  Older versions of the mod carry the option empty. Tourian Doors, Redux's Fixed Tourian Unlocked Doors, gives, from
+  Tourian Doors, Redux's Fixed Tourian Unlocked Doors, gives, from
   game version 2.1.0, a rule (`rules.json`) that on the moment `baby_metroid_let_go`, as it has drained Samus below 2
   energy and lets her go, records `baby_metroid_let_samus_go`, where Redux sets Tourian's Torizo bit ($A9:F29A); and the
   right doors of Dust Torizo's room and Big Boy's room (`rooms/tourian/`), the way back from the baby Metroid, each a grey
@@ -384,8 +353,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   ($8F:E9A0), so that from then on that room has no baby Metroid and no Sidehopper for it to drain, and it and the two
   rooms before it play Tourian's music ($8F:DC45, $8F:DCDD, $8F:E9A8).
   The game's own leaves those doors blue, so that a game saved before Mother Brain is never shut in (#4420); the
-  cartridge's are grey doors that never open. Older versions of the mod carry the option empty. Enemy Drops gives, in
-  every version of the mod, the `drops` of each enemy whose drop chances Redux rewrites in bank $B4 ($B4:F1F4 to
+  cartridge's are grey doors that never open. Enemy Drops gives the `drops` of each enemy whose drop chances Redux rewrites in bank $B4 ($B4:F1F4 to
   $B4:F4B7) (`enemies/<enemy>.json`, `nothing`, `minor` and `major`), and the drops of a Magdollite's lava and of Spore
   Spawn's spores (`shots`, as `projectile`'s `drops`): most leave nothing no more and offer a Super Missile and a Power
   Bomb each 60 in 255, where the cartridge's offer each 5 or 10. Quicksand gives the quicksand surface's
@@ -394,8 +362,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   `rise_limit` and `eased` `rise_limit`, the most it lets her rise at, as 6 for the cartridge's 2.5 and 3.5 ($84:B493),
   so a jump leaves it at its full speed (`blocks/air_quicksand_surface.json`). Standing still she sinks as on the
   cartridge ($84:B48F). A fast sand fall's `contact_speed` is 0 for the cartridge's 1.75 ($84:B4B6,
-  `blocks/air_fast_sandfall.json`), so it pulls her down no more. Older versions of the mod carry the option empty, as
-  their Physics has the same change. Spazer + Plasma lets the Spazer and the Plasma Beam be on together: the equipment
+  `blocks/air_fast_sandfall.json`), so it pulls her down no more. Spazer + Plasma lets the Spazer and the Plasma Beam be on together: the equipment
   page's `apart` is empty (`pause/pause.json`, $82:AFD6) and picking up either no longer switches the other off
   (`items/spazer_beam.json`, `items/plasma_beam.json`, `switches_off` empty, $84:88C5). It gives the beam's variants of
   the two together, with the Wave Beam, the Ice Beam or both (`samus/weapons/beam.json`): Redux's hits, 350, 450, 400
@@ -406,9 +373,7 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   Beam's or Ice Beam's colours, drawn from pieces of the game's own shots (`pictures.json` `parts`). Her beams show the
   Spazer's colours, or the Spazer with the Wave Beam's, Ice Beam's or both (`samus/colours.json` `beams`, $90:FF20), her
   charge flare is the Plasma Beam's (`samus/samus.json`, $90:FF40), and the Power Beam's fifth colour is $10A0 for
-  $10AD, as Redux's word at $90:C3E8 leaves it (`shades`). It changes play, so it is off with TAS SYNC. Older versions
-  of the mod carry the option empty. Reserve Tanks, Nodever2's and Benox50's reserve tank fixes, gives, in every version
-  of the mod, the reserve tank's `fills` as true (`items/reserve_tank.json`), so one collected fills her reserves to
+  $10AD, as Redux's word at $90:C3E8 leaves it (`shades`). It changes play, so it is off with TAS SYNC. Reserve Tanks, Nodever2's and Benox50's reserve tank fixes, gives the reserve tank's `fills` as true (`items/reserve_tank.json`), so one collected fills her reserves to
   their new capacity, as Redux's grant stores that capacity as what they hold ($84:8986); the cartridge's gives none of
   it. From game version 2.1.0 it answers three decisions yes (`decisions.json`). By `reserves_keep_the_rest` a refill,
   by the reserves themselves or poured on the pause screen, takes from them only what she needed and ends on the update

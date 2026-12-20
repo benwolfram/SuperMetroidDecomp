@@ -230,32 +230,31 @@ A kind of liquid: how it slows and harms, and how it is drawn.
 
 ## ModManifestData
 
-A mod's manifest, `mod.json` at the top of its archive or folder: what the mod is, who made it, the game versions it is made for, where newer versions of it are found, the options the player switches in it, and the tags and preview pictures it is shown with.
+A mod's manifest, `mod.json` at the top of its archive or folder: what the mod is, who made it, where it is updated from, the options the player switches in it, and the tags and preview pictures it is shown with. A mod has no version. A name it does not know is passed over, as the manifests of mods installed by games before 2.1.0 give their version and the game versions they were made for.
 
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `id` | text | What the mod is known by: lower-case letters, figures, '-' and '_'. A mod installed under an id already installed takes that one's place. |
 | `name` | text | Its name, as the MODS page shows it. |
-| `version` | text | Its version. |
 | `author` | text; may be left out | Who made it; none for a mod that does not say. |
 | `description` | text; may be left out | What it does, as the MODS page shows it among its details; none for a mod that does not say. |
-| `game_versions` | text | The game versions it is made for, a range written as NuGet writes one: `1.5.0` that version and every later one, `[1.5.0, 2.0.0)` from the one up to but not the other, `[1.5.0]` that one alone. |
 | `api` | a whole number; may be left out | The version of what the game offers mods' code that the mod's code is written for; null for a mod with no code. |
-| `requires` | an object, each name with text; may be left out | The mods it needs switched on beside it, each by its id with the versions of it that serve, a range written as game versions is; none for a mod that needs none. |
+| `requires` | a list, each text; may be left out | The mods, by their ids, it needs switched on beside it; none for a mod that needs none. |
 | `conflicts` | a list, each text; may be left out | The mods, by their ids, it cannot be switched on beside; none for a mod that has none. |
 | `source` | text; may be left out | The GitHub repository whose `Mods` folder holds it, `owner/repository`, which it is updated from; none for a mod with no source to update from. The game writes it for a mod it installs from a repository. |
+| `files` | text; may be left out | The git hash of its files in source, its `Release` folder there, as they were when it was installed: the repository holds an update of it where the hash there is another. None for a mod not installed from a repository. The game writes it with source. |
 | `options` | a list, each a [ModOptionData](#modoptiondata); may be left out | The parts of it the player switches on and off on their own (mod option data), in the order the mod's page lists them: an option higher in the list is laid over those below it. None for a mod that has none. |
 | `tags` | a list, each text; may be left out | The words it is found by, as the MODS page shows them and as its search and its TAG go by; none for a mod that gives none. |
 | `previews` | a list, each text; may be left out | Its preview pictures, in the order the MODS page shows them, each by its path in the mod: a PNG. One larger than the game's standard screen is shown by its middle. None for a mod that gives none. |
 
 ## ModNeedsData
 
-What a version of a repository's mod needs to be played with, `needs.json` in the version's folder: what its manifest says of it once it is installed. None for a version that needs nothing.
+What a repository's mod needs to be played with, `needs.json` in its `Release` folder: what its manifest says of it once it is installed. None for a mod that needs nothing.
 
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `api` | a whole number; may be left out | The version of what the game offers mods' code that its code is written for (api). |
-| `requires` | an object, each name with text; may be left out | The mods it needs switched on beside it (requires). |
+| `requires` | a list, each text; may be left out | The mods it needs switched on beside it (requires). |
 | `conflicts` | a list, each text; may be left out | The mods it cannot be beside (conflicts). |
 
 ## ModOptionData
@@ -271,7 +270,7 @@ An option of a mod: a part of it the player switches on and off on its own, on t
 
 ## ModRepositoryData
 
-A repository's version manifest, `Mods/mods.json`: each mod it holds, by its id, with the versions of it the repository holds and the game versions each is made for. A version's files are in `Mods/<id>/Release/<version>/`; what else is kept in `Mods/<id>/`, beside `Release`, is never downloaded. Games released before version 2.1.0 read it too, and refuse a name they do not know: none is ever added here. What a version needs beside it is in its own folder (mod needs data).
+A repository's list of its mods, `Mods/mods.json`: each mod it holds, by its id. A mod has no versions: its files are in `Mods/<id>/Release/`, as they are now, and what else is kept in `Mods/<id>/`, beside `Release`, is never downloaded. What a mod needs beside it is in that folder (mod needs data).
 
 | Value | Written as | What it is |
 | --- | --- | --- |
@@ -359,17 +358,16 @@ A part of a picture drawn from parts: another picture, by name, or a piece of on
 
 ## RepositoryModData
 
-A mod a repository holds: what it is, who made it, and its versions there.
+A mod a repository holds: what it is and who made it.
 
 | Value | Written as | What it is |
 | --- | --- | --- |
 | `name` | text | Its name, as the MODS page shows it. |
 | `author` | text; may be left out | Who made it; none for a mod that does not say. |
 | `description` | text; may be left out | What it does, as the page shows it among its details; none for a mod that does not say. |
-| `versions` | an object, each name with text | Each version the repository holds, to the game versions it is made for, a range written as NuGet writes one (game versions). |
-| `options` | a list, each a [ModOptionData](#modoptiondata); may be left out | Its options (options), which every version of it has; none for a mod that has none. |
+| `options` | a list, each a [ModOptionData](#modoptiondata); may be left out | Its options (options); none for a mod that has none. |
 | `tags` | a list, each text; may be left out | Its tags (tags); none for a mod that gives none. |
-| `previews` | a list, each text; may be left out | Its preview pictures (previews), each by its path in the folder of each version of it; none for a mod that gives none. |
+| `previews` | a list, each text; may be left out | Its preview pictures (previews), each by its path in its `Release` folder; none for a mod that gives none. |
 
 ## ScrollLayoutsData
 

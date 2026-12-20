@@ -18,9 +18,6 @@ public sealed partial class RecordedMod
     /// <summary>Its name, for telling which mod is missing.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Its version.</summary>
-    public string Version { get; set; } = "";
-
     /// <summary>The options of it that change play, or give control schemes, and are switched on, in its manifest's order.</summary>
     public List<string> Options { get; set; } = [];
 }

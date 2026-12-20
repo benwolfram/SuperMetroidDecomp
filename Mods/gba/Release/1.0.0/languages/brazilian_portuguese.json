@@ -1,8 +1,0 @@
-{
-  "grapple_beam_controls_gba": "SELECIONE {icon} COM {item_select}, SEGURE {arm} E SEGURE {attack}.",
-  "mapping_arm": "ARMAR",
-  "missile_tank_controls_gba": "SELECIONE {icon} COM {item_select}, SEGURE {arm} E APERTE {attack}.",
-  "power_bomb_tank_controls_gba": "SELECIONE {icon} COM {item_select}, SEGURE {arm} E APERTE {attack} ENROLADA.",
-  "super_missile_tank_controls_gba": "SELECIONE {icon} COM {item_select}, SEGURE {arm} E APERTE {attack}.",
-  "xray_scope_controls_gba": "SELECIONE {icon} COM {item_select}, SEGURE {arm} E SEGURE {run}."
-}

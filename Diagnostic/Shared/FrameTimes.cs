@@ -281,7 +281,7 @@ public sealed partial class FrameTimes : Node
         foreach (InstalledMod mod in mods)
         {
             string options = string.Join(", ", mod.Options.Where(option => option.On).Select(option => option.Name));
-            yield return $"  {mod.Manifest.Name} {mod.Manifest.Version}: {(mod.On ? "on" : "off")}{(options.Length > 0 ? $" ({options})" : "")}";
+            yield return $"  {mod.Manifest.Name}: {(mod.On ? "on" : "off")}{(options.Length > 0 ? $" ({options})" : "")}";
         }
     }
 

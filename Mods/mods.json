@@ -4,11 +4,6 @@
       "name": "GBA Controls",
       "author": "MrJackSpade",
       "description": "Controls as in Metroid Fusion and Zero Mission: hold ARM to have missiles ready. Switch the mod on, then choose GBA as the STYLE in OPTIONS, CONTROLS.",
-      "versions": {
-        "1.0.0": "[2.1.0-unstable.5, 2.1.0-unstable.9)",
-        "1.1.0": "[2.1.0-unstable.9, 2.1.0-unstable.16)",
-        "1.2.0": "2.1.0-unstable.16"
-      },
       "tags": [
         "controls",
         "code"
@@ -18,11 +13,6 @@
       "name": "Super Metroid Redux",
       "author": "ShadowOne333",
       "description": "The Redux patch's changes.",
-      "versions": {
-        "1.0.0": "[1.5.0-test, 2.1.0-unstable)",
-        "1.1.0": "[1.5.0-test, 2.1.0-unstable)",
-        "1.2.0": "2.1.0-unstable"
-      },
       "options": [
         {
           "id": "heavy_physics",
@@ -178,11 +168,6 @@
     "randomizer": {
       "name": "Randomizer",
       "description": "Randomizes a new file, as a way to play: where its items lie, how the doors between its areas join, and where its rooms lie on a map made as Map Rando makes its own. Every world is proven finishable by logic made from sm-json-data (CC BY 4.0).",
-      "versions": {
-        "2.0.0": "2.1.0-unstable.16",
-        "2.0.1": "2.1.0-unstable.16",
-        "2.0.2": "2.1.0-unstable.16"
-      },
       "tags": [
         "randomizer"
       ]

@@ -42,9 +42,7 @@ Haz una carpeta llamada `hopper` y, en ella, `mod.json`, que dice qué es el mod
 {
   "id": "hopper",
   "name": "Hopper",
-  "version": "1.0.0",
   "description": "A new enemy at the Landing Site.",
-  "game_versions": "2.1.0-unstable",
   "api": 1
 }
 ```

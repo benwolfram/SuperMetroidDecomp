@@ -1,8 +1,0 @@
-{
-  "grapple_beam_controls_gba": "CHOISISSEZ {icon} AVEC {item_select}, MAINTENEZ {arm}, PUIS MAINTENEZ {attack}.",
-  "mapping_arm": "ARMER",
-  "missile_tank_controls_gba": "CHOISISSEZ {icon} AVEC {item_select}, MAINTENEZ {arm} ET APPUYEZ SUR {attack}.",
-  "power_bomb_tank_controls_gba": "CHOISISSEZ {icon} AVEC {item_select}, MAINTENEZ {arm} ET APPUYEZ SUR {attack} EN BOULE.",
-  "super_missile_tank_controls_gba": "CHOISISSEZ {icon} AVEC {item_select}, MAINTENEZ {arm} ET APPUYEZ SUR {attack}.",
-  "xray_scope_controls_gba": "CHOISISSEZ {icon} AVEC {item_select}, MAINTENEZ {arm}, PUIS MAINTENEZ {run}."
-}

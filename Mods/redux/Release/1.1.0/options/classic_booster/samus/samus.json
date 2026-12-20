@@ -1,7 +1,0 @@
-{
-  "boost_stage_step": 1,
-  "rules": {
-    "boost_outlasts_spin_turn": false,
-    "spark_costs_nothing": false
-  }
-}

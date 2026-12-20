@@ -6,17 +6,17 @@ namespace Game.Tests.Glitches;
 
 /// <summary>
 /// The project's own mods, its repository's <c>Mods</c> folder (#4860), and the example mod kept with the checks'
-/// fixtures, offered to no player (#5199), installed for a check: each at its newest version, its files and its manifest
-/// as the game installs it from the repository, so that what the check plays is what the players install, with the
+/// fixtures, offered to no player (#5199), installed for a check: each its files and its manifest as the game installs it
+/// from the repository, so that what the check plays is what the players install, with the
 /// options the check names switched on and the rest off (#4859).
 /// </summary>
 public static class ProjectMods
 {
-    /// <summary>The folders, from the repository's top, that hold mods and their version manifest: the project's, and the example mod's.</summary>
+    /// <summary>The folders, from the repository's top, that hold mods and their list: the project's, and the example mod's.</summary>
     private static readonly string[] Repositories = [ModRepository.Folder, Path.Combine("Tests", "TestFixtures", "example-mod")];
 
     /// <summary>Installs the project's mods <paramref name="wanted"/> into <paramref name="folder"/>, the first laid over the rest.</summary>
-    /// <exception cref="InvalidDataException">Not one of the version manifests holds a mod of one of the ids, or more than one does.</exception>
+    /// <exception cref="InvalidDataException">Not one of the lists holds a mod of one of the ids, or more than one does.</exception>
     /// <exception cref="KeyNotFoundException">A mod has no option named.</exception>
     public static InstalledMods InstallInto(string folder, IReadOnlyList<ProjectMod> wanted)
     {
@@ -36,9 +36,8 @@ public static class ProjectMods
                 throw new InvalidDataException($"{holding.Length} of the checks' mod repositories hold a mod \"{id}\", not one.");
             (string top, Rebirth.Values.ModRepositoryData manifest) = holding[0];
             Rebirth.Values.RepositoryModData mod = manifest.Mods[id];
-            (string version, string range) = mod.Versions.MaxBy(each => NuGetVersion.Parse(each.Key));
-            Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, version, range, GitHub.Project);
-            string files = Path.Combine(top, id, ModRepository.Released, version);
+            Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, files: null, GitHub.Project);
+            string files = Path.Combine(top, id, ModRepository.Released);
             mods.Install(staging => ModRepository.Fill(staging, described, Directory.EnumerateFiles(files, "*", SearchOption.AllDirectories)
                 .Select(file => (Path.GetRelativePath(files, file).Replace('\\', '/'), File.ReadAllBytes(file)))));
             if (on.FirstOrDefault(option => (described.Options ?? []).All(each => each.Id != option)) is { } unknown)

@@ -13,8 +13,8 @@ Every data file the game reads, by its path, a `*` standing for any part of one,
 | `decisions.json` |  | The data file in which mods answer the game's decisions, each by its name: `true` or `false`; an answer that holds under a condition, `{ "when": { ... }, "answer": true }`; or a file of code that answers, `{ "code": "code/rules.luau" }` (decision answers). Empty for a game with none. |
 | `rules.json` | [MomentRule](rooms.md#momentrule) | The data file in which mods say what follows the moments of every room: rules, each by a name of its own. Empty for a game with none. |
 | `languages/*.json` |  | The folder, within the assets tree, of the game's words: one file per language, named for it, and nothing else. The languages the game offers are the files there: a language is added by adding its file. |
-| `mods.json` | [ModRepositoryData](world.md#modrepositorydata) | A repository's version manifest, in its `Mods` folder: every mod it holds, with each version of it. |
-| `needs.json` | [ModNeedsData](world.md#modneedsdata) | The file of a version's folder that says what the version needs (mod needs data). |
+| `mods.json` | [ModRepositoryData](world.md#modrepositorydata) | A repository's list of its mods, in its `Mods` folder: every mod it holds. |
+| `needs.json` | [ModNeedsData](world.md#modneedsdata) | The file of a mod's `Release` folder that says what the mod needs (mod needs data). |
 | anywhere, holding `every` | [ProjectileTrailData](shared.md#projectiletraildata) | What a projectile leaves behind it as it flies: a missile its smoke, a beam its sparkles. |
 | anywhere, holding `steps` | [TimelineData](shared.md#timelinedata) | A timed sequence of pictures and cues, as a data file writes it. |
 | anywhere, holding `projectile` | [ShotData](shared.md#shotdata) | A kind of shot something fires: the hit it delivers and the projectile that carries it. |

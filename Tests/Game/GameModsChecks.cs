@@ -19,18 +19,17 @@ public sealed class GameModsChecks
     public void AModIsLeftOutWhileWhatItNeedsIsNotOn()
     {
         using var play = new ModPlay();
-        play.Install("needs", "1", static _ => { }, "\"requires\": { \"base\": \"[2.0, 3.0)\" }");
-        play.Install("base", "1.5", static _ => { });
+        play.Install("needs", static _ => { }, "\"requires\": [\"base\"]");
         play.Start();
         Expect.Equal("needs mod_needs", Told(play));
-        play.Install("base", "2.1", static _ => { });
+        play.Install("base", static _ => { });
         play.Session.LayMods();
         Expect.Equal("", Told(play));
-        play.Install("apart", "1", static _ => { }, "\"conflicts\": [\"base\"]");
+        play.Install("apart", static _ => { }, "\"conflicts\": [\"base\"]");
         play.Session.LayMods();
         Expect.Equal("apart mod_conflicts", Told(play));
         play.Session.Mods.Uninstall("apart");
-        play.Install("later", "1", static _ => { }, "\"api\": 1000");
+        play.Install("later", static _ => { }, "\"api\": 1000");
         play.Session.LayMods();
         Expect.Equal("later mod_other_api", Told(play));
 
@@ -38,22 +37,20 @@ public sealed class GameModsChecks
     }
 
     /// <summary>
-    /// A mod installed for other versions of the game than the one running is told of before anything of it is read, the
-    /// player to update it, as Redux 1.1.0, made for games before 2.1.0-unstable, is on 2.1.0-unstable.11; the version made
-    /// for this game is played (#5180).
+    /// A mod installed by a game before 2.1.0, whose manifest gives its version and the game versions it was made for, is
+    /// read and played with: a mod has no version, and those names are passed over.
     /// </summary>
     [Check]
-    public void AModMadeForOtherVersionsOfTheGameIsToldOfAndLeftOut()
+    public void AModInstalledWithAVersionIsPlayedWith()
     {
         using var play = new ModPlay();
-        NuGetVersion running = NuGetVersion.Parse("2.1.0-unstable.11");
-        play.Install("older", "1.1.0", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "samus/samus.json"), "{ \"rules\": [] }"), gameVersions: "[1.5.0-test, 2.1.0-unstable)");
-        play.Install("current", "1.2.0", static _ => { }, gameVersions: "2.1.0-unstable");
-        ModFailure? wrong = play.Mods.Unfit(Engine.Mods.ModThings.Api, running);
-        Expect.Equal("older mod_other_game versions=[1.5.0-test, 2.1.0-unstable) running=2.1.0-unstable.11",
-            wrong is null ? "nothing" : $"{wrong.Mod} {wrong.Words?.Name} {string.Join(" ", wrong.Words?.Given.Select(given => $"{given.Item1}={given.Item2}") ?? [])}");
-        play.Mods.Uninstall("older");
-        Expect.Equal("nothing", play.Mods.Unfit(Engine.Mods.ModThings.Api, running)?.Mod ?? "nothing");
+        play.Mods.Install(folder => File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile),
+            "{ \"id\": \"older\", \"name\": \"Older\", \"version\": \"1.1.0\", \"game_versions\": \"[1.5.0-test, 2.1.0-unstable)\" }"));
+        var again = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
+        InstalledMod older = again.Find("older");
+        Expect.Equal("Older", older.Manifest.Name);
+        Expect.True(older.Unread is null, $"its manifest is read: {older.Unread?.Problem}");
+        Expect.Equal("nothing", again.Unfit(Engine.Mods.ModThings.Api)?.Mod ?? "nothing");
     }
 
     /// <summary>The game started with a mod whose manifest is gone says so before its title, and goes on without the mod, which can be uninstalled (#5113).</summary>
@@ -61,8 +58,8 @@ public sealed class GameModsChecks
     public void TheGameStartsWithoutAModThatCannotBeRead()
     {
         using var play = new ModPlay();
-        play.Install("needs", "1", static _ => { }, "\"requires\": { \"bare\": \"[1.0, 2.0)\" }");
-        play.Install("bare", "1", static _ => { });
+        play.Install("needs", static _ => { }, "\"requires\": [\"bare\"]");
+        play.Install("bare", static _ => { });
         File.Delete(Path.Combine(play.Mods.Find("bare").Folder, InstalledMods.ManifestFile));
         play.Mods.ReadAgain();
         play.Start();
@@ -84,7 +81,7 @@ public sealed class GameModsChecks
     public void ASavedGameHoldsNothingOfModsAndIsPlayedWithThemAsTheyAre()
     {
         using var play = new ModPlay();
-        void Install(string version) => play.Install("mod", version, folder =>
+        void Install(string version) => play.Install("mod", folder =>
         {
             File.WriteAllText(InstalledMods.PlaceIn(folder, "made.json"), $"{{\"version\":{version}}}");
             File.WriteAllText(InstalledMods.PlaceIn(folder, "options/part/rules.json"), "{}");
@@ -129,7 +126,7 @@ public sealed class GameModsChecks
     public void AModsFilesAreReadAgainWithNoRestart()
     {
         using var play = new ModPlay();
-        play.Install("mine", "1", folder =>
+        play.Install("mine", folder =>
         {
             File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{ \"quick_morph\": { \"code\": \"code/mine.luau\" } }");
             File.WriteAllText(InstalledMods.PlaceIn(folder, "code/mine.luau"), "return { quick_morph = function() return true end }");
@@ -169,10 +166,10 @@ public sealed class GameModsChecks
     public void AModIsPlayedWithWhereItLiesAndNothingOfItIsKept()
     {
         using var play = new ModPlay();
-        play.Install("mine", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{ \"backflip\": true }"));
+        play.Install("mine", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), "{ \"backflip\": true }"));
         string list = Path.Combine(play.Folder, InstalledMods.Folder, "installed.json"), listed = File.ReadAllText(list);
         string lies = Path.Combine(play.Folder, "made", "mine");
-        File.WriteAllText(InstalledMods.PlaceIn(lies, "mod.json"), "{ \"id\": \"mine\", \"name\": \"Mine\", \"version\": \"2\", \"game_versions\": \"0\", \"api\": 1 }");
+        File.WriteAllText(InstalledMods.PlaceIn(lies, "mod.json"), "{ \"id\": \"mine\", \"name\": \"Mine Here\", \"api\": 1 }");
         File.WriteAllText(InstalledMods.PlaceIn(lies, "decisions.json"), "{ \"quick_morph\": { \"code\": \"code/mine.luau\" } }");
         string code = InstalledMods.PlaceIn(lies, "code/mine.luau");
         File.WriteAllText(code, "return { quick_morph = function() return true end }");
@@ -182,7 +179,7 @@ public sealed class GameModsChecks
         play.Mods.PlayWith(lies);
         play.Start();
         GameSession session = play.Session;
-        Expect.Equal($"mine 2 {code}", $"{string.Join(" ", session.Mods.ForRecording().Select(mod => $"{mod.Id} {mod.Version}"))} {Path.GetFullPath(session.Content.FileOf("code/mine.luau"))}");
+        Expect.Equal($"mine Mine Here {code}", $"{string.Join(" ", session.Mods.ForRecording().Select(mod => $"{mod.Id} {mod.Name}"))} {Path.GetFullPath(session.Content.FileOf("code/mine.luau"))}");
         Expect.Equal(listed, File.ReadAllText(list));
 
         File.WriteAllText(code, "return { quick_morph = 1 }");
@@ -194,13 +191,13 @@ public sealed class GameModsChecks
 
         play.Mods.CopyTo(Path.Combine(play.Folder, "copied"), play.Mods.ForRecording());
         var copied = new InstalledMods(Path.Combine(play.Folder, "copied"), ProjectDefinition.Loaded.IsLookOrSound);
-        Expect.Equal("mine 2", string.Join(" ", copied.ForRecording().Select(mod => $"{mod.Id} {mod.Version}")));
+        Expect.Equal("mine Mine Here", string.Join(" ", copied.ForRecording().Select(mod => $"{mod.Id} {mod.Name}")));
 
         play.Mods.Uninstall("mine");
         Expect.True(File.Exists(code), "its folder is left as it is");
-        Expect.Equal("1 False", $"{play.Mods.Find("mine").Manifest.Version} {play.Mods.Find("mine").IsTemporary}");
+        Expect.Equal("mine False", $"{play.Mods.Find("mine").Manifest.Name} {play.Mods.Find("mine").IsTemporary}");
         var next = new InstalledMods(Path.Combine(play.Folder, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
-        Expect.Equal("1", string.Join(" ", next.All.Select(mod => mod.Manifest.Version)));
+        Expect.Equal("mine", string.Join(" ", next.All.Select(mod => mod.Manifest.Name)));
     }
 
     /// <summary>A part of a mod that holds code changes play wherever the code lies, so TAS SYNC sets it aside.</summary>
@@ -217,18 +214,18 @@ public sealed class GameModsChecks
     public void ARecordingIsPlayedWithTheModsItWasMadeWith()
     {
         using var play = new ModPlay();
-        play.Install("physics", "1", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics));
-        play.Install("other", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "rules.json"), "{}"));
+        play.Install("physics", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics));
+        play.Install("other", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "rules.json"), "{}"));
         InstalledMods mods = play.Mods;
         mods.Switch("other", on: false);
-        play.Install("controls", "1", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "controls/mine.luau"), "return {}"));
+        play.Install("controls", static folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "controls/mine.luau"), "return {}"));
         string file = Path.Combine(play.Folder, "made.jsonl");
         using (InputRecording recording = InputRecording.Begin(file, play.Folder, Path.Combine(play.Folder, "options.json"), Path.Combine(play.Folder, "saves"), "2.1.0", mods.ForRecording()))
             recording.Played(1, InputSample.None);
         string unpacked = InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "playback"), mods);
         var with = new InstalledMods(Path.Combine(unpacked, InstalledMods.Folder), ProjectDefinition.Loaded.IsLookOrSound);
-        Expect.Equal("physics 1 controls 1", string.Join(" ", with.All.Select(mod => $"{mod.Id} {mod.Manifest.Version}")));
-        play.Install("physics", "2", folder => File.WriteAllText(InstalledMods.PlaceIn(folder, "decisions.json"), Physics));
+        Expect.Equal("physics controls", string.Join(" ", with.All.Select(mod => mod.Id)));
+        mods.Uninstall("physics");
         Expect.Throws<InvalidDataException>(() => InputPlayback.Read(file).Unpack(Path.Combine(play.Folder, "again"), mods));
     }
 
@@ -259,12 +256,12 @@ public sealed class GameModsChecks
 
         /// <summary>
         /// Installs a mod whose files <paramref name="fill"/> puts in the folder it is given, its manifest saying
-        /// <paramref name="says"/> besides, made for the game versions <paramref name="gameVersions"/>.
+        /// <paramref name="says"/> besides.
         /// </summary>
-        public void Install(string id, string version, Action<string> fill, string says = "\"tags\": []", string gameVersions = "0") => Mods.Install(folder =>
+        public void Install(string id, Action<string> fill, string says = "\"tags\": []") => Mods.Install(folder =>
         {
             fill(folder);
-            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), $"{{ \"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"{version}\", \"game_versions\": \"{gameVersions}\", {says} }}");
+            File.WriteAllText(InstalledMods.PlaceIn(folder, InstalledMods.ManifestFile), $"{{ \"id\": \"{id}\", \"name\": \"{id}\", {says} }}");
         });
 
         /// <summary>Starts the game at its title.</summary>

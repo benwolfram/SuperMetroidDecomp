@@ -165,7 +165,7 @@ public sealed class ModChecks
         InstalledMod first = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack"), ("data/thing.json", "{\"value\": 1}"u8.ToArray())), folder));
         Expect.Equal(Path.Combine(store.Folder, "pack"), first.Folder);
         assets.Library.LayOver(store.Mods.Layers(playHeld: false));
-        InstalledMod second = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack", "2"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
+        InstalledMod second = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("pack"), ("data/thing.json", "{\"value\": 2}"u8.ToArray())), folder));
         Expect.Equal(first.Folder, second.Folder);
         assets.Library.LayOverChanged(store.Mods.Layers(playHeld: false));
         string read = assets.Library.Read("data/thing.json", static text => text);
@@ -205,7 +205,7 @@ public sealed class ModChecks
     {
         using var store = new ModStore();
         Directory.CreateDirectory(Path.Combine(store.Folder, "old"));
-        (string name, byte[] manifest) = Manifest("old", "1");
+        (string name, byte[] manifest) = Manifest("old");
         File.WriteAllBytes(Path.Combine(store.Folder, "old", name), manifest);
         File.WriteAllText(Path.Combine(store.Folder, "installed.json"),
             "{ \"mods\": [ { \"id\": \"old\", \"on\": true, \"later\": 1 } ], \"sources\": [ \"a/b\" ], \"checked\": [ \"2.1.0|old/1\" ] }");
@@ -250,11 +250,10 @@ public sealed class ModChecks
         store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("a"), ("x.txt", "old"u8.ToArray())), folder));
         store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("b")), folder));
         store.Mods.Switch("a", on: false);
-        InstalledMod updated = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("a", "2"), ("y.txt", "new"u8.ToArray())), folder));
+        InstalledMod updated = store.Mods.Install(folder => InstalledMods.Unpack(Archive(Manifest("a"), ("y.txt", "new"u8.ToArray())), folder));
         Expect.Equal("a b", Ids(store.Mods));
         Expect.False(updated.On);
-        Expect.Equal("2", updated.Manifest.Version);
-        Expect.False(File.Exists(Path.Combine(updated.Folder, "x.txt")), "the old version's files are gone");
+        Expect.False(File.Exists(Path.Combine(updated.Folder, "x.txt")), "the files it had before are gone");
         Expect.True(File.Exists(Path.Combine(updated.Folder, "y.txt")));
     }
 
@@ -279,7 +278,7 @@ public sealed class ModChecks
         Expect.False(InstalledMods.HoldsManifest(Archive(("pack/deeper/" + InstalledMods.ManifestFile, Manifest("a").Bytes), ("crt/a.slangp", []))));
         Expect.False(InstalledMods.HoldsManifest(Archive(("crt/a.slangp", []))));
         Rebirth.Values.ModManifestData made = InstalledMods.MadeManifest("sprite", "Zero Suit 2");
-        Expect.Equal("sprite-zero-suit-2 Zero Suit 2 1 0", $"{made.Id} {made.Name} {made.Version} {made.GameVersions}");
+        Expect.Equal("sprite-zero-suit-2 Zero Suit 2", $"{made.Id} {made.Name}");
     }
 
     /// <summary>An archive that cannot be installed changes nothing: the mod installed under its id stays as it was.</summary>
@@ -347,7 +346,7 @@ public sealed class ModChecks
     {
         using var store = new ModStore();
         InstalledMod mod = store.Mods.Install(folder => InstalledMods.Unpack(Archive(
-            (InstalledMods.ManifestFile, "{\"id\": \"m\", \"name\": \"m\", \"version\": \"1\", \"game_versions\": \"\", \"previews\": [\"a.png\"], \"options\": [{\"id\": \"a\", \"name\": \"a\", \"on\": true}, {\"id\": \"b\", \"name\": \"b\", \"on\": true}]}"u8.ToArray()),
+            (InstalledMods.ManifestFile, "{\"id\": \"m\", \"name\": \"m\", \"previews\": [\"a.png\"], \"options\": [{\"id\": \"a\", \"name\": \"a\", \"on\": true}, {\"id\": \"b\", \"name\": \"b\", \"on\": true}]}"u8.ToArray()),
             ("a.png", [1]), ("options/a/x.txt", [1]), ("options/b/x.txt", [2])), folder));
         Directory.Delete(Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "a"), recursive: true);
         Directory.CreateDirectory(Path.Combine(mod.Folder, InstalledMods.OptionsFolder, "mine"));
@@ -366,7 +365,7 @@ public sealed class ModChecks
     {
         using var store = new ModStore();
         static (string, byte[]) About(string tags, string previews) => (InstalledMods.ManifestFile, System.Text.Encoding.UTF8.GetBytes(
-            $"{{\"id\": \"m\", \"name\": \"m\", \"version\": \"1\", \"author\": \"\", \"game_versions\": \"\", \"tags\": [{tags}], \"previews\": [{previews}]}}"));
+            $"{{\"id\": \"m\", \"name\": \"m\", \"author\": \"\", \"tags\": [{tags}], \"previews\": [{previews}]}}"));
 
         store.Mods.Install(folder => InstalledMods.Unpack(Archive(About("\"physics\", \"look\"", "\"previews/a.png\"")), folder));
         Expect.Equal("physics look", string.Join(" ", store.Mods.Find("m").Manifest.Tags ?? []));
@@ -397,13 +396,13 @@ public sealed class ModChecks
     private static string Ids(InstalledMods mods) => string.Join(" ", mods.All.Select(mod => mod.Id));
 
     /// <summary>A manifest at the archive's top, of the mod <paramref name="id"/>, naming no maker, as a mod need not.</summary>
-    private static (string Name, byte[] Bytes) Manifest(string id, string version = "1") =>
-        (InstalledMods.ManifestFile, System.Text.Encoding.UTF8.GetBytes($"{{\"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"{version}\", \"game_versions\": \"\"}}"));
+    private static (string Name, byte[] Bytes) Manifest(string id) =>
+        (InstalledMods.ManifestFile, System.Text.Encoding.UTF8.GetBytes($"{{\"id\": \"{id}\", \"name\": \"{id}\"}}"));
 
     /// <summary>A manifest at the archive's top, of the mod <paramref name="id"/> with <paramref name="options"/>, each on or off as it is installed.</summary>
     private static (string Name, byte[] Bytes) OptionsManifest(string id, params (string Id, bool On)[] options) =>
         (InstalledMods.ManifestFile, System.Text.Encoding.UTF8.GetBytes(
-            $"{{\"id\": \"{id}\", \"name\": \"{id}\", \"version\": \"1\", \"author\": \"\", \"game_versions\": \"\", \"options\": [{string.Join(", ", options.Select(option =>
+            $"{{\"id\": \"{id}\", \"name\": \"{id}\", \"author\": \"\", \"options\": [{string.Join(", ", options.Select(option =>
                 $"{{\"id\": \"{option.Id}\", \"name\": \"{option.Id}\", \"on\": {(option.On ? "true" : "false")}}}"))}]}}"));
 
     /// <summary>A zip of <paramref name="files"/>, each by its name in it, open to be read.</summary>

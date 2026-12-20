@@ -7,6 +7,34 @@
       </ManagedAssemblyToLink>
     </ItemGroup>
   </Target>
+  <!-- Mods have no versions (the owner's order, given more than once and last on 2026-12-19): each mod is one folder,
+       Mods/<id>/Release/, changed in place, and the game tells an update by git's hash of that folder. The build fails
+       where versions come back: a mod list naming versions, a folder named as a version within a mod's Release folder, a
+       mod's manifest or needs naming its version or game versions, or the classes of mods' data or recordings given one. -->
+  <Target Name="RefuseModVersions" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <_Repository>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</_Repository>
+      <_ModVersionKey>"(versions|version|game_versions|gameVersions)"\s*:</_ModVersionKey>
+      <_ModVersionMember>\b(Game)?Versions?\b\s*[{,)]</_ModVersionMember>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ModList Include="$(_Repository)/Mods/mods.json;$(_Repository)/Tests/TestFixtures/example-mod/mods.json" />
+      <_ModReleaseFile Include="$(_Repository)/Mods/*/Release/**/*;$(_Repository)/Tests/TestFixtures/example-mod/*/Release/**/*" />
+      <_ModOwnFile Include="@(_ModReleaseFile)" Condition=" '%(Filename)%(Extension)' == 'mod.json' or '%(Filename)%(Extension)' == 'needs.json' " />
+      <_ModDataClass Include="$(_Repository)/Shared/Core/Values/engine/content/ModManifestData.cs;$(_Repository)/Shared/Core/Values/game/menus/ModRepositoryData.cs;$(_Repository)/Engine/content/RecordedMod.cs;$(_Repository)/Engine/content/ModFailure.cs" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_ModReleasePaths>@(_ModReleaseFile->'%(FullPath)'->Replace('\', '/'))</_ModReleasePaths>
+    </PropertyGroup>
+    <Error Condition=" $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_ModList.FullPath)')), '$(_ModVersionKey)')) "
+           Text="%(_ModList.FullPath) gives a mod versions. Mods have no versions: a mod's files are its Release folder as it is." />
+    <Error Condition=" $([System.Text.RegularExpressions.Regex]::IsMatch('$(_ModReleasePaths)', '/Release/v?\d+(\.\d+)+/')) "
+           Text="A mod's Release folder holds a folder named as a version. Mods have no versions: Mods/&lt;id&gt;/Release/ holds the mod's files themselves." />
+    <Error Condition=" '@(_ModOwnFile)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_ModOwnFile.FullPath)')), '$(_ModVersionKey)')) "
+           Text="%(_ModOwnFile.FullPath) gives the mod a version or game versions. Mods have no versions." />
+    <Error Condition=" $([System.Text.RegularExpressions.Regex]::IsMatch($([System.IO.File]::ReadAllText('%(_ModDataClass.FullPath)')), '$(_ModVersionMember)')) "
+           Text="%(_ModDataClass.FullPath) gives mods a version. Mods have no versions." />
+  </Target>
   <!-- The ahead-of-time compiler hands the linker its runtime's libraries by unquoted paths, which a space in the path
        of the NuGet packages (a Windows user's folder) breaks apart. Each such library is quoted. -->
   <Target Name="QuoteNativeLibrariesWithSpaces" AfterTargets="SetupOSSpecificProps" Condition=" '$(GodotTargetPlatform)' == 'android' ">

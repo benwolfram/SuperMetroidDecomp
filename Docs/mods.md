@@ -10,8 +10,8 @@ ROM, leave them as they are.
 ## The MODS page
 
 On the title screen, choose **MODS**. The page reads what the repositories offer as it opens; on **INSTALLED**,
-**BROWSE** and **SEARCH**, a mod you have installed of which a newer version is offered shows an up arrow (↑) before
-its name.
+**BROWSE** and **SEARCH**, a mod you have installed of which an update is offered shows an up arrow (↑) before its
+name.
 
 - **INSTALLED** lists the mods you have installed, from the top of the order down, each **ON** or **OFF**. Choose one
   for its page:
@@ -23,13 +23,13 @@ its name.
   - **PREVIEWS**, for a mod with preview pictures, shows them over the whole screen. Confirm, tap, or press or swipe
     left and right for the next and the one before; cancel goes back.
   - **MOVE UP** and **MOVE DOWN** change its place in the order. A mod higher in the list wins over the mods below it.
-  - **UPDATE**, for a mod from a repository, installs the newest version there made for your game, if it is newer than
-    the one installed. A mod from a file has **READ AGAIN** in its place, which takes its files as they are now, for whoever is
+  - **UPDATE**, for a mod from a repository, installs it as it is there, if its files there are not the ones
+    installed. A mod from a file has **READ AGAIN** in its place, which takes its files as they are now, for whoever is
     making it.
   - **UNINSTALL** takes it away.
 - **BROWSE** lists every mod the repositories offer your game: the game's own repository, always, and those you add.
-  Choose one for its **DETAILS** and **PREVIEWS**, and **INSTALL** it, **UPDATE** it to a newer
-  version, or **UNINSTALL** it.
+  Choose one for its **DETAILS** and **PREVIEWS**, and **INSTALL** it, **UPDATE** it, or **UNINSTALL**
+  it.
 - **SEARCH** finds mods among them:
   - **SEARCH** asks for words, and finds the mods whose name, maker, description or a tag holds them. Type them and press
     Enter; Escape, or cancel on a controller, puts the asking away.
@@ -45,8 +45,7 @@ its name.
   ([Samus sprite sets](samus-sprites.md)); or an MSU-1 music pack, as its zip or as any one of its tracks (`.pcm`), which
   brings the rest of its folder ([Custom music](custom-music.md)).
 
-A mod's **DETAILS** give its version and maker, the game versions it is made for, the repository it is from, whether it
-changes play, its tags, and what it does.
+A mod's **DETAILS** give its maker, the repository it is from, whether it changes play, its tags, and what it does.
 
 A mod installed under the same id as one already installed takes its place, keeping its place in the order and whether
 it is switched on. If a mod cannot be installed, the page says why, and what was installed stays as it was. Nothing is
@@ -94,23 +93,6 @@ is one of these, and only those parts stay on under TAS SYNC:
 - control schemes (`controls/`), though TAS SYNC plays by CLASSIC.
 
 A mod's details say CHANGES PLAY of a mod with any part that holds anything else.
-
-## Game versions
-
-A mod says which game versions it is made for as NuGet writes a range of versions:
-
-| Range | Game versions |
-| --- | --- |
-| `1.5.0` | 1.5.0 and every later one |
-| `[1.5.0, 2.0.0)` | from 1.5.0, up to but not 2.0.0 |
-| `[1.5.0, 2.0.0]` | from 1.5.0 to 2.0.0 |
-| `(, 2.0.0]` | up to 2.0.0 |
-| `[1.5.0]` | 1.5.0 alone |
-
-A square bracket takes its end in, and a round one leaves it out. A test version comes before its release, so
-`1.5.0-test.3` is before `1.5.0`: write `1.5.0-test` to take in 1.5.0's test versions too. **BROWSE** offers each mod at
-its newest version made for your game, and **IMPORT** installs only a mod made for it. A game you built yourself has no
-version, and takes every mod.
 
 ## Making mods
 

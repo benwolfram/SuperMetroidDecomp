@@ -42,9 +42,7 @@ Make a folder named `hopper`, and in it `mod.json`, which says what the mod is:
 {
   "id": "hopper",
   "name": "Hopper",
-  "version": "1.0.0",
   "description": "A new enemy at the Landing Site.",
-  "game_versions": "2.1.0-unstable",
   "api": 1
 }
 ```

@@ -15,24 +15,24 @@ namespace Game.Menus;
 /// <summary>
 /// The page of mods (#4860), MODS on the title's own menu, a mod manager in the look of the Godot game's own menus
 /// (<see cref="OptionsMenuLook"/>): INSTALLED, BROWSE, SEARCH, REPOSITORIES, IMPORT and BACK. It reads what the
-/// repositories offer as it opens, beside it, and on INSTALLED, BROWSE and SEARCH marks a mod installed of which a newer
-/// version is offered with an up arrow before its name (#4904).
+/// repositories offer as it opens, beside it, and on INSTALLED, BROWSE and SEARCH marks a mod installed of which an update
+/// is offered, its files in the repository not those installed, with an up arrow before its name (#4904).
 /// <list type="bullet">
 /// <item>INSTALLED lists the mods installed (<see cref="InstalledMods"/>) in the player's order, each switched ON or OFF.
 /// A mod chosen shows its rows: to switch it, to switch each of its options (#4859), named as the mod names
 /// them, what each does said beneath while the cursor is on it, to move it in the order, update it from the repository
 /// it came from, and uninstall it.</item>
 /// <item>BROWSE lists every mod the repositories offer the running game (<see cref="ModRepository"/>): the project's own,
-/// always, and those the player added. A mod chosen shows its rows: INSTALL, UPDATE where a newer version than the one
-/// installed is offered, and UNINSTALL.</item>
+/// always, and those the player added. A mod chosen shows its rows: INSTALL, UPDATE where an update of the one installed is
+/// offered, and UNINSTALL.</item>
 /// <item>SEARCH finds among them the mods whose name, maker, id, description or a tag holds what is typed (SEARCH FOR), and
 /// those with one tag (TAG), listing none until either is given.</item>
 /// <item>REPOSITORIES lists the repositories, and adds and removes the player's.</item>
 /// <item>A mod's page, installed or offered, has its rows alone. DETAILS shows its details on a page of their own, a page
-/// at a time (MORE): its version and maker, the game versions it is made for, its repository, that it changes play, its
+/// at a time (MORE): its maker, its repository, that it changes play, its
 /// tags and what it does. PREVIEWS shows its preview pictures one at a time over the whole screen, as they are or enlarged a whole number
 /// of times, the next on a press, a tap or a swipe, a mod offered's downloaded as they are asked for.</item>
-/// <item>IMPORT opens the system's file chooser for a mod's archive (a zip) made for the running game, a RetroArch shader
+/// <item>IMPORT opens the system's file chooser for a mod's archive (a zip), a RetroArch shader
 /// pack's zip as it is downloaded (#4884) or a single shader file (#4885), each made into a mod of its own
 /// (<see cref="ShaderImport"/>), or a SpriteSomething sprite sheet (a PNG), which is made into a sprite set and
 /// installed as a mod of its own.</item>
@@ -138,7 +138,7 @@ public partial class ModsMode(string? opens = null) : GameMode
     private Row[] _shown = [];
     private int _row;
 
-    /// <summary>The version of the game running; null for a developer's build, which every mod is made for.</summary>
+    /// <summary>The version of the game running, which says which branch of the project's own repository its mods are read from; null for a developer's build.</summary>
     private NuGetVersion? _running;
 
     /// <summary>The mods the repositories offer, once read; null until they are, and again when the repositories change.</summary>
@@ -146,7 +146,7 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// The reading of the mods the repositories offer, begun as the page opens and again as the repositories change, run
-    /// beside the page: INSTALLED marks the mods with a newer version as it ends, and BROWSE and SEARCH wait on it. Null
+    /// beside the page: INSTALLED marks the mods with an update as it ends, and BROWSE and SEARCH wait on it. Null
     /// while none is under way.
     /// </summary>
     private Task<IReadOnlyList<RepositoryMod>>? _reading;
@@ -564,17 +564,16 @@ public partial class ModsMode(string? opens = null) : GameMode
             return;
         }
 
-        NuGetVersion? running = _running;
         Begin(Then(Task.Run(() =>
         {
             using (chosen)
-                return Mods.Install(folder => MakeOf(chosen, address, file, name, running, folder));
+                return Mods.Install(folder => MakeOf(chosen, address, file, name, folder));
         }), Took));
     }
 
     /// <summary>Makes the mod of what <paramref name="chosen"/> holds, the file <paramref name="file"/> at <paramref name="address"/>, in <paramref name="folder"/>.</summary>
-    /// <exception cref="InvalidDataException">It holds nothing a mod is made of, or is not made for the running game.</exception>
-    private static void MakeOf(Stream chosen, string address, string file, string name, NuGetVersion? running, string folder)
+    /// <exception cref="InvalidDataException">It holds nothing a mod is made of.</exception>
+    private static void MakeOf(Stream chosen, string address, string file, string name, string folder)
     {
         byte[] Whole()
         {
@@ -608,7 +607,6 @@ public partial class ModsMode(string? opens = null) : GameMode
         if (InstalledMods.HoldsManifest(archive))
         {
             InstalledMods.Unpack(archive, folder);
-            MadeFor(InstalledMods.ManifestOf(File.ReadAllText(Path.Combine(folder, InstalledMods.ManifestFile))), running);
         }
         else if (MusicPackImport.IsPack(archive))
         {
@@ -618,28 +616,6 @@ public partial class ModsMode(string? opens = null) : GameMode
         {
             ShaderImport.MakeOfPack(archive, name, folder);
         }
-    }
-
-    /// <summary>
-    /// Checks that the mod <paramref name="manifest"/> describes gives its version as NuGet writes one, and is made for a
-    /// game of version <paramref name="running"/>.
-    /// </summary>
-    /// <exception cref="InvalidDataException">Its version is not a version, its game versions are not a range, or they do not take that version in.</exception>
-    private static void MadeFor(Rebirth.Values.ModManifestData manifest, NuGetVersion? running)
-    {
-        VersionRange range;
-        try
-        {
-            NuGetVersion.Parse(manifest.Version);
-            range = VersionRange.Parse(manifest.GameVersions);
-        }
-        catch (FormatException wrong)
-        {
-            throw new InvalidDataException($"The mod's {InstalledMods.ManifestFile} is wrong: {wrong.Message}", wrong);
-        }
-
-        if (!range.Takes(running))
-            throw new InvalidDataException($"{manifest.Name} is made for game versions {range}, not {running}.");
     }
 
     /// <summary>
@@ -698,7 +674,7 @@ public partial class ModsMode(string? opens = null) : GameMode
     }
 
     /// <summary>What is said of a mod installed.</summary>
-    private string Installed(InstalledMod mod) => Session.Text.Get("mods_installed", ("name", NameOf(mod.Manifest)), ("version", mod.Manifest.Version.ToUpperInvariant()));
+    private string Installed(InstalledMod mod) => Session.Text.Get("mods_installed", ("name", NameOf(mod.Manifest)));
 
     /// <summary>Begins <paramref name="work"/>, saying so until it ends.</summary>
     private void Begin(Task<Action> work)
@@ -772,10 +748,10 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// The rows of a mod offered: DETAILS, and PREVIEWS where it has them; INSTALL where none of its id is installed;
-    /// else INSTALL where the one installed cannot be read (#5113), UPDATE where it is newer, and UNINSTALL.
+    /// else INSTALL where the one installed cannot be read (#5113), UPDATE where it is an update of it, and UNINSTALL.
     /// </summary>
     private Row[] OfferedRows(RepositoryMod offered) => InstalledAs(offered.Id) is { } installed
-        ? [.. AboutRows(offered.Manifest), .. installed.Unread is not null ? [new Row(Act.Install)] : NewerThan(offered, installed) ? [new Row(Act.Update)] : Array.Empty<Row>(), new(Act.Uninstall), new(Act.Back)]
+        ? [.. AboutRows(offered.Manifest), .. installed.Unread is not null ? [new Row(Act.Install)] : IsUpdate(offered, installed) ? [new Row(Act.Update)] : Array.Empty<Row>(), new(Act.Uninstall), new(Act.Back)]
         : [.. AboutRows(offered.Manifest), new(Act.Install), new(Act.Back)];
 
     /// <summary>The pages of its own <paramref name="mod"/> gives, while it is on, by their data files (#4979).</summary>
@@ -791,23 +767,23 @@ public partial class ModsMode(string? opens = null) : GameMode
         .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>
-    /// Whether <paramref name="offered"/> is newer than <paramref name="installed"/>, the mod of its id: never where that
+    /// Whether <paramref name="offered"/> is an update of <paramref name="installed"/>, the mod of its id: never where that
     /// one came from another repository, or from none.
     /// </summary>
-    private static bool NewerThan(RepositoryMod offered, InstalledMod installed) =>
-        string.Equals(installed.Manifest.Source, offered.Repository, StringComparison.OrdinalIgnoreCase) && offered.IsNewerThan(installed);
+    private static bool IsUpdate(RepositoryMod offered, InstalledMod installed) =>
+        string.Equals(installed.Manifest.Source, offered.Repository, StringComparison.OrdinalIgnoreCase) && offered.Updates(installed);
 
-    /// <summary>A mod installed as INSTALLED lists it: marked where a newer version of it is offered, of the mods offered read so far.</summary>
+    /// <summary>A mod installed as INSTALLED lists it: marked where an update of it is offered, of the mods offered read so far.</summary>
     private string Listed(InstalledMod installed) =>
-        Listed(NameOf(installed.Manifest), SwitchNameLetters, (_offered ?? []).Any(offered => offered.Id == installed.Id && NewerThan(offered, installed)));
+        Listed(NameOf(installed.Manifest), SwitchNameLetters, (_offered ?? []).Any(offered => offered.Id == installed.Id && IsUpdate(offered, installed)));
 
-    /// <summary>A mod offered as BROWSE and SEARCH list it: marked where it is a newer version of a mod installed.</summary>
+    /// <summary>A mod offered as BROWSE and SEARCH list it: marked where it is an update of a mod installed.</summary>
     private string Listed(RepositoryMod offered) =>
-        Listed(NameOf(offered.Manifest), WideLetters, InstalledAs(offered.Id) is { } installed && NewerThan(offered, installed));
+        Listed(NameOf(offered.Manifest), WideLetters, InstalledAs(offered.Id) is { } installed && IsUpdate(offered, installed));
 
     /// <summary>
     /// A mod's name <paramref name="name"/> as its row lists it, in <paramref name="letters"/> letters: marked with an up
-    /// arrow where a newer version of it is offered (#4904), the name shortened to leave the mark its room.
+    /// arrow where an update of it is offered (#4904), the name shortened to leave the mark its room.
     /// </summary>
     private string Listed(string name, int letters, bool updateOffered)
     {
@@ -913,15 +889,16 @@ public partial class ModsMode(string? opens = null) : GameMode
         }
     }
 
-    /// <summary>A mod installed's version and maker, and that it changes play, where it does; or that it is wrong and so is not laid, though it is on.</summary>
-    private string Described(InstalledMod mod) => mod.Unread is not null || Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id) ? Session.Text.Get("mods_set_aside") : mod.ChangesPlay ? $"{About(mod.Manifest)} {Session.Text.Get("mods_changes_play")}" : About(mod.Manifest);
+    /// <summary>A mod installed's maker, and that it changes play, where it does; or that it is wrong and so is not laid, though it is on.</summary>
+    private string Described(InstalledMod mod) => mod.Unread is not null || Mods.AllSetAside.Any(wrong => wrong.Mod == mod.Id) ? Session.Text.Get("mods_set_aside")
+        : Joined(About(mod.Manifest), mod.ChangesPlay ? Session.Text.Get("mods_changes_play") : "");
 
-    /// <summary>A mod's version, and its maker where it names one.</summary>
-    private string About(Rebirth.Values.ModManifestData manifest)
-    {
-        string about = Session.Text.Get("mods_version", ("version", manifest.Version.ToUpperInvariant()));
-        return manifest.Author is { Length: > 0 } author ? $"{about} {Session.Text.Get("mods_author", ("author", author.ToUpperInvariant()))}" : about;
-    }
+    /// <summary>A mod's maker, where it names one; nothing where it does not.</summary>
+    private string About(Rebirth.Values.ModManifestData manifest) =>
+        manifest.Author is { Length: > 0 } author ? Session.Text.Get("mods_author", ("author", author.ToUpperInvariant())) : "";
+
+    /// <summary><paramref name="words"/> one after another, a space between each two, those that are nothing left out.</summary>
+    private static string Joined(params string[] words) => string.Join(" ", words.Where(each => each.Length > 0));
 
     /// <summary>The words a row is named by.</summary>
     private string RowWords(Row row) => row.Act switch
@@ -955,7 +932,7 @@ public partial class ModsMode(string? opens = null) : GameMode
 
     /// <summary>
     /// What a row shows beside its name: whether a mod installed, or an option of it, is switched on; what was searched
-    /// for, and the tag. A mod offered shows none, its name taking the row: that it is installed, or that a newer version
+    /// for, and the tag. A mod offered shows none, its name taking the row: that it is installed, or that an update of it
     /// is, is said beneath it (<see cref="ShowLines"/>).
     /// </summary>
     private string? ValueOf(Row row) => row.Act switch
@@ -971,14 +948,16 @@ public partial class ModsMode(string? opens = null) : GameMode
     private static string Key(Row row) => row.Key ?? throw new InvalidOperationException($"A row {row.Act} names nothing.");
 
     /// <summary>
-    /// The details of the mod whose DETAILS are shown, in lines that fit: its version and maker, the game versions it is
-    /// made for, the repository it is from, that it changes play (which TAS SYNC sets aside) where it is installed and
-    /// does, its tags, and, after a line left empty, what it does.
+    /// The details of the mod whose DETAILS are shown, in lines that fit: its maker, the repository it is from, that it
+    /// changes play (which TAS SYNC sets aside) where it is installed and does, its tags, and, after a line left empty, what
+    /// it does.
     /// </summary>
     private IReadOnlyList<string> DetailsWords()
     {
         Rebirth.Values.ModManifestData manifest = ManifestShown() ?? throw new InvalidOperationException("A mod's details are of no mod.");
-        var lines = new List<string> { About(manifest), Session.Text.Get("mods_game_versions", ("versions", manifest.GameVersions.ToUpperInvariant())) };
+        var lines = new List<string>();
+        if (About(manifest) is { Length: > 0 } maker)
+            lines.Add(maker);
         if (manifest.Source is { } source)
             lines.AddRange(OptionsMenuLook.Wrapped(Session.Text.Get("mods_source", ("repository", source.ToUpperInvariant())), DetailLetters));
         if (_from == Page.InstalledMod && Mods.Find(KeyShown()).ChangesPlay)
@@ -1108,8 +1087,8 @@ public partial class ModsMode(string? opens = null) : GameMode
     }
 
     /// <summary>
-    /// Writes beneath the rows what was last said, or else what the cursor's row is: of a mod listed, its version and
-    /// maker; of an option, what it does; of a repository, its name whole, and that the project's is the default; on a list with nothing in it, that it
+    /// Writes beneath the rows what was last said, or else what the cursor's row is: of a mod listed, its maker; of an
+    /// option, what it does; of a repository, its name whole, and that the project's is the default; on a list with nothing in it, that it
     /// has nothing.
     /// </summary>
     private void ShowLines()
@@ -1124,7 +1103,7 @@ public partial class ModsMode(string? opens = null) : GameMode
             Act.OpenInstalled => Described(Mods.Find(Key(row))),
             Act.SwitchOption => OptionOf(row).Description?.ToUpperInvariant(),
             Act.OpenOffered => OfferedOf(Key(row)) is var offered && InstalledAs(offered.Id) is { } installed
-                ? $"{About(offered.Manifest)} {Session.Text.Get(NewerThan(offered, installed) ? "mods_update" : "mods_installed_list")}"
+                ? Joined(About(offered.Manifest), Session.Text.Get(IsUpdate(offered, installed) ? "mods_update" : "mods_installed_list"))
                 : About(offered.Manifest),
             Act.OpenRepository => IsProject(row.Key) ? $"{Key(row).ToUpperInvariant()} {Session.Text.Get("mods_default")}" : Key(row).ToUpperInvariant(),
             _ when _page == Page.Installed && Mods.All.Count == 0 => Session.Text.Get("mods_none"),

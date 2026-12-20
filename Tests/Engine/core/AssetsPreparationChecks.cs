@@ -57,7 +57,7 @@ public sealed class AssetsPreparationChecks
             using (var zip = new System.IO.Compression.ZipArchive(bytes, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
             {
                 using (var manifest = new StreamWriter(zip.CreateEntry(InstalledMods.ManifestFile).Open()))
-                    manifest.Write("{\"id\": \"pack\", \"name\": \"Pack\", \"version\": \"1\", \"author\": \"\", \"game_versions\": \"\"}");
+                    manifest.Write("{\"id\": \"pack\", \"name\": \"Pack\", \"author\": \"\"}");
                 using (var track = zip.CreateEntry("music/hum.pcm").Open())
                     track.Write("MSU1"u8);
             }

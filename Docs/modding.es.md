@@ -82,10 +82,8 @@ mi-mod/
 {
   "id": "mi-mod",
   "name": "Mi mod",
-  "version": "1.0.0",
   "author": "Yo",
   "description": "Samus salta más alto en el agua, y flota como en la luna si quieres.",
-  "game_versions": "[1.5.0, 1.6.0)",
   "source": "yo/mis-mods",
   "tags": ["physics", "water"],
   "previews": ["previews/1.png", "previews/2.png"],
@@ -99,22 +97,20 @@ mi-mod/
 | --- | --- | --- |
 | `id` | obligatoria | Por lo que se conoce el mod: letras minúsculas, cifras, `-` y `_`, empezando por una letra o una cifra. Un mod instalado con un id ya instalado ocupa su lugar. |
 | `name` | obligatoria | Su nombre, como lo muestra la página MODS. |
-| `version` | obligatoria | Su versión, escrita como la escribe NuGet: `1.0.0`, `1.2.0-test.1`. |
 | `author` | | Quién lo hizo. |
 | `description` | | Lo que hace. |
-| `game_versions` | obligatoria | Las [versiones del juego](#versiones-del-juego) para las que está hecho. |
-| `source` | | El repositorio de GitHub, `propietario/repositorio`, cuya carpeta `Mods` lo lleva, para que **UPDATE** encuentre allí versiones más nuevas. El juego la escribe para un mod instalado desde un repositorio. |
+| `source` | | El repositorio de GitHub, `propietario/repositorio`, cuya carpeta `Mods` lo lleva, para que **UPDATE** lo encuentre allí. El juego la escribe para un mod instalado desde un repositorio. |
 | `tags` | | Palabras por las que se encuentra. |
 | `previews` | | Sus imágenes de vista previa. |
 | `options` | | Sus [opciones](#opciones). |
-| `requires` | | Los mods que necesita activados, cada uno por su id con las versiones que sirven: `{ "base-mod": "1.2.0" }`, un rango como el de `game_versions`. Desde la versión 2.1.0 del juego. |
+| `requires` | | Los mods que necesita activados, por sus ids: `["base-mod"]`. Desde la versión 2.1.0 del juego. |
 | `conflicts` | | Los mods que no pueden estar a su lado, por sus ids: `["other-mod"]`. Desde la 2.1.0. |
 | `api` | | Para un mod con [código](modding-new-things.es.md#código): la versión de lo que el juego le ofrece para la que está escrito, `1`. |
 
 ## Descripciones, etiquetas y vistas previas
 
-- **Descripción.** Los **DETAILS** de un mod muestran su descripción entera, tras su versión, su autor y sus
-  etiquetas, una página cada vez.
+- **Descripción.** Los **DETAILS** de un mod muestran su descripción entera, tras su autor y sus etiquetas, una
+  página cada vez.
 - **Etiquetas.** Los **DETAILS** de un mod enumeran sus etiquetas, **SEARCH** encuentra un mod por ellas, y **TAG** en
   SEARCH encuentra los mods con una de ellas. Da cada etiqueta una vez; las mayúsculas no cuentan.
 - **Vistas previas.** Imágenes PNG del mod, por sus rutas en él, que **PREVIEWS** muestra una a una sobre toda la
@@ -163,22 +159,6 @@ aspecto o de sonido, y sigue activa con TAS SYNC, cuando todos sus archivos son 
 Un mod con cualquier otra parte muestra CHANGES PLAY entre sus detalles. Para que los jugadores conserven el aspecto de
 un mod con TAS SYNC, pon lo que cambia el juego en una opción.
 
-## Versiones del juego
-
-`game_versions` es un rango de versiones como lo escribe NuGet:
-
-| Rango | Versiones del juego |
-| --- | --- |
-| `1.5.0` | la 1.5.0 y todas las posteriores |
-| `[1.5.0, 2.0.0)` | desde la 1.5.0 hasta la 2.0.0, sin incluirla |
-| `[1.5.0, 2.0.0]` | desde la 1.5.0 hasta la 2.0.0 |
-| `(, 2.0.0]` | hasta la 2.0.0 |
-| `[1.5.0]` | solo la 1.5.0 |
-
-Un corchete incluye su extremo, y un paréntesis lo deja fuera. Una versión de prueba va antes que su lanzamiento, así que
-`1.5.0-test.3` va antes que `1.5.0`: escribe `1.5.0-test` para incluir también las versiones de prueba de la 1.5.0. Un
-juego que hayas compilado tú no tiene versión, y acepta cualquier mod.
-
 ## Probarlo
 
 Comprime la carpeta del mod en un zip, con `mod.json` en la raíz del zip o en la raíz de su única carpeta, e
@@ -196,17 +176,15 @@ lo añaden en **REPOSITORIES** de BROWSE como `propietario/repositorio`.
 Mods/
 ├── mods.json
 └── mi-mod/
-    ├── 1.0.0/
-    │   ├── samus/
-    │   │   └── samus.json
-    │   └── previews/
-    │       └── 1.png
-    └── 1.1.0/
-        └── ...
+    └── Release/
+        ├── samus/
+        │   └── samus.json
+        └── previews/
+            └── 1.png
 ```
 
-`Mods/mods.json`, el manifiesto de versiones del repositorio, nombra cada mod por su id, con cada versión suya y las
-versiones del juego para las que está hecha. Los archivos de una versión están en `Mods/<id>/Release/<versión>/`. Lo demás que se guarde en `Mods/<id>/`,
+`Mods/mods.json`, la lista de mods del repositorio, nombra cada mod por su id. Un mod no tiene versiones: sus archivos
+están en `Mods/<id>/Release/`, y los jugadores los reciben tal como están allí. Lo demás que se guarde en `Mods/<id>/`,
 junto a `Release`, como las herramientas y las pruebas del mod, nunca se descarga.
 
 ```json
@@ -216,10 +194,6 @@ junto a `Release`, como las herramientas y las pruebas del mod, nunca se descarg
       "name": "Mi mod",
       "author": "Yo",
       "description": "Samus salta más alto en el agua.",
-      "versions": {
-        "1.0.0": "[1.5.0, 1.6.0)",
-        "1.1.0": "1.6.0"
-      },
       "tags": ["physics", "water"],
       "previews": ["previews/1.png"],
       "options": []
@@ -228,21 +202,21 @@ junto a `Release`, como las herramientas y las pruebas del mod, nunca se descarg
 }
 ```
 
-Las claves son las del manifiesto, salvo `versions`, que ocupa el lugar de `version` y `game_versions`. `requires`, `conflicts` y
-`api` no se dan aquí, donde un juego anterior a la versión 2.1.0 los rechazaría, sino en un archivo `needs.json` en la raíz de la
-carpeta de cada versión que los tenga: `{ "api": 1, "requires": { "base-mod": "1.2.0" } }`. Las `previews`
-son rutas en la carpeta de cada versión. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
+Las claves son las del manifiesto. `requires`, `conflicts` y `api` no se dan aquí, sino en un archivo `needs.json` en la
+raíz de la carpeta `Release`, si el mod los tiene: `{ "api": 1, "requires": ["base-mod"] }`. Las `previews` son rutas en
+la carpeta `Release`. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
 con `source` el repositorio.
 
 El juego lee el repositorio en su commit más reciente. El repositorio del propio proyecto se lee en la rama de la que salió
 el juego del jugador: una versión publicada en su rama de versión (`release/vX.Y.0` para cada X.Y.Z), una versión
-inestable en main. La carpeta de una versión no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece
-cada mod en su versión más reciente hecha para el juego del jugador, y **UPDATE** instala una más nueva.
+inestable en main. Una carpeta `Release` no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece cada
+mod, y **UPDATE** lo instala de nuevo donde sus archivos en el repositorio no son los instalados, lo que el juego sabe por
+el hash de git de su carpeta `Release`.
 
 ## Compartirlo como archivo
 
 Para compartir un mod como archivo, comprime su carpeta como para [probarlo](#probarlo). Dale un `source` para que
-**UPDATE** encuentre versiones más nuevas en tu repositorio.
+**UPDATE** lo encuentre en tu repositorio.
 
 ## Tipos de mods
 
@@ -295,8 +269,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 
 - **Example** hace cada cosa que un mod puede hacer, para leerlo y copiar de él: en **New Things**, una sala tras el Lugar de
   Aterrizaje con un enemigo y un objeto nuevos, todo datos; en **Rules**, decisiones y una regla, todo datos; en **Code**, un jefe en
-  su arena, con sus disparos, un ascensor que lleva a Samus, un final, una forma de jugar y una página de consejos. Su versión 1.0.0
-  cambia un texto.
+  su arena, con sus disparos, un ascensor que lleva a Samus, un final, una forma de jugar y una página de consejos.
 - **Super Metroid Redux** está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Classic Booster** (colocada también sobre la física: el parche opcional de Redux que
   devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
@@ -315,8 +288,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   ensancha; y, desde la versión 2.1.0 del juego, como 2 su `xray_swing_step`, cuánto gira el cono cada
   actualización (`samus/samus.json`). Gunship Landing da, desde la versión 2.1.0 del juego, el
   `descent_slows_above` de la nave (`objects/gunship.json`), cuántos píxeles por encima de donde se posa la nave que
-  baja a aterrizar pasa de 4.5 píxeles por actualización a 2.5, como 373 en lugar de los 351 del cartucho; las versiones
-  anteriores del mod llevan la opción vacía. Door Speed, desde la versión
+  baja a aterrizar pasa de 4.5 píxeles por actualización a 2.5, como 373 en lugar de los 351 del cartucho. Door Speed, desde la versión
   2.1.0 del juego, da el ritmo del paso por cada puerta (`rooms/door_passage.json`): su `scroll_step` de 8
   píxeles por actualización en lugar de los 4 del cartucho, así que el desplazamiento tarda la mitad de las
   actualizaciones y lleva a Samus el doble de lejos en cada una, y su `fade_parts` de 6 en lugar de 12, así que cada
@@ -330,12 +302,9 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   una, así que se cierra sin oírse, con su sonido pedido mientras la sala aún aparece; una tapa azul, una que vuelve
   como azul una vez abierta y una roja que mira a la izquierda, a la derecha o abajo muestran su hueco despejado durante
   ocho y se cierran al ritmo del cartucho, una roja que mira a la izquierda o a la derecha con el sonido de la escotilla
-  de la nave (`sound:` en su paso); la tapa roja que mira arriba se cierra como la del cartucho. Las versiones
-  anteriores del mod llevan las tapas de la opción, sus tapas rojas cerrándose con el sonido propio de la puerta, y
-  ningún paso. Message Boxes, desde la versión 2.1.0 del juego, da el `message_hold_updates` de cada objeto
+  de la nave (`sound:` en su paso); la tapa roja que mira arriba se cierra como la del cartucho. Message Boxes, desde la versión 2.1.0 del juego, da el `message_hold_updates` de cada objeto
   (`items/<objeto>.json`), cuántas actualizaciones se mantiene su mensaje antes de que una pulsación lo cierre, como 32
-  en lugar de los 360 del cartucho ($85:8491); los mensajes de una estación conservan los suyos. Las versiones
-  anteriores del mod llevan la opción vacía. Equipment Page, desde la versión 2.1.0 del juego, pone dos
+  en lugar de los 360 del cartucho ($85:8491); los mensajes de una estación conservan los suyos. Equipment Page, desde la versión 2.1.0 del juego, pone dos
   `panels` en la página de equipo (`pause/pause.json`): la parte de los lugares de objetos del mundo cuyos objetos ella
   ha encontrado, como `045.0%`, en un recuadro titulado ITEMS sobre el recuadro de reservas, y el tiempo que lleva
   jugado, como `01:23:45`, en un recuadro titulado TIME sobre el recuadro del traje. Sus palabras escriben las cifras del
@@ -345,27 +314,23 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   que sí a la decisión `suit_search_reaches_last` (`decisions.json`), así que una búsqueda hacia abajo por los trajes de
   algo que tiene, al moverse a la derecha desde los rayos o sus reservas o hacia abajo por la columna, sigue más allá de
   un Spring Ball que no tiene hasta el Screw Attack, donde la del cartucho se queda a un lugar y va a las botas o no se
-  mueve ($82:B4C4, `CPX #$000A` en lugar del `#$000C` de Redux). Las versiones anteriores del mod llevan la opción
-  vacía. Clear Time, desde la versión 2.1.0 del juego, hace que el tiempo de la partida del final muestre
+  mueve ($82:B4C4, `CPX #$000A` en lugar del `#$000C` de Redux). Clear Time, desde la versión 2.1.0 del juego, hace que el tiempo de la partida del final muestre
   los segundos de juego tras los minutos (`cinematics/ending.json`): sus `clear_time_figures` dicen las `words`
   `ending_time_to_the_second`, horas, minutos y segundos, y ponen (`put_up`) juntas las dos cifras de cada número en los
   cinco pasos del cartucho (2, 1, 2, 1, 2), y las
   palabras y las cifras más a la izquierda para dejar sitio, el `ending_clear_time` de `result_texts` en la `x` 48 en
-  lugar de la 64 del cartucho y `clear_time_figures` en la `x` 144 en lugar de la 152. Las versiones anteriores del mod
-  llevan la opción vacía. Item Sounds, desde la versión 2.1.0 del juego, da a cada tanque de expansión
+  lugar de la 64 del cartucho y `clear_time_figures` en la `x` 144 en lugar de la 152. Item Sounds, desde la versión 2.1.0 del juego, da a cada tanque de expansión
   (`items/<objeto>.json`: el tanque de energía, el de reserva y los de misiles, supermisiles y superbombas) el `sound`
   `samus_charged_plasma` y un `fanfare` vacío, así que la música de la sala sigue sonando, pero devuelve en el
   `in_shell` de los tanques de misiles, supermisiles y superbombas, cómo se oye uno en una bola chozo, el `sound` vacío
   del cartucho y su `fanfare` `item_fanfare`, ya que Redux deja esos tres como estaban; y a los cuadros de mensaje
   (`messages/box.json`) un `silences_sounds` falso, así que un cuadro deja sonar los sonidos, y un
-  `fanfare_silences_sounds` verdadero, así que los sonidos se siguen parando con una fanfarria. Las versiones anteriores
-  del mod llevan la opción vacía. Fireflea X-ray responde, desde la versión 2.1.0 del juego, que sí a dos
+  `fanfare_silences_sounds` verdadero, así que los sonidos se siguen parando con una fanfarria. Fireflea X-ray responde, desde la versión 2.1.0 del juego, que sí a dos
   decisiones (`decisions.json`). Por `scope_shows_rock_behind`, en cualquier sala cuyos bloques ve, el visor de rayos
   X muestra dentro de su cono, bajo los tiles de la sala, los fondos que se desplazan con la sala, la roca que la sala
   dibuja detrás de sí. Por `scope_sees_through_darkened_rooms` ve también los bloques ocultos de una sala que oscurecen sus Firefleas, levanta su
   oscuridad mientras mira y oscurece la sala fuera de su cono, como en cualquier otra sala. El del cartucho no muestra
-  ningún fondo en su cono y no ve ningún bloque en una sala de Firefleas. Las versiones anteriores del mod llevan la
-  opción vacía. Power Bomb Reveal da como `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
+  ningún fondo en su cono y no ve ningún bloque en una sala de Firefleas. Power Bomb Reveal da como `bomb` y `power_bomb` el `hidden_until` de los bloques de Super Misil
   (`blocks/shot_block_respawning_super_missile_block.json` y `blocks/shot_block_permanent_super_missile_block.json`), de
   los bloques que se desmoronan (`blocks/special_respawning_crumble1x1.json` y los otros siete
   `blocks/special_*_crumble*.json`) y de los bloques de Speed Booster (`blocks/special_respawning_speed_block.json`,
@@ -373,23 +338,22 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   explosión de una Power Bomb muestra uno oculto por lo que es, como la de una bomba, y lo deja entero. La del cartucho
   los deja ocultos: sus preparaciones ($84:CF67 y $84:CFA0) guardan solo la reacción a una bomba. El cambio de Redux a
   la preparación de los bloques que se desmoronan y de Speed Booster ($84:CFA9) sale de ella antes de tiempo, así que
-  guarda la reacción a cualquier explosión. Las versiones anteriores del mod llevan la opción vacía. Missile Station da,
+  guarda la reacción a cualquier explosión. Missile Station da,
   desde la versión 2.1.0 del juego, como `missiles`, `super_missiles` y `power_bombs` los `refills` de la
   estación de misiles (`objects/missile_station.json`), así que llena los tres a la vez al terminar, donde la del
   cartucho llena solo los misiles, y como true su `works_when_full`, así que la toma, trabaja y dice que ha terminado
-  aunque esté llena, donde la del cartucho la rechaza en cuanto sus misiles están llenos. Las versiones anteriores del
-  mod llevan la opción vacía. Save Refill da, desde la versión 2.1.0 del juego, los `fills_before_asking` de
+  aunque esté llena, donde la del cartucho la rechaza en cuanto sus misiles están llenos. Save Refill da, desde la versión 2.1.0 del juego, los `fills_before_asking` de
   la estación de guardado (`objects/save_station.json`): antes de preguntar si guardar la retiene y llena su `energy` y
   su `reserve_energy` de 5 en 5 por actualización y sus `missiles`, `super_missiles` y `power_bombs` de 2 en 2, sin
   pasar del máximo, y pregunta cuando todo está lleno, así que la partida guardada lo conserva lleno. La estación del
-  cartucho no llena nada. Las versiones anteriores del mod llevan la opción vacía. Skip Ceres, desactivada salvo que se
+  cartucho no llena nada. Skip Ceres, desactivada salvo que se
   elija, da, desde la versión 2.1.0 del juego, dónde empieza una partida nueva
   (`menus/new_game.json`): su `opening` false, su `room` y su `entry_point` la nave de Samus en el Landing Site, y
   `saved_first` true. Elegida su dificultad, una partida nueva no tiene introducción ni Ceres, sino que se guarda
   en el acto en la nave, muestra ese lugar en su mapa y se retoma desde allí como una
   partida guardada en la nave, como el START GAME de Redux manda una partida nueva a la primera estación de carga de
   Crateria por el camino de depuración del cartucho ($82:EEB7). En el cartucho se ve la introducción y ella
-  empieza en Ceres. Las versiones anteriores del mod llevan la opción vacía. Tourian Doors, el Fixed Tourian Unlocked
+  empieza en Ceres. Tourian Doors, el Fixed Tourian Unlocked
   Doors de Redux, da, desde la versión 2.1.0 del juego, una regla (`rules.json`) que en el momento
   `baby_metroid_let_go`, cuando el Metroid bebé ha dejado a Samus con menos de 2 de energía y la suelta, registra
   `baby_metroid_let_samus_go`, donde Redux marca el bit del Torizo de Tourian ($A9:F29A); y hace de las puertas derechas
@@ -400,8 +364,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   marca un evento ($8F:E9A0), así que desde entonces esa sala no tiene Metroid bebé ni el Sidehopper que este deja seco,
   y en ella y en las dos salas anteriores suena la música de Tourian ($8F:DC45, $8F:DCDD, $8F:E9A8). Las
   del juego dejan esas puertas azules, para que una partida guardada antes de Mother Brain nunca quede encerrada
-  (#4420); las del cartucho son puertas grises que nunca se abren. Las versiones anteriores del mod llevan la opción
-  vacía. Enemy Drops da, en todas las versiones del mod, los `drops` de cada enemigo cuyas probabilidades de botín Redux
+  (#4420); las del cartucho son puertas grises que nunca se abren. Enemy Drops da los `drops` de cada enemigo cuyas probabilidades de botín Redux
   reescribe en el banco $B4 ($B4:F1F4 a $B4:F4B7) (`enemies/<enemigo>.json`, `nothing`, `minor` y `major`), y los
   botines de la lava de un Magdollite y de las esporas de Spore Spawn (`shots`, como los `drops` de su `projectile`): la
   mayoría ya no deja nada y ofrece un Super Missile y una Power Bomb con 60 de 255 cada uno, donde los del cartucho
@@ -411,8 +374,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   `eased`, lo más rápido que la deja subir, por los 2.5 y 3.5 del cartucho ($84:B493), así que un salto sale de ella a
   toda velocidad (`blocks/air_quicksand_surface.json`). Quieta se hunde como en el cartucho ($84:B48F). El
   `contact_speed` de una caída de arena rápida es 0 por los 1.75 del cartucho ($84:B4B6,
-  `blocks/air_fast_sandfall.json`), así que ya no tira de ella hacia abajo. Las versiones anteriores del mod llevan la
-  opción vacía, ya que su Physics tiene el mismo cambio. Spazer + Plasma deja que el Spazer y el Plasma Beam estén
+  `blocks/air_fast_sandfall.json`), así que ya no tira de ella hacia abajo. Spazer + Plasma deja que el Spazer y el Plasma Beam estén
   activados juntos: el `apart` de la página del equipo está vacío (`pause/pause.json`, $82:AFD6) y recoger uno ya no
   desactiva el otro (`items/spazer_beam.json`, `items/plasma_beam.json`, `switches_off` vacío, $84:88C5). Da las
   variantes del rayo de los dos juntos, con el Wave Beam, el Ice Beam o ambos (`samus/weapons/beam.json`): los golpes de
@@ -424,9 +386,8 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   Beam, dibujados con trozos de los disparos del juego (`parts` de `pictures.json`). Sus rayos muestran los colores del
   Spazer, o del Spazer con el Wave Beam, el Ice Beam o ambos (`beams` de `samus/colours.json`, $90:FF20), su destello de
   carga es el del Plasma Beam (`samus/samus.json`, $90:FF40), y el quinto color del Power Beam es $10A0 por $10AD, como
-  lo deja la palabra de Redux en $90:C3E8 (`shades`). Cambia el juego, así que está desactivada con TAS SYNC. Las
-  versiones anteriores del mod llevan la opción vacía. Reserve Tanks, los arreglos de los tanques de reserva de Nodever2
-  y Benox50, da, en todas las versiones del mod, como true el `fills` del tanque de reserva (`items/reserve_tank.json`),
+  lo deja la palabra de Redux en $90:C3E8 (`shades`). Cambia el juego, así que está desactivada con TAS SYNC. Reserve Tanks, los arreglos de los tanques de reserva de Nodever2
+  y Benox50, da como true el `fills` del tanque de reserva (`items/reserve_tank.json`),
   así que uno recogido llena sus reservas hasta su nueva capacidad, como la concesión de Redux guarda esa capacidad como
   lo que contienen ($84:8986); la del cartucho no da nada de ella. Desde la versión 2.1.0 del juego responde
   que sí a tres decisiones (`decisions.json`). Por `reserves_keep_the_rest` un rellenado, por las propias reservas o vertido en la pantalla

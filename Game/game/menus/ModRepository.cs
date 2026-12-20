@@ -6,28 +6,26 @@ namespace Game.Menus;
 
 /// <summary>
 /// The mods a GitHub repository holds (#4860), read from it as the player browses. Every repository holds them as the
-/// project's does, in a folder <c>Mods</c> at its top: its version manifest, <c>Mods/mods.json</c>
-/// (<see cref="Rebirth.Values.ModRepositoryData"/>), names each mod and the versions of it there, each with the game
-/// versions it is made for, a range written as NuGet writes one; a version's files are in
-/// <c>Mods/&lt;id&gt;/Release/&lt;version&gt;/</c>, laid out as a mod's are, beside whatever else of the mod is kept above
-/// <c>Release</c>, its tools and checks, which is never downloaded. A mod is offered at its newest version made for the
-/// running game. Everything is read at the repository's newest commit, of the project's own repository on the branch the
-/// running game was released from (<see cref="ProjectBranch"/>), so that what main holds for later games never reaches a
-/// released one.
+/// project's does, in a folder <c>Mods</c> at its top: its list of them, <c>Mods/mods.json</c>
+/// (<see cref="Rebirth.Values.ModRepositoryData"/>), names each mod there; a mod's files are in <c>Mods/&lt;id&gt;/Release/</c>,
+/// laid out as a mod's are, beside whatever else of the mod is kept above <c>Release</c>, its tools and checks, which is
+/// never downloaded. A mod has no versions: it is offered as its files are. Everything is read at the repository's newest
+/// commit, of the project's own repository on the branch the running game was released from (<see cref="ProjectBranch"/>),
+/// so that what main holds for later games never reaches a released one.
 /// </summary>
 public static class ModRepository
 {
     /// <summary>The folder at a repository's top that holds its mods.</summary>
     public const string Folder = "Mods";
 
-    /// <summary>The folder within a mod's of a repository that holds its versions, each by its number: all of it that is downloaded.</summary>
+    /// <summary>The folder within a mod's of a repository that holds its files: all of it that is downloaded.</summary>
     public const string Released = "Release";
 
-    /// <summary>A repository's version manifest, in its <c>Mods</c> folder: every mod it holds, with each version of it.</summary>
+    /// <summary>A repository's list of its mods, in its <c>Mods</c> folder: every mod it holds.</summary>
     [Engine.Mods.ModFile(typeof(Rebirth.Values.ModRepositoryData))]
     public const string Manifest = "mods.json";
 
-    /// <summary>The file of a version's folder that says what the version needs (<see cref="Rebirth.Values.ModNeedsData"/>).</summary>
+    /// <summary>The file of a mod's <c>Release</c> folder that says what the mod needs (<see cref="Rebirth.Values.ModNeedsData"/>).</summary>
     [Engine.Mods.ModFile(typeof(Rebirth.Values.ModNeedsData))]
     public const string NeedsFile = "needs.json";
 
@@ -39,10 +37,10 @@ public static class ModRepository
 
     /// <summary>
     /// The repository <paramref name="named"/>, named in any case, as GitHub writes its name, and the mods it offers to a
-    /// game of version <paramref name="running"/>: each at its newest version made for it, those with none left out.
+    /// game of version <paramref name="running"/>, which says which branch of the project's own repository is read.
     /// </summary>
-    /// <exception cref="IOException">GitHub could not be asked, or did not answer: the repository or its manifest is not there.</exception>
-    /// <exception cref="InvalidDataException">Its manifest is wrong: a mod's id, name, version or range of game versions.</exception>
+    /// <exception cref="IOException">GitHub could not be asked, or did not answer: the repository or its list of mods is not there.</exception>
+    /// <exception cref="InvalidDataException">Its list is wrong, a mod's id or name, or a mod it names has no <c>Release</c> folder.</exception>
     public static async Task<(string Repository, IReadOnlyList<RepositoryMod> Mods)> List(string named, NuGetVersion? running, SceneTree frames)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(named);
@@ -63,16 +61,15 @@ public static class ModRepository
             throw new InvalidDataException($"{repository}'s {path} cannot be read: {wrong.Message}", wrong);
         }
 
+        IReadOnlyDictionary<string, string> files = await ReleaseFolders(repository, commit.Commit.Tree.Sha, frames);
         var offered = new List<RepositoryMod>();
         foreach ((string id, Rebirth.Values.RepositoryModData mod) in manifest.Mods)
         {
-            (NuGetVersion Version, VersionRange Game)[] made = [.. mod.Versions.Select(version => Read(repository, id, version.Key, version.Value)).Where(version => version.Game.Takes(running))];
-            if (made.Length == 0)
-                continue;
-            (NuGetVersion version, VersionRange game) = made.MaxBy(each => each.Version);
+            if (!files.TryGetValue(id, out string? hash))
+                throw new InvalidDataException($"{repository} has no folder {Folder}/{id}/{Released}, which its {path} names.");
             try
             {
-                offered.Add(new RepositoryMod(commit.Commit.Tree.Sha, commit.Sha, Described(id, mod, version.Text, game.Text, repository)));
+                offered.Add(new RepositoryMod(commit.Sha, Described(id, mod, hash, repository)));
             }
             catch (InvalidDataException wrong)
             {
@@ -84,23 +81,23 @@ public static class ModRepository
     }
 
     /// <summary>
-    /// The manifest of version <paramref name="version"/> of the mod <paramref name="id"/>, made for the game versions
-    /// <paramref name="games"/>, as <paramref name="repository"/>'s version manifest describes it in <paramref name="mod"/>,
-    /// checked: what is written as the installed mod's <c>mod.json</c>.
+    /// The manifest of the mod <paramref name="id"/>, whose files have the git hash <paramref name="files"/> (none for files
+    /// not read from GitHub), as
+    /// <paramref name="repository"/>'s list of mods describes it in <paramref name="mod"/>, checked: what is written as the
+    /// installed mod's <c>mod.json</c>.
     /// </summary>
-    /// <exception cref="InvalidDataException">It is not a mod's manifest: a wrong id, name, version or option.</exception>
-    public static Rebirth.Values.ModManifestData Described(string id, Rebirth.Values.RepositoryModData mod, string version, string games, string repository)
+    /// <exception cref="InvalidDataException">It is not a mod's manifest: a wrong id, name or option.</exception>
+    public static Rebirth.Values.ModManifestData Described(string id, Rebirth.Values.RepositoryModData mod, string? files, string repository)
     {
         ArgumentNullException.ThrowIfNull(mod);
         var described = new Rebirth.Values.ModManifestData
         {
             Id = id,
             Name = mod.Name,
-            Version = version,
             Author = mod.Author,
             Description = mod.Description,
-            GameVersions = games,
             Source = repository,
+            Files = files,
             Options = mod.Options,
             Tags = mod.Tags,
             Previews = mod.Previews,
@@ -109,19 +106,19 @@ public static class ModRepository
     }
 
     /// <summary>
-    /// Installs <paramref name="mod"/> into <paramref name="mods"/>: every file of its version's folder, downloaded at the
+    /// Installs <paramref name="mod"/> into <paramref name="mods"/>: every file of its <c>Release</c> folder, downloaded at the
     /// commit it was found at, with its manifest as the repository's gives it. Nothing is changed where it cannot be installed. <paramref name="progress"/> is told how much of it is
     /// done, from none to all (#4926): the bytes of its files downloaded of all of them, all once they are written.
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">The version's folder is not there, GitHub gave it cut short, it holds a manifest of its own, a submodule or a file Git LFS keeps elsewhere.</exception>
+    /// <exception cref="InvalidDataException">GitHub gave its folder cut short, or it holds a manifest of its own, a submodule or a file Git LFS keeps elsewhere.</exception>
     public static async Task<InstalledMod> Install(InstalledMods mods, RepositoryMod mod, SceneTree frames, IProgress<double> progress)
     {
         ArgumentNullException.ThrowIfNull(mods);
         ArgumentNullException.ThrowIfNull(mod);
         ArgumentNullException.ThrowIfNull(progress);
         string repository = mod.Repository;
-        (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames);
+        (string within, Rebirth.Values.GitHubTreeData folder) = await ReleaseFolder(mod, frames);
         if (folder.Tree.FirstOrDefault(entry => entry.Type == "commit") is { } submodule)
             throw new InvalidDataException($"{repository}'s {within}/{submodule.Path} is a submodule, which a mod cannot hold.");
         if (folder.Tree.Any(entry => entry.Path == InstalledMods.ManifestFile))
@@ -149,8 +146,8 @@ public static class ModRepository
     }
 
     /// <summary>
-    /// Puts a version's <paramref name="files"/> in the folder <paramref name="staging"/> as the mod is installed, with its
-    /// manifest: <paramref name="described"/>, as the repository's version manifest describes it, and what the version's own
+    /// Puts a mod's <paramref name="files"/> in the folder <paramref name="staging"/> as the mod is installed, with its
+    /// manifest: <paramref name="described"/>, as the repository's list of mods describes it, and what its own
     /// <see cref="NeedsFile"/> says it needs.
     /// </summary>
     /// <exception cref="InvalidDataException">A file lies outside the mod, or what it needs cannot be read.</exception>
@@ -182,18 +179,18 @@ public static class ModRepository
     }
 
     /// <summary>
-    /// The preview pictures of <paramref name="mod"/>, in the order its manifest gives them, downloaded from its version's
-    /// folder at the commit it was found at.
+    /// The preview pictures of <paramref name="mod"/>, in the order its manifest gives them, downloaded from its
+    /// <c>Release</c> folder at the commit it was found at.
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">A preview is not in the version's folder, is kept by Git LFS, or is no PNG.</exception>
+    /// <exception cref="InvalidDataException">A preview is not in its folder, is kept by Git LFS, or is no PNG.</exception>
     public static async Task<IReadOnlyList<Image>> Previews(RepositoryMod mod, SceneTree frames)
     {
         ArgumentNullException.ThrowIfNull(mod);
         IReadOnlyList<string> previews = mod.Manifest.Previews ?? [];
         if (previews.Count == 0)
             return [];
-        (string within, Rebirth.Values.GitHubTreeData folder) = await VersionFolder(mod, frames);
+        (string within, Rebirth.Values.GitHubTreeData folder) = await ReleaseFolder(mod, frames);
         var pictures = new List<Image>();
         foreach (string preview in previews)
         {
@@ -217,42 +214,51 @@ public static class ModRepository
         return read == Error.Ok ? picture : throw new InvalidDataException($"The mod's preview {path} cannot be read as a PNG: {read}.");
     }
 
-    /// <summary>The folder of <paramref name="mod"/>'s version in its repository, by its path there, with everything beneath it.</summary>
+    /// <summary>The <c>Release</c> folder of <paramref name="mod"/> in its repository, by its path there, with everything beneath it.</summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">The folder is not there, or GitHub gave it cut short.</exception>
-    private static async Task<(string Within, Rebirth.Values.GitHubTreeData Folder)> VersionFolder(RepositoryMod mod, SceneTree frames)
+    /// <exception cref="InvalidDataException">GitHub gave the folder cut short.</exception>
+    private static async Task<(string Within, Rebirth.Values.GitHubTreeData Folder)> ReleaseFolder(RepositoryMod mod, SceneTree frames)
     {
-        string repository = mod.Repository;
-        string within = $"{Folder}/{mod.Id}/{Released}/{mod.Manifest.Version}";
-        string sha = mod.Tree;
-        foreach (string step in within.Split('/'))
-        {
-            sha = (await Tree(repository, sha, whole: false, frames)).Tree.FirstOrDefault(entry => entry.Path == step && entry.Type == "tree")?.Sha
-                ?? throw new InvalidDataException($"{repository} has no folder {within}, which its {Folder}/{Manifest} names.");
-        }
-
-        Rebirth.Values.GitHubTreeData folder = await Tree(repository, sha, whole: true, frames);
+        string within = $"{Folder}/{mod.Id}/{Released}";
+        Rebirth.Values.GitHubTreeData folder = await Tree(mod.Repository, mod.Files, whole: true, frames);
         if (folder.Truncated)
-            throw new InvalidDataException($"GitHub gave {repository}'s {within} cut short.");
+            throw new InvalidDataException($"GitHub gave {mod.Repository}'s {within} cut short.");
         return (within, folder);
     }
 
     /// <summary>
-    /// Updates <paramref name="mod"/> from the repository its manifest names: installs the version offered there to a game
-    /// of version <paramref name="running"/> where it is newer than the one installed, and gives null where it is not.
-    /// <paramref name="progress"/> is told how much of the install is done (<see cref="Install"/>).
+    /// The git hash of each mod's <c>Release</c> folder in <paramref name="repository"/>, whose files at the commit read are
+    /// the tree <paramref name="tree"/>, by the mod's id: the folder's hash is another whenever a file of it is.
     /// </summary>
     /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
-    /// <exception cref="InvalidDataException">The repository offers no version of it for this game, or it cannot be installed.</exception>
-    /// <exception cref="FormatException">The version installed is not a version.</exception>
+    /// <exception cref="InvalidDataException">The repository has no folder <c>Mods</c>, or GitHub gave it cut short.</exception>
+    private static async Task<IReadOnlyDictionary<string, string>> ReleaseFolders(string repository, string tree, SceneTree frames)
+    {
+        string mods = (await Tree(repository, tree, whole: false, frames)).Tree.FirstOrDefault(entry => entry.Path == Folder && entry.Type == "tree")?.Sha
+            ?? throw new InvalidDataException($"{repository} has no folder {Folder}.");
+        Rebirth.Values.GitHubTreeData within = await Tree(repository, mods, whole: true, frames);
+        if (within.Truncated)
+            throw new InvalidDataException($"GitHub gave {repository}'s {Folder} cut short.");
+        return within.Tree.Where(entry => entry.Type == "tree" && entry.Path.EndsWith("/" + Released, StringComparison.Ordinal) && entry.Path.Count(c => c == '/') == 1)
+            .ToDictionary(entry => entry.Path[..entry.Path.IndexOf('/')], entry => entry.Sha, StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Updates <paramref name="mod"/> from the repository its manifest names, read as a game of version
+    /// <paramref name="running"/> reads it: installs it as the repository has it where its files there are not those
+    /// installed, and gives null where they are. <paramref name="progress"/> is told how much of the install is done
+    /// (<see cref="Install"/>).
+    /// </summary>
+    /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
+    /// <exception cref="InvalidDataException">The repository offers it no more, or it cannot be installed.</exception>
     /// <exception cref="InvalidOperationException">The mod names no repository.</exception>
     public static async Task<InstalledMod?> Update(InstalledMods mods, InstalledMod mod, NuGetVersion? running, SceneTree frames, IProgress<double> progress)
     {
         ArgumentNullException.ThrowIfNull(mod);
         string repository = mod.Manifest.Source ?? throw new InvalidOperationException($"The mod \"{mod.Id}\" names no repository to update from.");
-        RepositoryMod newest = (await List(repository, running, frames)).Mods.FirstOrDefault(each => each.Id == mod.Id)
-            ?? throw new InvalidDataException($"{repository} offers no version of \"{mod.Id}\" for this game.");
-        return newest.IsNewerThan(mod) ? await Install(mods, newest, frames, progress) : null;
+        RepositoryMod offered = (await List(repository, running, frames)).Mods.FirstOrDefault(each => each.Id == mod.Id)
+            ?? throw new InvalidDataException($"{repository} offers no mod \"{mod.Id}\".");
+        return offered.Updates(mod) ? await Install(mods, offered, frames, progress) : null;
     }
 
     /// <summary>Refuses <paramref name="bytes"/>, downloaded as the file at <paramref name="path"/>, where they are the pointer Git LFS leaves in a file's place.</summary>
@@ -262,20 +268,6 @@ public static class ModRepository
         ArgumentNullException.ThrowIfNull(bytes);
         if (bytes.AsSpan().StartsWith(LfsPointer))
             throw new InvalidDataException($"{path} is kept by Git LFS, which a mod's files cannot be.");
-    }
-
-    /// <summary>A version a repository's manifest gives of the mod <paramref name="id"/>, and the game versions it is made for.</summary>
-    /// <exception cref="InvalidDataException">Either is not written as NuGet writes it.</exception>
-    private static (NuGetVersion Version, VersionRange Game) Read(string repository, string id, string version, string range)
-    {
-        try
-        {
-            return (NuGetVersion.Parse(version), VersionRange.Parse(range));
-        }
-        catch (FormatException wrong)
-        {
-            throw new InvalidDataException($"{repository}'s {Folder}/{Manifest} gives \"{id}\" a wrong version: {wrong.Message}", wrong);
-        }
     }
 
     /// <summary>
@@ -301,11 +293,10 @@ public static class ModRepository
     private static async Task<string> Text(string url, SceneTree frames) => System.Text.Encoding.UTF8.GetString(await GitHub.Get(url, frames));
 }
 
-/// <summary>A mod a GitHub repository offers (<see cref="ModRepository"/>), at the version offered.</summary>
-/// <param name="Tree">The git hash of the repository's files at the commit it was found at.</param>
-/// <param name="Commit">That commit, whose files are downloaded.</param>
-/// <param name="Manifest">Its manifest, as installing it writes it: its source the repository.</param>
-public sealed record RepositoryMod(string Tree, string Commit, Rebirth.Values.ModManifestData Manifest)
+/// <summary>A mod a GitHub repository offers (<see cref="ModRepository"/>), as its files are there.</summary>
+/// <param name="Commit">The commit it was found at, whose files are downloaded.</param>
+/// <param name="Manifest">Its manifest, as installing it writes it: its source the repository, and the git hash of its files.</param>
+public sealed record RepositoryMod(string Commit, Rebirth.Values.ModManifestData Manifest)
 {
     /// <summary>Its id.</summary>
     public string Id => Manifest.Id;
@@ -313,11 +304,13 @@ public sealed record RepositoryMod(string Tree, string Commit, Rebirth.Values.Mo
     /// <summary>The repository that offers it, as GitHub writes its name.</summary>
     public string Repository => Manifest.Source ?? throw new InvalidOperationException($"The repository's mod \"{Id}\" names no repository.");
 
-    /// <summary>Whether this version is newer than <paramref name="installed"/>'s.</summary>
-    /// <exception cref="FormatException">The version installed is not a version.</exception>
-    public bool IsNewerThan(InstalledMod installed)
+    /// <summary>The git hash of its files in the repository, its <c>Release</c> folder there.</summary>
+    public string Files => Manifest.Files ?? throw new InvalidOperationException($"The repository's mod \"{Id}\" gives no hash of its files.");
+
+    /// <summary>Whether it is an update of <paramref name="installed"/>, the mod of its id: whether its files are not those installed.</summary>
+    public bool Updates(InstalledMod installed)
     {
         ArgumentNullException.ThrowIfNull(installed);
-        return NuGetVersion.Parse(Manifest.Version).IsAfter(NuGetVersion.Parse(installed.Manifest.Version));
+        return installed.Manifest.Files != Files;
     }
 }

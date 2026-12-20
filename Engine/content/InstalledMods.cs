@@ -157,7 +157,7 @@ public sealed partial class InstalledMods
            where IsPlayedWith(mod)
            let options = mod.Options.Where(option => option.On && (option.ChangesPlay || GivesControls(option.Folder))).Select(option => option.Id).ToList()
            where mod.OwnFilesChangePlay || GivesControls(mod.Folder) || options.Count > 0
-           select new RecordedMod { Id = mod.Id, Name = mod.Manifest.Name, Version = mod.Manifest.Version, Options = options },
+           select new RecordedMod { Id = mod.Id, Name = mod.Manifest.Name, Options = options },
     ];
 
     private static bool GivesControls(string folder) => Directory.Exists(Path.Combine(folder, Input.ControlScheme.Folder));
@@ -199,30 +199,22 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// What keeps a mod switched on from being played with whatever its other files hold: that its manifest cannot be read,
-    /// that it is made for game versions that do not take <paramref name="running"/>, the player to update it (#5180), that its
-    /// code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod it needs
-    /// is not on, or that one it cannot be beside is. Null where nothing does.
+    /// that its code is written for another version than <paramref name="api"/> of what the game offers code, or that a mod
+    /// it needs is not on, or that one it cannot be beside is. Null where nothing does.
     /// </summary>
     /// <param name="api">The version of what the game offers mods' code.</param>
-    /// <param name="running">The version of the game running; null for a developer's build, which every range takes.</param>
-    internal ModFailure? Unfit(int api, NuGetVersion? running)
+    internal ModFailure? Unfit(int api)
     {
         InstalledMod[] on = [.. _mods.Where(mod => mod.On && !_setAside.ContainsKey(mod.Id))];
         if (on.FirstOrDefault(mod => mod.Unread is not null) is { } unread)
             return unread.Unread;
         foreach (InstalledMod mod in on)
         {
-            ModFailure Wrong(string words, params (string, string)[] given) => new(mod.Id, mod.Manifest.Name, mod.Manifest.Version, null, 0, null, (words, given));
-            // A mod that names no game versions is held to none.
-            if (mod.Manifest.GameVersions.Trim().Length > 0 && !VersionRange.Parse(mod.Manifest.GameVersions).Takes(running))
-                return Wrong("mod_other_game", ("versions", mod.Manifest.GameVersions), ("running", $"{running}"));
+            ModFailure Wrong(string words, params (string, string)[] given) => new(mod.Id, mod.Manifest.Name, null, 0, null, (words, given));
             if (mod.Manifest.Api is { } written && written != api)
                 return Wrong("mod_other_api", ("api", $"{written}"), ("offered", $"{api}"));
-            foreach ((string id, string versions) in mod.Manifest.Requires ?? [])
-            {
-                if (on.FirstOrDefault(each => each.Id == id) is not { } needed || !VersionRange.Parse(versions).Takes(NuGetVersion.Parse(needed.Manifest.Version)))
-                    return Wrong("mod_needs", ("mod", Has(id) ? Find(id).Manifest.Name : id), ("versions", versions));
-            }
+            if ((mod.Manifest.Requires ?? []).FirstOrDefault(id => on.All(each => each.Id != id)) is { } needed)
+                return Wrong("mod_needs", ("mod", Has(needed) ? Find(needed).Manifest.Name : needed));
 
             if ((mod.Manifest.Conflicts ?? []).FirstOrDefault(id => on.Any(each => each.Id == id)) is { } beside)
                 return Wrong("mod_conflicts", ("mod", Find(beside).Manifest.Name));
@@ -233,16 +225,15 @@ public sealed partial class InstalledMods
 
     /// <summary>
     /// Another folder of mods, at <paramref name="folder"/>, with <paramref name="play"/> installed there and switched on,
-    /// and nothing else, copied from here: what a recording is played with, which plays as it was made only with the
-    /// versions it was made with.
+    /// and nothing else, copied from here: what a recording is played with.
     /// </summary>
-    /// <exception cref="InvalidDataException">A mod of them is not installed at its version.</exception>
+    /// <exception cref="InvalidDataException">A mod of them is not installed.</exception>
     public void CopyTo(string folder, IReadOnlyList<RecordedMod> play)
     {
         ArgumentNullException.ThrowIfNull(play);
         (RecordedMod Recorded, InstalledMod Here)[] mods = [.. play.Select(recorded => (recorded,
-            _mods.FirstOrDefault(mod => mod.Id == recorded.Id && mod.Manifest.Version == recorded.Version)
-                ?? throw new InvalidDataException($"The recording was made with the mod {recorded.Name} {recorded.Version}, which is not installed at that version.")))];
+            _mods.FirstOrDefault(mod => mod.Id == recorded.Id)
+                ?? throw new InvalidDataException($"The recording was made with the mod {recorded.Name}, which is not installed.")))];
         string to = Path.GetFullPath(folder);
         Directory.CreateDirectory(to);
         foreach ((_, InstalledMod here) in mods)
@@ -434,14 +425,14 @@ public sealed partial class InstalledMods
     /// <summary>
     /// The manifest of a mod the game makes of something the player imported, a sprite sheet, a shader pack or a music pack: named
     /// <paramref name="name"/>, its id <paramref name="kind"/>, '-', and the name in lower case with whatever an id cannot
-    /// hold made '-', at version 1, made for every game version.
+    /// hold made '-'.
     /// </summary>
     public static Rebirth.Values.ModManifestData MadeManifest(string kind, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(kind);
         ArgumentNullException.ThrowIfNull(name);
         string id = new([.. name.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-')]);
-        return new Rebirth.Values.ModManifestData { Id = $"{kind}-{id}", Name = name, Version = "1", GameVersions = "0" };
+        return new Rebirth.Values.ModManifestData { Id = $"{kind}-{id}", Name = name };
     }
 
     /// <summary>
@@ -475,10 +466,10 @@ public sealed partial class InstalledMods
     private InstalledMod LoadFrom(string folder, string id, bool on, IReadOnlyDictionary<string, bool> choices)
     {
         if (!Directory.Exists(folder))
-            return Unread(new ModFailure(id, id, "", null, 0, null, ("mod_no_folder", [("folder", id)])));
+            return Unread(new ModFailure(id, id, null, 0, null, ("mod_no_folder", [("folder", id)])));
         string file = Path.Combine(folder, ManifestFile);
         if (!File.Exists(file))
-            return Unread(new ModFailure(id, id, "", null, 0, null, ("mod_no_manifest", [("folder", id)])));
+            return Unread(new ModFailure(id, id, null, 0, null, ("mod_no_manifest", [("folder", id)])));
         Rebirth.Values.ModManifestData manifest;
         try
         {
@@ -486,11 +477,11 @@ public sealed partial class InstalledMods
         }
         catch (InvalidDataException wrong)
         {
-            return Unread(new ModFailure(id, id, "", ManifestFile, 0, wrong.Message));
+            return Unread(new ModFailure(id, id, ManifestFile, 0, wrong.Message));
         }
 
         if (manifest.Id != id)
-            return Unread(new ModFailure(id, id, "", ManifestFile, 0, $"It is for the mod \"{manifest.Id}\", but is in the folder of \"{id}\"."));
+            return Unread(new ModFailure(id, id, ManifestFile, 0, $"It is for the mod \"{manifest.Id}\", but is in the folder of \"{id}\"."));
         bool ownFilesChangePlay = ChangesPlay(folder, path => path != ManifestFile && !path.StartsWith(OptionsFolder + "/", StringComparison.Ordinal));
 
         // An option whose folder is not there has no files to lay, and is not offered.
@@ -503,7 +494,7 @@ public sealed partial class InstalledMods
         return new InstalledMod(id, manifest, on, folder, ownFilesChangePlay, options);
 
         // The choices the player made of its options stay in the list, for when it is installed again.
-        InstalledMod Unread(ModFailure why) => new(id, new Rebirth.Values.ModManifestData { Id = id, Name = id, Version = "", GameVersions = "" }, on, folder, OwnFilesChangePlay: false,
+        InstalledMod Unread(ModFailure why) => new(id, new Rebirth.Values.ModManifestData { Id = id, Name = id }, on, folder, OwnFilesChangePlay: false,
             [.. choices.Select(choice => new InstalledOption(choice.Key, choice.Key, null, choice.Value, Path.Combine(folder, OptionsFolder, choice.Key), ChangesPlay: false))])
         {
             Unread = why,
@@ -516,12 +507,12 @@ public sealed partial class InstalledMods
         .Any(path => counts(path) && !_isLookOrSound(path));
 
     /// <summary>The manifest at <paramref name="file"/>, checked.</summary>
-    /// <exception cref="InvalidDataException">It is missing, not a manifest, or gives a wrong id, or no name or version.</exception>
+    /// <exception cref="InvalidDataException">It is missing, not a manifest, or gives a wrong id, or no name.</exception>
     private static Rebirth.Values.ModManifestData ReadManifest(string file) =>
         File.Exists(file) ? ManifestOf(File.ReadAllText(file)) : throw new InvalidDataException($"The mod has no {ManifestFile}.");
 
     /// <summary>The manifest <paramref name="text"/> gives, checked (<see cref="Checked"/>).</summary>
-    /// <exception cref="InvalidDataException">It is not a manifest, or gives a wrong id or source, or no name or version.</exception>
+    /// <exception cref="InvalidDataException">It is not a manifest, or gives a wrong id or source, or no name.</exception>
     public static Rebirth.Values.ModManifestData ManifestOf(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -538,15 +529,15 @@ public sealed partial class InstalledMods
         return Checked(manifest);
     }
 
-    /// <summary><paramref name="manifest"/>, once it is known to give a right id, source, options, tags and previews, and a name and a version.</summary>
-    /// <exception cref="InvalidDataException">It gives a wrong id or source, or no name or version.</exception>
+    /// <summary><paramref name="manifest"/>, once it is known to give a right id, source, needs, options, tags and previews, and a name.</summary>
+    /// <exception cref="InvalidDataException">It gives a wrong id, source, mod it needs, option, tag or preview, or no name.</exception>
     public static Rebirth.Values.ModManifestData Checked(Rebirth.Values.ModManifestData manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         if (!ModId().IsMatch(manifest.Id))
             throw new InvalidDataException($"Its id \"{manifest.Id}\" is not lower-case letters, figures, '-' and '_', beginning with a letter or figure.");
-        if (manifest.Name.Length == 0 || manifest.Version.Length == 0)
-            throw new InvalidDataException($"Its {ManifestFile} gives no name or no version.");
+        if (manifest.Name.Length == 0)
+            throw new InvalidDataException($"Its {ManifestFile} gives no name.");
         if (manifest.Source is { } source && !Source().IsMatch(source))
             throw new InvalidDataException($"Its source \"{source}\" is not a GitHub repository, owner/repository.");
         var optionIds = new HashSet<string>(StringComparer.Ordinal);
@@ -560,17 +551,8 @@ public sealed partial class InstalledMods
                 throw new InvalidDataException($"Its option \"{option.Id}\" has no name.");
         }
 
-        foreach ((string id, string versions) in manifest.Requires ?? [])
-        {
-            try
-            {
-                VersionRange.Parse(versions);
-            }
-            catch (FormatException wrong)
-            {
-                throw new InvalidDataException($"The versions of \"{id}\" it needs are not a range of versions: {wrong.Message}", wrong);
-            }
-        }
+        if ((manifest.Requires ?? []).FirstOrDefault(id => !ModId().IsMatch(id)) is { } needed)
+            throw new InvalidDataException($"The mod it needs \"{needed}\" is not named by an id, lower-case letters, figures, '-' and '_', beginning with a letter or figure.");
 
         var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string tag in manifest.Tags ?? [])

@@ -1,8 +1,0 @@
-{
-  "grapple_beam_controls_gba": "SELECT {icon} WITH {item_select}, HOLD {arm} , PRESS & HOLD {attack}.",
-  "mapping_arm": "ARM",
-  "missile_tank_controls_gba": "SELECT {icon} WITH {item_select}, HOLD {arm} & PRESS {attack}.",
-  "power_bomb_tank_controls_gba": "SELECT {icon} WITH {item_select}, HOLD {arm} & PRESS {attack} WHILE ROLLED UP.",
-  "super_missile_tank_controls_gba": "SELECT {icon} WITH {item_select}, HOLD {arm} & PRESS {attack}.",
-  "xray_scope_controls_gba": "SELECT {icon} WITH {item_select}, HOLD {arm} , PRESS & HOLD {run}."
-}

@@ -659,8 +659,8 @@ placed from the `ShownView` and fills the display, not the standard screen.
   found, installed, switched, ordered, updated and uninstalled only through the title's MODS page
   (`Game.Menus.ModsMode`): from a file, or from a GitHub repository's `Mods` folder, the project's own always among them
   and the player's added (`Game.Menus.ModRepository`,
-  `GitHub`); a repository's version manifest gives each version of a mod the game versions it is made for, a range as
-  NuGet writes one (`NuGetVersion`, `VersionRange`), and a mod is offered at its newest version for the running game. One
+  `GitHub`); a mod has no versions: a repository's list of its mods names each, its files are in its `Release` folder,
+  and it is offered as they are, an update where git's hash of that folder is not the one installed. One
   installed whose folder or manifest is missing or wrong is kept in the list unread, with why (`InstalledMod.Unread`,
   #5113): the game starts without it and tells of it on the screen of a mod's failure, as of one that lacks what it
   needs. The
