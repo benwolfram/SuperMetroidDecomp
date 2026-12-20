@@ -372,8 +372,8 @@ What the HUD styles other than CLASSIC show the HUD by: FLOATING over the room, 
 | `marker` | a [HudMarkerData](#hudmarkerdata) | Where the mark about the item selected lies. |
 | `countdown` | a [HudCountdownData](#hudcountdowndata) | Where the visor shows the escape's countdown. |
 | `station` | a [HudStationData](#hudstationdata) | How the visor shows a station's work. |
-| `name_sound` | text | The sound the visor makes as it names an area or a station. |
-| `boss_name_sound` | text | The sound it makes as it names a boss. |
+| `name_sound` | text | The sound the visor makes as it names an area or a station; none where empty. |
+| `boss_name_sound` | text | The sound it makes as it names a boss; none where empty. |
 | `name_sound_gain` | a number | How many times as loud as it is the name's sound is heard. |
 | `boss_name_sound_gain` | a number | How many times as loud as it is the boss's name's sound is heard. |
 

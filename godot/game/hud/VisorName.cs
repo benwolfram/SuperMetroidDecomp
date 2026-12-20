@@ -17,10 +17,10 @@ public sealed partial class VisorName : Node2D
     private readonly PixelText _upper, _lower, _under;
     private readonly ColorRect _ruleLeft = Rule(), _ruleRight = Rule();
 
-    // Where each copy of a line drawn dark behind it lies from it: a pixel about it all round, and a shadow two more down and right.
     // Its letters start to decode this many updates in, each this many after the one before.
     private const int DecodeFirst = 6, DecodeApart = 3;
 
+    // Where each copy of a line drawn dark behind it lies from it: a pixel about it all round, and a shadow two more down and right.
     private static readonly Vector2[] Backing =
     [
         new(-1, -1), new(0, -1), new(1, -1), new(-1, 0), new(1, 0), new(-1, 1), new(0, 1), new(1, 1),
@@ -85,18 +85,24 @@ public sealed partial class VisorName : Node2D
         (_lower.Position, _lower.Size) = (new Vector2(-(_width / 2), 8 + VisorCues.BannerLineGap), new Vector2(_width, 8));
         (_under.Position, _under.Size) = (new Vector2(-(_underWidth / 2), tall + VisorCues.BannerLineGap), new Vector2(_underWidth, 8));
         Position = new Vector2(place.Centre, inLine ? top - (tall - 8) / 2 : top);
+        foreach ((PixelText line, PixelText[] copies) in _backings)
+        {
+            for (int at = 0; at < copies.Length; at++)
+                (copies[at].Position, copies[at].Size) = (line.Position + Backing[at], line.Size);
+        }
+
         int reach = (Math.Max(_width, _underWidth) + 1) / 2 + VisorCues.BannerClear + (_rule > 0 ? VisorCues.RuleGap + _rule : 0);
         // Its letters' shadow reaches three pixels below them.
         return new Rect2I((Vector2I)Position + new Vector2I(-reach, -2), new Vector2I(reach * 2, 5 + tall + below));
     }
 
+    /// <summary>Whether, <paramref name="updates"/> in, the name reads whole: every letter of it has decoded, where it <paramref name="decodes"/>.</summary>
+    public bool Reads(int updates, bool decodes) => !decodes || updates >= VisorCues.Decoded(_name, DecodeFirst, DecodeApart);
+
     /// <summary>
     /// Shows it <paramref name="updates"/> in, where it <paramref name="decodes"/>: its rules drawing outward, then each letter
     /// resolving from scrambled ones, left to right, and the line under it as the name finishes; else whole.
     /// </summary>
-    /// <summary>Whether, <paramref name="updates"/> in, the name reads whole: every letter of it has decoded, where it <paramref name="decodes"/>.</summary>
-    public bool Reads(int updates, bool decodes) => !decodes || updates >= VisorCues.Decoded(_name, DecodeFirst, DecodeApart);
-
     public void Show(int updates, bool decodes)
     {
         string shown = decodes ? VisorCues.Decoding(_name, updates, DecodeFirst, DecodeApart, _glyphs) : _name;
@@ -106,15 +112,21 @@ public sealed partial class VisorName : Node2D
             (_shown, _upper.Text, _lower.Text) = (shown, rows[0], rows.Length > 1 ? rows[1] : "");
         }
 
-        _under.Text = decodes ? VisorCues.Decoding(_underWords, updates - DecodeApart * _name.Length, DecodeFirst, DecodeApart, _glyphs) : _underWords;
+        string under = decodes ? VisorCues.Decoding(_underWords, updates - DecodeApart * _name.Length, DecodeFirst, DecodeApart, _glyphs) : _underWords;
+        if (under != _under.Text)
+            _under.Text = under;
         float drawn = (decodes ? Mathf.SmoothStep(0, 1, updates / 5f) : 1) * _rule;
         int left = _width / 2, right = _width - left;
         (_ruleLeft.Position, _ruleLeft.Size) = (new Vector2(-left - VisorCues.RuleGap - drawn, 3), new Vector2(drawn, 1));
         (_ruleRight.Position, _ruleRight.Size) = (new Vector2(right + VisorCues.RuleGap, 3), new Vector2(drawn, 1));
+        // A line's text is set only as it changes: setting it lays its letters out again.
         foreach ((PixelText line, PixelText[] copies) in _backings)
         {
-            for (int at = 0; at < copies.Length; at++)
-                (copies[at].Text, copies[at].Position, copies[at].Size) = (line.Text, line.Position + Backing[at], line.Size);
+            foreach (PixelText copy in copies)
+            {
+                if (copy.Text != line.Text)
+                    copy.Text = line.Text;
+            }
         }
     }
 }

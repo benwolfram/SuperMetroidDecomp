@@ -17,7 +17,7 @@ public partial class Hud
     /// <summary>How many updates a name shows for, powering on and off included, and how many of them it powers off in.</summary>
     private const int NameUpdates = 180, NameOffUpdates = 6;
 
-    // The channel a name's sound plays on, so a new name's cuts the last one's, and how much louder a boss's plays.
+    // The channel a name's sound plays on, so a new name's cuts the last one's.
     private const string NameChannel = "visor_name";
 
     // Where a name stands when it cannot at the top: under the countdown's place, and a little further down, clear of the
@@ -30,10 +30,11 @@ public partial class Hud
     private int _nameUpdates = NameUpdates;
     private string? _namedArea;
 
-    // The sound of the name shown and how loud, until the name reads whole (VisorName.Reads), so it lands with the word
-    // rather than with the rules that open before it, or on the black of a door transition.
-    private (string Sound, float Gain)? _nameSound;
     private Player? _namedFor;
+
+    // The sound of the name shown and how loud, until the name reads whole (VisorName.Reads), so it lands with the word
+    // rather than with the rules that open before it, or on the black of a door transition. None where the styles name none.
+    private (string Sound, float Gain)? _nameSound;
 
     // The room the visor last saw her in, whether it has named the boss whose fight started there, how many updates in
     // all that boss has shown itself, and its pictures, gathered once.
@@ -130,7 +131,8 @@ public partial class Hud
             (_visor ?? throw new InvalidOperationException("A name is shown on the visor alone.")).Drawn.AddChild(_name);
             _nameUpdates = 0;
             // A boss's name sounds louder and graver than an area's or a station's.
-            _nameSound = boss.Length > 0 ? (styles.BossNameSound, styles.BossNameSoundGain) : (styles.NameSound, styles.NameSoundGain);
+            (string sound, float gain) = boss.Length > 0 ? (styles.BossNameSound, styles.BossNameSoundGain) : (styles.NameSound, styles.NameSoundGain);
+            _nameSound = sound.Length > 0 ? (sound, gain) : null;
         }
         else if (_nameUpdates < NameUpdates)
         {

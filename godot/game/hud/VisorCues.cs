@@ -165,6 +165,9 @@ public static class VisorCues
         return new string([.. "0123456789ABCDEFXZ".Where(letters.Has)]);
     }
 
+    // How many updates a letter scrambles for before it shows itself.
+    private const int ScrambleUpdates = 4;
+
     /// <summary>
     /// <paramref name="words"/> as they decode <paramref name="updates"/> in: each letter in turn from the left, starting
     /// <paramref name="first"/> updates in and <paramref name="apart"/> after the one before, shows nothing, then for four
@@ -179,7 +182,7 @@ public static class VisorCues
         {
             int at = first + index * apart;
             char letter = words[index];
-            if (letter is ' ' or '\n' || updates >= at + 4 || glyphs.Length == 0)
+            if (letter is ' ' or '\n' || updates >= at + ScrambleUpdates || glyphs.Length == 0)
                 shown.Append(letter);
             else if (updates < at)
                 shown.Append(' ');
@@ -195,6 +198,6 @@ public static class VisorCues
     {
         ArgumentNullException.ThrowIfNull(words);
         int last = words.TrimEnd().Length - 1;
-        return last < 0 ? 0 : first + last * apart + 4;
+        return last < 0 ? 0 : first + last * apart + ScrambleUpdates;
     }
 }
