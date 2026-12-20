@@ -2071,8 +2071,7 @@ public partial class Room : Node2D
         BackdropWaveEffect? waver = _roomEffects.OfType<BackdropWaveEffect>().FirstOrDefault(effect => effect.IsActive);
         foreach (Backdrop backdrop in _backdrops)
         {
-            backdrop.Follow(corner, quake is { ThrowsBackdrops: true } ? thrown : Vector2I.Zero,
-                backdrop.ShownPastEdges ? new Rect2(display.Left, display.Top, display.Width, display.Height) : area);
+            backdrop.Follow(corner, quake is { ThrowsBackdrops: true } ? thrown : Vector2I.Zero, area);
 
             // What lies behind the room wavers as the room's effect for that says, row by row of the screen.
             backdrop.ShowWave(waver?.WaveOver(this, corner.Y, Mathf.FloorToInt(backdrop.Position.Y)));

@@ -32,7 +32,7 @@ public sealed record PlacedKind(string Name, string Script, Func<Node> Make, Fun
         Group, Of<Terrain>(), Of<Backdrop>(), Of<BandedBackdrop>(), Of<BackdropWaveEffect>(), Of<TurningFloor>(),
         Of<EntryPoint>(), Of<Trigger>(), Of<Relay>(), Of<Liquid>(), Of<ColourEffect>(), Of<OverlayEffect>(),
         Of<CameraZone>(), Of<ViewFloor>(), Of<ScreenClosedToDisplay>(), Of<ScreenShownToDisplay>(), Of<ScreenShownFromTop>(),
-        Of<Objects.BossEncounter>(), Of<Objects.HiddenArea>(),
+        Of<Objects.BossEncounter>(), Of<Objects.HiddenArea>(), Of<Objects.TilesBeside>(),
         Of<Actors.Components.ActorVisual>(), Of<Actors.Components.SurfaceEmission>(),
         Of<Mods.ScriptedSequence>(),
     ];

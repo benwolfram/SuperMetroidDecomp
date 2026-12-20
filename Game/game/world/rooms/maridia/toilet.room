@@ -12,6 +12,62 @@
  "player_in_view": [96, 160],
  "view_above_while_rising": 160,
  "things": {
+  "AqueductBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/aqueduct_in_sandy_maridia.json",
+   "lies_at": [-512, 1024],
+   "backdrop": "backdrops/{graphics}/level_aqueduct.png",
+   "shows": [[-128, 1024, 128, 768], [256, 1024, 128, 768]]
+  },
+  "BotwoonHallwayBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/botwoon_hallway_in_sandy_maridia.json",
+   "lies_at": [-512, 768],
+   "backdrop": "backdrops/{graphics}/level_botwoon_hallway.png",
+   "shows": [[-128, 768, 128, 256], [256, 768, 128, 256]]
+  },
+  "EastAqueductQuicksandBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/east_aqueduct_quicksand_in_sandy_maridia.json",
+   "lies_at": [256, 1792],
+   "backdrop": "backdrops/{graphics}/level_east_aqueduct_quicksand.png",
+   "shows": [[256, 1792, 128, 512]]
+  },
+  "EastSandHoleBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/east_sand_hole_in_sandy_maridia.json",
+   "lies_at": [256, 2304],
+   "backdrop": "backdrops/{graphics}/level_east_sand_hole.png",
+   "shows": [[256, 2304, 128, 256]]
+  },
+  "PlasmaSparkBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/plasma_spark_in_sandless_maridia.json",
+   "lies_at": [0, -768],
+   "backdrop": "backdrops/{graphics}/level_plasma_spark.png",
+   "shows": [[256, 0, 128, 768]]
+  },
+  "PseudoPlasmaSparkBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/pseudo_plasma_spark_in_sandless_maridia.json",
+   "lies_at": [-1024, -256],
+   "backdrop": "backdrops/{graphics}/level_pseudo_plasma_spark.png",
+   "shows": [[-128, 0, 128, 512]]
+  },
+  "WestAqueductQuicksandBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/west_aqueduct_quicksand_in_sandy_maridia.json",
+   "lies_at": [-256, 1792],
+   "backdrop": "backdrops/{graphics}/level_west_aqueduct_quicksand.png",
+   "shows": [[-128, 1792, 128, 512]]
+  },
+  "WestSandHoleBeside": {
+   "kind": "tiles_beside",
+   "layout_file": "rooms/maridia/west_sand_hole_in_sandy_maridia.json",
+   "lies_at": [-512, 2304],
+   "backdrop": "backdrops/{graphics}/level_west_sand_hole.png",
+   "shows": [[-128, 2304, 128, 256]]
+  },
   "Terrain": {
    "kind": "terrain",
    "layout_file": "rooms/maridia/toilet_in_sandy_maridia.json"
@@ -122,8 +178,7 @@
   },
   "Backdrop": {
    "kind": "backdrop",
-   "picture": "backdrops/{graphics}/level_toilet.png",
-   "shown_past_edges": true
+   "picture": "backdrops/{graphics}/level_toilet.png"
   },
   "RideUp": {
    "kind": "tube_ride",

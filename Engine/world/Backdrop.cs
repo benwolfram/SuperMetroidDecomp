@@ -105,14 +105,6 @@ public partial class Backdrop : Node2D, IPlaced, Ui.IRecoloured
     [Export]
     public bool Repeats { get; set; } = true;
 
-    /// <summary>
-    /// Whether the picture is drawn past the room's edges too, across all the display shows, not within the room alone:
-    /// for a room narrower than a wide display that its backdrop draws the walls of, whose walls then go on out to the
-    /// display's edges (The Toilet's brick, #5345). Not the cartridge's, whose screen is no wider than its view.
-    /// </summary>
-    [Export]
-    public bool ShownPastEdges { get; set; }
-
     /// <summary>Where the layer's picture lies in the room, in pixels.</summary>
     [Export]
     public Vector2I LiesAt { get; set; }
