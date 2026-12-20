@@ -317,10 +317,12 @@ public partial class Ridley : Enemy
         else
             EnterNorfair();
 
-        // It arrives unseen: every colour of it shown wholly see-through, its outline alone catching the light (#4550).
+        // It arrives unseen: every colour of it shown wholly see-through, in Norfair its outline alone catching the light
+        // (#4550). Aboard Ceres nothing of it catches the light until it shows itself: the baby Metroid is to look alone in
+        // the room (#5335, the owner's, 2026-12-20).
         _fadeColours = _hiddenColours;
         ShowColours();
-        OutlineCatchesLight(true);
+        OutlineCatchesLight(!OnCeres);
     }
 
     /// <summary>Whether the lights falling on its visuals catch their outlines: while it is unseen in the dark.</summary>
