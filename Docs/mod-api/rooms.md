@@ -1811,7 +1811,6 @@ A room's tile grid. It owns every tile's collision, the state of every block, an
 | `layout_file` | text | The layout's data file, as a path within the assets tree. |
 | `lit_through` | a list, each text | The tile pictures light falls on through and through, as on a thing standing in the room rather than on rock (the experiment of #3999): the Chozo statues built of tiles. Each is as the room's layouts name it. They stop light going on past them, as they stop Samus (blocking pixels). |
 | `light_passes` | a list, each text | The tile pictures light passes through as through the open though they stop Samus: Maridia's glass tube, the one thing that does ("There isnt a single object in the game AFAIK that blocks samus that allows light, EXCECT the noob tube glass", the owner's, 2026-12-05, #4558). Each is as the room's layouts name it. |
-| `not_rock_when_open` | a list, each text | The tile pictures that, shown on an open tile, are not the room's rock, though the room shows them mostly on its rock (drawn as rock): light meets such a tile as an open tile drawn over, not as a false wall. The bricks of the statue Samus walks through behind in the Warehouse Entrance, taken for a false wall, caught her light on their faces against the statue's grille. Each is as the room's layouts name it. |
 
 ## Torizo
 

@@ -1556,15 +1556,6 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     public string[] LightPasses { get; set; } = [];
 
     /// <summary>
-    /// The tile pictures that, shown on an open tile, are not the room's rock, though the room shows them mostly on its
-    /// rock (<see cref="DrawnAsRock"/>): light meets such a tile as an open tile drawn over, not as a false wall. The bricks
-    /// of the statue Samus walks through behind in the Warehouse Entrance, taken for a false wall, caught her light on
-    /// their faces against the statue's grille (#5326). Each is as the room's layouts name it.
-    /// </summary>
-    [Export]
-    public string[] NotRockWhenOpen { get; set; } = [];
-
-    /// <summary>
     /// The room's pixels that stop light going on past them as the terrain is now, row by row (the experiment of
     /// #3999): whatever stops Samus, whole (a solid tile, a block solid now, a slope on its own side of its line; the
     /// owner's, 2026-12-05: "nothing that blocks samus should allow light _out the other side_"), save Maridia's glass
@@ -2131,12 +2122,10 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// tiles), a hidden wall drawn as the cave wall behind (Crocomire's room's wall that holds Samus back until his
     /// skeleton lies dead), takes light as the cave wall beside it does and casts no shadow (#4398). A room with no
     /// picture of rock at all, every tile showing one plain picture and the room drawn by its floor and backdrop (Ceres
-    /// Ridley's), tells its rock by its solid tiles alone. An open tile whose picture the room says is not rock there
-    /// (<see cref="NotRockWhenOpen"/>) is not drawn as rock.
+    /// Ridley's), tells its rock by its solid tiles alone.
     /// </summary>
     private bool DrawnAsRock(TileDefinition tile) =>
         tile.Kind is TileKind.Solid or TileKind.Empty
-        && !(tile.Kind == TileKind.Empty && NotRockWhenOpen.Contains(tile.Picture))
         && (tile.Picture.Length > 0
             ? _rockPictures.Contains(tile.Picture) || (tile.Kind == TileKind.Solid && _rockPictures.Count == 0)
             : tile.Kind == TileKind.Solid);
