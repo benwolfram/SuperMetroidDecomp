@@ -18,6 +18,19 @@
    "kind": "terrain",
    "layout_file": "rooms/brinstar/warehouse_kihunter_in_red_brinstar_kraid.json"
   },
+  "HiddenUnderFloor": {
+   "kind": "hidden_area",
+   "hides": [[272, 256, 256, 176]],
+   "reveals": [[352, 208, 48, 208], [352, 352, 160, 64]],
+   "remembered_as": "warehouse_kihunter_hidden_under_floor"
+  },
+  "HiddenUnderFloorShaft": {
+   "kind": "hidden_area",
+   "hides": [[352, 208, 32, 48]],
+   "reveals": [[352, 208, 48, 208], [352, 352, 160, 64]],
+   "cover_from": [240, 208, 32, 32],
+   "remembered_as": "warehouse_kihunter_hidden_under_floor_shaft"
+  },
   "ToMiniKraid": {
    "kind": "door",
    "at": [496, 352],
