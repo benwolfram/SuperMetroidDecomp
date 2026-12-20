@@ -25,14 +25,14 @@ public partial class SteamJet : Node2D
     public NodePath Visual { get; set; } = "../Visual";
 
     /// <summary>
-    /// How fast steam leaves the vent, in pixels a second, at its slowest and fastest, and how hard it is slowed: each
-    /// wisp stops somewhere from 6 to 40 pixels out, the fastest about where the vent's own jet reaches (40 pixels in a
-    /// fifth of a second).
+    /// How fast steam leaves the vent, in pixels a second, at its slowest and fastest, and how hard it is slowed: every
+    /// wisp bursts out fast, and is braked hard or less so it stops somewhere from 13 to 40 pixels out, the furthest
+    /// about where the vent's own jet reaches (40 pixels in a fifth of a second). Leaving alike, none overtakes another.
     /// </summary>
-    private const float SlowestOut = 120, FastestOut = 290, LeastSlowing = 1000, MostSlowing = 1200;
+    private const float SlowestOut = 270, FastestOut = 330, LeastSlowing = 1300, MostSlowing = 2800;
 
     /// <summary>How long a wisp lasts, in seconds, and how fast it rises once stopped, in pixels a second each second.</summary>
-    private const float Lasts = 1.1f, Rise = 45;
+    private const float Lasts = 0.75f, Rise = 80;
 
     /// <summary>
     /// How long, in seconds, steam left behind by a lurch takes to be most of the way caught up with: about as long as
@@ -76,7 +76,7 @@ public partial class SteamJet : Node2D
     private readonly CpuParticles2D _jet = new()
     {
         // Its puffs lie in the room, as the vent does: they go with it as the room is shown scrolled or turned.
-        Name = "Jet", Amount = 200, Lifetime = Lasts, Emitting = false, LocalCoords = true, Spread = 14,
+        Name = "Jet", Amount = 140, Lifetime = Lasts, Emitting = false, LocalCoords = true, Spread = 14,
         InitialVelocityMin = SlowestOut, InitialVelocityMax = FastestOut, DampingMin = LeastSlowing, DampingMax = MostSlowing,
         Gravity = new Vector2(0, -Rise), ScaleAmountMin = 0.8f, ScaleAmountMax = 1.2f, Texture = Puff,
         EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle, LightMask = 0,
@@ -84,7 +84,7 @@ public partial class SteamJet : Node2D
 
     public SteamJet()
     {
-        // Each wisp is slowed only while it streams out (a third of its life), so once stopped it is free to rise.
+        // Each wisp is slowed only while it streams out (under a third of its life), so once stopped it is free to rise.
         var slowing = new Curve();
         slowing.AddPoint(new Vector2(0, 1));
         slowing.AddPoint(new Vector2(0.3f, 1));
@@ -92,14 +92,14 @@ public partial class SteamJet : Node2D
         _jet.DampingCurve = slowing;
         // It swells as it goes, most as it rises and spreads, and thins to nothing.
         var swell = new Curve { MaxValue = 3 };
-        swell.AddPoint(new Vector2(0, 0.4f));
-        swell.AddPoint(new Vector2(0.3f, 1.4f));
-        swell.AddPoint(new Vector2(1, 2.8f));
+        swell.AddPoint(new Vector2(0, 0.5f));
+        swell.AddPoint(new Vector2(0.2f, 1.6f));
+        swell.AddPoint(new Vector2(1, 2.6f));
         _jet.ScaleAmountCurve = swell;
         var thinning = new Gradient();
-        thinning.SetColor(0, new Color(0.92f, 0.95f, 1f, 0.45f));
+        thinning.SetColor(0, new Color(0.95f, 0.97f, 1f, 0.55f));
         thinning.SetColor(1, new Color(0.92f, 0.95f, 1f, 0f));
-        thinning.AddPoint(0.3f, new Color(0.92f, 0.95f, 1f, 0.3f));
+        thinning.AddPoint(0.3f, new Color(0.92f, 0.95f, 1f, 0.25f));
         _jet.ColorRamp = thinning;
         _jet.Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded };
         AddChild(_jet);
