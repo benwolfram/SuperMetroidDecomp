@@ -194,6 +194,7 @@ junto a `Release`, como las herramientas y las pruebas del mod, nunca se descarg
       "name": "Mi mod",
       "author": "Yo",
       "description": "Samus salta más alto en el agua.",
+      "revision": 1,
       "tags": ["physics", "water"],
       "previews": ["previews/1.png"],
       "options": []
@@ -202,7 +203,7 @@ junto a `Release`, como las herramientas y las pruebas del mod, nunca se descarg
 }
 ```
 
-Las claves son las del manifiesto. `requires`, `conflicts` y `api` no se dan aquí, sino en un archivo `needs.json` en la
+Las claves son las del manifiesto, y `revision`, que cuenta los cambios del mod. `requires`, `conflicts` y `api` no se dan aquí, sino en un archivo `needs.json` en la
 raíz de la carpeta `Release`, si el mod los tiene: `{ "api": 1, "requires": ["base-mod"] }`. Las `previews` son rutas en
 la carpeta `Release`. El juego escribe el `mod.json` de un mod instalado a partir de esta entrada,
 con `source` el repositorio.
@@ -210,8 +211,9 @@ con `source` el repositorio.
 El juego lee el repositorio en su commit más reciente. El repositorio del propio proyecto se lee en la rama de la que salió
 el juego del jugador: una versión publicada en su rama de versión (`release/vX.Y.0` para cada X.Y.Z), una versión
 inestable en main. Una carpeta `Release` no lleva `mod.json`, ni submódulos, ni archivos guardados con Git LFS. **BROWSE** ofrece cada
-mod, y **UPDATE** lo instala de nuevo donde sus archivos en el repositorio no son los instalados, lo que el juego sabe por
-el hash de git de su carpeta `Release`.
+mod, y **UPDATE** lo instala de nuevo donde su `revision` en `mods.json` es posterior a la instalada. Sube en uno la
+`revision` de un mod cada vez que cambies un archivo de su carpeta `Release`; en el repositorio propio del juego lo hace
+un flujo de trabajo de GitHub Actions.
 
 ## Compartirlo como archivo
 

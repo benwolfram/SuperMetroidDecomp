@@ -8,7 +8,8 @@
     </ItemGroup>
   </Target>
   <!-- Mods have no versions (the owner's order, given more than once and last on 2026-12-19): each mod is one folder,
-       Mods/<id>/Release/, changed in place, and the game tells an update by git's hash of that folder. The build fails
+       Mods/<id>/Release/, changed in place, and the game tells an update by its revision in Mods/mods.json, which
+       .github/workflows/mod-revisions.yml raises whenever a file of the mod changes. The build fails
        where versions come back: a mod list naming versions, a folder named as a version within a mod's Release folder, a
        mod's manifest or needs naming its version or game versions, or the classes of mods' data or recordings given one. -->
   <Target Name="RefuseModVersions" BeforeTargets="BeforeBuild">

@@ -23,8 +23,8 @@ name.
   - **PREVIEWS**, for a mod with preview pictures, shows them over the whole screen. Confirm, tap, or press or swipe
     left and right for the next and the one before; cancel goes back.
   - **MOVE UP** and **MOVE DOWN** change its place in the order. A mod higher in the list wins over the mods below it.
-  - **UPDATE**, for a mod from a repository, installs it as it is there, if its files there are not the ones
-    installed. A mod from a file has **READ AGAIN** in its place, which takes its files as they are now, for whoever is
+  - **UPDATE**, for a mod from a repository, installs it as it is there, if the repository has changed it since
+    it was installed. A mod from a file has **READ AGAIN** in its place, which takes its files as they are now, for whoever is
     making it.
   - **UNINSTALL** takes it away.
 - **BROWSE** lists every mod the repositories offer your game: the game's own repository, always, and those you add.

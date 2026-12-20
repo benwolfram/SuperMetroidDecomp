@@ -122,19 +122,20 @@ Files only mods give: `decisions.json` (`DecisionAnswers`), `rules.json` (`Momen
 ## Mods
 
 A mod (#4860) is a folder of files that lie at the paths the assets tree's do, with its manifest, `mod.json`, at its
-top: `{ "id", "name", "author", "description", "source", "files", "options", "tags", "previews", "requires", "conflicts", "api" }`
+top: `{ "id", "name", "author", "description", "source", "revision", "options", "tags", "previews", "requires", "conflicts", "api" }`
 (`ModManifestData`), all but the id and the name optional, and a name it does not know passed over: `requires` the mods it needs, by their ids; `conflicts` those it cannot be beside;
 `api` the version of what the game offers mods' code that its own is written for; `options` are the parts of it switched on their own,
 `{ "id", "name", "description", "on" }` each (`ModOptionData`), whose files lie in the mod's `options/<id>/`; `tags` the
 words it is found by; `previews` the paths in it of its preview pictures. The id is
 lower-case letters, figures, `-` and `_`, beginning with a letter or figure; a name is given; `source`, where given, is
-the GitHub repository, `owner/repository`, whose `Mods` folder holds it, and `files` git's hash of its `Release` folder
-there as it was installed. A mod has no version. A mod imported is a zip of that
+the GitHub repository, `owner/repository`, whose `Mods` folder holds it, and `revision` its revision there as it was
+installed. A mod has no version. A mod imported is a zip of that
 folder, its manifest at the top of the zip or of its one folder. A GitHub repository holds its mods in a folder `Mods`
-at its top: its list of them, `Mods/mods.json`, is `{ "mods": { id: { "name", "author", "description", "options", "tags",
-"previews" } } }` (`ModRepositoryData`), and a mod's files are in `Mods/<id>/Release/`, with no manifest of their own but
+at its top: its list of them, `Mods/mods.json`, is `{ "mods": { id: { "name", "author", "description", "revision", "options",
+"tags", "previews" } } }` (`ModRepositoryData`), and a mod's files are in `Mods/<id>/Release/`, with no manifest of their own but
 what the mod needs, if it needs anything, in `needs.json` (`ModNeedsData`): installing one writes its manifest from the
-list, its source the repository and its `files` the hash of its `Release` folder. A mod installed lies
+list, its source the repository and its revision the list's: a count raised by one whenever a file of its `Release`
+folder changes (`.github/workflows/mod-revisions.yml`), an update where it is later than the one installed. A mod installed lies
 in a folder named for its id in the player's `mods` folder, and `installed.json` beside them lists the mods in the player's
 order, with the repositories the player added: `{ "mods": [ { "id", "on",
 "options": { id: on } } ], "sources": [ "owner/repository" ] }`

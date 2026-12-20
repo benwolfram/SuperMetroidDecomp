@@ -242,7 +242,7 @@ A mod's manifest, `mod.json` at the top of its archive or folder: what the mod i
 | `requires` | a list, each text; may be left out | The mods, by their ids, it needs switched on beside it; none for a mod that needs none. |
 | `conflicts` | a list, each text; may be left out | The mods, by their ids, it cannot be switched on beside; none for a mod that has none. |
 | `source` | text; may be left out | The GitHub repository whose `Mods` folder holds it, `owner/repository`, which it is updated from; none for a mod with no source to update from. The game writes it for a mod it installs from a repository. |
-| `files` | text; may be left out | The git hash of its files in source, its `Release` folder there, as they were when it was installed: the repository holds an update of it where the hash there is another. None for a mod not installed from a repository. The game writes it with source. |
+| `revision` | a whole number; may be left out | Its revision in source as it was installed (revision): the repository holds an update of it where its revision there is later. None for a mod not installed from a repository. The game writes it with source. |
 | `options` | a list, each a [ModOptionData](#modoptiondata); may be left out | The parts of it the player switches on and off on their own (mod option data), in the order the mod's page lists them: an option higher in the list is laid over those below it. None for a mod that has none. |
 | `tags` | a list, each text; may be left out | The words it is found by, as the MODS page shows them and as its search and its TAG go by; none for a mod that gives none. |
 | `previews` | a list, each text; may be left out | Its preview pictures, in the order the MODS page shows them, each by its path in the mod: a PNG. One larger than the game's standard screen is shown by its middle. None for a mod that gives none. |
@@ -365,6 +365,7 @@ A mod a repository holds: what it is and who made it.
 | `name` | text | Its name, as the MODS page shows it. |
 | `author` | text; may be left out | Who made it; none for a mod that does not say. |
 | `description` | text; may be left out | What it does, as the page shows it among its details; none for a mod that does not say. |
+| `revision` | a whole number; may be left out | Its revision: a count raised by one whenever a file of its `Release` folder changes, which tells the game that it is an update of the one installed. The project's own are raised by its workflow (`.github/workflows/mod-revisions.yml`). None for a repository that does not count its mods' changes, whose mods are never offered as updates. |
 | `options` | a list, each a [ModOptionData](#modoptiondata); may be left out | Its options (options); none for a mod that has none. |
 | `tags` | a list, each text; may be left out | Its tags (tags); none for a mod that gives none. |
 | `previews` | a list, each text; may be left out | Its preview pictures (previews), each by its path in its `Release` folder; none for a mod that gives none. |

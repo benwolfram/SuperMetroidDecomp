@@ -36,7 +36,7 @@ public static class ProjectMods
                 throw new InvalidDataException($"{holding.Length} of the checks' mod repositories hold a mod \"{id}\", not one.");
             (string top, Rebirth.Values.ModRepositoryData manifest) = holding[0];
             Rebirth.Values.RepositoryModData mod = manifest.Mods[id];
-            Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, files: null, GitHub.Project);
+            Rebirth.Values.ModManifestData described = ModRepository.Described(id, mod, GitHub.Project);
             string files = Path.Combine(top, id, ModRepository.Released);
             mods.Install(staging => ModRepository.Fill(staging, described, Directory.EnumerateFiles(files, "*", SearchOption.AllDirectories)
                 .Select(file => (Path.GetRelativePath(files, file).Replace('\\', '/'), File.ReadAllBytes(file)))));

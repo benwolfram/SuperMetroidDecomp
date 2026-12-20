@@ -43,11 +43,11 @@ public sealed partial class ModManifestData
     public string? Source { get; set; }
 
     /// <summary>
-    /// The git hash of its files in <see cref="Source"/>, its <c>Release</c> folder there, as they were when it was installed:
-    /// the repository holds an update of it where the hash there is another. None for a mod not installed from a repository.
-    /// The game writes it with <see cref="Source"/>.
+    /// Its revision in <see cref="Source"/> as it was installed (<see cref="RepositoryModData.Revision"/>): the repository
+    /// holds an update of it where its revision there is later. None for a mod not installed from a repository. The game
+    /// writes it with <see cref="Source"/>.
     /// </summary>
-    public string? Files { get; set; }
+    public int? Revision { get; set; }
 
     /// <summary>
     /// The parts of it the player switches on and off on their own (<see cref="ModOptionData"/>), in the order the mod's

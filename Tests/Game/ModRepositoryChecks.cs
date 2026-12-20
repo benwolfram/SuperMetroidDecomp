@@ -20,7 +20,7 @@ public sealed class ModRepositoryChecks
         string file = Engine.Tests.RepositoryFolder.Of(ModRepository.Folder, ModRepository.Manifest);
         var manifest = (Rebirth.Json.JsonObject)Rebirth.Json.JsonValue.Parse(File.ReadAllText(file));
         Expect.Equal("mods", string.Join(" ", manifest.Members.Select(member => member.Key)));
-        string[] mod = ["name", "author", "description", "options", "tags", "previews"], option = ["id", "name", "description", "on"];
+        string[] mod = ["name", "author", "description", "revision", "options", "tags", "previews"], option = ["id", "name", "description", "on"];
         foreach ((string id, Rebirth.Json.JsonValue described) in ((Rebirth.Json.JsonObject)manifest["mods"]!).Members)
         {
             var given = (Rebirth.Json.JsonObject)described;

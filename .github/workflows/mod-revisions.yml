@@ -1,0 +1,48 @@
+name: Mod revisions
+
+# Mods have no versions. Each push to main that changes a file of a mod's Release folder raises that mod's revision in
+# Mods/mods.json by one, with tools/mod-revisions.py, and commits it to main: the game offers a mod installed as an update
+# where its revision in the repository is later than the one installed. The commit reaches the public repository, where
+# players read the mods, with the next tag's sync. A push made with this workflow's token starts no workflow, so the
+# commit does not raise them again.
+on:
+  push:
+    branches: [main]
+    paths: ['Mods/*/Release/**']
+
+permissions:
+  contents: write
+
+# One push's revisions at a time, in the order of the pushes, so that no two raise the same count.
+concurrency:
+  group: mod-revisions
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Raise the revisions of the mods the push changed
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Main may have moved on since the push: the revisions are raised on its newest commit, and raised again on a
+          # newer one where another push lands first.
+          while true; do
+            git fetch -q origin main
+            git checkout -q -B stamp origin/main
+            raised="$(python .github/workflows/tools/mod-revisions.py "$BEFORE" "$AFTER")"
+            if [ -z "$raised" ]; then exit 0; fi
+            git add Mods/mods.json
+            git commit -q -m "Mod revisions raised: $(echo "$raised" | paste -sd ' ')"
+            if git push origin HEAD:main 2> "$RUNNER_TEMP/push.err"; then exit 0; fi
+            cat "$RUNNER_TEMP/push.err"
+            grep -qE 'fetch first|non-fast-forward|cannot lock ref' "$RUNNER_TEMP/push.err" || exit 1
+          done

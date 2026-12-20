@@ -27,6 +27,13 @@ public sealed partial class RepositoryModData
     /// <summary>What it does, as the page shows it among its details; none for a mod that does not say.</summary>
     public string? Description { get; set; }
 
+    /// <summary>
+    /// Its revision: a count raised by one whenever a file of its <c>Release</c> folder changes, which tells the game that
+    /// it is an update of the one installed. The project's own are raised by its workflow (<c>.github/workflows/mod-revisions.yml</c>).
+    /// None for a repository that does not count its mods' changes, whose mods are never offered as updates.
+    /// </summary>
+    public int? Revision { get; set; }
+
     /// <summary>Its options (<see cref="ModManifestData.Options"/>); none for a mod that has none.</summary>
     public List<ModOptionData>? Options { get; set; }
 

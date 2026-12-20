@@ -16,7 +16,7 @@ namespace Game.Menus;
 /// The page of mods (#4860), MODS on the title's own menu, a mod manager in the look of the Godot game's own menus
 /// (<see cref="OptionsMenuLook"/>): INSTALLED, BROWSE, SEARCH, REPOSITORIES, IMPORT and BACK. It reads what the
 /// repositories offer as it opens, beside it, and on INSTALLED, BROWSE and SEARCH marks a mod installed of which an update
-/// is offered, its files in the repository not those installed, with an up arrow before its name (#4904).
+/// is offered, its revision in the repository later than the one installed, with an up arrow before its name (#4904).
 /// <list type="bullet">
 /// <item>INSTALLED lists the mods installed (<see cref="InstalledMods"/>) in the player's order, each switched ON or OFF.
 /// A mod chosen shows its rows: to switch it, to switch each of its options (#4859), named as the mod names

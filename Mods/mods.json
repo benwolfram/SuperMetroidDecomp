@@ -4,6 +4,7 @@
       "name": "GBA Controls",
       "author": "MrJackSpade",
       "description": "Controls as in Metroid Fusion and Zero Mission: hold ARM to have missiles ready. Switch the mod on, then choose GBA as the STYLE in OPTIONS, CONTROLS.",
+      "revision": 1,
       "tags": [
         "controls",
         "code"
@@ -13,6 +14,7 @@
       "name": "Super Metroid Redux",
       "author": "ShadowOne333",
       "description": "The Redux patch's changes.",
+      "revision": 1,
       "options": [
         {
           "id": "heavy_physics",
@@ -168,6 +170,7 @@
     "randomizer": {
       "name": "Randomizer",
       "description": "Randomizes a new file, as a way to play: where its items lie, how the doors between its areas join, and where its rooms lie on a map made as Map Rando makes its own. Every world is proven finishable by logic made from sm-json-data (CC BY 4.0).",
+      "revision": 1,
       "tags": [
         "randomizer"
       ]

@@ -192,6 +192,7 @@ as the mod's tools and tests, is never downloaded.
       "name": "My Mod",
       "author": "Me",
       "description": "Samus jumps higher in water.",
+      "revision": 1,
       "tags": ["physics", "water"],
       "previews": ["previews/1.png"],
       "options": []
@@ -200,15 +201,16 @@ as the mod's tools and tests, is never downloaded.
 }
 ```
 
-The keys are the manifest's. `requires`, `conflicts` and `api` are not given here, but in a file `needs.json` at the top
+The keys are the manifest's, and `revision`, which counts the mod's changes. `requires`, `conflicts` and `api` are not given here, but in a file `needs.json` at the top
 of the `Release` folder, if the mod has any: `{ "api": 1, "requires": ["base-mod"] }`. `previews` are paths in the
 `Release` folder. The game writes an installed mod's `mod.json` from this entry, with `source` the
 repository.
 
 The game reads the repository at its newest commit. The project's own repository is read on the branch the player's game
 was released from: a release on its release branch (`release/vX.Y.0` for every X.Y.Z), an unstable build on main. A `Release` folder holds no `mod.json`, no submodules and no files kept by Git LFS. **BROWSE** offers each mod, and
-**UPDATE** installs it again where its files in the repository are not those installed, which the game tells by git's
-hash of its `Release` folder.
+**UPDATE** installs it again where its `revision` in `mods.json` is later than the one installed. Raise a mod's
+`revision` by one whenever you change a file of its `Release` folder; the game's own repository has a GitHub Actions
+workflow do it.
 
 ## Sharing it as a file
 

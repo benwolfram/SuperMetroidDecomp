@@ -23,8 +23,8 @@ de su nombre.
   - **PREVIEWS**, para un mod con vistas previas, las muestra sobre toda la pantalla. Confirma, toca, o pulsa o desliza
     a izquierda y derecha para la siguiente y la anterior; cancelar vuelve atrás.
   - **MOVE UP** y **MOVE DOWN** cambian su puesto en el orden. Un mod más arriba en la lista gana a los de debajo.
-  - **UPDATE**, para un mod de un repositorio, lo instala tal como está allí, si sus archivos de allí no son los
-    instalados. Un mod de un archivo tiene en su lugar **READ AGAIN**, que toma sus archivos como están ahora, para
+  - **UPDATE**, para un mod de un repositorio, lo instala tal como está allí, si el repositorio lo ha cambiado desde
+    que se instaló. Un mod de un archivo tiene en su lugar **READ AGAIN**, que toma sus archivos como están ahora, para
     quien lo está haciendo.
   - **UNINSTALL** lo quita.
 - **BROWSE** lista todos los mods que los repositorios ofrecen a tu juego: el repositorio propio del juego, siempre, y
