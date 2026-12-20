@@ -341,13 +341,11 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The save station's question (#5306), Samus put on the station: with MODERN BANNERS, on by default, on the band, flat
-        // with the default HUD and curved with VISOR's; and without it, the cartridge's box. And the graphics page, with MODERN
-        // BANNERS among its rows.
-        ("bandsave", "rooms/crateria/crateria_save.room", "ToParlor", 96, 148, Facing.Right, false, 150),
-        ("bandsave_visorhud", "rooms/crateria/crateria_save.room", "ToParlor", 96, 148, Facing.Right, false, 150),
-        ("bandsave_nobanners", "rooms/crateria/crateria_save.room", "ToParlor", 96, 148, Facing.Right, false, 150),
-        ("pauseoptsgfx_banners", "rooms/crateria/crateria_save.room", "AtCrateriaSave", -1, -1, Facing.Left, false, 240),
+        // Big Pink by the Charge Beam's way in (#5310), Samus in the passage left of the block that is broken to get in, and
+        // further back along it: the shaft beyond the block.
+        ("bigpink_chargeblock", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 664, 1676, Facing.Right, false, 90),
+        ("bigpink_chargeback", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 608, 1676, Facing.Right, false, 90),
+        ("bigpink_chargein", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 728, 1676, Facing.Right, false, 90),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
