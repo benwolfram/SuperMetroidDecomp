@@ -402,6 +402,13 @@ public sealed partial class VisorBand : ShownMessage
             return w.x < 0.0 || w.y < 0.0 || w.x > 1.0 || w.y > 1.0 ? vec4(0.0) : textureLod(words, w, 0.0);
         }
 
+        // Whether a place on the screen shows on the band as the glass bends, jolts and pulls it, as the band itself is found.
+        float on_band(vec2 s) {
+            vec2 q = bend(s - jolt, curve);
+            q = vec2(0.5, centre_y) + (q - vec2(0.5, centre_y)) / pull;
+            return step(abs(q.y - centre_y), half_height * open_y) * step(abs(q.x - 0.5), across);
+        }
+
         // The visor's effect on the words, weak enough to leave the shapes of their letters clear, the description's small ones too.
         const float FRINGE = 0.0009, GLOW = 0.45, GHOST = 0.1, ROWS = 0.15;
         // The glass: how much its lines brighten it; how far the room seen through it is blurred, in pixels, near and far;
@@ -505,15 +512,18 @@ public sealed partial class VisorBand : ShownMessage
             // from the band's own rows alone, so nothing drawn above or below the band (the HUD) is frosted into it: two
             // rings of six about the pixel, the far one turned half a step.
             if (inside > 0.5) {
-                float reach = half_height * open_y;
-                vec3 behind = texture(screen, SCREEN_UV).rgb;
+                // Only what lies behind the band itself is frosted into it, never the HUD beside it. Sampled at the
+                // screen's own level, as derivatives are undefined in a branch that differs from pixel to pixel.
+                vec3 behind = textureLod(screen, SCREEN_UV, 0.0).rgb;
+                float taken = 1.0;
                 for (int i = 0; i < 12; i++) {
                     float a = float(i) * 1.0472 + (i < 6 ? 0.0 : 0.5236);
                     vec2 at = SCREEN_UV + vec2(cos(a), sin(a)) * pixel * (i < 6 ? FROST_NEAR : FROST_FAR);
-                    at.y = clamp(at.y, centre_y - reach, centre_y + reach);
-                    behind += texture(screen, at).rgb;
+                    float on = on_band(at);
+                    behind += textureLod(screen, at, 0.0).rgb * on;
+                    taken += on;
                 }
-                light += visor_light * dot(behind / 13.0, vec3(0.3, 0.5, 0.2)) * 1.6 * FROST * (1.0 - under);
+                light += visor_light * dot(behind / taken, vec3(0.3, 0.5, 0.2)) * 1.6 * FROST * (1.0 - under);
             }
             // A notice's glass is orange: the visor's light, and the room frosted in it, turned from cyan to amber.
             light = mix(light, vec3(light.g, light.g, light.r) * orange, warm);
