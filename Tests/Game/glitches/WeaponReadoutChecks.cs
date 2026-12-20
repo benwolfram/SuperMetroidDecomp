@@ -284,26 +284,26 @@ public sealed class WeaponReadoutChecks
     }
 
     /// <summary>
-    /// MODERN WEAPON SELECTOR, on by default, shows the weapon readout in place of the strip's items on the FLOATING HUD;
-    /// off, the strip's items are shown in the top row and there is no readout, whatever WEAPON's size (#5308).
+    /// WEAPON SELECT MODERN, the default, shows the weapon readout in place of the strip's items on the FLOATING HUD;
+    /// CLASSIC shows the strip's items in the top row and no readout, whatever WEAPON's size (#5308, #5324).
     /// </summary>
     [Check]
-    public void ModernWeaponSelectorOffShowsTheStripsItemsInPlaceOfTheReadout()
+    public void WeaponSelectClassicShowsTheStripsItemsInPlaceOfTheReadout()
     {
         using var play = new GlitchPlay(GlitchRoom.Open("selector", 32, 16, (_, row) => row == 12), PixelPosition.FromWhole(256, 171), Rebirth.Shared.Facing.Right);
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
         GameHud hud = (play.Session.Mode as PlayingMode ?? throw new CheckFailedException("The game is not in play.")).Hud
             ?? throw new CheckFailedException("Play shows no HUD.");
-        Expect.True(play.Session.Configuration.Get<DisplaySettings>().ModernWeaponSelector, "MODERN WEAPON SELECTOR is on by default");
+        Expect.Equal(WeaponSelectStyle.Modern, play.Session.Configuration.Get<DisplaySettings>().WeaponSelect);
         bool ItemsShown(bool modern)
         {
-            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Floating, WeaponReadout = ReadoutSize.Large, ModernWeaponSelector = modern });
+            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Floating, WeaponReadout = ReadoutSize.Large, WeaponSelect = modern ? WeaponSelectStyle.Modern : WeaponSelectStyle.Classic });
             play.Steps(2);
             return hud.GetNode<Control>($"{Amounts.Missiles}Control").Visible;
         }
 
-        Expect.False(ItemsShown(modern: true), "with MODERN WEAPON SELECTOR the readout shows the items, not the strip");
-        Expect.True(ItemsShown(modern: false), "without it the strip's items show");
+        Expect.False(ItemsShown(modern: true), "with WEAPON SELECT MODERN the readout shows the items, not the strip");
+        Expect.True(ItemsShown(modern: false), "with CLASSIC the strip's items show");
         Expect.Equal(ReadoutSize.Off, play.Session.Configuration.Get<DisplaySettings>().ReadoutShown);
     }
 

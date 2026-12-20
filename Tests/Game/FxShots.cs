@@ -345,6 +345,11 @@ public partial class FxShots : Node
         // just past it: the shaft beyond the block.
         ("bigpink_chargeblock", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 664, 1676, Facing.Right, false, 90),
         ("bigpink_chargein", "rooms/brinstar/big_pink.room", "ToBigPinkSaveRoom", 728, 1676, Facing.Right, false, 90),
+        // The options over play, laid out as from the title (#5324): the graphics page and the HUD's page; and the pause
+        // screen's graphics tab.
+        ("optionsmenu_pagenamed-menu_graphics", Landing, "AtGunship", -1, -1, Facing.Right, false, 40),
+        ("optionsmenu_pagenamed-menu_hud", Landing, "AtGunship", -1, -1, Facing.Right, false, 40),
+        ("pauseoptsgfx_hud", Landing, "AtGunship", -1, -1, Facing.Right, false, 240),
         // The FLOATING HUD with MODERN WEAPON SELECTOR on, by default, its readout at the bottom right, and off, the strip's
         // items in the top row (#5308), Samus with power bombs; and the graphics page.
         ("selector_on_powerbombs", Landing, "AtGunship", -1, -1, Facing.Right, false, 90),
@@ -635,9 +640,9 @@ public partial class FxShots : Node
         if (room.Name.Contains("_nobanners", StringComparison.Ordinal))
             options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { ModernBanners = false });
 
-        // A row "_noselector" shows with MODERN WEAPON SELECTOR off (#5308).
+        // A row "_noselector" shows with WEAPON SELECT CLASSIC (#5308, #5324).
         if (room.Name.Contains("_noselector", StringComparison.Ordinal))
-            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { ModernWeaponSelector = false });
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { WeaponSelect = Game.Settings.WeaponSelectStyle.Classic });
         if (System.Text.RegularExpressions.Regex.Match(room.Name, "_dark([0-9]+)") is { Success: true } dark)
             options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { Darkness = int.Parse(dark.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) });
         _loop = new GameLoop { Name = "Loop" };

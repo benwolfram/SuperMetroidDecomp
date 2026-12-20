@@ -53,7 +53,8 @@ public partial class OptionsMenuMode : GameMode
     private const string GraphicsPage = "menu_graphics", ControlsPage = "menu_controls", GameplayPage = "menu_gameplay",
         AudioPage = "menu_audio", TextPage = "menu_text", MappingPage = "menu_mapping", AdvancedPage = "menu_advanced",
         FilterPage = "menu_filter", TouchMappingPage = "menu_touch_mapping",
-        GamepadPage = "menu_gamepad", TouchPage = "menu_touch", LightingPage = "menu_lighting", DisplayPage = "menu_display";
+        GamepadPage = "menu_gamepad", TouchPage = "menu_touch", LightingPage = "menu_lighting", DisplayPage = "menu_display",
+        HudPage = "menu_hud";
 
     /// <summary>The page TAS SYNC asks on before it is switched on (#4828), headed as the row is.</summary>
     private const string TasSyncPage = "menu_tas_sync";
@@ -66,10 +67,10 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>
     /// The pages a kind opens that are groups of its tab as a page of the pause screen, under their headings, rather than
-    /// pages of their own: the lighting's and the display's, under GRAPHICS, and the gamepad's, under CONTROLS. The filter's
-    /// is a page of its own, as it lists every preset the mods give.
+    /// pages of their own: the lighting's, the HUD's and the display's, under GRAPHICS, and the gamepad's, under CONTROLS.
+    /// The filter's is a page of its own, as it lists every preset the mods give.
     /// </summary>
-    private static readonly string[] GroupedPages = [LightingPage, DisplayPage, GamepadPage];
+    private static readonly string[] GroupedPages = [LightingPage, HudPage, DisplayPage, GamepadPage];
 
     /// <summary>The tab the CONFIGURATION page was last left on in each game played, which it comes back to, the cursor on the row of tabs.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameSession, System.Runtime.CompilerServices.StrongBox<int>> LastTabs = [];
@@ -390,24 +391,12 @@ public partial class OptionsMenuMode : GameMode
         return
         [
             // The graphics' settings are kept on pages of their own, each opened from GRAPHICS: the lighting's, the
-            // filter's, and the display's, where it has anything to set.
+            // filter's, the HUD's (#5324), and the display's, where it has anything to set.
             Page(GraphicsPage,
             [
                 new(Words(LightingPage), () => OnOff(!LightsOff()), Opens: LightingPage),
                 new(Words(FilterPage), () => OnOff(settings.Get<DisplaySettings>().Filter is not null), Opens: FilterPage),
-                new(Words("menu_hud_style"), () => ChoiceWords("hud_style", settings.Get<DisplaySettings>().HudStyle.ToString()),
-                    by => settings.Update<DisplaySettings>(group => group with { HudStyle = SettingChoices.Stepped(group.HudStyle, Enum.GetValues<HudStyle>(), by) }), About: About("menu_hud_style")),
-                // The weapon readout in place of the strip's icons (#5308), and its size under it, sub-items of the HUD's:
-                // CLASSIC shows the strip whatever they are set to, so they are held while CLASSIC is set, and the size
-                // while the readout is off too.
-                Flag<DisplaySettings>("menu_modern_weapon_selector", group => group.ModernWeaponSelector, (group, on) => group with { ModernWeaponSelector = on }) with
-                {
-                    Locked = () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic, Sub = true, HeldWhy = WordsIfHad("menu_held_hud_classic"),
-                },
-                new(Words("menu_weapon_readout"), () => ChoiceWords("weapon_readout", settings.Get<DisplaySettings>().WeaponReadout.ToString()),
-                    by => settings.Update<DisplaySettings>(group => group with { WeaponReadout = SettingChoices.Stepped(group.WeaponReadout, Enum.GetValues<ReadoutSize>(), by) }),
-                    () => settings.Get<DisplaySettings>() is { HudStyle: HudStyle.Classic } or { ModernWeaponSelector: false }, Sub: true,
-                    HeldWhy: WordsIfHad(settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic ? "menu_held_hud_classic" : "menu_held_weapon_selector"), About: About("menu_weapon_readout")),
+                new(Words(HudPage), () => ChoiceWords("hud_style", settings.Get<DisplaySettings>().HudStyle.ToString()), Opens: HudPage),
                 // The item messages and the stations' notices on a band in place of the cartridge's boxes, whatever the HUD (#5306).
                 Flag<DisplaySettings>("menu_modern_banners", group => group.ModernBanners, (group, on) => group with { ModernBanners = on }),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
@@ -429,6 +418,21 @@ public partial class OptionsMenuMode : GameMode
                     Locked = LightsOff, Blasts = true, Sub = true, HeldWhy = WordsIfHad("menu_held_lights"),
                 },
             ], within: GraphicsPage, previews: true),
+            // The HUD's page (#5324): its style, how what Samus carries is shown on the styles that are not the cartridge's,
+            // and the readout's size. CLASSIC shows the strip whatever the other two are set to, so they are held while it
+            // is set, and the size while WEAPON SELECT is CLASSIC too.
+            Page(HudPage,
+            [
+                new(Words("menu_style"), () => ChoiceWords("hud_style", settings.Get<DisplaySettings>().HudStyle.ToString()),
+                    by => settings.Update<DisplaySettings>(group => group with { HudStyle = SettingChoices.Stepped(group.HudStyle, Enum.GetValues<HudStyle>(), by) }), About: About("menu_hud_style")),
+                new(Words("menu_weapon_select"), () => ChoiceWords("weapon_select", settings.Get<DisplaySettings>().WeaponSelect.ToString()),
+                    by => settings.Update<DisplaySettings>(group => group with { WeaponSelect = SettingChoices.Stepped(group.WeaponSelect, Enum.GetValues<WeaponSelectStyle>(), by) }),
+                    () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic, HeldWhy: WordsIfHad("menu_held_hud_classic")),
+                new(Words("menu_weapon_readout"), () => ChoiceWords("weapon_readout", settings.Get<DisplaySettings>().WeaponReadout.ToString()),
+                    by => settings.Update<DisplaySettings>(group => group with { WeaponReadout = SettingChoices.Stepped(group.WeaponReadout, Enum.GetValues<ReadoutSize>(), by) }),
+                    () => settings.Get<DisplaySettings>() is { HudStyle: HudStyle.Classic } or { WeaponSelect: WeaponSelectStyle.Classic },
+                    HeldWhy: WordsIfHad(settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic ? "menu_held_hud_classic" : "menu_held_weapon_select"), About: About("menu_weapon_readout")),
+            ], within: GraphicsPage),
             Page(DisplayPage, [.. WindowRows(), .. RendererRows()], within: GraphicsPage,
                 notice: RendererAwaitsStart() ? Words("menu_renderer_next_start") : null),
             Page(RestartPage, [new(Words("menu_ok"), () => "", OnConfirm: StartAgain)], within: DisplayPage, notice: Words("menu_restart_notice")) with { OnlyTells = true },

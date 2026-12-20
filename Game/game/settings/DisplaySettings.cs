@@ -16,6 +16,16 @@ public enum HudStyle
     Visor,
 }
 
+/// <summary>How what Samus carries is shown on the HUD styles that are not the cartridge's (<see cref="DisplaySettings.WeaponSelect"/>).</summary>
+public enum WeaponSelectStyle
+{
+    /// <summary>In the weapon readout at the bottom right; the default.</summary>
+    Modern,
+
+    /// <summary>As the strip's icons and counts, in the HUD's top row.</summary>
+    Classic,
+}
+
 /// <summary>The size of the weapon readout (<see cref="DisplaySettings.WeaponReadout"/>).</summary>
 public enum ReadoutSize
 {
@@ -146,17 +156,17 @@ public sealed record DisplaySettings
     public bool ModernBanners { get; init; } = true;
 
     /// <summary>
-    /// MODERN WEAPON SELECTOR (#5308): on the HUD styles that are not the cartridge's, what Samus carries and her energy are
-    /// in the weapon readout at the bottom right, at the size <see cref="WeaponReadout"/> sets. Off, there is no readout,
-    /// and the HUD's top row shows the strip's icons and counts in its place. On by default.
+    /// WEAPON SELECT (#5308, #5324): on the HUD styles that are not the cartridge's, MODERN, the default, shows what Samus
+    /// carries and her energy in the weapon readout at the bottom right, at the size <see cref="WeaponReadout"/> sets;
+    /// CLASSIC shows no readout, and the HUD's top row shows the strip's icons and counts in its place.
     /// </summary>
-    public bool ModernWeaponSelector { get; init; } = true;
+    public WeaponSelectStyle WeaponSelect { get; init; } = WeaponSelectStyle.Modern;
 
     /// <summary>The weapon readout (#4813) on the HUD styles that are not the cartridge's: small by default.</summary>
     public ReadoutSize WeaponReadout { get; init; } = ReadoutSize.Small;
 
-    /// <summary>The weapon readout as it is shown: at its size while MODERN WEAPON SELECTOR is on, and none while it is off.</summary>
-    public ReadoutSize ReadoutShown => ModernWeaponSelector ? WeaponReadout : ReadoutSize.Off;
+    /// <summary>The weapon readout as it is shown: at its size with WEAPON SELECT MODERN, and none with CLASSIC.</summary>
+    public ReadoutSize ReadoutShown => WeaponSelect == WeaponSelectStyle.Modern ? WeaponReadout : ReadoutSize.Off;
 
     /// <summary>The RetroArch shader preset the picture is drawn through (#4288), by its place in the filters' folder (<see cref="Filters.FilterPresets"/>); none by default.</summary>
     public string? Filter { get; init; }
