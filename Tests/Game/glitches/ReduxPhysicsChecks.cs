@@ -4,6 +4,7 @@ using Engine.Input;
 using Engine.Shared;
 using Engine.Tests;
 using Game.Data;
+using Game.Enemies;
 using Game.Settings;
 using Rebirth.Values;
 
@@ -199,6 +200,70 @@ public sealed class ReduxPhysicsChecks
 
         using (var play = Play("redux_spikes_on", Profile))
             Expect.True(play.Samus.Decides(Decisions.HeavySpikesHurtUnpowered), "on, they hurt");
+    }
+
+    /// <summary>
+    /// An eye door's spit flies on once its eye is destroyed, until it meets terrain, as the cartridge's does: its
+    /// handler writes the burst to another shot's place ($86:B6B9). Redux's physics fixes that write ($86:B704), and
+    /// by the decision spit_bursts_with_its_eye it bursts as its eye is destroyed.
+    /// </summary>
+    [Check]
+    public void AnEyeDoorsSpitFliesOnOnceItsEyeIsDestroyed()
+    {
+        (int flownOn, bool burstAtOnce) = KillAnEyeDoorUnderItsSpit(redux: false);
+        Expect.True(!burstAtOnce, "without the decision the spit goes on as its eye is destroyed");
+        Expect.True(flownOn >= 10, $"without the decision the spit flies on {flownOn} updates once its eye is destroyed");
+        (int reduxFlownOn, bool reduxBurst) = KillAnEyeDoorUnderItsSpit(redux: true);
+        Expect.True(reduxBurst, $"with the decision the spit bursts as its eye is destroyed, flying on {reduxFlownOn} updates");
+    }
+
+    /// <summary>
+    /// Has her stand before Kraid's eye door until its eye spits, then takes her out of its way and destroys the eye
+    /// once the spit flies: the updates it went on moving once the eye was struck, and whether it stopped within
+    /// the three updates after.
+    /// </summary>
+    private static (int FlownOn, bool BurstAtOnce) KillAnEyeDoorUnderItsSpit(bool redux)
+    {
+        using GlitchPlay play = new("rooms/brinstar/kraid_eye_door.room", PixelPosition.FromWhole(400, 400), Facing.Right,
+            projectMods: redux ? [Profile] : null, tasSync: false);
+        Samus samus = play.Samus;
+        EyeDoorEye eye = play.Room.FindChildren("*", owned: false).OfType<EyeDoorEye>().Single();
+        EyeDoorSpit? spit = null;
+        PixelPosition last = default;
+        for (int update = 0; update < 20 * Most; update++)
+        {
+            play.Step();
+            spit ??= play.Room.FindChildren("*", owned: false).OfType<EyeDoorSpit>().FirstOrDefault(each => !each.HasEnded);
+            if (spit is null)
+                continue;
+            if (spit.Position != last && last != default)
+                break;
+            last = spit.Position;
+        }
+
+        Expect.True(spit is not null && spit.Position != last, $"the eye spits and its spit flies (Redux {redux})");
+        // Out of its way, so it meets no one: it flies on at where she stood.
+        samus.Position = PixelPosition.FromWhole(64, 400);
+        Engine.Collision.Collider body = eye.FindChildren("*", owned: false).OfType<Engine.Collision.Collider>().First();
+        Expect.Equal(Engine.World.HitResult.Hurt, eye.TakeHit(new Hit(300, HitSide.Player, new HitKind(HitKinds.SuperMissile)), body), $"a super missile strikes the eye (Redux {redux})");
+        int moving = 0;
+        bool burst = false;
+        for (int update = 0; update < Most && spit!.IsInsideTree() && !spit.HasEnded; update++)
+        {
+            last = spit.Position;
+            play.Step();
+            if (spit.Position == last)
+            {
+                // The eye takes the strike in its own turn, and the spit stops moving on the update after it bursts.
+                burst = update < 3;
+                break;
+            }
+
+            moving++;
+        }
+
+        Expect.True(eye.IsDestroyed, $"the eye is destroyed (Redux {redux})");
+        return (moving, burst);
     }
 
     /// <summary>Her launch speeds with a dash of 3.75 pixels: a jump's and a wall jump's, the speed booster off and on.</summary>

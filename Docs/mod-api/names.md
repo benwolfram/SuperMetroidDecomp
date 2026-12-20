@@ -166,6 +166,7 @@ The decisions of play that are this game's own (decision), beside those of any p
 | `suit_search_reaches_last` | Looking down the pause screen's suits for something she has can find the last of them, the Screw Attack. The cartridge's search gives up before it once it passes one she has not got ($82:B4C4). |
 | `scope_shows_rock_behind` | The X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the rock a room draws behind itself, in any room whose blocks it sees. The cartridge's shows none. |
 | `scope_sees_through_darkened_rooms` | The X-ray scope sees the blocks of a room its Firefleas darken as of any other, lifting their dark while it looks. The cartridge's sees none there ($91:D143). Such a room draws its rock behind itself, which the scope hides in a room it sees through unless it shows the rock behind too. |
+| `spit_bursts_with_its_eye` | An eye door's spit bursts as its eye is destroyed (Redux's $86:B704). The cartridge's flies on until it meets terrain, its burst written to another shot ($86:B6B9). |
 
 ## Equipment
 

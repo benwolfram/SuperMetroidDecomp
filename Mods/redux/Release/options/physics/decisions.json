@@ -24,5 +24,6 @@
   "instant_bomb": true,
   "super_missile_recoil": true,
   "draygon_lets_go_in_damage_boost": true,
-  "passes_frozen_enemies": true
+  "passes_frozen_enemies": true,
+  "spit_bursts_with_its_eye": true
 }

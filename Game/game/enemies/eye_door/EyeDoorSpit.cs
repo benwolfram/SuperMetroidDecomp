@@ -3,13 +3,14 @@ using Engine.Content;
 using Engine.Shared;
 using Engine.World;
 using Game.Compatibility;
+using Game.Data;
 using Godot;
 
 namespace Game.Enemies;
 
 /// <summary>
 /// What the eye of an eye door spits. It forms in front of the eye, then flies at where Samus was, gathering speed
-/// all the way, and bursts on terrain. A shot stops it where it is in a cloud of fire, which its settings play as its
+/// all the way, and bursts on terrain, its eye destroyed or not. A shot stops it where it is in a cloud of fire, which its settings play as its
 /// end. It harms her at a touch from the update it is spat, forming, flying and bursting alike, as the cartridge's
 /// does, which is never told to pass her by.
 /// </summary>
@@ -80,8 +81,11 @@ public partial class EyeDoorSpit : Projectile
 
         _speed = new PixelVelocity(_speed.X + _gain.X, _speed.Y + _gain.Y);
 
-        // With its eye gone it is gone too.
-        if (Launcher is EyeDoorEye { IsDestroyed: true })
+        // The cartridge's spit flies on once its eye is gone, until it meets terrain: its handler, finding its door's
+        // bit set, writes the burst to $1B47+X and $1B8F+X with X the door's bit's byte, not its own index ($86:B6B9):
+        // another shot's fields, or with an odd X the halves of two. With the decision it bursts as its eye is
+        // destroyed, as Redux's fix of that write has it ($86:B704).
+        if (Launcher is EyeDoorEye { IsDestroyed: true } && room.Session.Decisions.To(Decisions.SpitBurstsWithItsEye, room))
             Burst();
     }
 

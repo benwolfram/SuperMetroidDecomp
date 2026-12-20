@@ -276,7 +276,10 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
   Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its **Skip
   Ceres**, its **Tourian Doors**, its **Enemy Drops**, its **Quicksand**, its **Spazer + Plasma** and its **Reserve
-  Tanks**, each a folder of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's
+  Tanks**, each a folder of data files that give only the values Redux changes. Physics, from game version 2.1.0,
+  answers the decision `spit_bursts_with_its_eye` yes (`decisions.json`): an eye door's spit bursts as its eye is
+  destroyed, as Redux's fix has it ($86:B704); the cartridge's flies on until it meets terrain, as its handler writes
+  the burst to another shot's place ($86:B6B9). One-Shot Doors gives each red door cap's
   `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
   fuses and throws, and, from game version 2.1.0, the beam's `charge_updates` and her `charge_pulse_updates`
   as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's
