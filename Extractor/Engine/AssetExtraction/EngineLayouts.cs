@@ -598,6 +598,7 @@ internal sealed partial class EngineLayouts
         }
 
         FillRows(tiles, room, level, tileset, path);
+        DrawHiddenCells(tiles, room, level, tileset, path);
         LayOverWall(tiles, room, level, tileset, path);
         return tiles;
     }
@@ -706,6 +707,40 @@ internal sealed partial class EngineLayouts
                     ?? throw new InvalidDataException($"The layout {path} fills its row {row} at column {x} from its row {from}, which shows nothing there.");
                 tiles[cell] = new TileData { Kind = TileKind.Solid, Picture = picture };
             }
+        }
+    }
+
+    /// <summary>
+    /// Cells of a room's level the cartridge leaves solid and drawing nothing, under the HUD's strip, where its camera never
+    /// looks; a taller view does, and showed them as black squares (#5305). Each shows the block named, which the
+    /// cartridge draws where the same edges meet elsewhere, and stays solid. By room: the column, the row, the block and
+    /// how it is mirrored.
+    /// </summary>
+    private static readonly Dictionary<RoomDefinition, (int Column, int Row, int Block, BlockMirroring Mirroring)[]> HiddenCells = new()
+    {
+        // The Dead Scientist room's two top corners, where its ceiling's edge meets the edge of the wall below it: the block
+        // Magnet Stairs draws where its ceiling's edge meets its right wall's (its row 19, column 12), and its mirror.
+        [RoomDefinitions.DeadScientist] = [(4, 1, 32, BlockMirroring.Horizontal), (27, 1, 32, BlockMirroring.None)],
+    };
+
+    /// <summary>Gives the cells of <paramref name="room"/> that <see cref="HiddenCells"/> names their blocks, over <paramref name="tiles"/>.</summary>
+    /// <exception cref="InvalidDataException">A cell named is not solid, shows something already, or the block it names has no picture.</exception>
+    private void DrawHiddenCells(Dictionary<int, TileData> tiles, RoomDefinition room, RoomLevel level, string tileset, string path)
+    {
+        if (!HiddenCells.TryGetValue(room, out (int Column, int Row, int Block, BlockMirroring Mirroring)[]? cells))
+            return;
+        foreach ((int column, int row, int block, BlockMirroring mirroring) in cells)
+        {
+            int cell = row * level.Size.X + column;
+            RoomTerrainBlock own = level.Foreground[cell];
+            string? shown = own.Appearance.Shows == RoomBlockShown.Block ? Picture(tileset, own.Appearance.Block, own.Appearance.Mirroring) : null;
+            if (own.Collision != RoomCollisionType.SolidBlock || shown is not null || tiles.ContainsKey(cell))
+                throw new InvalidDataException($"The layout {path} draws its cell at column {column}, row {row}, which is not solid, or shows something already.");
+            tiles[cell] = new TileData
+            {
+                Kind = TileKind.Solid,
+                Picture = Picture(tileset, block, mirroring) ?? throw new InvalidDataException($"The layout {path} draws its cell at column {column}, row {row} with the block {block}, which shows nothing."),
+            };
         }
     }
 

@@ -341,10 +341,9 @@ public partial class FxShots : Node
 
     private static readonly (string Name, string Scene, string Entry, int X, int Y, Facing Facing, bool Charge, int Frames)[] Rooms =
     [
-        // The Landing Site's two doors on its left, come into from them, the HUD as it is shown by default (#5184): the rows
-        // above and below each passage, and the rain past them.
-        ("landing_gauntlet", Landing, "ToGauntletEntrance", -1, -1, Facing.Right, false, 120),
-        ("landing_parlor", Landing, "ToParlor", -1, -1, Facing.Right, false, 120),
+        // Ceres's Dead Scientist room, come into from each door, the HUD as it is shown by default (#5305): its ceiling.
+        ("scientist_left", "rooms/ceres/dead_scientist.room", "ToMagnetStairs", -1, -1, Facing.Right, false, 120),
+        ("scientist_right", "rooms/ceres/dead_scientist.room", "ToCeresRidleyHallway", -1, -1, Facing.Left, false, 120),
     ];
 
     /// <summary>The update a row "titlemods" presses the game's own L on at the title's rest, which opens the page of mods.</summary>
