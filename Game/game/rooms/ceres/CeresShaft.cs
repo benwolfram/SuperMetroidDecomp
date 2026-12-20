@@ -1,7 +1,9 @@
 using Engine.Actors;
+using Engine.Configuration;
 using Engine.Shared;
 using Engine.World;
 using Game.Data;
+using Game.Settings;
 using Godot;
 
 namespace Game.Rooms.Ceres;
@@ -52,10 +54,32 @@ public partial class CeresShaft : RoomSequence
         9, 10, 11, 12, 13, 15, 17, 19, 21, 23, 25, 27, 61,
     ];
 
+    /// <summary>
+    /// How the shown tilt is drawn toward the cartridge's, where the shaft tilts smoothly: a spring, pulled each update
+    /// by this share of how far it is from the cartridge's tilt, and slowed by <see cref="Slowing"/> of its swing. It
+    /// trails the cartridge's steps by a few updates and swings a little past each end of its turn before settling.
+    /// </summary>
+    private const double Pull = 0.0136;
+
+    /// <summary>How much of its swing the smooth tilt loses each update: a little past each end of its turn.</summary>
+    private const double Slowing = 0.128;
+
+    /// <summary>How much of its swing the smooth tilt loses each update where the player asked for less motion: none past either end.</summary>
+    private const double StillSlowing = 0.233;
+
+    /// <summary>How much of the cartridge's tilt is shown where the player asked for less motion.</summary>
+    private const double StillShare = 1 / 3.0;
+
     private int _hold;
     private int _tilt;
     private bool _backward;
     private bool _taken;
+
+    /// <summary>The cartridge's tilt as last turned to, in radians; none before its first step.</summary>
+    private double? _stepped;
+
+    /// <summary>The smooth tilt shown, in radians, and how fast it swings, per update.</summary>
+    private double _smooth, _swing;
 
     /// <summary>
     /// Leaves the step of the shaft set up level for the hall's falling pieces to count from. The cartridge sets the
@@ -74,6 +98,7 @@ public partial class CeresShaft : RoomSequence
         if (elapsed == 0)
         {
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
+            (_stepped, _smooth, _swing) = (null, 0, 0);
             LeaveLevelStep(room.Session);
         }
 
@@ -100,21 +125,20 @@ public partial class CeresShaft : RoomSequence
         }
 
         if (_hold > 0)
-        {
             _hold--;
-            return false;
-        }
+        else
+            Step(count);
 
+        if (_stepped is { } stepped)
+            Show(room, stepped);
+        return false;
+    }
+
+    /// <summary>Turns the shaft one step of the cartridge's swing, and holds it there as long as the old game's table says.</summary>
+    private void Step(CeresDebrisCount count)
+    {
         _hold = HoldUpdates[Math.Abs(_tilt)] - 1;
-        double radians = _tilt / 256.0;
-        (GetNode(Floor) as TurningFloor
-            ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{Floor}\", but that is no turning floor."))
-            .Turn(radians, 1, Centre, Vector2.Zero);
-
-        // Samus and the steam are shown at the floor's own turn.
-        RoomObject[] steam = [.. Steam.Select(path => GetNode(path) as RoomObject
-            ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
-        room.ShownTurn = new RoomTurn(radians, PixelPosition.FromWhole(Centre.X, Centre.Y), steam);
+        _stepped = _tilt / 256.0;
 
         // It swings to one end, jumps to the very end, and swings back the other way.
         if (_backward)
@@ -134,7 +158,32 @@ public partial class CeresShaft : RoomSequence
         }
 
         count.LeftByShaft(_tilt + FullTilt, _backward);
-        return false;
+    }
+
+    /// <summary>
+    /// Shows the shaft at the cartridge's stepped tilt, or, with 3D EFFECTS on, at a tilt that swings smoothly after it,
+    /// the whole room leaning as one: Samus, its doors and its steam with the shaft. Only how it is shown differs; the
+    /// steps it takes, and what counts from them, are the cartridge's either way.
+    /// </summary>
+    private void Show(Room room, double stepped)
+    {
+        DisplaySettings display = room.Session.Configuration.Get<DisplaySettings>();
+        bool still = display.ReducedMotion;
+        _swing += ((still ? stepped * StillShare : stepped) - _smooth) * Pull - _swing * (still ? StillSlowing : Slowing);
+        _smooth += _swing;
+
+        bool smooth = display.InDepth;
+        double radians = smooth ? _smooth : stepped;
+        if (room.ShownTurn is { } shown && shown.Radians == radians && shown.Leans == smooth)
+            return;
+        (GetNode(Floor) as TurningFloor
+            ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{Floor}\", but that is no turning floor."))
+            .Turn(radians, 1, Centre, Vector2.Zero);
+
+        // Samus and the steam are shown at the floor's own turn.
+        RoomObject[] steam = [.. Steam.Select(path => GetNode(path) as RoomObject
+            ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
+        room.ShownTurn = new RoomTurn(radians, PixelPosition.FromWhole(Centre.X, Centre.Y), steam, Leans: smooth);
     }
 
     /// <summary>Whether Samus is standing still on the elevator.</summary>

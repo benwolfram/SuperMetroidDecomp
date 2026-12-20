@@ -109,7 +109,10 @@ public sealed record DisplaySettings
     /// </summary>
     public int VisorLight { get; init => field = Math.Clamp(value, 0, FullLevel); } = DefaultVisorLight;
 
-    /// <summary>Every effect drawn in depth in place of the cartridge's pictures: shots, blasts, liquids and particles.</summary>
+    /// <summary>
+    /// Every effect drawn in depth in place of the cartridge's pictures: shots, blasts, liquids and particles; and the
+    /// Ceres shaft's tilt, swung smoothly with the whole room leaning as one, in place of the cartridge's steps.
+    /// </summary>
     public bool Effects3D { get; init; } = true;
 
     /// <summary>

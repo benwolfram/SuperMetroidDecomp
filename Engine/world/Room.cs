@@ -2067,7 +2067,12 @@ public partial class Room : Node2D
         foreach (OverlayEffect overlay in _roomEffects.OfType<OverlayEffect>())
             overlay.Follow(screenAt, onDisplay, display);
         Liquid?.Follow(display);
-        EntityNode.Show(Player, ShownTurn is { } turn ? turn.Turned(Player.Position) : Player.Position);
+        // The player leans only while the room is shown tilting as one; nothing else turns her.
+        Player.Rotation = 0;
+        if (ShownTurn is { } turn)
+            turn.Show(Player, Player.Position);
+        else
+            EntityNode.Show(Player, Player.Position);
         foreach (Enemy enemy in _enemies)
         {
             enemy.ShowPosition();
@@ -2079,7 +2084,7 @@ public partial class Room : Node2D
             projectile.ShowPosition();
             // What the player launches is shown with them where the room is shown turned.
             if (ShownTurn is { } launchedTurn && ReferenceEquals(projectile.Launcher, Player))
-                EntityNode.Show(projectile, launchedTurn.Turned(projectile.Position));
+                launchedTurn.Show(projectile, projectile.Position, leans: false);
         }
         foreach (Pickup pickup in _pickups)
             pickup.ShowPosition();
@@ -2103,7 +2108,7 @@ public partial class Room : Node2D
             if (quake is { ThrowsTiles: true } && roomObject is ISetInRock)
                 ((Node2D)roomObject).Position += thrown;
             if (ShownTurn is { } turned && turned.Turns(roomObject))
-                EntityNode.Show(roomObject, turned.Turned(roomObject.Position));
+                turned.Show(roomObject, roomObject.Position);
         }
     }
 
