@@ -641,7 +641,9 @@ public partial class Hud : GameHud
             return;
         if (_ownPicture is { } drawn)
         {
-            CustomViewport = null;
+            // Back in the game's picture, the one it is in: the engine refuses no picture at all, and kept the one freed
+            // below, which left CLASSIC with no HUD and crashed the game with VISOR.
+            CustomViewport = GetViewport();
             _visor?.DrawGlassIn(null);
             drawn.QueueFree();
             _ownPicture = null;

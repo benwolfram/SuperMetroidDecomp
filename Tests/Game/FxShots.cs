@@ -440,6 +440,9 @@ public partial class FxShots : Node
         ("mask_earlysupers_mid_shoot-672-272-", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
         ("mask_earlysupers_mid_hide-HiddenArea-", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
         ("mask_earlysupers_mid_shoot-672-272-_before", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
+        ("hud_switchhud-Classic-", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("hud_switchhud-Visor-", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("hud_floating", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
         ("landing_ceiling", "rooms/crateria/landing_site.room", "ToGauntletEntrance", 420, 640, Facing.Left, false, 40),
         ("landing_ceiling_before", "rooms/crateria/landing_site.room", "ToGauntletEntrance", 420, 640, Facing.Left, false, 40),
         ("mask_gauntletetank_a", "rooms/crateria/gauntlet_energy_tank.room", "ToGauntletEntrance", -1, -1, Facing.Left, false, 40),
@@ -562,6 +565,9 @@ public partial class FxShots : Node
     private const int ShootFrames = 90;
     private IReadOnlyList<string>? _shoot;
     private GameLoop? _loop;
+
+    /// <summary>The player's options the row plays with, for a row that changes them in play.</summary>
+    private Options? _options;
     private bool _phantoonKilled;
 
     public override void _Ready()
@@ -766,6 +772,7 @@ public partial class FxShots : Node
         Directory.CreateDirectory(Path.Combine(temp, "saves"));
         Options options = Options.Load(Path.Combine(temp, "options.json"), probe.StandardBindings);
         options.AddMissingControls(probe.StandardControls);
+        _options = options;
 
         // A row "savemap" shows the map of a game saved at the ship, in the first slot, with the Big Pink save room
         // saved in too, so that Brinstar is named dim beside Crateria lit.
@@ -1299,6 +1306,10 @@ public partial class FxShots : Node
             // A row "_wallsup" raises the giant Metroid room's walls that hold Samus in while it drains her (#4616).
             if (name.Contains("_wallsup", StringComparison.Ordinal) && _frames == 1)
                 Everything(_loop).OfType<Engine.World.Room>().First().Terrain.ApplyPatch("walls_up");
+
+            // A row "_switchhud-<Style>-" switches the HUD to that style on update 20, in play, as the options do.
+            if (_frames == 20 && System.Text.RegularExpressions.Regex.Match(name, "_switchhud-([A-Za-z]+)-") is { Success: true } switchRow && _options is { } switched)
+                switched.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { HudStyle = Enum.Parse<Game.Settings.HudStyle>(switchRow.Groups[1].Value) });
 
             // A row "_shoot-X-Y-" shoots the block at a place on frame 2, a beam's hit, breaking a shot block there (#5355).
             if (_frames == 2 && System.Text.RegularExpressions.Regex.Match(name, "_shoot-([0-9]+)-([0-9]+)-") is { Success: true } shootRow)
