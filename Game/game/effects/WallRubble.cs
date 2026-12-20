@@ -227,7 +227,7 @@ public partial class WallRubble : Node2D
 
     /// <summary>A brick landing hard on the ledge whose top is <paramref name="top"/> knocks a notch out of it.</summary>
     private void Dent(float x, float top, int seed) =>
-        Carve([new Rect2(MathF.Floor(x) - 3, top, 5 + seed % 3, 2)], seed);
+        Carve([new Rect2(MathF.Floor(x) - 3, top + Lip, 5 + seed % 3, 3)], seed);
 
     /// <summary>
     /// Takes <paramref name="gone"/>, in the room's pixels, out of the shaft's picture, with a ragged pixel or two more
@@ -245,6 +245,10 @@ public partial class WallRubble : Node2D
             var at = new Vector2(x + 0.5f, y + 0.5f);
             float near = gone.Min(each => Mathf.Max(Mathf.Max(each.Position.X - at.X, at.X - each.End.X), Mathf.Max(each.Position.Y - at.Y, at.Y - each.End.Y)));
             int breaks = (x * 7 + y * 13 + seed * 5) % 7;
+            // The wall's own edge stays whole: a lip of rock is left between the hole and the open shaft, so the hole is
+            // one in the wall's face, never a bite out of its edge.
+            if (!Rock(x - Lip, y) || !Rock(x + Lip, y) || !Rock(x, y - Lip) || !Rock(x, y + Lip))
+                return false;
             return near <= 0 || near <= 1 && breaks < 4 || near <= 2 && breaks < 1;
         }
 
@@ -265,7 +269,7 @@ public partial class WallRubble : Node2D
                 Color? to = holes.Contains((x, y)) ? Colors.Transparent
                     : Touches(holes, x, y, 1) ? _shadow
                     : (x + y) % 2 == 0 && Touches(holes, x, y, 2) ? _shadow : null;
-                if (to is { } colour)
+                if (to is { } colour && Rock(x, y))
                     Paint(image, x, y, colour);
             }
         }
@@ -278,6 +282,12 @@ public partial class WallRubble : Node2D
             _drawn.DiffuseTexture = _carvedTexture;
         }
     }
+
+    /// <summary>How much of the wall's edge is left standing between a hole and the open shaft, in pixels.</summary>
+    private const int Lip = 4;
+
+    /// <summary>Whether the room's pixel is in the wall: solid in the room's terrain. The picture is drawn whole, open shaft too.</summary>
+    private bool Rock(int x, int y) => _room!.Terrain.IsSolidIn(new PixelRect(x, y, 1, 1), SlopeTreatment.Ignore);
 
     private static bool Touches(HashSet<(int, int)> holes, int x, int y, int reach) =>
         holes.Contains((x - reach, y)) || holes.Contains((x + reach, y)) || holes.Contains((x, y - reach)) || holes.Contains((x, y + reach));
