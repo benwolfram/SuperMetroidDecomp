@@ -111,7 +111,7 @@ public sealed record DisplaySettings
 
     /// <summary>
     /// Every effect drawn in depth in place of the cartridge's pictures: shots, blasts, liquids and particles; and the
-    /// Ceres shaft's tilt, swung smoothly with the whole room leaning as one, in place of the cartridge's steps.
+    /// Ceres shaft's tilt, lurching with the whole room, in place of the cartridge's creeping steps.
     /// </summary>
     public bool Effects3D { get; init; } = true;
 
