@@ -37,6 +37,7 @@ public sealed partial class EngineAssetWriter
         // What that line says instead on a setting that is held, why it is.
         ["menu_held_lights"] = "LOCKED WHILE ENABLE LIGHTS IS OFF",
         ["menu_held_hud_classic"] = "LOCKED WHILE HUD IS CLASSIC",
+        ["menu_held_weapon_selector"] = "LOCKED WHILE MODERN WEAPON SELECTOR IS OFF",
         ["menu_held_tas_sync"] = "LOCKED WHILE TAS SYNC IS ON",
         ["menu_held_full_screen"] = "LOCKED WHILE FULL SCREEN IS ON",
         ["menu_held_unmapped"] = "LOCKED FOR THIS SCHEME",
@@ -169,6 +170,7 @@ public sealed partial class EngineAssetWriter
         ["menu_reduced_motion"] = "REDUCED MOTION",
         ["menu_flashing"] = "FLASHING",
         ["menu_modern_banners"] = "MODERN BANNERS",
+        ["menu_modern_weapon_selector"] = "MODERN WEAPON SELECTOR",
         ["menu_deadzone"] = "DEADZONE",
         ["menu_diagonal"] = "DIAGONAL",
         ["menu_background_input"] = "BACKGROUND INPUT",

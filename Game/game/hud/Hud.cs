@@ -17,8 +17,8 @@ namespace Game;
 /// around where she is, and, during an escape, the countdown. It shows; it changes none of them. In the other styles
 /// than CLASSIC (<see cref="PlayerSettings.HudStyle"/>) there is no strip: it is drawn over the room, or with VISOR as light
 /// on Samus's visor (<see cref="VisorHud"/>), her energy in the weapon readout's figures and what she carries in the weapon
-/// readout at the bottom right (<see cref="WeaponReadout"/>), in place of the strip's icons and counts, unless WEAPON is OFF
-/// (<see cref="PlayerSettings.Weapon"/>). With VISOR it shows a station's work too (<see cref="StationBar"/>).
+/// readout at the bottom right (<see cref="WeaponReadout"/>), in place of the strip's icons and counts, unless MODERN WEAPON
+/// SELECTOR or WEAPON is OFF (<see cref="DisplaySettings.ReadoutShown"/>). With VISOR it shows a station's work too (<see cref="StationBar"/>).
 /// </summary>
 /// <remarks>
 /// Its data names its pictures and places. "template" is its background. "digits" and "ammo_digits" are ten pictures
@@ -308,7 +308,7 @@ public partial class Hud : GameHud
         Player samus = room.Player;
         Inventory inventory = samus.Inventory;
         DisplaySettings shown = session.Configuration.Get<DisplaySettings>();
-        (HudStyle style, ReadoutSize weapon) = (shown.HudStyle, shown.WeaponReadout);
+        (HudStyle style, ReadoutSize weapon) = (shown.HudStyle, shown.ReadoutShown);
         bool classic = style == HudStyle.Classic, readout = !classic && weapon != ReadoutSize.Off;
         HudStylesData styles = _styles ??= StylesOf(content);
         ReadoutLook look = _look ??= ReadoutLook.Read(content);

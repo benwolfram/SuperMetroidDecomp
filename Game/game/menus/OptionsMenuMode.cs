@@ -397,11 +397,17 @@ public partial class OptionsMenuMode : GameMode
                 new(Words(FilterPage), () => OnOff(settings.Get<DisplaySettings>().Filter is not null), Opens: FilterPage),
                 new(Words("menu_hud_style"), () => ChoiceWords("hud_style", settings.Get<DisplaySettings>().HudStyle.ToString()),
                     by => settings.Update<DisplaySettings>(group => group with { HudStyle = SettingChoices.Stepped(group.HudStyle, Enum.GetValues<HudStyle>(), by) }), About: About("menu_hud_style")),
-                // The weapon readout, a sub-item of the HUD's: CLASSIC shows the strip whatever it is set to, so the row
-                // is held while CLASSIC is set.
+                // The weapon readout in place of the strip's icons (#5308), and its size under it, sub-items of the HUD's:
+                // CLASSIC shows the strip whatever they are set to, so they are held while CLASSIC is set, and the size
+                // while the readout is off too.
+                Flag<DisplaySettings>("menu_modern_weapon_selector", group => group.ModernWeaponSelector, (group, on) => group with { ModernWeaponSelector = on }) with
+                {
+                    Locked = () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic, Sub = true, HeldWhy = WordsIfHad("menu_held_hud_classic"),
+                },
                 new(Words("menu_weapon_readout"), () => ChoiceWords("weapon_readout", settings.Get<DisplaySettings>().WeaponReadout.ToString()),
                     by => settings.Update<DisplaySettings>(group => group with { WeaponReadout = SettingChoices.Stepped(group.WeaponReadout, Enum.GetValues<ReadoutSize>(), by) }),
-                    () => settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic, Sub: true, HeldWhy: WordsIfHad("menu_held_hud_classic"), About: About("menu_weapon_readout")),
+                    () => settings.Get<DisplaySettings>() is { HudStyle: HudStyle.Classic } or { ModernWeaponSelector: false }, Sub: true,
+                    HeldWhy: WordsIfHad(settings.Get<DisplaySettings>().HudStyle == HudStyle.Classic ? "menu_held_hud_classic" : "menu_held_weapon_selector"), About: About("menu_weapon_readout")),
                 // The item messages and the stations' notices on a band in place of the cartridge's boxes, whatever the HUD (#5306).
                 Flag<DisplaySettings>("menu_modern_banners", group => group.ModernBanners, (group, on) => group with { ModernBanners = on }),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),

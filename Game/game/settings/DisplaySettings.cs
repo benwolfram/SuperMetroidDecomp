@@ -145,8 +145,18 @@ public sealed record DisplaySettings
     /// </summary>
     public bool ModernBanners { get; init; } = true;
 
+    /// <summary>
+    /// MODERN WEAPON SELECTOR (#5308): on the HUD styles that are not the cartridge's, what Samus carries and her energy are
+    /// in the weapon readout at the bottom right, at the size <see cref="WeaponReadout"/> sets. Off, there is no readout,
+    /// and the HUD's top row shows the strip's icons and counts in its place. On by default.
+    /// </summary>
+    public bool ModernWeaponSelector { get; init; } = true;
+
     /// <summary>The weapon readout (#4813) on the HUD styles that are not the cartridge's: small by default.</summary>
     public ReadoutSize WeaponReadout { get; init; } = ReadoutSize.Small;
+
+    /// <summary>The weapon readout as it is shown: at its size while MODERN WEAPON SELECTOR is on, and none while it is off.</summary>
+    public ReadoutSize ReadoutShown => ModernWeaponSelector ? WeaponReadout : ReadoutSize.Off;
 
     /// <summary>The RetroArch shader preset the picture is drawn through (#4288), by its place in the filters' folder (<see cref="Filters.FilterPresets"/>); none by default.</summary>
     public string? Filter { get; init; }
