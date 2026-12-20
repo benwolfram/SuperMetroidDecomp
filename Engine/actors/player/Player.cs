@@ -2121,6 +2121,26 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         EndMomentum();
     }
 
+    /// <summary>Ends the player's momentum and their dash with it as sand that stops momentum takes them (<see cref="OnMomentumLostInSand"/>).</summary>
+    private void LoseMomentumInSand()
+    {
+        DashSpeed = Pixels.Zero;
+        bool had = HasMomentum;
+        HasMomentum = false;
+        OnMomentumLostInSand(had);
+    }
+
+    /// <summary>
+    /// Called as sand that stops momentum takes the player, whether they had momentum or not
+    /// (<paramref name="hadMomentum"/>): by default as any other loss of momentum. A game whose sand ends it by a way
+    /// of its own, leaving out what its other endings of it do, says so here.
+    /// </summary>
+    protected virtual void OnMomentumLostInSand(bool hadMomentum)
+    {
+        if (hadMomentum)
+            OnMomentumLost();
+    }
+
     /// <summary>
     /// Ends the player's momentum and leaves the dash's speed as it is: it still carries them until something that
     /// keeps a dash only with momentum next looks at it.
@@ -2925,7 +2945,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
                     // It ends the dash's speed with the momentum, and of the player's own speed across leaves only the
                     // part of a pixel below a half, as the cartridge's quicksand surface takes its whole pixels and its
                     // half-pixel bit.
-                    LoseMomentum();
+                    LoseMomentumInSand();
                     Pixels own = Velocity.X.Abs();
                     Pixels kept = Pixels.FromParts(0, own.Fraction % (Pixels.FractionsPerPixel / 2));
                     Velocity = Velocity.WithX(Velocity.X.IsNegative ? -kept : kept);

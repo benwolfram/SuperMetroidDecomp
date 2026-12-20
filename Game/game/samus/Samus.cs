@@ -612,6 +612,9 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     {
         Visual?.Bind(room.Content);
 
+        // A door's load of the room loads her suit's colours ($91:DEE6): what quicksand left on her goes.
+        _boostColoursLeft = false;
+
         // A scope's beam stranded open does not come with her; what it suspended stays suspended.
         Xray?.LeaveRoom();
 
@@ -1972,7 +1975,9 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
 
         if (BallUsesUpCharge(held))
         {
+            // The cartridge loads her suit's colours as the ball drops the charge ($90:C0E7): what quicksand left on her goes.
             ForgetCharge();
+            _boostColoursLeft = false;
             Room.Session.Sounds.Request(Sounds.SamusStop, channel: "weapons", priority: SoundPriority.High);
         }
 
@@ -2538,6 +2543,19 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         // boost, unless the screw attack's glow moves the place they share before then ($90:973E); so it does as play
         // resumes with a run that has its momentum and no boost begun ($91:E633).
         (_cyclePlace, _speedGlowLeft) = (0, 1);
+    }
+
+    /// <summary>
+    /// Quicksand's surface clears her momentum and her boost's count itself ($84:B408), whatever kept a boost past her
+    /// momentum: it loads no colours of her suit's and leaves the place and count of the glows as they stand, so she
+    /// keeps the colours she shows.
+    /// </summary>
+    protected override void OnMomentumLostInSand(bool hadMomentum)
+    {
+        if (!hadMomentum && _boostStage < 0)
+            return;
+        EndBoost();
+        _boostColoursLeft = true;
     }
 
     /// <summary>
