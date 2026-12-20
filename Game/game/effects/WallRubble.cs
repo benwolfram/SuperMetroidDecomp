@@ -37,11 +37,20 @@ public partial class WallRubble : Node2D
     private readonly List<Played> _playing = [];
     private int _blasts;
 
-    /// <summary>The holes torn in the walls and the dents knocked in ledges, kept for as long as the shaft is shown.</summary>
-    private readonly List<(Rect2 Area, Color Colour)> _marks = [];
+    /// <summary>
+    /// The shaft's picture as the floor draws it, its own colours swapped for a copy the blasts carve holes in, so what
+    /// lies behind the wall, the room's own background, shows through; and the colours it had, put back when it goes.
+    /// </summary>
+    private CanvasTexture? _drawn;
+    private Texture2D? _whole;
+    private Image? _carved;
+    private ImageTexture? _carvedTexture;
 
-    private static readonly Color Hollow = new(0.03f, 0.02f, 0.04f), Rim = new(0.42f, 0.46f, 0.44f),
-        Shade = new(0.10f, 0.11f, 0.12f), Ember = new(0.85f, 0.32f, 0.10f);
+    /// <summary>Where the picture's top-left pixel lies in the room, and how many of its pixels make one of the room's.</summary>
+    private Vector2 _pictureAt, _fine = Vector2.One;
+
+    /// <summary>The picture's own darkest colour, that a broken edge is shaded in.</summary>
+    private Color _shadow;
 
     private sealed class Chunk
     {
@@ -59,10 +68,31 @@ public partial class WallRubble : Node2D
     }
 
     /// <summary>Sets it up on the shaft's picture, which lies at <paramref name="origin"/> in <paramref name="room"/>.</summary>
-    public void Setup(Room room, Vector2 origin)
+    public void Setup(Room room, TurningFloor floor)
     {
-        (_room, _origin) = (room, origin);
+        (_room, _origin) = (room, floor.LiesAt);
         ContentLibrary pictures = room.Session.Content.DrawnWith(room.Terrain.Graphics);
+        if (pictures.LoadTexture(floor.Picture) is CanvasTexture { DiffuseTexture: { } whole } drawn)
+        {
+            Image image = whole.GetImage();
+            if (image.IsCompressed())
+                image.Decompress();
+            image.Convert(Image.Format.Rgba8);
+            (_drawn, _whole, _carved) = (drawn, whole, image);
+            _fine = new Vector2(image.GetWidth(), image.GetHeight()) / whole.GetSize();
+            _pictureAt = floor.LiesAt + floor.PictureCorner;
+            _shadow = Colors.White;
+            for (int y = 0; y < image.GetHeight(); y++)
+            {
+                for (int x = 0; x < image.GetWidth(); x++)
+                {
+                    Color colour = image.GetPixel(x, y);
+                    if (colour.A > 0.5f && colour.Luminance < _shadow.Luminance)
+                        _shadow = colour;
+                }
+            }
+        }
+
         _load = pictures.LoadTexture;
         _chunks = [.. Chunks.Select(pictures.LoadTexture)];
         _explosion = FrameTimeline.Read(room.Content, Explosion);
@@ -173,13 +203,13 @@ public partial class WallRubble : Node2D
 
     /// <summary>
     /// Knocks a hole out of the wall whose face is at <paramref name="x"/>, around <paramref name="y"/>: a few of the
-    /// wall's eight-pixel blocks gone, black inside with a hot edge at the back, broken light edges where the blocks
-    /// came away and chips knocked off around it. The shape is fixed by <paramref name="seed"/>.
+    /// wall's eight-pixel tiles gone, broken unevenly at their edges, so the room's background shows through. The shape
+    /// is fixed by <paramref name="seed"/>.
     /// </summary>
     private void Tear(float x, float y, int way, int seed)
     {
-        // Which blocks go: always the two at the face, more above and below and further in as the seed has it.
-        var cells = new List<(int Deep, int Row)> { (0, 0), (0, -1) };
+        // Which tiles go: always the two at the face, more above and below and further in as the seed has it.
+        var cells = new HashSet<(int Deep, int Row)> { (0, 0), (0, -1) };
         for (int row = -2; row <= 1; row++)
         {
             if ((seed * 5 + row * 3 & 3) != 0)
@@ -189,50 +219,88 @@ public partial class WallRubble : Node2D
         }
 
         float top = MathF.Floor(y / 8) * 8;
-        foreach ((int deep, int row) in cells.Distinct())
-        {
-            float left = way > 0 ? x - 8 * (deep + 1) : x + 8 * deep;
-            var block = new Rect2(left, top + row * 8, 8, 8);
-            Mark(block, Hollow);
-            // The far side of the hole glows where it burned through; the broken edges catch the light.
-            Mark(new Rect2(way > 0 ? left : left + 7, block.Position.Y + 1, 1, 6), deep == 1 || !cells.Contains((1, row)) ? Ember : Hollow);
-            if (!cells.Contains((deep, row - 1)))
-                Mark(new Rect2(left, block.Position.Y, 8, 1), Rim);
-            if (!cells.Contains((deep, row + 1)))
-                Mark(new Rect2(left, block.Position.Y + 7, 8, 1), Shade);
-        }
-
-        // Chips knocked off the face around the hole.
-        for (int each = 0; each < 5; each++)
-        {
-            int pick = seed * 11 + each * 17;
-            float chipY = top + (pick % 6 - 3) * 8 + pick % 5;
-            float chipX = x - way * (1 + pick % 3 * 3) - (way > 0 ? 2 : 0);
-            Mark(new Rect2(chipX, chipY, 2, 2), Shade);
-        }
+        var gone = new List<Rect2>();
+        foreach ((int deep, int row) in cells)
+            gone.Add(new Rect2(way > 0 ? x - 8 * (deep + 1) : x + 8 * deep, top + row * 8, 8, 8));
+        Carve(gone, seed);
     }
 
     /// <summary>A brick landing hard on the ledge whose top is <paramref name="top"/> knocks a notch out of it.</summary>
-    private void Dent(float x, float top, int seed)
+    private void Dent(float x, float top, int seed) =>
+        Carve([new Rect2(MathF.Floor(x) - 3, top, 5 + seed % 3, 2)], seed);
+
+    /// <summary>
+    /// Takes <paramref name="gone"/>, in the room's pixels, out of the shaft's picture, with a ragged pixel or two more
+    /// about it, and shades the rock left at its edge in the picture's darkest colour, every other pixel a little
+    /// further in, as the old game's own pictures shade.
+    /// </summary>
+    private void Carve(List<Rect2> gone, int seed)
     {
-        float left = MathF.Floor(x) - 3;
-        int wide = 5 + seed % 3;
-        Mark(new Rect2(left, top, wide, 2), Hollow);
-        Mark(new Rect2(left + 1, top + 2, wide - 2, 1), Shade);
-        Mark(new Rect2(left - 1, top, 1, 1), Rim);
-        Mark(new Rect2(left + wide, top, 1, 1), Rim);
+        if (_carved is not { } image || _drawn is null)
+            return;
+        Rect2 all = gone.Aggregate((one, other) => one.Merge(other)).Grow(3);
+        bool Hole(int x, int y)
+        {
+            // Within the tiles, or a pixel or two past them where the seed breaks the edge further.
+            var at = new Vector2(x + 0.5f, y + 0.5f);
+            float near = gone.Min(each => Mathf.Max(Mathf.Max(each.Position.X - at.X, at.X - each.End.X), Mathf.Max(each.Position.Y - at.Y, at.Y - each.End.Y)));
+            int breaks = (x * 7 + y * 13 + seed * 5) % 7;
+            return near <= 0 || near <= 1 && breaks < 4 || near <= 2 && breaks < 1;
+        }
+
+        var holes = new HashSet<(int, int)>();
+        for (int y = (int)all.Position.Y; y < all.End.Y; y++)
+        {
+            for (int x = (int)all.Position.X; x < all.End.X; x++)
+            {
+                if (Hole(x, y))
+                    holes.Add((x, y));
+            }
+        }
+
+        for (int y = (int)all.Position.Y - 2; y < all.End.Y + 2; y++)
+        {
+            for (int x = (int)all.Position.X - 2; x < all.End.X + 2; x++)
+            {
+                Color? to = holes.Contains((x, y)) ? Colors.Transparent
+                    : Touches(holes, x, y, 1) ? _shadow
+                    : (x + y) % 2 == 0 && Touches(holes, x, y, 2) ? _shadow : null;
+                if (to is { } colour)
+                    Paint(image, x, y, colour);
+            }
+        }
+
+        _carvedTexture ??= ImageTexture.CreateFromImage(image);
+        _carvedTexture.Update(image);
+        if (_drawn.DiffuseTexture != _carvedTexture)
+        {
+            _carvedTexture.SetSizeOverride((Vector2I)_whole!.GetSize());
+            _drawn.DiffuseTexture = _carvedTexture;
+        }
     }
 
-    private void Mark(Rect2 inRoom, Color colour)
+    private static bool Touches(HashSet<(int, int)> holes, int x, int y, int reach) =>
+        holes.Contains((x - reach, y)) || holes.Contains((x + reach, y)) || holes.Contains((x, y - reach)) || holes.Contains((x, y + reach));
+
+    /// <summary>Paints the room's pixel at <paramref name="x"/>, <paramref name="y"/> on the picture, where it shows rock.</summary>
+    private void Paint(Image image, int x, int y, Color colour)
     {
-        _marks.Add((new Rect2(inRoom.Position - _origin, inRoom.Size), colour));
-        QueueRedraw();
+        Vector2 from = (new Vector2(x, y) - _pictureAt) * _fine;
+        for (int fineY = (int)from.Y; fineY < (int)(from.Y + _fine.Y); fineY++)
+        {
+            for (int fineX = (int)from.X; fineX < (int)(from.X + _fine.X); fineX++)
+            {
+                if (fineX >= 0 && fineY >= 0 && fineX < image.GetWidth() && fineY < image.GetHeight() && image.GetPixel(fineX, fineY).A > 0.5f)
+                    image.SetPixel(fineX, fineY, colour);
+            }
+        }
     }
 
-    public override void _Draw()
+    /// <summary>The shaft's picture is whole again once the shaft is gone.</summary>
+    public override void _ExitTree()
     {
-        foreach ((Rect2 area, Color colour) in _marks)
-            DrawRect(area, colour);
+        if (_drawn is not null && _whole is not null)
+            _drawn.DiffuseTexture = _whole;
     }
 
     private void Crumble(int index)

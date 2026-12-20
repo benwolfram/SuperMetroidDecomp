@@ -323,7 +323,7 @@ public partial class CeresShaft : RoomSequence
                 TurningFloor floor = (TurningFloor)GetNode(Floor);
                 _rubble = new Game.Effects.WallRubble { Name = "WallRubble" };
                 floor.AddChild(_rubble);
-                _rubble.Setup(room, floor.LiesAt);
+                _rubble.Setup(room, floor);
             }
 
             _rubble.Blast(new PixelRect(view.Left, view.Top, view.Width, view.Height), strength);
