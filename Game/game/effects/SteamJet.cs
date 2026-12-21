@@ -118,7 +118,6 @@ public partial class SteamJet : Node2D
         if (CeresExplore.Stepped)
             _jet.Texture = MakeSteppedPuff();
         _jet.UseFixedSeed = true;
-        _jet.Seed = 7;
         if (CeresExplore.PixelSteam)
         {
             _group = new CanvasGroup { Name = "Pixels", Material = new ShaderMaterial { Shader = new Shader { Code = CeresExplore.PixelShader } } };
@@ -132,7 +131,12 @@ public partial class SteamJet : Node2D
     }
 
     /// <inheritdoc/>
-    public override void _Ready() => _of = GetNode<ActorVisual>(Visual);
+    public override void _Ready()
+    {
+        _of = GetNode<ActorVisual>(Visual);
+        // Its own fixed draws, from where its vent is, so no two vents puff alike.
+        _jet.Seed = (uint)(Vent.Position.X.Whole * 39 + Vent.Position.Y.Whole * 12);
+    }
 
     /// <inheritdoc/>
     public override void _Process(double delta)
@@ -144,7 +148,8 @@ public partial class SteamJet : Node2D
         if (room?.Session.Light.Shows(Look.InDepth) == false)
         {
             visual.Modulate = Colors.White;
-            _jet.Emitting = false;
+            // Switched back on, the next puff is a fresh one.
+            _jet.Emitting = _blowing = _knocked = false;
             return;
         }
 

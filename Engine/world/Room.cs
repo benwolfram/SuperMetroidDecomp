@@ -2071,6 +2071,7 @@ public partial class Room : Node2D
         foreach (Enemy enemy in _enemies)
         {
             enemy.ShowPosition();
+            ShowTurnedWithRoom(enemy, enemy.Position);
             if (quake is { ThrowsTiles: true } && enemy is ISetInRock)
                 ((Node2D)enemy).Position += thrown;
         }
@@ -2080,13 +2081,24 @@ public partial class Room : Node2D
             // What the player launches is shown with them where the room is shown turned.
             if (ShownTurn is { } launchedTurn && ReferenceEquals(projectile.Launcher, Player))
                 EntityNode.Show(projectile, launchedTurn.Turned(projectile.Position));
+            else
+                ShowTurnedWithRoom(projectile, projectile.Position);
         }
         foreach (Pickup pickup in _pickups)
+        {
             pickup.ShowPosition();
+            ShowTurnedWithRoom(pickup, pickup.Position);
+        }
         foreach (Effect effect in _effects)
+        {
             effect.ShowPosition();
+            ShowTurnedWithRoom(effect, effect.Position);
+        }
         foreach (Remains remains in _remains)
+        {
             remains.ShowPosition();
+            ShowTurnedWithRoom(remains, remains.Position);
+        }
 
         // What the enemies have launched and left, each of which holds one of the room's places, is shown thrown by a
         // shake that reaches it; and while it is held still it is not shown at all.
@@ -2105,6 +2117,16 @@ public partial class Room : Node2D
             if (quake is { ThrowsTiles: true } && roomObject is ISetInRock)
                 ((Node2D)roomObject).Position += thrown;
         }
+    }
+
+    /// <summary>
+    /// Moves what is shown at <paramref name="place"/> to where the room's turn shows that place, where the whole room
+    /// is shown turned (<see cref="RoomTurn.AsOne"/>), keeping whatever else it is shown moved by (an enemy's shake).
+    /// </summary>
+    private void ShowTurnedWithRoom(Node2D shown, PixelPosition place)
+    {
+        if (ShownTurn is { AsOne: true } turn)
+            shown.Position += turn.Turned(place).ToDisplay() - place.ToDisplay();
     }
 
     /// <summary>The error for using a room before it is set up.</summary>

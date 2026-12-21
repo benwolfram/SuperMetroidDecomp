@@ -184,9 +184,6 @@ public partial class CeresShaft : RoomSequence
                 _lift = 0;
         }
 
-        if (_lift >= 0)
-            Lift(room);
-
         if (_hold > 0)
             _hold--;
         else
@@ -194,6 +191,9 @@ public partial class CeresShaft : RoomSequence
 
         if (_stepped is { } stepped)
             Show(room, stepped);
+        // After the turn is shown, so she is put over the platform as this update shows it.
+        if (_lift >= 0)
+            Lift(room);
         _rubble?.Step();
         return false;
     }
@@ -406,7 +406,7 @@ public partial class CeresShaft : RoomSequence
         // it is shown, not the room's.
         int up = (int)Math.Ceiling(_liftRisen);
         platform.Position = _platformAt - new Vector2(0, up);
-        float shownMiddle = (platform.GetGlobalTransform() * new Vector2(PlatformHalfWidth, 0)).X;
+        float shownMiddle = room.ToLocal(platform.GetGlobalTransform() * new Vector2(PlatformHalfWidth, 0)).X;
         double over = shownMiddle;
         int y = _liftFromY - up;
         if (room.ShownTurn is { } turn)

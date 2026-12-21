@@ -28,6 +28,9 @@ public partial class WallRubble : Node2D
     /// <summary>The inner faces of the shaft's two walls, in the room.</summary>
     private const int LeftFace = 32, RightFace = 224;
 
+    /// <summary>How far out from a wall's face the pieces it throws start, past the reach of what stops them.</summary>
+    private const int ClearOfFace = 4;
+
     private Room? _room;
     private Vector2 _origin;
     private Texture2D[] _chunks = [];
@@ -129,7 +132,8 @@ public partial class WallRubble : Node2D
             var sprite = new Sprite2D
             {
                 Texture = _chunks[seed % _chunks.Length],
-                Position = new Vector2(x, y + (each - count / 2) * 4) - _origin,
+                // Clear of the wall's face, so it is thrown out, not caught against it.
+                Position = new Vector2(x + way * ClearOfFace, y + (each - count / 2) * 4) - _origin,
                 Scale = new Vector2(size, size),
                 TextureFilter = TextureFilterEnum.Nearest,
             };
