@@ -46,6 +46,37 @@ done <<EOF
 $pushed
 EOF
 
+# Refuse a tag that carries no release notes: the owner's rule, 2026-12-21, "I want the command that pushes a tag, to fail it
+# the tag push doesn't include some kind of release notes. It should just include any changes on that branch since the last
+# tag, summarized by you". The notes are the tag's own message; a tag made without one, or with its own name for one, has none.
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ -z "$local_sha" ] && continue
+    [ "$local_sha" = "$zero" ] && continue
+    case "$remote_ref" in
+        refs/tags/*) ;;
+        *) continue ;;
+    esac
+    tag=${remote_ref#refs/tags/}
+    notes=""
+    if [ "$(git cat-file -t "$local_sha")" = tag ]; then
+        notes=$(git cat-file tag "$local_sha" | sed '1,/^$/d' | tr -d '[:space:]')
+    fi
+    if [ -z "$notes" ] || [ "$notes" = "$tag" ]; then
+        last=$(git describe --tags --abbrev=0 --first-parent --match 'v*' --exclude "$tag" "$local_sha^{commit}")
+        cat >&2 <<NOTES
+Push blocked: the tag $tag carries no release notes. They are the tag's message: a summary of every change on its branch
+since the last tag there, $last.
+  1. Read the changes:     git log $last..$tag
+  2. Write them to a file: summarized in plain English for players, not a list of commits.
+  3. Tag again with them:  git tag -f -a --cleanup=whitespace -F FILE $tag "$tag^{commit}"
+     (without --cleanup=whitespace, git drops the lines that begin with #)
+NOTES
+        exit 1
+    fi
+done <<EOF
+$pushed
+EOF
+
 # Refuse a release tag on a commit of main: one made on main, on its first-parent line, not one of a release branch's
 # commits that its merge back into main brought in. A release is cut from its release branch (release/vX.Y.Z), never from
 # main: the owner's rule, 2026-12-10, "I want to start blocking pushing version tags to main because in every instance

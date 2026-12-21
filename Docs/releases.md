@@ -36,6 +36,10 @@ refuses one whose commit main on the remote does not reach (main as last fetched
 owner's rule, 2026-12-10: "Can you make the hook refuse to accept a tag push until the branch has been merged back
 into main cleanly?" and "I'm trying to enforce a workflow here".
 
+Every tag carries its release notes as its message: a summary, for players, of the changes on its branch since the last tag
+there (`git tag -a --cleanup=whitespace -F FILE TAG`; git otherwise drops the lines that begin with `#`).
+`.githooks/pre-push` refuses a tag without them, a full version's or an unstable build's.
+
 Downloads are Rebirth for Windows (`SuperMetroid-Rebirth-windows-x64.zip`), for Linux
 (`SuperMetroid-Rebirth-linux-x86_64.tar.gz`, a tar so that its two programs keep their leave to run, #4708, and
 `SuperMetroid-Rebirth-linux-x86_64.AppImage`, #4966, each for ARM64 too, `-linux-arm64`, #4810) and
