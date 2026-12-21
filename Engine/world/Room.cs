@@ -433,6 +433,8 @@ public partial class Room : Node2D
         Session.Shown.EnterRoom(Session.ScrollCells, columns, rows, viewOnly: ViewHeld, hidesBelowViewRest: HidesBelowViewRest, againstRight: ShownAgainstRight, againstBottom: ShownAgainstBottom, priority: PriorityScreens);
         if (ShownAcrossFromMiddleRow)
             Session.Shown.ReadAcrossFromMiddleRow();
+        if (ShownAgainstLeft)
+            Session.Shown.ReadAgainstLeft();
         _reach = new ViewReach(_terrain, Name);
         _playerInView = PlayerInView;
         // What stands in the room is drawn with the graphics the room's layout is drawn with.
@@ -1913,6 +1915,15 @@ public partial class Room : Node2D
     /// </summary>
     [Export]
     public bool ShownAcrossFromMiddleRow { get; set; }
+
+    /// <summary>
+    /// Whether a stretch of the room narrower than a wide display, that reaches the room's left edge, is shown against the
+    /// display's left edge, not in its middle (<see cref="ShownView"/>), as <see cref="ShownAgainstRight"/> is at the right:
+    /// for a door on the room's left edge, which stays at the display's edge as Samus comes in by it (the Pillar Room,
+    /// #5375). Not the cartridge's, whose screen is no wider than its view.
+    /// </summary>
+    [Export]
+    public bool ShownAgainstLeft { get; set; }
 
     /// <summary>How many pixels above the player the view's top makes for while they move up.</summary>
     [Export]

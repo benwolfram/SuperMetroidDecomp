@@ -50,6 +50,12 @@ public sealed class ShownView
     /// </summary>
     private bool _acrossFromMiddleRow;
 
+    /// <summary>
+    /// Whether a stretch narrower than the display that reaches the room's left edge is shown against the display's left
+    /// edge, not in its middle (<see cref="ReadAgainstLeft"/>).
+    /// </summary>
+    private bool _againstLeft;
+
     /// <summary>The room's screens whose closing wins over another's (<see cref="EnterRoom"/>), by column and row.</summary>
     private HashSet<Vector2I> _priority = [];
 
@@ -162,6 +168,7 @@ public sealed class ShownView
         (_cells, _columns, _rows, _viewOnly, _hidesBelowViewRest, _againstRight, _againstBottom) = (cells, columns, rows, viewOnly, hidesBelowViewRest, againstRight, againstBottom);
         _priority = [.. priority];
         _acrossFromMiddleRow = false;
+        _againstLeft = false;
         _closedToDisplay.Clear();
         _shownToDisplay.Clear();
         _shownFromTop.Clear();
@@ -204,6 +211,13 @@ public sealed class ShownView
     /// may show across, and the display no longer slides as Samus jumps (West Ocean's way under the ground, #5349).
     /// </summary>
     public void ReadAcrossFromMiddleRow() => _acrossFromMiddleRow = true;
+
+    /// <summary>
+    /// Shows a stretch narrower than the display that reaches the room's left edge against the display's left edge, for as
+    /// long as the room is played (<see cref="Room.ShownAgainstLeft"/>), as <see cref="Room.ShownAgainstRight"/> does at the
+    /// right: the Pillar Room's door at its left edge stays at the display's left edge as Samus comes in by it (#5375).
+    /// </summary>
+    public void ReadAgainstLeft() => _againstLeft = true;
 
     /// <summary>
     /// Holds the room shown so far from where the camera alone puts it, whatever the room and the camera say, until let
@@ -317,7 +331,7 @@ public sealed class ShownView
         if (_viewOnly)
             return Vector2I.Zero;
         return new Vector2I(
-            Along(view.Left, view.Width, Size.X, Margin.X, across, hidesPastEnd: false, againstEnd: _againstRight),
+            Along(view.Left, view.Width, Size.X, Margin.X, across, hidesPastEnd: false, againstEnd: _againstRight, againstStart: _againstLeft),
             Along(view.Top, view.Height, Size.Y, Margin.Y, down, hidesPastEnd: _hidesBelowViewRest, againstEnd: _againstBottom));
     }
 
@@ -435,7 +449,7 @@ public sealed class ShownView
     /// room's start, where there is nothing of the room, and otherwise before the stretch (#4091). Never so far that the
     /// view is off it.
     /// </summary>
-    private static int Along(int viewStart, int viewLength, int shownLength, int margin, Stretch stretch, bool hidesPastEnd, bool againstEnd = false)
+    private static int Along(int viewStart, int viewLength, int shownLength, int margin, Stretch stretch, bool hidesPastEnd, bool againstEnd = false, bool againstStart = false)
     {
         int start = viewStart - margin;
         if (stretch.AgainstStart)
@@ -452,6 +466,8 @@ public sealed class ShownView
             start = stretch.End - shownLength;
         else if (againstEnd && stretch.AtRoomEnd)
             start = stretch.End - shownLength;
+        else if (againstStart && stretch.AtRoomStart)
+            start = stretch.Start;
         else
             start = stretch.Start - (shownLength - stretch.Length) / 2;
         start = Math.Clamp(start, viewStart + viewLength - shownLength, viewStart);

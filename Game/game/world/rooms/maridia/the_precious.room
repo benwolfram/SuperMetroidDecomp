@@ -24,7 +24,13 @@
  "hides_below_view_rest": true,
  "view_above_while_rising": 160,
  "view_above_otherwise": 144,
+ "shown_against_left": true,
  "things": {
+  "PaddingAbove": {
+   "kind": "hidden_area",
+   "hides": [[0, -48, 512, 48]],
+   "cover_from": [0, 0, 512, 16]
+  },
   "Terrain": {
    "kind": "terrain",
    "layout_file": "rooms/maridia/the_precious_in_sandy_maridia.json"

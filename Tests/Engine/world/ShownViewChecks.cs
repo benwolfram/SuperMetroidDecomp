@@ -143,6 +143,21 @@ public sealed class ShownViewChecks
         Expect.Equal(Standard.X, shown.RectOf(camera).Right);
     }
 
+    /// <summary>A room narrower than the display, shown against its left edge, has its left edge at the display's, where otherwise the display stands about its middle (#5375).</summary>
+    [Check]
+    public void ARoomShownAgainstTheLeftHasItsLeftEdgeAtTheDisplays()
+    {
+        using var assets = new TempAssets();
+        (Camera camera, ShownView shown, RoomScrollCells cells) = Room(assets.Library, 1, 1, left: 0);
+        shown.Follow(camera, null);
+        Expect.True(shown.RectOf(camera).Left < 0, "about its middle, the display shows past the room's left edge");
+        shown.EnterRoom(cells, 1, 1, viewOnly: false, hidesBelowViewRest: false, againstRight: false, againstBottom: false, priority: []);
+        shown.ReadAgainstLeft();
+        shown.Follow(camera, null);
+
+        Expect.Equal(0, shown.RectOf(camera).Left);
+    }
+
     /// <summary>
     /// A room shorter than the display, shown against its bottom, which its stretch reaches, has its bottom at the
     /// display's, where otherwise the display stands about its middle and shows past its bottom (#5184).
