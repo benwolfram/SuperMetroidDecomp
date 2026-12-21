@@ -6,11 +6,11 @@
     },
     "A": {
       "kind": "solid",
-      "picture": "tiles/tourian/746.png"
+      "picture": "tiles/tourian/68.png"
     },
     "B": {
       "kind": "solid",
-      "picture": "tiles/tourian/68.png"
+      "picture": "tiles/tourian/740.png"
     },
     "C": {
       "kind": "solid",
@@ -18,220 +18,431 @@
     },
     "D": {
       "kind": "solid",
-      "picture": "tiles/tourian/751_v.png"
+      "picture": "tiles/tourian/779_v.png"
     },
     "E": {
       "kind": "solid",
-      "picture": "tiles/tourian/745_h.png"
+      "picture": "tiles/tourian/751_v.png"
     },
     "F": {
       "kind": "solid",
-      "picture": "tiles/tourian/750.png"
+      "picture": "tiles/tourian/779_h_v.png"
     },
     "G": {
       "kind": "solid",
-      "picture": "tiles/tourian/750_h.png"
+      "picture": "tiles/tourian/745_h.png"
     },
     "H": {
       "kind": "solid",
-      "picture": "tiles/tourian/740.png"
+      "picture": "tiles/tourian/768.png"
     },
     "I": {
       "kind": "solid",
-      "picture": "tiles/tourian/745_v.png"
+      "picture": "tiles/tourian/772.png"
     },
     "J": {
       "kind": "solid",
-      "picture": "tiles/tourian/751.png"
+      "picture": "tiles/tourian/773.png"
     },
     "K": {
       "kind": "solid",
-      "picture": "tiles/tourian/745_h_v.png"
+      "picture": "tiles/tourian/749.png"
     },
     "L": {
       "kind": "solid",
-      "picture": "tiles/tourian/849_h.png"
+      "picture": "tiles/tourian/777.png"
     },
     "M": {
       "kind": "solid",
-      "picture": "tiles/tourian/849.png"
+      "picture": "tiles/tourian/777_h.png"
     },
     "N": {
+      "kind": "solid",
+      "picture": "tiles/tourian/747.png"
+    },
+    "O": {
+      "kind": "solid",
+      "picture": "tiles/tourian/750.png"
+    },
+    "P": {
+      "kind": "solid",
+      "picture": "tiles/tourian/750_h.png"
+    },
+    "Q": {
+      "kind": "solid",
+      "picture": "tiles/tourian/790_v.png"
+    },
+    "R": {
+      "kind": "solid",
+      "picture": "tiles/tourian/748_v.png"
+    },
+    "S": {
+      "kind": "solid",
+      "picture": "tiles/tourian/780.png"
+    },
+    "T": {
+      "kind": "solid",
+      "picture": "tiles/tourian/790_h_v.png"
+    },
+    "U": {
+      "kind": "solid",
+      "picture": "tiles/tourian/781.png"
+    },
+    "V": {
+      "kind": "solid",
+      "picture": "tiles/tourian/745_v.png"
+    },
+    "W": {
+      "kind": "solid",
+      "picture": "tiles/tourian/751.png"
+    },
+    "X": {
+      "kind": "solid",
+      "picture": "tiles/tourian/790.png"
+    },
+    "Y": {
+      "kind": "solid",
+      "picture": "tiles/tourian/790_h.png"
+    },
+    "Z": {
+      "kind": "solid",
+      "picture": "tiles/tourian/778_h_v.png"
+    },
+    "a": {
+      "kind": "solid",
+      "picture": "tiles/tourian/783.png"
+    },
+    "b": {
+      "kind": "solid",
+      "picture": "tiles/tourian/817.png"
+    },
+    "c": {
+      "kind": "solid",
+      "picture": "tiles/tourian/849_h.png"
+    },
+    "d": {
+      "kind": "solid",
+      "picture": "tiles/tourian/774.png"
+    },
+    "e": {
+      "kind": "solid",
+      "picture": "tiles/tourian/771.png"
+    },
+    "f": {
+      "kind": "solid",
+      "picture": "tiles/tourian/772_v.png"
+    },
+    "g": {
+      "kind": "solid",
+      "picture": "tiles/tourian/773_v.png"
+    },
+    "h": {
+      "kind": "solid",
+      "picture": "tiles/tourian/769.png"
+    },
+    "i": {
+      "kind": "solid",
+      "picture": "tiles/tourian/770.png"
+    },
+    "j": {
+      "kind": "solid",
+      "picture": "tiles/tourian/775.png"
+    },
+    "k": {
+      "kind": "solid",
+      "picture": "tiles/tourian/776.png"
+    },
+    "l": {
+      "kind": "solid",
+      "picture": "tiles/tourian/786.png"
+    },
+    "m": {
+      "kind": "solid",
+      "picture": "tiles/tourian/849.png"
+    },
+    "n": {
+      "kind": "solid",
+      "picture": "tiles/tourian/746.png"
+    },
+    "o": {
+      "kind": "solid",
+      "picture": "tiles/tourian/788.png"
+    },
+    "p": {
+      "kind": "solid",
+      "picture": "tiles/tourian/745_h_v.png"
+    },
+    "q": {
+      "kind": "solid",
+      "picture": "tiles/tourian/748.png"
+    },
+    "r": {
+      "kind": "solid",
+      "picture": "tiles/tourian/779.png"
+    },
+    "s": {
+      "kind": "solid",
+      "picture": "tiles/tourian/778_v.png"
+    },
+    "t": {
+      "kind": "solid",
+      "picture": "tiles/tourian/779_h.png"
+    },
+    "u": {
+      "kind": "solid",
+      "picture": "tiles/tourian/785.png"
+    },
+    "v": {
+      "kind": "solid",
+      "picture": "tiles/tourian/787.png"
+    },
+    "w": {
+      "kind": "solid",
+      "picture": "tiles/tourian/769_v.png"
+    },
+    "x": {
+      "kind": "solid",
+      "picture": "tiles/tourian/770_v.png"
+    },
+    "y": {
       "kind": "empty",
       "picture": "tiles/tourian/847.png",
       "seen": ""
     },
-    "O": {
-      "kind": "empty",
-      "picture": "tiles/tourian/853.png",
-      "seen": ""
-    },
-    "P": {
+    "z": {
       "kind": "empty",
       "picture": "tiles/tourian/818_h.png",
       "seen": ""
     },
-    "Q": {
-      "kind": "empty",
-      "picture": "tiles/tourian/818.png",
-      "seen": ""
-    },
-    "R": {
+    "À": {
       "kind": "empty",
       "picture": "tiles/tourian/819_h.png",
       "seen": ""
     },
-    "S": {
-      "kind": "empty",
-      "picture": "tiles/tourian/819.png",
-      "seen": ""
-    },
-    "T": {
+    "Á": {
       "kind": "empty",
       "picture": "tiles/tourian/820.png",
       "seen": ""
     },
-    "U": {
+    "Â": {
+      "kind": "empty",
+      "picture": "tiles/tourian/818.png",
+      "seen": ""
+    },
+    "Ã": {
       "kind": "empty",
       "picture": "tiles/tourian/820_h.png",
       "seen": ""
     },
-    "V": {
+    "Ä": {
+      "kind": "empty",
+      "picture": "tiles/tourian/819.png",
+      "seen": ""
+    },
+    "Å": {
+      "kind": "empty",
+      "picture": "tiles/tourian/852.png",
+      "seen": ""
+    },
+    "Æ": {
+      "kind": "empty",
+      "picture": "tiles/tourian/853.png",
+      "seen": ""
+    },
+    "Ç": {
+      "kind": "empty",
+      "picture": "tiles/tourian/852_v.png",
+      "seen": ""
+    },
+    "È": {
+      "kind": "empty",
+      "picture": "tiles/tourian/68.png",
+      "seen": ""
+    },
+    "É": {
       "kind": "empty",
       "picture": "tiles/tourian/103.png",
       "seen": ""
     },
-    "W": {
+    "Ê": {
       "kind": "empty",
       "picture": "tiles/tourian/104.png",
       "seen": ""
     },
-    "X": {
+    "Ë": {
       "kind": "empty",
       "picture": "tiles/tourian/105.png",
       "seen": ""
     },
-    "Y": {
+    "Ì": {
       "kind": "empty",
       "picture": "tiles/tourian/107.png",
       "seen": ""
     },
-    "Z": {
+    "Í": {
       "kind": "empty",
       "picture": "tiles/tourian/107_h.png",
       "seen": ""
     },
-    "a": {
+    "Î": {
       "kind": "empty",
       "picture": "tiles/tourian/105_h.png",
       "seen": ""
     },
-    "b": {
+    "Ï": {
       "kind": "empty",
       "picture": "tiles/tourian/104_h.png",
       "seen": ""
     },
-    "c": {
+    "Ð": {
       "kind": "empty",
       "picture": "tiles/tourian/103_h.png",
       "seen": ""
     },
-    "d": {
+    "Ñ": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/69.png"
+    },
+    "Ò": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/70.png"
+    },
+    "Ó": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/100.png"
+    },
+    "Ô": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/101.png"
+    },
+    "Õ": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/102.png"
+    },
+    "Ö": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/71.png"
+    },
+    "×": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/72.png"
+    },
+    "Ø": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/73.png"
+    },
+    "Ù": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/125.png"
+    },
+    "Ú": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/126.png"
+    },
+    "Û": {
+      "kind": "solid",
+      "picture": "tiles/unheated_norfair/127.png"
+    },
+    "Ü": {
+      "kind": "solid",
+      "picture": "tiles/tourian/744_v.png"
+    },
+    "Ý": {
+      "kind": "solid",
+      "picture": "tiles/tourian/744.png"
+    },
+    "Þ": {
       "kind": "block",
       "picture": "tiles/tourian/855.png",
       "block": "blocks/spike_block_light_spike.json"
     },
-    "e": {
+    "ß": {
       "kind": "block",
       "picture": "tiles/tourian/848.png",
       "block": "blocks/wall_jump_crumble.json"
     },
-    "f": {
-      "kind": "solid",
-      "picture": "tiles/tourian/741.png"
-    },
-    "g": {
+    "à": {
       "kind": "empty",
       "picture": "tiles/tourian/130.png"
     },
-    "h": {
+    "á": {
       "kind": "empty",
       "picture": "tiles/tourian/64.png"
     },
-    "i": {
+    "â": {
       "kind": "empty",
       "picture": "tiles/tourian/162.png"
     },
-    "j": {
+    "ã": {
       "kind": "empty",
       "picture": "tiles/tourian/96.png"
     },
-    "k": {
+    "ä": {
       "kind": "empty",
       "picture": "tiles/tourian/162_v.png"
     },
-    "l": {
+    "å": {
       "kind": "empty",
       "picture": "tiles/tourian/96_v.png"
     },
-    "m": {
+    "æ": {
       "kind": "empty",
       "picture": "tiles/tourian/130_v.png"
     },
-    "n": {
+    "ç": {
       "kind": "empty",
       "picture": "tiles/tourian/64_v.png"
     }
   },
   "rows": [
-    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAA",
-    "ACDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEAABBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAA",
-    "AFNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNGAHBBBBBBBBBBBBBBBBBBBBBBBBBAACDDDDDDDDDDDDEH",
-    "AFO..PQ..O..PQ..O..PQ..O..PQ..O..PQGAABBBBBBBBBBBBBBBBBBBBBBBBBAAFNNNNNNNNNNNNGA",
-    "AFO..RS..O..RS..O..RS..O..RS..O..RSGAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO..PQ..O..PQGA",
-    "AFO..QP..O..QP..O..QP..O..QP..O..QPGAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO..RS..O..RSgh",
-    "AFO.TSRU.O.TSRU.O.TSRU.O.TSRffO.TSRGAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO..QP..O..QPij",
-    "AIJE...............CJJJJJJJJKIJEeeeGAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO.TSRU.O.TSRkl",
-    "AHAF......CJL......GAAAAAHAAAAAF...GAHBBBBBBBBBBBBBBBBBBBBBBBBBAAFO.Q..P.O.Q..mn",
-    "AAAF......F........GAAAAAAAAAAAF...GAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO.RUTSMJJJJJEA",
-    "BAAF......d........GAABBBBBBBAAF...GAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO..PQ..O..PQGA",
-    "BAAF......d......CJKAABBBBBBBAAF...GAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO..RS..O..RSGA",
-    "BAAF......F......GAAAABBBBBBBAAF...GAABBBBBBBBBBBBBBBBBBBBBBBBBAAFO..QP..O..QPGA",
-    "BAAF......F......GAAAABBBBBBBAAF...GAABBBBBBBBBBBBBBBBBBBBBBBBBAACJJJLRU.O.TSRGA",
-    "BHAF......F......GAHBBBBBBBBAAAF...GAHAAAAAHAAAAABBBBBBBBBBBBBBAAFO.Q..P.O.Q..GH",
-    "BAAF......GJE....GAABBBBBBBBAAAF...GAAAAAAAAAAAAABBBBBBBBBBBBBBAAFO.RUTS.O.RUTGA",
-    "BAAF......GAF....GAAAAAAAAAAAACK...IDDDDDDDDDDEAABBBBBBBBBBBBBBAAFO..PQ..O..PQGA",
-    "BAAF......GAF....GAAAAAAAAAAAAFNNNNNNNNNNNNNNNGAABBBBBBBBBBBBBBAAFO..RS..MJJJJEA",
-    "AAAF......IDK....IDDDDDDDDDDEAFO..PQ..O..PQ..OGAABBBBBBBBBBBBBBAAFO..QP..O..QPGA",
-    "AAAFNNNNNNNNNNNNNNNNNNNNNNNNGAFO..RS..O..RS..OGAABBBBBBBBBBBBBBAAFO.TSRU.O.TSRGA",
-    "ACDK.PQ..O..PQ..O..PQ..O..PQGAFO..QP..O..QP..OGAAHAAAAAHAAAAAHAAAFO.Q..P.O.Q..GH",
-    "AFO..RS..O..RS..O..RS..O..RSGAFO.TSRU.O.TSRU.OGAAAAAAAAAAAAAAAAAAFO.RUTS.O.RUTGA",
-    "AFO..QP..O..QP..O..QP..O..QPGAFO.Q..P.O.Q..P.OIDDDDDDDDDDDDDDDDDDDJJJLQ..O..PQGA",
-    "AFO.TSRU.O.TSRU.O.TSRU.O.TSRGAFO.RUTS.O.RUTS.ONNNNNNVWXYZabcNNNNNNO..RS..O..RSGA",
-    "AFO.Q..P.O.Q..P.O.Q..P.O.Q..GAFO..PQ..O..PQ..O......VWXYZabc......O..QP..O..QPGA",
-    "AIJE......CJJJJJJJJE....CJJJKAFO..RS..O..RS..O......VWXYZabc......O.TSRU.O.TSRGA",
-    "AHAF......GAAHAAAAAF....GHAAAAFO..QP..O..QP..O......VWXYZabc......O.Q..P.O.Q..GH",
-    "AAAF......GAAAACDDDK....GAAAAAFO.TSRUCJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKA",
-    "BAAF......GAAAAF........GAABAAFO.Q..PIDDDDDDDDEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-    "BAAd......GAAAAF........GAABAAFO.RUTS.O.RUTS.OGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-    "BAAd......GAAAAF........GAABAAFO..PQ..O..PQ..OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "BAAF......GAAAAF........GAABAACJJJLS..O..RS..OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "BHAF......GAAHAF........GHABAAFO..QP..O..QP..OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "BAAF......GAAAAIJJJE....GAABAAFO.TSRU.O.TSRU.OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "BAAF......GAAAAAAAAF....GAABAAFO.Q..P.O.Q..P.OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "BAAF......GAAAAAAAAF....GAABAAFO.RUTMJJLRUTS.OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AAAF......GAAAAAAAAF....GAAAAAFO..PQ..O..PQ..OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AAAF......GAAAAAAAAF....GAAAAAFO..RS..O..RS..OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "ACDK......IDDDDDDDDK....IDDDDDKO..QP..O..QP..OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AFO.RUTS.O.RUTS.O.RUTS.O.RUTS.OO.TSRU.O.TSMJJJEAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AFO..PQ..O..PQ..O..PQ..O..PQ..OO.Q..P.O.Q..P.OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AFO..RS..O..RS..O..RS..O..RS..OO.RUTS.O.RUTS.OGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AFNNNNNNNNNNNNNNNNNNNNNNNNHNNNNNNNNNNNNNNNNNNNGAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AHAAAAAHAAAAAHAAAAAHAAAAAHAAAAAHAAAAAHAAAAAHAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-    "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    "AAAAAAAAAAAAAAAAAAAAAAAABCDEEEEEEEFGBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BBBHIHIJIKKLMLKBBBBHIHIJNO.........PNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BCDEEEEEEEEEEEEEEEEEEEEEEQ.........PRAAAAAAAAAAAAAAAAAAAAAAAAAAABBBHIHIJIKKLMLBB",
+    "ROyyyyyyyyyyyyyyyyyyyyyy...........PRAAAAAAAAAAAAAAAAAAAAAAAAAAABCDEEEEEEEEEEFGB",
+    "NOÅ....................Å...........PRAAAAAAAAAAAAAAAAAAAAAAAAAAANOyyyyyyyyyyyyPR",
+    "SOÆ....................Æ.....ÑÒ....PNAAAAAAAAAAAAAAAAAAAAAAAAAAASO..z..Â......TE",
+    "SOÆ....................Æ....ÓÔÕ....PUAAAAAAAAAAAAAAAAAAAAAAAAAAASO..ÀÃÁÄ......àá",
+    "SOÇ....................Ç....Ö×Ø....PUAAAAAAAAAAAAAAAAAAAAAAAAAAASO...zÂ.......âã",
+    "BVWX...............YWWWWWWWWÙÚÛBßßßZBAAAAAAAAAAAAAAAAAAAAAAAAAAAaO...ÀÄ.......äå",
+    "BBbO......YWc......PWJdeIJdefgJO...PUAAAAAAAAAAAAAAAAAAAAAAAAAAAbO...Âz.......æç",
+    "AASO......Ü........PhijkllhiIfgO...PaAAAAAAAAAAAAAAAAAAAAAAAAAAASO..ÁÄÀÃmWWWWWBW",
+    "AASO......Þ........PnnnnnnnnnnnO...PoAAAAAAAAAAAAAAAAAAAAAAAAAAASO..Â..z......Po",
+    "AAaO......Þ......YWpnnnnnnnnnnnO...PqAAAAAAAAAAAAAAAAAAAAAAAAAAAaOyyyyyyyyyyyyPq",
+    "AAaO......Ý......PrnnnnnnnnnnnnO...PbAAAAAAAAAAAAAAAAAAAAAAAAAAAaO..z..Â......Pb",
+    "AAUO......P......PennnnnnnnnnnnO...PUAAAAAAAAAAAAAAAAAAAAAAAAAAABsWWWcÁÄ......PU",
+    "AANO......P......PnnnnnnnnnnnnnO...PNAAAAAAAAAAAAAAAAAAAAAAAAAAANO...zÂ.......PN",
+    "AARO......PWX....PnnnnnnnnnnnnnO...PRHIJIKKLMLBBAAAAAAAAAAAAAAAARO...ÀÄ.......PR",
+    "AARO......PtO....PnnnnnnnnnnnnCQ...TEEEEEEEEEFGBAAAAAAAAAAAAAAAARO...Âz.......PR",
+    "AANO......PLO....PnnnnnnnnnnnnOyyyyyyyyyyyyyyyPRAAAAAAAAAAAAAAAANO..ÁÄÀÃ.mWWWWZB",
+    "AASO......TEQ....TEEEEEEEEEFGSO..z..Â...z..Â..PNAAAAAAAAAAAAAAAASO..Â..z......PN",
+    "BBSO.......Å......Å......Å..PSO..ÀÃÁÄ...ÀÃÁÄ..PUAAAAAAAAAAAAAAAASOyyyyyyyyyyyyPU",
+    "BCEQ.......Æ......Æ......Æ..PSO...zÂ.....zÂ...PUAAAAAAAAAAAAAAAASOÅ.z..Â.Å....PU",
+    "aOÅ........Æ......Æ......Æ..PaO...ÀÄ.....ÀÄ...PUBBBHIHIJIKKLMLKBaOÆ.ÀÃÁÄ.Æ....PU",
+    "bOÆ........Æ......Æ......Æ..PbO...Âz.....Âz...TEEEEEEEEEEEEEEEEEEBWWWcÂ..Æ....PU",
+    "SOÆ........Æ......Æ......Æ..PSO..ÁÄÀÃ...ÁÄÀÃ......ÅÈÉÊËÌÍÎÏÐÈÅ....Æ..ÀÄ..Æ....Pa",
+    "SOÇ........Ç......Ç......Ç..PSO..Â..z...Â..z......ÆÈÉÊËÌÍÎÏÐÈÆ....Æ..Âz..Æ....Po",
+    "BVWX......YWWWWWWWWX....YWWtpaOyyyyyyyyyyyyyyy....ÆÈÉÊËÌÍÎÏÐÈÆ....Æ.ÁÄÀÃ.Æ....Pq",
+    "BBaO......PtWruvuWrO....PJdennO..z..Â...z..Â......ÇÈÉÊËÌÍÎÏÐÈÇ....Ç.Â..z.Ç....Pb",
+    "AAUO......PLIJICDEEQ....PlhinnO..ÀÃÁÄYWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWtpB",
+    "AANÜ......PnnnnO........PnnnnnO...zÂ.TEEEEEEEFGBBBBHIHIJIKKLMLKBBBBHIHIJIKKLMLBB",
+    "AARÞ......PnnnnO........PnnnnnO...ÀÄ.....ÀÄ...PRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AARÞ......PnnnnO........PnnnnnO...Âz.....Âz...PRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AANÝ......PnnnnO........PnnnnnsWWWcÀÃ...ÁÄÀÃ..PRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AASO......PnnnnO........PnnnnnO..Â..z...Â..z..PNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AASO......PnnnnVrWWX....PnnnnnOyyyyyyyyyyyyyyyPUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AASO......PnnnnnuWrO....PnnnnnO..z..Â...z..Â..PUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAaO......PnnnnnwxeO....PnnnnnO..ÀÃÁmWWcÀÃÁÄ..PUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAbO......PnnnnnnnnO....PnnnnnO...zÂ.....zÂ...PUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BBSO......PnnnnnnnnO....PnnnnnO...ÀÄ.....ÀÄ...PaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BCEQ......TEEEEEEEEQ....TEEEEEQ...Âz.....Âz...PoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "aOÅ.........Å.....Å.........Å....ÁÄÀÃ...ÁÄmWWWZBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "aOÆ.........Æ.....Æ.........Æ....Â..z...Â..z..PbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "UOÆ.........Æ.....Æ.........Æ..yyyyyyyyyyyyyyyPUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "NOÇ.........Ç.....Ç.......B.Ç..Å......Å......ÅPNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BVrWWWWWWWWWWWWWWWWWWWWWWBBBWWWWWWWWWWWWWWWWWtpBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "BBBHIHIJIKKLMLKBBBBHIHIJIKKLMLKBBBBHIHIJIKKLMLBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
   ],
   "backdrop": "000000",
   "graphics": "tourian"

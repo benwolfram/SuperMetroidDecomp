@@ -148,9 +148,21 @@
     "TopSkree": {
       "definition": "enemies/skree.json",
       "at": [
-        400,
+        384,
         59
       ]
+    },
+    "Lights": {
+      "kind": "colour_effect",
+      "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
+      "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+    },
+    "LightsGlow": {
+      "kind": "heat_glow",
+      "glows_with": [
+        "Lights"
+      ],
+      "throw_strength": 60
     },
     "Backdrop": {
       "kind": "backdrop",
