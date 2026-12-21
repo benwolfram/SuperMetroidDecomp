@@ -1,4 +1,4 @@
-glitch-demos/** filter=lfs diff=lfs merge=lfs -text
+Tests/GlitchDemos/** filter=lfs diff=lfs merge=lfs -text
 Tests/TestFixtures/** filter=lfs diff=lfs merge=lfs -text
 Tests/Game/glitches/fixtures/*.zip filter=lfs diff=lfs merge=lfs -text
 # The Android engine's build profile is compared byte for byte with the one its release was built with (Tools/Release).
