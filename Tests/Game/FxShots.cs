@@ -524,6 +524,11 @@ public partial class FxShots : Node
         // #5335: Ceres Ridley's eyes, from Samus's coming in.
         // #5379: Norfair Ridley before he shows himself, in the visor's light.
         ("nridley_enter_60_dark100", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", -1, -1, Facing.Left, false, 60),
+        ("nridley_near", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", 190, 420, Facing.Left, false, 60),
+        ("nridley_left_dark100", "rooms/norfair/ridley.room", "ToRidleyEnergyTank", -1, -1, Facing.Right, false, 60),
+        ("nridley_left", "rooms/norfair/ridley.room", "ToRidleyEnergyTank", -1, -1, Facing.Right, false, 60),
+        ("rks_top_log", "rooms/norfair/red_kihunter_shaft.room", "ToAmphitheatre", -1, -1, Facing.Right, false, 40),
+        ("rks_tube", "rooms/norfair/red_kihunter_shaft.room", "ToAmphitheatre", 128, 230, Facing.Right, false, 40),
         ("nridley_near_dark100", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", 190, 420, Facing.Left, false, 60),
         ("nridley_enter_60", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", -1, -1, Facing.Left, false, 60),
         ("ridley_enter_30", "rooms/ceres/ceres_ridley.room", "CeresRidley", -1, -1, Facing.Right, false, 30),
