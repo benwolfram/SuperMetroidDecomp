@@ -1,21 +1,76 @@
 {
   "area": "crateria",
-  "map_cells": [],
+  "map_cell": [
+    14,
+    10
+  ],
+  "map_cells": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ]
+  ],
   "versions": {
     "otherwise": {
-      "layout_file": "rooms/crateria/wall_jump_challenge_in_lower_crateria.json",
-      "music": "lower_crateria",
-      "music_set": "lower_crateria",
+      "layout_file": "rooms/crateria/wall_jump_challenge_in_tourian.json",
+      "music": "tourian",
+      "music_set": "tourian",
       "screens": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
         2,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
+        2,
+        2,
+        2,
+        2,
+        0,
+        0
       ]
     }
   },
@@ -27,73 +82,81 @@
   "things": {
     "Terrain": {
       "kind": "terrain",
-      "layout_file": "rooms/crateria/wall_jump_challenge_in_lower_crateria.json"
-    },
-    "WallJumpChallengeTop": {
-      "kind": "door",
-      "at": [
-        240,
-        96
-      ],
-      "samus_step": 0.78125,
-      "leads_to_room": "rooms/crateria/wall_jump_challenge.room",
-      "leads_to_exit": "WallJumpChallengeBottom",
-      "arrival_offset": [
-        -24,
-        40
-      ]
-    },
-    "WallJumpChallengeBottom": {
-      "kind": "door",
-      "at": [
-        0,
-        2144
-      ],
-      "travel": "left",
-      "samus_step": 0.78125,
-      "leads_to_room": "rooms/crateria/wall_jump_challenge.room",
-      "leads_to_exit": "WallJumpChallengeTop",
-      "arrival_offset": [
-        40,
-        40
-      ]
+      "layout_file": "rooms/crateria/wall_jump_challenge_in_tourian.json"
     },
     "InWallJumpChallenge": {
       "kind": "entry_point",
       "at": [
-        56,
-        2187
+        1192,
+        139
       ],
       "places_view": true,
       "view_at": [
-        0,
-        2048
+        1024,
+        0
       ]
     },
-    "TopCap": {
-      "definition": "objects/door_cap_blue_left.json",
+    "WayInCap": {
+      "definition": "objects/door_cap_grey_left.json",
       "at": [
-        224,
+        1248,
         96
-      ],
-      "closes_behind_entry": "WallJumpChallengeTop"
-    },
-    "BottomCap": {
-      "definition": "objects/door_cap_grey_right.json",
-      "at": [
-        16,
-        2144
       ],
       "held_shut_by": {
         "any": []
-      },
-      "closes_behind_entry": "WallJumpChallengeBottom"
+      }
+    },
+    "Refill": {
+      "definition": "objects/energy_station.json",
+      "at": [
+        400,
+        688
+      ],
+      "rest_timeline": "objects/wall_jump_refill_rest.json",
+      "working_effect": "objects/wall_jump_refill_arm_left.json",
+      "working_effect_on_right": "objects/wall_jump_refill_arm_right.json"
+    },
+    "WayInRipper": {
+      "definition": "enemies/ripper.json",
+      "at": [
+        1130,
+        328
+      ],
+      "speed": 1
+    },
+    "CorridorSkree": {
+      "definition": "enemies/skree.json",
+      "at": [
+        744,
+        395
+      ]
+    },
+    "LandingSkree": {
+      "definition": "enemies/skree.json",
+      "at": [
+        690,
+        299
+      ]
+    },
+    "GallerySkree": {
+      "definition": "enemies/skree.json",
+      "at": [
+        424,
+        331
+      ]
+    },
+    "TopSkree": {
+      "definition": "enemies/skree.json",
+      "at": [
+        400,
+        59
+      ]
     },
     "Backdrop": {
       "kind": "backdrop",
-      "picture": "backdrops/{graphics}/crateria_brick_room.png",
+      "picture": "backdrops/{graphics}/tourian_mechanical_room.png",
       "scroll_share": [
-        0,
+        0.75,
         0.75
       ]
     }

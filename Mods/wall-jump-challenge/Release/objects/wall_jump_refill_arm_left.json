@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "picture": "objects/station/yellow_refill/resource_left_retracted_arm.png",
+      "updates": 6
+    },
+    {
+      "picture": "objects/station/yellow_refill/resource_left_extended_arm.png",
+      "updates": 96
+    },
+    {
+      "picture": "objects/station/yellow_refill/resource_left_extended_arm.png",
+      "updates": 6
+    },
+    {
+      "picture": "objects/station/yellow_refill/resource_left_extended_arm.png",
+      "updates": 6,
+      "cues": [
+        "sound:enemy_station_disengaged"
+      ]
+    },
+    {
+      "picture": "objects/station/yellow_refill/resource_left_retracted_arm.png",
+      "updates": 6
+    }
+  ],
+  "offset": {
+    "x": 0,
+    "y": 0
+  }
+}
