@@ -133,7 +133,7 @@ public sealed class Recording
         {
             Image first = _viewport.GetTexture().GetImage();
             if (first.GetSize() != _size)
-                throw new InvalidDataException($"The window drew a frame of {first.GetSize()}, not the recording's {_size}; is the screen too small for it?");
+                throw new InvalidDataException($"The window drew a frame of {first.GetSize()}, not the recording's {_size}");
             if (first.GetFormat() != Image.Format.Rgba8)
                 first.Convert(Image.Format.Rgba8);
             _firstAsGodotReadsIt = first.GetData();
