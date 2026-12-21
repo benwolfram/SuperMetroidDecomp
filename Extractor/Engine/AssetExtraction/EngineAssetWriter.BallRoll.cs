@@ -13,7 +13,8 @@ namespace SuperMetroid.AssetExtraction.Engine;
 /// ball's first picture is turned about its middle, the shading and the glint drawn over it unturned, the ball's
 /// outline kept as it is; a step for each pixel its rim rolls through, a whole turn over the steps, the way it turns
 /// rolling to the right. Its panels' seams turn, but their highlight stays on the side toward the glint (#4419). Each
-/// such picture is written once, and steps that turn out alike show the one picture.
+/// step's picture is named by the step, so a sprite set made for one game version gives the same steps in the next
+/// however the turning is drawn (#4830); steps that turn out alike are stored once, as any pictures alike are.
 /// </summary>
 public sealed partial class EngineAssetWriter
 {
@@ -103,7 +104,6 @@ public sealed partial class EngineAssetWriter
         double middleX = (left + right) / 2.0, middleY = (top + bottom) / 2.0;
         (RgbaPixel highlight, RgbaPixel panel, bool[] lit) = BallLight(first, stays, brightest, width, middleX, middleY);
         TimelineStepData lifted = SamusStepWritten(steps[0]);
-        var written = new Dictionary<string, string>(StringComparer.Ordinal);
         var shown = new List<TimelineStepData>();
         for (int step = 0; step < count; step++)
         {
@@ -129,13 +129,8 @@ public sealed partial class EngineAssetWriter
                     turned[i] = lit[i] ? highlight : panel;
             }
 
-            string key = Convert.ToBase64String(System.Runtime.InteropServices.MemoryMarshal.AsBytes(turned.AsSpan()));
-            if (!written.TryGetValue(key, out string? path))
-            {
-                path = $"{SamusBodyPlace}/morph_ball_rolled_{side}_{written.Count}.png";
-                _tree.WritePicture(path, width, height, turned, PictureSource.Made("Samus's morph ball rolled: her ball's picture turned, its panels lit by the roll"));
-                written[key] = path;
-            }
+            string path = $"{SamusBodyPlace}/morph_ball_rolled_{side}_{step}.png";
+            _tree.WritePicture(path, width, height, turned, PictureSource.Made("Samus's morph ball rolled: her ball's picture turned, its panels lit by the roll"));
 
             var shownStep = new TimelineStepData { Picture = path, Updates = 1, Cues = lifted.Cues, Offset = lifted.Offset, Pictures = lifted.Pictures };
             shown.Add(shownStep);

@@ -34,7 +34,13 @@ public partial class SamusVisual : Node2D
     private string _playing = "";
     private string _look = "";
     private bool _passing;
+
+    /// <summary>Whether her look is next shown from its first picture, held for what the picture showing had left (<see cref="ShowFirstPictureForTimeLeft"/>).</summary>
+    private bool _firstPictureForTimeLeft;
     private TimelineStep? _shown;
+
+    /// <summary>The step of her timeline she was last shown in; null with none shown.</summary>
+    public TimelineStep? Shown => _shown;
     private readonly PixelPosition?[] _echoes = new PixelPosition?[2];
     private int _nextEcho;
     private int _echoesLeaving;
@@ -138,6 +144,13 @@ public partial class SamusVisual : Node2D
 
         string look = SamusLooks.Of(samus);
         string name = TimelineFor(samus, look);
+        if (_firstPictureForTimeLeft && _player is not null && name.Length > 0)
+        {
+            (_look, _passing, _playing) = (look, false, name);
+            _player.ShowFirstStepForTimeLeft(samus.Timelines.Get(name));
+        }
+
+        _firstPictureForTimeLeft = false;
         if (look != _look)
         {
             // A change of look may pass through a picture or two of its own before the new look's are shown.
@@ -477,6 +490,12 @@ public partial class SamusVisual : Node2D
             _rolled += samus.Position.X - from.X;
         (_rolledFrom, _rolledIn) = (samus.Position, samus.Room);
     }
+
+    /// <summary>
+    /// Has her look, as she is next shown, show its first picture at once, held for the updates the picture showing
+    /// had left, with none passed through on the way: as the cartridge sets her picture number over a running hold.
+    /// </summary>
+    public void ShowFirstPictureForTimeLeft() => _firstPictureForTimeLeft = true;
 
     /// <summary>Takes her echoes away at once, as switching the speed booster off on the pause screen does.</summary>
     public void ClearEchoes() => (_echoes[0], _echoes[1], _nextEcho, _echoesLeaving) = (null, null, 0, 0);

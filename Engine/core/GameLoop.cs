@@ -376,6 +376,13 @@ public partial class GameLoop : Node
         }
     }
 
+    /// <summary>The session ends with the loop: its player, if in no room, is freed with it.</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationPredelete)
+            _session?.LetPlayerGo();
+    }
+
     /// <summary>
     /// The process boundary. Godot would log an escaping exception and carry on with half an update done, so the error
     /// is printed in full and the program ends with a failing exit code.

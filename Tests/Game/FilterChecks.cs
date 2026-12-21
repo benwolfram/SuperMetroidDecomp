@@ -604,6 +604,33 @@ public sealed class FilterChecks
         }
     }
 
+    /// <summary>
+    /// The filter takes each of the game's pixels from one of the window's within it, and is told how many of the
+    /// window's each takes across to find it: reading each at its middle, which at an even scale lies between two of the
+    /// window's, lost lines of words (#5221). Nothing is drawn in the checks, so it is the scale given that is checked.
+    /// </summary>
+    [Check]
+    public void TheGamesPixelsAreTakenKnowingHowManyOfTheWindowsEachTakesAcross()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "take-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        RetroArchFilter? filter = null;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "stock.slangp"), "shaders = 1\nshader0 = stock.slang\n");
+            File.WriteAllText(Path.Combine(folder, "stock.slang"), StockSlang);
+            filter = RetroArchFilter.Load(Path.Combine(folder, "stock.slangp"));
+            filter.Show(new Godot.PlaceholderTexture2D { Size = new Godot.Vector2(16, 12) }, new Godot.Vector2I(4, 3), 4);
+            var taken = (Godot.ShaderMaterial)filter.GetNode<Godot.ColorRect>("Original/Drawn").Material;
+            Expect.Equal(4f, taken.GetShaderParameter("scale").AsSingle());
+        }
+        finally
+        {
+            filter?.Free();
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Check]
     public void TheFilterIsOffByDefaultAndSetToNoneIsOff()
     {

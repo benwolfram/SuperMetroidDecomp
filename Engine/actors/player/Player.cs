@@ -2121,6 +2121,26 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         EndMomentum();
     }
 
+    /// <summary>Ends the player's momentum and their dash with it as sand that stops momentum takes them (<see cref="OnMomentumLostInSand"/>).</summary>
+    private void LoseMomentumInSand()
+    {
+        DashSpeed = Pixels.Zero;
+        bool had = HasMomentum;
+        HasMomentum = false;
+        OnMomentumLostInSand(had);
+    }
+
+    /// <summary>
+    /// Called as sand that stops momentum takes the player, whether they had momentum or not
+    /// (<paramref name="hadMomentum"/>): by default as any other loss of momentum. A game whose sand ends it by a way
+    /// of its own, leaving out what its other endings of it do, says so here.
+    /// </summary>
+    protected virtual void OnMomentumLostInSand(bool hadMomentum)
+    {
+        if (hadMomentum)
+            OnMomentumLost();
+    }
+
     /// <summary>
     /// Ends the player's momentum and leaves the dash's speed as it is: it still carries them until something that
     /// keeps a dash only with momentum next looks at it.
@@ -2695,7 +2715,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         foreach (BodyPower power in _bodyPowers)
         {
             if (power.ClearsWay)
-                Room.Terrain.TakeHit(power.Hit with { Source = this }, way, atOnce: true);
+                Room.Terrain.TakeHit(power.Hit with { Source = this }, way, atOnce: true, breaks: type => BodyBreaks(power, type));
         }
     }
 
@@ -2864,9 +2884,18 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
             foreach ((IHittable target, Collider _, HitResult result) in Room.DeliverHit(hit, reach, from: this, landsOn: target => target is not Enemy and not Projectile))
                 OnBodyPowerLanded(power, target, result);
 
-            Room.Terrain.TakeHit(hit, reach, atOnce: true);
+            Room.Terrain.TakeHit(hit, reach, atOnce: true, breaks: type => BodyBreaks(power, type));
         }
     }
+
+    /// <summary>
+    /// Whether the hit of <paramref name="power"/>, delivered by the body to the terrain, breaks a block of
+    /// <paramref name="type"/> that its kinds break. The engine's player breaks every one; a game's may spare some by
+    /// how the body is as it meets them.
+    /// </summary>
+    /// <param name="power">The body power whose hit it is.</param>
+    /// <param name="type">The type of the block the hit's kinds break.</param>
+    protected virtual bool BodyBreaks(BodyPower power, BlockType type) => true;
 
     /// <summary>Called each time an active body power's hit has been delivered to something, with what became of it. The engine's player does nothing.</summary>
     /// <param name="power">The power whose hit it was.</param>
@@ -2925,7 +2954,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
                     // It ends the dash's speed with the momentum, and of the player's own speed across leaves only the
                     // part of a pixel below a half, as the cartridge's quicksand surface takes its whole pixels and its
                     // half-pixel bit.
-                    LoseMomentum();
+                    LoseMomentumInSand();
                     Pixels own = Velocity.X.Abs();
                     Pixels kept = Pixels.FromParts(0, own.Fraction % (Pixels.FractionsPerPixel / 2));
                     Velocity = Velocity.WithX(Velocity.X.IsNegative ? -kept : kept);

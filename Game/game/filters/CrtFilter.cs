@@ -44,11 +44,13 @@ public sealed partial class CrtFilter : PictureFilter
         const float GLOW = 0.14;
         const float LIFT = 1.55;
 
-        // A pixel of the picture, as light: its colour squared.
+        // A pixel of the picture, as light: its colour squared. It is read from one window pixel within it, the middle
+        // one or the one after the middle: the middle of a pixel an even scale across lies between two window pixels,
+        // and which of them a GPU reads there is chance, which loses a line of words that is not on the grid (#5221).
         vec3 lightAt(vec2 at) {
             if (at.x < 0.0 || at.y < 0.0 || at.x >= pixels.x || at.y >= pixels.y)
                 return vec3(0.0);
-            vec3 colour = texture(picture, (floor(at) + 0.5) / pixels).rgb;
+            vec3 colour = texture(picture, (floor(at) * scale + floor(scale / 2.0) + 0.5) / (pixels * scale)).rgb;
             return colour * colour;
         }
 

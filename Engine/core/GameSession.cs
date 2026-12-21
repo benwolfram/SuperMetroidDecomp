@@ -307,10 +307,7 @@ public sealed class GameSession
         Progress = new Progress();
         EnemyPasses = 0;
         PlaceLeftovers = [];
-        // A player left in a room went with the room; one that is in no room is done with here.
-        if (_player is not null && GodotObject.IsInstanceValid(_player) && _player.GetParent() is null)
-            _player.Free();
-        _player = null;
+        LetPlayerGo();
 
         // The view's measure of how far the player last moved across starts again with the new player.
         Camera.TakePlayerAsNew();
@@ -422,6 +419,19 @@ public sealed class GameSession
 
     /// <summary>What gameplay has asked to hear.</summary>
     public SoundRequests Sounds { get; }
+
+    /// <summary>
+    /// Is done with the player, as the session begins again or ends: one left in a room goes with the room; one in no
+    /// room (taken out of the last and put in no other) is freed here, or nothing would free them. Left alive to the
+    /// end of the program, their 3D scenes outlived the meshes they draw, and Godot's engine freed memory twice as it
+    /// quit (#4821).
+    /// </summary>
+    internal void LetPlayerGo()
+    {
+        if (_player is not null && GodotObject.IsInstanceValid(_player) && _player.GetParent() is null)
+            _player.Free();
+        _player = null;
+    }
 
     /// <summary>The player. One lasts the whole session, going from room to room.</summary>
     public Player Player => _player ??= NewPlayer();

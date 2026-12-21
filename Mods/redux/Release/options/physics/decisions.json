@@ -6,6 +6,8 @@
   "jump_gathers_unheard": true,
   "wall_jump_steered": true,
   "wall_jump_strikes_at_once": true,
+  "body_attack_breaks_bomb_blocks": true,
+  "speed_glow_kept_to_its_colours": true,
   "safety_outlasts_attack": true,
   "heavy_spikes_hurt_unpowered": true,
   "boost_paced_by_stage": true,
@@ -24,5 +26,6 @@
   "instant_bomb": true,
   "super_missile_recoil": true,
   "draygon_lets_go_in_damage_boost": true,
-  "passes_frozen_enemies": true
+  "passes_frozen_enemies": true,
+  "spit_bursts_with_its_eye": true
 }

@@ -303,6 +303,19 @@ internal static partial class SamusSourceDefinitions
     /// sequence uploads them as five $400-byte pages listed at $9B:B7BF (sources) and $9B:B7C9 (destinations).
     /// </summary>
     internal static readonly SnesAddress DeathExplosionCharacters = new(0x9b, 0x8000);
+    /// <summary>
+    /// $91:DAA9: the Speed Booster glow's palette tables, a word for each suit in the order Power, Varia, Gravity naming
+    /// its table in bank $91, four words each naming a palette in bank $9B (<see cref="PaletteBank"/>). The glow reads its
+    /// table at a place the Screw Attack's glow may have left past the four, so the words after a table are read too.
+    /// </summary>
+    internal static readonly SnesAddress SpeedBoosterPaletteTables = new(0x91, 0xdaa9);
+    /// <summary>
+    /// What a colour word reads as from a place in bank $9B no part of the cartridge answers ($6000-$7FFF): the bus's
+    /// last value, the high byte of the palette loader's own operand (<c>LDA $00nn,X</c>, $91:DD64), so black.
+    /// </summary>
+    internal const ushort OpenBusColourWord = 0x0000;
+    /// <summary>The first and last offsets of a LoROM bank's window that no part of the cartridge answers.</summary>
+    internal const ushort OpenBusFirst = 0x6000, OpenBusLast = 0x7fff;
     /// <summary>$9B:9B20: the Power Suit's first Speed Booster cycle shade.</summary>
     internal const ushort SpeedBoosterCyclePalettes = 0x9b20;
     /// <summary>$9B:9BA0: the Power Suit's first stored-shine cycle shade.</summary>

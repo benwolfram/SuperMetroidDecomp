@@ -115,7 +115,7 @@ public sealed class VisorBandChecks
         foreach (float t in new[] { 2f, 5f, 60f })
         {
             GlassState later = VisorBandGlass.At(t, null, Lines);
-            Expect.Equal(settled with { Typed = NoLines, Breath = 0, Rim = 0, Roll = 0, Grain = 0, Letters = default }, later with { Typed = NoLines, Breath = 0, Rim = 0, Roll = 0, Grain = 0, Letters = default });
+            Expect.Equal(settled with { Typed = NoLines, Breath = 0, Rim = 0, Roll = 0, Letters = default }, later with { Typed = NoLines, Breath = 0, Rim = 0, Roll = 0, Letters = default });
             Expect.True(settled.Typed.SequenceEqual(later.Typed), $"the lines are as typed at {t}s");
         }
     }
@@ -134,7 +134,6 @@ public sealed class VisorBandChecks
         Expect.Equal((0f, -1f), (VisorBandGlass.At(0.5f, null, Lines).Breath, VisorBandGlass.At(0.5f, null, Lines).Rim));
         float rolled = life.Zip(life.Skip(1)).Max(pair => Math.Abs(pair.Second.Roll - pair.First.Roll) is var step && step > 0.5f ? 0 : Math.Abs(pair.Second.Roll - pair.First.Roll));
         Expect.True(rolled is > 0 and < 0.01f, $"the bar behind the words rolls slowly: {rolled} of the band a frame at most");
-        Expect.True(life.Select(state => state.Grain).Distinct().Count() > 300, "the grain changes");
     }
 
     [Check]
@@ -173,7 +172,7 @@ public sealed class VisorBandChecks
         foreach (float opened in new[] { 2f, 3.25f, 7.875f })
         {
             GlassState open = VisorBandGlass.At(opened, null, Lines), closing = VisorBandGlass.At(opened + 0.125f, 0.125f, Lines);
-            Expect.Equal((open.Breath, open.Rim, open.Roll, open.Grain, open.Letters), (closing.Breath, closing.Rim, closing.Roll, closing.Grain, closing.Letters));
+            Expect.Equal((open.Breath, open.Rim, open.Roll, open.Letters), (closing.Breath, closing.Rim, closing.Roll, closing.Letters));
         }
     }
 }

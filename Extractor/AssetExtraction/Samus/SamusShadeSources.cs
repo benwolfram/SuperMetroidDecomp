@@ -111,6 +111,11 @@ internal sealed partial record SamusShadeSources(GameplayStartingColours Startin
             shades.Add(Suit(SamusShades.FullBodyCycle(palette), Colours(colour => FullBodyCycles.Resolve(palette, colour)),
                 SamusFullBodyCycleColorExtractor.Address(palette)));
         }
+        foreach (SamusSuit suit in SuitShadeOrder)
+        {
+            for (int step = 0; step < SamusShadeDefinitions.FullBodyCycles.SpeedBoosterPastEndShades; step++)
+                shades.Add(SpeedBoosterPastEnd(suit, step));
+        }
         foreach (SamusHurtColorVariant variant in HurtShadeOrder)
             shades.Add(Suit(SamusShades.Hurt(variant), Colours(colour => Hurt.Resolve(variant, colour)), SamusHurtColorExtractor.Address(variant)));
         foreach (PictureShade shade in SamusShades.XrayWideningVisor)
@@ -176,6 +181,30 @@ internal sealed partial record SamusShadeSources(GameplayStartingColours Startin
             }
         }
         return shades;
+    }
+
+    /// <summary>
+    /// The colours the Speed Booster's glow reads <paramref name="step"/> places past the end of its table in
+    /// <paramref name="suit"/>: the word there, past the table's four, names where in bank $9B its colours lie, as the
+    /// cartridge reads it ($91:DA89). In the Power and Varia Suits that is the next suit's table, so the colours are a
+    /// Speed Booster palette of the next suit; after the Gravity Suit's come the words of the code that follows. A place
+    /// no part of the cartridge answers reads as the bus's last value.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The word names a place in the bank's low window that is not the open bus.</exception>
+    private SamusShadeReading SpeedBoosterPastEnd(SamusSuit suit, int step)
+    {
+        PictureShade shade = SamusShades.SpeedBoosterPastEnd(suit, step);
+        SnesAddress tables = SamusSourceDefinitions.SpeedBoosterPaletteTables;
+        int place = SamusSuitListLayout.Order.IndexOf(suit);
+        ushort table = RomDataReader.ReadWordFixedBank(Cartridge, tables.AddWithinBank(place * sizeof(ushort)));
+        ushort palette = RomDataReader.ReadWordFixedBank(Cartridge,
+            new SnesAddress(tables.Bank, table).AddWithinBank((SamusShadeDefinitions.FullBodyCycles.FamilyShades + step) * sizeof(ushort)));
+        var address = new SnesAddress(SamusSourceDefinitions.PaletteBank.Bank, palette);
+        if (address.IsUpperLoRomWindow)
+            return Suit(shade, CartridgeColours.RowAsShown(Cartridge, (int)address, SamusColourSets.ColoursPerSet), (int)address);
+        if (palette is < SamusSourceDefinitions.OpenBusFirst or > SamusSourceDefinitions.OpenBusLast)
+            throw new InvalidDataException($"The Speed Booster's glow reads past its table in {suit} from ${(int)address:X6}, which is no palette and not the open bus.");
+        return Unplaced(Suit(shade, Colours(_ => RgbColor.FromWordIgnoringTopBit(SamusSourceDefinitions.OpenBusColourWord))));
     }
 
     /// <summary>Where the cartridge's starting colours hold colour <paramref name="first"/> of gameplay's 256, and those after it.</summary>

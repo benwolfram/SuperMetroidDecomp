@@ -142,6 +142,8 @@ The decisions of play that are this game's own (decision), beside those of any p
 | `wall_jump_steered` | A wall jump is steered as any jump is, with no push of its own away from the wall. |
 | `safety_outlasts_attack` | The safety a hurt left the player outlasts an attack of their body on what it touches. |
 | `wall_jump_strikes_at_once` | A wall jump strikes with the screw attack or a charged spin from its first update (Redux's $90:A734). |
+| `body_attack_breaks_bomb_blocks` | A bomb block breaks to her body whenever it is an attack of the speed booster, the shinespark or the screw attack, a wall jump's screw attack among them (Redux's $84:CE83). The cartridge's breaks only to her spin jump's screw attack, a shinespark or the speed booster's full count. |
+| `speed_glow_kept_to_its_colours` | Her speed booster's glow, taking up the place her screw attack's left in the colourings they share, goes no further than its own last (Redux's $91:DA89). The cartridge's reads on past its four, so leaving a screw attack's spin in the air at full boost she may show for four updates colours that are none of its own. |
 | `heavy_spikes_hurt_unpowered` | A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten. |
 | `boost_paced_by_stage` | The boost reached, its pace is its stage's, not the one the speed booster's echo picks by how many sounds it found waiting, as Redux's is. |
 | `boost_outlasts_spin_turn` | Her boost outlasts her momentum's end as a spin turns her (Redux's $91:F66F). |
@@ -166,6 +168,7 @@ The decisions of play that are this game's own (decision), beside those of any p
 | `suit_search_reaches_last` | Looking down the pause screen's suits for something she has can find the last of them, the Screw Attack. The cartridge's search gives up before it once it passes one she has not got ($82:B4C4). |
 | `scope_shows_rock_behind` | The X-ray scope shows in its cone, under the room's tiles, the backdrops that scroll with the room, the rock a room draws behind itself, in any room whose blocks it sees. The cartridge's shows none. |
 | `scope_sees_through_darkened_rooms` | The X-ray scope sees the blocks of a room its Firefleas darken as of any other, lifting their dark while it looks. The cartridge's sees none there ($91:D143). Such a room draws its rock behind itself, which the scope hides in a room it sees through unless it shows the rock behind too. |
+| `spit_bursts_with_its_eye` | An eye door's spit bursts as its eye is destroyed (Redux's $86:B704). The cartridge's flies on until it meets terrain, its burst written to another shot ($86:B6B9). |
 
 ## Equipment
 

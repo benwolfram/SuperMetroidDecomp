@@ -1246,12 +1246,11 @@ The colours of a message's band on the visor: what its words are drawn in, which
 | `rule` | text | The colour of the rule over the description: the pause screen's panels' grey, which the glass shows dim. |
 | `unchosen` | a list, each a number | The colour of an answer not chosen, as red, green and blue from nought to one. |
 | `brightest` | a list, each a number | The visor's brightest light: a title, the cursor, its edge's running light, and its line and dot as it opens and closes. |
-| `light` | a list, each a number | The visor's light: the words, their glow and the band's edge. |
+| `light` | a list, each a number | The visor's light: the words, their glow, the band's edge, and the room seen frosted through the band. |
 | `dim` | a list, each a number | The visor's dim light, the rule, at the grey's level. |
 | `ghost` | a list, each a number | The tint of the afterglow the words leave as it closes. |
-| `glass` | a list, each a number | The glass behind the words. |
+| `glass` | a list, each a number | The glass behind the words: dark, so that the words stand out on a small screen. |
 | `roll` | a list, each a number | The faint bar rolling down behind the words. |
-| `grain` | a list, each a number | The glass's faint grain. |
 | `orange` | a list, each a number | A notice's orange glass: its light's green, its green again and its red, each taken so much of. |
 
 ## VisorBandLayoutData

@@ -280,8 +280,21 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   Page**, su **Clear Time**, su **Item Sounds**, su **Fireflea X-ray**, su **Power Bomb Reveal**, su **Missile
   Station**, su **Save Refill**, su **Skip Ceres**, su **Tourian Doors**, su **Enemy Drops**, su **Quicksand**, su
   **Spazer + Plasma** y su **Reserve Tanks**, cada una una carpeta de archivos de datos que dan solo los valores que
-  Redux cambia. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja (`objects/door_cap_red_<lado>.json`),
-  así que un misil la abre. Weapon Tuning da las mechas y los lanzamientos de su bomb spread y, desde la versión
+  Redux cambia. Physics, desde la versión 2.1.0 del juego, responde que sí a la decisión
+  `body_attack_breaks_bomb_blocks` (`decisions.json`): un bloque de bomba se rompe con su cuerpo siempre que este sea un
+  ataque del speed booster, del shinespark o del screw attack, el screw attack de un salto de pared incluido, como el de
+  Redux ($84:CE83); el del cartucho se rompe solo con el screw attack de un salto giratorio, un shinespark o la cuenta
+  completa del speed booster, así que el screw attack de un salto de pared se detiene en él. Con ella, un impulso a
+  cuenta completa cuyo movimiento no avanza la carrera, de pie o cayendo, no rompe ninguno. También responde que sí a
+  `spit_bursts_with_its_eye`: el escupitajo de una puerta ojo revienta cuando su ojo es destruido, como lo tiene el
+  arreglo de Redux ($86:B704); el del cartucho sigue volando hasta dar con el terreno, porque su rutina escribe el
+  reventón en el lugar de otro disparo ($86:B6B9). Y responde que sí a `speed_glow_kept_to_its_colours`: al dejar en el
+  aire el giro de un screw attack a impulso completo, el brillo de su speed booster sigue desde el lugar que el brillo del
+  screw attack dejó en los colores que los dos comparten, y no pasa de su color más brillante (el $91:DA89 de Redux). El
+  del cartucho sigue leyendo más allá de sus cuatro, así que durante cuatro actualizaciones ella puede mostrar colores que
+  no son suyos: los del speed booster del traje siguiente o, con el Gravity Suit, negro o colores sueltos. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
+  (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da
+  las mechas y los lanzamientos de su bomb spread y, desde la versión
   2.1.0 del juego, como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la
   `diagonal_speed` propias de cada variante del rayo (`samus/weapons/beam.json`) y el círculo del ataque especial de
   hielo, `ice_special_attack_circle_radius` 96 e `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`). X-ray

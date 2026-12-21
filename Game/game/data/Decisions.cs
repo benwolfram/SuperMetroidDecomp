@@ -13,6 +13,12 @@ public static class Decisions
     /// <summary>A wall jump strikes with the screw attack or a charged spin from its first update (Redux's $90:A734).</summary>
     public static Decision WallJumpStrikesAtOnce { get; } = new("wall_jump_strikes_at_once");
 
+    /// <summary>A bomb block breaks to her body whenever it is an attack of the speed booster, the shinespark or the screw attack, a wall jump's screw attack among them (Redux's $84:CE83). The cartridge's breaks only to her spin jump's screw attack, a shinespark or the speed booster's full count.</summary>
+    public static Decision BodyAttackBreaksBombBlocks { get; } = new("body_attack_breaks_bomb_blocks");
+
+    /// <summary>Her speed booster's glow, taking up the place her screw attack's left in the colourings they share, goes no further than its own last (Redux's $91:DA89). The cartridge's reads on past its four, so leaving a screw attack's spin in the air at full boost she may show for four updates colours that are none of its own.</summary>
+    public static Decision SpeedGlowKeptToItsColours { get; } = new("speed_glow_kept_to_its_colours");
+
     /// <summary>A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten.</summary>
     public static Decision HeavySpikesHurtUnpowered { get; } = new("heavy_spikes_hurt_unpowered");
 
@@ -85,13 +91,19 @@ public static class Decisions
     /// <summary>The X-ray scope sees the blocks of a room its Firefleas darken as of any other, lifting their dark while it looks. The cartridge's sees none there ($91:D143). Such a room draws its rock behind itself, which the scope hides in a room it sees through unless it shows the rock behind too.</summary>
     public static Decision ScopeSeesThroughDarkenedRooms { get; } = new("scope_sees_through_darkened_rooms");
 
+    /// <summary>An eye door's spit bursts as its eye is destroyed (Redux's $86:B704). The cartridge's flies on until it meets terrain, its burst written to another shot ($86:B6B9).</summary>
+    public static Decision SpitBurstsWithItsEye { get; } = new("spit_bursts_with_its_eye");
+
     /// <summary>Every one of them.</summary>
     public static IReadOnlyList<Decision> All { get; } =
     [
-        WallJumpStrikesAtOnce, HeavySpikesHurtUnpowered, BoostPacedByStage, BoostOutlastsSpinTurn, QuickMorph,
+        WallJumpStrikesAtOnce, BodyAttackBreaksBombBlocks, SpeedGlowKeptToItsColours, HeavySpikesHurtUnpowered, BoostPacedByStage,
+        BoostOutlastsSpinTurn,
+        QuickMorph,
         Backflip, DamageBoostLifts, Respin, JumpAddsHalfDash, SparkLaunchedAsHeld,
         SparkRunsOnFromSlopes, SparkCostsNothing, SparkCrashDrawsIn, SpinFreeInLiquid, GrappleLetsGoSpinning,
         InstantBomb, SuperMissileRecoil, DraygonLetsGoInDamageBoost, PassesFrozenEnemies, ReservesKeepTheRest,
         RefillHoldsSafety, PouringCanStop, SuitSearchReachesLast, ScopeShowsRockBehind, ScopeSeesThroughDarkenedRooms,
+        SpitBurstsWithItsEye,
     ];
 }

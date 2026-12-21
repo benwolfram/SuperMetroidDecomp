@@ -50,6 +50,7 @@ public sealed class SamusSpriteImport
     private readonly Dictionary<string, SheetPixels> _images;
     private readonly SamusColoursData _colours;
     private readonly SamusCartridgeColoursData _cartridge;
+    private readonly ContentLibrary _assets;
     private readonly int _width, _height;
 
     /// <summary>Each ink drawn in the pictures made, with every colour its pixels are stored in.</summary>
@@ -57,6 +58,7 @@ public sealed class SamusSpriteImport
 
     private SamusSpriteImport(SheetPixels sheet, ContentLibrary assets)
     {
+        _assets = assets;
         _layout = SpriteSheetLayout.Read();
         _images = _layout.Cut(sheet);
         SheetPixels block = _images[SpriteSheetLayout.PaletteBlock];
@@ -110,6 +112,61 @@ public sealed class SamusSpriteImport
                 continue;
             Write(folder, picture, Composed(picture, frames), ColouringsOf(picture));
         }
+
+        WriteBallRolled(folder);
+    }
+
+    /// <summary>Her data file, within the assets, which names the pictures her ball shows as it rolls.</summary>
+    private const string SamusFile = "samus/samus.json";
+
+    /// <summary>
+    /// Writes the pictures her ball shows as it rolls (#4830). The game shows the ball by how far it has rolled, in
+    /// pictures the extractor makes by turning the cartridge's ball (her data's "ball_roll"), not in the cartridge's
+    /// rolling pictures, so a sheet that draws its own ball would show the game's own in their place. Each is the sheet's
+    /// own picture of the ball moving on the ground that the cartridge shows at that much of a whole turn: its rolling
+    /// pictures, which turn it once round, shared out over the turn (not those of the ball standing still, which a sheet
+    /// may draw unturned). The extractor names each step's picture by the step, so the names written stay those of the same
+    /// steps after an update. A side the sheet does not draw every rolling picture
+    /// of stays the game's own, so that one roll never shows two balls.
+    /// </summary>
+    private void WriteBallRolled(string folder)
+    {
+        SamusValues samus = _assets.Data<SamusValues>(SamusFile);
+        if (samus.BallRoll is not { } roll || samus.Timelines is not { } timelines)
+            return;
+
+        foreach (string side in (ReadOnlySpan<string>)["right", "left"])
+        {
+            if (!timelines.TryGetValue($"{roll.Look}_{side}", out TimelineData? rolled))
+                throw new ContentException(SamusFile, $"has no timeline {roll.Look}_{side} for the ball's roll.");
+            string rolling = $"samus/body/morph_ball_moving_{side}_pose_roll_";
+            List<string> pictures = [.. Enumerable.Range(0, Frames.Count)
+                .Select(index => $"{rolling}{index}.png").TakeWhile(Frames.ContainsKey)];
+            if (pictures.Count == 0 || pictures.Any(picture => Frames[picture].All(frame => _layout.Drawing(frame[0], frame[1]).Count == 0)))
+                continue;
+
+            int[][] composed = [.. pictures.Select(picture => Composed(picture, Frames[picture]))];
+            for (int step = 0; step < rolled.Steps.Count; step++)
+            {
+                if (rolled.Steps[step].Picture is not { } shown)
+                    continue;
+
+                int picture = RollingPicture(step, rolled.Steps.Count, pictures.Count, side == "left");
+                Write(folder, shown, composed[picture], ColouringsOf(pictures[picture]));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Which of <paramref name="pictures"/> rolling pictures, that turn the ball once round, shows it at the step
+    /// <paramref name="step"/> of a whole turn of <paramref name="steps"/>: the one nearest that much of the turn. The
+    /// steps turn it clockwise, as rolling to the right does, facing either way; the cartridge's pictures facing left
+    /// (<paramref name="facingLeft"/>) turn it the other way, so they are taken backwards.
+    /// </summary>
+    internal static int RollingPicture(int step, int steps, int pictures, bool facingLeft)
+    {
+        int turned = (int)Math.Round((double)step * pictures / steps, MidpointRounding.AwayFromZero) % pictures;
+        return facingLeft ? (pictures - turned) % pictures : turned;
     }
 
     /// <summary>
