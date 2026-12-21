@@ -442,6 +442,9 @@ public partial class FxShots : Node
         ("mask_earlysupers_mid_shoot-672-272-_before", "rooms/brinstar/early_supers.room", "ToBrinstarReserveTank", 700, 340, Facing.Left, false, 60),
         ("hud_switchhud-Classic-", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
         ("hud_switchhud-Visor-", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("hud_classichud_switchhud-Floating-", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("hud_classichud_switchhud-Visor-", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
+        ("hud_switchhud-Classic-_thenhud-Floating-", Landing, "AtGunship", -1, -1, Facing.Right, false, 70),
         ("hud_floating", Landing, "AtGunship", -1, -1, Facing.Right, false, 60),
         ("landing_ceiling", "rooms/crateria/landing_site.room", "ToGauntletEntrance", 420, 640, Facing.Left, false, 40),
         ("landing_ceiling_before", "rooms/crateria/landing_site.room", "ToGauntletEntrance", 420, 640, Facing.Left, false, 40),
@@ -499,6 +502,10 @@ public partial class FxShots : Node
         ("light_croc_patch-skeleton_wall-_r", "rooms/norfair/crocomire.room", "ToPostCrocomireFarming", 720, 150, Facing.Right, false, 40),
         ("light_croc_patch-bridge_wall-_r", "rooms/norfair/crocomire.room", "ToPostCrocomireFarming", 1200, 150, Facing.Right, false, 40),
         // #5335: Ceres Ridley's eyes, from Samus's coming in.
+        // #5379: Norfair Ridley before he shows himself, in the visor's light.
+        ("nridley_enter_60_dark100", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", -1, -1, Facing.Left, false, 60),
+        ("nridley_near_dark100", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", 190, 420, Facing.Left, false, 60),
+        ("nridley_enter_60", "rooms/norfair/ridley.room", "ToLowerNorfairFarming", -1, -1, Facing.Left, false, 60),
         ("ridley_enter_30", "rooms/ceres/ceres_ridley.room", "CeresRidley", -1, -1, Facing.Right, false, 30),
         ("ridley_visor_dark100", "rooms/ceres/ceres_ridley.room", "CeresRidley", 130, 180, Facing.Right, false, 30),
         ("ridley_visor", "rooms/ceres/ceres_ridley.room", "CeresRidley", 130, 180, Facing.Right, false, 30),
@@ -821,6 +828,8 @@ public partial class FxShots : Node
         // A row "_visorhud" shows with the VISOR HUD, and "_nobanners" with MODERN BANNERS off (#5306).
         if (room.Name.Contains("_visorhud", StringComparison.Ordinal))
             options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { HudStyle = Game.Settings.HudStyle.Visor });
+        if (room.Name.Contains("_classichud", StringComparison.Ordinal))
+            options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { HudStyle = Game.Settings.HudStyle.Classic });
         if (room.Name.Contains("_nobanners", StringComparison.Ordinal))
             options.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { ModernBanners = false });
 
@@ -1310,6 +1319,9 @@ public partial class FxShots : Node
             // A row "_switchhud-<Style>-" switches the HUD to that style on update 20, in play, as the options do.
             if (_frames == 20 && System.Text.RegularExpressions.Regex.Match(name, "_switchhud-([A-Za-z]+)-") is { Success: true } switchRow && _options is { } switched)
                 switched.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { HudStyle = Enum.Parse<Game.Settings.HudStyle>(switchRow.Groups[1].Value) });
+            // And "_thenhud-<Style>-" switches it again on update 40 (#5358).
+            if (_frames == 40 && System.Text.RegularExpressions.Regex.Match(name, "_thenhud-([A-Za-z]+)-") is { Success: true } thenRow && _options is { } switchedAgain)
+                switchedAgain.ConfigurationOf(Game.Settings.SettingNames.Now).Update<Game.Settings.DisplaySettings>(display => display with { HudStyle = Enum.Parse<Game.Settings.HudStyle>(thenRow.Groups[1].Value) });
 
             // A row "_shoot-X-Y-" shoots the block at a place on frame 2, a beam's hit, breaking a shot block there (#5355).
             if (_frames == 2 && System.Text.RegularExpressions.Regex.Match(name, "_shoot-([0-9]+)-([0-9]+)-") is { Success: true } shootRow)
