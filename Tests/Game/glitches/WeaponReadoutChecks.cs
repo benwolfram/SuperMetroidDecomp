@@ -237,6 +237,22 @@ public sealed class WeaponReadoutChecks
         Expect.Equal(Colors.White, readout.FiguresColour(look));
     }
 
+    /// <summary>Her energy's leading nought is dimmed, as a count's is; at nought (200 of 299) both noughts are lit.</summary>
+    [Check]
+    public void OnlyALeadingNoughtOfTheEnergyIsDimmed()
+    {
+        ReadoutLook look = Look();
+        var readout = new EnergyReadout();
+        readout.Step(hit: false);
+        Color Tens(int energy) => DrawnBy((on, _) => readout.Draw(on, look, Vector2I.Zero, energy, 2, 0, 0, false))
+            // Tanks are filled squares; the first picture is the tens figure.
+            .Find(each => each.Picture is not null).Colour;
+        Color white = WeaponReadoutRules.Snap(Colors.White);
+        Expect.True(Tens(205) != white, "205 dims its leading nought");
+        Expect.Equal(white, Tens(200));
+        Expect.Equal(white, Tens(250));
+    }
+
     /// <summary>The readout steps through what Select does, in the game's own order, and draws every one of them.</summary>
     [Check]
     public void EverythingSelectStepsThroughHasALook()

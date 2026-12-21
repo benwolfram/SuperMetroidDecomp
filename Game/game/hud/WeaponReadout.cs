@@ -505,7 +505,8 @@ public sealed class EnergyReadout
 
         int over = Math.Max(0, energy) % PerTank;
         Color figures = FiguresColour(look);
-        pen.Picture(look, look.Data.Figures[over / 10], at.Left, at.FiguresY, over < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
+        // A leading nought is dimmed, as a count's is; at nought both noughts are the figure, so neither is.
+        pen.Picture(look, look.Data.Figures[over / 10], at.Left, at.FiguresY, over is > 0 and < 10 ? WeaponReadoutRules.Mix(figures, Colors.Black, 0.68f) : figures);
         pen.Picture(look, look.Data.Figures[over % 10], at.Left + at.Pitch, at.FiguresY, figures);
 
         // Each reserve square fills from its bottom, a row for each fifth it holds; what it does not hold is hollow, as an
