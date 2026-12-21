@@ -13,6 +13,16 @@
  "player_in_view": [96, 160],
  "view_above_while_rising": 160,
  "things": {
+  "PaddingAbove": {
+   "kind": "hidden_area",
+   "hides": [[0, -48, 1024, 48]],
+   "cover_from": [0, 0, 1024, 16]
+  },
+  "PaddingBelow": {
+   "kind": "hidden_area",
+   "hides": [[0, 512, 1024, 16]],
+   "cover_from": [0, 496, 1024, 16]
+  },
   "Terrain": {
    "kind": "terrain",
    "layout_file": "rooms/maridia/northwest_maridia_bug_in_sandless_maridia.json"

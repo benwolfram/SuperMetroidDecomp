@@ -675,11 +675,12 @@ internal sealed partial class EngineLayouts
 
     /// <summary>
     /// Rows of a room's level the cartridge leaves showing nothing beside its rock, where its camera, with the HUD's strip
-    /// over the top of its view, never looks; a taller view does, and showed them as empty rows (#5184). Each cell of such
-    /// a row, across its columns, shows the picture of the block beside it in the row it names, and is solid, as the rock
-    /// it shows is, so that the rain stops on it as on the rock beside it and falls through none of it. Nothing of play
-    /// reaches these rows: they lie beyond the rock of the passages they border. By room: the first column, how many
-    /// columns, the row, and the row whose pictures it takes.
+    /// over the top of its view, never looks; a taller view does, and showed them as empty rows (#5184), or as black, where
+    /// the cartridge leaves them solid and drawing nothing (#5366, #5369). Each cell of such a row, across its columns, shows
+    /// the picture of the block beside it in the row it names, and is solid, as the rock it shows is, so that the rain stops
+    /// on it as on the rock beside it and falls through none of it. Nothing of play reaches these rows: they lie beyond the
+    /// rock of the passages they border. By room: the first column, how many columns, the row, and the row whose pictures
+    /// it takes.
     /// </summary>
     private static readonly Dictionary<RoomDefinition, (int Column, int Columns, int Row, int From)[]> FilledRows = new()
     {
@@ -689,6 +690,13 @@ internal sealed partial class EngineLayouts
         // ceiling (#5357).
         [RoomDefinitions.LandingSite] = [(0, 16, 26, 32), (0, 16, 27, 32), (0, 16, 28, 32), (0, 16, 29, 32), (0, 16, 30, 32),
             (0, 16, 31, 32), (0, 16, 48, 47), (0, 16, 63, 64)],
+
+        // The Northwest Maridia Bug Room's upper right, a screen and a half of solid black over its rock (#5366): each row
+        // shows the rock of the two rows under it, in turn.
+        [RoomDefinitions.NorthwestMaridiaBug] = [.. Enumerable.Range(0, 16).Select(row => (32, 32, row, 16 + row % 2))],
+
+        // Plasma Spark's top left, a screen of solid black over its rock (#5369): each row shows the rock a screen below it.
+        [RoomDefinitions.PlasmaSpark] = [.. Enumerable.Range(0, 16).Select(row => (0, 16, row, 16 + row))],
     };
 
     /// <summary>Fills the rows of <paramref name="room"/> that <see cref="FilledRows"/> names, over <paramref name="tiles"/>.</summary>
@@ -703,7 +711,8 @@ internal sealed partial class EngineLayouts
             {
                 int cell = row * level.Size.X + x;
                 RoomTerrainBlock own = level.Foreground[cell];
-                if (own.Collision != RoomCollisionType.Air || own.Appearance.Shows == RoomBlockShown.Block || tiles.ContainsKey(cell))
+                bool draws = own.Appearance.Shows == RoomBlockShown.Block && Picture(tileset, own.Appearance.Block, own.Appearance.Mirroring) is not null;
+                if (own.Collision is not (RoomCollisionType.Air or RoomCollisionType.SolidBlock) || draws || tiles.ContainsKey(cell))
                     throw new InvalidDataException($"The layout {path} fills its row {row} at column {x}, where it shows or holds something already.");
                 RoomBlockAppearance beside = level.Foreground[from * level.Size.X + x].Appearance;
                 string picture = (beside.Shows == RoomBlockShown.Block ? Picture(tileset, beside.Block, beside.Mirroring) : null)
