@@ -32,7 +32,6 @@
    "kind": "hidden_area",
    "hides": [[0, 0, 256, 208]],
    "reveals": [[16, 48, 224, 144]],
-   "cover_from": [0, 0, 256, 48],
    "remembered_as": "wasteland_hidden_power_bomb_room"
   },
   "Terrain": {
