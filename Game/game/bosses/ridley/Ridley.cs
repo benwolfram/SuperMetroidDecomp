@@ -317,19 +317,11 @@ public partial class Ridley : Enemy
         else
             EnterNorfair();
 
-        // It arrives unseen: every colour of it shown wholly see-through, in Norfair its outline alone catching the light
-        // (#4550). Aboard Ceres nothing of it catches the light until it shows itself: the baby Metroid is to look alone in
-        // the room (#5335, the owner's, 2026-12-20).
+        // It arrives unseen: every colour of it shown wholly see-through, and nothing of it catches the light until it shows
+        // itself, aboard Ceres (#5335) and in Norfair (#5379), the owner's, 2026-12-20; its outline caught the light
+        // before (#4550).
         _fadeColours = _hiddenColours;
         ShowColours();
-        OutlineCatchesLight(!OnCeres);
-    }
-
-    /// <summary>Whether the lights falling on its visuals catch their outlines: while it is unseen in the dark.</summary>
-    private void OutlineCatchesLight(bool catches)
-    {
-        foreach (ActorVisual visual in GetChildren().OfType<ActorVisual>())
-            visual.OutlineCatchesLight = catches;
     }
 
     /// <summary>It glows faintly only once it has come out of the dark: unseen, or its eyes alone seen, it gives off none (#4527).</summary>
@@ -416,7 +408,6 @@ public partial class Ridley : Enemy
 
                 _fadeColours = null;
                 GlowFaintly();
-                OutlineCatchesLight(false);
                 IsIntangible = false;
                 Revealing = Reveal.WaitBeforeRoar;
                 _wait = Values.BeforeRoarUpdates;

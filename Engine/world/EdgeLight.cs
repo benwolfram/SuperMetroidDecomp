@@ -23,7 +23,6 @@ public partial class EdgeLight : Node2D
     private static readonly StringName CellInsetUniform = "cell_inset";
     private static readonly StringName PastEdgeCoveredUniform = "past_edge_covered";
     private static readonly StringName PictureSizeUniform = "picture_size";
-    private static readonly StringName OwnColoursUniform = "own_colours";
 
     /// <summary>
     /// The lights that reach what stands in front of the room's lights: every light but her visor's (<see
@@ -52,9 +51,6 @@ public partial class EdgeLight : Node2D
         uniform float cell = 0.0;
         uniform float cell_inset = 0.0;
         uniform float picture_size = 0.0;
-        // Whether the light caught is of its picture's own colours, as on a thing seen, or of the light's own colour, as
-        // on a thing whose colours are unseen.
-        uniform bool own_colours = true;
         // What of a light this pixel takes, and which way its outline lies, whichever light it is: worked out once a
         // pixel, not once a light (#4608).
         varying vec3 takes;
@@ -63,7 +59,7 @@ public partial class EdgeLight : Node2D
             // A clear pixel takes none, whatever colour it keeps: only what the picture shows is lit. One that takes none
             // is let go before its outline is looked for, as before the lights are worked out for it (#4608).
             vec4 own = texture(TEXTURE, UV);
-            vec3 catches = (own_colours ? own.rgb : vec3(1.0)) * own.a;
+            vec3 catches = own.rgb * own.a;
             if (catches == vec3(0.0)) {
                 discard;
             }
@@ -154,32 +150,11 @@ public partial class EdgeLight : Node2D
 
     private (int Picture, int Inset, int Cell)? _cells;
 
-    /// <summary>
-    /// Whether the light its outline catches is of its picture's own colours, as on a thing seen, or of the light's own
-    /// colour, as on a thing whose colours are unseen, shown see-through: hidden Ridley's, a dark purple, let almost
-    /// none of the visor's light show (#4550).
-    /// </summary>
-    internal bool OwnColours
-    {
-        get => _ownColours;
-        set
-        {
-            if (_ownColours == value)
-                return;
-            _ownColours = value;
-            if (Material is ShaderMaterial look)
-                look.SetShaderParameter(OwnColoursUniform, value);
-        }
-    }
-
-    private bool _ownColours = true;
-
     /// <inheritdoc/>
     public override void _EnterTree()
     {
         var look = new ShaderMaterial { Shader = Look };
         look.SetShaderParameter(PastEdgeCoveredUniform, PastEdgeCovered);
-        look.SetShaderParameter(OwnColoursUniform, _ownColours);
         ShowCells(look);
         Material = look;
     }

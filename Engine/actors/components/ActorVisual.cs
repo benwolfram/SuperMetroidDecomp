@@ -243,15 +243,6 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
     [Export]
     public bool LitAsOneBody { get; set; }
 
-    /// <summary>
-    /// Whether the lights falling on it catch its outline, as they catch a wall's face, whatever depth it is drawn at:
-    /// a thing unseen in the dark, its colours shown see-through, whose outline alone the light shows. It takes every
-    /// light that would fall on it behind the front, her visor's too, at whatever depth it is drawn: Ceres Ridley is
-    /// drawn in front of the room's things. Its colours unseen, the light its outline
-    /// catches is the light's own colour, not its colours'. Ridley's, until he has come out of the dark (#4550).
-    /// </summary>
-    public bool OutlineCatchesLight { get; set; }
-
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
@@ -264,7 +255,7 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
         _partOfWall ??= GetParent()?.GetChildren().OfType<BlocksLight>().Any() == true;
         bool inFront = Depth() >= World.RoomDepth.InFrontOfThings && !_partOfWall.Value && !LitAsOneBody;
         LightMask = GivesOwnLight || inFront ? 0 : GlowsInPart ? World.BehindFront.Lit & ~World.GlowLight.Mask : World.BehindFront.Lit;
-        bool edged = (!GivesOwnLight && inFront) || OutlineCatchesLight;
+        bool edged = !GivesOwnLight && inFront;
         if (edged && _edges is null)
         {
             _edges = new World.EdgeLight { Name = "Edges", Draws = on => DrawPicture(on, _texture, Transform2D.Identity), RedrawsEveryUpdate = true };
@@ -272,13 +263,7 @@ public partial class ActorVisual : Node2D, Ui.IRecoloured
         }
 
         if (_edges is not null)
-        {
             _edges.Visible = edged;
-            // An unseen thing's outline takes her visor's light too, however near it is drawn: Ceres Ridley, drawn in front
-            // of the room's things, caught none of it (#4550).
-            _edges.LightMask = inFront && !OutlineCatchesLight ? World.EdgeLight.FrontLit : World.BehindFront.Lit;
-            _edges.OwnColours = !OutlineCatchesLight;
-        }
     }
 
     /// <summary>Whether its thing is part of the wall, stopping light as rock does; worked out the first time it is drawn.</summary>
