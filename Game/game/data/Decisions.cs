@@ -88,6 +88,9 @@ public static class Decisions
     /// <summary>The X-ray scope sees the blocks of a room its Firefleas darken as of any other, lifting their dark while it looks. The cartridge's sees none there ($91:D143). Such a room draws its rock behind itself, which the scope hides in a room it sees through unless it shows the rock behind too.</summary>
     public static Decision ScopeSeesThroughDarkenedRooms { get; } = new("scope_sees_through_darkened_rooms");
 
+    /// <summary>An eye door's spit bursts as its eye is destroyed (Redux's $86:B704). The cartridge's flies on until it meets terrain, its burst written to another shot ($86:B6B9).</summary>
+    public static Decision SpitBurstsWithItsEye { get; } = new("spit_bursts_with_its_eye");
+
     /// <summary>Every one of them.</summary>
     public static IReadOnlyList<Decision> All { get; } =
     [
@@ -97,5 +100,6 @@ public static class Decisions
         SparkRunsOnFromSlopes, SparkCostsNothing, SparkCrashDrawsIn, SpinFreeInLiquid, GrappleLetsGoSpinning,
         InstantBomb, SuperMissileRecoil, DraygonLetsGoInDamageBoost, PassesFrozenEnemies, ReservesKeepTheRest,
         RefillHoldsSafety, PouringCanStop, SuitSearchReachesLast, ScopeShowsRockBehind, ScopeSeesThroughDarkenedRooms,
+        SpitBurstsWithItsEye,
     ];
 }

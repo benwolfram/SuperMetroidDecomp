@@ -281,7 +281,9 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   it is an attack of the speed booster, the shinespark or the screw attack, a wall jump's screw attack among them, as
   Redux's does ($84:CE83); the cartridge's breaks only to a spin jump's screw attack, a shinespark or the speed
   booster's full count, so a wall jump's screw attack stops at it. Under it a boost at full count whose movement steps
-  no dash, standing or falling, breaks none. One-Shot Doors gives each red door cap's `health` as 1
+  no dash, standing or falling, breaks none. It answers `spit_bursts_with_its_eye` yes too: an eye door's spit bursts as
+  its eye is destroyed, as Redux's fix has it ($86:B704); the cartridge's flies on until it meets terrain, as its handler
+  writes the burst to another shot's place ($86:B6B9). One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
   fuses and throws, and, from game version 2.1.0, the beam's `charge_updates` and her `charge_pulse_updates`
   as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's
