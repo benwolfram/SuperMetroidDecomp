@@ -29,7 +29,7 @@
   "PaddingAbove": {
    "kind": "hidden_area",
    "hides": [[0, -48, 512, 48]],
-   "cover_from": [0, 0, 512, 16]
+   "cover_from": [0, 0, 512, 32]
   },
   "Terrain": {
    "kind": "terrain",
