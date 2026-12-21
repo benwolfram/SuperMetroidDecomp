@@ -480,8 +480,10 @@ public sealed partial class EngineAssetWriter
                     {
                         P.GrappleCrouchingDownRightPose => ("held", "right"),
                         P.GrappleCrouchingDownLeftPose => ("held", "left"),
-                        P.GrappleWallContactRightPose => ("wall", "right"),
-                        P.GrappleWallContactLeftPose => ("wall", "left"),
+
+                        // Each wall pose is named for the side she is on, and faces the other way, toward the wall ($9B:C43E, $91:B629).
+                        P.GrappleWallContactRightPose => ("wall", "left"),
+                        P.GrappleWallContactLeftPose => ("wall", "right"),
                         _ => throw new InvalidDataException($"A stop of the grapple's swing takes the pose {stop.Pose}, which this does not know."),
                     };
                     if ((kind == "wall") != (stop.Phase == GrapplePhase.WallGrab))
