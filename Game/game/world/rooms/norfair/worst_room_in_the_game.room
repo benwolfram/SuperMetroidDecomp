@@ -16,6 +16,25 @@
  "player_in_view": [96, 160],
  "view_above_while_rising": 160,
  "things": {
+  "HiddenTop": {
+   "kind": "hidden_area",
+   "hides": [[0, 0, 256, 272]],
+   "reveals": [[32, 64, 192, 192]],
+   "revealed_when": {
+    "any": [
+     {"entered_at": "ToMickeyMouse"},
+     {"block_broken": "65,273"},
+     {"block_broken": "97,273"},
+     {"block_broken": "129,273"},
+     {"block_broken": "161,273"},
+     {"block_broken": "81,305"},
+     {"block_broken": "113,305"},
+     {"block_broken": "145,305"}
+    ]
+   },
+   "cover_from": [0, 0, 256, 64],
+   "remembered_as": "worst_room_in_the_game_hidden_top"
+  },
   "Terrain": {
    "kind": "terrain",
    "layout_file": "rooms/norfair/worst_room_in_the_game_in_heated_norfair.json"
