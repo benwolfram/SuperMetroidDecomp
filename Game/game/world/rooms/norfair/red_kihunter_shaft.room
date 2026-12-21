@@ -18,7 +18,7 @@
  "things": {
   "HiddenBottom": {
    "kind": "hidden_area",
-   "hides": [[0, 272, 256, 1008]],
+   "hides": [[0, 256, 256, 1024]],
    "reveals": [[0, 272, 256, 1008]],
    "revealed_when": {
     "any": [
@@ -31,7 +31,7 @@
   },
   "HiddenBallPath": {
    "kind": "hidden_area",
-   "hides": [[256, 1136, 288, 48]],
+   "hides": [[256, 1120, 288, 80]],
    "reveals": [[224, 1152, 320, 16]],
    "revealed_when": {"entered_at": "ToWasteland"},
    "remembered_as": "red_kihunter_shaft_hidden_ball_path"
