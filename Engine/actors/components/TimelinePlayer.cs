@@ -103,6 +103,22 @@ public sealed class TimelinePlayer
     }
 
     /// <summary>
+    /// Shows <paramref name="timeline"/>'s first step at once, held for the updates the step it is on had left: as a
+    /// picture number set over a running hold, the hold left as it was. None of the cues left of the timeline it leaves
+    /// come, nor the first step's. With its timeline played out, the timeline begins at once.
+    /// </summary>
+    public void ShowFirstStepForTimeLeft(FrameTimeline timeline)
+    {
+        ArgumentNullException.ThrowIfNull(timeline);
+        (bool over, bool atStart, int left) = (IsOver, IsAtStepStart, _updatesLeft);
+        (Timeline, _followedBy, IsOver) = (timeline, null, false);
+        Begin(0);
+        if (over)
+            return;
+        (_updatesLeft, _pendingCues, IsAtStepStart) = (left, [], atStart);
+    }
+
+    /// <summary>
     /// Has <paramref name="timeline"/> begin from its first step once what is showing has been held
     /// <paramref name="updates"/> more updates, whatever time its step had left: none of the cues left of the
     /// timeline it leaves come, and the timeline's first cues come on the update after the last held.
