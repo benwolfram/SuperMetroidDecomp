@@ -14,7 +14,7 @@
       "name": "Super Metroid Redux",
       "author": "ShadowOne333",
       "description": "The Redux patch's changes.",
-      "revision": 1,
+      "revision": 2,
       "options": [
         {
           "id": "heavy_physics",
