@@ -38,7 +38,8 @@ into main cleanly?" and "I'm trying to enforce a workflow here".
 
 Every tag carries its release notes as its message: a summary, for players, of the changes on its branch since the last tag
 there (`git tag -a --cleanup=whitespace -F FILE TAG`; git otherwise drops the lines that begin with `#`).
-`.githooks/pre-push` refuses a tag without them, a full version's or an unstable build's.
+`.githooks/pre-push` refuses a tag without them, a full version's or an unstable build's. The sync gives the public tag the
+same message, and the public release's text begins with it, which RecompLauncher shows as the version's notes.
 
 Downloads are Rebirth for Windows (`SuperMetroid-Rebirth-windows-x64.zip`), for Linux
 (`SuperMetroid-Rebirth-linux-x86_64.tar.gz`, a tar so that its two programs keep their leave to run, #4708, and
