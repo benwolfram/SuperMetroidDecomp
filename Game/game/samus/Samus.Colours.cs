@@ -51,11 +51,30 @@ public partial class Samus
     /// <summary>Where the shine's glow stands in its colourings; the stored shine's and the shinespark's each start it over.</summary>
     private int _shineGlowPlace;
 
-    /// <summary>Where the screw attack's glow stands in its colourings; it starts over whenever it does not show.</summary>
-    private int _screwGlowPlace;
+    /// <summary>
+    /// Where the screw attack's glow and the speed booster's stand in their colourings: one place for both, as the
+    /// cartridge keeps one ($0ACE). A spin or a wall jump whose glow has not begun starts it over; the speed booster's
+    /// goes on from wherever it finds it, and her momentum's beginning starts it over.
+    /// </summary>
+    private int _cyclePlace;
 
-    /// <summary>The speed booster's glow, played from the update she reaches full boost and resting on its last colouring; none while she is not boosting.</summary>
-    private SamusGlowPlay? _speedGlow;
+    /// <summary>The updates the speed booster's glow holds its colouring yet, its first moving on at once ($0ACC).</summary>
+    private int _speedGlowLeft = 1;
+
+    /// <summary>
+    /// The colouring the screw attack's glow or the speed booster's last put on her, which her body glows with while
+    /// her colours stay as they are.
+    /// </summary>
+    private string? _cycleLoaded;
+
+    /// <summary>Her pose as her colours were last handled, her state and the way she faced; none before the first.</summary>
+    private (Type, Facing)? _pose;
+
+    /// <summary>Whether that pose was one of a spin or a wall jump.</summary>
+    private bool _poseScrews;
+
+    /// <summary>Whether a glow other than the screw attack's and the speed booster's handled her colours last update, and whether it was the shine's.</summary>
+    private bool _handledApart, _handledByShine;
 
     /// <summary>Where the pulse of a full charge stands in its colourings; it starts over whenever she is not fully charged.</summary>
     private int _chargePulsePlace;
@@ -246,9 +265,16 @@ public partial class Samus
 
     /// <summary>
     /// Moves her glows on and shows the colouring her suit takes this update, given the count a hurt stood at as it
-    /// was counted on (none with no hurt). While a suit is being put on she shows that suit's colours and nothing
-    /// glows. The screw attack and the speed booster do not glow with her feet in a liquid without the gravity suit.
+    /// was counted on (none with no hurt), as the cartridge's handling of her colours does ($91:D6F7). While a suit is
+    /// being put on she shows that suit's colours and nothing glows.
     /// </summary>
+    /// <remarks>
+    /// Its order is the cartridge's: a shot's glow or a full charge's pulse is put on her first; then the glow that
+    /// handles her colours, the shine's or the screw attack's and the speed booster's (<see cref="HandledGlowShade"/>),
+    /// puts its own over it, puts her suit's over it, or keeps what is there; then a hurt's or a drain's flash goes
+    /// over all of it. The update a shot's glow ends puts her suit's on her and holds the glows where they are. With
+    /// none of it she shows her suit's, the colours the cartridge's other ways back to it put on her.
+    /// </remarks>
     private void StepColours(int hurtCount)
     {
         StepHyperBeamColouring();
@@ -264,13 +290,21 @@ public partial class Samus
         string? drained = State is DrainedState { Glows: true } glowing ? DrainedGlowShade(glowing.GlowStep) : null;
         string? hurt = HurtFlashShade(hurtCount, suit);
         string? drain = DrainFlashShade(suit);
-        string? shine = ShineGlowShade();
-        string? screw = ScrewGlowShade();
-        string? speed = SpeedGlowShade();
-        string? shot = EndingGlowShade(ref _shotGlow);
-        string? pulse = ChargePulseShade();
-        bool dulled = !Inventory.Can(Abilities.FreeInLiquid) && FeetAreInLiquid;
-        string shown = appearing ?? drained ?? drain ?? hurt ?? shine ?? (dulled ? null : screw ?? speed) ?? shot ?? pulse ?? suit;
+        // A change of pose out of a spin or a wall jump with the screw attack on puts her suit's colours back ($91:F433).
+        string kept = LeavesScrewPose() ? suit : Colours.Suit;
+        string? loaded = null, shot = null, pulse = null, shine = null, screw = null, speed = null;
+        bool holds = false;
+        // The hyper beam's colours a drained Samus glows with take the place of all of it ($0A48's top bit).
+        if (drained is null)
+        {
+            bool shotGlowing = _shotGlow is not null;
+            shot = EndingGlowShade(ref _shotGlow);
+            pulse = shotGlowing ? null : ChargePulseShade();
+            // The update a shot's glow ends the cartridge loads her suit's and skips the handled glow ($91:D743).
+            loaded = shotGlowing && shot is null ? suit : HandledGlowShade(suit, out holds, out shine, out screw, out speed);
+        }
+
+        string shown = appearing ?? drained ?? drain ?? hurt ?? loaded ?? shot ?? pulse ?? (holds ? kept : suit);
         Colours.ShowSuit(shown);
         bool pseudoScrew = pulse is not null && Power(HitKinds.ChargedSpin) is { IsActive: true };
         StepCrystalFlashColouring();
@@ -285,9 +319,28 @@ public partial class Samus
         bool chargeFlash = pulse is not null && shown == pulse && !pseudoScrew && Colours.Tint(pulse) is not null;
         BodyShines = State is ShinesparkState or CrystalFlashState || screwing || rainbow || storedFlash || chargeFlash;
         BodyGlowShade = State is CrystalFlashState ? _flashBubble?.Shown ?? _flashBody?.Shown
-            : rainbow || (speed is not null && shown == speed) || (pulse is not null && shown == pulse) || (shine is not null && shown == shine && State is ShinesparkState) || screwing ? shown
+            : rainbow || (speed is not null && shown == speed) || (holds && shown == kept && kept == _cycleLoaded) || (pulse is not null && shown == pulse) || (shine is not null && shown == shine && State is ShinesparkState) || screwing ? shown
             : null;
     }
+
+    /// <summary>
+    /// Whether her pose changed since the last update out of one of a spin or a wall jump, with the screw attack on:
+    /// her pose is her state and the way she faces.
+    /// </summary>
+    private bool LeavesScrewPose()
+    {
+        (Type, Facing) pose = (State.GetType(), Facing);
+        bool leaves = _pose is { } before && before != pose && _poseScrews && Inventory.Can(Abilities.ScrewAttack);
+        (_pose, _poseScrews) = (pose, State is SpinJumpingState or WallJumpingState);
+        return leaves;
+    }
+
+    /// <summary>
+    /// Puts her suit's colours on her at once, as the cartridge's loading of them does ($91:DEBA): play resuming after a
+    /// pause, and a change of what she has selected that drops her charge. What glowed on her is gone, and a glow that
+    /// keeps her colours as they are keeps the suit's.
+    /// </summary>
+    private void ShowSuitColours() => Colours.ShowSuit(Colours.SuitOf(SuitWorn));
 
     /// <summary>
     /// The colouring a drained Samus shows while she glows: the hyper beam's colourings, one for each step of her
@@ -332,22 +385,93 @@ public partial class Samus
     }
 
     /// <summary>
-    /// The screw attack's glow: its next colouring on every update of a spin with the screw attack on, once the spin
-    /// has shown its first picture and while it does not show itself ready to jump off a wall; in a wall jump, from
-    /// where its spin begins.
+    /// The glow that handles her colours this update, as the cartridge's does ($91:D6F7): the shine's while it lasts,
+    /// and otherwise the screw attack's and the speed booster's ($91:D9B2). Returns what it puts on her, her suit's
+    /// colours among them, or none; <paramref name="holds"/> says it keeps her colours as they are, whatever was put on
+    /// her this update or what she showed last.
     /// </summary>
+    /// <remarks>
+    /// The shine's glow, a crystal flash and the X-ray scope handle her colours in its place while they last, and as
+    /// each ends it starts the place the screw attack's glow and the speed booster's share over and puts her suit's on
+    /// her ($91:DAC7, $91:DB3A, $91:DB93, $91:DCB4); a crystal flash and the scope start the boost's count over too.
+    /// </remarks>
+    private string? HandledGlowShade(string suit, out bool holds, out string? shine, out string? screw, out string? speed)
+    {
+        (holds, screw, speed) = (false, null, null);
+        shine = ShineGlowShade();
+        bool apart = State is CrystalFlashState or XrayState;
+        if (shine is not null || apart)
+        {
+            // A crystal flash and the scope load no colours of her suit's while they last: she keeps those she has.
+            (_handledApart, _handledByShine, holds) = (true, shine is not null && !apart, true);
+            return shine;
+        }
+
+        if (_handledApart)
+        {
+            _handledApart = false;
+            _cyclePlace = 0;
+            if (!_handledByShine)
+                _speedGlowLeft = 1;
+            return suit;
+        }
+
+        bool screwOn = Inventory.Can(Abilities.ScrewAttack);
+        bool spinScrews = State is SpinJumpingState && screwOn;
+        if (!spinScrews && State is not WallJumpingState && !IsBoosting)
+            return null;
+
+        // Under a liquid's surface, her top under it and not her feet, without the gravity suit's colours, her colours
+        // stay as they are and nothing moves on ($91:D9B5).
+        if (SuitWorn != "gravity" && Room.Liquid is { IsMet: true } liquid && IsUnder(liquid, Head))
+        {
+            holds = true;
+            return null;
+        }
+
+        if (spinScrews)
+        {
+            // A spin showing itself ready for a wall loads her suit's, after a charge's, and leaves the place as it is.
+            if (((SpinJumpingState)State).CountedPicture is not { } picture)
+                return suit;
+            if (picture == 0)
+            {
+                (_cyclePlace, holds) = (0, true);
+                return null;
+            }
+
+            return screw = ScrewGlowShade();
+        }
+
+        if (State is WallJumpingState)
+        {
+            // A wall jump keeps her colours as they are, the screw attack's glow starting over until its spin begins:
+            // the boost's glow does not move on in one.
+            if (screwOn && _wallJumpSpin != WallJumpSpin.None)
+                return screw = ScrewGlowShade();
+            if (screwOn)
+                _cyclePlace = 0;
+            holds = true;
+            return null;
+        }
+
+        if (--_speedGlowLeft > 0)
+        {
+            holds = true;
+            return null;
+        }
+
+        return speed = SpeedGlowShade();
+    }
+
+    /// <summary>The screw attack's glow: its next colouring, the place going back to the first after the last at once, as the cartridge's does.</summary>
     private string? ScrewGlowShade()
     {
-        bool glows = Inventory.Can(Abilities.ScrewAttack) && State switch
-        {
-            WallJumpingState => _wallJumpSpin != WallJumpSpin.None,
-            SpinJumpingState { CountedPicture: > 0 } => true,
-            _ => false,
-        };
-        if (glows)
-            return Colours.Glow($"screw_attack_{SuitWorn}").Next(ref _screwGlowPlace);
-        _screwGlowPlace = 0;
-        return null;
+        SamusGlow glow = Colours.Glow($"screw_attack_{SuitWorn}");
+        string? shade = glow.Next(ref _cyclePlace);
+        if (_cyclePlace >= glow.Steps.Count)
+            _cyclePlace = glow.LoopsFrom ?? 0;
+        return _cycleLoaded = shade;
     }
 
     /// <summary>
@@ -365,18 +489,25 @@ public partial class Samus
     /// </summary>
     internal bool BodyShines { get; private set; }
 
-    /// <summary>The speed booster's glow: at full boost its colourings in turn, each for its updates, resting on the last.</summary>
-    private string? SpeedGlowShade()
+    /// <summary>
+    /// The speed booster's glow moving on at full boost: the colouring at its place, held for its updates.
+    /// </summary>
+    /// <remarks>
+    /// A quirk of the cartridge's kept: it reads its colourings at the place it shares with the screw attack's glow,
+    /// which may have left it one or two past its four (<see cref="SamusGlow.PastEnd"/>). Leaving a screw attack's spin
+    /// in the air at full boost, she shows the screw attack's last colouring until the boost's moves on, then for four
+    /// updates the colours the cartridge's table reads past its end ($91:DA89), a Speed Booster colouring of the next
+    /// suit, or with the Gravity Suit black or stray colours, then the boost's brightest. With the rule it goes no
+    /// further than its last.
+    /// </remarks>
+    private string SpeedGlowShade()
     {
-        if (!IsBoosting)
-        {
-            _speedGlow = null;
-            return null;
-        }
-
-        _speedGlow ??= new SamusGlowPlay(Colours.Glow($"speed_booster_rising_{SuitWorn}"));
-        _speedGlow.Step();
-        return _speedGlow.Shown;
+        SamusGlow glow = Colours.Glow($"speed_booster_rising_{SuitWorn}");
+        if (Decides(Decisions.SpeedGlowKeptToItsColours))
+            _cyclePlace = Math.Min(_cyclePlace, glow.Steps.Count - 1);
+        SamusGlowStep step = glow.At(_cyclePlace);
+        (_cycleLoaded, _speedGlowLeft, _cyclePlace) = (step.Shade, step.Updates, glow.After(_cyclePlace));
+        return step.Shade;
     }
 
     /// <summary>

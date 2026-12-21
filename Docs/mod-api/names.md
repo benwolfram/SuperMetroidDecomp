@@ -143,6 +143,7 @@ The decisions of play that are this game's own (decision), beside those of any p
 | `safety_outlasts_attack` | The safety a hurt left the player outlasts an attack of their body on what it touches. |
 | `wall_jump_strikes_at_once` | A wall jump strikes with the screw attack or a charged spin from its first update (Redux's $90:A734). |
 | `body_attack_breaks_bomb_blocks` | A bomb block breaks to her body whenever it is an attack of the speed booster, the shinespark or the screw attack, a wall jump's screw attack among them (Redux's $84:CE83). The cartridge's breaks only to her spin jump's screw attack, a shinespark or the speed booster's full count. |
+| `speed_glow_kept_to_its_colours` | Her speed booster's glow, taking up the place her screw attack's left in the colourings they share, goes no further than its own last (Redux's $91:DA89). The cartridge's reads on past its four, so leaving a screw attack's spin in the air at full boost she may show for four updates colours that are none of its own. |
 | `heavy_spikes_hurt_unpowered` | A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten. |
 | `boost_paced_by_stage` | The boost reached, its pace is its stage's, not the one the speed booster's echo picks by how many sounds it found waiting, as Redux's is. |
 | `boost_outlasts_spin_turn` | Her boost outlasts her momentum's end as a spin turns her (Redux's $91:F66F). |

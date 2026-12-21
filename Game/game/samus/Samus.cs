@@ -1496,6 +1496,7 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     public void ReconcileAfterPause()
     {
         ShowBeamColours();
+        ShowSuitColours();
 
         // The spring ball switched on or off puts the ball in its pose of the ground where it is, in the air too,
         // with its speed left as it was: so a ball in the air may then jump as from the ground.
@@ -1508,9 +1509,11 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
             return;
         }
 
-        // Her run's speed stays until her next move looks at it, as the cartridge's does.
+        // Her run's speed stays until her next move looks at it, as the cartridge's does. The place her screw attack's
+        // glow and the speed booster's share starts over as well, as play resumes ($91:E633).
         EndBoost();
         EndMomentum();
+        (_cyclePlace, _speedGlowLeft) = (0, 1);
         Visual?.ClearEchoes();
     }
 
@@ -2275,9 +2278,13 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
         }
 
         // As the cartridge's HUD does, the charge is dropped with no sound, and with it the marks of a charge that a bomb
-        // spread and the morph ball read: its sound is not hushed now or later.
+        // spread and the morph ball read: its sound is not hushed now or later. Her suit's colours are put back with it,
+        // whatever glowed ($90:C545-$90:C5AE).
         if (!InHand(Abilities.Grapple) || Grapple is not { IsOut: true })
+        {
             ForgetCharge();
+            ShowSuitColours();
+        }
     }
 
     /// <summary>
@@ -2527,6 +2534,10 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
             return;
         _boostStage = 0;
         _stridesLeft = Values.BoostStrideCounts[0];
+        // The speed booster's glow starts over with the run, from its first colouring on the update she reaches full
+        // boost, unless the screw attack's glow moves the place they share before then ($90:973E); so it does as play
+        // resumes with a run that has its momentum and no boost begun ($91:E633).
+        (_cyclePlace, _speedGlowLeft) = (0, 1);
     }
 
     /// <summary>
@@ -2536,8 +2547,13 @@ public partial class Samus : Player, ICanBeSeized, IDrained, IGrapples, IHoldsIt
     /// </summary>
     protected override void OnMomentumLost()
     {
-        if (State is not (ShinesparkState or RidingElevatorState or XrayState) && !_boostOutlastsMomentum)
-            EndBoost();
+        if (State is (ShinesparkState or RidingElevatorState or XrayState) || _boostOutlastsMomentum)
+            return;
+        EndBoost();
+        // Ending her boost starts the place and the count the screw attack's glow and the boost's share over and puts
+        // her suit's colours on her ($91:DE53).
+        (_cyclePlace, _speedGlowLeft) = (0, 1);
+        ShowSuitColours();
     }
 
     /// <summary>The engine's gravity, except that her fall stops gaining speed once its whole pixels reach the limit, as the original's does.</summary>

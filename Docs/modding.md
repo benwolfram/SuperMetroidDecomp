@@ -283,7 +283,11 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   booster's full count, so a wall jump's screw attack stops at it. Under it a boost at full count whose movement steps
   no dash, standing or falling, breaks none. It answers `spit_bursts_with_its_eye` yes too: an eye door's spit bursts as
   its eye is destroyed, as Redux's fix has it ($86:B704); the cartridge's flies on until it meets terrain, as its handler
-  writes the burst to another shot's place ($86:B6B9). One-Shot Doors gives each red door cap's `health` as 1
+  writes the burst to another shot's place ($86:B6B9). And it answers `speed_glow_kept_to_its_colours` yes: leaving a screw
+  attack's spin in the air at full boost, her speed booster's glow goes on from the place the screw attack's glow left in
+  the colourings the two share, and goes no further than its brightest (Redux's $91:DA89). The cartridge's reads on past
+  its four, so for four updates she may show colours that are none of its own: the next suit's speed booster colours, or
+  in the Gravity Suit black or stray colours. One-Shot Doors gives each red door cap's `health` as 1
   (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
   fuses and throws, and, from game version 2.1.0, the beam's `charge_updates` and her `charge_pulse_updates`
   as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's

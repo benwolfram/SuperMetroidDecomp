@@ -288,7 +288,11 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
   cuenta completa cuyo movimiento no avanza la carrera, de pie o cayendo, no rompe ninguno. También responde que sí a
   `spit_bursts_with_its_eye`: el escupitajo de una puerta ojo revienta cuando su ojo es destruido, como lo tiene el
   arreglo de Redux ($86:B704); el del cartucho sigue volando hasta dar con el terreno, porque su rutina escribe el
-  reventón en el lugar de otro disparo ($86:B6B9). One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
+  reventón en el lugar de otro disparo ($86:B6B9). Y responde que sí a `speed_glow_kept_to_its_colours`: al dejar en el
+  aire el giro de un screw attack a impulso completo, el brillo de su speed booster sigue desde el lugar que el brillo del
+  screw attack dejó en los colores que los dos comparten, y no pasa de su color más brillante (el $91:DA89 de Redux). El
+  del cartucho sigue leyendo más allá de sus cuatro, así que durante cuatro actualizaciones ella puede mostrar colores que
+  no son suyos: los del speed booster del traje siguiente o, con el Gravity Suit, negro o colores sueltos. One-Shot Doors da como 1 la `health` de cada tapa de puerta roja
   (`objects/door_cap_red_<lado>.json`), así que un misil la abre. Weapon Tuning da
   las mechas y los lanzamientos de su bomb spread y, desde la versión
   2.1.0 del juego, como 44 el `charge_updates` del rayo y el `charge_pulse_updates` de ella, la `speed` y la

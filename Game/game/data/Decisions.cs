@@ -16,6 +16,9 @@ public static class Decisions
     /// <summary>A bomb block breaks to her body whenever it is an attack of the speed booster, the shinespark or the screw attack, a wall jump's screw attack among them (Redux's $84:CE83). The cartridge's breaks only to her spin jump's screw attack, a shinespark or the speed booster's full count.</summary>
     public static Decision BodyAttackBreaksBombBlocks { get; } = new("body_attack_breaks_bomb_blocks");
 
+    /// <summary>Her speed booster's glow, taking up the place her screw attack's left in the colourings they share, goes no further than its own last (Redux's $91:DA89). The cartridge's reads on past its four, so leaving a screw attack's spin in the air at full boost she may show for four updates colours that are none of its own.</summary>
+    public static Decision SpeedGlowKeptToItsColours { get; } = new("speed_glow_kept_to_its_colours");
+
     /// <summary>A heavy spike of an area without power hurts, as the Wrecked Ship's do before Phantoon is beaten.</summary>
     public static Decision HeavySpikesHurtUnpowered { get; } = new("heavy_spikes_hurt_unpowered");
 
@@ -94,7 +97,8 @@ public static class Decisions
     /// <summary>Every one of them.</summary>
     public static IReadOnlyList<Decision> All { get; } =
     [
-        WallJumpStrikesAtOnce, BodyAttackBreaksBombBlocks, HeavySpikesHurtUnpowered, BoostPacedByStage, BoostOutlastsSpinTurn,
+        WallJumpStrikesAtOnce, BodyAttackBreaksBombBlocks, SpeedGlowKeptToItsColours, HeavySpikesHurtUnpowered, BoostPacedByStage,
+        BoostOutlastsSpinTurn,
         QuickMorph,
         Backflip, DamageBoostLifts, Respin, JumpAddsHalfDash, SparkLaunchedAsHeld,
         SparkRunsOnFromSlopes, SparkCostsNothing, SparkCrashDrawsIn, SpinFreeInLiquid, GrappleLetsGoSpinning,
