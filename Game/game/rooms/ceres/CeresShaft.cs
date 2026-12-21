@@ -156,7 +156,7 @@ public partial class CeresShaft : RoomSequence
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
             (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
             (_thrownTo, _swings, _pull) = (0, -1, FastPull);
-            (_lift, _liftRisen) = (-1, 0);
+            (_lift, _liftRisen, _levelled) = (-1, 0, 0);
             LeaveLevelStep(room.Session);
         }
 
@@ -271,7 +271,7 @@ public partial class CeresShaft : RoomSequence
         _swing += (target - _shown) * (still ? StillPull : _pull) - _swing * (still ? StillSlowing : Math.Sqrt(_pull));
         _shown += _swing;
 
-        double radians = lurches ? _shown : stepped;
+        double radians = (lurches ? _shown : stepped) * (1 - Levelled(room));
 
         // Lurching, the room rolls about the middle of the view, as if the station rolled about whoever looks on:
         // thrown far over, what is in view stays in it. The cartridge turns it about the shaft's own centre.
@@ -289,6 +289,26 @@ public partial class CeresShaft : RoomSequence
             ?? throw new InvalidOperationException($"The shaft \"{Name}\" is to tilt \"{path}\", but that is no object of the room."))];
         room.ShownTurn = new RoomTurn(radians, about, steam, AsOne: lurches, Moved: moved);
     }
+
+    /// <summary>
+    /// EXPLORATION: how far the shaft is shown levelled out, from nothing to one, so the elevator stands straight as she
+    /// reaches it: it eases level as she climbs near and is level once the elevator has her. Only how it is shown; the
+    /// cartridge's steps go on.
+    /// </summary>
+    private double Levelled(Room room)
+    {
+        if (!Game.Effects.CeresExplore.Lift)
+            return 0;
+        int below = room.Player.Position.Y.Whole - ElevatorTop;
+        double wanted = _taken ? 1 : Mathf.SmoothStep(0, 1, Math.Clamp((LevelsFrom - below) / (float)(LevelsFrom - LevelBy), 0, 1));
+        _levelled += (wanted - _levelled) * 0.08;
+        return _levelled;
+    }
+
+    /// <summary>EXPLORATION: where she stands on the elevator, and how far below it the shaft starts levelling and is level.</summary>
+    private const int ElevatorTop = 75, LevelsFrom = 200, LevelBy = 40;
+
+    private double _levelled;
 
     /// <summary>EXPLORATION ONLY: the flash over the view and the sparks from the shaft's walls at a blast.</summary>
     private Godot.ColorRect? _flash;
