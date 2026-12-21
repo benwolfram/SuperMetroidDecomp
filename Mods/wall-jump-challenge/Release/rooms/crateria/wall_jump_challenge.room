@@ -1,0 +1,101 @@
+{
+  "area": "crateria",
+  "map_cells": [],
+  "versions": {
+    "otherwise": {
+      "layout_file": "rooms/crateria/wall_jump_challenge_in_lower_crateria.json",
+      "music": "lower_crateria",
+      "music_set": "lower_crateria",
+      "screens": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "player_in_view": [
+    96,
+    160
+  ],
+  "view_above_while_rising": 160,
+  "things": {
+    "Terrain": {
+      "kind": "terrain",
+      "layout_file": "rooms/crateria/wall_jump_challenge_in_lower_crateria.json"
+    },
+    "WallJumpChallengeTop": {
+      "kind": "door",
+      "at": [
+        240,
+        96
+      ],
+      "samus_step": 0.78125,
+      "leads_to_room": "rooms/crateria/wall_jump_challenge.room",
+      "leads_to_exit": "WallJumpChallengeBottom",
+      "arrival_offset": [
+        -24,
+        40
+      ]
+    },
+    "WallJumpChallengeBottom": {
+      "kind": "door",
+      "at": [
+        0,
+        2144
+      ],
+      "travel": "left",
+      "samus_step": 0.78125,
+      "leads_to_room": "rooms/crateria/wall_jump_challenge.room",
+      "leads_to_exit": "WallJumpChallengeTop",
+      "arrival_offset": [
+        40,
+        40
+      ]
+    },
+    "InWallJumpChallenge": {
+      "kind": "entry_point",
+      "at": [
+        56,
+        2187
+      ],
+      "places_view": true,
+      "view_at": [
+        0,
+        2048
+      ]
+    },
+    "TopCap": {
+      "definition": "objects/door_cap_blue_left.json",
+      "at": [
+        224,
+        96
+      ],
+      "closes_behind_entry": "WallJumpChallengeTop"
+    },
+    "BottomCap": {
+      "definition": "objects/door_cap_grey_right.json",
+      "at": [
+        16,
+        2144
+      ],
+      "held_shut_by": {
+        "any": []
+      },
+      "closes_behind_entry": "WallJumpChallengeBottom"
+    },
+    "Backdrop": {
+      "kind": "backdrop",
+      "picture": "backdrops/{graphics}/crateria_brick_room.png",
+      "scroll_share": [
+        0,
+        0.75
+      ]
+    }
+  }
+}
