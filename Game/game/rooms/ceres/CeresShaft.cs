@@ -11,8 +11,9 @@ namespace Game.Rooms.Ceres;
 
 /// <summary>
 /// The elevator shaft of Ceres in its last moments. Once the way to the elevator has been blown open the whole
-/// shaft tilts, one way and then the other, slowly near each end of its swing; and when Samus stands on the elevator
-/// it takes her and her departure begins (<see cref="Cinematics.CeresDeparture"/>), the shaft tilting on beneath it.
+/// shaft tilts, as the cartridge's does, one way and then the other, slowly near each end of its swing; with 3D
+/// EFFECTS the whole room lurches after it instead (<see cref="Show"/>). When Samus stands on the elevator it takes her
+/// and her departure begins (<see cref="Cinematics.CeresDeparture"/>), the shaft tilting on beneath it.
 /// </summary>
 public partial class CeresShaft : RoomSequence
 {
@@ -26,7 +27,7 @@ public partial class CeresShaft : RoomSequence
 
     /// <summary>
     /// The room's vents of steam, which are shown tilted with Samus. The cartridge tilts nothing else that stands in
-    /// the shaft: its doors are drawn where they stand.
+    /// the shaft: its doors are drawn where they stand. Lurching with 3D EFFECTS, every object of the room turns.
     /// </summary>
     [Export]
     public Godot.Collections.Array<NodePath> Steam { get; set; } = [];
@@ -156,7 +157,7 @@ public partial class CeresShaft : RoomSequence
             (_hold, _tilt, _backward, _taken) = (LevelUpdates, 0, false, false);
             (_stepped, _lurchedTo, _shown, _swing, _jolted) = (null, 0, 0, 0, Jolt.Length);
             (_thrownTo, _swings, _pull) = (0, -1, FastPull);
-            (_lift, _liftRisen, _levelled) = (-1, 0, 0);
+            (_lift, _liftRisen, _levelled, _blasts) = (-1, 0, 0, 0);
             LeaveLevelStep(room.Session);
         }
 

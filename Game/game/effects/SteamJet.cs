@@ -150,6 +150,7 @@ public partial class SteamJet : Node2D
             visual.Modulate = Colors.White;
             // Switched back on, the next puff is a fresh one.
             _jet.Emitting = _blowing = _knocked = false;
+            (_caughtUp, _thickness, _jet.Position) = (Vector2.Zero, _thick, Vector2.Zero);
             return;
         }
 
