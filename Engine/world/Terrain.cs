@@ -867,17 +867,19 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
     /// a kind that reveals it, and broken if it carries a kind that breaks it. A block broken goes on standing in the
     /// way until the terrain's own step (<see cref="Step"/>), which comes after the player has moved: what struck it
     /// earlier in the update, a shot or a burst, has not opened it to that update's moves. A hit that opens the way
-    /// <paramref name="atOnce"/> leaves nothing standing, as what a body breaks by moving into it does. Returns the
-    /// blocks broken.
+    /// <paramref name="atOnce"/> leaves nothing standing, as what a body breaks by moving into it does. Where
+    /// <paramref name="breaks"/> says no of a block's type, the hit does not break it though its kinds would, and raises
+    /// nothing for it. Returns the blocks broken.
     /// </summary>
-    public IReadOnlyList<Block> TakeHit(Hit hit, PixelRect area, bool atOnce = false)
+    public IReadOnlyList<Block> TakeHit(Hit hit, PixelRect area, bool atOnce = false, Func<BlockType, bool>? breaks = null)
     {
         var broken = new List<Block>();
         foreach (Block block in BlocksIn(area))
         {
+            bool breaking = hit.CarriesAny(block.Type.BrokenBy) && (breaks?.Invoke(block.Type) ?? true);
             // A block reacts by a room object it raises, which takes one of the room's places: with none free it does
             // not react at all.
-            bool reacts = (block.Hidden && hit.CarriesAny(block.Type.HiddenUntil)) || hit.CarriesAny(block.Type.BrokenBy);
+            bool reacts = (block.Hidden && hit.CarriesAny(block.Type.HiddenUntil)) || breaking;
             if (reacts && !Places.TakeFor(block))
                 continue;
             // A block uncovered and left standing looks different from then on, as one broken does.
@@ -887,7 +889,7 @@ public partial class Terrain : Node2D, ITerrainShape, Ui.IRecoloured
                 _changedSinceShown.UnionWith(TilesOf(block.Rect));
             }
 
-            if (hit.CarriesAny(block.Type.BrokenBy))
+            if (breaking)
             {
                 block.Break(standsYet: !atOnce);
                 NoteBroken(block, hit);

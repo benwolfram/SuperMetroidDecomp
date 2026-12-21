@@ -201,6 +201,53 @@ public sealed class ReduxPhysicsChecks
             Expect.True(play.Samus.Decides(Decisions.HeavySpikesHurtUnpowered), "on, they hurt");
     }
 
+    /// <summary>
+    /// A wall jump's screw attack, held toward a column of bomb blocks, breaks through them under Redux; on the
+    /// cartridge it stops at them, as its bomb block breaks only to a spin jump's screw attack ($84:CE83), which breaks
+    /// through them either way.
+    /// </summary>
+    [Check]
+    public void UnderReduxAWallJumpsScrewAttackBreaksBombBlocks()
+    {
+        Expect.False(BreaksBombBlocks(wallJump: true, redux: false), "on the cartridge a wall jump's screw attack breaks no bomb block");
+        Expect.True(BreaksBombBlocks(wallJump: true, redux: true), "under Redux a wall jump's screw attack breaks one");
+        Expect.True(BreaksBombBlocks(wallJump: false, redux: false), "on the cartridge a spin jump's screw attack breaks one");
+        Expect.True(BreaksBombBlocks(wallJump: false, redux: true), "and under Redux");
+    }
+
+    /// <summary>
+    /// Whether her screw attack, in a wall jump or a spin jump begun in the air and held toward a column of bomb blocks
+    /// beside her, breaks one of them within <see cref="Most"/> updates.
+    /// </summary>
+    private static bool BreaksBombBlocks(bool wallJump, bool redux)
+    {
+        var rows = new string[32];
+        for (int row = 0; row < 32; row++)
+            rows[row] = string.Concat(Enumerable.Range(0, 32).Select(column => row == 31 ? '#' : column == 14 ? 'B' : '.'));
+        var room = new GlitchRoom($"redux_bomb_blocks_{wallJump}_{redux}", rows)
+        {
+            Tiles = new Dictionary<char, Dictionary<string, object>>
+            {
+                ['B'] = new() { ["kind"] = "block", ["block"] = "blocks/bomb_block_respawning_break1x1.json" },
+            },
+        };
+        using var play = redux ? Play(room, PixelPosition.FromWhole(192, 300), Profile) : Play(room, PixelPosition.FromWhole(192, 300));
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.ScrewAttack);
+        samus.ChangeState(wallJump ? new WallJumpingState() : new SpinJumpingState());
+        play.HoldAlready(GameAction.Jump);
+        var column = new PixelRect(14 * 16, 0, 16, 31 * 16);
+        int blocks = play.Room.Terrain.BlocksIn(column).Count;
+        for (int update = 0; update < Most && samus.State is WallJumpingState or SpinJumpingState; update++)
+        {
+            play.Step(GameAction.Jump, GameAction.Right);
+            if (play.Room.Terrain.BlocksIn(column).Count < blocks)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Her launch speeds with a dash of 3.75 pixels: a jump's and a wall jump's, the speed booster off and on.</summary>
     private static (Pixels Plain, Pixels Boosted, Pixels Wall, Pixels BoostedWall) Launches(bool profile)
     {

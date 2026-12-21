@@ -276,8 +276,13 @@ The game's own repository's [`Mods`](../Mods) folder holds three:
   **Door Speed**, its **Message Boxes**, its **Equipment Page**, its **Clear Time**, its **Item
   Sounds**, its **Fireflea X-ray**, its **Power Bomb Reveal**, its **Missile Station**, its **Save Refill**, its **Skip
   Ceres**, its **Tourian Doors**, its **Enemy Drops**, its **Quicksand**, its **Spazer + Plasma** and its **Reserve
-  Tanks**, each a folder of data files that give only the values Redux changes. One-Shot Doors gives each red door cap's
-  `health` as 1 (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
+  Tanks**, each a folder of data files that give only the values Redux changes. Physics, from game version 2.1.0,
+  answers the decision `body_attack_breaks_bomb_blocks` yes (`decisions.json`): a bomb block breaks to her body whenever
+  it is an attack of the speed booster, the shinespark or the screw attack, a wall jump's screw attack among them, as
+  Redux's does ($84:CE83); the cartridge's breaks only to a spin jump's screw attack, a shinespark or the speed
+  booster's full count, so a wall jump's screw attack stops at it. Under it a boost at full count whose movement steps
+  no dash, standing or falling, breaks none. One-Shot Doors gives each red door cap's `health` as 1
+  (`objects/door_cap_red_<side>.json`), so one missile opens it. Weapon Tuning gives her bomb spread's
   fuses and throws, and, from game version 2.1.0, the beam's `charge_updates` and her `charge_pulse_updates`
   as 44, each beam variant's own `speed` and `diagonal_speed` (`samus/weapons/beam.json`) and the ice special attack's
   circle, `ice_special_attack_circle_radius` 96 and `ice_special_attack_circle_hold_updates` 1 (`samus/samus.json`).

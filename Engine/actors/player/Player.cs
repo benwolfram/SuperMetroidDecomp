@@ -2695,7 +2695,7 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
         foreach (BodyPower power in _bodyPowers)
         {
             if (power.ClearsWay)
-                Room.Terrain.TakeHit(power.Hit with { Source = this }, way, atOnce: true);
+                Room.Terrain.TakeHit(power.Hit with { Source = this }, way, atOnce: true, breaks: type => BodyBreaks(power, type));
         }
     }
 
@@ -2864,9 +2864,18 @@ public abstract partial class Player : Node2D, IRoomEntity, IHittable
             foreach ((IHittable target, Collider _, HitResult result) in Room.DeliverHit(hit, reach, from: this, landsOn: target => target is not Enemy and not Projectile))
                 OnBodyPowerLanded(power, target, result);
 
-            Room.Terrain.TakeHit(hit, reach, atOnce: true);
+            Room.Terrain.TakeHit(hit, reach, atOnce: true, breaks: type => BodyBreaks(power, type));
         }
     }
+
+    /// <summary>
+    /// Whether the hit of <paramref name="power"/>, delivered by the body to the terrain, breaks a block of
+    /// <paramref name="type"/> that its kinds break. The engine's player breaks every one; a game's may spare some by
+    /// how the body is as it meets them.
+    /// </summary>
+    /// <param name="power">The body power whose hit it is.</param>
+    /// <param name="type">The type of the block the hit's kinds break.</param>
+    protected virtual bool BodyBreaks(BodyPower power, BlockType type) => true;
 
     /// <summary>Called each time an active body power's hit has been delivered to something, with what became of it. The engine's player does nothing.</summary>
     /// <param name="power">The power whose hit it was.</param>

@@ -6,6 +6,7 @@
   "jump_gathers_unheard": true,
   "wall_jump_steered": true,
   "wall_jump_strikes_at_once": true,
+  "body_attack_breaks_bomb_blocks": true,
   "safety_outlasts_attack": true,
   "heavy_spikes_hurt_unpowered": true,
   "boost_paced_by_stage": true,
