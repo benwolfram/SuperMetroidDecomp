@@ -55,6 +55,21 @@ public sealed class ModRepositoryChecks
         Expect.Equal("main", ModRepository.ProjectBranch(null), "a developer's build");
     }
 
+    /// <summary>
+    /// A mod installed by a game before 2.1.0, whose manifest gives no revision, is offered the repository's as an update,
+    /// which MOD ERROR offers where that mod stops play (#5389); one at the repository's revision is not.
+    /// </summary>
+    [Check]
+    public void AModInstalledWithNoRevisionIsOfferedTheRepositorys()
+    {
+        using var play = new GameModsChecks.ModPlay();
+        var offered = new RepositoryMod("tree", "commit", new Rebirth.Values.ModManifestData { Id = "older", Name = "Older", Revision = 3 });
+        play.Install("older", static _ => { });
+        Expect.True(offered.Updates(play.Mods.Find("older")), "one with no revision is updated");
+        play.Install("older", static _ => { }, "\"revision\": 3");
+        Expect.False(offered.Updates(play.Mods.Find("older")), "one at the same revision is not");
+    }
+
     /// <summary>A file downloaded is never taken as Git LFS's pointer to one.</summary>
     [Check]
     public void APointerOfGitLfsIsRefused()

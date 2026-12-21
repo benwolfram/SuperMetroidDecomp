@@ -72,7 +72,8 @@ there is so in every game. A game saved in a room that only a mod gives needs th
 ## When a mod is wrong
 
 If something in a mod is wrong, play stops as the game comes to it, on a screen that says which mod, which file and what. **TITLE**
-goes to the title and **MODS** to the mod's page. Its maker will want to know what the screen says.
+goes to the title and **MODS** to the mod's page. If the mod's repository has an update of it, **UPDATE** installs it. Its
+maker will want to know what the screen says.
 
 A mod may have code. It cannot reach your files, the network or other mods. If it goes on without end, the game says so, and
 Escape, a controller's Start or a touch on the screen stops it.
