@@ -8,7 +8,7 @@ namespace Game.Tools;
 /// <summary>
 /// The showcase of the look's settings, as the recorder plays it: the game begins as it does when switched on for the
 /// first time, playing as the game does, not held to the cartridge's (TAS SYNC off), its title's opening plays to the title at rest, and a script then goes into the options and shows the
-/// graphics page's lighting: the 3D effects switched off and on again, the darkness taken down from where it starts to
+/// graphics' lighting page: the 3D effects switched off and on again, the darkness taken down from where it starts to
 /// none, up to its most and back to where it started; it leaves the options for the title, chooses to play, takes the first saved game, which is empty, shows
 /// the difficulty HARD and takes NORMAL, and then presses A (jump and confirm) every half second through the new
 /// game's opening. Its last update to record is the first the game is played on, the new game begun.
@@ -70,8 +70,10 @@ public sealed class ShowcasePlay : UnattendedPlay
             {
                 // The title at rest: SETTINGS, taken by the game's own X.
                 new(null, Enter, TitleAtRest, Data.Controls.X),
-                // The options at home: GRAPHICS opened, its rows ENABLE LIGHTS, DARKNESS, VISOR LIGHT and 3D EFFECTS.
+                // The options at home: GRAPHICS opened, and its first row, LIGHTING, whose own rows are ENABLE LIGHTS,
+                // DARKNESS, VISOR LIGHT and 3D EFFECTS.
                 new(GameAction.Confirm, Enter, InOptions),
+                new(GameAction.Confirm, Enter, Any),
                 new(GameAction.MenuDown, Enter, Any),
                 new(GameAction.MenuDown, Pause, Any),
                 new(GameAction.MenuDown, Pause, Any),
@@ -88,8 +90,10 @@ public sealed class ShowcasePlay : UnattendedPlay
             presses.AddRange(Notches(GameAction.MenuLeft, Most - Started, Look));
             presses.AddRange(
             [
-                // Back to the list of pages, out of the settings to the title, Start pressed, and the first saved game.
+                // Back to GRAPHICS, to the list of pages, out of the settings to the title, Start pressed, and the first
+                // saved game.
                 new(GameAction.Cancel, Look, Any),
+                new(GameAction.Cancel, Pause, Any),
                 new(GameAction.Cancel, Pause, Any),
                 new(GameAction.Confirm, Pause, TitleAtRest),
                 new(GameAction.Confirm, Enter, InSavedGames),

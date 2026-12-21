@@ -216,7 +216,7 @@ public sealed class GlFrameReader
         _bindTexture(GlTexture2D, (uint)boundTexture);
         _activeTexture(unit);
         if (width[0] != _size.X || height[0] != _size.Y)
-            throw new InvalidDataException($"The window drew a frame of {width[0]} by {height[0]}, not the recording's {_size.X} by {_size.Y}; is the screen too small for it?");
+            throw new InvalidDataException($"The window drew a frame of {width[0]} by {height[0]}, not the recording's {_size.X} by {_size.Y}");
         if (format[0] != GlRgb10A2)
             throw new InvalidDataException($"The window's frames are kept in OpenGL's format 0x{format[0]:X}, not the ten bits a colour (GL_RGB10_A2) they are read as.");
 

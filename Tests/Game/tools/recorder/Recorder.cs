@@ -19,14 +19,21 @@ namespace Game.Tools;
 /// attract sequence after its first N demos; or <c>--ending true</c> to record the ending by itself; or <c>--showcase true</c> to record the showcase of the look's settings (<see cref="ShowcasePlay"/>); <c>--overlay true</c> to show over the picture, to find a moment of the
 /// video by, its frame, the game's update, where in the movie it is and the room in play (or, where there is none, the
 /// mode in control); and optionally <c>--timeline</c> a CSV file to write a row to once a second of how long the frames
-/// took and the lights in the scene (<see cref="LightCensus"/>). The window is made the recording's size, 1920 by 1080,
-/// without a frame and at its screen's corner, so a screen of just that size holds it whole; and the game run a fixed sixtieth of a second a frame (Godot's <c>--fixed-fps 60</c>).
+/// took and the lights in the scene (<see cref="LightCensus"/>). The game is drawn in a window of its own within the
+/// program's (<see cref="_display"/>), always the recording's size, 1920 by 1080; and run a fixed sixtieth of a second a frame (Godot's <c>--fixed-fps 60</c>).
 /// It ends with 0 once the recording is written, and 1 on an error, which it prints in full.
 /// </remarks>
 public partial class Recorder : Node
 {
     /// <summary>The size of the recording, and of the window it is drawn in.</summary>
     private static readonly Vector2I Size = new(1920, 1080);
+
+    /// <summary>
+    /// The window the game is played and recorded in: one Godot draws within the program's own, which Windows knows
+    /// nothing of. The program's own window Windows resizes when the display changes (a Remote Desktop client turned on
+    /// its side), and Godot then draws it in another texture: a recording of it was the one frame from then on.
+    /// </summary>
+    private readonly Window _display = new() { Name = "Display", Borderless = true, Size = Size };
 
     private IRecordedPlay? _play;
     private Recording? _recording;
@@ -47,26 +54,33 @@ public partial class Recorder : Node
             // Drawn as fast as it can be: never held to the display's refresh.
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
 
-            // The window is the recording's size whatever the screen leaves room for: without a frame, Windows keeps a window
-            // whole on a screen no bigger than it, where a framed one is shrunk to fit beneath its title bar.
-            DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.Borderless, true);
-            DisplayServer.WindowSetPosition(DisplayServer.ScreenGetPosition(DisplayServer.WindowGetCurrentScreen()));
-            DisplayServer.WindowSetSize(Size);
+            // The game's window shows as the program's own does, by the project's settings, which Godot gives that one alone.
+            Window program = GetWindow();
+            program.GuiEmbedSubwindows = true;
+            _display.ContentScaleMode = program.ContentScaleMode;
+            _display.ContentScaleAspect = program.ContentScaleAspect;
+            _display.ContentScaleStretch = program.ContentScaleStretch;
+            _display.CanvasItemDefaultTextureFilter = program.CanvasItemDefaultTextureFilter;
+            _display.CanvasItemDefaultTextureRepeat = program.CanvasItemDefaultTextureRepeat;
+            // Unstretched itself, or Godot would draw the window within it larger by as much as it is stretched.
+            program.ContentScaleMode = Window.ContentScaleModeEnum.Disabled;
+            AddChild(_display);
 
             var sinks = new List<IFrameSink>();
             if (arguments.Video is { } video)
                 sinks.Add(new FfmpegVideo(arguments.Ffmpeg ?? throw new ArgumentException("No --ffmpeg was given."), video, Size, Recording.FramesPerSecond));
             if (arguments.Hashes is { } hashes)
                 sinks.Add(new FrameHashes(hashes));
-            _recording = new Recording(GetViewport(), Size, sinks, arguments.Sound);
-            _play = arguments.Movie is { } movie ? new MoviePlay(this, _recording.Sound, movie, arguments.Until, arguments.Look)
-                : arguments.Ending ? new EndingPlay(this, _recording.Sound, arguments.Look)
-                : arguments.Showcase ? new ShowcasePlay(this, _recording.Sound, arguments.Look)
-                : new AttractPlay(this, _recording.Sound, arguments.Demos, arguments.Look);
+            _recording = new Recording(_display, Size, sinks, arguments.Sound);
+            _play = arguments.Movie is { } movie ? new MoviePlay(_display, _recording.Sound, movie, arguments.Until, arguments.Look)
+                : arguments.Ending ? new EndingPlay(_display, _recording.Sound, arguments.Look)
+                : arguments.Showcase ? new ShowcasePlay(_display, _recording.Sound, arguments.Look)
+                : new AttractPlay(_display, _recording.Sound, arguments.Demos, arguments.Look);
             if (arguments.Overlay)
                 _overlay = AddOverlay();
             if (arguments.Timeline is { } timeline)
                 _census = new LightCensus(this, timeline);
+            RenderingServer.FramePreDraw += Stretch;
             RenderingServer.FramePostDraw += Drawn;
         }
         catch (Exception exception)
@@ -97,6 +111,13 @@ public partial class Recorder : Node
         }
     }
 
+    /// <summary>
+    /// Has the game's window drawn stretched as its content is to be: Godot (4.7, <c>Window::_update_viewport_size</c>) gives
+    /// a window drawn within another the outer one's stretch in place of its own each time it is laid out.
+    /// </summary>
+    private void Stretch() =>
+        RenderingServer.ViewportSetGlobalCanvasTransform(_display.GetViewportRid(), _display.GetStretchTransform() * _display.GlobalCanvasTransform);
+
     /// <summary>Records the frame just drawn; after the last update's, ends the recording and the program.</summary>
     private void Drawn()
     {
@@ -107,6 +128,7 @@ public partial class Recorder : Node
             _recording.Drawn();
             if (!_playedAll)
                 return;
+            RenderingServer.FramePreDraw -= Stretch;
             RenderingServer.FramePostDraw -= Drawn;
             GD.Print(_recording.Finish());
             _index.Write(_indexFile ?? throw new InvalidOperationException("No index file was given."));
@@ -134,7 +156,7 @@ public partial class Recorder : Node
             LabelSettings = new LabelSettings { FontSize = 8, FontColor = Colors.White, OutlineSize = 2, OutlineColor = Colors.Black },
         };
         layer.AddChild(label);
-        AddChild(layer);
+        _display.AddChild(layer);
         return label;
     }
 
@@ -147,6 +169,7 @@ public partial class Recorder : Node
     private void Fail(Exception exception)
     {
         GD.PrintErr(exception.ToString());
+        RenderingServer.FramePreDraw -= Stretch;
         RenderingServer.FramePostDraw -= Drawn;
         _recording = null;
         SetPhysicsProcess(false);

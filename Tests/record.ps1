@@ -102,8 +102,8 @@ try {
     $index = [IO.Path]::ChangeExtension($Out, '.rooms.json')
 
     # A fixed sixtieth of a second a frame, however long each takes to draw: the game runs one update a frame, and the
-    # recording keeps its pictures and sound in step. The window is the recording's size.
-    $arguments = @('--path', "`"$(Join-Path $PSScriptRoot 'Windows')`"", '--resolution', '1920x1080', '--fixed-fps', '60', '--disable-vsync',
+    # recording keeps its pictures and sound in step. The recorder draws the game at the recording's size itself.
+    $arguments = @('--path', "`"$(Join-Path $PSScriptRoot 'Windows')`"", '--fixed-fps', '60', '--disable-vsync',
         'res://game_tests/tools/recorder/recorder.tscn')
     if ($RenderingDriver) { $arguments += @('--rendering-driver', $RenderingDriver) }
     $arguments += @('--', '--index', "`"$index`"", '--overlay', "$(-not ($Clean -or $Hashes))".ToLowerInvariant())
