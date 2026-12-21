@@ -308,8 +308,8 @@ public partial class Hud : GameHud
         Player samus = room.Player;
         Inventory inventory = samus.Inventory;
         DisplaySettings shown = session.Configuration.Get<DisplaySettings>();
-        (HudStyle style, ReadoutSize weapon) = (shown.HudStyle, shown.ReadoutShown);
-        bool classic = style == HudStyle.Classic, readout = !classic && weapon != ReadoutSize.Off;
+        (HudStyle style, ReadoutSize weapon) = (shown.HudStyle, shown.WeaponReadout);
+        bool classic = style == HudStyle.Classic, readout = !classic && shown.ShowsReadout;
         HudStylesData styles = _styles ??= StylesOf(content);
         ReadoutLook look = _look ??= ReadoutLook.Read(content);
         var drawing = new HudDrawing { Edge = new Color(styles.Edge) };
@@ -758,9 +758,6 @@ public partial class Hud : GameHud
     private long _readoutFrame = long.MinValue, _readoutHurt = long.MinValue / 2;
     private readonly AreaControl _readoutControl = new() { Name = "ReadoutControl", Presses = new HashSet<GameAction> { Actions.ItemSelect }, Visible = false };
 
-    /// <summary>The channels of the readout's own sounds, one each, so that a tick does not cut off a count coming to nought.</summary>
-    private const string TickChannel = "hud_count_tick", EmptiedChannel = "hud_count_emptied";
-
     /// <summary>
     /// Has the readouts read play, where it <paramref name="steps"/>, and draws them: her energy at the top left, and what
     /// she has selected at the bottom right, at the size <paramref name="weapon"/> sets, <paramref name="visorInset"/> further in on the visor, clear of the touch controls. Gives the
@@ -782,11 +779,7 @@ public partial class Hud : GameHud
             // A hit flashes her figures, once; energy lost any other way does not.
             _energyReadout.Step(samus.HurtAt != _readoutHurt && session.Clock.Updates - samus.HurtAt <= 1);
             _readoutHurt = samus.HurtAt;
-            ReadoutCues cues = _readout.Step(ReadingOf(samus, selected));
-            if (cues.HasFlag(ReadoutCues.Emptied))
-                session.Sounds.PlayMade(EmptiedChannel, session.Content.LoadSound(look.Data.EmptiedSound));
-            if (cues.HasFlag(ReadoutCues.Tick))
-                session.Sounds.PlayMade(TickChannel, session.Content.LoadSound(look.Data.TickSound));
+            _readout.Step(ReadingOf(samus, selected));
         }
 
         _readout.Draw(drawing, look, place.Position, scale, inventory.Can, VisorOptics.Moves(session.Configuration));

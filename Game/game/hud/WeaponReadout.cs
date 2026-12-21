@@ -187,19 +187,6 @@ public readonly record struct ReadoutInput(
     string Selected, IReadOnlyList<string> Ring, IReadOnlyDictionary<string, (int Amount, int Capacity)> Ammo, IReadOnlyDictionary<string, string> Fires,
     (int Count, string Last) Firings, float Charge, bool InUse);
 
-/// <summary>The sounds the readout asks for in an update.</summary>
-[Flags]
-public enum ReadoutCues
-{
-    None = 0,
-
-    /// <summary>A step of a count climbing.</summary>
-    Tick = 1,
-
-    /// <summary>A count reaching nought.</summary>
-    Emptied = 2,
-}
-
 /// <summary>
 /// The weapon readout: one column at the bottom right that shows what she has selected and steps as Select steps.
 /// From the top: the item's picture, its count (or a sign for one that needs none), a meter, and a dot for each thing Select
@@ -246,15 +233,14 @@ public sealed class WeaponReadout
         return _climbs.TryGetValue(item, out var climb) ? WeaponReadoutRules.Climbing(climb.From, amount, _updates - climb.At) : amount;
     }
 
-    /// <summary>Reads play for an update, and gives the sounds that asks for.</summary>
-    public ReadoutCues Step(ReadoutInput input)
+    /// <summary>Reads play for an update.</summary>
+    public void Step(ReadoutInput input)
     {
         _updates++;
-        var cues = ReadoutCues.None;
         if (_last is not { } last)
         {
             (_last, _shown) = (input, input.Selected);
-            return cues;
+            return;
         }
 
         foreach ((string item, (int amount, int capacity)) in input.Ammo)
@@ -268,7 +254,6 @@ public sealed class WeaponReadout
             if (amount <= 0 && before.Amount > 0)
             {
                 _emptied = (item, _updates);
-                cues |= ReadoutCues.Emptied;
                 // The last of what she had selected puts it away: its nought shows a while before the beam does.
                 if (last.Selected == item && input.Selected != item)
                     _awayUntil = _updates + PutAwayUpdates;
@@ -282,9 +267,6 @@ public sealed class WeaponReadout
             if (_updates - climb.At >= WeaponReadoutRules.ClimbUpdates(climb.From, to))
                 _climbs.Remove(item);
         }
-        if (_climbs.Count > 0 && _updates % 4 == 0)
-            cues |= ReadoutCues.Tick;
-
         // A choice made while the nought shows ends it at once.
         if (input.Selected != last.Selected && last.Firings.Count == input.Firings.Count)
             _awayUntil = -1;
@@ -304,7 +286,6 @@ public sealed class WeaponReadout
         }
         _usedAt = input.InUse ? _usedAt < 0 ? _updates : _usedAt : -1;
         _last = input;
-        return cues;
 
         int ShownCountBefore(string item, int amount) =>
             _climbs.TryGetValue(item, out var climb) ? WeaponReadoutRules.Climbing(climb.From, Math.Max(0, amount), _updates - 1 - climb.At) : Math.Max(0, amount);

@@ -51,10 +51,4 @@ public sealed partial class WeaponReadoutData
 
     /// <summary>The colour of what they do not.</summary>
     public string EmptyReserve { get; set; } = "";
-
-    /// <summary>The sound of a count climbing.</summary>
-    public string TickSound { get; set; } = "";
-
-    /// <summary>The sound of a count coming to nought.</summary>
-    public string EmptiedSound { get; set; } = "";
 }

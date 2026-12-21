@@ -1311,8 +1311,6 @@ What the weapon readout and the energy display are drawn with, in the HUD styles
 | `hurt` | text | The colour her energy turns as she is hit. |
 | `reserve` | text | The colour of what the reserve tanks hold. |
 | `empty_reserve` | text | The colour of what they do not. |
-| `tick_sound` | text | The sound of a count climbing. |
-| `emptied_sound` | text | The sound of a count coming to nought. |
 
 ## WordedPictureData
 

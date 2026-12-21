@@ -143,8 +143,7 @@ public sealed class WeaponReadoutChecks
         var readout = new WeaponReadout();
         readout.Step(Input(Amounts.Missiles, 1));
         // The last missile fires and the game puts missiles away at once.
-        ReadoutCues cues = readout.Step(Input("", 0, firings: 1));
-        Expect.True(cues.HasFlag(ReadoutCues.Emptied));
+        readout.Step(Input("", 0, firings: 1));
         Expect.Equal(Amounts.Missiles, readout.Shown);
         for (int update = 1; update < WeaponReadout.PutAwayUpdates; update++)
             readout.Step(Input("", 0, firings: 1));
@@ -201,9 +200,9 @@ public sealed class WeaponReadoutChecks
         play.Samus.Inventory.SetCapacity(Amounts.Missiles, 10);
         GameHud hud = (play.Session.Mode as PlayingMode ?? throw new CheckFailedException("The game is not in play.")).Hud
             ?? throw new CheckFailedException("Play shows no HUD.");
-        (bool Readout, Vector2 Size, bool Items) Shown(HudStyle style, ReadoutSize weapon)
+        (bool Readout, Vector2 Size, bool Items) Shown(HudStyle style, ReadoutSize weapon, WeaponSelectStyle select = WeaponSelectStyle.Modern)
         {
-            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = style, WeaponReadout = weapon });
+            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = style, WeaponReadout = weapon, WeaponSelect = select });
             play.Steps(2);
             var readout = hud.GetNode<Control>("ReadoutControl");
             if (readout.Visible)
@@ -218,8 +217,8 @@ public sealed class WeaponReadoutChecks
         (bool Readout, Vector2 Size, bool Items) large = Shown(HudStyle.Floating, ReadoutSize.Large);
         Expect.True(large.Readout && !large.Items, "LARGE shows the readout and not the strip's items");
         Expect.Equal(small.Size * 2, large.Size);
-        (bool Readout, Vector2 _, bool Items) off = Shown(HudStyle.Floating, ReadoutSize.Off);
-        Expect.True(!off.Readout && off.Items, "OFF shows the strip's items and no readout");
+        (bool Readout, Vector2 _, bool Items) off = Shown(HudStyle.Floating, ReadoutSize.Small, WeaponSelectStyle.Classic);
+        Expect.True(!off.Readout && off.Items, "WEAPON SELECT CLASSIC shows the strip's items and no readout");
         (bool Readout, Vector2 _, bool Items) classic = Shown(HudStyle.Classic, ReadoutSize.Large);
         Expect.True(!classic.Readout && classic.Items, "CLASSIC shows the strip's items and no readout");
     }
@@ -250,7 +249,7 @@ public sealed class WeaponReadoutChecks
 
     /// <summary>
     /// In VISOR the escape's countdown is in place from its first frame: at the top of the display's middle with the
-    /// readout shown, at either size, and with WEAPON OFF, whose items lie there, clear of them and under the map.
+    /// readout shown, at either size, and with WEAPON SELECT CLASSIC, whose items lie there, clear of them and under the map.
     /// </summary>
     [Check]
     public void TheCountdownIsClearOfTheStripsItemsWhateverWeaponIsSet()
@@ -261,9 +260,9 @@ public sealed class WeaponReadoutChecks
             ?? throw new CheckFailedException("Play shows no HUD.");
         play.Session.Service<Escape>().Begin(18000);
 
-        Vector2 Placed(ReadoutSize weapon)
+        Vector2 Placed(ReadoutSize weapon, WeaponSelectStyle select = WeaponSelectStyle.Modern)
         {
-            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Visor, WeaponReadout = weapon });
+            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Visor, WeaponReadout = weapon, WeaponSelect = select });
             play.Steps(2);
             Node2D timer = hud.FindChild("Timer", true, false) as Node2D ?? throw new CheckFailedException("The HUD shows no countdown.");
             Expect.True(timer.IsVisibleInTree(), $"the countdown shows with WEAPON {weapon}");
@@ -274,11 +273,11 @@ public sealed class WeaponReadoutChecks
         Vector2 small = Placed(ReadoutSize.Small);
         Expect.Equal(middle, small.X);
         Expect.Equal(small, Placed(ReadoutSize.Large));
-        // With WEAPON OFF its area, from 20 pixels above its place, lies under the strip's items and the map, its light
-        // (6 pixels larger) clear of theirs.
-        Vector2 off = Placed(ReadoutSize.Off);
+        // With WEAPON SELECT CLASSIC its area, from 20 pixels above its place, lies under the strip's items and the map, its
+        // light (6 pixels larger) clear of theirs.
+        Vector2 off = Placed(ReadoutSize.Small, WeaponSelectStyle.Classic);
         Control missiles = hud.GetNode<Control>($"{Amounts.Missiles}Control");
-        Expect.True(missiles.Visible, "WEAPON OFF shows the strip's items");
+        Expect.True(missiles.Visible, "WEAPON SELECT CLASSIC shows the strip's items");
         Expect.True(off.Y - 20 - 6 >= 32 + 6, $"the countdown at {off} lies under the strip");
         Expect.True(off.X > middle, $"the countdown at {off} lies toward the map");
     }
@@ -304,7 +303,7 @@ public sealed class WeaponReadoutChecks
 
         Expect.False(ItemsShown(modern: true), "with WEAPON SELECT MODERN the readout shows the items, not the strip");
         Expect.True(ItemsShown(modern: false), "with CLASSIC the strip's items show");
-        Expect.Equal(ReadoutSize.Off, play.Session.Configuration.Get<DisplaySettings>().ReadoutShown);
+        Expect.False(play.Session.Configuration.Get<DisplaySettings>().ShowsReadout, "with CLASSIC no readout is shown");
     }
 
     [Check]

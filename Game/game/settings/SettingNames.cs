@@ -56,6 +56,12 @@ public static class SettingNames
     /// <summary>What was written "off" for none, which the configuration holds as no value.</summary>
     private const string Off = "off";
 
+    /// <summary>
+    /// Where the weapon readout's size is kept: its OFF, no readout, is WEAPON SELECT CLASSIC now, the readout keeping its
+    /// default size (#5363).
+    /// </summary>
+    private const string WeaponReadoutKey = nameof(DisplaySettings) + ":" + nameof(DisplaySettings.WeaponReadout);
+
     /// <summary>The name and value a touch control's place was kept under, by its scheme and control: <c>touch_place:SCHEME:control</c>.</summary>
     private const string FormerTouchPlace = "touch_place:";
 
@@ -70,6 +76,8 @@ public static class SettingNames
     {
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(value);
+        if ((key == WeaponReadoutKey || key == "weapon_readout") && value.Equals(Off, StringComparison.OrdinalIgnoreCase))
+            return ($"{nameof(DisplaySettings)}:{nameof(DisplaySettings.WeaponSelect)}", nameof(WeaponSelectStyle.Classic).ToUpperInvariant());
         if (Former.TryGetValue(key, out (string Group, string Setting) now))
         {
             if (value == Off && now.Setting is nameof(PlaySettings.EndingTime) or nameof(DisplaySettings.Filter))

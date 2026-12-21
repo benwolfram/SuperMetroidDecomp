@@ -34,9 +34,6 @@ public enum ReadoutSize
 
     /// <summary>Twice that size, for a small screen held in the hand.</summary>
     Large,
-
-    /// <summary>No readout.</summary>
-    Off,
 }
 
 /// <summary>
@@ -165,8 +162,8 @@ public sealed record DisplaySettings
     /// <summary>The weapon readout (#4813) on the HUD styles that are not the cartridge's: small by default.</summary>
     public ReadoutSize WeaponReadout { get; init; } = ReadoutSize.Small;
 
-    /// <summary>The weapon readout as it is shown: at its size with WEAPON SELECT MODERN, and none with CLASSIC.</summary>
-    public ReadoutSize ReadoutShown => WeaponSelect == WeaponSelectStyle.Modern ? WeaponReadout : ReadoutSize.Off;
+    /// <summary>Whether the weapon readout is shown: with WEAPON SELECT MODERN, at its size; with CLASSIC, not at all (#5363).</summary>
+    public bool ShowsReadout => WeaponSelect == WeaponSelectStyle.Modern;
 
     /// <summary>The RetroArch shader preset the picture is drawn through (#4288), by its place in the filters' folder (<see cref="Filters.FilterPresets"/>); none by default.</summary>
     public string? Filter { get; init; }

@@ -54,7 +54,7 @@ public sealed partial class EngineAssetWriter
         ["menu_about_reduced_motion"] = "LESS FLICKER, SHAKE AND SLIDING ON THE TITLE, THE PAUSE SCREEN AND THE HUD.",
         ["menu_about_flashing"] = "SAMUS BLINKS WHEN HURT AND ON ELEVATORS.",
         ["menu_about_hud_style"] = "HOW THE HUD LOOKS. VISOR ALSO CHANGES HOW LONG STATIONS AND GAME OVER TAKE, UNLESS TAS SYNC IS ON.",
-        ["menu_about_weapon_readout"] = "THE SIZE OF THE WEAPON READOUT. OFF SHOWS THE ICONS INSTEAD.",
+        ["menu_about_weapon_readout"] = "THE SIZE OF THE WEAPON READOUT.",
         ["menu_about_aspect_ratio"] = "THE SHAPE OF THE PICTURE.",
         ["menu_about_resolution"] = "THE SIZE OF THE WINDOW.",
         ["menu_about_full_screen"] = "FILL THE WHOLE SCREEN.",
@@ -127,7 +127,6 @@ public sealed partial class EngineAssetWriter
         ["menu_hud_style_visor"] = "VISOR",
         ["menu_weapon_readout_small"] = "SMALL",
         ["menu_weapon_readout_large"] = "LARGE",
-        ["menu_weapon_readout_off"] = "OFF",
         ["menu_reveal_public"] = "PUBLIC",
         ["menu_reveal_secret"] = "SECRET",
 

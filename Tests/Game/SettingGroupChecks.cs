@@ -136,7 +136,9 @@ public sealed class SettingGroupChecks
         Expect.Equal(35, display.Darkness);
         Expect.Equal(DisplaySettings.CartridgeShape, display.AspectRatio);
         Expect.Equal(HudStyle.Classic, display.HudStyle);
-        Expect.Equal(ReadoutSize.Off, display.WeaponReadout);
+        // WEAPON OFF, no readout, is WEAPON SELECT CLASSIC now, the readout at its default size (#5363).
+        Expect.Equal(WeaponSelectStyle.Classic, display.WeaponSelect);
+        Expect.Equal(ReadoutSize.Small, display.WeaponReadout);
         Expect.True(display.Filter is null, "a filter written off is none");
         Expect.True(configuration.Get<PlaySettings>().EndingTime is null, "an ending time written off is none");
         Expect.True(configuration.Get<PlaySettings>().FastDoors, "fast doors");
