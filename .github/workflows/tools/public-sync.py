@@ -2,9 +2,9 @@
 
 The commit holds the tag's files, and goes on top of the public branch named as the branch the tag is on here, so that
 it carries every change since that branch was last synced; a public branch not there yet is started from the public
-commit of the nearest earlier tag, or from the public main. It is tagged there with the same tag, which is what releases
-it: the public repository's own workflows, its main's, put by every sync in place of this one's, build it. See
-docs/releases.md.
+commit of the nearest earlier tag, or from the public main. It is tagged there with the same tag and its message, the
+release notes, which is what releases it: the public repository's own workflows, its main's, put by every sync in place
+of this one's, build it. See docs/releases.md.
 
 Run by .github/workflows/public-sync.yml as: python .github/workflows/tools/public-sync.py TAG, with the public repository as the remote
 `public`, the tag's Git LFS files fetched, and the author given by Git's GIT_AUTHOR_* and GIT_COMMITTER_* variables.
@@ -21,8 +21,9 @@ WORKFLOWS = ".github/workflows"
 AGENTS = "Agents"
 
 
-def git(*args, env=None):
-    return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE, text=True, env=env).stdout.strip()
+def git(*args, env=None, data=None):
+    given = None if data is None else data.encode("utf-8")
+    return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE, env=env, input=given).stdout.decode("utf-8").strip()
 
 
 def has(revision):
@@ -78,6 +79,15 @@ def tree_of(commit):
         return git("write-tree", env=env)
 
 
+def tagged_with_notes(tag, commit):
+    # The tag for the public commit, with the message of this repository's: the release notes, which the public release shows.
+    if git("cat-file", "-t", f"refs/tags/{tag}") != "tag":
+        raise ValueError(f"{tag} carries no release notes: it has no message.")
+    notes = git("cat-file", "tag", f"refs/tags/{tag}").partition("\n\n")[2]
+    tagger = git("var", "GIT_COMMITTER_IDENT")
+    return git("mktag", data=f"object {commit}\ntype commit\ntag {tag}\ntagger {tagger}\n\n{notes}\n")
+
+
 def main():
     tag = sys.argv[1]
     commit = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
@@ -87,12 +97,13 @@ def main():
     branch = branch_of(commit)
     parent = parent_of(branch, commit, tag)
     synced = git("commit-tree", tree_of(commit), "-p", parent, "-m", f"{tag} sync")
+    noted = tagged_with_notes(tag, synced)
     print(f"{tag} ({commit}, on {branch}) is {synced} on the public {branch}, after {parent}.")
     # The Git LFS files the commit's tree points to go first, so that nothing public points to a file not there.
     objects = [line.split()[0] for line in git("lfs", "ls-files", "--long", synced).splitlines()]
     if objects:
         subprocess.run(["git", "lfs", "push", "--object-id", "public", *objects], check=True)
-    subprocess.run(["git", "push", "--atomic", "public", f"{synced}:refs/heads/{branch}", f"{synced}:refs/tags/{tag}"],
+    subprocess.run(["git", "push", "--atomic", "public", f"{synced}:refs/heads/{branch}", f"{noted}:refs/tags/{tag}"],
                    check=True)
 
 

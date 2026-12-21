@@ -22,6 +22,8 @@ jobs:
       - name: Fetch the tag's Git LFS files
         run: |
           set -euo pipefail
+          # The checkout leaves the tag as its bare commit, without its message, which is its release notes.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
           # .lfsconfig leaves the test fixtures out of a fetch; the public repository is given them all.
           git config lfs.fetchexclude ""
           git lfs fetch origin "$GITHUB_REF_NAME"
