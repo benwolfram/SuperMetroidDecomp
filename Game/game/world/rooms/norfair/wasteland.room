@@ -16,6 +16,25 @@
  "player_in_view": [96, 160],
  "view_above_while_rising": 160,
  "things": {
+  "ShownToDisplay0x0": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 0]
+  },
+  "ShownToDisplay0x1": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 256]
+  },
+  "ShownToDisplay0x2": {
+   "kind": "screen_shown_to_display",
+   "at": [0, 512]
+  },
+  "HiddenPowerBombRoom": {
+   "kind": "hidden_area",
+   "hides": [[0, 0, 256, 208]],
+   "reveals": [[16, 48, 224, 144]],
+   "cover_from": [0, 0, 256, 48],
+   "remembered_as": "wasteland_hidden_power_bomb_room"
+  },
   "Terrain": {
    "kind": "terrain",
    "layout_file": "rooms/norfair/wasteland_in_heated_norfair.json"
