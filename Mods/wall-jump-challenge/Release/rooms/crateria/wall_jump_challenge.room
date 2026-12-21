@@ -82,7 +82,17 @@
   "things": {
     "Terrain": {
       "kind": "terrain",
-      "layout_file": "rooms/crateria/wall_jump_challenge_in_tourian.json"
+      "layout_file": "rooms/crateria/wall_jump_challenge_in_tourian.json",
+      "lit_through": [
+        "tiles/unheated_norfair/69.png",
+        "tiles/unheated_norfair/70.png",
+        "tiles/unheated_norfair/71.png",
+        "tiles/unheated_norfair/72.png",
+        "tiles/unheated_norfair/73.png",
+        "tiles/unheated_norfair/100.png",
+        "tiles/unheated_norfair/101.png",
+        "tiles/unheated_norfair/102.png"
+      ]
     },
     "InWallJumpChallenge": {
       "kind": "entry_point",
@@ -109,41 +119,57 @@
     "Refill": {
       "definition": "objects/energy_station.json",
       "at": [
-        400,
-        688
+        208,
+        672
       ],
       "rest_timeline": "objects/wall_jump_refill_rest.json",
       "working_effect": "objects/wall_jump_refill_arm_left.json",
       "working_effect_on_right": "objects/wall_jump_refill_arm_right.json"
     },
-    "WayInRipper": {
+    "LandingRipper": {
       "definition": "enemies/ripper.json",
       "at": [
-        1130,
-        328
+        560,
+        312
       ],
       "speed": 1
     },
-    "CorridorSkree": {
-      "definition": "enemies/skree.json",
+    "WayInWaver": {
+      "definition": "enemies/waver.json",
       "at": [
-        744,
-        395
-      ]
+        1130,
+        236
+      ],
+      "look": "gauntlet_entrance"
     },
-    "LandingSkree": {
-      "definition": "enemies/skree.json",
+    "CorridorPirate": {
+      "definition": "enemies/walking_pirate_grey.json",
       "at": [
-        690,
-        299
-      ]
+        800,
+        416
+      ],
+      "patrol_reach": 24,
+      "laser_speed": 2,
+      "flinches_from_shots": true,
+      "starts_facing": "right"
     },
-    "GallerySkree": {
-      "definition": "enemies/skree.json",
+    "LandingZoomer": {
+      "definition": "enemies/zoomer.json",
+      "at": [
+        672,
+        360
+      ],
+      "crawl_speed": 0.75
+    },
+    "GalleryBoyon": {
+      "definition": "enemies/boyon.json",
       "at": [
         424,
-        331
-      ]
+        408
+      ],
+      "speed_multiplier": 8,
+      "jump_height": 48,
+      "reach": 32
     },
     "TopSkree": {
       "definition": "enemies/skree.json",
@@ -154,15 +180,15 @@
     },
     "Lights": {
       "kind": "colour_effect",
-      "steps_file": "colours/{graphics}/tourian_glowing_arkanoid_blocks_and_red_orbs.json",
-      "effect_name": "tourian_glowing_arkanoid_blocks_and_red_orbs"
+      "steps_file": "colours/wall_jump_lamps.json",
+      "effect_name": "wall_jump_lamps"
     },
     "LightsGlow": {
       "kind": "heat_glow",
       "glows_with": [
         "Lights"
       ],
-      "throw_strength": 60
+      "throw_strength": 70
     },
     "Backdrop": {
       "kind": "backdrop",
