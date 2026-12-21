@@ -371,34 +371,40 @@ public partial class CeresShaft : RoomSequence
         var platform = GetNode(Floor).GetNode<Node2D>("Platform");
         if (_lift++ == 0)
         {
-            // The elevator's middle: the solid ground under her, as far as it runs level each way.
-            int x = samus.Position.X.Whole, y = samus.Position.Y.Whole;
-            while (!Solid(room, x, y))
-                y++;
-            int left = x, right = x;
-            while (Solid(room, left - 1, y) && !Solid(room, left - 1, y - 1))
-                left--;
-            while (Solid(room, right + 1, y) && !Solid(room, right + 1, y - 1))
-                right++;
-            (_liftFrom, _liftMiddle, _platformAt) = (samus.Position.X.Whole, (left + right + 1) / 2, platform.Position);
+            (_liftFrom, _platformAt) = (samus.Position.X.Whole, platform.Position);
             samus.ChangeState(new FacingForwardState());
         }
 
         // While the elevator starts she settles to its middle, easing in and out; then it carries her up, the dock's
-        // platform itself under her, faster as it goes. The platform is the shaft's, so it turns with it as she is shown.
+        // platform itself under her, faster as it goes. The platform is the shaft's, so it turns with it; she is shown
+        // upright where the turn puts her, so she is kept over the platform's middle as it is shown, not the room's.
         const int waits = 24;
-        float settled = Mathf.SmoothStep(0, 1, Math.Min(_lift, waits) / (float)waits);
-        double across = _liftFrom + (_liftMiddle - _liftFrom) * settled;
         int up = _lift > waits ? 1 + (_lift - waits) / 16 : 0;
         _liftRisen += up;
-        samus.Position = new PixelPosition(Pixels.FromNumber(across), samus.Position.Y - Pixels.FromWhole(up));
         platform.Position = _platformAt - new Vector2(0, _liftRisen);
+        var position = new PixelPosition(samus.Position.X, samus.Position.Y - Pixels.FromWhole(up));
+        float shownMiddle = (platform.GetGlobalTransform() * new Vector2(PlatformHalfWidth, 0)).X;
+        double over = shownMiddle;
+        if (room.ShownTurn is { } turn)
+        {
+            // The place across the room that the turn shows at the platform's middle, at her height.
+            int down = position.Y.Whole - turn.Centre.Y.Whole;
+            over = turn.Centre.X.Whole + (shownMiddle - turn.Centre.X.Whole - turn.Moved.X + down * Math.Sin(turn.Radians)) / Math.Cos(turn.Radians);
+        }
+        float settled = Mathf.SmoothStep(0, 1, Math.Min(_lift, waits) / (float)waits);
+        // She is shown to the whole pixel, so she goes to the nearest one, and never back the way she came as she settles.
+        int across = (int)Math.Round(_liftFrom + (over - _liftFrom) * settled), was = position.X.Whole;
+        if (_lift <= waits && Math.Sign(across - was) == -Math.Sign(over - _liftFrom))
+            across = was;
+        samus.Position = new PixelPosition(Pixels.FromWhole(across), position.Y);
     }
 
-    private int _liftFrom, _liftMiddle, _liftRisen;
+    /// <summary>EXPLORATION: half the width of the elevator's platform picture.</summary>
+    private const int PlatformHalfWidth = 16;
+
+    private int _liftFrom, _liftRisen;
     private Vector2 _platformAt;
 
-    private static bool Solid(Room room, int x, int y) => room.Terrain.IsSolidIn(new Engine.Shared.PixelRect(x, y, 1, 1), Engine.Collision.SlopeTreatment.Ignore);
 
     /// <summary>How far the station's countdown has run, from nothing as it begins to one as it runs out; nothing with none running.</summary>
     private static double Strain(Room room)
