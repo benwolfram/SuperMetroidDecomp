@@ -75,6 +75,7 @@ desinstalas ahí vale para todas las partidas. Una partida guardada en una sala 
 
 Si algo de un mod está mal, el juego se detiene al llegar a ello, en una pantalla que dice qué mod, qué archivo y qué pasa. **TITLE**
 lleva al título y **MODS** a la página del mod. A su autor le interesará saber lo que dice la pantalla.
+Si el repositorio del mod tiene una actualización, **UPDATE** la instala.
 
 Un mod puede tener código. No llega a tus archivos, ni a la red, ni a otros mods. Si no acaba nunca, el juego lo dice, y Escape, el
 Start de un mando o un toque en la pantalla lo detiene.

@@ -339,6 +339,8 @@ public sealed partial class EngineAssetWriter
         ["mod_failure_heading"] = "MOD ERROR",
         ["mod_failure_title"] = "TITLE",
         ["mod_failure_line"] = "{file}, LINE {line}",
+        ["mod_failure_unasked"] = "COULDN'T CHECK FOR AN UPDATE.",
+        ["mod_failure_not_updated"] = "COULDN'T UPDATE THE MOD.",
         ["mod_other_api"] = "ITS CODE IS WRITTEN FOR VERSION {api} OF WHAT THE GAME OFFERS MODS. THIS GAME HAS VERSION {offered}.",
         ["mod_needs"] = "IT NEEDS {mod} SWITCHED ON.",
         ["mod_conflicts"] = "IT CANNOT BE SWITCHED ON BESIDE {mod}.",

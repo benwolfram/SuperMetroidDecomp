@@ -242,11 +242,24 @@ public static class ModRepository
     /// <exception cref="InvalidOperationException">The mod names no repository.</exception>
     public static async Task<InstalledMod?> Update(InstalledMods mods, InstalledMod mod, NuGetVersion? running, SceneTree frames, IProgress<double> progress)
     {
+        return await UpdateOf(mod, running, frames) is { } update ? await Install(mods, update, frames, progress) : null;
+    }
+
+    /// <summary>
+    /// The update of <paramref name="mod"/> the repository its manifest names offers, read as a game of version
+    /// <paramref name="running"/> reads it: the mod as the repository has it, where its revision there is later than the one
+    /// installed; null where it is not.
+    /// </summary>
+    /// <exception cref="IOException">GitHub could not be asked, or did not answer.</exception>
+    /// <exception cref="InvalidDataException">The repository offers it no more, or its list is wrong.</exception>
+    /// <exception cref="InvalidOperationException">The mod names no repository.</exception>
+    public static async Task<RepositoryMod?> UpdateOf(InstalledMod mod, NuGetVersion? running, SceneTree frames)
+    {
         ArgumentNullException.ThrowIfNull(mod);
         string repository = mod.Manifest.Source ?? throw new InvalidOperationException($"The mod \"{mod.Id}\" names no repository to update from.");
         RepositoryMod offered = (await List(repository, running, frames)).Mods.FirstOrDefault(each => each.Id == mod.Id)
             ?? throw new InvalidDataException($"{repository} offers no mod \"{mod.Id}\".");
-        return offered.Updates(mod) ? await Install(mods, offered, frames, progress) : null;
+        return offered.Updates(mod) ? offered : null;
     }
 
     /// <summary>Refuses <paramref name="bytes"/>, downloaded as the file at <paramref name="path"/>, where they are the pointer Git LFS leaves in a file's place.</summary>
