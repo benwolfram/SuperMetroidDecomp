@@ -279,6 +279,10 @@ public partial class Samus
     {
         StepHyperBeamColouring();
         string suit = Colours.SuitOf(SuitWorn);
+        // A station's hold, an elevator's ride and a suit's pickup load her suit's colours as they take her ($90:F1AA,
+        // $91:E3F6, $90:F310): what quicksand left on her goes.
+        if (State is UsingStationState or RidingElevatorState or CollectingSuitState)
+            _boostColoursLeft = false;
         if (State is CollectingSuitState)
         {
             Colours.ShowSuit(suit);
@@ -306,6 +310,8 @@ public partial class Samus
 
         string shown = appearing ?? drained ?? drain ?? hurt ?? loaded ?? shot ?? pulse ?? (holds ? kept : suit);
         Colours.ShowSuit(shown);
+        // Anything else that colours her ends what quicksand left on her.
+        _boostColoursLeft &= appearing is null && drained is null && drain is null && hurt is null && loaded is null && shot is null && pulse is null && !IsBoosting;
         bool pseudoScrew = pulse is not null && Power(HitKinds.ChargedSpin) is { IsActive: true };
         StepCrystalFlashColouring();
         // The screw attack's energy shines as the shinespark's does, and lights what is about her.
@@ -340,7 +346,17 @@ public partial class Samus
     /// pause, and a change of what she has selected that drops her charge. What glowed on her is gone, and a glow that
     /// keeps her colours as they are keeps the suit's.
     /// </summary>
-    private void ShowSuitColours() => Colours.ShowSuit(Colours.SuitOf(SuitWorn));
+    private void ShowSuitColours()
+    {
+        Colours.ShowSuit(Colours.SuitOf(SuitWorn));
+        _boostColoursLeft = false;
+    }
+
+    /// <summary>
+    /// Whether quicksand ended her boost and nothing has loaded her suit's colours since: with no boost the cartridge's
+    /// handler keeps her colours as they are ($91:D9B2), so she shows the boost's until something puts others on her.
+    /// </summary>
+    private bool _boostColoursLeft;
 
     /// <summary>
     /// The colouring a drained Samus shows while she glows: the hyper beam's colourings, one for each step of her
@@ -419,7 +435,10 @@ public partial class Samus
         bool screwOn = Inventory.Can(Abilities.ScrewAttack);
         bool spinScrews = State is SpinJumpingState && screwOn;
         if (!spinScrews && State is not WallJumpingState && !IsBoosting)
+        {
+            holds = _boostColoursLeft;
             return null;
+        }
 
         // Under a liquid's surface, her top under it and not her feet, without the gravity suit's colours, her colours
         // stay as they are and nothing moves on ($91:D9B5).

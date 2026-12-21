@@ -74,6 +74,78 @@ public sealed class ReduxQuicksandChecks
     }
 
     /// <summary>
+    /// Running onto the quicksand surface at full boost, she keeps the boost's colours as the sand ends it, with or
+    /// without the option: the surface clears her momentum and her boost's count with no load of her suit's colours
+    /// ($84:B408), and with no boost the cartridge's handler keeps her colours as they are ($91:D9B2). A door's load
+    /// of the room ($91:DEE6) and a pause ($91:E633) put her suit's back, and so does a hurt's flash as it ends: the
+    /// flash's own colours are put on her, and from then on her suit's.
+    /// </summary>
+    [Check]
+    public void QuicksandEndingHerBoostLeavesItsColoursOnHer()
+    {
+        foreach (ProjectMod? mod in new[] { null, Quicksand })
+        {
+            string with = mod is null ? "without the option" : "with the option";
+            foreach (string after in new[] { "a door", "a hurt", "a pause" })
+            {
+                using GlitchPlay play = BoostIntoQuicksand(mod, out string boosted);
+                Samus samus = play.Samus;
+                var shown = new List<string> { samus.Colours.Suit };
+                for (int update = 0; update < 30; update++)
+                {
+                    play.Step(GameAction.Right);
+                    shown.Add(samus.Colours.Suit);
+                }
+
+                Expect.Equal(string.Join(" ", Enumerable.Repeat(boosted, 31)), string.Join(" ", shown), $"her colours in the sand {with}");
+                if (after == "a door")
+                    samus.EnterRoom(play.Room);
+                else if (after == "a hurt")
+                    samus.TakeHit(new Hit(5, HitSide.Enemies, HitKind.Contact), samus.Hurtbox);
+                else
+                    samus.ReconcileAfterPause();
+                for (int update = 0; update < 60; update++)
+                    play.Step();
+                Expect.Equal("suit_power_0", samus.Colours.Suit, $"after {after} {with}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Runs her right at full boost onto a quicksand surface in a plain room, with the project's mod <paramref name="mod"/>
+    /// or none, until the sand has ended her boost: the play, and the boost's colours she last showed.
+    /// </summary>
+    private static GlitchPlay BoostIntoQuicksand(ProjectMod? mod, out string boosted)
+    {
+        var rows = new string[16];
+        for (int row = 0; row < 16; row++)
+            rows[row] = string.Concat(Enumerable.Range(0, 120).Select(column => row == 12 ? '#' : row is 10 or 11 && column >= 100 ? 'S' : '.'));
+        var room = new GlitchRoom("boost_into_quicksand", rows)
+        {
+            Tiles = new Dictionary<char, Dictionary<string, object>> { ['S'] = new() { ["kind"] = "block", ["block"] = "blocks/air_quicksand_surface.json" } },
+        };
+        var play = new GlitchPlay(room, PixelPosition.FromWhole(48, 171), Facing.Right, projectMods: mod is null ? null : [mod], tasSync: false);
+        Samus samus = play.Samus;
+        samus.Inventory.Grant(Equipment.SpeedBooster);
+        var dash = new GameAction(samus.Values.DashAction);
+        boosted = "";
+        for (int update = 0; update < 400 && (samus.IsBoosting || boosted.Length == 0); update++)
+        {
+            play.Step(GameAction.Right, dash);
+            if (samus.IsBoosting)
+                boosted = samus.Colours.Suit;
+        }
+
+        if (!boosted.StartsWith("speed_booster_", StringComparison.Ordinal) || samus.IsBoosting)
+        {
+            play.Dispose();
+            throw new CheckFailedException($"The sand did not end her boost ({mod?.ToString() ?? "no mod"}), its colours {boosted}.");
+        }
+
+        return play;
+    }
+
+    /// <summary>
     /// Begins play in East Sand Hall with <paramref name="mod"/> laid and its enemies gone, Samus at
     /// <paramref name="at"/>, with the Gravity Suit or not.
     /// </summary>
