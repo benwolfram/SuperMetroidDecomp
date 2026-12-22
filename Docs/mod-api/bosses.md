@@ -999,7 +999,8 @@ It has all a [EnemyValues](shared.md#enemyvalues) has, and:
 
 | Value | Written as | What it is |
 | --- | --- | --- |
-| `hits_to_drive_off` | a whole number | How many hits drive it off, or kill it where play is not held to the cartridge's. |
+| `hits_to_drive_off` | a whole number | How many hits drive it off; where play is not held to the cartridge's, own play hits times as many kill it. |
+| `own_play_hits_times` | a whole number | How many times the hits given here it takes where play is not held to the cartridge's: those that kill it, and those its bands' looks come at. |
 | `samus_low_energy` | a whole number | Below this energy of Samus's it stops fighting and goes. |
 | `roar_hold_updates` | a whole number | How many updates its opening roar holds it on the ground. |
 | `hit_flash_updates` | a whole number | How many updates each hit makes it flash. |
