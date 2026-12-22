@@ -20,8 +20,12 @@ public static class GitHub
     /// <summary>The project's own repository: its releases, and its base mods (<see cref="ModRepository"/>).</summary>
     public const string Project = "MrJackSpade/SuperMetroidDecomp";
 
-    /// <summary>The most of a body read in one frame, so that a fast download never holds a frame up.</summary>
-    private const long PerFrame = 4 * 1024 * 1024;
+    /// <summary>
+    /// How long, in microseconds of the wall clock, a frame may spend on a download or on hashing one before it waits
+    /// for the next frame: a fast download never holds a frame up, nor is it held to a frame's worth of bytes. Menu work,
+    /// not play, so the wall clock may measure it.
+    /// </summary>
+    internal const ulong FrameBudget = 2000;
 
     /// <summary>The longest a request may hear nothing, in seconds of play, before it is given up as cut off.</summary>
     public const double MostQuiet = 30;
@@ -131,21 +135,22 @@ public static class GitHub
                 : null
             : null;
         bool kept = code == (int)HttpClient.ResponseCode.Ok;
-        long sinceFrame = 0;
+        ulong frameFrom = Time.GetTicksUsec();
         while (client.GetStatus() == HttpClient.Status.Body)
         {
             byte[] part = client.ReadResponseBodyChunk();
-            if (part.Length == 0 || sinceFrame >= PerFrame)
+            if ((part.Length == 0 || Time.GetTicksUsec() - frameFrom >= FrameBudget) && client.GetStatus() == HttpClient.Status.Body)
             {
-                // A body that comes faster than it is read is still read a frame at a time, so play never stalls on it.
-                sinceFrame = 0;
+                // A body that comes faster than it is read is read only for a part of each frame, so play never
+                // stalls on it; each frame reads at least one chunk. A body read to its end (one sent without its
+                // length ends as the server closes) has nothing left to wait for, and a closed client cannot be polled.
                 await NextFrame(client, frames, quiet, cancel);
+                frameFrom = Time.GetTicksUsec();
             }
 
             if (part.Length == 0)
                 continue;
             quiet.Heard();
-            sinceFrame += part.Length;
             if (kept)
             {
                 body.Write(part);
