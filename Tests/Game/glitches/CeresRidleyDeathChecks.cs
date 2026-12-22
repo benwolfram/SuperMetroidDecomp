@@ -61,9 +61,25 @@ public sealed class CeresRidleyDeathChecks
         Expect.Equal(0, play.Room.Enemies.OfType<Ridley>().Count());
     }
 
-    private static GlitchPlay Begin(bool tasSync)
+    /// <summary>The hits he takes (#5394): the cartridge's under TAS SYNC, with Redux or without; else three times as many, and Redux's three times those.</summary>
+    [Check]
+    public void HeTakesThreeTimesTheHitsWherePlayIsNotHeldToTheCartridges()
     {
-        var play = new GlitchPlay("rooms/ceres/ceres_ridley.room", PixelPosition.FromWhole(60, 171), Facing.Right);
+        Expect.Equal(100, Hits(tasSync: true));
+        Expect.Equal(300, Hits(tasSync: false));
+        Expect.Equal(100, Hits(tasSync: true, new ProjectMod("redux")));
+        Expect.Equal(900, Hits(tasSync: false, new ProjectMod("redux")));
+
+        static int Hits(bool tasSync, params ProjectMod[] mods)
+        {
+            using GlitchPlay play = Begin(tasSync, mods);
+            return play.Room.Enemies.OfType<Ridley>().Single().HitsToEndFight;
+        }
+    }
+
+    private static GlitchPlay Begin(bool tasSync, params ProjectMod[] mods)
+    {
+        var play = new GlitchPlay("rooms/ceres/ceres_ridley.room", PixelPosition.FromWhole(60, 171), Facing.Right, projectMods: mods, tasSync: tasSync);
         play.Session.Configuration.Update<PlaySettings>(group => group with { TasSync = tasSync });
         return play;
     }
@@ -75,7 +91,7 @@ public sealed class CeresRidleyDeathChecks
         Collider body = ridley.GetNode<Collider>("Part1");
         var shot = new Hit(20, HitSide.Player, new HitKind(HitKinds.Beam));
         StepUntil(play, MostOfFight, () => ridley.IsHitBy(HitSide.Player));
-        for (int hit = 0; hit < ridley.Values.HitsToDriveOff; hit++)
+        for (int hit = 0; hit < ridley.HitsToEndFight; hit++)
             ridley.TakeHit(shot, body);
         return ridley;
     }

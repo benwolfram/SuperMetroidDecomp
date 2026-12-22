@@ -15,7 +15,8 @@ namespace Game.Enemies;
 /// breathes fire, lunges at Samus or swoops across the room, and hovers again. After enough hits it makes as if to
 /// leave, drops the capsule, snatches it back up and flies off; if Samus's energy runs low it simply goes. Once it is
 /// gone the station's self-destruct begins, which is for others to run: it tells them so.
-/// Where play is not held to the cartridge's (<see cref="Settings.CartridgePlay"/>) those hits kill it instead (#5052):
+/// Where play is not held to the cartridge's (<see cref="Settings.CartridgePlay"/>) hits kill it instead (#5052), more of
+/// them (<see cref="HitsToEndFight"/>):
 /// it blows apart, the capsule falls to the floor and stays there, and the self-destruct begins.
 /// </summary>
 /// <remarks>
@@ -100,6 +101,13 @@ public partial class Ridley
     private int _fireballWait;
     private int _roarHold;
     private int _hits;
+
+    /// <summary>How many times the hits its data gives it takes now: once where play is held to the cartridge's (#5394).</summary>
+    private int HitsTimes => Settings.CartridgePlay.Holds(Room.Session) ? 1 : Values.OwnPlayHitsTimes;
+
+    /// <summary>How many hits end its fight aboard Ceres now, driving it off or killing it.</summary>
+    public int HitsToEndFight => Values.HitsToDriveOff * HitsTimes;
+
     private PixelPosition _fireballBase;
     private Baby _baby;
     private PixelPosition _babyPosition;
@@ -138,7 +146,8 @@ public partial class Ridley
     {
         if (!_fighting)
             return;
-        if (_ceresBands.FirstOrDefault(band => _hits >= band.Hits) is { } reached)
+        int times = HitsTimes;
+        if (_ceresBands.FirstOrDefault(band => _hits >= band.Hits * times) is { } reached)
             _ceresBandColours = reached.Colours;
     }
 
@@ -221,7 +230,7 @@ public partial class Ridley
                 break;
 
             case CeresPhase.Hovering:
-                if (_hits >= Values.HitsToDriveOff)
+                if (_hits >= HitsToEndFight)
                 {
                     _fighting = false;
                     if (!Settings.CartridgePlay.Holds(Room.Session))
