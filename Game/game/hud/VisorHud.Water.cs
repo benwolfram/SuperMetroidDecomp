@@ -21,6 +21,12 @@ public sealed partial class VisorHud
     // Where across the room Samus was at the last update: a dash and a shinespark move her with no velocity of hers.
     private float? _dropsAcross;
 
+    // The room's rain and its lightning, found as the glass first sees it and again whenever it takes on an effect.
+    private Room? _dropsRoom;
+    private int _dropsRoomEffects;
+    private readonly List<RoomEffect> _rain = [];
+    private readonly List<ColourEffect> _lightning = [];
+
     // Rain falls on the glass in a room where it rains; going under washes it off, and she comes out with it clear. What
     // she does moves it: the air as she runs, a landing or a hit, a spin and a speed boost. With REDUCED MOTION the glass
     // stays clear. An update of it for each of the game's.
@@ -34,7 +40,23 @@ public sealed partial class VisorHud
             return;
         }
 
-        bool raining = room.Effects.Any(effect => effect.EffectName == "rain" && effect.IsActive);
+        if (room != _dropsRoom || room.Effects.Count != _dropsRoomEffects)
+        {
+            (_dropsRoom, _dropsRoomEffects) = (room, room.Effects.Count);
+            _rain.Clear();
+            _lightning.Clear();
+            foreach (RoomEffect effect in room.Effects)
+            {
+                if (effect.EffectName == "rain")
+                    _rain.Add(effect);
+                if (effect is ColourEffect colours && colours.EffectName.Contains("lightning", StringComparison.Ordinal))
+                    _lightning.Add(colours);
+            }
+        }
+
+        bool raining = false;
+        foreach (RoomEffect rain in _rain)
+            raining |= rain.IsActive;
         bool under = room.Liquid is { IsMet: true } water && Player.IsUnder(water, samus.Head);
         Vector2 screen = GetViewport().GetVisibleRect().Size;
         // A window with no height (minimised, or put away on Android) keeps the glass as wide as it last was.
@@ -54,16 +76,19 @@ public sealed partial class VisorHud
         _dropsGrounded = grounded;
         _drops.Step(raining, under, push);
 
+        _dropsView.Show(_drops);
+        if (!_dropsView.Visible)
+            return;
+
         // The beads keep to the game's pixel grid, take the room's light, and catch every lightning flash.
         Transform2D grid = GetGlobalTransformWithCanvas();
         float flash = 0;
-        foreach (RoomEffect effect in room.Effects)
+        foreach (ColourEffect lightning in _lightning)
         {
-            if (effect is ColourEffect { IsActive: true } colours && colours.EffectName.Contains("lightning", StringComparison.Ordinal))
-                flash = Math.Max(flash, Mathf.SmoothStep(0.35f, 0.95f, colours.Light));
+            if (lightning.IsActive)
+                flash = Math.Max(flash, Mathf.SmoothStep(0.35f, 0.95f, lightning.Light));
         }
 
-        _dropsView.Show(_drops);
         _dropsView.Light(grid.X.Length(), grid.Origin, session.Light.Left, flash);
     }
 }

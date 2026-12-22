@@ -186,6 +186,12 @@ void fragment() {
 
     private GlassDrops? _drops;
     private Node2D? _trails, _beads;
+    private ShaderMaterial? _trailLook, _beadLook;
+
+    // The trails' strip, kept from one drawing to the next and grown as they need: only its first part is drawn.
+    private Vector2[] _stripPoints = [], _stripUvs = [];
+    private Color[] _stripColours = [];
+    private int[] _stripIndices = [];
 
     // The copy of the screen under the glass, only of what its beads and trails read (ReadArea).
     private BackBufferCopy? _read;
@@ -202,19 +208,23 @@ void fragment() {
     /// </summary>
     public void Light(float pixel, Vector2 origin, float light, float flash)
     {
-        if (_beads is null || _trails is null)
+        // With the glass clear nothing is drawn: it is all given again as soon as it shows.
+        if (!Visible || _beadLook is null || _trailLook is null)
             return;
         _gp = Math.Max(1, pixel);
         _corner = new Vector2(Mathf.PosMod(origin.X, _gp), Mathf.PosMod(origin.Y, _gp));
-        foreach (Node2D node in new[] { _beads, _trails })
+        float height = GetViewportRect().Size.Y;
+        Grid(_beadLook);
+        Grid(_trailLook);
+        _beadLook.SetShaderParameter("light", light);
+        _beadLook.SetShaderParameter("flash", flash);
+
+        void Grid(ShaderMaterial look)
         {
-            var material = (ShaderMaterial)node.Material;
-            material.SetShaderParameter("gp", _gp);
-            material.SetShaderParameter("origin", _corner);
-            material.SetShaderParameter("canvas_h", GetViewportRect().Size.Y);
+            look.SetShaderParameter("gp", _gp);
+            look.SetShaderParameter("origin", _corner);
+            look.SetShaderParameter("canvas_h", height);
         }
-        ((ShaderMaterial)_beads.Material).SetShaderParameter("light", light);
-        ((ShaderMaterial)_beads.Material).SetShaderParameter("flash", flash);
     }
 
     /// <summary>
@@ -261,10 +271,12 @@ void fragment() {
             // The room under it is taken afresh for it to bend, only as much as it reads (ReadArea), set as its beads are drawn.
             _read = new BackBufferCopy { CopyMode = BackBufferCopy.CopyModeEnum.Rect };
             AddChild(_read);
-            _trails = new Node2D { Name = "Trails", Material = new ShaderMaterial { Shader = KeptShaders.Of(TrailShader) } };
+            _trailLook = new ShaderMaterial { Shader = KeptShaders.Of(TrailShader) };
+            _trails = new Node2D { Name = "Trails", Material = _trailLook };
             _trails.Draw += DrawTrails;
             AddChild(_trails);
-            _beads = new Node2D { Name = "Beads", Material = new ShaderMaterial { Shader = KeptShaders.Of(BeadShader) } };
+            _beadLook = new ShaderMaterial { Shader = KeptShaders.Of(BeadShader) };
+            _beads = new Node2D { Name = "Beads", Material = _beadLook };
             _beads.Draw += DrawBeads;
             AddChild(_beads);
             Image image = Image.CreateEmpty(2, 2, false, Image.Format.Rgba8);
@@ -292,10 +304,13 @@ void fragment() {
         }
         if (triangles == 0)
             return;
-        var points = new Vector2[vertices];
-        var uvs = new Vector2[vertices];
-        var colors = new Color[vertices];
-        var indices = new int[triangles];
+        if (_stripPoints.Length < vertices)
+            (_stripPoints, _stripUvs, _stripColours) = (new Vector2[vertices * 2], new Vector2[vertices * 2], new Color[vertices * 2]);
+        if (_stripIndices.Length < triangles)
+            _stripIndices = new int[triangles * 2];
+        Vector2[] points = _stripPoints, uvs = _stripUvs;
+        Color[] colors = _stripColours;
+        int[] indices = _stripIndices;
         int first = 0, k = 0;
         foreach (GlassDrops.Trail trail in drops.Trails)
         {
@@ -325,7 +340,7 @@ void fragment() {
             }
             first += 2 * n;
         }
-        RenderingServer.CanvasItemAddTriangleArray(_trails.GetCanvasItem(), indices, points, colors, uvs);
+        RenderingServer.CanvasItemAddTriangleArray(_trails.GetCanvasItem(), indices.AsSpan(0, triangles), points.AsSpan(0, vertices), colors.AsSpan(0, vertices), uvs.AsSpan(0, vertices), [], [], default, -1);
     }
 
     // Each bead as one quad a game's pixel larger each way, turned the way it moves: its round head at its place, drawn
