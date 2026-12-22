@@ -27,7 +27,7 @@ suffix become prereleases. Ordinary branch pushes and pull requests do not publi
 
 A release tag is pushed from the release's own branch (`release/vX.Y.Z`), never on a commit of main; only an unstable build's
 tag (`vX.Y.Z-unstable.N`, the test tag) is tagged on main. A tag is a full version or an unstable build's and nothing else
-(the owner's rule, 2026-12-14): `.githooks/pre-push` refuses pushing any other, and `Agents/Tools/require-tag-name.cs` making one. `.githooks/pre-push` refuses a release tag on a commit of main (one made on main, on its first-parent line; a release branch's commits merged back into main stay the branch's), and
+(the owner's rule, 2026-12-14), but for a branch that is neither main nor a release's, which may have a tag that is no version (2026-12-21); of those, `public-sync.yml` publishes `lb-unstable` alone, as version `0.0.0-lb-unstable`: `.githooks/pre-push` refuses pushing any other, and `Agents/Tools/require-tag-name.cs` making one. `.githooks/pre-push` refuses a release tag on a commit of main (one made on main, on its first-parent line; a release branch's commits merged back into main stay the branch's), and
 `Agents/Tools/require-release-tag-push.cs` refuses making a tag on GitHub by any route but a push (`gh release create`,
 `gh api` on tags). The owner's rule, 2026-12-10: "I want to start blocking pushing version tags to main because in
 every instance I said to push from the branch", and "-test tags on main should still be allowed".

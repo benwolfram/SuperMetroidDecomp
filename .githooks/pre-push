@@ -30,6 +30,8 @@ EOF
 # Refuse a tag that is neither a full version (vX.Y.Z) nor an unstable build of one (vX.Y.Z-unstable.N): the owner's rule,
 # 2026-12-14, "Add a hook to force us to only tag with full versions or test tags, but the new test word is "unstable" and
 # not test, so like "*-unstable.1" or whatever". Agents/Tools/require-tag-name.cs refuses making one.
+# A name that is no version at all (not v and a number) is allowed on a branch that is neither main nor a release's: the
+# owner's rule, 2026-12-21, "Then allow non version tags from branches that arent release or main".
 while read -r local_ref local_sha remote_ref remote_sha; do
     [ -z "$local_sha" ] && continue
     [ "$local_sha" = "$zero" ] && continue
@@ -38,6 +40,19 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         *) continue ;;
     esac
     tag=${remote_ref#refs/tags/}
+    case "$tag" in
+        v[0-9]*) ;;
+        *)
+            commit=$(git rev-parse "$local_sha^{commit}")
+            for line in $(git for-each-ref --format='%(refname)' refs/heads/main refs/heads/release 'refs/remotes/*/main' 'refs/remotes/*/release/*'); do
+                if git rev-list --first-parent "$line" | grep -qx "$commit"; then
+                    echo "Push blocked: the tag $tag is no version, and is on $commit, a commit of $line. Only versions are tagged on main and the release branches; another branch may have a tag of any name." >&2
+                    exit 1
+                fi
+            done
+            continue
+            ;;
+    esac
     if ! printf '%s\n' "$tag" | grep -Eqx 'v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-unstable\.[1-9][0-9]*)?'; then
         echo "Push blocked: the tag $tag is neither a full version (vX.Y.Z) nor an unstable build of one (vX.Y.Z-unstable.N); the word for a test build is \"unstable\", not \"test\"." >&2
         exit 1

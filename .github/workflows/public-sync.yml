@@ -1,18 +1,19 @@
 name: Public sync
 
-# A pushed version tag is published to the public repository, MrJackSpade/SuperMetroidDecomp, as one commit of the tag's
+# A pushed version tag, or lb-unstable, is published to the public repository, MrJackSpade/SuperMetroidDecomp, as one commit of the tag's
 # files on the public branch named as the branch the tag is on here, and tagged there with the same tag, which releases
 # it there. This repository releases nothing itself. See tools/public-sync.py and Docs/releases.md.
 on:
   push:
-    tags: ['v*']
+    # lb-unstable is the one tag published that is no version; the restricted environment allows it by name.
+    tags: ['v*', 'lb-unstable']
 
 permissions:
   contents: read
 
 jobs:
   sync:
-    # The public repository's deploy key is the restricted environment's, which only main and v* tags may use.
+    # The public repository's deploy key is the restricted environment's, which only main, v* tags and lb-unstable may use.
     environment: restricted
     runs-on: ubuntu-latest
     steps:

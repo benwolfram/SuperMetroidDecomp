@@ -6,6 +6,9 @@
 // full versions or test tags, but the new test word is "unstable" and not test, so like "*-unstable.1" or whatever". The
 // push hook (.githooks/pre-push) refuses pushing such a tag; this refuses making one.
 //
+// A name that is no version at all (not v and a number) may be made: the owner's rule, 2026-12-21, "Then allow non version tags
+// from branches that arent release or main". Which branch it is on is judged by the push hook, as it is pushed.
+//
 // It is a rule of this repository alone (the owner, 2026-12-15: "The hook is only supposed to apply to the SuperMetroidDecomp
 // repo", the private one, named SuperMetroidDecomp-Private since 2026-12-18): a tag made in another, as our fork of Godot,
 // whose engine builds have names of their own (docs/releases.md), is let be. Which repository a `git tag` is run in is the
@@ -27,6 +30,9 @@ internal static class RequireTagName
 {
     /// <summary>The names a tag may have: vX.Y.Z, or vX.Y.Z-unstable.N with N from 1.</summary>
     private static readonly Regex Name = new(@"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-unstable\.[1-9]\d*)?\z");
+
+    /// <summary>What a name that is a version, or is meant as one, begins with; any other is no version, and allowed.</summary>
+    private static readonly Regex VersionLike = new(@"^v\d");
 
     /// <summary>A folder as a command names it: quoted, or a run of characters up to the end of the command.</summary>
     private const string PathPattern = @"(?:""[^""]*""|'[^']*'|[^\s;&|]+)";
@@ -93,7 +99,7 @@ internal static class RequireTagName
                 .Concat(GitFolder.Matches(match.Groups["options"].Value).Select(option => option.Groups[1].Value));
             foreach (string to in moves)
                 folder = Moved(folder, to);
-            if (name is not null && !Name.IsMatch(name) && IsHere(folder))
+            if (name is not null && VersionLike.IsMatch(name) && !Name.IsMatch(name) && IsHere(folder))
                 return $"Refused: the tag \"{name}\" is neither a full version (vX.Y.Z) nor an unstable build of one "
                        + "(vX.Y.Z-unstable.N); the word for a test build is \"unstable\", not \"test\". The owner's rule, "
                        + "2026-12-14 (Agents/Tools/require-tag-name.cs; .githooks/pre-push refuses pushing one).";
