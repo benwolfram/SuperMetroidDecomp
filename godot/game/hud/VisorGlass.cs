@@ -100,6 +100,10 @@ void fragment() {
     /// <summary>Where on the display each part shows, with its number.</summary>
     private readonly List<(Rect2 Area, int Part)> _quads = [];
 
+    /// <summary>Each part's area, how it shows and how far it moves, as the shader is given them, kept from one lighting to the next.</summary>
+    private readonly Vector4[] _areas = new Vector4[MostParts], _shown = new Vector4[MostParts];
+    private readonly Vector2[] _moved = new Vector2[MostParts];
+
     /// <summary>The glass, nothing lit on it yet.</summary>
     public VisorGlass()
     {
@@ -129,9 +133,10 @@ void fragment() {
         (_drawn.CanvasTransform, _drawn.GlobalCanvasTransform) = (toScreen, display.GetFinalTransform());
         _drawn.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
 
-        var areas = new Vector4[MostParts];
-        var shown = new Vector4[MostParts];
-        var moved = new Vector2[MostParts];
+        // A part of no size, or past the last, is nought to the shader.
+        Array.Clear(_areas);
+        Array.Clear(_shown);
+        Array.Clear(_moved);
         _quads.Clear();
         for (int at = 0; at < parts.Count; at++)
         {
@@ -139,19 +144,19 @@ void fragment() {
             if (part.Area.Size == Vector2I.Zero)
                 continue;
             Vector2 from = toScreen * (Vector2)(part.Area.Position - new Vector2I(margin, margin)) / screen, to = toScreen * (Vector2)(part.Area.End + new Vector2I(margin, margin)) / screen;
-            areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
+            _areas[at] = new Vector4(from.X, from.Y, to.X, to.Y);
             (float across, float down, float gain) = part.Off >= 0 ? VisorOptics.Closing(part.Off) : VisorOptics.Opening(part.On);
-            shown[at] = new Vector4(across, down, gain * (1 + part.Lift), part.Red);
-            moved[at] = new Vector2(MathF.Round(motion.X * part.Near, MidpointRounding.AwayFromZero), MathF.Round(motion.Y * part.Near, MidpointRounding.AwayFromZero));
+            _shown[at] = new Vector4(across, down, gain * (1 + part.Lift), part.Red);
+            _moved[at] = new Vector2(MathF.Round(motion.X * part.Near, MidpointRounding.AwayFromZero), MathF.Round(motion.Y * part.Near, MidpointRounding.AwayFromZero));
             if (across > 0)
-                _quads.Add((OnDisplay(from, to, moved[at] / screen, screen), at));
+                _quads.Add((OnDisplay(from, to, _moved[at] / screen, screen), at));
         }
 
-        _look.SetShaderParameter("parts", areas);
-        _look.SetShaderParameter("shown", shown);
+        _look.SetShaderParameter("parts", _areas);
+        _look.SetShaderParameter("shown", _shown);
         _look.SetShaderParameter("part_count", parts.Count);
         _look.SetShaderParameter("screen_px", screen);
-        _look.SetShaderParameter("moved", moved);
+        _look.SetShaderParameter("moved", _moved);
         _look.SetShaderParameter("breath", breath);
         QueueRedraw();
     }
