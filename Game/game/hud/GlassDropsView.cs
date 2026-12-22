@@ -178,8 +178,17 @@ void fragment() {
     // How much larger than the layout's size a bead is drawn: fewer beads, larger.
     private const float DrawScale = 1.3f;
 
+    // How far from a bead's middle its lens reads the screen, in its drawn radius and in the game's pixels: it bends
+    // through at most three times its radius by a lens a little more than one and a half (its round at a slant); a
+    // small one's whole pixels about ten of the game's; its rim looks three pixels above; and the four reads about the
+    // middle of its pixel, a pixel more.
+    private const float BeadReachInRadius = 4.7f, BeadReachInPixels = 15;
+
     private GlassDrops? _drops;
     private Node2D? _trails, _beads;
+
+    // The copy of the screen under the glass, only of what its beads and trails read (ReadArea).
+    private BackBufferCopy? _read;
     private Texture2D? _white;
     private float _gp = 3;
 
@@ -208,6 +217,38 @@ void fragment() {
         ((ShaderMaterial)_beads.Material).SetShaderParameter("flash", flash);
     }
 
+    /// <summary>
+    /// What of the screen <paramref name="beads"/> and <paramref name="trails"/> read, drawn <paramref name="scale"/> of
+    /// the display's pixels to the layout's on a grid of game's pixels <paramref name="pixel"/> wide, in the render
+    /// target's whole pixels (<paramref name="toTarget"/> from the view's): each bead's lens about its middle, and each
+    /// trail with the pixel beside it. The copy takes the render target's pixels as they lie, whatever the view's place.
+    /// </summary>
+    internal static Rect2 ReadArea(Transform2D toTarget, IReadOnlyList<GlassDrops.Bead> beads, IReadOnlyList<GlassDrops.Trail> trails, float scale, float pixel)
+    {
+        Rect2? read = null;
+        foreach (GlassDrops.Bead bead in beads)
+        {
+            float reach = bead.Radius * DrawScale * scale * BeadReachInRadius + pixel * BeadReachInPixels;
+            var lens = new Rect2(bead.At * scale - new Vector2(reach, reach), new Vector2(2 * reach, 2 * reach));
+            read = read?.Merge(lens) ?? lens;
+        }
+        foreach (GlassDrops.Trail trail in trails)
+        {
+            // Each side a half of its width and a game's pixel, and the pixel beside that it reads, and the middle of it.
+            float reach = trail.Width * DrawScale * 0.5f * scale + 2.5f * pixel;
+            foreach (Vector2 at in trail.Points)
+            {
+                var strip = new Rect2(at * scale - new Vector2(reach, reach), new Vector2(2 * reach, 2 * reach));
+                read = read?.Merge(strip) ?? strip;
+            }
+        }
+        if (read is not { } area)
+            return default;
+        Rect2 shown = toTarget * area;
+        Vector2 from = shown.Position.Floor();
+        return new Rect2(from, shown.End.Ceil() - from);
+    }
+
     /// <summary>Shows <paramref name="drops"/> as they now are; with the glass clear it draws nothing and takes no copy of the screen.</summary>
     public void Show(GlassDrops drops)
     {
@@ -217,8 +258,9 @@ void fragment() {
             return;
         if (_beads is null)
         {
-            // The room under it is taken afresh for it to bend.
-            AddChild(new BackBufferCopy { CopyMode = BackBufferCopy.CopyModeEnum.Viewport });
+            // The room under it is taken afresh for it to bend, only as much as it reads (ReadArea), set as its beads are drawn.
+            _read = new BackBufferCopy { CopyMode = BackBufferCopy.CopyModeEnum.Rect };
+            AddChild(_read);
             _trails = new Node2D { Name = "Trails", Material = new ShaderMaterial { Shader = KeptShaders.Of(TrailShader) } };
             _trails.Draw += DrawTrails;
             AddChild(_trails);
@@ -290,9 +332,12 @@ void fragment() {
     // out behind it as far as it stretches; or, settling after a join, about its middle, turned the way the two lay.
     private void DrawBeads()
     {
-        if (_drops is not { } drops || _beads is null || _white is null)
+        if (_drops is not { } drops || _beads is null || _white is null || _read is null)
             return;
         float scale = LayoutScale, pad = _gp;
+        // The copy is set as the beads are drawn: Godot draws them again as the window's size or scale changes, which
+        // moves what they read in the render target's pixels, while play is held too.
+        _read.Rect = ReadArea(GetViewport().GetFinalTransform() * GetGlobalTransformWithCanvas(), drops.Beads, drops.Trails, scale, _gp);
         foreach (GlassDrops.Bead bead in drops.Beads)
         {
             float r = bead.Radius * DrawScale * scale;
