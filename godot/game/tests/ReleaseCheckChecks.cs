@@ -1,5 +1,8 @@
+using System.Threading;
+using System.Threading.Tasks;
 using Engine.Tests;
 using Game.Menus;
+using Godot;
 
 namespace Game.Tests;
 
@@ -85,5 +88,41 @@ public sealed class ReleaseCheckChecks
         Expect.True(kept.Contains("v2.0.2"));
         Expect.True(kept.Contains("v2.1.0-test.2"));
         Expect.Equal(0, ReleaseCheck.KeptDownloads("2.1.0-test.2", released, static release => release.Tag).Count);
+    }
+    /// <summary>
+    /// A downloaded update is hashed as many parts a frame as the frame's budget allows, not one part a frame: a file
+    /// of several parts that hashes well inside the budget is hashed before the first frame passes, to the SHA-256 it
+    /// has. The checks run before any frame, so a hash that waits for one never finishes here.
+    /// </summary>
+    [Check]
+    public void AnUpdateIsHashedManyPartsAFrame()
+    {
+        string path = Path.Join(Path.GetTempPath(), $"release-check-{Guid.NewGuid():N}.bin");
+        byte[] contents = new byte[3 * 64 * 1024 + 1000]; // four parts, the last short
+        new Random(4586).NextBytes(contents);
+        File.WriteAllBytes(path, contents);
+        try
+        {
+            SceneTree frames = TestRunner.Stage.GetTree();
+            _ = ReleaseCheck.Sha256Of(path, frames, CancellationToken.None); // the first, untimed, readies the code
+            ulong from = Time.GetTicksUsec();
+            Task<string> hashing = ReleaseCheck.Sha256Of(path, frames, CancellationToken.None);
+            ulong took = Time.GetTicksUsec() - from;
+            // A machine too slow to hash the file inside one frame's budget rightly waits for a frame, which never comes here.
+            Expect.True(hashing.IsCompleted || took >= GitHub.FrameBudget);
+            if (hashing.IsCompleted)
+                Expect.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(contents)), hashing.Result);
+        }
+        finally
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (IOException)
+            {
+                // A hash still waiting for a frame holds the file open where that blocks deleting it; it is temporary.
+            }
+        }
     }
 }

@@ -560,20 +560,26 @@ public sealed partial class ReleaseCheck : ISessionService
 
     /// <summary>
     /// The SHA-256 of the file <paramref name="path"/>, lowercase hex, by Godot's hashing for the reason
-    /// <see cref="Signed"/> gives; read a part at a time, a frame between parts, so neither memory nor play is held up.
+    /// <see cref="Signed"/> gives; read a part at a time, for a part of each frame (<see cref="GitHub.FrameBudget"/>), so
+    /// neither memory nor play is held up. Each part is read at once, not awaited: an awaited read would come back
+    /// only at the next frame, one part a frame, whatever the budget.
     /// </summary>
-    private static async Task<string> Sha256Of(string path, SceneTree frames, CancellationToken cancel)
+    internal static async Task<string> Sha256Of(string path, SceneTree frames, CancellationToken cancel)
     {
         using var sha256 = new HashingContext();
         sha256.Start(HashingContext.HashType.Sha256);
-        await using var file = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read);
-        byte[] part = new byte[4 * 1024 * 1024];
+        using var file = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read);
+        byte[] part = new byte[64 * 1024];
         int read;
-        while ((read = await file.ReadAsync(part)) > 0)
+        ulong frameFrom = Time.GetTicksUsec();
+        while ((read = file.Read(part)) > 0)
         {
             sha256.Update(read == part.Length ? part : part[..read]);
+            if (Time.GetTicksUsec() - frameFrom < GitHub.FrameBudget)
+                continue;
             await frames.ToSignal(frames, SceneTree.SignalName.ProcessFrame);
             cancel.ThrowIfCancellationRequested();
+            frameFrom = Time.GetTicksUsec();
         }
 
         return Convert.ToHexStringLower(sha256.Finish());
