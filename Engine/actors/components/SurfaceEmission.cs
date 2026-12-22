@@ -26,6 +26,7 @@ public partial class SurfaceEmission : Node2D
     private static readonly StringName FollowedUniform = "followed";
     private static readonly StringName FollowedBrightestUniform = "followed_brightest";
     private static readonly StringName FollowsUniform = "follows";
+    private static readonly StringName FullAtUniform = "full_at";
     private static readonly StringName GlowUniform = "glow";
     private static readonly StringName HasRegionsUniform = "has_regions";
     private static readonly StringName PicturedUniform = "pictured";
@@ -90,6 +91,14 @@ public partial class SurfaceEmission : Node2D
     /// </summary>
     [Export]
     public bool ShinesPast { get; set; }
+
+    /// <summary>
+    /// Whether, glowing over part of its picture, it shines past its own colours only until the brightest of them is full,
+    /// so that none is cut off and each keeps its hue and its shade against the rest: a door's cap, told by its colour,
+    /// which turned white as the dark was raised (#5393). Its light is as it is without.
+    /// </summary>
+    [Export]
+    public bool StopsAtFull { get; set; }
 
     /// <summary>
     /// Whether, glowing over part of its picture, its light falls on the rest of the picture too, as on the room about
@@ -253,6 +262,8 @@ public partial class SurfaceEmission : Node2D
         uniform float shining = 1.0;
         uniform bool follows = false;
         uniform bool whole = false;
+        // How bright the brightest of its colours is, for a glow that stops as that one is full; 0 for one that does not.
+        uniform float full_at = 0.0;
         uniform int followed = 0;
         uniform vec3 pictured[32];
         uniform int pictured_region[32];
@@ -294,7 +305,12 @@ public partial class SurfaceEmission : Node2D
             // much more brings each back to its own colour as pictured (the gunship's visor's lines, and a blue viola's
             // face, measured in the game: drawn back up by the shining too, every shade clipped flat). A part that
             // glows on a picture lit by the room (an eye, a flame) shines past its own colour, drawn back up.
-            COLOR = vec4(seen.rgb * added * (follows || whole ? 1.0 : shining), seen.a);
+            float shone = added * (follows || whole ? 1.0 : shining);
+            // The dark leaves 1 / shining of each shade, so this much more brings the brightest to full.
+            if (full_at > 0.0) {
+                shone = min(shone, max(1.0 / full_at - 1.0 / shining, 0.0));
+            }
+            COLOR = vec4(seen.rgb * shone, seen.a);
         }
         """;
 
@@ -366,6 +382,15 @@ public partial class SurfaceEmission : Node2D
         if (found.Count > MostFollowed)
             throw new InvalidOperationException($"A glow's map holds {found.Count} colours to follow; it follows {MostFollowed} at most.");
         return Followed[map] = [.. found];
+    }
+
+    /// <summary>How bright the brightest colour of <paramref name="map"/> is, by its strongest part.</summary>
+    private static float BrightestIn(Texture2D map)
+    {
+        float brightest = 0;
+        foreach ((Color colour, _) in FollowedIn(map, regions: null))
+            brightest = Math.Max(brightest, Math.Max(colour.R, Math.Max(colour.G, colour.B)));
+        return brightest;
     }
 
     /// <summary>Its own glow's settings.</summary>
@@ -490,6 +515,7 @@ public partial class SurfaceEmission : Node2D
         // A picture with an emission map gives off light from what the map shows alone (a door's cap, not the metal
         // band behind it); one without, from all of it.
         Texture2D surface = visual.ShownMap(Map) ?? picture;
+        _look.SetShaderParameter(FullAtUniform, StopsAtFull ? BrightestIn(surface) : 0);
         float strength = Strength;
         Color followed = Colors.Black;
         if (FollowsColours)
