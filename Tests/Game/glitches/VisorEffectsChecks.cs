@@ -56,4 +56,39 @@ public sealed class VisorEffectsChecks
         Expect.True(new Shader { Code = VisorCorners.Code }.GetShaderUniformList().Count > 0, "the corners and warnings on the visor's glass compile");
         Expect.True(new Shader { Code = VisorHud.FogShader }.GetShaderUniformList().Count > 0, "the fog on the visor's glass compiles");
     }
+
+    // The fog on the glass reads a copy of the whole screen: it is taken while a hot room fogs the glass, and not otherwise.
+    [Check]
+    public void TheScreenIsCopiedForTheFogOnlyWhileTheHeatFogsTheGlass()
+    {
+        foreach ((string room, bool hot) in new[] { ("rooms/maridia/glass_tunnel.room", false), ("rooms/norfair/double_chamber.room", true) })
+        {
+            using var play = new GlitchPlay(room, PixelPosition.FromWhole(128, 0), Facing.Right);
+            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Visor });
+            var visor = new VisorHud(50);
+            play.Room.AddChild(visor);
+            for (int update = 0; update < VisorCues.HeatOnUpdates + 2; update++)
+            {
+                play.Step();
+                visor.Light(play.Session, play.Samus, [], null, null, null, false, 0);
+            }
+
+            bool fogged = visor.GetNode<ColorRect>("RoomSeenThrough/Fog").Visible;
+            Expect.Equal(hot, fogged, $"{room} fogs the glass");
+            Expect.Equal(fogged, visor.GetNode<BackBufferCopy>("RoomSeenThrough/FogCopy").Visible, $"{room} copies the screen");
+        }
+    }
+
+    // The fog blurs the room behind the glass, which only the game's picture holds: the HUD's own picture takes the rest of the glass.
+    [Check]
+    public void TheFogOnTheGlassStaysInTheGamesPictureWhenTheHudHasItsOwn()
+    {
+        var visor = new VisorHud(50);
+        var picture = new SubViewport();
+        visor.DrawGlassIn(picture);
+        Expect.True(visor.GetNode<CanvasLayer>("Glass").CustomViewport == picture);
+        Expect.True(visor.GetNode("RoomSeenThrough/Fog").GetParent<CanvasLayer>().CustomViewport is null);
+        visor.Free();
+        picture.Free();
+    }
 }

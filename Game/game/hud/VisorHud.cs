@@ -19,6 +19,9 @@ public sealed partial class VisorHud : VisorGlass
     private const float Apart = 0.14f;
 
     private readonly CanvasLayer _glass;
+
+    /// <summary>What on the glass shows the room behind it, drawn in the game's own picture: the HUD's own picture (<see cref="DrawGlassIn"/>) has no room in it to read.</summary>
+    private readonly CanvasLayer _roomSeenThrough;
     private readonly VisorCorners _corners = new();
     private readonly VisorMotion _motion = new();
     private long _steppedAt = long.MinValue, _hurtAt = long.MinValue / 2;
@@ -33,6 +36,8 @@ public sealed partial class VisorHud : VisorGlass
         Name = "Fog", Visible = false, Size = new Vector2(4000, 4000), Position = new Vector2(-2000, -2000), MouseFilter = Control.MouseFilterEnum.Ignore,
         Material = new ShaderMaterial { Shader = KeptShaders.Of(FogShader) },
     };
+    // The screen the fog reads, taken only while there is fog.
+    private readonly BackBufferCopy _fogCopy = new() { Name = "FogCopy", CopyMode = BackBufferCopy.CopyModeEnum.Viewport, Visible = false };
     private (Vector2 From, Vector2 To, Vector2 At)? _mark;
     private int _markUpdates;
 
@@ -40,13 +45,18 @@ public sealed partial class VisorHud : VisorGlass
     public VisorHud(int layer)
     {
         _glass = new CanvasLayer { Name = "Glass", Layer = layer - 1 };
+        _roomSeenThrough = new CanvasLayer { Name = "RoomSeenThrough", Layer = layer - 1 };
         _glass.AddChild(_corners);
-        _glass.AddChild(_fog);
+        // The fog reads the screen afresh, not the copy an effect of the room's own (a liquid's, which reads it too) took before the
+        // rest of the room was drawn.
+        _roomSeenThrough.AddChild(_fogCopy);
+        _roomSeenThrough.AddChild(_fog);
+        AddChild(_roomSeenThrough);
         AddChild(_glass);
     }
 
     /// <summary>Shows the glass with the HUD or hides it with it: a hidden layer hides no layer within it.</summary>
-    public void ShowGlass(bool shown) => _glass.Visible = shown;
+    public void ShowGlass(bool shown) => _glass.Visible = _roomSeenThrough.Visible = shown;
 
     /// <summary>Has the glass drawn in <paramref name="picture"/>, the HUD's own, or with none in the picture the HUD lies in.</summary>
     public void DrawGlassIn(Viewport? picture)
@@ -116,7 +126,7 @@ public sealed partial class VisorHud : VisorGlass
         _corners.Warn(beat, _hurt, _heat * (0.75f + 0.25f * Pulse(48)));
         float fog = _heat * (0.35f + 0.35f * Pulse(96));
         // Reading the screen costs a copy of it each frame the fog is drawn: it is drawn only while there is some.
-        _fog.Visible = fog > 0.001f;
+        _fog.Visible = _fogCopy.Visible = fog > 0.001f;
         ((ShaderMaterial)_fog.Material).SetShaderParameter("fog", fog);
     }
 
