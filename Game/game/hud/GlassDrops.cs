@@ -62,7 +62,6 @@ public sealed class GlassDrops
         public float Drift;
 
         public Trail? Trail;
-        public int Age;
 
         /// <summary>Which way and how fast it moves: across with the air, down as it runs.</summary>
         public Vector2 Moving => new(Drift, Speed);
@@ -194,7 +193,6 @@ public sealed class GlassDrops
             Bead bead = _beads[i];
             if (bead.Radius <= 0)
                 continue;
-            bead.Age++;
             bead.Settle = Math.Max(0, bead.Settle - 1);
             Shove(bead, push);
             if (bead.Speed > 0 || bead.Stuck > 0)
@@ -204,7 +202,7 @@ public sealed class GlassDrops
             float dry = (0.004f + 0.0018f * bead.Radius) * (bead.Dries ? 1 : drying);
             bead.Radius -= bead.Speed > 0 ? 0 : dry;
 
-            if (bead.Radius > 0.5f && bead.At.Y < Height + 30 && bead.At.X > -30 && bead.At.X < Width + 30)
+            if (bead.Radius > 0.5f && bead.At.Y > -30 && bead.At.Y < Height + 30 && bead.At.X > -30 && bead.At.X < Width + 30)
                 left.Add(bead);
         }
 
@@ -299,6 +297,11 @@ public sealed class GlassDrops
     private void StartRun(Bead bead)
     {
         bead.Speed = 0.25f;
+        LeaveTrail(bead);
+    }
+
+    private void LeaveTrail(Bead bead)
+    {
         bead.Trail = new Trail { Width = bead.Radius * 0.9f, Holds = bead.Dries ? 100 : 200, Fades = bead.Dries ? 220 : 420 };
         bead.Trail.Points.Add(bead.At);
         _trails.Add(bead.Trail);
@@ -325,6 +328,9 @@ public sealed class GlassDrops
         bead.At.X += wetX is float x
             ? Math.Clamp(x - bead.At.X, -0.5f, 0.5f) + (Next() - 0.5f) * 0.2f
             : Mathf.Sin(bead.At.Y * 0.035f + bead.Seed * 40) * 0.35f + (Next() - 0.5f) * 0.5f;
+        // A run longer than its trail stays wet goes on with a fresh one, so the glass just behind it is always wet.
+        if (bead.Trail is { } laid && laid.Age > laid.Holds)
+            LeaveTrail(bead);
         if (bead.Trail is { } trail && trail.Points[^1].DistanceSquaredTo(bead.At) > 9)
             trail.Points.Add(bead.At);
 

@@ -9,10 +9,17 @@ namespace Game;
 public sealed partial class VisorHud
 {
     private readonly GlassDrops _drops = new(4931);
+
+    /// <summary>The water on the glass.</summary>
+    internal GlassDrops Drops => _drops;
+
     private readonly GlassDropsView _dropsView = new() { Name = "Drops" };
 
     // Whether Samus stood on the ground at the last update, to find her landing.
     private bool _dropsGrounded = true;
+
+    // Where across the room Samus was at the last update: a dash and a shinespark move her with no velocity of hers.
+    private float? _dropsAcross;
 
     // Rain falls on the glass in a room where it rains; going under washes it off, and she comes out with it clear. What
     // she does moves it: the air as she runs, a landing or a hit, a spin and a speed boost. With REDUCED MOTION the glass
@@ -23,6 +30,7 @@ public sealed partial class VisorHud
         {
             _drops.Clear();
             _dropsView.Show(_drops);
+            _dropsAcross = null;
             return;
         }
 
@@ -33,8 +41,13 @@ public sealed partial class VisorHud
         if (screen.Y > 0)
             _drops.Width = GlassDrops.Height * screen.X / screen.Y;
         bool grounded = samus.IsOnGround;
+        float across = samus.Position.ToDisplay().X, moved = across - (_dropsAcross ?? across);
+        _dropsAcross = across;
+        // Moved far in one update, as through a door, she makes no wind.
+        if (Math.Abs(moved) > 48)
+            moved = 0;
         var push = new GlassDrops.Push(
-            -samus.Velocity.X.ToDisplay() * 0.6f,
+            -moved * 0.6f,
             grounded && !_dropsGrounded || hit,
             samus.State is SpinJumpingState,
             samus is Samus { IsBoosting: true } || samus.State is ShinesparkState);

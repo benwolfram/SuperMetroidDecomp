@@ -1,3 +1,4 @@
+using Engine.Core;
 using Godot;
 
 namespace Game;
@@ -182,6 +183,9 @@ void fragment() {
     private Texture2D? _white;
     private float _gp = 3;
 
+    // The corner of the game's pixel grid nearest the canvas's own.
+    private Vector2 _corner;
+
     /// <summary>
     /// The game's pixel grid, in the canvas's pixels (<paramref name="pixel"/> wide, a corner at <paramref
     /// name="origin"/>), how much of the room's light is left (<paramref name="light"/>), and a lightning flash's
@@ -192,12 +196,12 @@ void fragment() {
         if (_beads is null || _trails is null)
             return;
         _gp = Math.Max(1, pixel);
-        var corner = new Vector2(Mathf.PosMod(origin.X, _gp), Mathf.PosMod(origin.Y, _gp));
+        _corner = new Vector2(Mathf.PosMod(origin.X, _gp), Mathf.PosMod(origin.Y, _gp));
         foreach (Node2D node in new[] { _beads, _trails })
         {
             var material = (ShaderMaterial)node.Material;
             material.SetShaderParameter("gp", _gp);
-            material.SetShaderParameter("origin", corner);
+            material.SetShaderParameter("origin", _corner);
             material.SetShaderParameter("canvas_h", GetViewportRect().Size.Y);
         }
         ((ShaderMaterial)_beads.Material).SetShaderParameter("light", light);
@@ -292,7 +296,7 @@ void fragment() {
         foreach (GlassDrops.Bead bead in drops.Beads)
         {
             float r = bead.Radius * DrawScale * scale;
-            Vector2 at = (bead.At * scale / _gp).Round() * _gp;
+            Vector2 at = ((bead.At * scale - _corner) / _gp).Round() * _gp + _corner;
             if (bead.Pinch > 0)
             {
                 float s = 1 + bead.Pinch;

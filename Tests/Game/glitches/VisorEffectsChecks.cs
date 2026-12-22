@@ -1,5 +1,7 @@
+using Engine.Actors;
 using Engine.Configuration;
 using Engine.Core;
+using Engine.Shared;
 using Engine.Tests;
 using Game.Settings;
 using Godot;
@@ -208,5 +210,50 @@ public sealed class VisorEffectsChecks
         Expect.True(visor.GetNode("RoomSeenThrough/Drops").GetParent<CanvasLayer>().CustomViewport is null);
         visor.Free();
         picture.Free();
+    }
+
+    // Flung up off the glass by a spin, a bead is gone: it does not lie on above it, taking the place of one that shows.
+    [Check]
+    public void BeadsFlungOffTheTopOfTheGlassAreGone()
+    {
+        var drops = new GlassDrops(13);
+        for (int update = 0; update < 6000; update++)
+        {
+            drops.Step(raining: true, under: false, new GlassDrops.Push(0, false, true, false));
+            Expect.True(drops.Beads.All(bead => bead.At.Y > -30));
+        }
+    }
+
+    [Check]
+    public void ABeadRunningOnAlwaysLeavesAFreshTrail()
+    {
+        var drops = new GlassDrops(14);
+        for (int update = 0; update < 6000; update++)
+        {
+            drops.Step(raining: true, under: false);
+            // A bead that caught on the glass for a moment slips on along the trail it had.
+            Expect.True(drops.Beads.All(bead => bead.Speed <= 0 || bead.Trail is { } trail && trail.Age <= trail.Holds + 30));
+        }
+    }
+
+    // A dash and a shinespark carry her with no velocity of hers: the air is taken from how far she goes.
+    [Check]
+    public void TheAirAcrossTheGlassIsAsFastAsSamusGoes()
+    {
+        using var play = new GlitchPlay("rooms/maridia/glass_tunnel.room", PixelPosition.FromWhole(128, 0), Facing.Right);
+        play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Visor });
+        var visor = new VisorHud(50);
+        play.Room.AddChild(visor);
+        for (int update = 0; update < 900; update++)
+            visor.Drops.Step(raining: true, under: false);
+        GlassDrops.Bead heavy = visor.Drops.Beads.MaxBy(bead => bead.Radius)!;
+        for (int update = 0; update < 6; update++)
+        {
+            play.Step();
+            play.Samus.Position = PixelPosition.FromWhole(128 + 8 * update, 100);
+            visor.Light(play.Session, play.Samus, [], null, null, false, 0);
+        }
+
+        Expect.True(heavy.Drift < -1, "she goes right, and the air drives the water left");
     }
 }
