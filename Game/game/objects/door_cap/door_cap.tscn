@@ -30,6 +30,7 @@ Role = 1
 [node name="Glow" type="Node2D" parent="."]
 script = ExtResource("4")
 GlowsByMap = true
+StopsAtFull = true
 
 [node name="Shadow" type="LightOccluder2D" parent="."]
 script = ExtResource("5")
