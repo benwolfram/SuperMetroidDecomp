@@ -1,5 +1,7 @@
+using Engine.Actors;
 using Engine.Configuration;
 using Engine.Core;
+using Engine.Shared;
 using Engine.Tests;
 using Game.Settings;
 using Godot;
@@ -31,8 +33,17 @@ public sealed class VisorEffectsChecks
     [Check]
     public void TheGlassDarkensItsCornersUntilDarkCornersIsTurnedOff()
     {
-        Expect.True(new DisplaySettings().DarkCorners);
-        Expect.False(new DisplaySettings { DarkCorners = false }.DarkCorners);
+        Expect.True(new DisplaySettings { DarkCorners = false }.DarkensCorners, "the setting is the visor's alone");
+        using var play = new GlitchPlay("rooms/maridia/glass_tunnel.room", PixelPosition.FromWhole(128, 0), Facing.Right);
+        var visor = new VisorHud(50);
+        play.Room.AddChild(visor);
+        foreach (bool on in new[] { true, false })
+        {
+            play.Session.Configuration.Update<DisplaySettings>(display => display with { HudStyle = HudStyle.Visor, DarkCorners = on });
+            visor.Light(play.Session, play.Samus, [], null, null, false, 0);
+            var corners = (ShaderMaterial)visor.GetNode<VisorCorners>("Glass/Corners").Material;
+            Expect.Equal(on ? 1f : 0f, corners.GetShaderParameter("strength").AsSingle());
+        }
     }
 
     [Check]
@@ -70,7 +81,7 @@ public sealed class VisorEffectsChecks
             for (int update = 0; update < VisorCues.HeatOnUpdates + 2; update++)
             {
                 play.Step();
-                visor.Light(play.Session, play.Samus, [], null, null, null, false, 0);
+                visor.Light(play.Session, play.Samus, [], null, null, false, 0);
             }
 
             bool fogged = visor.GetNode<ColorRect>("RoomSeenThrough/Fog").Visible;

@@ -118,12 +118,12 @@ public sealed partial class VisorHud : VisorGlass
 
         // The glass's edges glow red through an escape, breathing slowly, and twice a second as the time runs out.
         float breath = moves ? 0.5f + 0.5f * MathF.Cos(seconds * MathF.Tau * (last ? 2 : 0.7f)) : 0.5f;
-        _corners.Show(session.Configuration.Get<DisplaySettings>().DarkCorners ? 1 : 0,
+        _corners.Show(session.Configuration.Get<DisplaySettings>().DarkensCorners ? 1 : 0,
             escapeSeconds is null ? 0 : Math.Min(1, seconds / 0.5f) * (0.2f + 0.22f * breath));
 
         // The glass's warnings: heat's amber and its fog pulse slowly, and are steady with REDUCED MOTION.
         float Pulse(int period) => moves ? 0.5f - 0.5f * MathF.Cos(MathF.Tau * (session.UpdateNumber % period) / period) : 0.5f;
-        _corners.Warn(beat, _hurt, _heat * (0.75f + 0.25f * Pulse(48)));
+        _corners.Warn(beat, hurt, _heat * (0.75f + 0.25f * Pulse(48)));
         float fog = _heat * (0.35f + 0.35f * Pulse(96));
         // Reading the screen costs a copy of it each frame the fog is drawn: it is drawn only while there is some.
         _fog.Visible = _fogCopy.Visible = fog > 0.001f;
@@ -131,7 +131,7 @@ public sealed partial class VisorHud : VisorGlass
     }
 
     /// <summary>
-    /// The shader of the fog on the glass, drawn over the corners only while there is fog (<c>fog</c>, from nought): it lies
+    /// The shader of the fog on the glass, drawn over the room and under the corners, only while there is fog (<c>fog</c>, from nought): it lies
     /// over the room from the glass's edge in, the room under it blurred and paled.
     /// </summary>
     public const string FogShader = """
@@ -144,7 +144,9 @@ void fragment() {
 	vec2 size = vec2(720.0 * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 720.0);
 	float mist = fog * smoothstep(300.0, 820.0, length(SCREEN_UV * size - size * 0.5));
 	vec3 seen = texture(screen, SCREEN_UV).rgb;
-	COLOR = vec4(mix(seen, mix(textureLod(screen, SCREEN_UV, 3.0).rgb, vec3(0.8, 0.84, 0.87), 0.45), mist), 1.0);
+	// As wide a blur at every resolution: eight of the 720 rows.
+	float blur = max(3.0 - log2(720.0 * SCREEN_PIXEL_SIZE.y), 0.0);
+	COLOR = vec4(mix(seen, mix(textureLod(screen, SCREEN_UV, blur).rgb, vec3(0.8, 0.84, 0.87), 0.45), mist), 1.0);
 }
 """;
 

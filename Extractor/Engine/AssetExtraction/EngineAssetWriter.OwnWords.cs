@@ -37,6 +37,7 @@ public sealed partial class EngineAssetWriter
         // What that line says instead on a setting that is held, why it is.
         ["menu_held_lights"] = "LOCKED WHILE ENABLE LIGHTS IS OFF",
         ["menu_held_hud_classic"] = "LOCKED WHILE HUD IS CLASSIC",
+        ["menu_held_hud_not_visor"] = "LOCKED UNLESS HUD IS VISOR",
         ["menu_held_weapon_select"] = "LOCKED WHILE WEAPON SELECT IS CLASSIC",
         ["menu_held_tas_sync"] = "LOCKED WHILE TAS SYNC IS ON",
         ["menu_held_full_screen"] = "LOCKED WHILE FULL SCREEN IS ON",
@@ -49,6 +50,7 @@ public sealed partial class EngineAssetWriter
         // The line at the foot of the pause screen's CONFIGURATION page saying what the setting chosen does.
         ["menu_about_enable_lights"] = "LIGHT AND SHADOW IN EVERY ROOM.",
         ["menu_about_darkness"] = "HOW DARK ROOMS ARE AWAY FROM LIGHTS.",
+        ["menu_about_dark_corners"] = "THE VISOR DARKENS THE SCREEN'S CORNERS.",
         ["menu_about_visor_light"] = "HOW MUCH LIGHT THE VISOR CASTS AROUND SAMUS.",
         ["menu_about_3d_effects"] = "BLASTS AND GLOWS LIGHT THE ROOM IN DEPTH.",
         ["menu_about_reduced_motion"] = "LESS FLICKER, SHAKE AND SLIDING ON THE TITLE, THE PAUSE SCREEN AND THE HUD.",

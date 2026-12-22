@@ -1,7 +1,9 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Shared;
 using Engine.Ui;
+using Game.Settings;
 using Godot;
 
 namespace Game;
@@ -282,7 +284,7 @@ public sealed partial class VisorBand : ShownMessage
 
         Rect2 whole = ScreenLayer.WholeDisplayAround(this);
         (_band.Position, _band.Size) = (new Vector2(whole.Position.X, words.Position.Y - _layout.Reach), new Vector2(whole.Size.X, words.Size.Y + 2 * _layout.Reach));
-        _corners.Show(state.Presence * state.There);
+        _corners.Show(_session.Configuration.Get<DisplaySettings>().DarkensCorners ? state.Presence * state.There : 0);
 
         Vector2 At(Vector2 point) => toScreen * point / target;
         Vector4 Span(Rect2 rect)

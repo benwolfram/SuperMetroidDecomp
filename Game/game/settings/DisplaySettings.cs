@@ -202,6 +202,9 @@ public sealed record DisplaySettings
     /// </summary>
     public bool OnVisor => HudStyle == HudStyle.Visor;
 
+    /// <summary>Whether what lies on the display may darken its corners: with the HUD on the visor, as DARK CORNERS says.</summary>
+    public bool DarkensCorners => !OnVisor || DarkCorners;
+
     /// <summary>The scale the weapon readout is drawn at.</summary>
     public int ReadoutScale => WeaponReadout == ReadoutSize.Large ? 2 : 1;
 
