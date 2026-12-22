@@ -37,11 +37,12 @@ public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int Space, in
     /// <summary>
     /// Lays <paramref name="paragraphs"/> on <paramref name="on"/> from <paramref name="at"/>, the top left of the first line's
     /// letters, each broken between its words where <paramref name="width"/> needs, <paramref name="paragraphGap"/> further
-    /// between two of them, the words in <paramref name="colour"/>. What is drawn among the words is centred on its line's
-    /// letters, and makes the line as tall as it is. Gives each line's place.
+    /// between two of them, the words in <paramref name="colour"/>, first read in <paramref name="chozo"/>'s glyphs where it is
+    /// given. What is drawn among the words is centred on its line's letters, and makes the line as tall as it is. Gives each
+    /// line's place.
     /// </summary>
     /// <exception cref="InvalidOperationException">A word is wider than a line.</exception>
-    public List<Rect2I> Lay(Control on, IReadOnlyList<IReadOnlyList<BandPiece>> paragraphs, Vector2I at, int width, int paragraphGap, Color colour)
+    public List<Rect2I> Lay(Control on, IReadOnlyList<IReadOnlyList<BandPiece>> paragraphs, Vector2I at, int width, int paragraphGap, Color colour, ChozoScript? chozo = null)
     {
         ArgumentNullException.ThrowIfNull(on);
         ArgumentNullException.ThrowIfNull(paragraphs);
@@ -57,7 +58,7 @@ public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int Space, in
                 {
                     foreach (BandPiece piece in word)
                     {
-                        Control node = piece.Drawn ?? new BandWord(this, piece.Words, colour);
+                        Control node = piece.Drawn ?? new BandWord(this, piece.Words, colour, chozo);
                         node.Position = new Vector2(x, piece.Drawn is null ? y + (tall - InkHeight) / 2 - InkTop : y + (tall - piece.Size.Y) / 2);
                         on.AddChild(node);
                         x += WidthOf(piece);
@@ -158,14 +159,41 @@ public sealed record BandLetters(PixelFont Font, PixelFont? Marks, int Space, in
         }
     }
 
-    /// <summary>Draws <paramref name="word"/> on <paramref name="on"/>, its first letter's cell at its corner.</summary>
-    internal void Draw(CanvasItem on, string word)
+    /// <summary>Adds to <paramref name="shows"/> what each letter of <paramref name="word"/> shows now under <paramref name="chozo"/>, as <see cref="Draw"/> would draw it.</summary>
+    internal void Shows(string word, ChozoScript chozo, Vector2 at, bool title, List<ChozoScript.Shown> shows)
     {
         int x = 0;
         foreach (char character in word)
         {
+            int advance = FontOf(character).Advance(character);
+            shows.Add(chozo.StateOf(at + new Vector2(x, 0), advance, title));
+            x += advance;
+        }
+    }
+
+    /// <summary>
+    /// Draws <paramref name="word"/> on <paramref name="on"/>, its first letter's cell at its corner; each letter
+    /// <paramref name="chozo"/> still hides as its glyph, and its caret, the word lying at <paramref name="at"/> among the words, in the <paramref name="title"/> or not.
+    /// </summary>
+    internal void Draw(CanvasItem on, string word, ChozoScript? chozo = null, Vector2 at = default, bool title = false)
+    {
+        int x = 0;
+        for (int index = 0; index < word.Length; index++)
+        {
+            char character = word[index];
             PixelFont font = FontOf(character);
-            if (font.RegionOf(character) is { } region)
+            Vector2 cell = at + new Vector2(x, 0);
+            ChozoScript.Shown shown = chozo?.StateOf(cell, font.Advance(character), title) ?? ChozoScript.Shown.Letter;
+            if (shown == ChozoScript.Shown.Caret)
+            {
+                // The caret: a block over the letter being decoded, a pixel short of the next.
+                on.DrawRect(new Rect2(x, InkTop, font.Advance(character) - 1, InkHeight), Colors.White);
+                x += font.Advance(character);
+                continue;
+            }
+
+            bool hidden = shown == ChozoScript.Shown.Glyph && chozo!.Draw(on, character, x, font.Advance(character), InkTop, InkHeight);
+            if (!hidden && font.RegionOf(character) is { } region)
                 on.DrawTextureRectRegion(font.Picture, new Rect2(x, 0, region.Size), region);
             x += font.Advance(character);
         }
@@ -183,13 +211,16 @@ public sealed partial class BandWord : Control
 
     private readonly BandLetters _letters;
     private readonly string _word;
+    private readonly ChozoScript? _chozo;
+    private readonly bool _title;
     private readonly ShaderMaterial _look = new() { Shader = KeptShaders.Of(InkCode) };
 
-    /// <summary><paramref name="word"/> in <paramref name="letters"/>.</summary>
-    public BandWord(BandLetters letters, string word, Color colour)
+    /// <summary><paramref name="word"/> in <paramref name="letters"/>, first read in <paramref name="chozo"/>'s glyphs where it is given.</summary>
+    public BandWord(BandLetters letters, string word, Color colour, ChozoScript? chozo = null)
     {
         ArgumentNullException.ThrowIfNull(letters);
         (_letters, _word, Material, MouseFilter) = (letters, word, _look, MouseFilterEnum.Ignore);
+        (_chozo, _title) = (chozo, chozo?.Take(this, shows => letters.Shows(word, chozo, Position, _title, shows)) ?? false);
         Size = new Vector2(letters.WidthOf(word), letters.Font.Cell.Y);
         Ink = colour;
     }
@@ -205,5 +236,5 @@ public sealed partial class BandWord : Control
     internal IEnumerable<Rect2I> Inked => _letters.Inked(_word);
 
     /// <inheritdoc/>
-    public override void _Draw() => _letters.Draw(this, _word);
+    public override void _Draw() => _letters.Draw(this, _word, _chozo, Position, _title);
 }

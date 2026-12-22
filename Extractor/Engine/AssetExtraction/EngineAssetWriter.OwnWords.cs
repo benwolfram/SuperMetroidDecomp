@@ -170,6 +170,7 @@ public sealed partial class EngineAssetWriter
         ["menu_reduced_motion"] = "REDUCED MOTION",
         ["menu_flashing"] = "FLASHING",
         ["menu_modern_banners"] = "MODERN BANNERS",
+        ["menu_modern_banners_chozo"] = "CHOZO",
         ["menu_weapon_select"] = "WEAPON SELECT",
         ["menu_weapon_select_modern"] = "MODERN",
         ["menu_weapon_select_classic"] = "CLASSIC",

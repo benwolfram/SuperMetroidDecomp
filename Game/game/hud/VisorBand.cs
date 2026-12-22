@@ -1,3 +1,4 @@
+using Engine.Configuration;
 using Engine.Content;
 using Engine.Core;
 using Engine.Shared;
@@ -43,6 +44,9 @@ public sealed partial class VisorBand : ShownMessage
     private readonly List<float> _feet = [];
     private readonly (BandWord Yes, BandWord No, Control Arrow)? _answers;
 
+    /// <summary>An item's words as first read, in the Chozo's script; none for a notice.</summary>
+    private readonly ChozoScript? _chozo;
+
     // The words as drawn off screen, and what the band's shader is given: the same in the visor's colours, with their glow.
     private readonly SubViewport _drawn = OffScreen("Drawn"), _lit = OffScreen("Lit");
     private readonly ColorRect _band = new() { Name = "Band", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
@@ -77,15 +81,22 @@ public sealed partial class VisorBand : ShownMessage
         _unchosen = new Color((float)unchosen[0], (float)unchosen[1], (float)unchosen[2]);
         PixelFont letters = PixelFont.Read(session.Content, font);
         var words = new BandLetters(letters, null, Space: letters.Cell.X, LineGap: at.UseGap);
+        _chozo = message.IsNotice || !session.Configuration.Get<Settings.DisplaySettings>().ChozoBanners ? null : new ChozoScript();
 
         // Everything is laid from the words' own top left corner, and then put where the band comes to lie.
         var column = new Control { Name = "Words", MouseFilter = MouseFilterEnum.Ignore };
         var lines = new List<Rect2I>();
+        // The description's lines, which the Chozo's script is swept across under the title and its use.
+        var swept = new List<Rect2I>();
         int bottom = 0;
         if (!message.IsNotice)
-            Add(words.Lay(column, [[new BandPiece(message.Title)]], Vector2I.Zero, at.WordsWidth, 0, title), words);
+            Add(words.Lay(column, [[new BandPiece(message.Title)]], Vector2I.Zero, at.WordsWidth, 0, title, _chozo), words);
         if (message.Use.Count > 0)
-            Add(words.Lay(column, message.Use, new Vector2I(0, message.IsNotice ? 0 : bottom + at.TitleGap), at.WordsWidth, 0, message.IsNotice ? title : Colors.White), words);
+            Add(words.Lay(column, message.Use, new Vector2I(0, message.IsNotice ? 0 : bottom + at.TitleGap), at.WordsWidth, 0, message.IsNotice ? title : Colors.White, _chozo), words);
+
+        // The Chozo's script reads the title and its use as one, line after line.
+        int titled = message.IsNotice ? 0 : lines.Count;
+        _chozo?.EndTitle();
         if (message.Answers is { } answers)
         {
             // The arrow, then the answers three cells apart.
@@ -105,11 +116,20 @@ public sealed partial class VisorBand : ShownMessage
         {
             int rule = bottom + at.RuleAbove;
             var small = new BandLetters(PixelFont.Read(session.Content, data.SmallLetters), PixelFont.Read(session.Content, data.SmallMarks), Space: at.SmallSpace, LineGap: at.SmallLineGap);
-            List<Rect2I> described = small.Lay(column, message.Description, new Vector2I(0, rule + at.RuleGap), at.WordsWidth, at.DescriptionGap, Colors.White);
+            List<Rect2I> described = small.Lay(column, message.Description, new Vector2I(0, rule + at.RuleGap), at.WordsWidth, at.DescriptionGap, Colors.White, _chozo);
             int across = lines.Concat(described).Max(line => line.Size.X);
             column.Draw += () => column.DrawRect(new Rect2(0, rule, across, 1), rim);
             Add([new Rect2I(0, rule, across, 1)], null);
             Add(described, small);
+            swept.AddRange(described);
+        }
+
+        // A title alone still has its caret.
+        if (_chozo is { } chozo && titled > 0)
+        {
+            int restTop = swept.Count > 0 ? swept[0].Position.Y : lines[titled - 1].End.Y;
+            chozo.Across(lines.Take(titled).ToList(), swept.Count > 0 ? swept.Max(line => line.Size.X) : 0, restTop,
+                swept.Count > 0 ? swept[^1].End.Y : restTop, swept.Count);
         }
 
         int width = lines.Max(line => line.Size.X), framed = message.Picture is null ? 0 : at.FrameSize + at.FrameGap, inner = Math.Max(message.Picture is null ? 0 : at.FrameSize, bottom);
@@ -184,6 +204,9 @@ public sealed partial class VisorBand : ShownMessage
         return data;
     }
 
+    /// <inheritdoc/>
+    public override void Holds(int updates) => _chozo?.Holds(updates);
+
     /// <summary>The arrow moves before the answer chosen and it lights, the other dimmed.</summary>
     public override void Choose(bool yes)
     {
@@ -224,6 +247,8 @@ public sealed partial class VisorBand : ShownMessage
         if (_updates < 0)
             return;
         _updates++;
+        if (_chozo?.At(_updates, VisorOptics.Moves(_session.Configuration)) == true)
+            DrawWords();
         QueueRedraw();
     }
 

@@ -22,6 +22,14 @@ public abstract partial class ShownMessage : Control
     {
     }
 
+    /// <summary>
+    /// How many updates, once open, it stays up before the player can dismiss it: told as it is first shown, so what
+    /// unfolds on it can be over by then.
+    /// </summary>
+    public virtual void Holds(int updates)
+    {
+    }
+
     /// <summary>For a question, has it show <paramref name="yes"/> or no chosen: told before it first opens, and as the choice moves.</summary>
     public abstract void Choose(bool yes);
 

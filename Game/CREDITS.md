@@ -44,6 +44,8 @@ letters as pixels (`Extractor/Engine/AssetExtraction/Styles/`, written by `Tools
 
 The fonts' archives: https://www.splintered.co.uk/experiments/archives/
 
+"PixelChozo" by Trudy5304, in `game/fonts/pixel-chozo/`, free for commercial use.
+
 ## Sprite sheets
 
 Super Metroid Rebirth cuts a Samus sprite sheet the player imports by SpriteSomething's layout, shipped unchanged with

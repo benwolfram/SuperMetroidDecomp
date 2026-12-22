@@ -118,6 +118,7 @@ public sealed class SettingGroupChecks
             Expect.Equal(onVisor, new DisplaySettings { HudStyle = style }.OnVisor, $"with the {style} HUD");
         Expect.False(new DisplaySettings().OnVisor, "the visor's effects are off by default");
         Expect.True(new DisplaySettings().ModernBanners, "MODERN BANNERS is on by default");
+        Expect.False(new DisplaySettings().ChozoBanners, "MODERN BANNERS' CHOZO is off by default");
     }
 
     /// <summary>A player's settings kept by the names they had before the configuration are read as the groups' settings, once.</summary>

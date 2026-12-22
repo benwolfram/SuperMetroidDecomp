@@ -153,6 +153,12 @@ public sealed record DisplaySettings
     public bool ModernBanners { get; init; } = true;
 
     /// <summary>
+    /// MODERN BANNERS' CHOZO: an item's words on the band are first read in the Chozo's script, and decoded into the
+    /// player's letters (<see cref="ChozoScript"/>). Off by default.
+    /// </summary>
+    public bool ChozoBanners { get; init; }
+
+    /// <summary>
     /// WEAPON SELECT (#5308, #5324): on the HUD styles that are not the cartridge's, MODERN, the default, shows what Samus
     /// carries and her energy in the weapon readout at the bottom right, at the size <see cref="WeaponReadout"/> sets;
     /// CLASSIC shows no readout, and the HUD's top row shows the strip's icons and counts in its place.

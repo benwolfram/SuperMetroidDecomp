@@ -398,7 +398,17 @@ public partial class OptionsMenuMode : GameMode
                 new(Words(FilterPage), () => OnOff(settings.Get<DisplaySettings>().Filter is not null), Opens: FilterPage),
                 new(Words(HudPage), () => ChoiceWords("hud_style", settings.Get<DisplaySettings>().HudStyle.ToString()), Opens: HudPage),
                 // The item messages and the stations' notices on a band in place of the cartridge's boxes, whatever the HUD (#5306).
-                Flag<DisplaySettings>("menu_modern_banners", group => group.ModernBanners, (group, on) => group with { ModernBanners = on }),
+                // OFF, ON, or CHOZO: on, an item's words first read in the Chozo's script.
+                new(Words("menu_modern_banners"), () => settings.Get<DisplaySettings>() switch
+                {
+                    { ModernBanners: false } => OnOff(false),
+                    { ChozoBanners: true } => Words("menu_modern_banners_chozo"),
+                    _ => OnOff(true),
+                }, by => settings.Update<DisplaySettings>(group =>
+                {
+                    int at = (BannersChoice(group) + by + 3) % 3;
+                    return group with { ModernBanners = at > 0, ChozoBanners = at == 2 };
+                })),
                 .. (OptionsRow[])(GameLoop.WindowIsSettable || Renderer.AreChosen ? [Opener(DisplayPage)] : []),
                 Flag<DisplaySettings>("menu_reduced_motion", group => group.ReducedMotion, (group, on) => group with { ReducedMotion = on }),
                 Flag<DisplaySettings>("menu_flashing", group => group.Flashing, (group, on) => group with { Flashing = on }),
@@ -927,6 +937,9 @@ public partial class OptionsMenuMode : GameMode
 
     /// <summary>ON or OFF, in the game's words.</summary>
     private string OnOff(bool on) => Words(on ? "menu_on" : "menu_off");
+
+    /// <summary>Which of MODERN BANNERS' choices <paramref name="display"/> has: OFF, ON, CHOZO, in their order.</summary>
+    private static int BannersChoice(DisplaySettings display) => !display.ModernBanners ? 0 : display.ChozoBanners ? 2 : 1;
 
     /// <summary>
     /// The words a choice of the setting named <paramref name="setting"/> is shown by: those named for the setting and the

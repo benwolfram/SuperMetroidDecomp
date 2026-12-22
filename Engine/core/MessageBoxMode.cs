@@ -174,6 +174,7 @@ public partial class MessageBoxMode : GameMode
         {
             box.Show(Session.Definition.ShowsMessage(Session, _shown, _asks, style)
                 ?? new BoxedMessage(_shown, _asks, Session.Definition.WritesMessage(Session, _shown, style.Lettering), style, Session.Content, Session.Text));
+            box.Shown?.Holds(_hold);
         }
 
         ShownMessage shown = box.Shown ?? throw NotShown();
