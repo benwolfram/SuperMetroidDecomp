@@ -129,11 +129,11 @@
       "picture": "tiles/tourian/817.png"
     },
     "f": {
-      "kind": "solid"
-    },
-    "g": {
       "kind": "solid",
       "picture": "tiles/tourian/849.png"
+    },
+    "g": {
+      "kind": "solid"
     },
     "h": {
       "kind": "solid",
@@ -317,24 +317,35 @@
     },
     "Õ": {
       "kind": "block",
+      "block": "blocks/spike_block_light_spike.json",
+      "pictures": [
+        "tiles/unheated_norfair/86_vertical_spikes_idle_0.png",
+        "tiles/unheated_norfair/86_vertical_spikes_idle_1.png",
+        "tiles/unheated_norfair/86_vertical_spikes_idle_2.png",
+        "tiles/unheated_norfair/86_vertical_spikes_idle_3.png"
+      ],
+      "updates": 8
+    },
+    "Ö": {
+      "kind": "block",
       "picture": "tiles/tourian/848.png",
       "block": "blocks/wall_jump_crumble.json"
     },
-    "Ö": {
+    "×": {
       "kind": "solid",
       "picture": "tiles/tourian/743.png"
     },
-    "×": {
+    "Ø": {
       "kind": "empty",
       "picture": "tiles/blue_refill/163.png",
       "seen": ""
     },
-    "Ø": {
+    "Ù": {
       "kind": "empty",
       "picture": "tiles/blue_refill/163_h.png",
       "seen": ""
     },
-    "Ù": {
+    "Ú": {
       "kind": "slope",
       "picture": "tiles/blue_refill/164.png",
       "solid": [
@@ -357,7 +368,7 @@
       ],
       "step": 8
     },
-    "Ú": {
+    "Û": {
       "kind": "slope",
       "picture": "tiles/blue_refill/195.png",
       "solid": [
@@ -380,7 +391,7 @@
       ],
       "step": 8
     },
-    "Û": {
+    "Ü": {
       "kind": "slope",
       "picture": "tiles/blue_refill/195_h.png",
       "solid": [
@@ -403,43 +414,43 @@
       ],
       "step": 8
     },
-    "Ü": {
+    "Ý": {
       "kind": "solid",
       "picture": "tiles/blue_refill/196.png"
     },
-    "Ý": {
+    "Þ": {
       "kind": "solid",
       "picture": "tiles/blue_refill/194.png"
     },
-    "Þ": {
+    "ß": {
       "kind": "empty",
       "picture": "tiles/tourian/130.png"
     },
-    "ß": {
+    "à": {
       "kind": "empty",
       "picture": "tiles/tourian/64.png"
     },
-    "à": {
+    "á": {
       "kind": "empty",
       "picture": "tiles/tourian/162.png"
     },
-    "á": {
+    "â": {
       "kind": "empty",
       "picture": "tiles/tourian/96.png"
     },
-    "â": {
+    "ã": {
       "kind": "empty",
       "picture": "tiles/tourian/162_v.png"
     },
-    "ã": {
+    "ä": {
       "kind": "empty",
       "picture": "tiles/tourian/96_v.png"
     },
-    "ä": {
+    "å": {
       "kind": "empty",
       "picture": "tiles/tourian/130_v.png"
     },
-    "å": {
+    "æ": {
       "kind": "empty",
       "picture": "tiles/tourian/64_v.png"
     }
@@ -451,45 +462,45 @@
     "MJw...................KUJ..w.......KUJ..w.......KNJ..w......KMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHABCDDDDDDDDDDFGA",
     "IUw...................UJU..w.......UJU..w.......UNU..w......UMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJooooooooooooKM",
     "VUw.............ÇÈ....UJU..w.......UJU..w.......UNU..w......UIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..p..s......WD",
-    "VJw............ÉÊË....KJJ..w.......KJJ..w.......KNJ..w......KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..qtru......Þß",
-    "VJx............ÌÍÎ....KUJ..x.......KUJ..x.......KNJ..x......KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ...ps.......àá",
-    "AYZaaab.....caaÏÐÑaab.KJJ.A......cadJJ.cab......KNJ.cab.....KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHNJ...qu.......âã",
-    "AAAOPeJ.....KLaEaaaGJ.KJJ.K......KLGJJ.KLJ......KNJ.KLJ.....KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHeJ...sp.......äå",
-    "HHHHHVJ.....KfeRRRLJJ.KJJ.K......KBdJJ.KJJ......KNJ.KNJ.....KNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..ruqtgaaaaaAa",
-    "HHHHHVJ.....KfeaaEadJ.KUJ.K......KYGUJ.KUJ......KNJ.KNJ.....KhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..s..p......Kh",
-    "HHHHHNJ.....ÒDDDDDDDi.KJJ.K......KeNJJ.KJJ......KNJ.KNJ.....KjHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHNJooooooooooooKj",
-    "HHHHHNU.....Ô..v......ULU.U......UNNJU.UJU......ÒNU.UNU.....UeHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHNU..p..s......Ue",
-    "HHHHHXU.....Ô..w......UeU.U......UNNJU.UJU......ÔNU.UNU.....UXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHAkaaalru......UX",
-    "HHHHHIJ.....Ó..w......KNJ.K......KeNUJ.KUJ......ÔLJ.KNJ.....KIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJ...ps.......KI",
-    "HHHHHMJ.....A..w......KNJ.K......KBdLJ.KeJ......ÓeJ.KNJ.....KMAAAAAOPOPQPRRSTSAAHHHHHHHHHHHHHHHHMJ...qu.......KM",
-    "HHHHHMJ........w......KNJ.K......KYRGJ.KDi......KJJ.KNJ.....KMBCDDDDDDDEDDDDDFGAHHHHHHHHHHHHHHHHMJ...sp.......KM",
-    "HHHHHIJ........w......KNJ.K......KffNJ.K........KUJ.KNJ.....KfJoooooooooooooooKMHHHHHHHHHHHHHHHHIJ..ruqt.gaaaamA",
-    "HHHHHVJ........w......KNJ.K......WDGNJ.K........KJJ.KNJ.....KfJ..p..s...p..s..KIHHHHHHHHHHHHHHHHVJ..s..p......KI",
-    "HHHHHVJ........w......KNJ.K........KeJ.K........KJJ.KNJ.....KfJ..qtru...qtru..KXHHHHHHHHHHHHHHHHVJooooooooooooKX",
-    "HHHHHVJ........w......KNJ.K........KeJ.K........KJJ.KNJ.....WDJ...ps.....ps...KXHHHHHHHHHHHHHHHHVJv.p..s.v....KX",
-    "HHHHHNJ........x......UNU.U........UJU.U........UUU.UNU.......K...qu.....qu...KXAAAOPOPQPRRSTSRANJw.qtru.w....UX",
-    "HHHHHAYZaaaaaaab......UNU.U........UUU.U........UJU.UNU.......K...sp.....gal..WDDDDDEDDDDDDDDDDDDAaaals..w....UX",
-    "HHHHHAAQPRRSTSVJ......KNJ.K........KeJ.Kab......KJJ.KNJ.......K..ruqt...ruqt......vyzÀÁÂÃÄÅÆyv....w..qu..w....KN",
-    "HHHHHHHHHHHHHHVJ......KNJ.K........KLJ.KeJ......KJJ.KNJ.......K..s..p...s..p......wyzÀÁÂÃÄÅÆyw....w..sp..w....Kh",
-    "HHHHHHHHHHHHHHNJ......KNJ.Kab......KNJ.KUJ......KUJ.KLJ.......Kooooooooooooooo....wyzÀÁÂÃÄÅÆyw....w.ruqt.w....Kj",
-    "HHHHHHHHHHHHHHNJ......KNJ.KfJ......KNJ.KJÒ......KJJ.KeJ.......K..p..s...p..s......xyzÀÁÂÃÄÅÆyx....x.s..p.x....Ke",
-    "HHHHHHHHHHHHHHXJ......KNJ.KfJ......KNJ.KLÔ......KJJ.KJJ.....caJ..qtrucaaaaaaaaaaaaaaEaaaaaaaaaaaaEaaaaaaaaaaandA",
-    "HHHHHHHHHHHHHHIJ......KNJ.KfJ......KNJ.KeÔ......KJJ.KUJ.....KLJ...ps.WDDDDDDDFGAAAAOPOPQPRRSTSRAAAAOPOPQPRRSTSAA",
-    "HHHHHHHHHHHHHHMJ......KNJ.KfJ......KNJ.KfÓ......KUJ.KJJ.....KJJ...qu.....qu...KMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHMU......ÒNU.UfU......UNU.UeU......UJU.UJU.....UUJ...sp.....sp...KMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHIU......ÔNU.UfU......UNU.UNU......UJU.UJU.....UJU..ruqt...ruqt..UMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHVJ......ÔLJ.KeJ......KNJ.KNJ......KJJ.KUJ.....KJkaaal.p...s..p..KIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHVJ......ÓeJ.KJJ......KNJ.KeJ......KUJ.KJJ.....KJJoooooooooooooooKXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHVJ......KfJ.KUJ......KeJ.KLJ......KLJ.KJJ.....KLJ..p..s...p..s..KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHNJ......WDi.KJJ......WDi.KNJ......WDi.KJJ.....WDi..qtru...qtru..KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHeJ.......v..KJJ.......v..KNJ.......v..KUJ......v....psgaal.ps...KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHVJ.......w..KLJ.......w..KeJ.......w..KLJ......w....qu.....qu...KNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHVJ.......w..ÖGJ.......w..ÖGJ.......w..ÖGJ......w....sp.....sp...KhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "VJw............ÉÊË....KJJ..w.......KJJ..w.......KNJ..w......KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..qtru......ßà",
+    "VJx............ÌÍÎ....KUJ..x.......KUJ..x.......KNJ..x......KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ...ps.......áâ",
+    "AYZaaab.....caaÏÐÑaab.KJJ.A......cadJJ.cab......KNJ.cab.....KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHNJ...qu.......ãä",
+    "AAAOPeJ.....KLaEaaaGJ.KJJ.K......KLGJJ.KLJ......KNJ.KLJ.....KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHeJ...sp.......åæ",
+    "HHHHHVJ.....KeaEaaLJJ.KJJ.K......KBdJJ.KNJ......KNJ.KNJ.....KNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..ruqtfaaaaaAa",
+    "HHHHHVJ.....KgeaaEadJ.KUJ.K......KYGUJ.KNJ......KNJ.KNJ.....KhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHVJ..s..p......Kh",
+    "HHHHHNJ.....ÒDDDDDDDi.KJJ.K......KeNJJ.KNJ......KNJ.KNJ.....KjHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHNJooooooooooooKj",
+    "HHHHHNU.....Ô..v......ULU.U......UNNJU.UNU......UNU.UNU.....UeHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHNU..p..s......Ue",
+    "HHHHHXU.....Ô..w......UeU.U......ÒNNJU.UNU......UNU.UNU.....UXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHAkaaalru......UX",
+    "HHHHHIJ.....Ó..w......KJJ.K......ÔeNUJ.KNJ......ÒLJ.KNJ.....KIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJ...ps.......KI",
+    "HHHHHMJ.....A..w......KUJ.K......ÔBdLJ.KNJ......ÔeJ.KNJ.....KMAAAAAOPOPQPRRSTSAAHHHHHHHHHHHHHHHHMJ...qu.......KM",
+    "HHHHHMJ........w......KJJ.K......ÓYRGJ.KNJ......ÔJJ.KNJ.....KMBCDDDDDDDEDDDDDFGAHHHHHHHHHHHHHHHHMJ...sp.......KM",
+    "HHHHHIJ........w......KJJ.K......KeGNJ.KLJ......ÓUJ.KNJ.....KgJoooooooooooooooKMHHHHHHHHHHHHHHHHIJ..ruqt.faaaamA",
+    "HHHHHVJ........w......KJJ.K......KeNNJ.KDi......KJJ.KNJ.....KgJ..p..s...p..s..KIHHHHHHHHHHHHHHHHVJ..s..p......KI",
+    "HHHHHVJ........w......KUJ.K......KYdeJ.K........KJJ.KNJ.....KgJ..qtru...qtru..KXHHHHHHHHHHHHHHHHVJooooooooooooKX",
+    "HHHHHVJ........w......KJJ.K......WDGeJ.K........KJJ.KNJ.....WDJ...ps.....ps...KXHHHHHHHHHHHHHHHHVJv.p..s.v....KX",
+    "HHHHHNJ........x......UJU.U........KJU.U........UUU.UNU.......K...qu.....qu...KXAAAOPOPQPRRSTSRANJw.qtru.w....UX",
+    "HHHHHAYZaaaaaaab......UJU.U........KUU.U........UJU.UNU.......K...sp.....fal..WDDDDDEDDDDDDDDDDDDAaaals..w....UX",
+    "HHHHHAAQPRRSTSVJ......ÒUJ.K........KJJ.K........KJJ.KNJ.......K..ruqt...ruqt......vyzÀÁÂÃÄÅÆyv....w..qu..w....KN",
+    "HHHHHHHHHHHHHHVJ......ÔJJ.K........KJJ.K........KJJ.KNJ.......K..s..p...s..p......wyzÀÁÂÃÄÅÆyw....w..sp..w....Kh",
+    "HHHHHHHHHHHHHHNJ......ÔJJ.K........KJJ.Kab......KUJ.KNJ.......Kooooooooooooooo....wyzÀÁÂÃÄÅÆyw....w.ruqt.w....Kj",
+    "HHHHHHHHHHHHHHNJ......ÓLJ.K........KUJ.KeJ......KJJ.KNJ.......K..p..s...p..s......xyzÀÁÂÃÄÅÆyx....x.s..p.x....Ke",
+    "HHHHHHHHHHHHHHXJ......KgJ.Kab......KJJ.KNJ......KJJ.KLJ.....caJ..qtrucaaaaaaaaaaaaaaEaaaaaaaaaaaaEaaaaaaaaaaandA",
+    "HHHHHHHHHHHHHHIJ......KgJ.KgÒ......KJJ.KNÒ......KJJ.KeJ.....KLJ...ps.WDDDDDDDFGAAAAOPOPQPRRSTSRAAAAOPOPQPRRSTSAA",
+    "HHHHHHHHHHHHHHMJ......KgJ.KeÔ......KJJ.KLÔ......KUJ.KJJ.....KNJ...qu.....qu...KMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHMU......KgJ.UgÔ......KUJ.UeÔ......KJJ.UUU.....KNJ...sp.....sp...KMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHIU......KeJ.UgÓ......KLJ.UJÓ......KLJ.UJU.....KeJ..ruqt...ruqt..UMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHVJ......WDi.KeJ......WDi.KJJ......WDi.KJJ.....WDAaaal.p...s..p..KIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHVJ.......v..KgJ.......v..KUJ.......v..KJJ......v.oooooooooooooooKXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHVJ.......w..KeJ.......w..KJJ.......w..KUJ......w...p..s...p..s..KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHNJ.......w..KgJ.......w..KLJ.......w..KJJ......w...qtru...qtru..KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHeJ.......w..KgJ.......w..KgJ.......w..KJJ......w....psfaal.ps...KXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHVJ.......w..KgJ.......w..KgJ.......w..KLJ......w....qu.....qu...KNHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHVJ.......w..×GJ.......w..×GJ.......w..×GJ......w....sp.....sp...KhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
     "HHHHHHHHHHHHHHNJ.......x...KJ.......x...KJ.......x...KJ......x...ruqt...ruqt..UjHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHAYZaaEaaaaaAÕmYZaaEaaaaaAÕmYZaaEaaaaaAÕmYZaaEaaaAaaal.p...s..p..UeHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHAAAAAOPOPQXJ.WDDDDEDDDDDi.WDDDDEDDDDDi.WDDDDEDDDioooooooooo×ÙØooKXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHHHHHHHHHHHIJ.....................................v......v..ÚÜÛ.vKIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-    "HHHHHHHHHHHHHHHHHHHHHHHHMJ.....................................x......x...Ý..xKMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHNJÕÕÕÕÕcaaaAÖmJÕÕÕÕÕcaaaAÖmJÕÕÕÕÕcaaaAÖmJÕÕÕÕcaaAaaal.p...s..p..UeHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHAYZaaandPQXJ.WAaaaaaADDDi.WAaaaaaADDDi.WAaaaaADDiooooooooooØÚÙooKXHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHAAAAAOPAAHIJ.....................................v......v..ÛÝÜ.vKIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+    "HHHHHHHHHHHHHHHHHHHHHHHHMJ.....................................x......x...Þ..xKMHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
     "HHHHHHHHHHHHHHHHHHHHHHHHAYZaaaaaEaaaaaaaaaaaaEaaaaaaaaaaaaEaaaaaaaaaaaaEaaaaandAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
     "HHHHHHHHHHHHHHHHHHHHHHHHAARSTSRAAAAOPOPQPRRSTSRAAAAOPOPQPRRSTSRAAAAOPOPQPRRSTSAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
     "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"

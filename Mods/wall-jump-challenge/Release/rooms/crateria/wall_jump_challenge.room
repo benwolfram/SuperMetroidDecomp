@@ -209,6 +209,60 @@
       "jump_height": 48,
       "reach": 32
     },
+    "FirstZoomer": {
+      "definition": "enemies/zoomer.json",
+      "at": [
+        952,
+        516
+      ],
+      "crawl_speed": 0,
+      "starts_on": "right"
+    },
+    "ThirdZoomer": {
+      "definition": "enemies/zoomer.json",
+      "at": [
+        552,
+        516
+      ],
+      "crawl_speed": 0,
+      "starts_on": "right"
+    },
+    "SecondRipper": {
+      "definition": "enemies/ripper.json",
+      "at": [
+        720,
+        507
+      ],
+      "speed": 1,
+      "always_active": true
+    },
+    "ThirdRipper": {
+      "definition": "enemies/ripper.json",
+      "at": [
+        480,
+        299
+      ],
+      "speed": 1,
+      "always_active": true
+    },
+    "FourthRipper": {
+      "definition": "enemies/ripper.json",
+      "at": [
+        300,
+        507
+      ],
+      "speed": 1,
+      "always_active": true
+    },
+    "FourthZoomer": {
+      "definition": "enemies/zoomer.json",
+      "at": [
+        184,
+        262
+      ],
+      "crawl_speed": 0,
+      "starts_on": "right"
+    },
     "WayInSkree": {
       "definition": "enemies/skree.json",
       "at": [
