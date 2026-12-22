@@ -54,10 +54,11 @@ void vertex() { mine = int(COLOR.r * 255.0 + 0.5); }
 void fragment() {
 	vec2 q = SCREEN_UV;
 	int part = -1;
-	// Each part is shifted as far as it moves, by its depth.
+	// Each part is shifted as far as it moves, by its depth; the glass bends again only for a part that moves otherwise than the one before it.
+	vec2 at = vec2(0.0), bent_for = vec2(0.0);
 	for (int i = 0; i < part_count; i++) {
 		vec4 R = parts[i];
-		vec2 at = bend(SCREEN_UV - moved[i] / screen_px, 0.22);
+		if (i == 0 || any(notEqual(moved[i], bent_for))) { bent_for = moved[i]; at = bend(SCREEN_UV - bent_for / screen_px, 0.22); }
 		if (at.x > R.x && at.x < R.z && at.y > R.y && at.y < R.w) { part = i; q = at; }
 	}
 	COLOR = vec4(0.0);
