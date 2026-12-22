@@ -4,8 +4,16 @@ namespace Rebirth.Values;
 [Rebirth.Json.JsonSerializable]
 public sealed partial class RidleyValues : EnemyValues
 {
-    /// <summary>How many hits drive it off, or kill it where play is not held to the cartridge's.</summary>
+    /// <summary>
+    /// How many hits drive it off; where play is not held to the cartridge's, <see cref="OwnPlayHitsTimes"/> as many kill it.
+    /// </summary>
     public int HitsToDriveOff { get; set; } = 100;
+
+    /// <summary>
+    /// How many times the hits given here it takes where play is not held to the cartridge's: those that kill it, and those
+    /// its bands' looks come at.
+    /// </summary>
+    public int OwnPlayHitsTimes { get; set; } = 1;
 
     /// <summary>Below this energy of Samus's it stops fighting and goes.</summary>
     public int SamusLowEnergy { get; set; } = 30;

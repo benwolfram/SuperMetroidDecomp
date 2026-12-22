@@ -272,7 +272,7 @@ La carpeta [`Mods`](../Mods) del repositorio propio del juego lleva tres:
 - **Example** hace cada cosa que un mod puede hacer, para leerlo y copiar de él: en **New Things**, una sala tras el Lugar de
   Aterrizaje con un enemigo y un objeto nuevos, todo datos; en **Rules**, decisiones y una regla, todo datos; en **Code**, un jefe en
   su arena, con sus disparos, un ascensor que lleva a Samus, un final, una forma de jugar y una página de consejos.
-- **Super Metroid Redux** da a Ridley en Ceres el triple de golpes para ahuyentarlo o matarlo (`bosses/ceres_ridley.json`: `hits_to_drive_off` 300, y sus `health_bands` a 210 y 150 golpes, #5380), y por lo demás está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
+- **Super Metroid Redux** da a Ridley en Ceres el triple de golpes que el juego base (`bosses/ceres_ridley.json`: `hits_to_drive_off` 300, y sus `health_bands` a 210 y 150 golpes, #5380), cada uno contado `own_play_hits_times` veces, 3 en el archivo del juego base, así que aguanta 900 en total (#5394), y por lo demás está hecho de opciones, su **Physics**, su **Heavy Physics** (colocada sobre la física cuando
   las dos están activadas), su **Classic Booster** (colocada también sobre la física: el parche opcional de Redux que
   devuelve al Speed Booster el del cartucho, su `boost_stage_step` 1 y las reglas `boost_outlasts_spin_turn` y
   `spark_costs_nothing` desactivadas), su **Weapon Cooldown**, su **Weapon Tuning**, su **One-Shot Doors**, su **Coloured Samus**, su **X-ray

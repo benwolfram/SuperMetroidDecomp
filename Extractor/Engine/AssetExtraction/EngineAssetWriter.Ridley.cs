@@ -585,6 +585,8 @@ public sealed partial class EngineAssetWriter
             .Timeline("baby_idle", Baby(CeresRidleyBabyScene.SilentAnimation))
             .Timeline("baby_expressive", Baby(CeresRidleyBabyScene.MovingAnimation))
             .With(v => v.HitsToDriveOff = CeresRidleyFightDefinitions.HitsToDriveOff)
+            // The game's own (#5394): three times the cartridge's, where play is not held to it.
+            .With(v => v.OwnPlayHitsTimes = 3)
             .With(v => v.SamusLowEnergy = CeresRidleyFightDefinitions.SamusLowEnergy)
             .With(v => v.RoarHoldUpdates = CeresRidleyFightDefinitions.RoarHoldUpdates)
             .With(v => v.HitFlashUpdates = CeresRidleyFightDefinitions.HurtFlash)
